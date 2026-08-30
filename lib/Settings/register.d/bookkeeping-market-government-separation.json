@@ -6,7 +6,7 @@
     "spec": "openspec/changes/bookkeeping-market-government-separation/specs/bookkeeping-market-government-separation/spec.md",
     "tier": "T4",
     "adr": "ADR-037 fragment — declarative WMO (Wet Markt en Overheid, Mededingingswet ch. 4b) compliance: CommercialActivity, IntegralCostPrice, ActivityCostAllocation, AlgemeenBelangBesluit, ACMReport, AlertLog (cross-subsidy detector), WMOAuditLog (immutable), MarketBenchmark. Merged additively into shillinq_register.json at load (SettingsService::deepMergeConfig).",
-    "description": "Phase 1+2 WMO compliance engine. Declares 8 schemas plus their x-openregister-lifecycle, x-openregister-relations, x-openregister-aggregations and x-openregister-rbac blocks. Per-period IKP records are immutable (status=voorlopig|definitief); ActivityCostAllocation splits are reversible audit records; ACMReport is write-once after digital signature; WMOAuditLog has 7-year retention per Mededingingswet bewaartermijn."
+    "description": "Phase 1+2 WMO compliance engine. Declares 8 schemas plus their x-openregister-lifecycle, x-openregister-aggregations and x-openregister-rbac blocks; relations are property-level $ref. Per-period IKP records are immutable (status=voorlopig|definitief); ActivityCostAllocation splits are reversible audit records; ACMReport is write-once after digital signature; WMOAuditLog has 7-year retention per Mededingingswet bewaartermijn."
   },
   "components": {
     "schemas": {
@@ -22,16 +22,16 @@
         "type": "object",
         "required": [
           "code",
-          "naam",
-          "bestuursorgaan",
-          "organisatieonderdeel",
-          "beschrijving",
-          "marktsegment",
+          "name",
+          "governingBody",
+          "organisationalUnit",
+          "description",
+          "marketSegment",
           "concurrenten",
-          "startDatum",
-          "kostprijsMethode",
-          "kostenplaatsCode",
-          "kostendragerCode",
+          "startDate",
+          "costPriceMethod",
+          "costCentreCode",
+          "costObjectCode",
           "isExempted",
           "administrationId",
           "state"
@@ -43,31 +43,31 @@
             "example": "MO-SP-014",
             "title": "Code"
           },
-          "naam": {
+          "name": {
             "type": "string",
             "description": "Human-readable activity name.",
             "example": "Dansschool de Maten",
             "title": "Naam"
           },
-          "bestuursorgaan": {
+          "governingBody": {
             "type": "string",
             "description": "Bestuursorgaan responsible for the activity (gemeente / provincie / waterschap / GR / RUD).",
             "example": "Gemeente Apeldoorn",
             "title": "Bestuursorgaan"
           },
-          "organisatieonderdeel": {
+          "organisationalUnit": {
             "type": "string",
             "description": "Department / section responsible.",
             "example": "Afdeling Cultuur & Erfgoed",
             "title": "Organisatieonderdeel"
           },
-          "beschrijving": {
+          "description": {
             "type": "string",
             "description": "Description of goods/services offered on market.",
             "example": "Verhuur zaalruimte voor commerciële danslessen",
             "title": "Beschrijving"
           },
-          "marktsegment": {
+          "marketSegment": {
             "type": "string",
             "description": "Relevant market segment.",
             "example": "privédansscholen Apeldoorn",
@@ -93,37 +93,37 @@
             "nullable": true,
             "title": "Afnemers"
           },
-          "startDatum": {
+          "startDate": {
             "type": "string",
             "format": "date",
             "description": "Effective start date of the commercial activity.",
             "example": "2024-01-15",
             "title": "Start Datum"
           },
-          "eindDatum": {
+          "endDate": {
             "type": "string",
             "format": "date",
             "description": "Closure date if the activity has ended.",
             "nullable": true,
             "title": "Eind Datum"
           },
-          "kostprijsMethode": {
+          "costPriceMethod": {
             "type": "string",
             "enum": [
-              "integrale-kostprijs-art-25i",
-              "kostprijs-monitor-zonder-winstopslag"
+              "integral-costprice-art-25i",
+              "costprice-monitor-without-profit-markup"
             ],
-            "description": "Cost-price method. integrale-kostprijs-art-25i is the default; the monitor variant is only valid for ABB-exempted activities.",
-            "default": "integrale-kostprijs-art-25i",
+            "description": "Cost-price method. integral-costprice-art-25i is the default; the monitor variant is only valid for ABB-exempted activities.",
+            "default": "integral-costprice-art-25i",
             "title": "Kostprijs Methode"
           },
-          "kostenplaatsCode": {
+          "costCentreCode": {
             "type": "string",
             "description": "FK to CostCenter.code (bookkeeping-cost-centers-dimensions).",
             "example": "K-SP-014",
             "title": "Kostenplaats Code"
           },
-          "kostendragerCode": {
+          "costObjectCode": {
             "type": "string",
             "description": "FK to KostenDrager.code (bookkeeping-cost-centers-dimensions).",
             "example": "D-MO-SP-014",
@@ -135,36 +135,37 @@
             "default": false,
             "title": "Is Exempted"
           },
-          "exemptionBesluitId": {
+          "exemptionDecisionId": {
             "type": "string",
             "description": "FK to AlgemeenBelangBesluit.id when isExempted=true.",
             "nullable": true,
-            "title": "Exemption Besluit ID"
+            "title": "Exemption Besluit ID",
+            "$ref": "AlgemeenBelangBesluit"
           },
-          "jaaromzet": {
+          "annualRevenue": {
             "type": "number",
             "minimum": 0,
             "description": "Last-known annual turnover in EUR (informational; not authoritative).",
             "nullable": true,
             "title": "Jaaromzet"
           },
-          "acmMelding": {
+          "acmReport": {
             "type": "object",
             "description": "ACM meldingstatus (REQ-WMO-001).",
             "properties": {
-              "ingediend": {
+              "submitted": {
                 "type": "boolean",
                 "description": "Whether reported to ACM.",
                 "title": "Ingediend"
               },
-              "datum": {
+              "date": {
                 "type": "string",
                 "format": "date",
                 "nullable": true,
                 "description": "ACM submission date.",
                 "title": "Datum"
               },
-              "kenmerk": {
+              "reference": {
                 "type": "string",
                 "nullable": true,
                 "description": "ACM reference number.",
@@ -173,7 +174,7 @@
               }
             },
             "required": [
-              "ingediend"
+              "submitted"
             ],
             "title": "Acm Melding"
           },
@@ -183,30 +184,30 @@
             "items": {
               "type": "object",
               "required": [
-                "organisatie",
-                "aandeelPercentage",
+                "organisation",
+                "sharePercentage",
                 "administrationId"
               ],
               "properties": {
-                "organisatie": {
+                "organisation": {
                   "type": "string",
                   "description": "Deelnemer organisation name.",
                   "title": "Organisatie"
                 },
-                "aandeelPercentage": {
+                "sharePercentage": {
                   "type": "number",
                   "minimum": 0,
                   "maximum": 100,
                   "description": "Deelnemer share percentage (sum across deelnemers SHOULD equal 100).",
                   "title": "Aandeel Percentage"
                 },
-                "kostenplaatsCode": {
+                "costCentreCode": {
                   "type": "string",
                   "nullable": true,
                   "description": "Deelnemer-specific cost-center.",
                   "title": "Kostenplaats Code"
                 },
-                "kostendragerCode": {
+                "costObjectCode": {
                   "type": "string",
                   "nullable": true,
                   "description": "Deelnemer-specific kostendrager.",
@@ -217,7 +218,7 @@
                   "description": "Deelnemer administration FK.",
                   "title": "Administration ID"
                 },
-                "exemptionBesluitId": {
+                "exemptionDecisionId": {
                   "type": "string",
                   "nullable": true,
                   "description": "Per-deelnemer ABB FK; null for non-exempted deelnemers.",
@@ -294,64 +295,28 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "exemptionBesluit": {
-            "localField": "exemptionBesluitId",
-            "relatedSchema": "AlgemeenBelangBesluit",
-            "relatedField": "id",
-            "cardinality": "many-to-one",
-            "description": "The ABB granting exemption when isExempted=true (REQ-WMO-005)."
-          },
-          "integralCostPrices": {
-            "localField": "id",
-            "relatedSchema": "IntegralCostPrice",
-            "relatedField": "commercialActivityId",
-            "cardinality": "one-to-many",
-            "description": "All IKP records for this activity (REQ-WMO-002)."
-          },
-          "activityCostAllocations": {
-            "localField": "id",
-            "relatedSchema": "ActivityCostAllocation",
-            "relatedField": "commercialActivityId",
-            "cardinality": "one-to-many",
-            "description": "Allocation splits for this activity (REQ-WMO-003)."
-          },
-          "alerts": {
-            "localField": "id",
-            "relatedSchema": "AlertLog",
-            "relatedField": "commercialActivityId",
-            "cardinality": "one-to-many",
-            "description": "Cross-subsidy alerts raised against this activity (REQ-WMO-007)."
-          },
-          "benchmarks": {
-            "localField": "id",
-            "relatedSchema": "MarketBenchmark",
-            "relatedField": "commercialActivityId",
-            "cardinality": "one-to-many",
-            "description": "Market benchmark observations (REQ-WMO-012)."
-          }
-        },
         "x-openregister-aggregations": {
           "lastIntegralCostPricePeriod": {
             "description": "Most-recent IKP period (REQ-WMO-002). Drives the cross-subsidy 'omzet spike without IKP update' alert.",
-            "source": "IntegralCostPrice",
-            "groupBy": [],
-            "filter": {
-              "commercialActivityId": "@self.id"
-            },
+            "groupBy": [
+              "commercialActivityId"
+            ],
+            "filter": {},
             "max": [
-              "periode"
-            ]
+              "period"
+            ],
+            "from": "IntegralCostPrice"
           },
           "totalManualOverrides": {
             "description": "Cumulative count of handmatige overrides for this activity, used by REQ-WMO-007 detector scenario 5.",
-            "source": "ActivityCostAllocation",
-            "groupBy": [],
+            "groupBy": [
+              "commercialActivityId"
+            ],
             "filter": {
-              "commercialActivityId": "@self.id",
-              "automatischToegepast": false
+              "automaticApplied": false
             },
-            "count": true
+            "count": true,
+            "from": "ActivityCostAllocation"
           }
         },
         "x-openregister-rbac": {
@@ -412,6 +377,10 @@
             },
             "handler": "OCA\\Shillinq\\Service\\CrossSubsidyDetector::composeAlert"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Commercial Activity is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "IntegralCostPrice": {
@@ -426,11 +395,11 @@
         "type": "object",
         "required": [
           "commercialActivityId",
-          "periode",
-          "berekendOp",
+          "period",
+          "calculatedOn",
           "status",
           "componenten",
-          "totaleKosten",
+          "totalCost",
           "compliant",
           "administrationId"
         ],
@@ -439,16 +408,17 @@
             "type": "string",
             "description": "FK to CommercialActivity.id.",
             "example": "ca-mo-sp-014",
-            "title": "Commercial Activity ID"
+            "title": "Commercial Activity ID",
+            "$ref": "CommercialActivity"
           },
-          "periode": {
+          "period": {
             "type": "string",
             "description": "Period identifier YYYY-MM (monthly), YYYY-Qn (quarterly) or YYYY-YTD (annual).",
             "pattern": "^[0-9]{4}-(0[1-9]|1[0-2]|Q[1-4]|YTD)(-restatement)?$",
             "example": "2026-Q1",
             "title": "Periode"
           },
-          "berekendOp": {
+          "calculatedOn": {
             "type": "string",
             "format": "date-time",
             "description": "Timestamp the calculation was run.",
@@ -458,9 +428,9 @@
             "type": "string",
             "enum": [
               "voorlopig",
-              "definitief"
+              "final"
             ],
-            "description": "voorlopig = monthly provisional; definitief = year-end accountant-signed lock.",
+            "description": "voorlopig = monthly provisional; final = year-end accountant-signed lock.",
             "default": "voorlopig",
             "title": "Status"
           },
@@ -468,27 +438,27 @@
             "type": "object",
             "description": "Component breakdown of integrale kostprijs in EUR (REQ-WMO-002).",
             "required": [
-              "directeLoonkosten",
-              "directeMaterialen",
-              "directeAfschrijvingen",
+              "directPayrollCost",
+              "directMaterials",
+              "directDepreciations",
               "indirecteOverhead",
-              "vermogenskosten",
-              "winstopslag"
+              "capitalCost",
+              "profitMarkup"
             ],
             "properties": {
-              "directeLoonkosten": {
+              "directPayrollCost": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Direct labour costs from GL accounts tagged with the activity's kostenplaatsCode.",
                 "title": "Directe Loonkosten"
               },
-              "directeMaterialen": {
+              "directMaterials": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Direct materials costs from the activity's GL lines.",
                 "title": "Directe Materialen"
               },
-              "directeAfschrijvingen": {
+              "directDepreciations": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Direct depreciation costs (FixedAsset.monthlyDepreciation × period) for assets dedicated to the activity.",
@@ -503,13 +473,13 @@
                 },
                 "title": "Indirecte Overhead"
               },
-              "vermogenskosten": {
+              "capitalCost": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Capital cost via WACC (default 4.5%, configurable per administration) on the activity's invested book value.",
                 "title": "Vermogenskosten"
               },
-              "winstopslag": {
+              "profitMarkup": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Profit mark-up (default 2-5%, configurable per activity and per period).",
@@ -518,34 +488,34 @@
             },
             "title": "Componenten"
           },
-          "totaleKosten": {
+          "totalCost": {
             "type": "number",
             "minimum": 0,
             "description": "Sum of all components in EUR.",
             "title": "Totale Kosten"
           },
-          "verkochteEenheden": {
+          "soldUnits": {
             "type": "number",
             "minimum": 0,
             "nullable": true,
             "description": "Units sold/delivered in period (e.g. 312 dagdelen-zaalhuur).",
             "title": "Verkochte Eenheden"
           },
-          "eenheidLabel": {
+          "unitLabel": {
             "type": "string",
             "nullable": true,
             "description": "Unit name (e.g. 'dagdeel-zaalhuur').",
             "example": "dagdeel-zaalhuur",
             "title": "Eenheid Label"
           },
-          "kostprijsPerEenheid": {
+          "costPricePerUnit": {
             "type": "number",
             "minimum": 0,
             "nullable": true,
             "description": "totaleKosten / verkochteEenheden (when units are tracked).",
             "title": "Kostprijs Per Eenheid"
           },
-          "gehanteerdTarief": {
+          "appliedRate": {
             "type": "number",
             "minimum": 0,
             "nullable": true,
@@ -569,20 +539,20 @@
             "description": "True when gehanteerdTarief >= kostprijsPerEenheid (or totaleKosten if no units).",
             "title": "Compliant"
           },
-          "definitiefSignedBy": {
+          "finalSignedBy": {
             "type": "string",
             "nullable": true,
             "description": "Nextcloud user-id of accountant who signed off on a definitief record (REQ-WMO-002 §year-end lock).",
             "title": "Definitief Signed By"
           },
-          "definitiefSignedAt": {
+          "finalSignedAt": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
             "description": "Timestamp of the year-end definitief sign-off.",
             "title": "Definitief Signed At"
           },
-          "toelichting": {
+          "notes": {
             "type": "string",
             "nullable": true,
             "description": "Cost-center notes, allocation method, assumptions.",
@@ -592,15 +562,6 @@
             "type": "string",
             "description": "FK to Administration.",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-relations": {
-          "commercialActivity": {
-            "localField": "commercialActivityId",
-            "relatedSchema": "CommercialActivity",
-            "relatedField": "id",
-            "cardinality": "many-to-one",
-            "description": "The activity this IKP belongs to."
           }
         },
         "x-openregister-rbac": {
@@ -643,6 +604,10 @@
             "enabled": true,
             "handler": "OCA\\Shillinq\\Service\\IntegralCostPriceLockService::lock"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Integral Cost Price is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ActivityCostAllocation": {
@@ -660,8 +625,8 @@
           "commercialActivityId",
           "originalAmount",
           "splits",
-          "verdeelsleutel",
-          "automatischToegepast",
+          "allocationKey",
+          "automaticApplied",
           "postingDate",
           "administrationId",
           "status"
@@ -670,12 +635,14 @@
           "journalEntryId": {
             "type": "string",
             "description": "FK to the JournalEntry / GLTransaction being split (REQ-WMO-003).",
-            "title": "Journal Entry ID"
+            "title": "Journal Entry ID",
+            "$ref": "JournalEntry"
           },
           "commercialActivityId": {
             "type": "string",
             "description": "FK to the CommercialActivity matched on kostenplaats/kostendrager.",
-            "title": "Commercial Activity ID"
+            "title": "Commercial Activity ID",
+            "$ref": "CommercialActivity"
           },
           "glLineId": {
             "type": "string",
@@ -694,13 +661,13 @@
             "items": {
               "type": "object",
               "required": [
-                "kostendrager",
+                "costObject",
                 "ratio",
                 "amount",
-                "dimensie"
+                "dimension"
               ],
               "properties": {
-                "kostendrager": {
+                "costObject": {
                   "type": "string",
                   "description": "Destination kostendrager code (e.g. D-PUBL-NM-100 or D-MO-NM-001).",
                   "title": "Kostendrager"
@@ -717,13 +684,13 @@
                   "description": "Calculated EUR amount (originalAmount × ratio, rounded to cents).",
                   "title": "Amount"
                 },
-                "grootboek": {
+                "generalLedger": {
                   "type": "string",
                   "nullable": true,
                   "description": "Optional materialised GL account number when the operator runs 'post splits to ledger' mode.",
                   "title": "Grootboek"
                 },
-                "dimensie": {
+                "dimension": {
                   "type": "string",
                   "enum": [
                     "PUBL",
@@ -736,12 +703,12 @@
             },
             "title": "Splits"
           },
-          "verdeelsleutel": {
+          "allocationKey": {
             "type": "string",
             "description": "FK to OverheadDistributionRule.id used for this split.",
             "title": "Verdeelsleutel"
           },
-          "automatischToegepast": {
+          "automaticApplied": {
             "type": "boolean",
             "description": "True for automatic split via the splitter; false for handmatige overrides.",
             "title": "Automatisch Toegepast"
@@ -849,28 +816,6 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "journalEntry": {
-            "localField": "journalEntryId",
-            "relatedSchema": "JournalEntry",
-            "relatedField": "id",
-            "cardinality": "many-to-one",
-            "description": "The journal entry being split."
-          },
-          "commercialActivity": {
-            "localField": "commercialActivityId",
-            "relatedSchema": "CommercialActivity",
-            "relatedField": "id",
-            "cardinality": "many-to-one"
-          },
-          "overheadRule": {
-            "localField": "verdeelsleutel",
-            "relatedSchema": "OverheadDistributionRule",
-            "relatedField": "id",
-            "cardinality": "many-to-one",
-            "description": "The OverheadDistributionRule applied for this split."
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "concerncontroller": {
@@ -900,11 +845,15 @@
             "toState": "posted",
             "handler": "OCA\\Shillinq\\Service\\ActivityCostAllocationSplitter::compose"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Activity Cost Allocation is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "AlgemeenBelangBesluit": {
         "slug": "AlgemeenBelangBesluit",
-        "icon": "GavelOutline",
+        "icon": "Gavel",
         "version": "0.1.0",
         "title": "Public Interest Decision",
         "description": "AlgemeenBelangBesluit (ABB) lifecycle record (REQ-WMO-005). Workflow: concept → raadsvoorstel → raadsbesluit → publicatie → acm-notified → bezwaar → geldig → evaluatie-due → herziening/intrekking. State transitions enforce preconditions (raadsbesluit requires kenmerk; geldig requires publicatieDatum + ACM-kenmerk). Automatic tasks are generated on raadsbesluit (publish gemeenteblad +14d), publicatie (notify ACM +7d), acm-notified (review bezwaarschriften +42d), and when volgendeEvaluatie is reached.",
@@ -912,42 +861,42 @@
         "x-spec": "openspec/changes/bookkeeping-market-government-separation/specs/bookkeeping-market-government-separation/spec.md",
         "type": "object",
         "required": [
-          "kenmerk",
-          "bestuursorgaan",
-          "vaststellingsdatum",
-          "kennisgevingAcm",
-          "betreftActiviteiten",
-          "publiekBelangCategorieen",
-          "motivering",
-          "volgendeEvaluatie",
+          "reference",
+          "governingBody",
+          "determinationDate",
+          "notificationAcm",
+          "concernsActivities",
+          "publicInterestCategories",
+          "rationale",
+          "nextEvaluation",
           "status",
           "administrationId"
         ],
         "properties": {
-          "kenmerk": {
+          "reference": {
             "type": "string",
             "description": "Raadsbesluit reference.",
             "example": "Raadsbesluit 2025-184",
             "title": "Kenmerk"
           },
-          "bestuursorgaan": {
+          "governingBody": {
             "type": "string",
             "description": "Bestuursorgaan that passed the ABB.",
             "title": "Bestuursorgaan"
           },
-          "vaststellingsdatum": {
+          "determinationDate": {
             "type": "string",
             "format": "date",
             "description": "Raad-vote date.",
             "title": "Vaststellingsdatum"
           },
-          "publicatieGemeenteblad": {
+          "publicationMunicipalGazette": {
             "type": "string",
             "nullable": true,
             "description": "Gemeenteblad reference (e.g. gmb-2021-401892).",
             "title": "Publicatie Gemeenteblad"
           },
-          "publicatieDatum": {
+          "publicationDate": {
             "type": "string",
             "format": "date",
             "nullable": true,
@@ -979,27 +928,27 @@
             },
             "title": "Drop Verification"
           },
-          "kennisgevingAcm": {
+          "notificationAcm": {
             "type": "object",
             "description": "ACM notification status.",
             "required": [
-              "ingediend"
+              "submitted"
             ],
             "properties": {
-              "ingediend": {
+              "submitted": {
                 "type": "boolean",
                 "default": false,
                 "title": "Ingediend",
                 "description": "Indicates whether ngediend applies."
               },
-              "datum": {
+              "date": {
                 "type": "string",
                 "format": "date",
                 "nullable": true,
                 "title": "Datum",
                 "description": "The date and time for datum."
               },
-              "kenmerk": {
+              "reference": {
                 "type": "string",
                 "nullable": true,
                 "example": "ACM/IN/621004",
@@ -1009,7 +958,7 @@
             },
             "title": "Kennisgeving Acm"
           },
-          "betreftActiviteiten": {
+          "concernsActivities": {
             "type": "array",
             "description": "FK array of CommercialActivity.id records exempted by this ABB.",
             "items": {
@@ -1017,7 +966,7 @@
             },
             "title": "Betreft Activiteiten"
           },
-          "publiekBelangCategorieen": {
+          "publicInterestCategories": {
             "type": "array",
             "description": "Public-interest categories per VNG handreiking.",
             "items": {
@@ -1037,12 +986,12 @@
             },
             "title": "Publiek Belang Categorieen"
           },
-          "motivering": {
+          "rationale": {
             "type": "string",
             "description": "Reasoned justification for public interest (VNG-format).",
             "title": "Motivering"
           },
-          "evaluatieRitme": {
+          "evaluationCadence": {
             "type": "string",
             "enum": [
               "jaarlijks",
@@ -1053,7 +1002,7 @@
             "default": "tweejaarlijks",
             "title": "Evaluatie Ritme"
           },
-          "volgendeEvaluatie": {
+          "nextEvaluation": {
             "type": "string",
             "format": "date",
             "description": "Next scheduled evaluation date (auto-calculated from vaststellingsdatum + evaluatieRitme).",
@@ -1062,9 +1011,9 @@
           "status": {
             "type": "string",
             "enum": [
-              "concept",
+              "draft",
               "raadsvoorstel",
-              "raadsbesluit",
+              "councilResolution",
               "publicatie",
               "acm-notified",
               "bezwaar",
@@ -1074,33 +1023,33 @@
               "intrekking"
             ],
             "description": "Workflow state. Geldig requires publicatieDatum + kennisgevingAcm.ingediend.",
-            "default": "concept",
+            "default": "draft",
             "title": "Status"
           },
-          "bezwaarTermijnVerstreken": {
+          "objectionTermElapsed": {
             "type": "boolean",
             "description": "True when the 6-week bezwaarschrift period has expired.",
             "default": false,
             "title": "Bezwaar Termijn Verstreken"
           },
-          "bestuursrechtelijkeProcedures": {
+          "administrativeLawProcedures": {
             "type": "array",
             "description": "References to bezwaarschrift / administratief beroep records.",
             "items": {
               "type": "object",
               "properties": {
-                "kenmerk": {
+                "reference": {
                   "type": "string",
                   "title": "Kenmerk",
                   "description": "The kenmerk."
                 },
-                "datum": {
+                "date": {
                   "type": "string",
                   "format": "date",
                   "title": "Datum",
                   "description": "The date and time for datum."
                 },
-                "omschrijving": {
+                "description": {
                   "type": "string",
                   "title": "Omschrijving",
                   "description": "The omschrijving."
@@ -1110,7 +1059,7 @@
             "default": [],
             "title": "Bestuursrechtelijke Procedures"
           },
-          "raadsBesluitId": {
+          "councilDecisionId": {
             "type": "string",
             "nullable": true,
             "description": "Optional FK or freeform reference to bookkeeping-governance raads-besluit (Phase 3).",
@@ -1124,14 +1073,14 @@
         },
         "x-openregister-lifecycle": {
           "field": "status",
-          "initialState": "concept",
+          "initialState": "draft",
           "retention": {
             "rule": "selectielijst:5.1.2",
             "period": "P7Y",
             "description": "ABB retained 7 years per Mededingingswet bewaartermijn."
           },
           "states": {
-            "concept": {
+            "draft": {
               "label": "Concept",
               "description": "Draft ABB."
             },
@@ -1139,7 +1088,7 @@
               "label": "Raadsvoorstel",
               "description": "Submitted as raadsvoorstel."
             },
-            "raadsbesluit": {
+            "councilResolution": {
               "label": "Raadsbesluit",
               "description": "Passed by raad / Provinciale Staten."
             },
@@ -1174,17 +1123,17 @@
           },
           "transitions": {
             "submit": {
-              "from": "concept",
+              "from": "draft",
               "to": "raadsvoorstel",
               "label": "Submit raadsvoorstel"
             },
             "pass": {
               "from": "raadsvoorstel",
-              "to": "raadsbesluit",
+              "to": "councilResolution",
               "label": "Pass raadsbesluit"
             },
             "publish": {
-              "from": "raadsbesluit",
+              "from": "councilResolution",
               "to": "publicatie",
               "label": "Publish in gemeenteblad"
             },
@@ -1218,15 +1167,6 @@
               "to": "intrekking",
               "label": "Withdraw"
             }
-          }
-        },
-        "x-openregister-relations": {
-          "activities": {
-            "localField": "betreftActiviteiten",
-            "relatedSchema": "CommercialActivity",
-            "relatedField": "id",
-            "cardinality": "many-to-many",
-            "description": "CommercialActivity records exempted by this ABB."
           }
         },
         "x-openregister-rbac": {
@@ -1285,6 +1225,10 @@
             "description": "When an ABB enters intrekking or herziening, flag dependent CommercialActivity records (those whose exemptionBesluitId points at this ABB) for operator review (REQ-WMO-005 §dependents).",
             "handler": "OCA\\Shillinq\\Service\\AbbLifecycleService::flagDependentActivities"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Public Interest Decision is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ACMReport": {
@@ -1300,7 +1244,7 @@
           "period",
           "format",
           "generatedAt",
-          "activiteiten",
+          "activities",
           "administrationId",
           "status"
         ],
@@ -1315,10 +1259,10 @@
           "format": {
             "type": "string",
             "enum": [
-              "ACM-standaardformulier-mo-2024"
+              "acm-standard_form-mo-2024"
             ],
             "description": "Report format version (REQ-WMO-006).",
-            "default": "ACM-standaardformulier-mo-2024",
+            "default": "acm-standard_form-mo-2024",
             "title": "Format"
           },
           "generatedAt": {
@@ -1327,7 +1271,7 @@
             "title": "Generated At",
             "description": "The date and time for generated at."
           },
-          "activiteiten": {
+          "activities": {
             "type": "array",
             "description": "Per-activity reporting line.",
             "items": {
@@ -1335,9 +1279,9 @@
               "required": [
                 "commercialActivityId",
                 "code",
-                "omzet",
-                "integraleKostprijs",
-                "kostendekkingsratio",
+                "revenue",
+                "integralCostPrice",
+                "costRecoveryRatio",
                 "compliant"
               ],
               "properties": {
@@ -1351,24 +1295,24 @@
                   "title": "Code",
                   "description": "The classification or reference code."
                 },
-                "naam": {
+                "name": {
                   "type": "string",
                   "title": "Naam",
                   "description": "The naam."
                 },
-                "omzet": {
+                "revenue": {
                   "type": "number",
                   "minimum": 0,
                   "title": "Omzet",
                   "description": "The numeric value for omzet."
                 },
-                "integraleKostprijs": {
+                "integralCostPrice": {
                   "type": "number",
                   "minimum": 0,
                   "title": "Integrale Kostprijs",
                   "description": "The numeric value for integrale kostprijs."
                 },
-                "kostendekkingsratio": {
+                "costRecoveryRatio": {
                   "type": "number",
                   "description": "omzet / integraleKostprijs.",
                   "title": "Kostendekkingsratio"
@@ -1378,7 +1322,7 @@
                   "title": "Compliant",
                   "description": "Indicates whether compliant applies."
                 },
-                "abbReferentie": {
+                "abbReference": {
                   "type": "string",
                   "nullable": true,
                   "title": "Abb Referentie",
@@ -1388,7 +1332,7 @@
             },
             "title": "Activiteiten"
           },
-          "samenvatting": {
+          "summary": {
             "type": "string",
             "nullable": true,
             "description": "Narrative summary appended to the report.",
@@ -1406,12 +1350,12 @@
             "items": {
               "type": "object",
               "properties": {
-                "kenmerk": {
+                "reference": {
                   "type": "string",
                   "title": "Kenmerk",
                   "description": "The kenmerk."
                 },
-                "motiveringExcerpt": {
+                "rationaleExcerpt": {
                   "type": "string",
                   "title": "Motivering Excerpt",
                   "description": "The motivering excerpt."
@@ -1420,13 +1364,13 @@
             },
             "title": "Abb List"
           },
-          "ondertekenaar": {
+          "signatory": {
             "type": "string",
             "nullable": true,
             "description": "Nextcloud user-id of the concerncontroller who signed.",
             "title": "Ondertekenaar"
           },
-          "ondertekendOp": {
+          "signedOn": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
@@ -1500,20 +1444,20 @@
             "description": "Mirror of the decidesk decision outcome (REQ-SIGN-002).",
             "title": "Decision Outcome"
           },
-          "verzondenAanAcm": {
+          "sentInAcm": {
             "type": "boolean",
             "default": false,
             "description": "True after submission to ACM (or generation of submission-ready package).",
             "title": "Verzonden Aan Acm"
           },
-          "verzondenAanAcmOp": {
+          "sentInAcmOn": {
             "type": "string",
             "format": "date-time",
             "nullable": true,
             "title": "Verzonden Aan Acm Op",
             "description": "The verzonden aan acm op."
           },
-          "publicatieGemeenteblad": {
+          "publicationMunicipalGazette": {
             "type": "string",
             "nullable": true,
             "description": "Optional gemeenteblad publication reference for the report itself.",
@@ -1522,7 +1466,8 @@
           "administrationId": {
             "type": "string",
             "title": "Administration ID",
-            "description": "The date and time for administration id."
+            "description": "The date and time for administration id.",
+            "$ref": "Administration"
           },
           "status": {
             "type": "string",
@@ -1578,14 +1523,6 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "administration": {
-            "localField": "administrationId",
-            "relatedSchema": "Administration",
-            "relatedField": "id",
-            "cardinality": "many-to-one"
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "concerncontroller": {
@@ -1627,9 +1564,13 @@
         },
         "x-openregister-notifications": {
           "signingStatusSigned": {
-            "trigger": "updated",
-            "conditions": {
-              "signingStatus": "signed"
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "signingStatus",
+                "operator": "equals",
+                "value": "signed"
+              }
             },
             "recipients": [
               {
@@ -1637,7 +1578,7 @@
                 "field": "owner"
               },
               {
-                "kind": "acl",
+                "kind": "object-acl",
                 "permission": "manage"
               }
             ],
@@ -1652,9 +1593,13 @@
             "metadataOnly": true
           },
           "signingStatusDeclined": {
-            "trigger": "updated",
-            "conditions": {
-              "signingStatus": "declined"
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "signingStatus",
+                "operator": "equals",
+                "value": "declined"
+              }
             },
             "recipients": [
               {
@@ -1662,7 +1607,7 @@
                 "field": "owner"
               },
               {
-                "kind": "acl",
+                "kind": "object-acl",
                 "permission": "manage"
               }
             ],
@@ -1677,9 +1622,13 @@
             "metadataOnly": true
           },
           "decisionOutcomeApproved": {
-            "trigger": "updated",
-            "conditions": {
-              "decisionOutcome": "approved"
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "decisionOutcome",
+                "operator": "equals",
+                "value": "approved"
+              }
             },
             "recipients": [
               {
@@ -1687,24 +1636,28 @@
                 "field": "owner"
               },
               {
-                "kind": "acl",
+                "kind": "object-acl",
                 "permission": "manage"
               }
             ],
             "subject": {
-              "nl": "ACM-rapport goedgekeurd door concerncontroller",
+              "nl": "ACM-rapport approved door concerncontroller",
               "en": "ACM report approved by concerncontroller"
             },
             "body": {
-              "nl": "Het ACM-rapport voor periode {{period}} is goedgekeurd via decidesk.",
+              "nl": "Het ACM-rapport voor periode {{period}} is approved via decidesk.",
               "en": "The ACM report for period {{period}} was approved via decidesk."
             },
             "metadataOnly": true
           },
           "decisionOutcomeRejected": {
-            "trigger": "updated",
-            "conditions": {
-              "decisionOutcome": "rejected"
+            "trigger": {
+              "type": "updated",
+              "condition": {
+                "field": "decisionOutcome",
+                "operator": "equals",
+                "value": "rejected"
+              }
             },
             "recipients": [
               {
@@ -1712,7 +1665,7 @@
                 "field": "owner"
               },
               {
-                "kind": "acl",
+                "kind": "object-acl",
                 "permission": "manage"
               }
             ],
@@ -1726,6 +1679,10 @@
             },
             "metadataOnly": true
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a ACM Report is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "AlertLog": {
@@ -1764,7 +1721,8 @@
           "commercialActivityId": {
             "type": "string",
             "description": "FK to the affected CommercialActivity.",
-            "title": "Commercial Activity ID"
+            "title": "Commercial Activity ID",
+            "$ref": "CommercialActivity"
           },
           "severity": {
             "type": "string",
@@ -1870,14 +1828,6 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "commercialActivity": {
-            "localField": "commercialActivityId",
-            "relatedSchema": "CommercialActivity",
-            "relatedField": "id",
-            "cardinality": "many-to-one"
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "concerncontroller": {
@@ -1925,6 +1875,10 @@
             "description": "Validate resolution notes are non-empty and write the operator's motivation onto resolutionNotes (REQ-WMO-007 §resolution).",
             "handler": "OCA\\Shillinq\\Service\\CrossSubsidyDetector::resolve"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Cross-Subsidy Alert is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "WMOAuditLog": {
@@ -1953,7 +1907,7 @@
               "activity-created",
               "activity-updated",
               "ikp-calculated",
-              "ikp-definitief-signed",
+              "ikp-final-signed",
               "split-applied",
               "split-overridden",
               "abb-status-change",
@@ -1978,7 +1932,7 @@
               "CommercialActivity",
               "IntegralCostPrice",
               "ActivityCostAllocation",
-              "AlgemeenBelangBesluit",
+              "GeneralInterestDecision",
               "ACMReport",
               "AlertLog",
               "MarketBenchmark"
@@ -2091,6 +2045,10 @@
             },
             "handler": "OCA\\Shillinq\\Service\\WmoAuditLogService::retentionExpiredState"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a WMO Audit Log is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "MarketBenchmark": {
@@ -2104,25 +2062,26 @@
         "type": "object",
         "required": [
           "commercialActivityId",
-          "peildatum",
-          "bron",
-          "bedrag",
-          "eenheid",
+          "referenceDate",
+          "source",
+          "amount",
+          "unit",
           "administrationId"
         ],
         "properties": {
           "commercialActivityId": {
             "type": "string",
             "title": "Commercial Activity ID",
-            "description": "The identifier of the associated commercial activity."
+            "description": "The identifier of the associated commercial activity.",
+            "$ref": "CommercialActivity"
           },
-          "peildatum": {
+          "referenceDate": {
             "type": "string",
             "format": "date",
             "title": "Peildatum",
             "description": "The date and time for peildatum."
           },
-          "bron": {
+          "source": {
             "type": "string",
             "enum": [
               "offerte",
@@ -2135,24 +2094,24 @@
             "title": "Bron",
             "description": "The bron."
           },
-          "bedrag": {
+          "amount": {
             "type": "number",
             "minimum": 0,
             "description": "Benchmark price in EUR.",
             "title": "Bedrag"
           },
-          "eenheid": {
+          "unit": {
             "type": "string",
             "description": "Unit (must match IKP eenheidLabel for comparability).",
             "title": "Eenheid"
           },
-          "concurrentNaam": {
+          "competitorName": {
             "type": "string",
             "nullable": true,
             "description": "Name of the competing provider (for offerte/prijslijst).",
             "title": "Concurrent Naam"
           },
-          "toelichting": {
+          "notes": {
             "type": "string",
             "nullable": true,
             "title": "Toelichting",
@@ -2162,14 +2121,6 @@
             "type": "string",
             "title": "Administration ID",
             "description": "The date and time for administration id."
-          }
-        },
-        "x-openregister-relations": {
-          "commercialActivity": {
-            "localField": "commercialActivityId",
-            "relatedSchema": "CommercialActivity",
-            "relatedField": "id",
-            "cardinality": "many-to-one"
           }
         },
         "x-openregister-rbac": {
@@ -2201,6 +2152,10 @@
             "description": "Phase 3 (REQ-WMO-012): when a MarketBenchmark is created, recompute the bevoordeling-risk for the linked CommercialActivity's most recent IKP. If gehanteerdTarief < benchmark median × 0.85 while gehanteerdTarief >= kostprijsPerEenheid, emit a HIGH-severity bevoordeling-risk AlertLog (Art. 25j Mededingingswet).",
             "handler": "OCA\\Shillinq\\Service\\CrossSubsidyDetector::detectBevoordelingRisk"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Market Benchmark is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       }
     }
@@ -2215,24 +2170,24 @@
         "lifecycleState": "archived"
       },
       "code": "MO-SP-014",
-      "naam": "Dansschool de Maten",
-      "bestuursorgaan": "Gemeente Apeldoorn",
-      "organisatieonderdeel": "Afdeling Cultuur & Erfgoed",
-      "beschrijving": "Verhuur zaalruimte voor commerciële danslessen",
-      "marktsegment": "privédansscholen Apeldoorn",
+      "name": "Dansschool de Maten",
+      "governingBody": "Gemeente Apeldoorn",
+      "organisationalUnit": "Afdeling Cultuur & Erfgoed",
+      "description": "Verhuur zaalruimte voor commerciële danslessen",
+      "marketSegment": "privédansscholen Apeldoorn",
       "concurrenten": [
         "Dansacademie Sint-Hubert"
       ],
-      "startDatum": "2024-01-15",
-      "eindDatum": "2025-12-31",
-      "kostprijsMethode": "integrale-kostprijs-art-25i",
-      "kostenplaatsCode": "K-SP-014",
-      "kostendragerCode": "D-MO-SP-014",
+      "startDate": "2024-01-15",
+      "endDate": "2025-12-31",
+      "costPriceMethod": "integral-costprice-art-25i",
+      "costCentreCode": "K-SP-014",
+      "costObjectCode": "D-MO-SP-014",
       "isExempted": false,
-      "acmMelding": {
-        "ingediend": true,
-        "datum": "2024-02-01",
-        "kenmerk": "ACM/UIT/498321"
+      "acmReport": {
+        "submitted": true,
+        "date": "2024-02-01",
+        "reference": "ACM/UIT/498321"
       },
       "administrationId": "adm-gemeente-apeldoorn",
       "state": "closed"
@@ -2246,32 +2201,32 @@
         "lifecycleState": "archived"
       },
       "commercialActivityId": "ca-mo-sp-014",
-      "periode": "2024-YTD",
-      "berekendOp": "2025-03-31T04:00:00Z",
-      "status": "definitief",
+      "period": "2024-YTD",
+      "calculatedOn": "2025-03-31T04:00:00Z",
+      "status": "final",
       "componenten": {
-        "directeLoonkosten": 42000,
-        "directeMaterialen": 8500,
-        "directeAfschrijvingen": 6200,
+        "directPayrollCost": 42000,
+        "directMaterials": 8500,
+        "directDepreciations": 6200,
         "indirecteOverhead": {
           "huisvesting": 9100,
           "ict": 1800,
           "directieEnStaf": 3400,
           "facilitair": 1200
         },
-        "vermogenskosten": 2700,
-        "winstopslag": 3100
+        "capitalCost": 2700,
+        "profitMarkup": 3100
       },
-      "totaleKosten": 78000,
-      "verkochteEenheden": 312,
-      "eenheidLabel": "dagdeel-zaalhuur",
-      "kostprijsPerEenheid": 250,
-      "gehanteerdTarief": 280,
+      "totalCost": 78000,
+      "soldUnits": 312,
+      "unitLabel": "dagdeel-zaalhuur",
+      "costPricePerUnit": 250,
+      "appliedRate": 280,
       "marge": 30,
       "margePercentage": 12,
       "compliant": true,
-      "definitiefSignedBy": "concerncontroller",
-      "definitiefSignedAt": "2025-03-31T04:00:00Z",
+      "finalSignedBy": "concerncontroller",
+      "finalSignedAt": "2025-03-31T04:00:00Z",
       "administrationId": "adm-gemeente-apeldoorn"
     },
     {
@@ -2287,20 +2242,20 @@
       "originalAmount": 12000,
       "splits": [
         {
-          "kostendrager": "D-PUBL-NM-100",
+          "costObject": "D-PUBL-NM-100",
           "ratio": 0.6,
           "amount": 7200,
-          "dimensie": "PUBL"
+          "dimension": "PUBL"
         },
         {
-          "kostendrager": "D-MO-SP-014",
+          "costObject": "D-MO-SP-014",
           "ratio": 0.4,
           "amount": 4800,
-          "dimensie": "MO"
+          "dimension": "MO"
         }
       ],
-      "verdeelsleutel": "odr-bbv-taakveld-0-4-2024",
-      "automatischToegepast": true,
+      "allocationKey": "odr-bbv-taakveld-0-4-2024",
+      "automaticApplied": true,
       "postingDate": "2024-09-30",
       "materialised": false,
       "administrationId": "adm-gemeente-apeldoorn",

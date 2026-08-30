@@ -9,7 +9,7 @@
 				{
 					"id": "AccountingFrameworks",
 					"label": "Framework Configuration",
-					"icon": "Earth",
+					"icon": "CogOutline",
 					"route": "AccountingFrameworks",
 					"order": 10
 				},
@@ -37,7 +37,7 @@
 				{
 					"id": "FrameworkElections",
 					"label": "Framework Election",
-					"icon": "GavelOutline",
+					"icon": "Gavel",
 					"route": "FrameworkElections",
 					"order": 50
 				}
@@ -83,7 +83,7 @@
 				"auditTrail": true,
 				"sidebarProps": {
 					"tabs": [
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]
@@ -136,7 +136,7 @@
 				"auditTrail": true,
 				"sidebarProps": {
 					"tabs": [
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]
@@ -195,7 +195,7 @@
 						{"id": "documents", "label": "Workpapers", "icon": "FileDocumentOutline", "order": 80, "widgets": [
 							{"type": "data", "componentName": "openregister-file-references", "props": {"register": "shillinq", "schema": "ReconciliationBridge", "objectId": ":id"}}
 						]},
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]
@@ -248,7 +248,7 @@
 				"auditTrail": true,
 				"sidebarProps": {
 					"tabs": [
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]
@@ -289,11 +289,11 @@
 					{"key": "primaryFramework", "label": "Primary framework", "type": "string"},
 					{"key": "rjVariant", "label": "RJ variant", "type": "string"},
 					{"key": "complyOrExplainMotivation", "label": "Comply-or-explain", "type": "string"},
-					{"key": "sizeCriteriaBalanstotaal", "label": "Balanstotaal", "type": "number"},
-					{"key": "sizeCriteriaNettoOmzet", "label": "Netto-omzet", "type": "number"},
-					{"key": "sizeCriteriaGemiddeldWerknemers", "label": "Gem. werknemers", "type": "number"},
+					{"key": "sizeCriteriaBalanceSheetTotal", "label": "Balanstotaal", "type": "number"},
+					{"key": "sizeCriteriaNetRevenue", "label": "Netto-omzet", "type": "number"},
+					{"key": "sizeCriteriaAverageEmployees", "label": "Gem. werknemers", "type": "number"},
 					{"key": "sizeCriteriaBreachYears", "label": "Breach years", "type": "number"},
-					{"key": "avaBesluitReference", "label": "AVA-besluit", "type": "string"},
+					{"key": "avaDecisionReference", "label": "AVA-besluit", "type": "string"},
 					{"key": "effectiveFrom", "label": "Effective from", "type": "string"},
 					{"key": "state", "label": "State", "type": "string"}
 				],
@@ -303,7 +303,7 @@
 						{"id": "documents", "label": "AVA-besluit & evidence", "icon": "FileDocumentOutline", "order": 80, "widgets": [
 							{"type": "data", "componentName": "openregister-file-references", "props": {"register": "shillinq", "schema": "FrameworkElection", "objectId": ":id"}}
 						]},
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]

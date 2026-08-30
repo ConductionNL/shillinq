@@ -31,6 +31,7 @@
  */
 
 import { test, expect } from '@playwright/test'
+import { becomesVisible } from './becomes-visible.js'
 
 const APP = '/apps/shillinq'
 const ROUTE = '/settings/deadline-calendar'
@@ -48,14 +49,19 @@ test.describe('compliance-deadline-calendar — per-user category toggles (REQ-C
 		page.setViewportSize({ width: 1600, height: 1200 })
 	})
 
-	test('renders the four deadline categories with AR opt-in off by default', async ({ page }) => {
+	test('renders the four deadline categories with AR opt-in off by default', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}${ROUTE}`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissWizard(page)
 
 		const filing = page.getByTestId('deadline-category-filing')
-		const deployed = await filing.isVisible().catch(() => false)
-		test.skip(!deployed, 'deadline-calendar settings page not deployed on this build')
+		const deployed = await becomesVisible(filing)
+		test.skip(
+			!deployed,
+			'deadline-calendar settings page not deployed on this build',
+		)
 
 		await expect(page.getByTestId('deadline-category-payment-run')).toBeVisible()
 		await expect(page.getByTestId('deadline-category-ar-due')).toBeVisible()
@@ -67,18 +73,41 @@ test.describe('compliance-deadline-calendar — per-user category toggles (REQ-C
 		await expect(page.getByTestId('deadline-lead-filing')).toBeVisible()
 	})
 
-	test('toggling the payment-run category off saves through the settings endpoint', async ({ page }) => {
+	test('toggling the payment-run category off saves through the settings endpoint', async ({
+		page,
+	}) => {
 		await page.goto(`${APP}${ROUTE}`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissWizard(page)
 
 		const toggle = page.getByTestId('deadline-toggle-payment-run')
-		const deployed = await toggle.isVisible().catch(() => false)
-		test.skip(!deployed, 'deadline-calendar settings page not deployed on this build')
+		const deployed = await becomesVisible(toggle)
+		test.skip(
+			!deployed,
+			'deadline-calendar settings page not deployed on this build',
+		)
 
-		await toggle.click()
+		// Click the SWITCH SURFACE, not the input. `data-testid` falls through
+		// NcCheckboxRadioSwitch onto its <input>, which @nextcloud/vue 9 renders
+		// underneath a styled `.checkbox-radio-switch__content` span. The input
+		// is technically visible, so Playwright does not re-target — it just
+		// retried the click for the full 60s while the span reported
+		// "intercepts pointer events". The span is what a user actually clicks.
+		const switchSurface = page
+			.getByTestId('deadline-category-payment-run')
+			.locator('.checkbox-radio-switch__content')
+			.first()
+
+		const before = await toggle.isChecked()
+		await switchSurface.click()
+		// Assert the toggle actually moved before saving — otherwise a POST of
+		// an unchanged payload would still return 200 and this test would pass
+		// without having toggled anything.
+		await expect(toggle).toBeChecked({ checked: !before })
+
 		const saveResponse = page.waitForResponse(
-			(response) => response.url().includes('/api/deadline-calendar/settings')
+			(response) =>
+				response.url().includes('/api/deadline-calendar/settings')
 				&& response.request().method() === 'POST',
 		)
 		await page.getByTestId('deadline-settings-save').click()
@@ -86,7 +115,8 @@ test.describe('compliance-deadline-calendar — per-user category toggles (REQ-C
 		expect(response.ok()).toBeTruthy()
 
 		// Restore the default so the test stays idempotent.
-		await toggle.click()
+		await switchSurface.click()
+		await expect(toggle).toBeChecked({ checked: before })
 		await page.getByTestId('deadline-settings-save').click()
 	})
 })

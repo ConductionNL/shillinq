@@ -6,13 +6,13 @@
  Task 4 / REQ-VPL-011).
 
  Renders the declarative `committedVsRealisedPerBudgetLine` aggregation
- declared on Verplichtingsregel (geautoriseerd / verplicht / gerealiseerd /
+ declared on CommitmentLine (geautoriseerd / verplicht / gerealiseerd /
  vrij per budget coderingscombinatie) and lets a controller drill from a
- budget line into its underlying Verplichting commitments. Reads through
+ budget line into its underlying Commitment records. Reads through
  OpenRegister's existing aggregation + list API — no bespoke shillinq
  controller/endpoint (REQ-VPL-011: "no parallel PHP reporting service").
 
- @spec openspec/changes/verplichtingen-commitment-accounting/specs/bookkeeping-verplichtingenadministratie/spec.md#req-vpl-011
+ @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
 -->
 <template>
 	<NcAppContent>
@@ -22,17 +22,29 @@
 					{{ t('shillinq', 'Committed vs. realised per budget line') }}
 				</h2>
 				<p class="budget-line-commitments__description">
-					{{ t('shillinq', 'Per-budget-line breakdown of authorized, committed, realised and available budget, drilling down to the underlying commitments (Verplichtingen).') }}
+					{{
+						t(
+							'shillinq',
+							'Per-budget-line breakdown of authorized, committed, realised and available budget, drilling down to the underlying commitments.',
+						)
+					}}
 				</p>
 			</header>
 
 			<section class="budget-line-commitments__body">
-				<NcLoadingIcon v-if="loading"
+				<NcLoadingIcon
+					v-if="loading"
 					:size="32"
 					:name="t('shillinq', 'Loading budget lines')" />
-				<NcEmptyContent v-else-if="!rows.length"
+				<NcEmptyContent
+					v-else-if="!rows.length"
 					:name="t('shillinq', 'No budget lines')"
-					:description="t('shillinq', 'No Verplichtingsregel records exist yet. Approve a purchase order or sign a contract to materialise a commitment.')" />
+					:description="
+						t(
+							'shillinq',
+							'No commitment line records exist yet. Approve a purchase order or sign a contract to materialise a commitment.',
+						)
+					" />
 				<table v-else class="budget-line-commitments__table">
 					<thead>
 						<tr>
@@ -48,23 +60,33 @@
 							<th scope="col">
 								{{ t('shillinq', 'GL account') }}
 							</th>
-							<th scope="col" class="budget-line-commitments__amount-col">
+							<th
+								scope="col"
+								class="budget-line-commitments__amount-col">
 								{{ t('shillinq', 'Authorized') }}
 							</th>
-							<th scope="col" class="budget-line-commitments__amount-col">
+							<th
+								scope="col"
+								class="budget-line-commitments__amount-col">
 								{{ t('shillinq', 'Committed') }}
 							</th>
-							<th scope="col" class="budget-line-commitments__amount-col">
+							<th
+								scope="col"
+								class="budget-line-commitments__amount-col">
 								{{ t('shillinq', 'Realised') }}
 							</th>
-							<th scope="col" class="budget-line-commitments__amount-col">
+							<th
+								scope="col"
+								class="budget-line-commitments__amount-col">
 								{{ t('shillinq', 'Available') }}
 							</th>
 						</tr>
 					</thead>
 					<tbody>
-						<template v-for="row in rows">
-							<tr :key="row.key"
+						<!-- Vue 3 requires the v-for key on the <template> itself; the
+						     Vue 2 spelling put one on each child and is a compile error. -->
+						<template v-for="row in rows" :key="row.key">
+							<tr
 								class="budget-line-commitments__row"
 								data-testid="budget-line-row"
 								tabindex="0"
@@ -73,35 +95,65 @@
 								@click="toggleDrilldown(row)"
 								@keyup.enter="toggleDrilldown(row)">
 								<th scope="row">
-									{{ row.programma || '—' }}
+									{{ row.programme || '—' }}
 								</th>
-								<td>{{ row.kostenplaats || '—' }}</td>
-								<td>{{ row.boekjaar ?? '—' }}</td>
-								<td>{{ row.grootboekrekening || '—' }}</td>
+								<td>{{ row.cost_centre || '—' }}</td>
+								<td>{{ row.financial_year ?? '—' }}</td>
+								<td>{{ row.general_ledger_account || '—' }}</td>
 								<td class="budget-line-commitments__amount-cell">
 									{{ formatAmount(row.geautoriseerd) }}
 								</td>
 								<td class="budget-line-commitments__amount-cell">
-									{{ formatAmount(row.verplicht) }}
+									{{ formatAmount(row.mandatory) }}
 								</td>
 								<td class="budget-line-commitments__amount-cell">
 									{{ formatAmount(row.gerealiseerd) }}
 								</td>
-								<td class="budget-line-commitments__amount-cell"
-									:class="{ 'budget-line-commitments__amount-cell--negative': row.vrij < 0 }">
+								<td
+									class="budget-line-commitments__amount-cell"
+									:class="{
+										'budget-line-commitments__amount-cell--negative':
+											row.vrij < 0,
+									}">
 									{{ formatAmount(row.vrij) }}
 								</td>
 							</tr>
-							<tr v-if="expandedKey === row.key" :key="row.key + '-drilldown'" class="budget-line-commitments__drilldown-row">
+							<tr
+								v-if="expandedKey === row.key"
+								class="budget-line-commitments__drilldown-row">
 								<td colspan="8">
-									<NcLoadingIcon v-if="drilldownLoading" :size="20" />
-									<p v-else-if="!drilldownItems.length" class="budget-line-commitments__drilldown-empty">
-										{{ t('shillinq', 'No underlying commitments found for this line.') }}
+									<NcLoadingIcon
+										v-if="drilldownLoading"
+										:size="20" />
+									<p
+										v-else-if="!drilldownItems.length"
+										class="budget-line-commitments__drilldown-empty">
+										{{
+											t(
+												'shillinq',
+												'No underlying commitments found for this line.',
+											)
+										}}
 									</p>
-									<ul v-else class="budget-line-commitments__drilldown-list" data-testid="budget-line-drilldown">
-										<li v-for="item in drilldownItems" :key="item.id || item.verplichting">
-											<span class="budget-line-commitments__drilldown-verplichting">{{ item.verplichting }}</span>
-											<span class="budget-line-commitments__drilldown-amount">{{ formatAmount(item.bedrag_excl_btw) }}</span>
+									<ul
+										v-else
+										class="budget-line-commitments__drilldown-list"
+										data-testid="budget-line-drilldown">
+										<li
+											v-for="item in drilldownItems"
+											:key="item.id || item.commitment">
+											<span
+												class="budget-line-commitments__drilldown-commitment"
+												>{{ item.commitment }}</span
+											>
+											<span
+												class="budget-line-commitments__drilldown-amount"
+												>{{
+													formatAmount(
+														item.amount_excl_vat,
+													)
+												}}</span
+											>
 										</li>
 									</ul>
 								</td>
@@ -109,7 +161,10 @@
 						</template>
 					</tbody>
 				</table>
-				<p v-if="errorMessage" class="budget-line-commitments__error" role="alert">
+				<p
+					v-if="errorMessage"
+					class="budget-line-commitments__error"
+					role="alert">
 					{{ errorMessage }}
 				</p>
 			</section>
@@ -118,10 +173,16 @@
 </template>
 
 <script>
-import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
-import { generateUrl } from '@nextcloud/router'
 import axios from '@nextcloud/axios'
-import { normaliseBudgetLineRows, formatAmount, drilldownFilters } from './budgetLineCommitmentsHelpers.js'
+import { generateUrl } from '@nextcloud/router'
+import { NcAppContent, NcEmptyContent, NcLoadingIcon } from '@nextcloud/vue'
+import {
+	drilldownFilters,
+	formatAmount,
+	normaliseBudgetLineRows,
+} from './budgetLineCommitmentsHelpers.js'
+
+const REGISTER_SLUG = 'shillinq'
 
 export default {
 	name: 'BudgetLineCommitments',
@@ -140,6 +201,7 @@ export default {
 			expandedKey: null,
 			drilldownLoading: false,
 			drilldownItems: [],
+			administrationId: '',
 		}
 	},
 
@@ -149,36 +211,97 @@ export default {
 
 	methods: {
 		formatAmount,
-		/** @spec openspec/changes/verplichtingen-commitment-accounting/specs/bookkeeping-verplichtingenadministratie/spec.md#req-vpl-011 */
+
+		/**
+		 * Resolve the caller's active administration.
+		 *
+		 * The aggregation is scoped by the CALLER, not by its declaration. It
+		 * used to declare `administrationId: "@self.administrationId"`, which
+		 * is not a placeholder OpenRegister implements — it was left literal,
+		 * matched nothing, and the page showed an empty state over live data
+		 * (#1216). A declaration cannot name a per-caller value, so the filter
+		 * is passed from here instead.
+		 *
+		 * Returns '' when the context cannot be read, and loadRows() then
+		 * REFUSES to query rather than falling back to an unscoped call — an
+		 * unscoped aggregation would return every administration's figures,
+		 * which is worse than showing nothing.
+		 *
+		 * @return {Promise<string>} The active administration id, or ''.
+		 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
+		 */
+		async resolveAdministrationId() {
+			try {
+				const { data } = await axios.get(
+					generateUrl('/apps/shillinq/api/administrations/context'),
+				)
+				return (
+					data?.activeAdministrationId
+					|| data?.administrations?.[0]?.administrationId
+					|| ''
+				)
+			} catch {
+				return ''
+			}
+		},
+
+		/** @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md */
 		async loadRows() {
 			this.loading = true
 			this.errorMessage = ''
 			this.rows = []
 
 			try {
+				this.administrationId = await this.resolveAdministrationId()
+				if (!this.administrationId) {
+					// Deliberately not a fallback to an unscoped call: the
+					// declared filter no longer carries administrationId, so
+					// omitting it here would aggregate across every
+					// administration the register holds.
+					this.errorMessage = this.t(
+						'shillinq',
+						'No active administration — cannot scope budget lines.',
+					)
+					return
+				}
+
 				const url = generateUrl(
-					'/apps/shillinq/api/openregister/objects/Verplichtingsregel/aggregations/committedVsRealisedPerBudgetLine',
+					`/apps/openregister/api/objects/aggregations/${REGISTER_SLUG}/CommitmentLine/committedVsRealisedPerBudgetLine`,
 				)
-				const { data } = await axios.get(url)
+				// A NARROWING filter (openregister#2852): it may add a
+				// constraint and can never relax one the declaration sets.
+				const { data } = await axios.get(url, {
+					params: { 'filter[administrationId]': this.administrationId },
+				})
 				this.rows = normaliseBudgetLineRows(data)
 			} catch (error) {
 				const status = error?.response?.status
 				if (status === 404 || status === 501) {
-					this.errorMessage = this.t('shillinq', 'Aggregation endpoint unavailable on this OpenRegister build.')
+					this.errorMessage = this.t(
+						'shillinq',
+						'Aggregation endpoint unavailable on this OpenRegister build.',
+					)
 				} else if (status === 401 || status === 403) {
-					this.errorMessage = this.t('shillinq', 'Permission required to read budget-line data.')
+					this.errorMessage = this.t(
+						'shillinq',
+						'Permission required to read budget-line data.',
+					)
 				} else {
-					this.errorMessage = this.t('shillinq', 'Failed to load budget lines.')
+					this.errorMessage = this.t(
+						'shillinq',
+						'Failed to load budget lines.',
+					)
 				}
 			} finally {
 				this.loading = false
 			}
 		},
+
 		/**
 		 * Expand/collapse the drilldown for a budget-line row.
 		 *
 		 * @param {object} row Normalised budget-line row.
-		 * @spec openspec/changes/verplichtingen-commitment-accounting/specs/bookkeeping-verplichtingenadministratie/spec.md#req-vpl-011
+		 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
 		 */
 		async toggleDrilldown(row) {
 			if (this.expandedKey === row.key) {
@@ -192,14 +315,26 @@ export default {
 			this.drilldownItems = []
 
 			try {
-				const filters = drilldownFilters(row)
-				const params = {}
-				Object.keys(filters).forEach((key) => {
-					params[`filters[${key}]`] = filters[key]
-				})
-				const url = generateUrl('/apps/shillinq/api/openregister/objects/Verplichtingsregel')
+				// OpenRegister filters on BARE property params — `?programme=5.1
+				// &costCentre=FAC-2026`. This used to wrap them as
+				// `filters[programme]`, which the objects endpoint does not
+				// read: the request succeeded, matched everything, and then the
+				// unmatched wrapper keys were themselves treated as property
+				// filters that match nothing. Either way it came back
+				// `{"results":[],"total":0}` with HTTP 200 and the drilldown
+				// rendered "No underlying commitments found" over live rows.
+				// Control params keep their underscore (`_limit`); property
+				// filters are bare.
+				const params = { ...drilldownFilters(row), _limit: 100 }
+				const url = generateUrl(
+					`/apps/openregister/api/objects/${REGISTER_SLUG}/CommitmentLine`,
+				)
 				const { data } = await axios.get(url, { params })
-				const items = Array.isArray(data?.results) ? data.results : (Array.isArray(data) ? data : [])
+				const items = Array.isArray(data?.results)
+					? data.results
+					: Array.isArray(data)
+						? data
+						: []
 				this.drilldownItems = items
 			} catch (error) {
 				this.drilldownItems = []

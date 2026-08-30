@@ -206,15 +206,6 @@
             "save": "OCA\\Shillinq\\Guard\\BankReconciliationGuard::requireUnlockedAndValidDates"
           }
         },
-        "x-openregister-relations": {
-          "matches": {
-            "localField": "id",
-            "relatedSchema": "BankReconciliationMatch",
-            "relatedField": "reconciliationId",
-            "cardinality": "one-to-many",
-            "description": "The match pairs belonging to this reconciliation session."
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "bookkeeper": {
@@ -234,15 +225,15 @@
         "x-openregister-aggregations": {
           "countByStatus": {
             "field": "status",
-            "operation": "count",
-            "groupBy": "status",
+            "metric": "count",
+            "groupBy": ["status"],
             "description": "Number of reconciliation sessions per lifecycle status, for the index status filter and dashboard."
           }
         }
       },
       "BankReconciliationMatch": {
         "slug": "BankReconciliationMatch",
-        "icon": "BankTransferOutline",
+        "icon": "BankTransfer",
         "version": "0.1.0",
         "title": "Bank Reconciliation Match",
         "description": "One paired transaction: a bank-statement line matched to a journal entry (APTransaction, GLLine, or Payment). Auto-matching is deterministic by amount + date ± reference; ambiguous and orphaned items are flagged pending-review for operator resolution. Every decision is timestamped and attributed (REQ-BBR-002/003/004/008). The bank transaction is NOT embedded as a full object — only a reference key + cached amount are stored (design D3).",
@@ -260,7 +251,8 @@
             "type": "string",
             "description": "FK to the parent BankReconciliation.id.",
             "example": "reconciliation-2026-05-abc-checking",
-            "title": "Reconciliation ID"
+            "title": "Reconciliation ID",
+            "$ref": "BankReconciliation"
           },
           "bankTransactionRef": {
             "type": "string",
@@ -395,15 +387,6 @@
             "save": "OCA\\Shillinq\\Guard\\BankReconciliationGuard::requireParentUnlocked"
           }
         },
-        "x-openregister-relations": {
-          "reconciliation": {
-            "localField": "reconciliationId",
-            "relatedSchema": "BankReconciliation",
-            "relatedField": "id",
-            "cardinality": "many-to-one",
-            "description": "The parent reconciliation session."
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "bookkeeper": {
@@ -423,21 +406,30 @@
         "x-openregister-aggregations": {
           "approvedAmountTotal": {
             "description": "Sum of approved match amounts per reconciliation, used as the declarative basis for reconciledBalance = openingBalance + this sum (REQ-BBR-005). The cross-period balance write itself is performed by BankReconciliationGuard per ADR-031 Risk-3.",
-            "filter": "matchType = 'approved'",
-            "groupBy": "reconciliationId",
-            "operations": {
-              "approvedTotal": {
+            "filter": {
+              "matchType": "approved"
+            },
+            "groupBy": [
+              "reconciliationId"
+            ],
+            "metrics": [
+              {
+                "metric": "sum",
                 "field": "bankTransactionAmount",
-                "operation": "sum"
+                "as": "approvedTotal"
               }
-            }
+            ]
           },
           "countByType": {
             "field": "matchType",
-            "operation": "count",
-            "groupBy": "matchType",
+            "metric": "count",
+            "groupBy": ["matchType"],
             "description": "Number of matches per matchType, for the detail-page match summary."
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Bank Reconciliation Match is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       }
     }

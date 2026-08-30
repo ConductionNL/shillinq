@@ -38,16 +38,16 @@
             "type": "string",
             "description": "Discriminator selecting which type-specific detail register applies (REQ-PROV-001).",
             "enum": [
-              "pensioen",
-              "jubileum",
-              "herstructurering",
-              "garantie",
-              "milieu",
+              "pension",
+              "anniversary",
+              "restructuring",
+              "guarantee",
+              "environment",
               "claims",
-              "onderhoud",
-              "overig"
+              "maintenance",
+              "other"
             ],
-            "example": "garantie",
+            "example": "guarantee",
             "title": "Provision Type"
           },
           "description": {
@@ -233,37 +233,37 @@
             "example": 70000000.0,
             "title": "Prior Year Balance Total"
           },
-          "linkedPensioenvoorzieningDetail": {
+          "linkedPensionProvisionDetail": {
             "type": "string",
             "description": "FK to the PensioenvoorzieningDetail when provisionType=pensioen (REQ-PROV-014).",
             "nullable": true,
             "title": "Linked Pensioenvoorziening Detail"
           },
-          "linkedJubileumvoorzieningDetail": {
+          "linkedAnniversaryProvisionDetail": {
             "type": "string",
             "description": "FK to the JubileumvoorzieningDetail when provisionType=jubileum (REQ-PROV-011).",
             "nullable": true,
             "title": "Linked Jubileumvoorziening Detail"
           },
-          "linkedHerstructureringsvoorzieningDetail": {
+          "linkedRestructuringProvisionDetail": {
             "type": "string",
             "description": "FK to the HerstructureringsvoorzieningDetail when provisionType=herstructurering (REQ-PROV-005).",
             "nullable": true,
             "title": "Linked Herstructureringsvoorziening Detail"
           },
-          "linkedGarantievoorzieningDetail": {
+          "linkedGuaranteeProvisionDetail": {
             "type": "string",
             "description": "FK to the GarantievoorzieningDetail when provisionType=garantie (REQ-PROV-012).",
             "nullable": true,
             "title": "Linked Garantievoorziening Detail"
           },
-          "linkedMilieuvoorzieningDetail": {
+          "linkedEnvironmentProvisionDetail": {
             "type": "string",
             "description": "FK to the MilieuvoorzieningDetail when provisionType=milieu (REQ-PROV-013).",
             "nullable": true,
             "title": "Linked Milieuvoorziening Detail"
           },
-          "linkedClaimsVoorzieningDetail": {
+          "linkedClaimsProvisionDetail": {
             "type": "string",
             "description": "FK to the ClaimsVoorzieningDetail when provisionType=claims (REQ-PROV-006).",
             "nullable": true,
@@ -331,6 +331,10 @@
               "description": "Provision fully utilised or released; no further movements expected."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Provision is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ProvisionMovement": {
@@ -514,6 +518,10 @@
               }
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Provision Movement is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ContingentLiability": {
@@ -639,6 +647,10 @@
               "description": "Publish the contingent liability into the jaarrekening notes (REQ-PROV-015)."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Contingent Liability is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "PensioenvoorzieningDetail": {
@@ -724,6 +736,10 @@
             "example": "adm-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Pensioenvoorziening Detail is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "JubileumvoorzieningDetail": {
@@ -790,6 +806,10 @@
             "example": "adm-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Jubileumvoorziening Detail is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "HerstructureringsvoorzieningDetail": {
@@ -871,7 +891,7 @@
             "default": 0,
             "title": "Expected Onerous Contract Costs"
           },
-          "reorganisatieplanDocument": {
+          "reorganisationPlanDocument": {
             "type": "string",
             "description": "FK into docudesk for the reorganisatieplan document (REQ-PROV-005).",
             "nullable": true,
@@ -883,6 +903,10 @@
             "example": "adm-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Herstructureringsvoorziening Detail is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "GarantievoorzieningDetail": {
@@ -954,6 +978,10 @@
             "example": "adm-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Garantievoorziening Detail is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "MilieuvoorzieningDetail": {
@@ -972,7 +1000,7 @@
           "cleanupEstimate",
           "expertConsultant",
           "legallyRequiredCompletionDate",
-          "ontmantelingsVerplichting",
+          "decommissioningCommitment",
           "administrationId"
         ],
         "properties": {
@@ -1024,7 +1052,7 @@
             "nullable": true,
             "title": "Phased Execution Plan"
           },
-          "ontmantelingsVerplichting": {
+          "decommissioningCommitment": {
             "type": "boolean",
             "description": "Whether the obligation includes an ontmantelingsverplichting, in which case the cost is capitalised as a component of MVA per IAS 16 §16(c) / IFRS 16 (REQ-PROV-013).",
             "default": false,
@@ -1037,11 +1065,15 @@
             "example": "adm-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Milieuvoorziening Detail is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ClaimsVoorzieningDetail": {
         "slug": "ClaimsVoorzieningDetail",
-        "icon": "GavelOutline",
+        "icon": "Gavel",
         "version": "0.1.0",
         "title": "Claims Voorziening Detail",
         "description": "Type-specific detail register for claims- en geschillen-voorzieningen (IAS 37 §37, REQ-PROV-006). FK back to a Provision with provisionType=claims. legalAdviceMemo is mandatory and stored under restricted access (CFO / audit committee / accountant only) to preserve legal privilege. The activation guard blocks status=active when the memo FK is missing.",
@@ -1094,7 +1126,7 @@
               "arbeidsrecht",
               "IE-inbreuk",
               "belasting",
-              "overig"
+              "other"
             ],
             "example": "productaansprakelijkheid",
             "title": "Claim Type"
@@ -1129,6 +1161,10 @@
             "example": "adm-1",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Claims Voorziening Detail is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ProvisionDisclosureTabel": {
@@ -1164,7 +1200,7 @@
           "provisionType": {
             "type": "string",
             "description": "Aggregation key — provision type (REQ-PROV-008).",
-            "example": "garantie",
+            "example": "guarantee",
             "title": "Provision Type"
           },
           "count": {
@@ -1238,7 +1274,6 @@
         "x-openregister-aggregations": {
           "provisionDisclosureGeneration": {
             "description": "Declarative shape of the disclosure-table generation (REQ-PROV-008). Joins ProvisionMovement records per provisionType per period, computes the sum buckets and emits one ProvisionDisclosureTabel per (period, provisionType). When the engine cannot template the merge, the same arithmetic is rebuilt from ProvisionMovement + ContingentLiability via the real ObjectService API.",
-            "source": "ProvisionMovement",
             "join": {
               "from": "ProvisionMovement.provision",
               "through": "Provision",
@@ -1253,49 +1288,54 @@
               "Provision.provisionType",
               "ProvisionMovement.period"
             ],
-            "operations": {
-              "openingBalance": {
-                "operation": "sum",
+            "metrics": [
+              {
+                "metric": "sum",
                 "field": "openingBalance",
-                "target": "openingBalance"
+                "as": "openingBalance"
               },
-              "additions": {
-                "operation": "sum",
+              {
+                "metric": "sum",
                 "field": "additions",
-                "target": "additions"
+                "as": "additions"
               },
-              "used": {
-                "operation": "sum",
+              {
+                "metric": "sum",
                 "field": "usedDuringPeriod",
-                "target": "used"
+                "as": "used"
               },
-              "released": {
-                "operation": "sum",
+              {
+                "metric": "sum",
                 "field": "releasedUnused",
-                "target": "released"
+                "as": "released"
               },
-              "unwinding": {
-                "operation": "sum",
+              {
+                "metric": "sum",
                 "field": "unwindingOfDiscount",
-                "target": "unwinding"
+                "as": "unwinding"
               },
-              "estimatesChange": {
-                "operation": "sum",
+              {
+                "metric": "sum",
                 "field": "effectOfChangeInEstimate",
-                "target": "estimatesChange"
+                "as": "estimatesChange"
               },
-              "closingBalance": {
-                "operation": "sum",
+              {
+                "metric": "sum",
                 "field": "closingBalance",
-                "target": "closingBalance"
+                "as": "closingBalance"
               },
-              "count": {
-                "operation": "count",
+              {
+                "metric": "count",
                 "field": "provision",
-                "target": "count"
+                "as": "count"
               }
-            }
+            ],
+            "from": "ProvisionMovement"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Provision Disclosure Table is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       }
     },
@@ -1306,7 +1346,7 @@
           "schema": "Provision",
           "slug": "provision-garantie-standaard-2026"
         },
-        "provisionType": "garantie",
+        "provisionType": "guarantee",
         "description": "Waarborg op verkochte goederen 2026",
         "recognitionDate": "2026-01-01",
         "recognitionRationale": "Garantieclausule in algemene voorwaarden + 1.5% historische claim-rate (5-jaar gemiddelde)",
@@ -1334,7 +1374,7 @@
           "schema": "Provision",
           "slug": "provision-milieu-bodemsanering-rijnmond"
         },
-        "provisionType": "milieu",
+        "provisionType": "environment",
         "description": "Bodemsanering verontreinigde locatie Rijnmond per Wbb",
         "recognitionDate": "2025-01-01",
         "recognitionRationale": "Bodemsaneringsrapport Wbb fase 2 vastgesteld; saneringsplicht onbetwist",

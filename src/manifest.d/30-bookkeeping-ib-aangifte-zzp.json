@@ -30,7 +30,7 @@
 				{
 					"id": "IbBox3Vermogen",
 					"label": "Box 3 assets",
-					"icon": "BankOutline",
+					"icon": "DesktopTowerMonitor",
 					"route": "IbBox3Vermogen",
 					"order": 40
 				}
@@ -48,17 +48,17 @@
 				"schema": "IBAangifte",
 				"columns": [
 					{
-						"key": "belastingjaar",
+						"key": "taxYear",
 						"label": "Tax year",
 						"sortable": true
 					},
 					{
-						"key": "ondernemingId",
+						"key": "enterpriseId",
 						"label": "Business",
 						"sortable": true
 					},
 					{
-						"key": "aangifteType",
+						"key": "taxReturnType",
 						"label": "Type",
 						"sortable": true
 					},
@@ -68,7 +68,7 @@
 						"sortable": true
 					},
 					{
-						"key": "belastbareWinst",
+						"key": "taxableProfit",
 						"label": "Taxable profit",
 						"sortable": true
 					},
@@ -78,7 +78,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "belastingjaar",
+				"defaultSort": "taxYear",
 				"detailRoute": "IbAangifteZzpDetail"
 			}
 		},
@@ -90,41 +90,41 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "IBAangifte",
-				"_note": "FINANCIAL / REPORT archetype (native CnDetailPage). An income-tax (IB) return for a sole trader is a tax filing - a signed/submitted document with a lifecycle (CONCEPT -> GEVALIDEERD -> XBRL_GEVALIDEERD -> INGEDIEND -> CORRECTIE_SUPPLETIE) and a Digipoort acknowledgement. Fields carry the P-formulier totals. relatedLists link to the three schedule schemas that have their own index+detail pages in this fragment (IBOndernemersaftrek, IBLijfrenteAOV, IBBox3Vermogen; all FK aangifteId) so the preparer can drill into each schedule. Sidebar carries a Documents tab (XBRL/Digipoort source documents) and an Audit Trail tab (immutable filing record, REQ-IB-009). NO comms leaves - a tax return is filed, not discussed.",
+				"_note": "FINANCIAL / REPORT archetype (native CnDetailPage). An income-tax (IB) return for a sole trader is a tax filing - a signed/submitted document with a lifecycle (CONCEPT -> GEVALIDEERD -> XBRL_GEVALIDEERD -> INGEDIEND -> CORRECTIE_SUPPLETIE) and a Digipoort acknowledgement. Fields carry the P-formulier totals. relatedCollections link to the three schedule schemas that have their own index+detail pages in this fragment (IBOndernemersaftrek, IBLijfrenteAOV, IBBox3Vermogen; all FK taxReturnId) so the preparer can drill into each schedule. KEY: `relatedCollections`, NOT `relatedLists` — `relatedLists` is not a prop on any Cn page component, so it lands in $attrs and renders nothing while every gate stays green (tests/validate-manifest.js now hard-fails on it). TOKEN: `@objectId` — IBAangifte carries no flat business key for a schedule to reference (its payload has enterpriseId/bsn/taxYear but no taxReturnId), so the child FK holds the parent's OpenRegister UUID. Sidebar carries a Documents tab (XBRL/Digipoort source documents) and an Audit Trail tab (immutable filing record, REQ-IB-009). NO comms leaves - a tax return is filed, not discussed.",
 				"lifecycleActions": true,
-				"relatedLists": [
+				"relatedCollections": [
 					{
-						"id": "ondernemersaftrekken",
 						"title": "Entrepreneur allowances",
+						"register": "shillinq",
 						"schema": "IBOndernemersaftrek",
-						"foreignKey": "aangifteId",
+						"filter": { "taxReturnId": "@objectId" },
 						"columns": [
-							{ "key": "mkbWinstvrijstelling", "label": "MKB exemption" },
-							{ "key": "totaalAftrek", "label": "Total deduction" }
+							{ "key": "mkbProfitExemption", "label": "MKB exemption" },
+							{ "key": "totalDeduction", "label": "Total deduction" }
 						],
-						"detailRoute": "IbOndernemersaftrekDetail"
+						"rowRoute": "IbOndernemersaftrekDetail"
 					},
 					{
-						"id": "lijfrente",
 						"title": "Annuity & AOV",
+						"register": "shillinq",
 						"schema": "IBLijfrenteAOV",
-						"foreignKey": "aangifteId",
+						"filter": { "taxReturnId": "@objectId" },
 						"columns": [
-							{ "key": "totaalAftrekbaar", "label": "Total deductible" }
+							{ "key": "totalDeductible", "label": "Total deductible" }
 						],
-						"detailRoute": "IbLijfrenteBeheerDetail"
+						"rowRoute": "IbLijfrenteBeheerDetail"
 					},
 					{
-						"id": "box3",
 						"title": "Box 3 assets",
+						"register": "shillinq",
 						"schema": "IBBox3Vermogen",
-						"foreignKey": "aangifteId",
+						"filter": { "taxReturnId": "@objectId" },
 						"columns": [
-							{ "key": "peildatum", "label": "Reference date" },
-							{ "key": "totaalRendementsgrondslag", "label": "Yield basis" },
-							{ "key": "belastbareGrondslag", "label": "Taxable basis" }
+							{ "key": "referenceDate", "label": "Reference date" },
+							{ "key": "totalYieldBasis", "label": "Yield basis" },
+							{ "key": "taxableBasis", "label": "Taxable basis" }
 						],
-						"detailRoute": "IbBox3VermogenDetail"
+						"rowRoute": "IbBox3VermogenDetail"
 					}
 				],
 				"sidebarProps": {
@@ -141,7 +141,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{ "type": "data", "componentName": "openregister-audit-trail", "props": { "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true } }
@@ -151,17 +151,17 @@
 				},
 				"fields": [
 					{
-						"key": "belastingjaar",
+						"key": "taxYear",
 						"label": "Tax year",
 						"type": "number"
 					},
 					{
-						"key": "ondernemingId",
+						"key": "enterpriseId",
 						"label": "Business",
 						"type": "string"
 					},
 					{
-						"key": "aangifteType",
+						"key": "taxReturnType",
 						"label": "Return type",
 						"type": "string"
 					},
@@ -171,42 +171,42 @@
 						"type": "string"
 					},
 					{
-						"key": "indieningKanaal",
+						"key": "submissionChannel",
 						"label": "Filing channel",
 						"type": "string"
 					},
 					{
-						"key": "winstUitOnderneming",
+						"key": "profitFromEnterprise",
 						"label": "Business profit",
 						"type": "number"
 					},
 					{
-						"key": "ondernemersaftrek",
+						"key": "entrepreneurDeduction",
 						"label": "Entrepreneur allowance",
 						"type": "number"
 					},
 					{
-						"key": "mkbWinstvrijstelling",
+						"key": "mkbProfitExemption",
 						"label": "MKB profit exemption",
 						"type": "number"
 					},
 					{
-						"key": "belastbareWinst",
+						"key": "taxableProfit",
 						"label": "Taxable profit",
 						"type": "number"
 					},
 					{
-						"key": "totaalBox1Inkomen",
+						"key": "totalBox1Income",
 						"label": "Total Box 1",
 						"type": "number"
 					},
 					{
-						"key": "totaalBox3Inkomen",
+						"key": "totalBox3Income",
 						"label": "Total Box 3",
 						"type": "number"
 					},
 					{
-						"key": "heffingskortingen",
+						"key": "taxCredits",
 						"label": "Tax credits",
 						"type": "number"
 					},
@@ -216,7 +216,7 @@
 						"type": "number"
 					},
 					{
-						"key": "digipoortOntvangstBevestigingId",
+						"key": "digipoortReceiptConfirmationId",
 						"label": "Digipoort acknowledgement",
 						"type": "string"
 					}
@@ -234,22 +234,22 @@
 				"schema": "IBOndernemersaftrek",
 				"columns": [
 					{
-						"key": "aangifteId",
+						"key": "taxReturnId",
 						"label": "Return",
 						"sortable": true
 					},
 					{
-						"key": "mkbWinstvrijstelling",
+						"key": "mkbProfitExemption",
 						"label": "MKB exemption",
 						"sortable": true
 					},
 					{
-						"key": "totaalAftrek",
+						"key": "totalDeduction",
 						"label": "Total deduction",
 						"sortable": true
 					}
 				],
-				"defaultSort": "aangifteId",
+				"defaultSort": "taxReturnId",
 				"detailRoute": "IbOndernemersaftrekDetail"
 			}
 		},
@@ -267,7 +267,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{ "type": "data", "componentName": "openregister-audit-trail", "props": { "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true } }
@@ -277,17 +277,17 @@
 				},
 				"fields": [
 					{
-						"key": "aangifteId",
+						"key": "taxReturnId",
 						"label": "Return",
 						"type": "string"
 					},
 					{
-						"key": "mkbWinstvrijstelling",
+						"key": "mkbProfitExemption",
 						"label": "MKB profit exemption",
 						"type": "number"
 					},
 					{
-						"key": "totaalAftrek",
+						"key": "totalDeduction",
 						"label": "Total deduction",
 						"type": "number"
 					}
@@ -305,17 +305,17 @@
 				"schema": "IBLijfrenteAOV",
 				"columns": [
 					{
-						"key": "aangifteId",
+						"key": "taxReturnId",
 						"label": "Return",
 						"sortable": true
 					},
 					{
-						"key": "totaalAftrekbaar",
+						"key": "totalDeductible",
 						"label": "Total deductible",
 						"sortable": true
 					}
 				],
-				"defaultSort": "aangifteId",
+				"defaultSort": "taxReturnId",
 				"detailRoute": "IbLijfrenteBeheerDetail"
 			}
 		},
@@ -333,7 +333,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{ "type": "data", "componentName": "openregister-audit-trail", "props": { "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true } }
@@ -343,12 +343,12 @@
 				},
 				"fields": [
 					{
-						"key": "aangifteId",
+						"key": "taxReturnId",
 						"label": "Return",
 						"type": "string"
 					},
 					{
-						"key": "totaalAftrekbaar",
+						"key": "totalDeductible",
 						"label": "Total deductible",
 						"type": "number"
 					}
@@ -366,27 +366,27 @@
 				"schema": "IBBox3Vermogen",
 				"columns": [
 					{
-						"key": "aangifteId",
+						"key": "taxReturnId",
 						"label": "Return",
 						"sortable": true
 					},
 					{
-						"key": "peildatum",
+						"key": "referenceDate",
 						"label": "Reference date",
 						"sortable": true
 					},
 					{
-						"key": "totaalRendementsgrondslag",
+						"key": "totalYieldBasis",
 						"label": "Yield basis",
 						"sortable": true
 					},
 					{
-						"key": "belastbareGrondslag",
+						"key": "taxableBasis",
 						"label": "Taxable basis",
 						"sortable": true
 					}
 				],
-				"defaultSort": "peildatum",
+				"defaultSort": "referenceDate",
 				"detailRoute": "IbBox3VermogenDetail"
 			}
 		},
@@ -404,7 +404,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{ "type": "data", "componentName": "openregister-audit-trail", "props": { "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true } }
@@ -414,17 +414,17 @@
 				},
 				"fields": [
 					{
-						"key": "aangifteId",
+						"key": "taxReturnId",
 						"label": "Return",
 						"type": "string"
 					},
 					{
-						"key": "peildatum",
+						"key": "referenceDate",
 						"label": "Reference date",
 						"type": "string"
 					},
 					{
-						"key": "bankEnSpaartegoeden",
+						"key": "bankEnSavingsBalances",
 						"label": "Bank & savings balances",
 						"type": "number"
 					},
@@ -434,22 +434,22 @@
 						"type": "number"
 					},
 					{
-						"key": "schulden",
+						"key": "debts",
 						"label": "Debts",
 						"type": "number"
 					},
 					{
-						"key": "totaalRendementsgrondslag",
+						"key": "totalYieldBasis",
 						"label": "Yield basis",
 						"type": "number"
 					},
 					{
-						"key": "heffingvrijVermogen",
+						"key": "taxExemptEquity",
 						"label": "Tax-free allowance",
 						"type": "number"
 					},
 					{
-						"key": "belastbareGrondslag",
+						"key": "taxableBasis",
 						"label": "Taxable basis",
 						"type": "number"
 					}

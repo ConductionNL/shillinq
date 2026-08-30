@@ -209,6 +209,10 @@
               "description": "Return to draft to issue a new version; the sent version is retained as an immutable snapshot (design D1)."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Quote is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "QuoteLine": {
@@ -270,7 +274,7 @@
             "nullable": true,
             "title": "Applied Tier Name"
           },
-          "btwRate": {
+          "vatRate": {
             "type": "number",
             "description": "BTW rate applied to this line (0 / 9 / 21).",
             "default": 21,
@@ -301,6 +305,10 @@
             "description": "lineNet = quantity * unitPrice * (1 - discount/100). Declarative per ADR-031 — no PHP pricing service.",
             "expr": "@self.quantity * @self.unitPrice * (1 - (@self.discount / 100))"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Quote Line is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "SalesOrder": {
@@ -603,7 +611,7 @@
             "nullable": true,
             "title": "Applied Tier Name"
           },
-          "btwRate": {
+          "vatRate": {
             "type": "number",
             "description": "BTW rate (0 / 9 / 21).",
             "default": 21,
@@ -749,6 +757,10 @@
               "description": "Record carrier hand-off."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Delivery is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "Invoice": {
@@ -868,7 +880,7 @@
             "nullable": true,
             "title": "VAT Amount"
           },
-          "btwLegend": {
+          "vatLegend": {
             "type": "string",
             "description": "BTW legend (e.g. reverse-charge / btw verlegd, intracommunautaire levering Article 196).",
             "nullable": true,
@@ -1065,7 +1077,7 @@
             "default": 0,
             "title": "Discount Applied"
           },
-          "btwRate": {
+          "vatRate": {
             "type": "number",
             "description": "BTW rate (0 / 9 / 21).",
             "default": 21,
@@ -1300,6 +1312,10 @@
             "default": 4,
             "title": "Priority"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Pricing Tier is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "VolumeDiscount": {
@@ -1393,6 +1409,10 @@
             "default": true,
             "title": "Automatic Application"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Volume Discount is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "BlanketOrder": {
@@ -1487,6 +1507,10 @@
             "description": "remainingQuantity = max(committedQuantity - calledOffQuantity, 0). Declarative per ADR-031 (design D8).",
             "expr": "max(@self.committedQuantity - @self.calledOffQuantity, 0)"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Blanket Order is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "CreditHold": {
@@ -1606,6 +1630,10 @@
               "requires": "OCA\\Shillinq\\Lifecycle\\QuoteOrderInvoiceGuard::canReleaseCreditHold"
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Credit Hold is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       }
     },
@@ -1759,7 +1787,7 @@
         "unitPrice": 90,
         "discount": 10,
         "appliedTierName": "Bulk widget pricing",
-        "btwRate": 21
+        "vatRate": 21
       },
       {
         "@self": {
@@ -1795,7 +1823,7 @@
         "unitPrice": 90,
         "discountApplied": 10,
         "appliedTierName": "Bulk widget pricing",
-        "btwRate": 21
+        "vatRate": 21
       },
       {
         "@self": {
@@ -1872,7 +1900,7 @@
         "quantity": 60,
         "unitPrice": 90,
         "discountApplied": 10,
-        "btwRate": 21
+        "vatRate": 21
       },
       {
         "@self": {
@@ -1887,7 +1915,7 @@
         "currency": "EUR",
         "paymentTerms": "net45",
         "invoiceType": "delivery-based",
-        "btwLegend": "21% BTW",
+        "vatLegend": "21% BTW",
         "viesValidated": false,
         "peppolMessageId": "peppol-msg-sample-0002",
         "ublXmlReference": "docudesk://ubl/2026-0002.xml",
@@ -1909,7 +1937,7 @@
         "currency": "EUR",
         "paymentTerms": "net60",
         "invoiceType": "advance",
-        "btwLegend": "Btw verlegd — intracommunautaire levering (art. 196 btw-richtlijn)",
+        "vatLegend": "Btw verlegd — intracommunautaire levering (art. 196 btw-richtlijn)",
         "viesValidated": true,
         "netAmount": 7500,
         "vatAmount": 0,

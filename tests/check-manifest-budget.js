@@ -46,7 +46,104 @@ const MANIFEST_D_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 // never ships its JSON) is the explicit, larger, still-undecided scope of
 // shillinq-manifest-boot-payload-reduction (REQ-MBP-001) — this tripwire is
 // deliberately kept loose, not re-architected, here.
-const DEFAULT_BUDGET_BYTES = 1_100_000
+//
+// Re-measured 2026-08-10 (gate-53 effective-manifest-crossref): 1,110,250
+// bytes, +16,588 on the 1,093,662 this branch started from. The growth is one
+// deliberate, non-recurring addition — the v2 schema requires a `_note` on
+// every `type:"custom"` page whose component is not a lib `Cn*` SFC,
+// documenting why decomposition into a standard page type was not feasible,
+// and 45 such pages had none. Writing those notes cost ~19 KB of prose; the
+// same branch freed ~1 KB by deleting dead keys (featureFlag, group, kind,
+// i18n, visibility) and ~3 KB by deleting the duplicate in-app Settings page.
+// Raised, not trimmed, on purpose: trimming here means deleting the schema's
+// required documentation, which is the opposite of what the gate asks for.
+// The number of custom pages is bounded, so this is a one-off step, not a new
+// growth rate — the structural fix (code-splitting manifest.d/) is still the
+// undecided scope of REQ-MBP-001.
+//
+// HEADROOM IS PART OF THE SETTING, not a leftover. 1,120,000 leaves 9,750 B
+// (0.88%), deliberately close to the 6,338 B (0.58%) this check ran with
+// before, so the tripwire keeps its sensitivity. The first draft of this bump
+// set 1,150,000 — 6.3x more slack than the change needed — which would have
+// let the next ~38 KB of growth, none of it schema-mandated prose, land
+// silently. A tripwire that only fires after 38 KB of drift is not measuring
+// the thing it was written to measure. When a future change legitimately needs
+// more, re-measure and re-state the ratio here rather than leaving slack
+// behind for it.
+//
+// Re-measured 2026-08-17 (bookkeeping-provincies-bbv-variant, #866/#862):
+// 1,121,104 bytes, +6,230 on the 1,114,874 this branch started from. The
+// growth is one fragment,
+// `src/manifest.d/bookkeeping-provincies-bbv-variant.json`, going 9,088 →
+// 15,318: the BBV Compliance Dashboard's body was declared under a
+// `config.dashboard.*` vocabulary NOTHING reads, and re-expressing it in the
+// vocabulary CnDashboardPage does read costs bytes — seven widgets, each with
+// its own `endpointSource` block carrying the three REQ-BBC-002 filter params,
+// plus a `layout[]` entry apiece. That repetition is the declarative
+// vocabulary's own shape, not prose: there is no way to hoist a shared
+// endpoint binding across widgets.
+//
+// TRIMMED FIRST, then raised. The first draft of this change measured
+// 1,122,261 (+7,387); cutting two widget `_note`s and tightening the two page
+// notes recovered 1,157 B. What is left of the prose is the RECORD of the
+// defect — that the page mounted empty for every visitor while the manifest
+// validated — and this file's own note above says deleting the schema's
+// documentation to fit is the opposite of what the gate asks for.
+//
+// HEADROOM RE-STATED, per the paragraph above: 1,126,300 leaves 5,196 B
+// (0.46%), matching the 5,126 B (0.46%) this check ran with immediately
+// before, so the tripwire keeps exactly the sensitivity it had. It is NOT
+// rounded up to a comfortable number.
+//
+// Re-measured 2026-08-22 (spend-analytics-ui): 1,128,098 bytes, +2,447 on the
+// 1,125,651 this branch started from. The growth is one new fragment,
+// `src/manifest.d/spend-analytics-ui.json`, giving
+// `GET /api/analytics/spend` its first frontend consumer — one dashboard page
+// plus one nested menu leaf. TRIMMED FIRST, per this file's own rule: the
+// first draft measured 3,373 B and moving the widget-choice argument out of
+// the manifest `_note` and into the component docblock + proposal.md, where it
+// does not ship in the main webpack chunk, recovered 926 B. What is left is
+// the pointer, not the argument.
+//
+// ⚠️ THE HEADROOM HAD ALREADY GONE, and that is the finding worth recording.
+// The 2026-08-17 entry above set 1,126,300 against a measured 1,121,104 and
+// called the resulting 5,196 B "part of the setting". By the time this change
+// branched, the base measured 1,125,651: +4,547 B of organic growth had landed
+// against a budget nobody re-measured, leaving 649 B — 0.058%, not 0.46%. The
+// gate did not fire for any of that growth; it fired for the first change
+// unlucky enough to arrive after the slack ran out. A tripwire whose margin is
+// consumed silently between re-measurements reports the arrival order of
+// changes, not their size.
+//
+// HEADROOM RE-STATED, per the same rule: 1,128,750 leaves 652 B (0.058%),
+// matching the 649 B (0.058%) this check ran with immediately before, so the
+// tripwire keeps exactly the sensitivity it had — and is NOT topped back up to
+// the 0.46% of 2026-08-17, because that slack is what let 4,547 B land
+// unseen. At this ratio essentially every manifest change must re-measure,
+// which is the honest consequence of the rule as written; if that is not the
+// intended policy, the fix is to decide a margin deliberately and say why,
+// not to round this constant up here.
+//
+// Re-measured 2026-08-27 (ADR-111 demo-data setup step): 1,128,758 bytes.
+//
+// 🔴 THE HEADROOM WAS ALREADY GONE BEFORE THIS CHANGE. `development` had
+// grown to 1,128,545 on its own, leaving 205 B — 0.018% — against the
+// 0.58-0.88% this file says the ratio should be. So the tripwire was one
+// small edit away from firing for whoever touched the manifest next, and
+// what it caught was not a payload problem but its own exhausted margin.
+//
+// TRIMMED FIRST, then raised, per the note above. ADR-111 rule 4 requires
+// `setup.steps[0]` to be the demo-data offer, so the step itself is not
+// negotiable; its prose is. The body went from 200 characters to 76
+// ("Load example invoices, subscriptions and ledger entries. Skip on
+// production."), recovering 124 B. What is left states the two things an
+// operator needs: what lands, and not to run it on production.
+//
+// Raised to 1,135,500 — 6,742 B of headroom, 0.60%, back inside the ratio
+// this file argues for and close to the 0.58% it ran with two bumps ago.
+// Not more: the point of restating the ratio is that the next change
+// re-measures rather than inheriting slack.
+const DEFAULT_BUDGET_BYTES = 1_135_500
 
 /**
  * Sum the byte size of every regular file in a directory (non-recursive),
@@ -77,7 +174,9 @@ function main() {
 		fragmentsSize = sumJsonFileSizes(MANIFEST_D_DIR)
 	} catch (err) {
 		// eslint-disable-next-line no-console
-		console.error(`[check-manifest-budget] could not read manifest files: ${err.message}`)
+		console.error(
+			`[check-manifest-budget] could not read manifest files: ${err.message}`,
+		)
 		process.exit(1)
 		return
 	}
@@ -87,16 +186,16 @@ function main() {
 	// eslint-disable-next-line no-console
 	console.log(
 		`[check-manifest-budget] manifest.json=${manifestSize}B manifest.d/=${fragmentsSize}B `
-		+ `total=${total}B budget=${budget}B`,
+			+ `total=${total}B budget=${budget}B`,
 	)
 
 	if (total > budget) {
 		// eslint-disable-next-line no-console
 		console.error(
 			`[check-manifest-budget] FAIL: combined manifest JSON (${total}B) exceeds the `
-			+ `${budget}B budget shipped in the main webpack chunk (REQ-MBP-001). Either trim `
-			+ `the added fragment(s), or raise MANIFEST_BUDGET_BYTES deliberately if the growth `
-			+ `is justified — re-measure with \`du -bc src/manifest.json src/manifest.d/*.json\`.`,
+				+ `${budget}B budget shipped in the main webpack chunk (REQ-MBP-001). Either trim `
+				+ `the added fragment(s), or raise MANIFEST_BUDGET_BYTES deliberately if the growth `
+				+ `is justified — re-measure with \`du -bc src/manifest.json src/manifest.d/*.json\`.`,
 		)
 		process.exit(1)
 		return

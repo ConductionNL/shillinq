@@ -11,7 +11,7 @@
       "FiscalPeriod": {
         "slug": "FiscalPeriod",
         "icon": "CalendarLock",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "title": "Fiscal Period",
         "description": "An accounting period with lifecycle state, close audit-trail, and task checklist for guided month-end / quarter-end close workflows (REQ-PC-001). The open → closing → closed → audit-locked lifecycle freezes the period for audit; postings against a closed or audit-locked period are rejected by the GLTransaction.post precondition (REQ-PC-004). Canonical fleet schema referenced by AR / AP / VAT / WIP / ICP / R&D-subsidies sibling schemas (per add-shillinq-period-close).",
         "x-schema-org": "schema:DateRange",
@@ -284,12 +284,13 @@
               "from": "closing",
               "to": "closed",
               "label": "Close period",
-              "description": "Freeze the period after the mandatory checklist items are resolved (REQ-PC-002). Sets closedAt / closedBy.",
+              "description": "Freeze the period after the mandatory checklist items are resolved (REQ-PC-002) and the bank-reconciliation suspense worklist is empty (payment-control-guards REQ-PCG-003). Sets closedAt / closedBy.",
               "roles": [
                 "period-closer"
               ],
               "preconditions": [
-                "OCA\\Shillinq\\Lifecycle\\PeriodCloseGuard::mandatoryChecklistResolved"
+                "OCA\\Shillinq\\Lifecycle\\PeriodCloseGuard::mandatoryChecklistResolved",
+                "OCA\\Shillinq\\Lifecycle\\PeriodCloseGuard::suspenseAccountDrained"
               ],
               "actions": [
                 {
@@ -317,7 +318,7 @@
               "actions": [
                 {
                   "trigger": "x-openregister-lifecycle-action",
-                  "action": "append-reopen-history",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\AppendReopenHistoryAction",
                   "description": "Append {closedAt, closedBy, reopenedAt, reopenedBy, closeReason} to reopenedHistory and clear closedAt/closedBy (REQ-PC-006).",
                   "actionParameters": {
                     "target": "reopenedHistory"
@@ -345,15 +346,6 @@
                 }
               ]
             }
-          }
-        },
-        "x-openregister-relations": {
-          "transactions": {
-            "localField": "periodId",
-            "relatedSchema": "GLTransaction",
-            "relatedField": "periodId",
-            "cardinality": "one-to-many",
-            "description": "All GLTransaction rows posted into this period."
           }
         },
         "x-openregister-rbac": {
@@ -385,17 +377,6 @@
                 "OCA\\Shillinq\\Lifecycle\\PeriodCloseGuard::periodOpen"
               ]
             }
-          }
-        }
-      },
-      "GLLine": {
-        "x-openregister-relations": {
-          "periodRelation": {
-            "localField": "periodId",
-            "relatedSchema": "FiscalPeriod",
-            "relatedField": "periodId",
-            "cardinality": "many-to-one",
-            "description": "FK to FiscalPeriod.periodId. Additive promotion of the T1 stub-string field per REQ-PC-001: existing string values resolve against the new FiscalPeriod records by exact match — no destructive migration. Backfill is performed by lib/Migration/BackfillFiscalPeriodsFromGLLines.php (REQ-PC-001 idempotent repair step)."
           }
         }
       }

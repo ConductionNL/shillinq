@@ -67,19 +67,20 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
         // #[AuthorizedAdminSetting(Application::class)].
             ['name' => 'fxRateAdmin#status', 'url' => '/api/admin/fx-rate-import-status', 'verb' => 'GET'],
 
-        // Shillinq W8 (external-adapters admin UIs): read-only admin
-        // roll-up + per-adapter detail over the 14 dormant external-API
-        // adapter ports (Digipoort/SBR, Salarisbureau, RvO, IB47, CBS x2,
-        // BZK SiSa, Mollie, Bunq, KvK, UWV, Treasury Rates, CCM Rule
-        // Engine, CSRD ESRS XBRL, DepositPayment). Drives
-        // ExternalAdaptersStatus.vue (index) +
-        // ExternalAdapterDetail.vue (per-adapter activation panel).
-        // Both endpoints gated by
+        // integration-config-to-openconnector (formerly Shillinq W8):
+        // read-only admin roster over the 15 dormant external-API
+        // adapter families (Digipoort/SBR, Salarisbureau, RvO, IB47,
+        // CBS x2, BZK SiSa, Mollie, Bunq, KvK, UWV, Treasury Rates,
+        // CCM Rule Engine, CSRD ESRS XBRL, DepositPayment). Drives the
+        // single ExternalAdaptersStatus.vue roster page — the 15
+        // per-adapter detail pages (and their #show deep-link target)
+        // are gone, so #show was removed as dead code (no browser
+        // caller left; ORCHESTRATOR RULING: dead surface once the
+        // per-adapter pages go). Gated by
         // #[AuthorizedAdminSetting(Application::class)] — the
-        // activation steps reveal configuration keys which are
-        // admin-only data.
+        // per-row activation recipe reveals configuration keys which
+        // are admin-only data.
             ['name' => 'externalAdaptersAdmin#index', 'url' => '/api/admin/external-adapters', 'verb' => 'GET'],
-            ['name' => 'externalAdaptersAdmin#show', 'url' => '/api/admin/external-adapters/{id}', 'verb' => 'GET'],
 
         // Booking notification trigger configuration (organizer, per booking).
             ['name' => 'bookingNotification#getBookingTriggers',    'url' => '/api/bookings/{id}/notification-triggers', 'verb' => 'GET'],
@@ -99,12 +100,28 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             ['name' => 'financialDashboard#series', 'url' => '/api/dashboard/financial-series', 'verb' => 'GET'],
             ['name' => 'financialDashboard#summary', 'url' => '/api/dashboard/financial-summary', 'verb' => 'GET'],
 
+        // Spend analytics (spend-analytics): single-dimension spend analysis
+        // (by supplier / category / cost-centre / period) computed server-side
+        // by CONSUMING OpenRegister's aggregation-api (runAdhocByRef, ADR-022).
+        // #[NoAdminRequired]; RBAC/multitenancy enforced by OR aggregation.
+            ['name' => 'spendAnalytics#spend', 'url' => '/api/analytics/spend', 'verb' => 'GET'],
+
+        // Budget charts (budget-charts, REQ-BCH-003): actual/projected/begroot
+        // trend+cumulative series for every in-scope Account/LedgerGroup in one
+        // administration, composed from budget-core-schema's
+        // BudgetVsActualsReader/Calculator and budget-projection-engine's
+        // BudgetProjectionReader/Calculator. #[NoAdminRequired]; per-administration
+        // membership enforced by AdministrationContextService::canAccess()
+        // (masked 404), mirroring spendAnalytics#spend's own posture.
+            ['name' => 'budgetCharts#series', 'url' => '/api/budget-charts/series', 'verb' => 'GET'],
+
         // Credit control & dunning ladder (Tier 2 — issue #124).
         // Static segments first; the resume route uses a {pauseId} wildcard.
             ['name' => 'dunning#bik', 'url' => '/api/dunning/bik', 'verb' => 'POST'],
             ['name' => 'dunning#executeRun', 'url' => '/api/dunning/runs/execute', 'verb' => 'POST'],
             ['name' => 'dunning#pause', 'url' => '/api/dunning/pauses', 'verb' => 'POST'],
             ['name' => 'dunning#dossier', 'url' => '/api/dunning/incasso/dossier', 'verb' => 'POST'],
+            ['name' => 'dunning#transfer', 'url' => '/api/dunning/incasso/transfer', 'verb' => 'POST'],
             ['name' => 'dunning#writeOff', 'url' => '/api/dunning/writeoffs', 'verb' => 'POST'],
             ['name' => 'dunning#resumePause', 'url' => '/api/dunning/pauses/{pauseId}/resume', 'verb' => 'POST'],
 
@@ -138,6 +155,13 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             ['name' => 'widgetApi#services', 'url' => '/api/widget/services', 'verb' => 'GET'],
             ['name' => 'widgetApi#slots', 'url' => '/api/widget/slots', 'verb' => 'GET'],
             ['name' => 'widgetApi#appointments', 'url' => '/api/widget/appointments', 'verb' => 'POST'],
+        // Bookings-depth: no-show-fee capture + recurring appointment series.
+        // Both are operator actions (#[NoAdminRequired] + per-administration
+        // guard). no-show captures the defined noShowFee via the DepositPayment
+        // provider rails; appointment-series expands an RRULE into individual
+        // appointments (skipping availability/conflict violations).
+            ['name' => 'bookingDepth#captureNoShow', 'url' => '/api/v1/appointments/{appointmentId}/no-show', 'verb' => 'POST'],
+            ['name' => 'bookingDepth#createSeries', 'url' => '/api/v1/appointment-series', 'verb' => 'POST'],
         // BTW-aangifte (Tier 3, bookkeeping-vat-btw-filing, issue #127). Specific
         // {returnId}/{action} routes precede the bare {returnId} routes so Symfony
         // matches them first; declaration + line endpoints are read-only.
@@ -217,6 +241,19 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
         // first per ADR-016.
             ['name' => 'stockLedger#trace', 'url' => '/api/stock-ledger/trace', 'verb' => 'GET'],
 
+        // Inventory accounting correctness (inventory-accounting-correctness).
+        // valuation-report replays the immutable StockMove ledger to return the
+        // stock value as-of a cut-off date (jaarrekening voorraadwaarde per 31-12),
+        // optionally with a FIFO ageing breakdown. landed-cost capitalises a
+        // receipt's freight + duties into unit cost and posts one balanced
+        // GLTransaction; nrv-writedown applies lower-of-cost-or-NRV (RJ 220 / IAS 2.9)
+        // and posts the balanced period-end adjustment. All #[NoAdminRequired] with
+        // AdministrationContextService enforcing tenant IDOR (masked 404). Static
+        // segments precede the SPA catch-all per ADR-016.
+            ['name' => 'inventoryValuationReport#report', 'url' => '/api/inventory/valuation-report', 'verb' => 'GET'],
+            ['name' => 'inventoryAdjustment#landedCost', 'url' => '/api/inventory/landed-cost', 'verb' => 'POST'],
+            ['name' => 'inventoryAdjustment#nrvWriteDown', 'url' => '/api/inventory/nrv-writedown', 'verb' => 'POST'],
+
         // Purchase Order 3-way-match core (slice 02): server-authoritative create +
         // approval-chain preview + send-block guard. Static segments precede the
         // {id} wildcard so they are matched first (Symfony route ordering).
@@ -226,7 +263,7 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
 
         // Purchase requisition (aanvraag) — server-authoritative create /
         // submit / approve / reject / convert-to-PO. Approval reuses
-        // BudgetBlocker/MandaatEnforcer from bookkeeping-verplichtingenadministratie
+        // BudgetBlocker/MandateEnforcer from bookkeeping-verplichtingenadministratie
         // (no parallel approval system). Every endpoint is #[NoAdminRequired]
         // with a per-administration IDOR guard in the controller (ADR-005).
         // Static segments precede the {id} wildcard so Symfony's route
@@ -316,6 +353,14 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
         // catch-all is not at risk.
             ['name' => 'threeWayMatchAudit#ledger', 'url' => '/api/three-way-match/audit-trail', 'verb' => 'GET'],
             ['name' => 'threeWayMatchAudit#export', 'url' => '/api/three-way-match/audit-trail/export', 'verb' => 'POST'],
+        // Revive-gl-tax-capabilities REQ-GLTAX-003 (shillinq#424) — the
+        // GR/IR period-end reconciliation control. GRIRClearingService's
+        // two POSTING methods were wired by grir-accrual-wiring, but
+        // reconcileGRIRSaldoForPeriod() had no route, no controller and no
+        // CLI command, so an operator could not run the period-end check
+        // REQ-PO3W-009 requires. #[NoAdminRequired] with a
+        // per-administration IDOR guard in the controller (ADR-005).
+            ['name' => 'gRIRReconciliation#saldo', 'url' => '/api/gr-ir/saldo', 'verb' => 'GET'],
         // Bookkeeping-rekenkamer-audit-pack REQ-RAP-005 — RBAC-scoped
         // compliance export over the OR audit-trail (CSV / JSON;
         // PII fields stripped; auditor / admin group only; the
@@ -323,19 +368,41 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             ['name' => 'complianceExport#export', 'url' => '/api/audit/export', 'verb' => 'GET'],
             ['name' => 'purchaseOrderApproval#decide', 'url' => '/api/purchase-orders/{id}/approval-decision', 'verb' => 'POST'],
 
-        // Bookkeeping-waterschappen-bbv-variant slice 04 — manifest + routes
-        // skeleton for the waterschappen BBV chain. Registers three GET page
-        // routes (the BBV compliance dashboard envelope + Budget Mapping
-        // index/detail) that members 05 (dashboard widgets) and 06/07
-        // (mapping UI) bind to. Every endpoint is #[NoAdminRequired] in the
-        // controller; mutating writes go through OpenRegister's object
-        // endpoints (admin-write per slice 01 permissions) so no per-object
-        // IDOR surface is introduced here. Routes are registered only in
-        // appinfo/routes.php (ADR-016) and declared before the SPA catch-all
-        // so Symfony matches them first.
-            ['name' => 'bBVDashboard#index', 'url' => '/bbv-dashboard', 'verb' => 'GET'],
-            ['name' => 'budgetBBVMapping#index', 'url' => '/budget-mappings', 'verb' => 'GET'],
-            ['name' => 'budgetBBVMapping#show', 'url' => '/budget-mappings/{id}', 'verb' => 'GET'],
+        // Bookkeeping-waterschappen-bbv-variant slice 04 — JSON envelopes for
+        // the waterschappen BBV chain: the compliance dashboard envelope that
+        // member 05 (dashboard widgets) reads and the Budget Mapping
+        // index/detail envelopes that members 06/07 (mapping UI) read. Every
+        // endpoint is #[NoAdminRequired] in the controller; mutating writes go
+        // through OpenRegister's object endpoints (admin-write per slice 01
+        // permissions) so no per-object IDOR surface is introduced here.
+        //
+        // ⚠️ THESE MUST STAY UNDER `/api/`. Slice 04 originally registered them
+        // at `/bbv-dashboard`, `/budget-mappings` and `/budget-mappings/{id}` —
+        // the very paths its OWN manifest fragment
+        // (src/manifest.d/bookkeeping-waterschappen-bbv-variant-04-manifest-routes.json)
+        // declares as SPA *page* routes. An app route always wins over the SPA
+        // catch-all, so all three pages were served by a JSONResponse
+        // controller instead of the app shell; and because a page controller
+        // returning JSON carries no `#[NoCSRFRequired]`, a browser NAVIGATION
+        // (which sends no requesttoken header, unlike axios) was rejected by
+        // SecurityMiddleware. Users clicking "BBV dashboard" or "Budget
+        // mappings" in the navigation got Nextcloud's "Access forbidden — CSRF
+        // check failed" page. The whole waterschappen BBV feature was
+        // unreachable in a browser while the JSON API it fetches answered 200,
+        // so nothing server-side looked broken.
+        //
+        // It stayed invisible because `tests/e2e/waterschappen-bbv-routes-smoke.spec.ts`
+        // asserted `expect([200, 302, 401, 412].includes(status))` and hid every
+        // envelope check behind `if (status === 200)` — an assertion that
+        // accepts the failure it exists to catch. That spec now asserts 200
+        // unconditionally AND navigates the three page routes.
+        //
+        // Keeping the data endpoints under `/api/` (as every other route in
+        // this file already is) leaves the three manifest page routes free for
+        // the SPA. Routes are registered only in appinfo/routes.php (ADR-016).
+            ['name' => 'bBVDashboard#index', 'url' => '/api/bbv-dashboard', 'verb' => 'GET'],
+            ['name' => 'budgetBBVMapping#index', 'url' => '/api/budget-mappings', 'verb' => 'GET'],
+            ['name' => 'budgetBBVMapping#show', 'url' => '/api/budget-mappings/{id}', 'verb' => 'GET'],
 
         // Deposit payment webhook (bookings-deposits, REQ-DP-006). Public route
         // (gateways are unauthenticated callers) but signature-gated inside the
@@ -352,6 +419,43 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
         // REQ-SDD-010). Returns a per-mandate ZIP dossier scoped server-side
         // to the caller's accessible administrations (IDOR-safe).
             ['name' => 'sepaAudit#exportMandate', 'url' => '/api/sepa/mandates/{mandateId}/audit-export', 'verb' => 'GET'],
+
+        // 13-week cashflow PDF export (zzp-cashflow-13wk, REQ-CF-016 / #865).
+        // POST because the Cashflow Dashboard's declarative `headerActions[]`
+        // api-call action issues a POST through @nextcloud/axios, which carries
+        // the request token — so the endpoint keeps CSRF protection rather than
+        // opting out of it. It takes NO parameters: the horizon is resolved
+        // server-side from the caller's AdministrationMembership set, so no
+        // caller-supplied object identifier crosses the boundary.
+            ['name' => 'cashflowExport#exportPdf', 'url' => '/api/cashflow/export-pdf', 'verb' => 'POST'],
+
+        // Provincies-BBV dashboards (bookkeeping-provincies-bbv-variant,
+        // REQ-BBC-001..003 / REQ-BBL-001 — #866/#862). Two read-only GETs the
+        // manifest's declarative `endpointSource` widgets bind to. Like the
+        // waterschappen endpoints above they MUST stay under `/api/`: the SPA
+        // page routes `/bbv-provincie/compliance-dashboard` and
+        // `/bbv-provincie/budget-to-programme` are declared by the same
+        // manifest fragment, and an app route always beats the SPA catch-all.
+        //
+        // Neither takes an object identifier — the administration scope is
+        // resolved server-side from the caller's AdministrationMembership set
+        // (REQ-MA-001), so there is no per-object IDOR surface. The only
+        // inputs are the three REQ-BBC-002 value filters, validated against a
+        // closed vocabulary in the controller.
+            ['name' => 'bbvProgrammeBudget#programmeBudgetVsActuals', 'url' => '/api/bbv-provincie/programme-budget-vs-actuals', 'verb' => 'GET'],
+            ['name' => 'bbvProgrammeBudget#glLineFacets', 'url' => '/api/bbv-provincie/gl-line-facets', 'verb' => 'GET'],
+
+        // Read-only inventory product catalog (inventory-product-catalog
+        // REQ-IPC-008 / shillinq-product-vendor-to-pipelinq REQ-SPVP-004, #860).
+        // The product master itself lives in pipelinq; these two GETs serve the
+        // catalog projection shillinq renders over it, with the integration
+        // contract's declared local-cache fallback. Deliberately GET-only:
+        // REQ-SPVP-004 forbids any shillinq surface that accepts a product
+        // definition, so there is no create/update/delete counterpart. Both take
+        // no parameters — scope comes from the caller's AdministrationMembership
+        // set, so nothing caller-supplied crosses the boundary.
+            ['name' => 'productCatalog#products', 'url' => '/api/inventory/products', 'verb' => 'GET'],
+            ['name' => 'productCatalog#productAttributes', 'url' => '/api/inventory/product-attributes', 'verb' => 'GET'],
 
         // BCF compensation calculator (bookkeeping-bcf-claim). Pure compute
         // surface returning a what-if compensation result.
@@ -417,6 +521,15 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             ['name' => 'lease#schedule', 'url' => '/api/leases/schedule', 'verb' => 'GET'],
             ['name' => 'lease#disclosure', 'url' => '/api/leases/disclosure', 'verb' => 'GET'],
 
+            // IFRS 16 lease remeasurement write surface (revive-lease-capabilities,
+            // shillinq#446, REQ-LR-001..REQ-LR-004). Records indexation,
+            // extension-option, modification and impairment events; each posts a
+            // balanced RoU / lease-liability remeasurement.
+            ['name' => 'leaseReassessment#indexation', 'url' => '/api/leases/reassessment/indexation', 'verb' => 'POST'],
+            ['name' => 'leaseReassessment#extensionOption', 'url' => '/api/leases/reassessment/extension-option', 'verb' => 'POST'],
+            ['name' => 'leaseReassessment#modification', 'url' => '/api/leases/reassessment/modification', 'verb' => 'POST'],
+            ['name' => 'leaseReassessment#impairment', 'url' => '/api/leases/reassessment/impairment', 'verb' => 'POST'],
+
             // IFRS 15 revenue cut-off (bookkeeping-ifrs15-revenue, REQ-IFRS15-007/008).
             ['name' => 'revenue#cutoff', 'url' => '/api/revenue/cutoff', 'verb' => 'GET'],
 
@@ -452,6 +565,13 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             ['name' => 'periodClose#reopen', 'url' => '/api/period-close/{periodId}/reopen', 'verb' => 'POST'],
             ['name' => 'periodClose#lockAudit', 'url' => '/api/period-close/{periodId}/lock-audit', 'verb' => 'POST'],
             ['name' => 'periodClose#show', 'url' => '/api/period-close/{periodId}', 'verb' => 'GET'],
+
+            // Budget scenarios (budget-scenarios, REQ-BSC-002). isDefault is set
+            // exclusively via this endpoint (a service call, atomic demotion of
+            // the previous default) — never an x-openregister-lifecycle
+            // transition (BudgetScenarioDefaultPromoter's own docblock).
+            ['name' => 'budgetScenario#promote', 'url' => '/api/v1/budget-scenarios/{scenarioId}/promote', 'verb' => 'POST'],
+            ['name' => 'budgetScenario#evaluate', 'url' => '/api/v1/budget-scenarios/{scenarioId}/evaluate', 'verb' => 'GET'],
 
             // Continuous close + flux analysis (bookkeeping-soft-close-flux,
             // REQ-CLS-002, REQ-CLS-005, REQ-CLS-007). On-demand soft-close trigger
@@ -494,6 +614,10 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
 
             // Widget API-key admin (bookings-self-service-widget, REQ-WSW-009).
             // #[AuthorizedAdminSetting]-gated lifecycle of per-business widget keys.
+            // `create` mints the FIRST key for a businessId; `rotate` replaces an
+            // existing one and refuses when there is none, so without `create` no
+            // business could ever be issued a key at all.
+            ['name' => 'widgetSettings#create', 'url' => '/api/widget/admin/keys/create', 'verb' => 'POST'],
             ['name' => 'widgetSettings#rotate', 'url' => '/api/widget/admin/keys/rotate', 'verb' => 'POST'],
             ['name' => 'widgetSettings#revoke', 'url' => '/api/widget/admin/keys/revoke', 'verb' => 'POST'],
 
@@ -513,6 +637,12 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             // last per Symfony route ordering. Every endpoint is #[NoAdminRequired] and
             // authentication + role gating happens in the controller body.
             ['name' => 'wbsoAccountApi#hierarchy', 'url' => '/api/v1/accounts/hierarchy', 'verb' => 'GET'],
+
+            // budget-grid-view REQ-BGV-001/002/003 — the begroting grid's own
+            // single read endpoint. One request returns the whole tree +
+            // column set pre-computed (design.md §1c: expand/collapse must
+            // cost zero further requests).
+            ['name' => 'budgetGrid#index', 'url' => '/api/budget-grid', 'verb' => 'GET'],
             ['name' => 'wbsoAccountApi#index', 'url' => '/api/v1/accounts', 'verb' => 'GET'],
             ['name' => 'wbsoAccountApi#create', 'url' => '/api/v1/accounts', 'verb' => 'POST'],
             ['name' => 'wbsoAccountApi#show', 'url' => '/api/v1/accounts/{accountNumber}', 'verb' => 'GET'],
@@ -588,6 +718,20 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             // before the SPA catch-all so Symfony matches it first per ADR-016.
             ['name' => 'bankStatementImport#import', 'url' => '/api/v1/bank-statements/import', 'verb' => 'POST'],
 
+            // Bank matching-rule preview + learning (bank-rule-automation-ux,
+            // REQ-BR-011 / REQ-BR-012). preview dry-runs an unsaved rule against
+            // recent unmatched lines (read-only, no ReconciliationMatch written);
+            // suggest-account returns the GL account of the highest-priority active
+            // rule matching one line; suggestions returns history-based proposals;
+            // suggestions/accept is the ONLY write — persists an accepted proposal
+            // as a MatchingRule. #[NoAdminRequired] with the administration resolved
+            // server-side (IDOR-safe per ADR-005). Static segments only — declared
+            // before the SPA catch-all so Symfony matches them first per ADR-016.
+            ['name' => 'bankRule#preview', 'url' => '/api/v1/bank-rules/preview', 'verb' => 'POST'],
+            ['name' => 'bankRule#suggestAccount', 'url' => '/api/v1/bank-rules/suggest-account', 'verb' => 'POST'],
+            ['name' => 'bankRule#suggestions', 'url' => '/api/v1/bank-rules/suggestions', 'verb' => 'GET'],
+            ['name' => 'bankRule#acceptSuggestion', 'url' => '/api/v1/bank-rules/suggestions/accept', 'verb' => 'POST'],
+
             // AR invoice payment-request webhook (ar-invoice-payment-links, REQ-APL-004).
             // The GENERALIZED, shared payment webhook surface: one route, one
             // signature-verification implementation, one PaymentReconciliationService,
@@ -598,6 +742,15 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             // placeholder selects mollie / stripe. Declared before the SPA catch-all so
             // Symfony matches it first per ADR-016.
             ['name' => 'paymentRequestWebhook#handle', 'url' => '/api/v1/payment-requests/webhook/{gateway}', 'verb' => 'POST'],
+
+            // Portal payment initiation (portal-payment-initiation, ADR-046 contract
+            // v2 A6). Receives portaliq's server-to-server forward of the `pay`
+            // endpoint-forward action declared on the customer manifest
+            // (PortalContributionProvider). #[PublicPage] because the caller is
+            // portaliq's backend, not a browser — the X-Portal-Subject assertion IS
+            // the authentication (PortalAssertionVerifier). Static URL, declared
+            // before the SPA catch-all per ADR-016.
+            ['name' => 'portalPaymentInitiation#initiate', 'url' => '/api/portal/payments/initiate', 'verb' => 'POST'],
 
             // Reporting & Compliance consolidation (reporting-compliance-consolidation).
             // The HTTP surface behind the unified "Reporting & Compliance" section:
@@ -638,5 +791,42 @@ return \OCA\OpenRegister\AppHost\Routes::standard(
             // URLs declared before the SPA catch-all per ADR-016.
             ['name' => 'deadlineCalendarSettings#index', 'url' => '/api/deadline-calendar/settings', 'verb' => 'GET'],
             ['name' => 'deadlineCalendarSettings#update', 'url' => '/api/deadline-calendar/settings', 'verb' => 'POST'],
+
+            // Accountant portal (accountant-portal, REQ-ACP-001/002/004).
+            // These two were MISSING from this table entirely while every other
+            // piece of the feature shipped: the page is registered by
+            // src/manifest.d/accountant-portal.json, rendered by
+            // src/views/AccountantPortalDashboard.vue, and called by
+            // src/api/accountantApi.js — which requested
+            // `/apps/shillinq/api/accountant/dashboard` and
+            // `/apps/shillinq/api/accountant/administrations/{id}/handover-pack`
+            // against a router that had no entry for either, so the portal
+            // 404'd on open for every user. AccountantPortalController::dashboard()
+            // and ::handoverPack() existed and were correct; only the wiring was
+            // absent. Both are #[NoAdminRequired] and scoped server-side to the
+            // caller's AdministrationMembership records (a non-granted
+            // administration is masked as 404, never 403). The static
+            // /dashboard URL and the static /handover-pack suffix are declared
+            // before the SPA catch-all per ADR-016.
+            ['name' => 'accountantPortal#dashboard', 'url' => '/api/accountant/dashboard', 'verb' => 'GET'],
+            ['name' => 'accountantPortal#handoverPack', 'url' => '/api/accountant/administrations/{id}/handover-pack', 'verb' => 'GET'],
+
+            // MUST BE THE LAST ENTRY IN $extra. Routes::standard() does
+            // `array_merge($canonical, $extra)` and only then appends the
+            // `/{path}` SPA catch-all, so this sits after every genuine API
+            // route and before the catch-all: only a true miss reaches it.
+            //
+            // Without it an unmatched `/apps/shillinq/api/...` fell through to
+            // the SPA and was answered with HTTP 200 + ~39KB of HTML. A browser
+            // deep link wants that; an `axios.get()` does not — the promise
+            // RESOLVES, `data.results` is undefined, and the caller renders an
+            // empty list. Measured on a live instance, a real schema, a retired
+            // schema and pure nonsense all returned the identical 200 + HTML.
+            //
+            // That is how eleven components ended up fetching
+            // `/api/openregister/objects/...`, a route this app has never
+            // declared, and silently rendering nothing (issue #1209). This
+            // entry makes that class of mistake fail visibly.
+            ['name' => 'apiFallback#notFound', 'url' => '/api/{path}', 'verb' => 'GET', 'requirements' => ['path' => '.+']],
         ]
         );

@@ -14,7 +14,7 @@
  ineligible / all suppliers. The row count is bounded by the supplier base
  (typically <100 active suppliers) so an in-memory filter is well-sized.
 
- Data flow: GET /apps/shillinq/api/openregister/objects/VendorPerformance
+ Data flow: GET /apps/openregister/api/objects/shillinq/VendorPerformance
  — paginated by the OR endpoint; sorted in-memory after fetch.
 
  @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
@@ -26,7 +26,12 @@
 				{{ t('shillinq', 'Vendor performance') }}
 			</h2>
 			<p class="vp-index__hint">
-				{{ t('shillinq', 'Latest monthly scorecard per supplier. Suppliers above 96 % are flagged for auto-review once the 90-day bootstrap window has passed.') }}
+				{{
+					t(
+						'shillinq',
+						'Latest monthly scorecard per supplier. Suppliers above 96 % are flagged for auto-review once the 90-day bootstrap window has passed.',
+					)
+				}}
 			</p>
 		</header>
 
@@ -51,7 +56,7 @@
 		</div>
 
 		<div v-if="loading" class="vp-index__loading" data-testid="vp-index-loading">
-			{{ t('shillinq', 'Loading scorecards...') }}
+			{{ t('shillinq', 'Loading scorecards…') }}
 		</div>
 
 		<div v-else-if="error" class="vp-index__error" data-testid="vp-index-error">
@@ -64,7 +69,7 @@
 			data-testid="vp-index-table"
 			:columns="columns"
 			:rows="filteredRows"
-			:empty-label="t('shillinq', 'No scorecards recorded yet.')">
+			:emptyLabel="t('shillinq', 'No scorecards recorded yet.')">
 			<template #cell-supplierId="{ row }">
 				{{ row.supplierId || '—' }}
 			</template>
@@ -93,11 +98,17 @@
 			<template #cell-automatedReviewEligible="{ row }">
 				<span
 					class="vp-index__pill"
-					:class="row.automatedReviewEligible ? 'vp-index__pill--eligible' : 'vp-index__pill--ineligible'"
+					:class="
+						row.automatedReviewEligible
+							? 'vp-index__pill--eligible'
+							: 'vp-index__pill--ineligible'
+					"
 					:data-testid="`vp-eligible-${row.id}`">
-					{{ row.automatedReviewEligible
-						? t('shillinq', 'Yes')
-						: t('shillinq', 'No') }}
+					{{
+						row.automatedReviewEligible
+							? t('shillinq', 'Yes')
+							: t('shillinq', 'No')
+					}}
 				</span>
 			</template>
 			<template #cell-actions="{ row }">
@@ -114,14 +125,17 @@
 
 <script>
 import { CnDataTable } from '@conduction/nextcloud-vue'
-import { generateUrl } from '@nextcloud/router'
 import axios from '@nextcloud/axios'
+import { generateUrl } from '@nextcloud/router'
+
+const REGISTER_SLUG = 'shillinq'
 
 export default {
 	name: 'VendorPerformanceIndex',
 	components: {
 		CnDataTable,
 	},
+
 	data() {
 		return {
 			rows: [],
@@ -130,6 +144,7 @@ export default {
 			eligibilityFilter: '',
 		}
 	},
+
 	computed: {
 		/**
 		 * CnDataTable column definitions for the vendor-performance list.
@@ -139,15 +154,40 @@ export default {
 		 */
 		columns() {
 			return [
-				{ key: 'supplierId', label: this.t('shillinq', 'Supplier'), sortable: true },
-				{ key: 'period', label: this.t('shillinq', 'Period'), sortable: true },
-				{ key: 'overallScore', label: this.t('shillinq', 'Overall score'), sortable: true },
-				{ key: 'scoreTrend', label: this.t('shillinq', 'Trend'), sortable: true },
-				{ key: 'disputeCount', label: this.t('shillinq', 'Disputes'), sortable: true },
-				{ key: 'automatedReviewEligible', label: this.t('shillinq', 'Auto-review eligible'), sortable: true },
+				{
+					key: 'supplierId',
+					label: this.t('shillinq', 'Supplier'),
+					sortable: true,
+				},
+				{
+					key: 'period',
+					label: this.t('shillinq', 'Period'),
+					sortable: true,
+				},
+				{
+					key: 'overallScore',
+					label: this.t('shillinq', 'Overall score'),
+					sortable: true,
+				},
+				{
+					key: 'scoreTrend',
+					label: this.t('shillinq', 'Trend'),
+					sortable: true,
+				},
+				{
+					key: 'disputeCount',
+					label: this.t('shillinq', 'Disputes'),
+					sortable: true,
+				},
+				{
+					key: 'automatedReviewEligible',
+					label: this.t('shillinq', 'Auto-review eligible'),
+					sortable: true,
+				},
 				{ key: 'actions', label: '', sortable: false },
 			]
 		},
+
 		latestPerSupplier() {
 			const map = new Map()
 			for (const row of this.rows) {
@@ -164,38 +204,53 @@ export default {
 				}
 			}
 			const list = [...map.values()]
-			list.sort((a, b) => Number(b.overallScore || 0) - Number(a.overallScore || 0))
+			list.sort(
+				(a, b) => Number(b.overallScore || 0) - Number(a.overallScore || 0),
+			)
 			return list
 		},
+
 		filteredRows() {
 			if (this.eligibilityFilter === 'eligible') {
-				return this.latestPerSupplier.filter(r => r.automatedReviewEligible === true)
+				return this.latestPerSupplier.filter(
+					(r) => r.automatedReviewEligible === true,
+				)
 			}
 			if (this.eligibilityFilter === 'ineligible') {
-				return this.latestPerSupplier.filter(r => r.automatedReviewEligible !== true)
+				return this.latestPerSupplier.filter(
+					(r) => r.automatedReviewEligible !== true,
+				)
 			}
 			return this.latestPerSupplier
 		},
 	},
+
 	async created() {
 		await this.loadRows()
 	},
+
 	methods: {
+		/** @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md */
 		async loadRows() {
 			this.loading = true
 			this.error = ''
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/shillinq/api/openregister/objects/VendorPerformance'),
+					generateUrl(
+						`/apps/openregister/api/objects/${REGISTER_SLUG}/VendorPerformance`,
+					),
 				)
 				const rows = response.data?.results || response.data || []
 				this.rows = Array.isArray(rows) ? rows : []
 			} catch (e) {
-				this.error = e?.response?.data?.error || this.t('shillinq', 'Failed to load vendor scorecards')
+				this.error =
+					e?.response?.data?.error
+					|| this.t('shillinq', 'Failed to load vendor scorecards')
 			} finally {
 				this.loading = false
 			}
 		},
+
 		formatBp(bp) {
 			if (bp === null || bp === undefined) {
 				return '—'
@@ -206,6 +261,7 @@ export default {
 			}
 			return `${(value / 100).toFixed(2)} %`
 		},
+
 		scoreClass(bp) {
 			const value = Number(bp || 0)
 			if (value >= 9600) {
@@ -216,6 +272,7 @@ export default {
 			}
 			return 'vp-index__score--low'
 		},
+
 		trendLabel(trend) {
 			const labels = {
 				improving: this.t('shillinq', 'Improving'),

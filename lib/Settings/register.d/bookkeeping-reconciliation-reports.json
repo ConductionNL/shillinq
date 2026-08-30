@@ -11,7 +11,7 @@
     "schemas": {
       "BankReconciliation": {
         "slug": "BankReconciliation",
-        "icon": "BankCheckOutline",
+        "icon": "BankCheck",
         "version": "0.1.0",
         "title": "Bank Reconciliation",
         "description": "A bounded reconciliation session for one bank account + one statement period per REQ-REC-001. Captures opening/closing balances, expected GL balance, computed variance, lifecycle status (draft → in-progress → verified → closed), preparer/verifier signatures, and the closedAt timestamp. NOT a live dashboard — an immutable audit artifact once closed. Per ADR-022/ADR-031 declarative-first: matching is delegated to the T2 bookkeeping-bank-reconciliation engine; T4 records outcomes and closes the audit loop.",
@@ -219,16 +219,16 @@
         "x-openregister-aggregations": {
           "varianceByAccount": {
             "field": "variance",
-            "operation": "sum",
+            "metric": "sum",
             "description": "REQ-REC-007: Total absolute variance per bank account across all closed reconciliations. Open reconciliations are excluded (REQ-REC-007 scenario 'variance aggregation excludes open reconciliations').",
-            "groupBy": "bankAccountId",
+            "groupBy": ["bankAccountId"],
             "filter": {
               "reconciliationStatus": "closed"
             }
           },
           "varianceByPeriod": {
             "field": "variance",
-            "operation": "sum",
+            "metric": "sum",
             "description": "REQ-REC-007: Variance by (bankAccountId, statementPeriodEnd). Used for trend analysis — accountants spot drift across multiple closing periods.",
             "groupBy": [
               "bankAccountId",
@@ -240,28 +240,12 @@
           },
           "reconciliationCount": {
             "field": "id",
-            "operation": "count",
+            "metric": "count",
             "description": "Number of closed reconciliations per account.",
-            "groupBy": "bankAccountId",
+            "groupBy": ["bankAccountId"],
             "filter": {
               "reconciliationStatus": "closed"
             }
-          }
-        },
-        "x-openregister-relations": {
-          "matches": {
-            "localField": "id",
-            "relatedSchema": "ReconciliationMatch",
-            "relatedField": "reconId",
-            "cardinality": "one-to-many",
-            "description": "All ReconciliationMatch records (matched + unresolved) belonging to this session."
-          },
-          "report": {
-            "localField": "id",
-            "relatedSchema": "ReconciliationReport",
-            "relatedField": "reconId",
-            "cardinality": "one-to-one",
-            "description": "Final sign-off report produced when the session reaches verified state."
           }
         },
         "x-openregister-rbac": {
@@ -376,16 +360,16 @@
         "x-openregister-aggregations": {
           "matchesByRecon": {
             "field": "reconId",
-            "operation": "count",
+            "metric": "count",
             "description": "Number of ReconciliationMatch records per reconciliation session. Drives BankReconciliation.matchedCount.",
-            "groupBy": "reconId",
+            "groupBy": ["reconId"],
             "filter": {
               "resolutionStatus": "matched"
             }
           },
           "varianceByType": {
             "field": "resolutionStatus",
-            "operation": "count",
+            "metric": "count",
             "description": "REQ-REC-007 variance-by-type aggregation: count of unmatched items by classification (timing/pending/adjustment). Excludes resolved 'matched' items.",
             "groupBy": [
               "reconId",
@@ -394,9 +378,9 @@
           },
           "unresolvedByRecon": {
             "field": "id",
-            "operation": "count",
+            "metric": "count",
             "description": "Count of unmatched (resolutionStatus=null) entries per reconciliation. Drives the REQ-REC-006 pre-close summary.",
-            "groupBy": "reconId",
+            "groupBy": ["reconId"],
             "filter": {
               "resolutionStatus": null
             }
@@ -487,9 +471,9 @@
         "x-openregister-aggregations": {
           "totalVarianceByAdmin": {
             "field": "totalVariance",
-            "operation": "sum",
+            "metric": "sum",
             "description": "REQ-REC-007: Total variance booked across all closed reconciliations per administration. Drives the variance dashboard.",
-            "groupBy": "administrationId"
+            "groupBy": ["administrationId"]
           }
         },
         "x-openregister-rbac": {

@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-bbv-compliance/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Repair;
 
 use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
 use OCP\IAppConfig;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -50,289 +51,304 @@ use Psr\Log\LoggerInterface;
  * (algemene reserve, taakveld 0.10) for every BBV-tenant. Skipped for non-BBV
  * administrations so generic SMB/ZZP installs are untouched.
  *
- * @spec openspec/changes/bookkeeping-bbv-compliance/specs/bookkeeping-bbv-compliance/spec.md
+ * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md
  */
-class InitializeBbvAdministration implements IRepairStep
-{
-    private const BBV_ADMINISTRATION_TYPES = ['gemeente', 'provincie', 'waterschap'];
+class InitializeBbvAdministration implements IRepairStep {
+	use RunsUnderSystemIdentity;
 
-    private const RESERVE_TAAKVELD = '0.10';
+	private const BBV_ADMINISTRATION_TYPES = ['municipality', 'province', 'waterAuthority'];
 
-    private const RESERVE_TAAKVELD_NAAM = 'Mutaties reserves';
+	private const RESERVE_TAAKVELD = '0.10';
 
-    private const ALGEMENE_RESERVE_NAAM = 'Algemene reserve';
+	private const RESERVE_TAAKVELD_NAAM = 'Mutaties reserves';
 
-    /**
-     * Constructor.
-     *
-     * @param ContainerInterface $container DI container — ObjectService is fetched lazily.
-     * @param IAppConfig         $appConfig App config used to resolve the register slug.
-     * @param LoggerInterface    $logger    Logger for fail-closed diagnostics.
-     */
-    public function __construct(
-        private readonly ContainerInterface $container,
-        private readonly IAppConfig $appConfig,
-        private readonly LoggerInterface $logger,
-    ) {
-    }//end __construct()
+	private const ALGEMENE_RESERVE_NAAM = 'Algemene reserve';
 
-    /**
-     * Repair step name.
-     *
-     * @return string
-     */
-    public function getName(): string
-    {
-        return 'Bootstrap BBV-administraties with algemene reserve and taakveld 0.10';
+	/**
+	 * Constructor.
+	 *
+	 * @param ContainerInterface $container DI container — ObjectService is fetched lazily.
+	 * @param IAppConfig $appConfig App config used to resolve the register slug.
+	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
+	 */
+	public function __construct(
+		private readonly ContainerInterface $container,
+		private readonly IAppConfig $appConfig,
+		private readonly LoggerInterface $logger,
+	) {
+	}//end __construct()
 
-    }//end getName()
+	/**
+	 * Repair step name.
+	 *
+	 * @return string
+	 */
+	public function getName(): string {
+		return 'Bootstrap BBV-administraties with algemene reserve and taakveld 0.10';
+	}//end getName()
 
-    /**
-     * Resolve the configured register slug (falls back to 'shillinq').
-     *
-     * @return string
-     */
-    private function getRegisterSlug(): string
-    {
-        $slug = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-        if ($slug === '') {
-            return 'shillinq';
-        }
+	/**
+	 * Resolve the configured register slug (falls back to 'shillinq').
+	 *
+	 * @return string
+	 */
+	private function getRegisterSlug(): string {
+		$slug = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
+		if ($slug === '') {
+			return 'shillinq';
+		}
 
-        return $slug;
+		return $slug;
+	}//end getRegisterSlug()
 
-    }//end getRegisterSlug()
+	/**
+	 * Run the repair step.
+	 *
+	 * @param IOutput $output The output interface for progress reporting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-administration/spec.md
+	 */
+	public function run(IOutput $output): void {
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (\Throwable $e) {
+			$output->info('Shillinq: ObjectService unavailable, skipping BBV-administration bootstrap');
+			return;
+		}
 
-    /**
-     * Run the repair step.
-     *
-     * @param IOutput $output The output interface for progress reporting.
-     *
-     * @return void
-     */
-    public function run(IOutput $output): void
-    {
-        try {
-            $objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-        } catch (\Throwable $e) {
-            $output->info('Shillinq: ObjectService unavailable, skipping BBV-administration bootstrap');
-            return;
-        }
+		// Under a system identity: an upgrade has no session, and OpenRegister
+		// refuses `create` for 'Anonymous'. Without it this bootstrap writes
+		// nothing and says so only in a warning, which does not fail an upgrade.
+		$this->withSystemIdentity(
+			objectService: $objectService,
+			work: function () use ($objectService, $output): void {
+				$this->runInner(objectService: $objectService, output: $output);
+			}
+		);
+	}//end run()
 
-        $registerSlug = $this->getRegisterSlug();
+	/**
+	 * The bootstrap itself.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param IOutput $output The output interface for progress reporting.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-administration/spec.md
+	 */
+	private function runInner(object $objectService, IOutput $output): void {
 
-        try {
-            $administrations = $objectService
-                ->setRegister($registerSlug)
-                ->setSchema('Administration')
-                ->findAll(['limit' => 500]);
-        } catch (\Throwable $e) {
-            $output->info('Shillinq: Administration register not yet present, skipping BBV-administration bootstrap');
-            return;
-        }
+		$registerSlug = $this->getRegisterSlug();
 
-        if (empty($administrations) === true) {
-            $output->info('Shillinq: no administrations found, skipping BBV-administration bootstrap');
-            return;
-        }
+		try {
+			$administrations = $objectService
+				->setRegister($registerSlug)
+				->setSchema('Administration')
+				->findAll(['limit' => 500]);
+		} catch (\Throwable $e) {
+			$output->info('Shillinq: Administration register not yet present, skipping BBV-administration bootstrap');
+			return;
+		}
 
-        $totalSeededReserves   = 0;
-        $totalSkippedReserves  = 0;
-        $totalSeededTaakvelden = 0;
+		if (empty($administrations) === true) {
+			$output->info('Shillinq: no administrations found, skipping BBV-administration bootstrap');
+			return;
+		}
 
-        foreach ($administrations as $administration) {
-            $row  = $this->toArray(object: $administration);
-            $type = ($row['administrationType'] ?? null);
+		$totalSeededReserves = 0;
+		$totalSkippedReserves = 0;
+		$totalSeededTaskFields = 0;
 
-            if (in_array($type, self::BBV_ADMINISTRATION_TYPES, true) === false) {
-                continue;
-            }
+		foreach ($administrations as $administration) {
+			$row = $this->toArray(object: $administration);
+			$type = ($row['administrationType'] ?? null);
 
-            $administrationId = ($row['id'] ?? $row['uuid'] ?? null);
-            if ($administrationId === null) {
-                continue;
-            }
+			if (in_array($type, self::BBV_ADMINISTRATION_TYPES, true) === false) {
+				continue;
+			}
 
-            $reserveResult         = $this->ensureAlgemeneReserve(
-                objectService: $objectService,
-                registerSlug: $registerSlug,
-                administrationId: (string) $administrationId
-            );
-            $totalSeededReserves  += $reserveResult['seeded'];
-            $totalSkippedReserves += $reserveResult['skipped'];
+			$administrationId = ($row['id'] ?? $row['uuid'] ?? null);
+			if ($administrationId === null) {
+				continue;
+			}
 
-            $taakveldResult         = $this->ensureReserveTaakveld(
-                objectService: $objectService,
-                registerSlug: $registerSlug,
-                overheidslaag: (string) $type
-            );
-            $totalSeededTaakvelden += $taakveldResult['seeded'];
-        }//end foreach
+			$reserveResult = $this->ensureAlgemeneReserve(
+				objectService: $objectService,
+				registerSlug: $registerSlug,
+				administrationId: (string)$administrationId
+			);
+			$totalSeededReserves += $reserveResult['seeded'];
+			$totalSkippedReserves += $reserveResult['skipped'];
 
-        $output->info(
-            sprintf(
-                'BBV-administration bootstrap: %d algemene reserve(s) created, %d skipped; %d reserve-taakveld(en) created.',
-                $totalSeededReserves,
-                $totalSkippedReserves,
-                $totalSeededTaakvelden
-            )
-        );
+			$taskFieldResult = $this->ensureReserveTaskField(
+				objectService: $objectService,
+				registerSlug: $registerSlug,
+				overheidslaag: (string)$type
+			);
+			$totalSeededTaskFields += $taskFieldResult['seeded'];
+		}//end foreach
 
-    }//end run()
+		$output->info(
+			sprintf(
+				'BBV-administration bootstrap: %d algemene reserve(s) created, %d skipped; %d reserve-taakveld(en) created.',
+				$totalSeededReserves,
+				$totalSkippedReserves,
+				$totalSeededTaskFields
+			)
+		);
 
-    /**
-     * Ensure an Algemene reserve exists for the given administration.
-     *
-     * @param object $objectService    OpenRegister ObjectService.
-     * @param string $registerSlug     Register slug.
-     * @param string $administrationId Administration identifier.
-     *
-     * @return array{seeded:int,skipped:int}
-     */
-    private function ensureAlgemeneReserve(object $objectService, string $registerSlug, string $administrationId): array
-    {
-        try {
-            $existing = $objectService
-                ->setRegister($registerSlug)
-                ->setSchema('Reserve')
-                ->findAll(
-                        [
-                            'filters' => [
-                                'administrationId' => $administrationId,
-                                'naam'             => self::ALGEMENE_RESERVE_NAAM,
-                            ],
-                            'limit'   => 1,
-                        ]
-                        );
-        } catch (\Throwable $e) {
-            $this->logger->warning(
-                'Shillinq: Reserve register unavailable, skipping algemene reserve bootstrap',
-                ['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-            );
+	}//end runInner()
 
-            return ['seeded' => 0, 'skipped' => 0];
-        }//end try
+	/**
+	 * Ensure an Algemene reserve exists for the given administration.
+	 *
+	 * @param object $objectService OpenRegister ObjectService.
+	 * @param string $registerSlug Register slug.
+	 * @param string $administrationId Administration identifier.
+	 *
+	 * @return array{seeded:int,skipped:int}
+	 */
+	private function ensureAlgemeneReserve(object $objectService, string $registerSlug, string $administrationId): array {
+		try {
+			$existing = $objectService
+				->setRegister($registerSlug)
+				->setSchema('Reserve')
+				->findAll(
+					[
+						'filters' => [
+							'administrationId' => $administrationId,
+							'name' => self::ALGEMENE_RESERVE_NAAM,
+						],
+						'limit' => 1,
+					]
+				);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: Reserve register unavailable, skipping algemene reserve bootstrap',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
 
-        if (empty($existing) === false) {
-            return ['seeded' => 0, 'skipped' => 1];
-        }
+			return ['seeded' => 0, 'skipped' => 0];
+		}//end try
 
-        $payload = [
-            'administrationId' => $administrationId,
-            'naam'             => self::ALGEMENE_RESERVE_NAAM,
-            'soort'            => 'algemeen',
-            'saldoBeginJaar'   => 0,
-            'rentetoerekening' => false,
-            '_meta'            => [
-                'source'    => 'bootstrap',
-                'createdBy' => 'InitializeBbvAdministration',
-            ],
-        ];
+		if (empty($existing) === false) {
+			return ['seeded' => 0, 'skipped' => 1];
+		}
 
-        try {
-            $objectService->saveObject(object: $payload, register: $registerSlug, schema: 'Reserve');
-        } catch (\Throwable $e) {
-            $this->logger->warning(
-                'Shillinq: failed to seed algemene reserve',
-                ['administrationId' => $administrationId, 'exception' => $e->getMessage()]
-            );
-            return ['seeded' => 0, 'skipped' => 0];
-        }
+		$payload = [
+			'administrationId' => $administrationId,
+			'name' => self::ALGEMENE_RESERVE_NAAM,
+			'kind' => 'algemeen',
+			'saldoBeginJaar' => 0,
+			'rentetoerekening' => false,
+			'_meta' => [
+				'source' => 'bootstrap',
+				'createdBy' => 'InitializeBbvAdministration',
+			],
+		];
 
-        return ['seeded' => 1, 'skipped' => 0];
+		try {
+			$objectService->saveObject(object: $payload, register: $registerSlug, schema: 'Reserve');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: failed to seed algemene reserve',
+				['administrationId' => $administrationId, 'exception' => $e->getMessage()]
+			);
+			return ['seeded' => 0, 'skipped' => 0];
+		}
 
-    }//end ensureAlgemeneReserve()
+		return ['seeded' => 1, 'skipped' => 0];
+	}//end ensureAlgemeneReserve()
 
-    /**
-     * Ensure taakveld 0.10 "Mutaties reserves" exists for the overheidslaag.
-     *
-     * @param object $objectService OpenRegister ObjectService.
-     * @param string $registerSlug  Register slug.
-     * @param string $overheidslaag Either gemeente, provincie or waterschap.
-     *
-     * @return array{seeded:int,skipped:int}
-     */
-    private function ensureReserveTaakveld(object $objectService, string $registerSlug, string $overheidslaag): array
-    {
-        try {
-            $existing = $objectService
-                ->setRegister($registerSlug)
-                ->setSchema('Taakveld')
-                ->findAll(
-                        [
-                            'filters' => [
-                                'code'          => self::RESERVE_TAAKVELD,
-                                'overheidslaag' => $overheidslaag,
-                            ],
-                            'limit'   => 1,
-                        ]
-                        );
-        } catch (\Throwable $e) {
-            $this->logger->warning(
-                'Shillinq: Taakveld register unavailable, skipping reserve-taakveld bootstrap',
-                ['overheidslaag' => $overheidslaag, 'exception' => $e->getMessage()]
-            );
+	/**
+	 * Ensure taakveld 0.10 "Mutaties reserves" exists for the overheidslaag.
+	 *
+	 * @param object $objectService OpenRegister ObjectService.
+	 * @param string $registerSlug Register slug.
+	 * @param string $overheidslaag Either gemeente, provincie or waterschap.
+	 *
+	 * @return array{seeded:int,skipped:int}
+	 */
+	private function ensureReserveTaskField(object $objectService, string $registerSlug, string $overheidslaag): array {
+		try {
+			$existing = $objectService
+				->setRegister($registerSlug)
+				->setSchema('Taakveld')
+				->findAll(
+					[
+						'filters' => [
+							'code' => self::RESERVE_TAAKVELD,
+							'overheidslaag' => $overheidslaag,
+						],
+						'limit' => 1,
+					]
+				);
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: Taakveld register unavailable, skipping reserve-taakveld bootstrap',
+				['overheidslaag' => $overheidslaag, 'exception' => $e->getMessage()]
+			);
 
-            return ['seeded' => 0, 'skipped' => 0];
-        }//end try
+			return ['seeded' => 0, 'skipped' => 0];
+		}//end try
 
-        if (empty($existing) === false) {
-            return ['seeded' => 0, 'skipped' => 1];
-        }
+		if (empty($existing) === false) {
+			return ['seeded' => 0, 'skipped' => 1];
+		}
 
-        $payload = [
-            'code'             => self::RESERVE_TAAKVELD,
-            'naam'             => self::RESERVE_TAAKVELD_NAAM,
-            'hoofdfunctie'     => 0,
-            'hoofdfunctieNaam' => 'Bestuur en ondersteuning',
-            'omschrijvingIv3'  => 'Resultaatbestemming: dotaties en onttrekkingen aan reserves (bootstrap).',
-            'overheidslaag'    => $overheidslaag,
-            'geldigVanaf'      => '2025-01-01',
-            '_meta'            => [
-                'source'    => 'bootstrap',
-                'createdBy' => 'InitializeBbvAdministration',
-            ],
-        ];
+		$payload = [
+			'code' => self::RESERVE_TAAKVELD,
+			'name' => self::RESERVE_TAAKVELD_NAAM,
+			'mainFunction' => 0,
+			'mainFunctionName' => 'Bestuur en ondersteuning',
+			'descriptionIv3' => 'Resultaatbestemming: dotaties en onttrekkingen aan reserves (bootstrap).',
+			'overheidslaag' => $overheidslaag,
+			'validFrom' => '2025-01-01',
+			'_meta' => [
+				'source' => 'bootstrap',
+				'createdBy' => 'InitializeBbvAdministration',
+			],
+		];
 
-        try {
-            $objectService->saveObject(object: $payload, register: $registerSlug, schema: 'Taakveld');
-        } catch (\Throwable $e) {
-            $this->logger->warning(
-                'Shillinq: failed to seed reserve-taakveld',
-                ['overheidslaag' => $overheidslaag, 'exception' => $e->getMessage()]
-            );
-            return ['seeded' => 0, 'skipped' => 0];
-        }
+		try {
+			$objectService->saveObject(object: $payload, register: $registerSlug, schema: 'Taakveld');
+		} catch (\Throwable $e) {
+			$this->logger->warning(
+				'Shillinq: failed to seed reserve-taakveld',
+				['overheidslaag' => $overheidslaag, 'exception' => $e->getMessage()]
+			);
+			return ['seeded' => 0, 'skipped' => 0];
+		}
 
-        return ['seeded' => 1, 'skipped' => 0];
+		return ['seeded' => 1, 'skipped' => 0];
+	}//end ensureReserveTaakveld()
 
-    }//end ensureReserveTaakveld()
+	/**
+	 * Normalise a heterogeneous OR object into an associative array.
+	 *
+	 * @param mixed $object Object or array returned by OR ObjectService.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function toArray($object): array {
+		if (is_array($object) === true) {
+			return $object;
+		}
 
-    /**
-     * Normalise a heterogeneous OR object into an associative array.
-     *
-     * @param mixed $object Object or array returned by OR ObjectService.
-     *
-     * @return array<string,mixed>
-     */
-    private function toArray($object): array
-    {
-        if (is_array($object) === true) {
-            return $object;
-        }
+		if (is_object($object) === true) {
+			if (method_exists($object, 'jsonSerialize') === true) {
+				$payload = $object->jsonSerialize();
+				if (is_array($payload) === true) {
+					return $payload;
+				}
+			}
 
-        if (is_object($object) === true) {
-            if (method_exists($object, 'jsonSerialize') === true) {
-                $payload = $object->jsonSerialize();
-                if (is_array($payload) === true) {
-                    return $payload;
-                }
-            }
+			return (array)$object;
+		}
 
-            return (array) $object;
-        }
-
-        return [];
-
-    }//end toArray()
+		return [];
+	}//end toArray()
 }//end class

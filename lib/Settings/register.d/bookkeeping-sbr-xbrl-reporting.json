@@ -90,14 +90,6 @@
             "taxonomyVersion"
           ]
         ],
-        "x-openregister-relations": {
-          "mappings": {
-            "description": "XBRLMapping records referencing this taxonomy version.",
-            "type": "one-to-many",
-            "target": "XBRLMapping",
-            "via": "taxonomyVersion"
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "finance-manager": {
@@ -380,27 +372,12 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "administration": {
-            "description": "Administration owning this filing (FK).",
-            "type": "many-to-one",
-            "target": "Administration",
-            "via": "administrationId"
-          },
-          "taxonomy": {
-            "description": "Selected XBRLTaxonomy version (FK).",
-            "type": "many-to-one",
-            "target": "XBRLTaxonomy",
-            "via": "taxonomyVersion"
-          }
-        },
         "x-openregister-aggregations": {
           "unmappedAccountCount": {
             "description": "Count of active Account records that lack an XBRLMapping entry for @self.taxonomyVersion (REQ-SBR-006 mapping coverage + REQ-SBR-007).",
             "source": "Account",
             "filter": {
               "status": "active",
-              "administrationId": "@self.administrationId",
               "_not_exists": {
                 "schema": "XBRLMapping",
                 "match": {
@@ -417,7 +394,6 @@
             "source": "Account",
             "filter": {
               "status": "active",
-              "administrationId": "@self.administrationId",
               "_not_exists": {
                 "schema": "XBRLMapping",
                 "match": {
@@ -437,8 +413,7 @@
             "description": "Percentage of active accounts with active XBRLMapping for the selected taxonomy version (REQ-SBR-007). Surfaced in the Mapping Validation index.",
             "source": "Account",
             "filter": {
-              "status": "active",
-              "administrationId": "@self.administrationId"
+              "status": "active"
             },
             "compute": "(count_where(XBRLMapping, status='active', taxonomyVersion=@self.taxonomyVersion, sourceAccountId in @source.ids) / count(@source)) * 100"
           },
@@ -446,7 +421,6 @@
             "description": "Delta between total GL debits and credits for the filing period (REQ-SBR-006 GL Balance check). MUST be zero before validation passes.",
             "source": "GLLine",
             "filter": {
-              "administrationId": "@self.administrationId",
               "transactionDate_gte": "@self.fiscalYearStart",
               "transactionDate_lte": "@self.fiscalYearEnd"
             },
@@ -458,20 +432,102 @@
             "compute": "missing_fields([fiscalYearStart, fiscalYearEnd, taxonomyVersion]) + (applicableEntityTypes is empty ? ['applicableEntityTypes'] : [])"
           }
         },
+        "x-openregister-calculations": {
+          "daysUntilFilingDeadline": {
+            "expression": {
+              "diffDays": [
+                {
+                  "prop": "filingDeadline"
+                },
+                {
+                  "now": []
+                }
+              ]
+            },
+            "type": "integer",
+            "materialise": true,
+            "description": "Whole days remaining until the regulatory filing deadline. Negative once the deadline has passed, and null when filingDeadline is not set — which flows through to deadlineApproaching resolving false rather than guessing a reference date."
+          },
+          "deadlineApproaching": {
+            "expression": {
+              "and": [
+                {
+                  "ne": [
+                    {
+                      "prop": "status"
+                    },
+                    {
+                      "lit": "submitted"
+                    }
+                  ]
+                },
+                {
+                  "ne": [
+                    {
+                      "prop": "status"
+                    },
+                    {
+                      "lit": "approved"
+                    }
+                  ]
+                },
+                {
+                  "ge": [
+                    {
+                      "prop": "daysUntilFilingDeadline"
+                    },
+                    {
+                      "lit": 0
+                    }
+                  ]
+                },
+                {
+                  "le": [
+                    {
+                      "prop": "daysUntilFilingDeadline"
+                    },
+                    {
+                      "lit": 30
+                    }
+                  ]
+                }
+              ]
+            },
+            "type": "boolean",
+            "materialise": true,
+            "description": "True when the filing is still open (not submitted, not approved) and its deadline falls within the next 30 days (REQ-SBR-008). Materialised so the filingDeadlineApproaching scheduled notification can filter on it, and re-evaluated daily without an object write by OpenRegister's temporal calculation sweep (daysUntilFilingDeadline references `now`, which flags this schema as temporal). This is the declarative replacement for the legacy rule's `schedule.fireAt = filingDeadline - P30D` / `skipIf status in [submitted, approved]` pair."
+          }
+        },
         "x-openregister-notifications": {
           "filingDeadlineApproaching": {
-            "trigger": "scheduled",
-            "description": "Notify operators 30 days before the regulatory filing deadline per REQ-SBR-008. Fires once per (administrationId, code) until the filing transitions to submitted or the deadline passes.",
-            "schedule": {
-              "fireAt": "@self.filingDeadline - P30D",
-              "skipIf": "@self.status in ['submitted', 'approved']"
+            "trigger": {
+              "type": "scheduled",
+              "intervalSec": 86400,
+              "filter": {
+                "deadlineApproaching": true
+              }
             },
-            "recipients": {
-              "role": "finance-manager",
-              "scope": "@self.administrationId"
-            },
-            "title": "SBR filing deadline in 30 days",
-            "message": "Filing @self.name (@self.code) for administration @self.administrationId is due on @self.filingDeadline. Open the SBR Documents page to complete the draft."
+            "description": "Notify operators 30 days before the regulatory filing deadline per REQ-SBR-008. The scheduled trigger re-checks daily; the filter is the 30-day window plus the skip condition — a filing already submitted or approved has left the draft status and is therefore no longer matched.",
+            "enabled": true,
+            "channels": [
+              "nc-notification"
+            ],
+            "recipients": [
+              {
+                "kind": "object-acl",
+                "permission": "manage"
+              },
+              {
+                "kind": "groups",
+                "groups": [
+                  "finance-manager"
+                ]
+              }
+            ],
+            "subject": {
+              "nl": "SBR-deadline over 30 dagen: {{name}} ({{code}}) moet vóór {{filingDeadline}} zijn ingediend",
+              "en": "SBR filing deadline in 30 days: {{name}} ({{code}}) is due on {{filingDeadline}}"
+            }
           },
           "onRejected": {
             "trigger": {
@@ -479,12 +535,26 @@
               "action": "reject"
             },
             "description": "Notify finance-manager when Belastingdienst rejects a submitted filing (REQ-SBR-005).",
-            "recipients": {
-              "role": "finance-manager",
-              "scope": "@self.administrationId"
-            },
-            "title": "SBR filing rejected by Belastingdienst",
-            "message": "Filing @self.name (@self.code) was rejected: @self.rejectionReason. Remediation required."
+            "enabled": true,
+            "channels": [
+              "nc-notification"
+            ],
+            "recipients": [
+              {
+                "kind": "object-acl",
+                "permission": "manage"
+              },
+              {
+                "kind": "groups",
+                "groups": [
+                  "finance-manager"
+                ]
+              }
+            ],
+            "subject": {
+              "nl": "SBR-aangifte afgewezen door de Belastingdienst: {{name}} ({{code}}) — {{rejectionReason}}",
+              "en": "SBR filing rejected by the Dutch Tax Administration: {{name}} ({{code}}) — {{rejectionReason}}"
+            }
           }
         },
         "x-openregister-rbac": {
@@ -531,6 +601,8 @@
         "properties": {
           "sourceAccountId": {
             "type": "string",
+            "format": "uuid",
+            "$ref": "Account",
             "description": "FK to Account.id (REQ-SBR-004).",
             "example": "acct-1000-current-assets",
             "title": "Source Account ID"
@@ -584,20 +656,6 @@
             "taxonomyVersion"
           ]
         ],
-        "x-openregister-relations": {
-          "sourceAccount": {
-            "description": "Source Account (FK).",
-            "type": "many-to-one",
-            "target": "Account",
-            "via": "sourceAccountId"
-          },
-          "taxonomy": {
-            "description": "XBRLTaxonomy version (FK).",
-            "type": "many-to-one",
-            "target": "XBRLTaxonomy",
-            "via": "taxonomyVersion"
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "finance-manager": {
@@ -680,6 +738,7 @@
       "submissionEndpoint": "https://belastingdienst.nl/xbrl-filing/submit",
       "authMethod": "oauth2",
       "status": "draft",
+      "filingState": "draft",
       "administrationId": "adm-001",
       "taxonomyVersion": "2026-01",
       "fiscalYearStart": "2025-01-01",
@@ -709,6 +768,7 @@
       "submissionEndpoint": "https://belastingdienst.nl/tax-filing/submit",
       "authMethod": "pki-cert",
       "status": "draft",
+      "filingState": "draft",
       "administrationId": "adm-001",
       "taxonomyVersion": "2026-01",
       "fiscalYearStart": "2025-01-01",

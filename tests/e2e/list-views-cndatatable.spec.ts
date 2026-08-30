@@ -31,7 +31,7 @@ const APP = '/apps/shillinq'
 test.describe('migrate-list-views-to-cndatatable — invoice list via CnDataTable', () => {
 	test.beforeEach(async ({ page }) => {
 		page.setViewportSize({ width: 1600, height: 1200 })
-		await page.goto(APP + '/#/invoice')
+		await page.goto(APP + '/invoice')
 		await page.waitForLoadState('domcontentloaded')
 
 		const wizard = page.locator('#firstrunwizard')
@@ -41,7 +41,9 @@ test.describe('migrate-list-views-to-cndatatable — invoice list via CnDataTabl
 		}
 	})
 
-	test('the invoice list renders through CnDataTable and the status filter narrows the rows', async ({ page }) => {
+	test('the invoice list renders through CnDataTable and the status filter narrows the rows', async ({
+		page,
+	}) => {
 		// The migrated list renders through CnDataTable (a real <table> emitted
 		// by the shared component), not the removed bespoke table.
 		const table = page.getByTestId('admin-invoice-table')

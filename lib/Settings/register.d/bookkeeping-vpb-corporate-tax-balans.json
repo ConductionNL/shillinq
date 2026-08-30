@@ -33,7 +33,7 @@
         "required": [
           "costCenterId",
           "accountNumbers",
-          "vpbPligtigVanaf",
+          "vpbLiableFrom",
           "administrationId"
         ],
         "properties": {
@@ -59,14 +59,14 @@
             ],
             "title": "Account Numbers"
           },
-          "vpbPligtigVanaf": {
+          "vpbLiableFrom": {
             "type": "string",
             "format": "date",
             "description": "Start date of Vpb-pligtigheid for this cluster. Used to bound the periodId range in the Vpb-balans aggregation (REQ-VPB-003).",
             "example": "2026-01-01",
             "title": "VpB Pligtig Vanaf"
           },
-          "vpbPligtigTotEnMet": {
+          "vpbLiableToAndWith": {
             "type": "string",
             "format": "date",
             "nullable": true,
@@ -74,7 +74,7 @@
             "example": null,
             "title": "VpB Pligtig Tot En Met"
           },
-          "toelichting": {
+          "notes": {
             "type": "string",
             "nullable": true,
             "description": "Free-text bookkeeper note on the Vpb-pligt grond (e.g. 'gemeentelijk havenbedrijf, Wet modernisering Vpb-plicht 2016').",
@@ -108,7 +108,7 @@
               "on": "VpbBalansLink.accountNumbers",
               "select": [
                 "VpbBalansLink.costCenterId",
-                "VpbBalansLink.vpbPligtigVanaf"
+                "VpbBalansLink.vpbLiableFrom"
               ]
             },
             "groupBy": [
@@ -171,27 +171,20 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "costCenter": {
-            "type": "many-to-one",
-            "target": "AnalyticalDimension",
-            "foreignKey": "costCenterId",
-            "constraint": {
-              "dimensionType": "cost-center",
-              "ondernemingsActiviteit": true
-            }
-          }
-        },
         "x-openregister-unique": [
           [
             "costCenterId",
-            "vpbPligtigVanaf",
+            "vpbLiableFrom",
             "administrationId"
           ]
         ],
         "x-openregister-rbac": {
           "read": "auth.administrationId == record.administrationId",
           "write": "auth.administrationId == record.administrationId && auth.role in ['bookkeeper','admin']"
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Vpb Balans Link is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       }
     }

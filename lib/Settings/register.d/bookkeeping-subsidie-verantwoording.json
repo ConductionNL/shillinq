@@ -9,6 +9,10 @@
   "components": {
     "schemas": {
       "AuditFindingTemplate": {
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of an Audit Finding Template is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "slug": "AuditFindingTemplate",
         "icon": "FormatListChecks",
         "version": "0.1.0",
@@ -75,6 +79,10 @@
         }
       },
       "SubsidieVerantwoording": {
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Subsidie Verantwoording is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "slug": "SubsidieVerantwoording",
         "icon": "FileDocumentCheckOutline",
         "version": "0.1.0",
@@ -84,7 +92,7 @@
         "x-spec": "openspec/changes/bookkeeping-subsidie-verantwoording/specs.md",
         "type": "object",
         "required": [
-          "verantwoordingId",
+          "accountabilityId",
           "grantId",
           "reportDate",
           "reportingPeriod",
@@ -92,7 +100,7 @@
           "administrationId"
         ],
         "properties": {
-          "verantwoordingId": {
+          "accountabilityId": {
             "type": "string",
             "description": "Unique accountability record identifier (REQ-SUBV-002).",
             "example": "SV-2026-0001",
@@ -163,6 +171,14 @@
             "example": 50000,
             "title": "Awarded Amount"
           },
+          "awardDate": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "description": "Grant award date snapshot copied from the Subsidie grant at verantwoording creation, used by the isOverdue calculation (REQ-SUBV-010) to evaluate the 90-day accountability deadline without a cross-schema join at evaluation time. Null on records created before this field existed; isOverdue treats a null awardDate as never-overdue rather than guessing a fallback date.",
+            "example": "2026-01-01",
+            "title": "Award Date"
+          },
           "administrationId": {
             "type": "string",
             "description": "FK to the Administration owning this record.",
@@ -173,6 +189,9 @@
         "x-openregister-lifecycle": {
           "field": "status",
           "initialState": "draft",
+          "final": [
+            "final"
+          ],
           "retention": {
             "rule": "selectielijst:5.1.3",
             "period": "P10Y",
@@ -224,6 +243,30 @@
             }
           }
         },
+        "x-openregister-calculations": {
+          "daysSinceAward": {
+            "expression": {
+              "diffDays": [
+                { "now": [] },
+                { "prop": "awardDate" }
+              ]
+            },
+            "type": "integer",
+            "materialise": true,
+            "description": "Elapsed whole days since the grant award date (REQ-SUBV-010). Null when awardDate is not set, which flows through to isOverdue resolving false (diffDays returns null on an unparseable/missing operand; gt(null, 90) is false) rather than guessing a fallback reference date."
+          },
+          "isOverdue": {
+            "expression": {
+              "and": [
+                { "ne": [{ "prop": "status" }, { "lit": "final" }] },
+                { "gt": [{ "prop": "daysSinceAward" }, { "lit": 90 }] }
+              ]
+            },
+            "type": "boolean",
+            "materialise": true,
+            "description": "True when this accountability report is in a non-final state (draft/submitted/approved) and more than 90 days have elapsed since the grant award date (REQ-SUBV-010) — the declarative restoration of the retired OverdueVerantwoordingJob::isOverdue() rule. Materialised so the onOverdue scheduled notification can filter on it, and re-evaluated daily without an object write by OpenRegister's TemporalCalculationSweepJob (daysSinceAward references `now`, which flags this schema as temporal); `final` is declared as x-openregister-lifecycle's terminal state so already-finalised records are excluded from the sweep."
+          }
+        },
         "x-openregister-notifications": {
           "onSubmitted": {
             "trigger": {
@@ -238,11 +281,13 @@
               }
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
-            "subject": "Report Ready for Approval",
-            "message": "Subsidie verantwoording @self.verantwoordingId is submitted for approval."
+            "subject": {
+              "nl": "Subsidieverantwoording {{verantwoordingId}} is ingediend en wacht op goedkeuring",
+              "en": "Grant accountability report {{verantwoordingId}} is submitted and awaiting approval"
+            }
           },
           "onApproved": {
             "trigger": {
@@ -257,10 +302,12 @@
               }
             ],
             "channels": [
-              "in-app"
+              "nc-notification"
             ],
-            "subject": "Accountability Report Approved",
-            "message": "Subsidie verantwoording @self.verantwoordingId is approved."
+            "subject": {
+              "nl": "Subsidieverantwoording {{verantwoordingId}} is approved",
+              "en": "Grant accountability report {{verantwoordingId}} is approved"
+            }
           },
           "onFinal": {
             "trigger": {
@@ -275,19 +322,35 @@
               }
             ],
             "channels": [
-              "in-app"
+              "nc-notification"
             ],
-            "subject": "Accountability Report Finalised",
-            "message": "Subsidie verantwoording @self.verantwoordingId is finalised."
-          }
-        },
-        "x-openregister-relations": {
-          "grant": {
-            "localField": "grantId",
-            "relatedSchema": "Subsidie",
-            "relatedField": "subsidieNumber",
-            "cardinality": "many-to-one",
-            "description": "The Subsidie grant master this accountability record verantwoordt (REQ-SUBV-002)."
+            "subject": {
+              "nl": "Subsidieverantwoording {{verantwoordingId}} is definitief vastgesteld",
+              "en": "Grant accountability report {{verantwoordingId}} is finalised"
+            }
+          },
+          "onOverdue": {
+            "trigger": {
+              "type": "scheduled",
+              "intervalSec": 86400,
+              "filter": {
+                "isOverdue": true
+              }
+            },
+            "description": "Daily reminder to the assigned approver while an accountability report remains overdue (REQ-SUBV-010) — restores the retired OverdueVerantwoordingJob's 24h re-check cadence declaratively (ADR-031). Skips records with no assigned approverUserId, matching the job's original behaviour: the `field` recipient kind resolves an empty field value to zero recipients.",
+            "recipients": [
+              {
+                "kind": "field",
+                "field": "approverUserId"
+              }
+            ],
+            "channels": [
+              "nc-notification"
+            ],
+            "subject": {
+              "nl": "Subsidieverantwoording {{verantwoordingId}} is te laat voor goedkeuring (subsidie {{grantId}})",
+              "en": "Grant accountability report {{verantwoordingId}} is overdue for approval (grant {{grantId}})"
+            }
           }
         },
         "x-openregister-rbac": {
@@ -314,6 +377,10 @@
         }
       },
       "AuditorStatement": {
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of an Auditor Statement is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "slug": "AuditorStatement",
         "icon": "ClipboardCheckOutline",
         "version": "0.1.0",
@@ -522,10 +589,12 @@
               }
             ],
             "channels": [
-              "in-app"
+              "nc-notification"
             ],
-            "subject": "Auditor Statement — Under Review",
-            "message": "Auditor statement @self.statementId is now under review."
+            "subject": {
+              "nl": "Accountantsverklaring {{statementId}} is in behandeling genomen door de accountant",
+              "en": "Auditor statement {{statementId}} has been accepted and is now under review"
+            }
           },
           "onApproved": {
             "trigger": {
@@ -540,11 +609,13 @@
               }
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
-            "subject": "Auditor Statement — Approved",
-            "message": "Auditor statement @self.statementId is approved."
+            "subject": {
+              "nl": "Accountantsverklaring {{statementId}} is approved",
+              "en": "Auditor statement {{statementId}} is approved"
+            }
           },
           "onRejected": {
             "trigger": {
@@ -559,11 +630,13 @@
               }
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
-            "subject": "Auditor Statement — Rejected",
-            "message": "Auditor statement @self.statementId is rejected; grant settlement is blocked."
+            "subject": {
+              "nl": "Accountantsverklaring {{statementId}} is afgekeurd; de subsidievaststelling is geblokkeerd",
+              "en": "Auditor statement {{statementId}} is rejected; grant settlement is blocked"
+            }
           },
           "onConditional": {
             "trigger": {
@@ -578,20 +651,13 @@
               }
             ],
             "channels": [
-              "in-app",
+              "nc-notification",
               "email"
             ],
-            "subject": "Auditor Statement — Conditional Approval",
-            "message": "Auditor statement @self.statementId is conditionally approved with caveats."
-          }
-        },
-        "x-openregister-relations": {
-          "grant": {
-            "localField": "grantId",
-            "relatedSchema": "Subsidie",
-            "relatedField": "subsidieNumber",
-            "cardinality": "many-to-one",
-            "description": "The Subsidie grant master this auditor statement verifies (REQ-SUBV-004)."
+            "subject": {
+              "nl": "Accountantsverklaring {{statementId}} is met voorbehoud approved",
+              "en": "Auditor statement {{statementId}} is conditionally approved, with caveats"
+            }
           }
         },
         "x-openregister-rbac": {
@@ -625,13 +691,14 @@
         "schema": "SubsidieVerantwoording",
         "slug": "sv-2026-sample-cultuursubsidie"
       },
-      "verantwoordingId": "SV-2026-0001",
+      "accountabilityId": "SV-2026-0001",
       "grantId": "SUB-2026-0001",
       "reportDate": "2026-03-01",
       "reportingPeriod": "2026-01-01 to 2026-03-01",
       "status": "draft",
       "reportContent": "Verantwoording cultuursubsidie 2026: besteding conform beschikking.",
       "awardedAmount": 50000,
+      "awardDate": "2026-01-01",
       "administrationId": "adm-gemeente-1"
     },
     {

@@ -334,12 +334,9 @@
         "x-openregister-aggregations": {
           "matchByRelationPeriod": {
             "description": "Declarative shape of the per-relation, per-period matching the engine computes (REQ-ICE-003). Groups IntercompanyTransaction by (relationId, periodId) within the consolidation, sums entity-A-side and entity-B-side amounts (debit minus credit per side) into totalAmountA/totalAmountB, and derives mismatchAmount = totalAmountA - totalAmountB. The tolerance evaluation that sets matchStatus runs in the create lifecycle guard. When the OpenRegister aggregation engine cannot express the per-side conditional sum, the same result is computed in PHP from the real ObjectService API (findAll).",
-            "source": "IntercompanyTransaction",
-            "filter": {
-              "relationId": "@self.relationId",
-              "administrationId": "@self.administrationId"
-            },
+            "filter": {},
             "groupBy": [
+              "relationId",
               "IntercompanyTransaction.relationId"
             ],
             "operations": {
@@ -360,7 +357,8 @@
                 "expression": "totalAmountA - totalAmountB",
                 "target": "mismatchAmount"
               }
-            }
+            },
+            "from": "IntercompanyTransaction"
           }
         },
         "x-openregister-lifecycle": {
@@ -397,6 +395,10 @@
               "requires": "OCA\\Shillinq\\Lifecycle\\IntercompanyToleranceGuard::isWithinTolerance"
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Intercompany Match is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "IntercompanyMismatch": {
@@ -547,6 +549,10 @@
               "label": "Accept as difference"
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Intercompany Mismatch is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "ToleranceRule": {
@@ -634,6 +640,10 @@
             "description": "FK to Administration (tenant scope).",
             "title": "Administration ID"
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Tolerance Rule is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "CounterpartyBalance": {
@@ -741,36 +751,39 @@
             "description": "Declarative shape of the per-pair, per-period counterparty roll-up the engine computes (REQ-ICE-007). Groups IntercompanyTransaction by (entityAId, entityBId, periodId) within the consolidation and sums receivables, payables, sales and purchase flows, counting transactions and related mismatches. When the OpenRegister aggregation engine cannot express the multi-source roll-up, the same result is computed in PHP from the real ObjectService API (findAll).",
             "source": "IntercompanyTransaction",
             "filter": {
-              "periodId": "@self.periodId",
-              "administrationId": "@self.administrationId"
+              "periodId": "@self.periodId"
             },
             "groupBy": [
               "IntercompanyTransaction.counterpartyEntityId",
               "IntercompanyTransaction.sourceAdministrationId"
             ],
-            "operations": {
-              "totalReceivablesAonB": {
+            "metrics": [
+              {
+                "metric": "sum",
                 "field": "IntercompanyTransaction.debitAmount",
-                "operation": "sum",
-                "target": "totalReceivablesAonB"
+                "as": "totalReceivablesAonB"
               },
-              "totalPayablesAtoB": {
+              {
+                "metric": "sum",
                 "field": "IntercompanyTransaction.creditAmount",
-                "operation": "sum",
-                "target": "totalPayablesAtoB"
+                "as": "totalPayablesAtoB"
               },
-              "netPositionAtoB": {
-                "operation": "expression",
+              {
+                "metric": "expression",
                 "expression": "totalReceivablesAonB - totalPayablesAtoB",
-                "target": "netPositionAtoB"
+                "as": "netPositionAtoB"
               },
-              "transactionCount": {
+              {
+                "metric": "count",
                 "field": "IntercompanyTransaction.id",
-                "operation": "count",
-                "target": "transactionCount"
+                "as": "transactionCount"
               }
-            }
+            ]
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Counterparty Balance is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "EliminationJournal": {
@@ -919,6 +932,10 @@
               "requires": "OCA\\Shillinq\\Lifecycle\\EliminationBalanceGuard::isBalanced"
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Elimination Journal is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       }
     },

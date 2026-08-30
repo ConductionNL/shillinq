@@ -1,18 +1,12 @@
 {
+	"_meta_nav_six_clusters_note": "nav-six-clusters (2026-08-20, design.md §4 rows 19-22): the DBACompliance top-level group duplicated the Compliance-cluster's existing DBA cards (DBAIntakeWizard/DBAPortfolioDashboard/DBAEvidenceBrowser/DBAModelovereenkomstRegister in src/manifest.json). Confirmed near-identical: DBAOpdrachten/DBAOpdrachtDetail, DBAPortfolioRisicos/DBAPortfolioRisicoDetail, DBAEvidenceDossiers/DBAEvidenceDossierDetail, DBAModelovereenkomsten/DBAModelovereenkomstDetail (both index AND detail pairs — the detail pages' field sets are near-supersets of each other, so both sides of each pair are deleted together rather than risking new nav-reachability orphans) — all 4 pairs deleted, the canonical Compliance-cluster page in each pair survives. `DBAIntakes` (schema DBAIntake — NOT a duplicate of DBAIntakeWizard/DBAOpdracht despite the similar label; design.md did not catch this, it has its own distinct schema) and `DBARisicoflags` (schema DBARisicoflag, genuinely unique, per design.md) are the two DBACompliance children design.md's own row count (4 of 6) undercounted — both survive and fold into ReportingCompliance via menu-layout.json#relocations (DBACompliance -> ReportingCompliance).",
 	"menu": [
 		{
 			"id": "DBACompliance",
 			"label": "DBA Compliance",
-			"icon": "ShieldAccountOutline",
+			"icon": "ClipboardCheckOutline",
 			"order": 55,
 			"children": [
-				{
-					"id": "DBAOpdrachten",
-					"label": "DBA assignments",
-					"icon": "BriefcaseAccountOutline",
-					"route": "DBAOpdrachten",
-					"order": 10
-				},
 				{
 					"id": "DBAIntakes",
 					"label": "DBA Intake Wizard",
@@ -21,30 +15,9 @@
 					"order": 20
 				},
 				{
-					"id": "DBAModelovereenkomsten",
-					"label": "Model agreement register",
-					"icon": "FileDocumentCheckOutline",
-					"route": "DBAModelovereenkomsten",
-					"order": 30
-				},
-				{
-					"id": "DBAPortfolioRisicos",
-					"label": "DBA Portfolio Dashboard",
-					"icon": "ChartArc",
-					"route": "DBAPortfolioRisicos",
-					"order": 40
-				},
-				{
-					"id": "DBAEvidenceDossiers",
-					"label": "Evidence Browser",
-					"icon": "FolderZipOutline",
-					"route": "DBAEvidenceDossiers",
-					"order": 50
-				},
-				{
 					"id": "DBARisicoflags",
 					"label": "Risk Flags",
-					"icon": "FlagAlertOutline",
+					"icon": "FlagVariantOutline",
 					"route": "DBARisicoflags",
 					"order": 60
 				}
@@ -52,90 +25,6 @@
 		}
 	],
 	"pages": [
-		{
-			"id": "DBAOpdrachten",
-			"route": "/dba/opdrachten",
-			"type": "index",
-			"title": "DBA assignments",
-			"config": {
-				"register": "shillinq",
-				"schema": "DBAOpdracht",
-				"columns": [
-					{"key": "opdrachtNaam", "label": "Assignment", "sortable": true},
-					{"key": "klantId", "label": "Client", "sortable": true},
-					{"key": "startDatum", "label": "Start", "sortable": true},
-					{"key": "actueleRisicoscore", "label": "Risk score", "sortable": true},
-					{"key": "risicoNiveau", "label": "Risk band", "sortable": true},
-					{"key": "openFlags", "label": "Open flags", "sortable": true},
-					{"key": "state", "label": "State", "sortable": true}
-				],
-				"defaultSort": "startDatum",
-				"detailRoute": "DBAOpdrachtDetail"
-			}
-		},
-		{
-			"id": "DBAOpdrachtDetail",
-			"route": "/dba/opdrachten/:id",
-			"type": "detail",
-			"title": "DBA assignment",
-			"config": {
-				"_note": "DBA assignment (opdracht) is the MASTER engagement record of the DBA-compliance dossier: it anchors intake scoring, the evidence dossier and every risk flag raised against this client relationship. Body leads with assignment/client data plus revenue KPIs (expected vs realised) and open-flag count, then the three FK child collections (intakes, evidence dossiers, risk flags on opdrachtId) so the whole compliance chain is visible in one place. No email/calendar — a compliance/ledger record, not a comms surface; the immutable audit trail sits in a sidebar tab alongside dossier documents.",
-				"register": "shillinq",
-				"schema": "DBAOpdracht",
-				"aggregations": [
-					{"id": "expectedRevenue", "title": "Expected revenue", "field": "verwachteOmzet", "metric": "value", "format": "currency"},
-					{"id": "realisedRevenue", "title": "Realised revenue", "field": "gerealiseerdeOmzet", "metric": "value", "format": "currency"},
-					{"id": "openFlags", "title": "Open risk flags", "field": "openFlags", "metric": "value"}
-				],
-				"fields": [
-					{"key": "opdrachtNaam", "label": "Assignment", "type": "string"},
-					{"key": "ondernemingId", "label": "Company", "type": "string"},
-					{"key": "klantId", "label": "Client", "type": "string"},
-					{"key": "startDatum", "label": "Start date", "type": "string"},
-					{"key": "verwachteEindDatum", "label": "Expected end", "type": "string"},
-					{"key": "feitelijkeEindDatum", "label": "Actual end", "type": "string"},
-					{"key": "verwachteOmzet", "label": "Expected revenue", "type": "number"},
-					{"key": "gerealiseerdeOmzet", "label": "Realised revenue", "type": "number"},
-					{"key": "modelOvereenkomstId", "label": "Model agreement", "type": "string"},
-					{"key": "intakeStatus", "label": "Intake status", "type": "string"},
-					{"key": "actueleRisicoscore", "label": "Risk score", "type": "number"},
-					{"key": "risicoNiveau", "label": "Risk band", "type": "string"},
-					{"key": "wbaBeoordelingResultaat", "label": "WBA outcome", "type": "string"},
-					{"key": "openFlags", "label": "Open flags", "type": "number"},
-					{"key": "state", "label": "State", "type": "string"}
-				],
-				"relatedLists": [
-					{"id": "intakes", "title": "Intake assessments", "schema": "DBAIntake", "foreignKey": "opdrachtId", "columns": [
-						{"key": "ingevuldOp", "label": "Filled in"},
-						{"key": "totaalScore", "label": "Total score"},
-						{"key": "interpretatie", "label": "Risk band"}
-					], "detailRoute": "DBAIntakeDetail"},
-					{"id": "evidence", "title": "Evidence dossiers", "schema": "DBAEvidenceDossier", "foreignKey": "opdrachtId", "columns": [
-						{"key": "compleetheidScore", "label": "Completeness"},
-						{"key": "bewaarTermijn", "label": "Retention"},
-						{"key": "archiveDate", "label": "Delete-eligible"}
-					], "detailRoute": "DBAEvidenceDossierDetail"},
-					{"id": "flags", "title": "Risk flags", "schema": "DBARisicoflag", "foreignKey": "opdrachtId", "columns": [
-						{"key": "type", "label": "Flag type"},
-						{"key": "ernst", "label": "Severity"},
-						{"key": "detectieMoment", "label": "Detected"},
-						{"key": "status", "label": "Status"}
-					], "detailRoute": "DBARisicoflagDetail"}
-				],
-				"auditTrail": true,
-				"indexRoute": "DBAOpdrachten",
-				"sidebarProps": {
-					"tabs": [
-						{"id": "documents", "label": "Documents", "icon": "FolderOutline", "order": 80, "widgets": [
-							{"type": "data", "componentName": "openregister-file-references", "props": {"register": "shillinq", "schema": "DBAOpdracht", "objectId": ":id"}}
-						]},
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
-							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
-						]}
-					]
-				}
-			}
-		},
 		{
 			"id": "DBAIntakes",
 			"route": "/dba/intakes",
@@ -145,15 +34,15 @@
 				"register": "shillinq",
 				"schema": "DBAIntake",
 				"columns": [
-					{"key": "opdrachtId", "label": "Assignment", "sortable": true},
-					{"key": "ingevuldOp", "label": "Filled in", "sortable": true},
+					{"key": "assignmentId", "label": "Assignment", "sortable": true},
+					{"key": "filledOn", "label": "Filled in", "sortable": true},
 					{"key": "gezagSubtotaal", "label": "Authority", "sortable": true},
 					{"key": "arbeidSubtotaal", "label": "Personal service", "sortable": true},
 					{"key": "financieelSubtotaal", "label": "Financial risk", "sortable": true},
-					{"key": "totaalScore", "label": "Total score", "sortable": true},
+					{"key": "totalScore", "label": "Total score", "sortable": true},
 					{"key": "interpretatie", "label": "Risk band", "sortable": true}
 				],
-				"defaultSort": "ingevuldOp",
+				"defaultSort": "filledOn",
 				"detailRoute": "DBAIntakeDetail"
 			}
 		},
@@ -167,194 +56,33 @@
 				"register": "shillinq",
 				"schema": "DBAIntake",
 				"aggregations": [
-					{"id": "totalScore", "title": "Total score", "field": "totaalScore", "metric": "value"},
+					{"id": "totalScore", "title": "Total score", "field": "totalScore", "metric": "value"},
 					{"id": "maxScore", "title": "Max score", "field": "maxScore", "metric": "value"}
 				],
 				"fields": [
-					{"key": "opdrachtId", "label": "Assignment", "type": "string"},
-					{"key": "ingevuldOp", "label": "Filled in", "type": "string"},
+					{"key": "assignmentId", "label": "Assignment", "type": "string"},
+					{"key": "filledOn", "label": "Filled in", "type": "string"},
 					{"key": "gezagSubtotaal", "label": "Authority/control", "type": "number"},
 					{"key": "arbeidSubtotaal", "label": "Personal service", "type": "number"},
 					{"key": "financieelSubtotaal", "label": "Financial risk", "type": "number"},
 					{"key": "deliverooSubtotaal", "label": "Deliveroo criteria", "type": "number"},
-					{"key": "totaalScore", "label": "Total score", "type": "number"},
+					{"key": "totalScore", "label": "Total score", "type": "number"},
 					{"key": "interpretatie", "label": "Risk band", "type": "string"},
 					{"key": "state", "label": "State", "type": "string"}
 				],
-				"relatedLists": [
-					{"id": "flags", "title": "Risk flags on this assignment", "schema": "DBARisicoflag", "foreignKey": "opdrachtId", "join": "opdrachtId", "columns": [
+				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.assignmentId`, NOT `@objectId` — this is a SIBLING relation, not a parent/child one: both DBAIntake and DBARisicoflag carry a flat `assignmentId` FK onto the same third object (DBAOpdracht, example 'dba-opdr-2026-0042'). `@objectId` would resolve to the intake's own UUID and match zero flags.",
+				"relatedCollections": [
+					{"title": "Risk flags on this assignment", "register": "shillinq", "schema": "DBARisicoflag", "filter": {"assignmentId": "@object.assignmentId"}, "columns": [
 						{"key": "type", "label": "Flag type"},
 						{"key": "ernst", "label": "Severity"},
 						{"key": "status", "label": "Status"}
-					], "detailRoute": "DBARisicoflagDetail"}
+					], "rowRoute": "DBARisicoflagDetail"}
 				],
 				"auditTrail": true,
 				"indexRoute": "DBAIntakes",
 				"sidebarProps": {
 					"tabs": [
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
-							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
-						]}
-					]
-				}
-			}
-		},
-		{
-			"id": "DBAModelovereenkomsten",
-			"route": "/dba/modelovereenkomsten",
-			"type": "index",
-			"title": "Model agreement register",
-			"config": {
-				"register": "shillinq",
-				"schema": "DBAModelovereenkomst",
-				"columns": [
-					{"key": "naam", "label": "Model", "sortable": true},
-					{"key": "bron", "label": "Source", "sortable": true},
-					{"key": "versie", "label": "Version", "sortable": true},
-					{"key": "geldigTot", "label": "Valid until", "sortable": true},
-					{"key": "actueleVersie", "label": "Current", "sortable": true}
-				],
-				"defaultSort": "naam",
-				"detailRoute": "DBAModelovereenkomstDetail"
-			}
-		},
-		{
-			"id": "DBAModelovereenkomstDetail",
-			"route": "/dba/modelovereenkomsten/:id",
-			"type": "detail",
-			"title": "Model agreement",
-			"config": {
-				"_note": "Model agreement (modelovereenkomst) is a DOCUMENT record — an approved Belastingdienst/branch template with a publication URL, version, validity window and a stored file (fileRef + sha256 integrity hash). Body leads with the identifying/version data; the source document and its integrity hash matter most, so Documents sits on the body-adjacent sidebar with the audit trail. No comms — a reference document, not a conversation.",
-				"register": "shillinq",
-				"schema": "DBAModelovereenkomst",
-				"fields": [
-					{"key": "naam", "label": "Model", "type": "string"},
-					{"key": "bron", "label": "Source", "type": "string"},
-					{"key": "publicatieURL", "label": "Publication URL", "type": "string"},
-					{"key": "goedkeuringDatum", "label": "Approval date", "type": "string"},
-					{"key": "geldigTot", "label": "Valid until", "type": "string"},
-					{"key": "versie", "label": "Version", "type": "string"},
-					{"key": "actueleVersie", "label": "Current version", "type": "boolean"},
-					{"key": "fileRef", "label": "Stored file", "type": "string"},
-					{"key": "sha256", "label": "SHA-256 integrity", "type": "string", "copyable": true}
-				],
-				"auditTrail": true,
-				"indexRoute": "DBAModelovereenkomsten",
-				"sidebarProps": {
-					"tabs": [
-						{"id": "documents", "label": "Document", "icon": "FileDocumentOutline", "order": 80, "widgets": [
-							{"type": "data", "componentName": "openregister-file-references", "props": {"register": "shillinq", "schema": "DBAModelovereenkomst", "objectId": ":id"}}
-						]},
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
-							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
-						]}
-					]
-				}
-			}
-		},
-		{
-			"id": "DBAPortfolioRisicos",
-			"route": "/dba/portfolio",
-			"type": "index",
-			"title": "DBA Portfolio Dashboard",
-			"config": {
-				"register": "shillinq",
-				"schema": "DBAPortfolioRisico",
-				"columns": [
-					{"key": "ondernemingId", "label": "Company", "sortable": true},
-					{"key": "peilDatum", "label": "Reference date", "sortable": true},
-					{"key": "actieveOpdrachten", "label": "Active engagements", "sortable": true},
-					{"key": "exclusieveRelaties", "label": "Exclusive relations", "sortable": true},
-					{"key": "overallRisico", "label": "Portfolio risk", "sortable": true}
-				],
-				"defaultSort": "peilDatum",
-				"detailRoute": "DBAPortfolioRisicoDetail"
-			}
-		},
-		{
-			"id": "DBAPortfolioRisicoDetail",
-			"route": "/dba/portfolio/:id",
-			"type": "detail",
-			"title": "DBA Portfolio Risk",
-			"config": {
-				"_note": "DBA portfolio risk is a company-level REPORT: a dated snapshot of concentration, long-standing and exclusive relations, and the overall portfolio risk band across all DBA engagements of one company. Body leads with the snapshot data + KPIs (active engagements, exclusive relations), then lists the underlying assignments (DBAOpdracht for the same company) so the risk score is traceable to individual engagements. No comms; audit trail in a sidebar tab.",
-				"register": "shillinq",
-				"schema": "DBAPortfolioRisico",
-				"aggregations": [
-					{"id": "activeEngagements", "title": "Active engagements", "field": "actieveOpdrachten", "metric": "value"},
-					{"id": "exclusiveRelations", "title": "Exclusive relations", "field": "exclusieveRelaties", "metric": "value"}
-				],
-				"fields": [
-					{"key": "ondernemingId", "label": "Company", "type": "string"},
-					{"key": "peilDatum", "label": "Reference date", "type": "string"},
-					{"key": "actieveOpdrachten", "label": "Active engagements", "type": "number"},
-					{"key": "exclusieveRelaties", "label": "Exclusive relations", "type": "number"},
-					{"key": "overallRisico", "label": "Portfolio risk", "type": "string"}
-				],
-				"relatedLists": [
-					{"id": "engagements", "title": "Engagements in this portfolio", "schema": "DBAOpdracht", "foreignKey": "ondernemingId", "join": "ondernemingId", "columns": [
-						{"key": "opdrachtNaam", "label": "Assignment"},
-						{"key": "klantId", "label": "Client"},
-						{"key": "risicoNiveau", "label": "Risk band"},
-						{"key": "openFlags", "label": "Open flags"}
-					], "detailRoute": "DBAOpdrachtDetail"}
-				],
-				"auditTrail": true,
-				"indexRoute": "DBAPortfolioRisicos",
-				"sidebarProps": {
-					"tabs": [
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
-							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
-						]}
-					]
-				}
-			}
-		},
-		{
-			"id": "DBAEvidenceDossiers",
-			"route": "/dba/evidence",
-			"type": "index",
-			"title": "Evidence Browser",
-			"config": {
-				"register": "shillinq",
-				"schema": "DBAEvidenceDossier",
-				"columns": [
-					{"key": "opdrachtId", "label": "Assignment", "sortable": true},
-					{"key": "compleetheidScore", "label": "Completeness", "sortable": true},
-					{"key": "bewaarTermijn", "label": "Retention", "sortable": true},
-					{"key": "archiveDate", "label": "Delete-eligible", "sortable": true}
-				],
-				"defaultSort": "opdrachtId",
-				"detailRoute": "DBAEvidenceDossierDetail"
-			}
-		},
-		{
-			"id": "DBAEvidenceDossierDetail",
-			"route": "/dba/evidence/:id",
-			"type": "detail",
-			"title": "Evidence Dossier",
-			"config": {
-				"_note": "Evidence dossier is the DOCUMENT store backing a DBA assignment: a bundle of supporting stukken with a completeness score, retention term and delete-eligible date. The attached documents are the point of the record, so Documents leads the sidebar; completeness is surfaced as a KPI. No comms — the email-archive opt-in here is a consent FLAG, not a live mailbox. Audit trail in a sidebar tab for retention defensibility.",
-				"register": "shillinq",
-				"schema": "DBAEvidenceDossier",
-				"aggregations": [
-					{"id": "completeness", "title": "Completeness score", "field": "compleetheidScore", "metric": "value", "format": "percent"}
-				],
-				"fields": [
-					{"key": "opdrachtId", "label": "Assignment", "type": "string"},
-					{"key": "emailArchiveOptIn", "label": "Email archive opt-in", "type": "boolean"},
-					{"key": "compleetheidScore", "label": "Completeness", "type": "number"},
-					{"key": "bewaarTermijn", "label": "Retention period", "type": "string"},
-					{"key": "archiveDate", "label": "Delete-eligible date", "type": "string"}
-				],
-				"auditTrail": true,
-				"indexRoute": "DBAEvidenceDossiers",
-				"sidebarProps": {
-					"tabs": [
-						{"id": "documents", "label": "Evidence documents", "icon": "FolderZipOutline", "order": 80, "widgets": [
-							{"type": "data", "componentName": "openregister-file-references", "props": {"register": "shillinq", "schema": "DBAEvidenceDossier", "objectId": ":id"}}
-						]},
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]
@@ -370,7 +98,7 @@
 				"register": "shillinq",
 				"schema": "DBARisicoflag",
 				"columns": [
-					{"key": "opdrachtId", "label": "Assignment", "sortable": true},
+					{"key": "assignmentId", "label": "Assignment", "sortable": true},
 					{"key": "type", "label": "Flag type", "sortable": true},
 					{"key": "ernst", "label": "Severity", "sortable": true},
 					{"key": "detectieMoment", "label": "Detected", "sortable": true},
@@ -390,12 +118,12 @@
 				"register": "shillinq",
 				"schema": "DBARisicoflag",
 				"fields": [
-					{"key": "opdrachtId", "label": "Assignment", "type": "string"},
+					{"key": "assignmentId", "label": "Assignment", "type": "string"},
 					{"key": "type", "label": "Flag type", "type": "string"},
 					{"key": "ernst", "label": "Severity", "type": "string"},
 					{"key": "detectieMoment", "label": "Detected", "type": "string"},
-					{"key": "fiscaleBron", "label": "Legal basis", "type": "string"},
-					{"key": "actieSuggestie", "label": "Suggested action", "type": "string"},
+					{"key": "fiscalSource", "label": "Legal basis", "type": "string"},
+					{"key": "actionSuggestion", "label": "Suggested action", "type": "string"},
 					{"key": "status", "label": "Status", "type": "string"},
 					{"key": "resolutieMemo", "label": "Resolution memo", "type": "string"}
 				],
@@ -403,7 +131,7 @@
 				"indexRoute": "DBARisicoflags",
 				"sidebarProps": {
 					"tabs": [
-						{"id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{"id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{"type": "data", "componentName": "openregister-audit-trail", "props": {"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true}}
 						]}
 					]

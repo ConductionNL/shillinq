@@ -16,21 +16,21 @@
 				{
 					"id": "AdministrationSwitcher",
 					"label": "Switch administration",
-					"icon": "SwapHorizontal",
+					"icon": "ShieldAccountOutline",
 					"route": "AdministrationSwitcher",
 					"order": 1
 				},
 				{
 					"id": "Administraties",
 					"label": "Administrations",
-					"icon": "OfficeBuilding",
+					"icon": "OfficeBuildingOutline",
 					"route": "Administraties",
 					"order": 5
 				},
 				{
 					"id": "AdministratieLidmaatschappen",
 					"label": "Access & roles",
-					"icon": "AccountMultipleOutline",
+					"icon": "AccountKeyOutline",
 					"route": "AdministratieLidmaatschappen",
 					"order": 6
 				},
@@ -44,14 +44,14 @@
 				{
 					"id": "ConsolidatieMappings",
 					"label": "Consolidation mapping",
-					"icon": "Sitemap",
+					"icon": "SwapHorizontal",
 					"route": "ConsolidatieMappings",
 					"order": 8
 				},
 				{
 					"id": "AdministratieMigraties",
 					"label": "Asset transfer",
-					"icon": "TransferRight",
+					"icon": "DesktopTowerMonitor",
 					"route": "AdministratieMigraties",
 					"order": 9
 				}
@@ -63,9 +63,9 @@
 			"id": "AdministrationSwitcher",
 			"route": "/administratie/wisselen",
 			"type": "custom",
-			"kind": "page",
 			"component": "AdministrationSwitcherPage",
-			"title": "Switch administration"
+			"title": "Switch administration",
+			"_note": "Session-scope switcher, not a record view. The page's whole job is to CHANGE the active administration for the session and reload the shell (AdministratieSwitcher, reload-after-switch); a single-membership user gets an explainer instead of a dropdown (REQ-MA-003). The Administrations themselves already have index/detail pages — this page writes session state rather than reading or editing an object, which no standard page type does. See src/views/AdministrationSwitcherPage.vue."
 		},
 		{
 			"id": "Administraties",
@@ -151,7 +151,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{
@@ -212,7 +212,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{
@@ -281,7 +281,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{
@@ -340,7 +340,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{
@@ -427,7 +427,7 @@
 						{
 							"id": "audit",
 							"label": "Audit Trail",
-							"icon": "HistoryIcon",
+							"icon": "History",
 							"order": 90,
 							"widgets": [
 								{

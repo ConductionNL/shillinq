@@ -4,7 +4,7 @@
  * Insufficient Commitment Budget Exception.
  *
  * Thrown by {@see CommitmentMaterialisationService} when a PurchaseOrder
- * approval would auto-materialise a Verplichting for which BudgetBlocker
+ * approval would auto-materialise a Commitment for which BudgetBlocker
  * denies budget room and no override-mandate applies (REQ-VPL-010). The
  * PO-approval write path (CommitmentMaterialisationListener) lets this
  * exception propagate so the approval itself surfaces the denial rather
@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/verplichtingen-commitment-accounting/specs/bookkeeping-verplichtingenadministratie/spec.md#req-vpl-010
+ * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,6 +37,5 @@ use RuntimeException;
  *
  * @spec openspec/changes/verplichtingen-commitment-accounting/tasks.md#task-1
  */
-class InsufficientCommitmentBudgetException extends RuntimeException
-{
+class InsufficientCommitmentBudgetException extends RuntimeException {
 }//end class

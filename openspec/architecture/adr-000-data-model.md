@@ -3408,7 +3408,9 @@ _Notification record for lots approaching expiry, lots that have crossed expiry,
 - → Person (many-to-one, via recipientId)
 - → Organization (many-to-one, via administrationId)
 
-> **Annotation (inventory-lot-batch-expiry, 2026-06-07):** Alert generation is the responsibility of `OCA\Shillinq\Cron\LotExpiryAlertJob` — a daily TimedJob that raises `approaching_expiry` alerts at 30-day and 7-day thresholds and `expired` alerts past `InventoryLot.expiryDate`. Idempotent via the uniqueness key (lotId, alertType, daysBeforeExpiry). Alert lifecycle is declarative — `pending → acknowledged → resolved` with the `resolve` transition stamping `resolvedDate`. Per ADR-032 the daily sweep is a `kind: code` companion to the `kind: config` schema in this same change because the declarative engine cannot express date-arithmetic thresholds across all lots.
+> **Annotation (inventory-lot-batch-expiry, 2026-06-07):** Alert generation is the responsibility of `OCA\Shillinq\BackgroundJob\LotExpiryAlertJob`
+(moved from `OCA\Shillinq\Cron\LotExpiryAlertJob` by background-job-consolidation,
+ADR-069 D1) — a daily TimedJob that raises `approaching_expiry` alerts at 30-day and 7-day thresholds and `expired` alerts past `InventoryLot.expiryDate`. Idempotent via the uniqueness key (lotId, alertType, daysBeforeExpiry). Alert lifecycle is declarative — `pending → acknowledged → resolved` with the `resolve` transition stamping `resolvedDate`. Per ADR-032 the daily sweep is a `kind: code` companion to the `kind: config` schema in this same change because the declarative engine cannot express date-arithmetic thresholds across all lots.
 
 > **Annotation (inventory-lot-batch-expiry, 2026-06-07):** The existing Product schema (the shillinq catalogue slug for the spec entity 'InventoryItem') gained one additive optional field via this change: `requiresLotTracking: boolean (default: false)`. When `true`, every receipt of that SKU MUST reference an `InventoryLot` — enforced by the `OCA\Shillinq\Lifecycle\LotTrackingReceiptGuard` on `GoodsReceipt` save (REQ-LOT-008). The patch is non-breaking; existing Product objects without the field default to `false` (lot tracking disabled).
 
@@ -7094,16 +7096,17 @@ _A procurement tender imported from TenderNed (Logius central platform). Wraps t
 
 ### Verplichting
 **Schema.org:** `schema:Order`
-_A financial commitment (obligation) tracked in Shillinq with optional TenderNed provenance, mijlpaalplanning, and cross-app budget-impact emission. Declared in this register fragment with bron/bronReferentie/mijlpalen built in (see implementation note in tasks.md); reconciles with the future bookkeeping-obligation-financial-administration T2 entity when that lands._
+_A financial commitment (obligation) tracked in Shillinq with optional TenderNed provenance, mijlpaalplanning, and cross-app budget-impact emission. The schema is OWNED by the `bookkeeping-verplichtingenadministratie` fragment, which is the single place its `required` list is declared; `20-bookkeeping-tenderned-integratie.json` is an additive overlay contributing bron/bronReferentie/mijlpalen and the concept → active enrichment lifecycle. Only one fragment may declare `required`, because ADR-037 CONCATENATES list values on merge._
 **Primary spec:** bookkeeping-tenderned-integratie
 
 | Property | Type | Required | Description |
 |----------|------|----------|-------------|
-| verplichtingNummer | string | Yes | Unique obligation reference. |
-| omschrijving | string | Yes | Short description (e.g. tender title). |
-| bron | enum | Yes | manual / tenderned / inkooporder (default: manual). |
+| verplichtingsnummer | string | Yes | Unique obligation reference. **A second spelling is live in production**: `verplichtingNummer` is written by `TenderNedAwardDetectedListener` and read by `VerplichtingGuard`, while `verplichtingsnummer` is written by `CommitmentMaterialisationService` and read by `BudgetBlocker::canCommit`, `MandaatEnforcer` and `RequisitionService`. Only the latter is in `required`, so a record written through the TenderNed path does not yet satisfy it. Collapsing the two is a DATA migration (MagicMapper discards undeclared properties) and belongs to the English domain rename (`Verplichting` → `Commitment`), which owns the repair step. |
+| soort | enum | Yes | inkooporder / raamovereenkomst / arbeidscontract / subsidiebeschikking / huurovereenkomst / leasing / overig. |
+| omschrijving | string | No | Short description (e.g. tender title). |
+| bron | enum | No | manual / tenderned / inkooporder (default: manual). |
 | bronReferentie | string | Cond. | Required when bron=tenderned (aanbestedingId FK). |
-| bedrag | number | Yes | Committed amount in the administration's base currency. |
+| bedrag | number | No | Committed amount in the administration's base currency. |
 | kostenplaats | string | No | Cost centre (required for activation). |
 | grootboekrekening | string | No | GL account (required for activation). |
 | looptijdStart | date | No | Contract term start. |

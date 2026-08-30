@@ -16,7 +16,10 @@
         "description": "A Continuous Controls Monitoring rule definition (REQ-CCM-001). Carries the control family, objective, COSO assertion, severity, evaluation mode, trigger events, and the constrained JSON DSL logic (ruleLogic) evaluated by CcmRuleEngine (REQ-CCM-002). Parameters are tenant-configurable thresholds; ruleLogic is never arbitrary code. rule owner/reviewer are Nextcloud user ids (FK to the NC user directory). Immutable audit trail per REQ-CCM-009.",
         "x-schema-org": "schema:GovernmentService",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
-        "x-openregister-audit-trail": true,
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a CCM Rule is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "x-openregister-rbac": {
           "roles": {
             "internal-audit": {
@@ -251,7 +254,10 @@
         "description": "A single rule firing (REQ-CCM-004). Captures an immutable evidence snapshot at fire time (before/after, actor, approver chain, GL context) and transitions through a four-state triage workflow via x-openregister-lifecycle. Investigation notes and status history are append-only. Resolution requires a mandatory rationale (CcmFindingGuard). The assignee is a Nextcloud user id. Immutable audit trail per REQ-CCM-009.",
         "x-schema-org": "schema:GovernmentService",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
-        "x-openregister-audit-trail": true,
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a CCM Finding is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "x-openregister-rbac": {
           "roles": {
             "internal-audit": {
@@ -358,28 +364,64 @@
         },
         "x-openregister-notifications": {
           "onCreate": {
-            "trigger": "onCreate",
-            "description": "Notify the rule owner / assignee when a critical or high-severity finding is created (REQ-CCM-008).",
-            "recipients": {
-              "resolver": "assignee",
-              "fallback": "ruleOwner"
+            "trigger": {
+              "type": "created",
+              "condition": {
+                "field": "severity",
+                "operator": "in",
+                "value": [
+                  "critical",
+                  "high"
+                ]
+              }
             },
+            "description": "Notify the rule owner / assignee when a critical or high-severity finding is created (REQ-CCM-008). The `field` recipient resolves the finding's own assignee and yields nobody while a finding is still unassigned; the `relation` recipient reaches the owner of the CcmRule that fired, which is the fallback the retired imperative dispatcher applied.",
+            "enabled": true,
             "channels": [
-              "in-app"
+              "nc-notification"
             ],
-            "condition": "@self.severity in ['critical','high']",
+            "recipients": [
+              {
+                "kind": "field",
+                "field": "assignee"
+              },
+              {
+                "kind": "relation",
+                "relation": "rule"
+              }
+            ],
+            "subject": {
+              "nl": "CCM-bevinding ({{severity}}) op regel {{ruleCode}}: {{title}}",
+              "en": "CCM finding ({{severity}}) on rule {{ruleCode}}: {{title}}"
+            },
             "template": "ccm-finding-created"
           },
           "onAutoEscalate": {
-            "trigger": "scheduled.autoEscalate",
-            "description": "Auto-escalate critical findings still open after 24h to the CFO (REQ-CCM-008).",
-            "recipients": {
-              "role": "finance-director"
+            "trigger": {
+              "type": "scheduled",
+              "intervalSec": 86400,
+              "filter": {
+                "severity": "critical",
+                "status": "open"
+              }
             },
+            "description": "Auto-escalate critical findings still open after 24h to the CFO (REQ-CCM-008). The 24h re-check cadence is the scheduled trigger's intervalSec; the filter is the escalation condition.",
+            "enabled": true,
             "channels": [
-              "in-app"
+              "nc-notification"
             ],
-            "condition": "@self.severity == 'critical' && @self.status == 'open'",
+            "recipients": [
+              {
+                "kind": "groups",
+                "groups": [
+                  "finance-director"
+                ]
+              }
+            ],
+            "subject": {
+              "nl": "Escalatie: kritieke CCM-bevinding op regel {{ruleCode}} staat nog open — {{title}}",
+              "en": "Escalation: critical CCM finding on rule {{ruleCode}} is still open — {{title}}"
+            },
             "template": "ccm-finding-escalated"
           }
         },
@@ -626,7 +668,10 @@
         "description": "Segregation-of-duties reference data (REQ-CCM-005). One row per function code, listing the conflicting function codes a single user may not also hold, with conflict severity, rationale (Dutch), and the compensating controls allowed. Pre-loaded with the standard SAP/Oracle function library, tenant-configurable.",
         "x-schema-org": "schema:DefinedTerm",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
-        "x-openregister-audit-trail": true,
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a CCM Segregation Matrix is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "x-openregister-unique": [
           "functionCode"
         ],
@@ -712,7 +757,10 @@
         "description": "Materialised mapping of a Nextcloud user to a SoD function code (REQ-CCM-005), recomputed nightly from roles + direct grants + temporary elevations by the ccm-sod-materialisation scheduled workflow. The user is a Nextcloud entity (FK to the NC user directory). conflictWith records the SoD conflicts the user currently holds.",
         "x-schema-org": "schema:Role",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
-        "x-openregister-audit-trail": true,
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a CCM User Function Assignment is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "x-openregister-rbac": {
           "roles": {
             "internal-audit": {
@@ -829,7 +877,10 @@
         "description": "A statistical baseline that anomalous-amount and Benford's-Law rules compare against (REQ-CCM-002). Materialised nightly (not computed per evaluation, REQ-CCM-003) by the ccm-baseline-materialisation scheduled workflow over a rolling window per scope. stable=false when the sample size or variance is too small to flag.",
         "x-schema-org": "schema:QuantitativeValue",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
-        "x-openregister-audit-trail": true,
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a CCM Baseline is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "x-openregister-rbac": {
           "roles": {
             "internal-audit": {
@@ -970,7 +1021,10 @@
         "description": "The period-end audit-committee deliverable (REQ-CCM-006). Assembles rule-firings by family/severity, findings by status, top findings, trend analysis, SoD compliance scorecard, manual-JE summary, approver-bypass summary, and (when SOX mode is enabled) the SOX 404 deficiency log. The executive summary is LLM-drafted then human-edited; no report is published without approver sign-off (CcmFindingGuard::canApproveReport). Immutable audit trail per REQ-CCM-009.",
         "x-schema-org": "schema:Report",
         "x-spec": "openspec/changes/bookkeeping-ccm-rule-engine/specs/bookkeeping-ccm-rule-engine/index.md",
-        "x-openregister-audit-trail": true,
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a CCM Audit Committee Report is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
+        },
         "x-openregister-rbac": {
           "roles": {
             "internal-audit": {
@@ -2301,7 +2355,7 @@
           "slug": "ccm-rule-ab-03"
         },
         "ruleCode": "AB-03",
-        "name": "Goedkeurder afwezig maar goedgekeurd",
+        "name": "Goedkeurder afwezig maar approved",
         "description": "Goedkeuring met tijdstempel tijdens een geregistreerde afwezigheid.",
         "controlFamily": "approval-bypass",
         "severity": "high",

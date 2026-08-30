@@ -84,9 +84,151 @@
 	],
 	"item": [
 		{
-			"name": "Period Close",
-			"description": "bookkeeping-period-close (T2): guided close lifecycle + AI close-assistant flags. Requires the period-close register fragment seeded (adm-smb-1 periods 2026-01..2026-04) and the acting user in the period-closer / auditor group for the privileged transitions.",
+			"name": "Setup — grant the caller a membership in the administration (ADR-005)",
+			"description": "PeriodCloseController::show/aiFlags/transition all open with requireAccessibleAdministration(), which refuses with a masked 404 'Period not found' unless AdministrationContextService::canAccess() finds a valid AdministrationMembership for the caller. Being a Nextcloud admin does not imply one. Without this fixture every Period Close assertion below measures the membership guard instead of the close lifecycle — all seven were failing on 404 for exactly that reason, while VAT_Filings, which seeds the identical membership, passed 22/22 against the same administration_id.\n\nVAT_Filings also REVOKES its membership in its own teardown, and collections run alphabetically (TenderNed, VAT_Filings, bookings, shillinq), so this collection cannot piggyback on it — it has to seed its own.",
 			"item": [
+				{
+					"name": "POST AdministrationMembership for {{admin_user}} on {{administration_id}}",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('membership created or already present', () => pm.expect(pm.response.code).to.be.oneOf([200, 201]));",
+									"const body = pm.response.json();",
+									"const id = body.id || body['@self']?.id;",
+									"if (id) { pm.collectionVariables.set('membership_id', id); }"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\":\"{{admin_user}}\",\"administrationId\":\"{{administration_id}}\",\"role\":\"eigenaar\",\"mayPostJournalEntries\":true,\"mayCloseFiscalYear\":true}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Period Close",
+			"description": "bookkeeping-period-close (T2): guided close lifecycle + AI close-assistant flags.\n\nThe folder SEEDS ITS OWN FiscalPeriod fixtures (adm-smb-1: 2026-01 audit-locked, 2026-02 closed, 2026-04 open) and deletes them again at the end. It used to assume they were already present, but nothing in the product creates them: PeriodCloseBackfill seeds a rolling FORWARD horizon (current month + twelve), which by construction never contains a period in the past, and BackfillFiscalPeriods only materialises periods that historical GLLine rows already reference. On a fresh install `GET /apps/openregister/api/objects/shillinq/FiscalPeriod` returns zero rows, so all seven assertions below were asserting against 404 rather than against the close lifecycle. Seeding them here makes the folder self-contained and makes the assertions actually exercise the transitions.",
+			"item": [
+				{
+					"name": "Setup — seed the 2026-04 open period",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodId\": \"{{period_id_open}}\",\n  \"name\": \"April 2026\",\n  \"administrationId\": \"{{administration_id}}\",\n  \"startDate\": \"2026-04-01\",\n  \"endDate\": \"2026-04-30\",\n  \"fiscalYear\": 2026,\n  \"state\": \"open\",\n  \"reopenedHistory\": [],\n  \"taskChecklistItems\": [],\n  \"aiFlags\": []\n}"
+						},
+						"description": "Fixture for the open → closing → closed path."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('open period fixture created', function () {",
+									"    pm.expect([200, 201]).to.include(pm.response.code);",
+									"    const body = pm.response.json();",
+									"    const uuid = body.id || body['@self']?.id || body.uuid;",
+									"    pm.expect(uuid).to.be.a('string').and.not.equal('');",
+									"    pm.collectionVariables.set('fixture_period_open_uuid', String(uuid));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Setup — seed the 2026-02 closed period",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodId\": \"{{period_id_closed}}\",\n  \"name\": \"February 2026\",\n  \"administrationId\": \"{{administration_id}}\",\n  \"startDate\": \"2026-02-01\",\n  \"endDate\": \"2026-02-28\",\n  \"fiscalYear\": 2026,\n  \"state\": \"closed\",\n  \"closedAt\": \"2026-03-05T10:00:00+00:00\",\n  \"closedBy\": \"admin\",\n  \"reopenedHistory\": [],\n  \"taskChecklistItems\": [],\n  \"aiFlags\": []\n}"
+						},
+						"description": "Fixture for the reopen path (REQ-PC-006)."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('closed period fixture created', function () {",
+									"    pm.expect([200, 201]).to.include(pm.response.code);",
+									"    const body = pm.response.json();",
+									"    const uuid = body.id || body['@self']?.id || body.uuid;",
+									"    pm.expect(uuid).to.be.a('string').and.not.equal('');",
+									"    pm.collectionVariables.set('fixture_period_closed_uuid', String(uuid));",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Setup — seed the 2026-01 audit-locked period",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod",
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"periodId\": \"{{period_id_locked}}\",\n  \"name\": \"January 2026\",\n  \"administrationId\": \"{{administration_id}}\",\n  \"startDate\": \"2026-01-01\",\n  \"endDate\": \"2026-01-31\",\n  \"fiscalYear\": 2026,\n  \"state\": \"audit-locked\",\n  \"closedAt\": \"2026-02-05T10:00:00+00:00\",\n  \"closedBy\": \"admin\",\n  \"auditLockedAt\": \"2026-03-01T10:00:00+00:00\",\n  \"auditLockedBy\": \"admin\",\n  \"reopenedHistory\": [],\n  \"taskChecklistItems\": [],\n  \"aiFlags\": []\n}"
+						},
+						"description": "Fixture for the irreversible audit-lock conflict (REQ-PC-002)."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('audit-locked period fixture created', function () {",
+									"    pm.expect([200, 201]).to.include(pm.response.code);",
+									"    const body = pm.response.json();",
+									"    const uuid = body.id || body['@self']?.id || body.uuid;",
+									"    pm.expect(uuid).to.be.a('string').and.not.equal('');",
+									"    pm.collectionVariables.set('fixture_period_locked_uuid', String(uuid));",
+									"});"
+								]
+							}
+						}
+					]
+				},
 				{
 					"name": "GET period detail + AI flags",
 					"request": {
@@ -311,6 +453,69 @@
 							}
 						}
 					]
+				},
+				{
+					"name": "Teardown — delete the open period fixture",
+					"request": {
+						"method": "DELETE",
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{fixture_period_open_uuid}}",
+						"description": "Leaves the instance as this folder found it, so a re-run seeds a clean fixture instead of a second row with the same periodId."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('open fixture cleaned up', function () {",
+									"    pm.expect(pm.response.code === 404 || (pm.response.code >= 200 && pm.response.code < 300)).to.be.true;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Teardown — delete the closed period fixture",
+					"request": {
+						"method": "DELETE",
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{fixture_period_closed_uuid}}",
+						"description": "Leaves the instance as this folder found it."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('closed fixture cleaned up', function () {",
+									"    pm.expect(pm.response.code === 404 || (pm.response.code >= 200 && pm.response.code < 300)).to.be.true;",
+									"});"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "Teardown — delete the audit-locked period fixture",
+					"request": {
+						"method": "DELETE",
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{fixture_period_locked_uuid}}",
+						"description": "Leaves the instance as this folder found it."
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('audit-locked fixture cleaned up', function () {",
+									"    pm.expect(pm.response.code === 404 || (pm.response.code >= 200 && pm.response.code < 300)).to.be.true;",
+									"});"
+								]
+							}
+						}
+					]
 				}
 			]
 		},
@@ -440,8 +645,11 @@
 									"    pm.expect([200, 503]).to.include(pm.response.code);",
 									"    if (pm.response.code !== 200) { return; }",
 									"    const body = pm.response.json();",
-									"    const list = body.data ?? body;",
-									"    pm.expect(list).to.be.an('array');",
+									"    // CalendarController::index() returns the envelope {calendars: [...]}",
+									"    // (documented on the method, and what bookings.postman_collection.json",
+									"    // already asserts). This test used to read `body.data ?? body` and so",
+									"    // asserted the RESPONSE ITSELF was an array — it could never pass.",
+									"    pm.expect(body.calendars).to.be.an('array');",
 									"});"
 								]
 							}
@@ -471,8 +679,11 @@
 									"    pm.expect([200, 503]).to.include(pm.response.code);",
 									"    if (pm.response.code !== 200) { return; }",
 									"    const body = pm.response.json();",
-									"    const list = body.data ?? body;",
-									"    pm.expect(list).to.be.an('array');",
+									"    // CalendarController::index() returns the envelope {calendars: [...]}",
+									"    // (documented on the method, and what bookings.postman_collection.json",
+									"    // already asserts). This test used to read `body.data ?? body` and so",
+									"    // asserted the RESPONSE ITSELF was an array — it could never pass.",
+									"    pm.expect(body.calendars).to.be.an('array');",
 									"});"
 								]
 							}
@@ -529,8 +740,10 @@
 									"    pm.expect([200, 404, 503]).to.include(pm.response.code);",
 									"    if (pm.response.code === 200) {",
 									"        const body = pm.response.json();",
-									"        const list = body.data ?? body;",
-									"        pm.expect(list).to.be.an('array');",
+									"        // CalendarController::listBookings() returns {bookings: [...]}.",
+									"        // Reachable now that the cal-001 seed imports; while the seed was",
+									"        // broken this branch never ran, so the wrong shape went unnoticed.",
+									"        pm.expect(body.bookings).to.be.an('array');",
 									"    }",
 									"});"
 								]
@@ -582,7 +795,7 @@
 					"name": "GET webhook returns 501",
 					"request": {
 						"method": "GET",
-						"url": "{{base_url}}/index.php/apps/shillinq/api/payroll/webhook",
+						"url": "{{base_url}}/index.php/apps/shillinq/api/webhooks/payroll",
 						"description": "REQ-PAY-009: the webhook endpoint accepts POST only; GET returns 501 Not Implemented."
 					},
 					"event": [
@@ -613,7 +826,7 @@
 							"mode": "raw",
 							"raw": "{\"specversion\":\"1.0\",\"type\":\"nl.conduction.payroll.calculated\",\"id\":\"ext-1\",\"data\":{\"payrollId\":\"payroll-2026-05-emp-001\",\"deductions\":[]}}"
 						},
-						"url": "{{base_url}}/index.php/apps/shillinq/api/payroll/webhook",
+						"url": "{{base_url}}/index.php/apps/shillinq/api/webhooks/payroll",
 						"description": "ADR-005: a POST without a valid X-Shillinq-Signature HMAC is rejected fail-closed before any object is touched."
 					},
 					"event": [
@@ -622,7 +835,18 @@
 							"script": {
 								"exec": [
 									"pm.test('Unsigned webhook POST is rejected', function () {",
-									"    pm.expect([401, 412]).to.include(pm.response.code);",
+									"    // ADR-005: the signature is part of the PAYLOAD, not caller auth, and",
+									"    // this is a #[PublicPage] route, so PayrollWebhookController::receive()",
+									"    // surfaces a missing/mismatching HMAC as 400 (untrusted payload) rather",
+									"    // than 401 (which would contradict the route's public posture and trip",
+									"    // hydra gate-9 semantic-auth). Assert the exact code AND the rejection",
+									"    // message: a bare status check would also be satisfied by the guard",
+									"    // 400ing on its own malformed body, which proves nothing about the",
+									"    // signature check. Before this was fixed the request went to an",
+									"    // UNROUTED url (/api/payroll/webhook) and got 405 — the rejection this",
+									"    // test claims to prove was not happening at all.",
+									"    pm.response.to.have.status(400);",
+									"    pm.expect(pm.response.json().message).to.match(/signature/i);",
 									"});"
 								],
 								"type": "text/javascript"
@@ -926,6 +1150,36 @@
 							}
 						}
 					]
+				}
+			]
+		},
+		{
+			"name": "Teardown — revoke the membership seeded by Setup",
+			"item": [
+				{
+					"name": "DELETE the AdministrationMembership",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Idempotent: skipped rather than failed when Setup recorded no id, so a",
+									"// partial run cannot turn a teardown into a spurious red.",
+									"if (!pm.collectionVariables.get('membership_id')) {",
+									"    pm.test('nothing to revoke', () => pm.expect(true).to.be.true);",
+									"} else {",
+									"    pm.test('membership revoked', () => pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]));",
+									"}",
+									"pm.collectionVariables.unset('membership_id');"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "DELETE",
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}"
+					}
 				}
 			]
 		}

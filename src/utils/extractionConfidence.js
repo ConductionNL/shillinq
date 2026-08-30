@@ -28,7 +28,7 @@ export const ONE_CLICK_CONFIDENCE_GATE = 0.9
  * Whether a SupplierInvoice/Receipt record is an uncommitted extraction
  * draft awaiting operator review (REQ-RXC-001).
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-001
+ * @spec openspec/specs/receipt-extraction-consume/spec.md
  * @param {object} record The OR record.
  * @return {boolean}
  */
@@ -40,7 +40,7 @@ export function isExtractionDraft(record) {
  * Read a field's extraction confidence, or null when unavailable (e.g. an
  * operator-only field docudesk never extracts).
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-002
+ * @spec openspec/specs/receipt-extraction-consume/spec.md
  * @param {object} record The OR record.
  * @param {string} field The field name.
  * @return {number|null}
@@ -53,13 +53,16 @@ export function confidenceForField(record, field) {
 /**
  * Whether a field was already human-corrected (REQ-RXC-004).
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-004
+ * @spec openspec/specs/receipt-extraction-consume/spec.md
  * @param {object} record The OR record.
  * @param {string} field The field name.
  * @return {boolean}
  */
 export function isFieldCorrected(record, field) {
-	return Array.isArray(record?.humanCorrected) && record.humanCorrected.includes(field)
+	return (
+		Array.isArray(record?.humanCorrected)
+		&& record.humanCorrected.includes(field)
+	)
 }
 
 /**
@@ -68,7 +71,7 @@ export function isFieldCorrected(record, field) {
  * this only affects how much review the UI demands — commit is always an
  * explicit human action either way.
  *
- * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-002
+ * @spec openspec/specs/receipt-extraction-consume/spec.md
  * @param {object} record The OR record.
  * @return {boolean}
  */
@@ -90,7 +93,8 @@ export function requiresExplicitReview(record) {
 export function pendingDraftSummary(record, labelField = 'id') {
 	const r = record || {}
 	const label = String(r[labelField] || r.id || '')
-	const overall = typeof r.overallConfidence === 'number' ? r.overallConfidence : null
+	const overall =
+		typeof r.overallConfidence === 'number' ? r.overallConfidence : null
 	return { id: String(r.id ?? ''), label, overallConfidence: overall }
 }
 
@@ -106,12 +110,15 @@ export function pendingDraftSummary(record, labelField = 'id') {
  * NOT an error — it is the honest "docudesk was never asked for this draft"
  * case that degrades to plain manual booking (REQ-GAC-006).
  *
- * @spec openspec/changes/gl-account-suggestion-consume/specs/gl-account-suggestion-consume/spec.md#requirement-req-gac-001
+ * @spec openspec/specs/gl-account-suggestion-consume/spec.md
  * @param {object} record The OR record.
  * @return {boolean}
  */
 export function hasKnownExtractionId(record) {
-	return typeof record?.docudeskExtractionId === 'string' && record.docudeskExtractionId.trim().length > 0
+	return (
+		typeof record?.docudeskExtractionId === 'string'
+		&& record.docudeskExtractionId.trim().length > 0
+	)
 }
 
 /**
@@ -119,7 +126,7 @@ export function hasKnownExtractionId(record) {
  * into a renderable summary, or null when there is nothing to show
  * (REQ-GAC-006 — absence, not an error).
  *
- * @spec openspec/changes/gl-account-suggestion-consume/specs/gl-account-suggestion-consume/spec.md#requirement-req-gac-003
+ * @spec openspec/specs/gl-account-suggestion-consume/spec.md
  * @param {object} response The `suggestGlAccount` proxy response body.
  * @return {{code: string, label: string, confidence: number|null, rationale: string, source: string}|null}
  */
@@ -137,7 +144,8 @@ export function glAccountSuggestionSummary(response) {
 	return {
 		code,
 		label: String(suggestion.label ?? ''),
-		confidence: typeof suggestion.confidence === 'number' ? suggestion.confidence : null,
+		confidence:
+			typeof suggestion.confidence === 'number' ? suggestion.confidence : null,
 		rationale: String(suggestion.rationale ?? ''),
 		source: String(suggestion.source ?? 'none'),
 	}

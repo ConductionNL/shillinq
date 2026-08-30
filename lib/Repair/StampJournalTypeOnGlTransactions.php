@@ -51,6 +51,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Repair;
 
+use OCA\Shillinq\Repair\Support\ReadsSourceRowsInBatches;
+use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\Migration\IOutput;
 use OCP\Migration\IRepairStep;
@@ -62,306 +64,329 @@ use Psr\Log\LoggerInterface;
  * intercompany field groups) onto existing GLTransaction records from
  * their legacy ClosingEntry / IntercompanyTransaction sources.
  */
-class StampJournalTypeOnGlTransactions implements IRepairStep
-{
-    /**
-     * Constructor.
-     *
-     * @param SettingsService    $settingsService The settings service (register slug).
-     * @param LoggerInterface    $logger          The logger interface.
-     * @param ContainerInterface $container       The DI container (lazy OR ObjectService resolution).
-     */
-    public function __construct(
-        private SettingsService $settingsService,
-        private LoggerInterface $logger,
-        private ContainerInterface $container,
-    ) {
-    }//end __construct()
+class StampJournalTypeOnGlTransactions implements IRepairStep {
+	use ReadsSourceRowsInBatches;
+	use RunsUnderSystemIdentity;
 
-    /**
-     * The repair-step display name.
-     *
-     * @return string The display name.
-     */
-    public function getName(): string
-    {
-        return 'Shillinq: stamp journalType (closing/intercompany) onto GLTransaction records';
+	/**
+	 * Constructor.
+	 *
+	 * @param SettingsService $settingsService The settings service (register slug).
+	 * @param LoggerInterface $logger The logger interface.
+	 * @param ContainerInterface $container The DI container (lazy OR ObjectService resolution).
+	 */
+	public function __construct(
+		private SettingsService $settingsService,
+		private LoggerInterface $logger,
+		private ContainerInterface $container,
+	) {
+	}//end __construct()
 
-    }//end getName()
+	/**
+	 * The repair-step display name.
+	 *
+	 * @return string The display name.
+	 */
+	public function getName(): string {
+		return 'Shillinq: stamp journalType (closing/intercompany) onto GLTransaction records';
+	}//end getName()
 
-    /**
-     * Run the stamp. Idempotent — a GLTransaction already carrying the
-     * target journalType is skipped.
-     *
-     * @param IOutput $output The repair-step output (progress + warnings).
-     *
-     * @return void
-     */
-    public function run(IOutput $output): void
-    {
-        try {
-            $objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-            $registerSlug  = $this->settingsService->getRegisterSlug();
+	/**
+	 * Run the stamp. Idempotent — a GLTransaction already carrying the
+	 * target journalType is skipped.
+	 *
+	 * @param IOutput $output The repair-step output (progress + warnings).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-administration/spec.md
+	 */
+	public function run(IOutput $output): void {
+		// Under a system identity: an upgrade has no session, and OpenRegister
+		// refuses every write for 'Anonymous'. Without it this stamp updates
+		// nothing and says so only in a warning, which does not fail an upgrade.
+		$this->withSystemIdentity(
+			objectService: $this->resolveObjectServiceForIdentity(),
+			work: function () use ($output): void {
+				$this->runInner(output: $output);
+			}
+		);
+	}//end run()
 
-            $closingStamped      = $this->stampClosing(
-                objectService: $objectService,
-                registerSlug: $registerSlug,
-                output: $output
-            );
-            $intercompanyStamped = $this->stampIntercompany(
-                objectService: $objectService,
-                registerSlug: $registerSlug,
-                output: $output
-            );
+	/**
+	 * OpenRegister's ObjectService, or null when it cannot be resolved.
+	 *
+	 * Null is not fatal: {@see withSystemIdentity()} then runs the work anyway,
+	 * exactly as it ran before this wrapper existed.
+	 *
+	 * @return object|null The service.
+	 *
+	 * @spec openspec/specs/app-administration/spec.md
+	 */
+	private function resolveObjectServiceForIdentity(): ?object {
+		try {
+			return $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		} catch (\Throwable $e) {
+			return null;
+		}
+	}//end resolveObjectServiceForIdentity()
 
-            $output->info(
-                'Shillinq: journalType stamp complete — '
-                .$closingStamped.' closing, '
-                .$intercompanyStamped.' intercompany GLTransaction(s) stamped.'
-            );
-        } catch (\Throwable $e) {
-            // Stamp is best-effort: failing it must NOT block the app
-            // upgrade. Log + warn so an operator can re-run.
-            $output->warning('Shillinq: journalType stamp failed: '.$e->getMessage());
-            $this->logger->warning(
-                'Shillinq: journalType stamp failed',
-                ['exception' => $e->getMessage()]
-            );
-        }//end try
+	/**
+	 * The stamp itself.
+	 *
+	 * @param IOutput $output The repair-step output (progress + warnings).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/app-administration/spec.md
+	 */
+	private function runInner(IOutput $output): void {
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$registerSlug = $this->settingsService->getRegisterSlug();
 
-    }//end run()
+			$closingStamped = $this->stampClosing(
+				objectService: $objectService,
+				registerSlug: $registerSlug,
+				output: $output
+			);
+			$intercompanyStamped = $this->stampIntercompany(
+				objectService: $objectService,
+				registerSlug: $registerSlug,
+				output: $output
+			);
 
-    /**
-     * Stamp journalType='closing' (+ folded closing fields) onto every
-     * GLTransaction linked from a ClosingEntry via `glTransactionId`.
-     *
-     * @param object  $objectService The OR ObjectService.
-     * @param string  $registerSlug  The register slug.
-     * @param IOutput $output        The repair-step output.
-     *
-     * @return int The number of GLTransaction records stamped.
-     */
-    private function stampClosing(
-        object $objectService,
-        string $registerSlug,
-        IOutput $output
-    ): int {
-        $closingEntries = $objectService
-            ->setRegister($registerSlug)
-            ->setSchema('ClosingEntry')
-            ->findAll(
-                config: ['limit' => 0],
-                _rbac: false,
-                _multitenancy: false
-            );
+			$output->info(
+				'Shillinq: journalType stamp complete — '
+				. $closingStamped . ' closing, '
+				. $intercompanyStamped . ' intercompany GLTransaction(s) stamped.'
+			);
+		} catch (\Throwable $e) {
+			// Stamp is best-effort: failing it must NOT block the app
+			// upgrade. Log + warn so an operator can re-run.
+			$output->warning('Shillinq: journalType stamp failed: ' . $e->getMessage());
+			$this->logger->warning(
+				'Shillinq: journalType stamp failed',
+				['exception' => $e->getMessage()]
+			);
+		}//end try
 
-        if (is_array($closingEntries) === false || $closingEntries === []) {
-            return 0;
-        }
+	}//end runInner()
 
-        $stamped = 0;
-        foreach ($closingEntries as $entry) {
-            try {
-                $arr = (array) $entry;
-                $glTransactionId = (string) ($arr['glTransactionId'] ?? '');
-                if ($glTransactionId === '') {
-                    continue;
-                }
+	/**
+	 * Stamp journalType='closing' (+ folded closing fields) onto every
+	 * GLTransaction linked from a ClosingEntry via `glTransactionId`.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $registerSlug The register slug.
+	 * @param IOutput $output The repair-step output.
+	 *
+	 * @return int The number of GLTransaction records stamped.
+	 */
+	private function stampClosing(
+		object $objectService,
+		string $registerSlug,
+		IOutput $output,
+	): int {
+		$closingEntries = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: 'ClosingEntry');
 
-                $transaction = $this->findGlTransaction(
-                    objectService: $objectService,
-                    registerSlug: $registerSlug,
-                    id: $glTransactionId
-                );
-                if ($transaction === null) {
-                    continue;
-                }
+		if ($closingEntries === []) {
+			return 0;
+		}
 
-                // Idempotent: already stamped → skip.
-                if (((string) ($transaction['journalType'] ?? '')) === 'closing') {
-                    continue;
-                }
+		$stamped = 0;
+		foreach ($closingEntries as $entry) {
+			try {
+				$arr = $this->rowPayload(row: $entry);
+				$glTransactionId = (string)($arr['glTransactionId'] ?? '');
+				if ($glTransactionId === '') {
+					continue;
+				}
 
-                $transaction['journalType'] = 'closing';
+				$transaction = $this->findGlTransaction(
+					objectService: $objectService,
+					registerSlug: $registerSlug,
+					id: $glTransactionId
+				);
+				if ($transaction === null) {
+					continue;
+				}
 
-                $entryType = (string) ($arr['entryType'] ?? '');
-                if ($entryType !== '') {
-                    $transaction['closingEntryType'] = $entryType;
-                }
+				// Idempotent: already stamped → skip.
+				if (((string)($transaction['journalType'] ?? '')) === 'closing') {
+					continue;
+				}
 
-                $fiscalYearId = (string) ($arr['fiscalYearId'] ?? '');
-                if ($fiscalYearId !== '') {
-                    $transaction['fiscalYearId'] = $fiscalYearId;
-                }
+				$transaction['journalType'] = 'closing';
 
-                $approvalStatus = (string) ($arr['approvalStatus'] ?? '');
-                if ($approvalStatus !== '') {
-                    $transaction['approvalStatus'] = $approvalStatus;
-                }
+				$entryType = (string)($arr['entryType'] ?? '');
+				if ($entryType !== '') {
+					$transaction['closingEntryType'] = $entryType;
+				}
 
-                $objectService->saveObject(
-                    object: $transaction,
-                    register: $registerSlug,
-                    schema: 'GLTransaction',
-                    _rbac: false,
-                    _multitenancy: false,
-                );
-                $stamped++;
-            } catch (\Throwable $e) {
-                $output->warning(
-                    'Shillinq: failed to stamp closing GLTransaction: '.$e->getMessage()
-                );
-            }//end try
-        }//end foreach
+				$fiscalYearId = (string)($arr['fiscalYearId'] ?? '');
+				if ($fiscalYearId !== '') {
+					$transaction['fiscalYearId'] = $fiscalYearId;
+				}
 
-        return $stamped;
+				$approvalStatus = (string)($arr['approvalStatus'] ?? '');
+				if ($approvalStatus !== '') {
+					$transaction['approvalStatus'] = $approvalStatus;
+				}
 
-    }//end stampClosing()
+				$objectService->saveObject(
+					object: $transaction,
+					register: $registerSlug,
+					schema: 'GLTransaction',
+					_rbac: false,
+					_multitenancy: false,
+				);
+				$stamped++;
+			} catch (\Throwable $e) {
+				$output->warning(
+					'Shillinq: failed to stamp closing GLTransaction: ' . $e->getMessage()
+				);
+			}//end try
+		}//end foreach
 
-    /**
-     * Stamp journalType='intercompany' (+ folded intercompany fields)
-     * onto every GLTransaction linked from an IntercompanyTransaction via
-     * `sourceJournalEntryId`.
-     *
-     * @param object  $objectService The OR ObjectService.
-     * @param string  $registerSlug  The register slug.
-     * @param IOutput $output        The repair-step output.
-     *
-     * @return int The number of GLTransaction records stamped.
-     */
-    private function stampIntercompany(
-        object $objectService,
-        string $registerSlug,
-        IOutput $output
-    ): int {
-        $intercompany = $objectService
-            ->setRegister($registerSlug)
-            ->setSchema('IntercompanyTransaction')
-            ->findAll(
-                config: ['limit' => 0],
-                _rbac: false,
-                _multitenancy: false
-            );
+		return $stamped;
+	}//end stampClosing()
 
-        if (is_array($intercompany) === false || $intercompany === []) {
-            return 0;
-        }
+	/**
+	 * Stamp journalType='intercompany' (+ folded intercompany fields)
+	 * onto every GLTransaction linked from an IntercompanyTransaction via
+	 * `sourceJournalEntryId`.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $registerSlug The register slug.
+	 * @param IOutput $output The repair-step output.
+	 *
+	 * @return int The number of GLTransaction records stamped.
+	 */
+	private function stampIntercompany(
+		object $objectService,
+		string $registerSlug,
+		IOutput $output,
+	): int {
+		$intercompany = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: 'IntercompanyTransaction');
 
-        $stamped = 0;
-        foreach ($intercompany as $ic) {
-            try {
-                $arr = (array) $ic;
-                $glTransactionId = (string) ($arr['sourceJournalEntryId'] ?? '');
-                if ($glTransactionId === '') {
-                    continue;
-                }
+		if ($intercompany === []) {
+			return 0;
+		}
 
-                $transaction = $this->findGlTransaction(
-                    objectService: $objectService,
-                    registerSlug: $registerSlug,
-                    id: $glTransactionId
-                );
-                if ($transaction === null) {
-                    continue;
-                }
+		$stamped = 0;
+		foreach ($intercompany as $ic) {
+			try {
+				$arr = $this->rowPayload(row: $ic);
+				$glTransactionId = (string)($arr['sourceJournalEntryId'] ?? '');
+				if ($glTransactionId === '') {
+					continue;
+				}
 
-                // Idempotent: already stamped → skip.
-                if (((string) ($transaction['journalType'] ?? '')) === 'intercompany') {
-                    continue;
-                }
+				$transaction = $this->findGlTransaction(
+					objectService: $objectService,
+					registerSlug: $registerSlug,
+					id: $glTransactionId
+				);
+				if ($transaction === null) {
+					continue;
+				}
 
-                $transaction['journalType'] = 'intercompany';
+				// Idempotent: already stamped → skip.
+				if (((string)($transaction['journalType'] ?? '')) === 'intercompany') {
+					continue;
+				}
 
-                $sourceAdministrationId = (string) ($arr['sourceAdministrationId'] ?? '');
-                if ($sourceAdministrationId !== '') {
-                    $transaction['sourceAdministrationId'] = $sourceAdministrationId;
-                }
+				$transaction['journalType'] = 'intercompany';
 
-                $counterpartyEntityId = (string) ($arr['counterpartyEntityId'] ?? '');
-                if ($counterpartyEntityId !== '') {
-                    $transaction['counterpartyEntityId'] = $counterpartyEntityId;
-                }
+				$sourceAdministrationId = (string)($arr['sourceAdministrationId'] ?? '');
+				if ($sourceAdministrationId !== '') {
+					$transaction['sourceAdministrationId'] = $sourceAdministrationId;
+				}
 
-                $detectionMethod = (string) ($arr['detectionMethod'] ?? '');
-                if ($detectionMethod !== '') {
-                    $transaction['detectionMethod'] = $detectionMethod;
-                }
+				$counterpartyEntityId = (string)($arr['counterpartyEntityId'] ?? '');
+				if ($counterpartyEntityId !== '') {
+					$transaction['counterpartyEntityId'] = $counterpartyEntityId;
+				}
 
-                $detectionConfidence = (string) ($arr['detectionConfidence'] ?? '');
-                if ($detectionConfidence !== '') {
-                    $transaction['detectionConfidence'] = $detectionConfidence;
-                }
+				$detectionMethod = (string)($arr['detectionMethod'] ?? '');
+				if ($detectionMethod !== '') {
+					$transaction['detectionMethod'] = $detectionMethod;
+				}
 
-                if (array_key_exists('isMatched', $arr) === true) {
-                    $transaction['isMatched'] = (bool) $arr['isMatched'];
-                }
+				$detectionConfidence = (string)($arr['detectionConfidence'] ?? '');
+				if ($detectionConfidence !== '') {
+					$transaction['detectionConfidence'] = $detectionConfidence;
+				}
 
-                $matchId = (string) ($arr['matchId'] ?? '');
-                if ($matchId !== '') {
-                    $transaction['matchId'] = $matchId;
-                }
+				if (array_key_exists('isMatched', $arr) === true) {
+					$transaction['isMatched'] = (bool)$arr['isMatched'];
+				}
 
-                $objectService->saveObject(
-                    object: $transaction,
-                    register: $registerSlug,
-                    schema: 'GLTransaction',
-                    _rbac: false,
-                    _multitenancy: false,
-                );
-                $stamped++;
-            } catch (\Throwable $e) {
-                $output->warning(
-                    'Shillinq: failed to stamp intercompany GLTransaction: '.$e->getMessage()
-                );
-            }//end try
-        }//end foreach
+				$matchId = (string)($arr['matchId'] ?? '');
+				if ($matchId !== '') {
+					$transaction['matchId'] = $matchId;
+				}
 
-        return $stamped;
+				$objectService->saveObject(
+					object: $transaction,
+					register: $registerSlug,
+					schema: 'GLTransaction',
+					_rbac: false,
+					_multitenancy: false,
+				);
+				$stamped++;
+			} catch (\Throwable $e) {
+				$output->warning(
+					'Shillinq: failed to stamp intercompany GLTransaction: ' . $e->getMessage()
+				);
+			}//end try
+		}//end foreach
 
-    }//end stampIntercompany()
+		return $stamped;
+	}//end stampIntercompany()
 
-    /**
-     * Resolve a single GLTransaction record by its OpenRegister id/uuid,
-     * returned as the plain object-data array (carrying its `id`, so a
-     * subsequent saveObject is an UPDATE not a CREATE). Null when not
-     * found.
-     *
-     * @param object $objectService The OR ObjectService.
-     * @param string $registerSlug  The register slug.
-     * @param string $id            The GLTransaction id/uuid.
-     *
-     * @return array<string,mixed>|null The GLTransaction object data, or null.
-     */
-    private function findGlTransaction(
-        object $objectService,
-        string $registerSlug,
-        string $id
-    ): ?array {
-        try {
-            $found = $objectService
-                ->setRegister($registerSlug)
-                ->setSchema('GLTransaction')
-                ->find(
-                    id: $id,
-                    _rbac: false,
-                    _multitenancy: false
-                );
-        } catch (\Throwable) {
-            return null;
-        }
+	/**
+	 * Resolve a single GLTransaction record by its OpenRegister id/uuid,
+	 * returned as the plain object-data array (carrying its `id`, so a
+	 * subsequent saveObject is an UPDATE not a CREATE). Null when not
+	 * found.
+	 *
+	 * @param object $objectService The OR ObjectService.
+	 * @param string $registerSlug The register slug.
+	 * @param string $id The GLTransaction id/uuid.
+	 *
+	 * @return array<string,mixed>|null The GLTransaction object data, or null.
+	 */
+	private function findGlTransaction(
+		object $objectService,
+		string $registerSlug,
+		string $id,
+	): ?array {
+		try {
+			$found = $objectService
+				->setRegister($registerSlug)
+				->setSchema('GLTransaction')
+				->find(
+					id: $id,
+					_rbac: false,
+					_multitenancy: false
+				);
+		} catch (\Throwable) {
+			return null;
+		}
 
-        if ($found === null) {
-            return null;
-        }
+		if ($found === null) {
+			return null;
+		}
 
-        // GetObject() returns the clean object data with `id` prepended,
-        // which makes the later saveObject resolve as an UPDATE.
-        $data = $found->getObject();
-        if (is_array($data) === false || $data === []) {
-            return null;
-        }
+		// GetObject() returns the clean object data with `id` prepended,
+		// which makes the later saveObject resolve as an UPDATE.
+		$data = $found->getObject();
+		if (is_array($data) === false || $data === []) {
+			return null;
+		}
 
-        return $data;
-
-    }//end findGlTransaction()
+		return $data;
+	}//end findGlTransaction()
 }//end class

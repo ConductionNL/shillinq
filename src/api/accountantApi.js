@@ -7,7 +7,7 @@
 // as a 404 (never 403), so the caller never needs to know which client
 // administrations exist beyond what the dashboard already returned.
 //
-// @spec openspec/changes/accountant-portal/specs/accountant-portal/spec.md
+// @spec openspec/specs/accountant-portal/spec.md
 
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
@@ -36,7 +36,9 @@ export async function fetchAccountantDashboard() {
  * @return {void}
  */
 export function downloadHandoverPack(administrationId, period) {
-	let url = generateUrl(`/apps/shillinq/api/accountant/administrations/${encodeURIComponent(administrationId)}/handover-pack`)
+	let url = generateUrl(
+		`/apps/shillinq/api/accountant/administrations/${encodeURIComponent(administrationId)}/handover-pack`,
+	)
 	if (period) {
 		url += `?period=${encodeURIComponent(period)}`
 	}

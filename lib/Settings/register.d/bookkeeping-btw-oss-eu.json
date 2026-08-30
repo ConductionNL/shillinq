@@ -362,18 +362,21 @@
         "x-openregister-aggregations": {
           "b2cEuTurnoverByYear": {
             "description": "Declarative shape of the counter OssThresholdGuard computes (REQ-OSS-002): sum Invoice.netAmount for invoices whose ossContext.ossEligible is true within the calendar year, excluding cancelled invoices, credit notes and B2B reverse-charge supplies. Grouped by destination country and quarter for the breakdown. The PHP guard is the ADR-031 fallback for the cross-period, conditional sum.",
-            "source": "Invoice",
             "groupBy": [
               "administrationId",
               "ossContext.destinationCountry"
             ],
             "filter": {
-              "administrationId": "@self.administrationId",
               "ossContext.ossEligible": true
             },
-            "sum": [
-              "netAmount"
-            ]
+            "metrics": [
+              {
+                "metric": "sum",
+                "field": "netAmount",
+                "as": "netAmount"
+              }
+            ],
+            "from": "Invoice"
           }
         },
         "x-openregister-rbac": {
@@ -522,7 +525,7 @@
             "example": 4732.18,
             "title": "Total VAT Amount"
           },
-          "belastingdienstKenmerk": {
+          "taxAuthorityReference": {
             "type": "string",
             "nullable": true,
             "description": "Confirmation reference after submission (REQ-OSS-013).",
@@ -622,19 +625,26 @@
         "x-openregister-aggregations": {
           "linesByCountryRate": {
             "description": "Declarative shape of the quarterly aggregation OssReturnGenerator performs (REQ-OSS-004): group OSS-eligible Invoice/CreditNote lines in the period by (ossContext.destinationCountry, ossContext.appliedRateCategory), summing taxable base and VAT amount net of credit notes. The PHP service is the ADR-031 fallback for the cross-document, conditional group-by.",
-            "source": "Invoice",
             "groupBy": [
               "ossContext.destinationCountry",
               "ossContext.appliedRateCategory"
             ],
             "filter": {
-              "administrationId": "@self.administrationId",
               "ossContext.ossReportingPeriod": "@self.periodYear-@self.periodQuarter"
             },
-            "sum": [
-              "netAmount",
-              "vatAmount"
-            ]
+            "metrics": [
+              {
+                "metric": "sum",
+                "field": "netAmount",
+                "as": "netAmount"
+              },
+              {
+                "metric": "sum",
+                "field": "vatAmount",
+                "as": "vatAmount"
+              }
+            ],
+            "from": "Invoice"
           }
         },
         "x-openregister-rbac": {
@@ -741,6 +751,18 @@
             "default": "pending",
             "description": "Reconciliation outcome (REQ-OSS-008).",
             "title": "Reconciliation Status"
+          },
+          "distributionDifferences": {
+            "type": "object",
+            "nullable": true,
+            "description": "REQ-OSS-008 / revive-gl-tax-capabilities REQ-GLTAX-004 — the per-country differences (confirmed minus declared, in euro) OssPaymentReconciliation::reconcileDistribution() found between the Belastingdienst's confirmed perCountryDistribution and the OssReturn's declared line items. Empty when the payment reconciles; populated (and reconciliationStatus = discrepancy) when it does not, so the divergence is stored on the record instead of only being logged.",
+            "additionalProperties": {
+              "type": "number"
+            },
+            "example": {
+              "FR": -40
+            },
+            "title": "Distribution Differences"
           }
         },
         "x-openregister-lifecycle": {
@@ -1141,7 +1163,7 @@
         ],
         "totalTaxableBase": 23457.76,
         "totalVatAmount": 4732.18,
-        "belastingdienstKenmerk": "OSS-2026Q2-NL123456789B01",
+        "taxAuthorityReference": "OSS-2026Q2-NL123456789B01",
         "perCountryDistribution": {
           "DE": 1802.0,
           "FR": 1440.0,

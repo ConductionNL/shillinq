@@ -178,15 +178,6 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "service": {
-            "localField": "linkedService",
-            "relatedSchema": "Service",
-            "relatedField": "serviceId",
-            "cardinality": "many-to-one",
-            "description": "Optional link to a Service (bookings-service-catalog). Not enforced in phase 2 (design D7)."
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "operator": {
@@ -205,6 +196,10 @@
               "description": "Customers may read the policy terms applicable to their bookings."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Cancellation Policy is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "BookingCancellation": {
@@ -359,15 +354,6 @@
             }
           }
         },
-        "x-openregister-relations": {
-          "appointment": {
-            "localField": "appointmentId",
-            "relatedSchema": "Appointment",
-            "relatedField": "appointmentId",
-            "cardinality": "one-to-one",
-            "description": "Link to the cancelled Appointment (bookings-create-appointment). Exactly one cancellation record per appointment (REQ-BCR-008 immutability)."
-          }
-        },
         "x-openregister-rbac": {
           "roles": {
             "operator": {
@@ -386,6 +372,10 @@
               "description": "Customers may self-cancel their own appointments and read the resulting record."
             }
           }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every create, update and delete of a Booking Cancellation is written to OpenRegister's immutable audit trail with actor and timestamp (REQ-AT-001)."
         }
       },
       "Appointment": {

@@ -28,6 +28,7 @@ use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\Shillinq\Listener\CommitmentMaterialisationListener;
 use OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService;
 use OCA\Shillinq\Service\Commitment\InsufficientCommitmentBudgetException;
+use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -38,214 +39,237 @@ use Psr\Log\LoggerInterface;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
-class CommitmentMaterialisationListenerTest extends TestCase
-{
+class CommitmentMaterialisationListenerTest extends TestCase {
 
-    /**
-     * Mock materialisation service.
-     *
-     * @var CommitmentMaterialisationService&MockObject
-     */
-    private CommitmentMaterialisationService&MockObject $materialiser;
+	/**
+	 * Mock materialisation service.
+	 *
+	 * @var CommitmentMaterialisationService&MockObject
+	 */
+	private CommitmentMaterialisationService&MockObject $materialiser;
 
-    /**
-     * Mock logger.
-     *
-     * @var LoggerInterface&MockObject
-     */
-    private LoggerInterface&MockObject $logger;
+	/**
+	 * Mock schema resolver — turns the entity's numeric schema id into a slug.
+	 *
+	 * @var ListenerSchemaResolver&MockObject
+	 */
+	private ListenerSchemaResolver&MockObject $schemaResolver;
 
-    /**
-     * The listener under test.
-     *
-     * @var CommitmentMaterialisationListener
-     */
-    private CommitmentMaterialisationListener $listener;
+	/**
+	 * Mock logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
 
-    /**
-     * Set up test fixtures.
-     *
-     * @return void
-     */
-    protected function setUp(): void
-    {
-        parent::setUp();
+	/**
+	 * The listener under test.
+	 *
+	 * @var CommitmentMaterialisationListener
+	 */
+	private CommitmentMaterialisationListener $listener;
 
-        $this->materialiser = $this->createMock(CommitmentMaterialisationService::class);
-        $this->logger       = $this->createMock(LoggerInterface::class);
-        $this->listener     = new CommitmentMaterialisationListener(materialiser: $this->materialiser, logger: $this->logger);
+	/**
+	 * Set up test fixtures.
+	 *
+	 * @return void
+	 */
+	protected function setUp(): void {
+		parent::setUp();
 
-    }//end setUp()
+		$this->materialiser = $this->createMock(CommitmentMaterialisationService::class);
+		$this->schemaResolver = $this->createMock(ListenerSchemaResolver::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->listener = new CommitmentMaterialisationListener(
+			materialiser: $this->materialiser,
+			schemaResolver: $this->schemaResolver,
+			logger: $this->logger
+		);
 
-    /**
-     * Build an ObjectEntity stub for the given schema + payload.
-     *
-     * @param string               $schema  Schema slug.
-     * @param array<string, mixed> $payload Object payload.
-     *
-     * @return ObjectEntity
-     */
-    private function entity(string $schema, array $payload): ObjectEntity
-    {
-        $entity = $this->createMock(ObjectEntity::class);
-        $entity->method('getSchema')->willReturn($schema);
-        $entity->method('getObject')->willReturn($payload);
-        return $entity;
+	}//end setUp()
 
-    }//end entity()
+	/**
+	 * Build an ObjectEntity stub carrying a numeric schema **id**, exactly as
+	 * OpenRegister stamps it (`setSchema((string) $schema->getId())`).
+	 *
+	 * A hand-built entity carrying the slug is a shape production never
+	 * produces; the slug arrives through {@see ListenerSchemaResolver}.
+	 *
+	 * @param string $schemaId Numeric schema id as OR stamps it.
+	 * @param array<string, mixed> $payload Object payload.
+	 *
+	 * @return ObjectEntity
+	 */
+	private function entity(string $schemaId, array $payload): ObjectEntity {
+		$entity = $this->createMock(ObjectEntity::class);
+		$entity->method('getSchema')->willReturn($schemaId);
+		$entity->method('getObject')->willReturn($payload);
+		return $entity;
+	}//end entity()
 
-    /**
-     * A PurchaseOrder reaching `approved` forwards to
-     * materialiseFromPurchaseOrder() and lets a budget-denial exception
-     * propagate (fail-closed).
-     *
-     * @return void
-     */
-    public function testPurchaseOrderApprovedForwardsAndPropagatesDenial(): void
-    {
-        $payload = ['poNumber' => 'PO-2026-0207', 'statusCode' => 'approved'];
-        $entity  = $this->entity('PurchaseOrder', $payload);
-        $event   = $this->createConfiguredMock(
-            ObjectTransitionedEvent::class,
-            ['getObject' => $entity, 'getTo' => 'approved']
-        );
+	/**
+	 * Stub the schema resolver so it resolves the entity's id to a slug.
+	 *
+	 * @param string $slug Slug the resolver reports.
+	 *
+	 * @return void
+	 */
+	private function resolvesTo(string $slug): void {
+		$this->schemaResolver->method('schemaSlug')->willReturn($slug);
 
-        $this->materialiser->expects(self::once())
-            ->method('materialiseFromPurchaseOrder')
-            ->with($payload)
-            ->willThrowException(new InsufficientCommitmentBudgetException('denied'));
+	}//end resolvesTo()
 
-        $this->expectException(InsufficientCommitmentBudgetException::class);
-        $this->listener->handle($event);
+	/**
+	 * A PurchaseOrder reaching `approved` forwards to
+	 * materialiseFromPurchaseOrder() and lets a budget-denial exception
+	 * propagate (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testPurchaseOrderApprovedForwardsAndPropagatesDenial(): void {
+		$this->resolvesTo('PurchaseOrder');
+		$payload = ['poNumber' => 'PO-2026-0207', 'statusCode' => 'approved'];
+		$entity = $this->entity('2011', $payload);
+		$event = $this->createConfiguredMock(
+			ObjectTransitionedEvent::class,
+			['getObject' => $entity, 'getTo' => 'approved']
+		);
 
-    }//end testPurchaseOrderApprovedForwardsAndPropagatesDenial()
+		$this->materialiser->expects(self::once())
+			->method('materialiseFromPurchaseOrder')
+			->with($payload)
+			->willThrowException(new InsufficientCommitmentBudgetException('denied'));
 
-    /**
-     * A PurchaseOrder transitioning to a state other than `approved` is ignored.
-     *
-     * @return void
-     */
-    public function testPurchaseOrderOtherTransitionIgnored(): void
-    {
-        $payload = ['poNumber' => 'PO-2026-0207', 'statusCode' => 'sent'];
-        $entity  = $this->entity('PurchaseOrder', $payload);
-        $event   = $this->createConfiguredMock(
-            ObjectTransitionedEvent::class,
-            ['getObject' => $entity, 'getTo' => 'sent']
-        );
+		$this->expectException(InsufficientCommitmentBudgetException::class);
+		$this->listener->handle($event);
 
-        $this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
+	}//end testPurchaseOrderApprovedForwardsAndPropagatesDenial()
 
-        $this->listener->handle($event);
-        self::assertTrue(true);
+	/**
+	 * A PurchaseOrder transitioning to a state other than `approved` is ignored.
+	 *
+	 * @return void
+	 */
+	public function testPurchaseOrderOtherTransitionIgnored(): void {
+		$this->resolvesTo('PurchaseOrder');
+		$payload = ['poNumber' => 'PO-2026-0207', 'statusCode' => 'sent'];
+		$entity = $this->entity('2011', $payload);
+		$event = $this->createConfiguredMock(
+			ObjectTransitionedEvent::class,
+			['getObject' => $entity, 'getTo' => 'sent']
+		);
 
-    }//end testPurchaseOrderOtherTransitionIgnored()
+		$this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
 
-    /**
-     * A Contract reaching `active` forwards to materialiseFromContract() and
-     * a thrown exception is caught (fail-soft), never propagating.
-     *
-     * @return void
-     */
-    public function testContractActiveForwardsAndSwallowsException(): void
-    {
-        $payload = ['contractNumber' => 'C-2026-007', 'status' => 'active'];
-        $entity  = $this->entity('Contract', $payload);
-        $event   = $this->createConfiguredMock(
-            ObjectTransitionedEvent::class,
-            ['getObject' => $entity, 'getTo' => 'active']
-        );
+		$this->listener->handle($event);
+		self::assertTrue(true);
 
-        $this->materialiser->expects(self::once())
-            ->method('materialiseFromContract')
-            ->with($payload)
-            ->willThrowException(new \RuntimeException('boom'));
+	}//end testPurchaseOrderOtherTransitionIgnored()
 
-        $this->logger->expects(self::once())->method('warning');
+	/**
+	 * A Contract reaching `active` forwards to materialiseFromContract() and
+	 * a thrown exception is caught (fail-soft), never propagating.
+	 *
+	 * @return void
+	 */
+	public function testContractActiveForwardsAndSwallowsException(): void {
+		$this->resolvesTo('Contract');
+		$payload = ['contractNumber' => 'C-2026-007', 'status' => 'active'];
+		$entity = $this->entity('2012', $payload);
+		$event = $this->createConfiguredMock(
+			ObjectTransitionedEvent::class,
+			['getObject' => $entity, 'getTo' => 'active']
+		);
 
-        $this->listener->handle($event);
-        self::assertTrue(true);
+		$this->materialiser->expects(self::once())
+			->method('materialiseFromContract')
+			->with($payload)
+			->willThrowException(new \RuntimeException('boom'));
 
-    }//end testContractActiveForwardsAndSwallowsException()
+		$this->logger->expects(self::once())->method('warning');
 
-    /**
-     * An ObjectCreatedEvent for a PurchaseOrder created directly in
-     * `approved` state also forwards (design.md D4-style creation path).
-     *
-     * @return void
-     */
-    public function testPurchaseOrderCreatedDirectlyApprovedForwards(): void
-    {
-        $payload = ['poNumber' => 'PO-2026-0300', 'statusCode' => 'approved'];
-        $entity  = $this->entity('PurchaseOrder', $payload);
-        $event   = $this->createConfiguredMock(ObjectCreatedEvent::class, ['getObject' => $entity]);
+		$this->listener->handle($event);
+		self::assertTrue(true);
 
-        $this->materialiser->expects(self::once())
-            ->method('materialiseFromPurchaseOrder')
-            ->with($payload)
-            ->willReturn(null);
+	}//end testContractActiveForwardsAndSwallowsException()
 
-        $this->listener->handle($event);
-        self::assertTrue(true);
+	/**
+	 * An ObjectCreatedEvent for a PurchaseOrder created directly in
+	 * `approved` state also forwards (design.md D4-style creation path).
+	 *
+	 * @return void
+	 */
+	public function testPurchaseOrderCreatedDirectlyApprovedForwards(): void {
+		$this->resolvesTo('PurchaseOrder');
+		$payload = ['poNumber' => 'PO-2026-0300', 'statusCode' => 'approved'];
+		$entity = $this->entity('2011', $payload);
+		$event = $this->createConfiguredMock(ObjectCreatedEvent::class, ['getObject' => $entity]);
 
-    }//end testPurchaseOrderCreatedDirectlyApprovedForwards()
+		$this->materialiser->expects(self::once())
+			->method('materialiseFromPurchaseOrder')
+			->with($payload)
+			->willReturn(null);
 
-    /**
-     * An unrelated schema/event is ignored without touching the materialiser.
-     *
-     * @return void
-     */
-    public function testUnrelatedSchemaIgnored(): void
-    {
-        $entity = $this->entity('SupplierInvoice', ['statusCode' => 'approved']);
-        $event  = $this->createConfiguredMock(
-            ObjectTransitionedEvent::class,
-            ['getObject' => $entity, 'getTo' => 'approved']
-        );
+		$this->listener->handle($event);
+		self::assertTrue(true);
 
-        $this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
-        $this->materialiser->expects(self::never())->method('materialiseFromContract');
+	}//end testPurchaseOrderCreatedDirectlyApprovedForwards()
 
-        $this->listener->handle($event);
-        self::assertTrue(true);
+	/**
+	 * An unrelated schema/event is ignored without touching the materialiser.
+	 *
+	 * @return void
+	 */
+	public function testUnrelatedSchemaIgnored(): void {
+		$this->resolvesTo('SupplierInvoice');
+		$entity = $this->entity('2013', ['statusCode' => 'approved']);
+		$event = $this->createConfiguredMock(
+			ObjectTransitionedEvent::class,
+			['getObject' => $entity, 'getTo' => 'approved']
+		);
 
-    }//end testUnrelatedSchemaIgnored()
+		$this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
+		$this->materialiser->expects(self::never())->method('materialiseFromContract');
 
-    /**
-     * A PurchaseOrderLine schema (which ends with the substring
-     * "purchaseorderline") must never be mistaken for a PurchaseOrder.
-     *
-     * @return void
-     */
-    public function testPurchaseOrderLineNotMistakenForPurchaseOrder(): void
-    {
-        $entity = $this->entity('PurchaseOrderLine', ['statusCode' => 'approved']);
-        $event  = $this->createConfiguredMock(
-            ObjectTransitionedEvent::class,
-            ['getObject' => $entity, 'getTo' => 'approved']
-        );
+		$this->listener->handle($event);
+		self::assertTrue(true);
 
-        $this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
+	}//end testUnrelatedSchemaIgnored()
 
-        $this->listener->handle($event);
-        self::assertTrue(true);
+	/**
+	 * A PurchaseOrderLine schema (which ends with the substring
+	 * "purchaseorderline") must never be mistaken for a PurchaseOrder.
+	 *
+	 * @return void
+	 */
+	public function testPurchaseOrderLineNotMistakenForPurchaseOrder(): void {
+		$this->resolvesTo('PurchaseOrderLine');
+		$entity = $this->entity('2014', ['statusCode' => 'approved']);
+		$event = $this->createConfiguredMock(
+			ObjectTransitionedEvent::class,
+			['getObject' => $entity, 'getTo' => 'approved']
+		);
 
-    }//end testPurchaseOrderLineNotMistakenForPurchaseOrder()
+		$this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
 
-    /**
-     * A generic OCP event unrelated to OR object lifecycle is a no-op.
-     *
-     * @return void
-     */
-    public function testGenericEventIgnored(): void
-    {
-        $event = $this->createMock(Event::class);
+		$this->listener->handle($event);
+		self::assertTrue(true);
 
-        $this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
-        $this->materialiser->expects(self::never())->method('materialiseFromContract');
+	}//end testPurchaseOrderLineNotMistakenForPurchaseOrder()
 
-        $this->listener->handle($event);
-        self::assertTrue(true);
+	/**
+	 * A generic OCP event unrelated to OR object lifecycle is a no-op.
+	 *
+	 * @return void
+	 */
+	public function testGenericEventIgnored(): void {
+		$event = $this->createMock(Event::class);
 
-    }//end testGenericEventIgnored()
+		$this->materialiser->expects(self::never())->method('materialiseFromPurchaseOrder');
+		$this->materialiser->expects(self::never())->method('materialiseFromContract');
+
+		$this->listener->handle($event);
+		self::assertTrue(true);
+
+	}//end testGenericEventIgnored()
 }//end class

@@ -27,7 +27,7 @@ use OCA\Shillinq\Controller\BillingIntakeController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\TimeIntakeService;
 use OCP\AppFramework\Http;
-use OCP\AppFramework\Http\JSONResponse;
+use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUser;
 use OCP\IUserSession;
@@ -43,193 +43,195 @@ use RuntimeException;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
-final class BillingIntakeControllerTest extends TestCase
-{
-    /**
-     * @var IRequest&MockObject
-     */
-    private IRequest&MockObject $request;
+final class BillingIntakeControllerTest extends TestCase {
+	/**
+	 * @var IRequest&MockObject
+	 */
+	private IRequest&MockObject $request;
 
-    /**
-     * @var TimeIntakeService&MockObject
-     */
-    private TimeIntakeService&MockObject $service;
+	/**
+	 * @var TimeIntakeService&MockObject
+	 */
+	private TimeIntakeService&MockObject $service;
 
-    /**
-     * @var AdministrationContextService&MockObject
-     */
-    private AdministrationContextService&MockObject $administrationContext;
+	/**
+	 * @var AdministrationContextService&MockObject
+	 */
+	private AdministrationContextService&MockObject $administrationContext;
 
-    /**
-     * @var IUserSession&MockObject
-     */
-    private IUserSession&MockObject $session;
+	/**
+	 * @var IUserSession&MockObject
+	 */
+	private IUserSession&MockObject $session;
 
-    /**
-     * @var LoggerInterface&MockObject
-     */
-    private LoggerInterface&MockObject $logger;
+	/**
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
 
-    /**
-     * @var BillingIntakeController
-     */
-    private BillingIntakeController $controller;
+	/**
+	 * @var IL10N&MockObject
+	 */
+	private IL10N&MockObject $l10n;
 
-    protected function setUp(): void
-    {
-        parent::setUp();
-        $this->request                = $this->createMock(IRequest::class);
-        $this->service                = $this->createMock(TimeIntakeService::class);
-        $this->administrationContext  = $this->createMock(AdministrationContextService::class);
-        $this->session                = $this->createMock(IUserSession::class);
-        $this->logger                  = $this->createMock(LoggerInterface::class);
+	/**
+	 * @var BillingIntakeController
+	 */
+	private BillingIntakeController $controller;
 
-        $user = $this->createMock(IUser::class);
-        $user->method('getUID')->willReturn('alice');
-        $this->session->method('getUser')->willReturn($user);
+	protected function setUp(): void {
+		parent::setUp();
+		$this->request = $this->createMock(IRequest::class);
+		$this->service = $this->createMock(TimeIntakeService::class);
+		$this->administrationContext = $this->createMock(AdministrationContextService::class);
+		$this->session = $this->createMock(IUserSession::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
+		$this->l10n = $this->createMock(IL10N::class);
+		$this->l10n->method('t')->willReturnCallback(static fn (string $text, $params = []): string => $text);
 
-        $this->administrationContext->method('buildContext')->willReturn(
-            ['userId' => 'alice', 'administrations' => [], 'activeAdministrationId' => 'adm-1']
-        );
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->session->method('getUser')->willReturn($user);
 
-        $this->request->method('getParams')->willReturn([]);
+		$this->administrationContext->method('buildContext')->willReturn(
+			['userId' => 'alice', 'administrations' => [], 'activeAdministrationId' => 'adm-1']
+		);
 
-        $this->controller = new BillingIntakeController(
-            request: $this->request,
-            service: $this->service,
-            administrationContext: $this->administrationContext,
-            session: $this->session,
-            logger: $this->logger,
-        );
+		$this->request->method('getParams')->willReturn([]);
 
-    }//end setUp()
+		$this->controller = new BillingIntakeController(
+			request: $this->request,
+			service: $this->service,
+			administrationContext: $this->administrationContext,
+			session: $this->session,
+			logger: $this->logger,
+			l10n: $this->l10n,
+		);
 
-    /**
-     * An anonymous request returns 401 and never calls the service.
-     *
-     * @return void
-     */
-    public function testAnonymousReturns401(): void
-    {
-        $session = $this->createMock(IUserSession::class);
-        $session->method('getUser')->willReturn(null);
+	}//end setUp()
 
-        $controller = new BillingIntakeController(
-            request: $this->request,
-            service: $this->service,
-            administrationContext: $this->administrationContext,
-            session: $session,
-            logger: $this->logger,
-        );
+	/**
+	 * An anonymous request returns 401 and never calls the service.
+	 *
+	 * @return void
+	 */
+	public function testAnonymousReturns401(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
 
-        $this->service->expects(self::never())->method('ingest');
+		$controller = new BillingIntakeController(
+			request: $this->request,
+			service: $this->service,
+			administrationContext: $this->administrationContext,
+			session: $session,
+			logger: $this->logger,
+			l10n: $this->l10n,
+		);
 
-        $response = $controller->timeIntake();
-        self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+		$this->service->expects(self::never())->method('ingest');
 
-    }//end testAnonymousReturns401()
+		$response = $controller->timeIntake();
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
-    /**
-     * A valid batch delegates to the service with the SERVER-resolved
-     * administrationId (ADR-005) — a client-supplied administrationId in the
-     * body is ignored — and returns the service's response verbatim.
-     *
-     * @return void
-     */
-    public function testValidBatchDelegatesAndReturns200(): void
-    {
-        $this->service->expects(self::once())
-            ->method('ingest')
-            ->with('adm-1', 'alice', self::isType('array'))
-            ->willReturn(['invoiceId' => 'inv-1', 'invoiceNumber' => 'BIL-2026-0001', 'status' => 'draft', 'lines' => 2, 'duplicated' => false]);
+	}//end testAnonymousReturns401()
 
-        $body = json_encode(['batchId' => 'B1', 'administrationId' => 'adm-999', 'entries' => []]);
-        self::assertIsString($body);
-        $this->withRawBody($body);
+	/**
+	 * A valid batch delegates to the service with the SERVER-resolved
+	 * administrationId (ADR-005) — a client-supplied administrationId in the
+	 * body is ignored — and returns the service's response verbatim.
+	 *
+	 * @return void
+	 */
+	public function testValidBatchDelegatesAndReturns200(): void {
+		$this->service->expects(self::once())
+			->method('ingest')
+			->with('adm-1', 'alice', self::isType('array'))
+			->willReturn(['invoiceId' => 'inv-1', 'invoiceNumber' => 'BIL-2026-0001', 'status' => 'draft', 'lines' => 2, 'duplicated' => false]);
 
-        $response = $this->controller->timeIntake();
-        self::assertSame(Http::STATUS_OK, $response->getStatus());
+		$body = json_encode(['batchId' => 'B1', 'administrationId' => 'adm-999', 'entries' => []]);
+		self::assertIsString($body);
+		$this->withRawBody($body);
 
-        $data = $response->getData();
-        self::assertSame('inv-1', $data['invoiceId']);
-        self::assertFalse($data['duplicated']);
+		$response = $this->controller->timeIntake();
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
 
-    }//end testValidBatchDelegatesAndReturns200()
+		$data = $response->getData();
+		self::assertSame('inv-1', $data['invoiceId']);
+		self::assertFalse($data['duplicated']);
 
-    /**
-     * An InvalidArgumentException from the service maps to HTTP 400.
-     *
-     * @return void
-     */
-    public function testInvalidArgumentMapsTo400(): void
-    {
-        $this->service->method('ingest')->willThrowException(new InvalidArgumentException('batchId is required.'));
+	}//end testValidBatchDelegatesAndReturns200()
 
-        $response = $this->controller->timeIntake();
-        self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	/**
+	 * An InvalidArgumentException from the service maps to HTTP 400.
+	 *
+	 * @return void
+	 */
+	public function testInvalidArgumentMapsTo400(): void {
+		$this->service->method('ingest')->willThrowException(new InvalidArgumentException('batchId is required.'));
 
-    }//end testInvalidArgumentMapsTo400()
+		$response = $this->controller->timeIntake();
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
-    /**
-     * A "Conflict: ..." RuntimeException maps to HTTP 409.
-     *
-     * @return void
-     */
-    public function testConflictRuntimeExceptionMapsTo409(): void
-    {
-        $this->service->method('ingest')->willThrowException(new RuntimeException('Conflict: batchId already used.'));
+	}//end testInvalidArgumentMapsTo400()
 
-        $response = $this->controller->timeIntake();
-        self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+	/**
+	 * A "Conflict: ..." RuntimeException maps to HTTP 409.
+	 *
+	 * @return void
+	 */
+	public function testConflictRuntimeExceptionMapsTo409(): void {
+		$this->service->method('ingest')->willThrowException(new RuntimeException('Conflict: batchId already used.'));
 
-    }//end testConflictRuntimeExceptionMapsTo409()
+		$response = $this->controller->timeIntake();
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 
-    /**
-     * Any other RuntimeException maps to HTTP 422.
-     *
-     * @return void
-     */
-    public function testOtherRuntimeExceptionMapsTo422(): void
-    {
-        $this->service->method('ingest')->willThrowException(new RuntimeException('billingModel must be t_and_m.'));
+	}//end testConflictRuntimeExceptionMapsTo409()
 
-        $response = $this->controller->timeIntake();
-        self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+	/**
+	 * Any other RuntimeException maps to HTTP 422.
+	 *
+	 * @return void
+	 */
+	public function testOtherRuntimeExceptionMapsTo422(): void {
+		$this->service->method('ingest')->willThrowException(new RuntimeException('billingModel must be t_and_m.'));
 
-    }//end testOtherRuntimeExceptionMapsTo422()
+		$response = $this->controller->timeIntake();
+		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 
-    /**
-     * An unexpected Throwable maps to HTTP 500 with a generic message (no
-     * internal detail leakage).
-     *
-     * @return void
-     */
-    public function testUnexpectedThrowableMapsTo500(): void
-    {
-        $this->service->method('ingest')->willThrowException(new \Error('boom'));
+	}//end testOtherRuntimeExceptionMapsTo422()
 
-        $response = $this->controller->timeIntake();
-        self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-        self::assertSame('Internal error', $response->getData()['error']);
+	/**
+	 * An unexpected Throwable maps to HTTP 500 with a generic message (no
+	 * internal detail leakage) — ADR-050: a stable kebab-case slug and a
+	 * localized message, never the raw exception text ('boom').
+	 *
+	 * @return void
+	 */
+	public function testUnexpectedThrowableMapsTo500(): void {
+		$this->service->method('ingest')->willThrowException(new \Error('boom'));
 
-    }//end testUnexpectedThrowableMapsTo500()
+		$response = $this->controller->timeIntake();
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame('billing-time-intake-failed', $response->getData()['error']);
+		self::assertStringNotContainsString('boom', (string)$response->getData()['message']);
 
-    /**
-     * Configure the request mock to deliver a raw php://input-style body.
-     *
-     * decodeBody() reads php://input directly, which cannot be mocked via
-     * IRequest — instead we rely on the getParams() fallback path by
-     * decoding the JSON ourselves and feeding it through getParams().
-     *
-     * @param string $json JSON-encoded body.
-     *
-     * @return void
-     */
-    private function withRawBody(string $json): void
-    {
-        $decoded = json_decode($json, true);
-        self::assertIsArray($decoded);
-        $this->request->method('getParams')->willReturn($decoded);
+	}//end testUnexpectedThrowableMapsTo500()
 
-    }//end withRawBody()
+	/**
+	 * Configure the request mock to deliver a raw php://input-style body.
+	 *
+	 * decodeBody() reads php://input directly, which cannot be mocked via
+	 * IRequest — instead we rely on the getParams() fallback path by
+	 * decoding the JSON ourselves and feeding it through getParams().
+	 *
+	 * @param string $json JSON-encoded body.
+	 *
+	 * @return void
+	 */
+	private function withRawBody(string $json): void {
+		$decoded = json_decode($json, true);
+		self::assertIsArray($decoded);
+		$this->request->method('getParams')->willReturn($decoded);
+
+	}//end withRawBody()
 }//end class

@@ -3,13 +3,13 @@
 		{
 			"id": "Inventory",
 			"label": "Inventory",
-			"icon": "icon-category-customization",
+			"icon": "Warehouse",
 			"order": 22,
 			"children": [
 				{
 					"id": "StockMovements",
 					"label": "Stock Movements",
-					"icon": "SwapHorizontalBoldOutline",
+					"icon": "SwapHorizontalBold",
 					"route": "StockMovements",
 					"order": 45
 				},
@@ -22,9 +22,10 @@
 				},
 				{
 					"id": "ReservedStock",
-					"label": "Reserved Stock",
+					"label": "Stock reservations (movements)",
 					"icon": "LockOutline",
-					"route": "ReservedStock",
+					"route": "StockMovements",
+					"query": { "lifecycleState": "draft" },
 					"order": 47
 				}
 			]
@@ -63,7 +64,7 @@
 				"defaultSort": "draftedAt",
 				"defaultSortDirection": "desc",
 				"detailRoute": "StockMovementDetail",
-				"description": "Immutable double-entry ledger of every receipt, transfer, issue, manufacture and repack per REQ-SM-008. Posted moves are locked — cancellation emits an offsetting move so the original row stays auditable."
+				"description": "A permanent record of every receipt, transfer, issue, manufacture and repack. Once posted, a move cannot be edited: cancelling it adds an opposite move instead, so the original stays visible for audit."
 			}
 		},
 		{
@@ -105,7 +106,7 @@
 						{ "id": "documents", "label": "Reference documents", "icon": "FileDocumentOutline", "order": 80, "widgets": [
 							{ "type": "data", "componentName": "openregister-file-references", "props": { "register": "shillinq", "schema": "StockMove", "objectId": ":id" } }
 						] },
-						{ "id": "audit", "label": "Audit Trail", "icon": "HistoryIcon", "order": 90, "widgets": [
+						{ "id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [
 							{ "type": "data", "componentName": "openregister-audit-trail", "props": { "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true } }
 						] }
 					]
@@ -139,57 +140,8 @@
 				],
 				"defaultSort": "lastMovementDate",
 				"defaultSortDirection": "desc",
-				"detailRoute": "StockLedgerTrace",
-				"description": "Per REQ-SM-005 — every InventoryStock row drills down to the chronological run of posted, non-cancelled StockMoves that comprise its current balance, with cumulative running totals matching `quantity` exactly."
-			}
-		},
-		{
-			"id": "StockLedgerTrace",
-			"route": "/inventory/stock-ledger/:id",
-			"type": "custom",
-			"title": "Stock Ledger Trace",
-			"component": "StockLedgerTrace",
-			"config": {
-				"endpoint": "/index.php/apps/shillinq/api/stock-ledger/trace",
-				"description": "Server-side computed drill-down per REQ-SM-005. Renders the on-hand / reserved / available header and a chronological table (movementNumber, postedAt, type, +/- quantity, runningTotal). Operator can trace any quantity discrepancy back to a specific posted StockMove."
-			}
-		},
-		{
-			"id": "ReservedStock",
-			"route": "/inventory/reserved-stock",
-			"type": "index",
-			"title": "Reserved Stock",
-			"config": {
-				"register": "shillinq",
-				"schema": "StockMove",
-				"filterPreset": {
-					"lifecycleState": "draft"
-				},
-				"columns": [
-					{ "key": "movementNumber", "label": "Movement #", "sortable": true },
-					{ "key": "sourceLocationId", "label": "Source Location", "sortable": true },
-					{ "key": "itemId", "label": "Item", "sortable": true },
-					{ "key": "quantity", "label": "Reserved Qty", "sortable": true },
-					{ "key": "draftedAt", "label": "Reserved Since", "sortable": true },
-					{ "key": "movementType", "label": "Intended Type", "sortable": true }
-				],
-				"filters": [
-					{ "key": "sourceLocationId", "label": "Source Location", "type": "string" },
-					{ "key": "itemId", "label": "Item", "type": "string" }
-				],
-				"groupBy": "sourceLocationId",
-				"defaultSort": "draftedAt",
-				"defaultSortDirection": "asc",
-				"detailRoute": "StockMovementDetail",
-				"alerts": [
-					{
-						"id": "highReservationRatio",
-						"condition": "reservedRatioForLocation > 0.5",
-						"label": "Alert: High reservation ratio",
-						"description": "Per REQ-SM-009 — when the SUM of draft-move reservations exceeds 50% of the InventoryStock.quantity for a location, the row is flagged so the operator knows future allocations are at risk."
-					}
-				],
-				"description": "All draft StockMoves currently holding reservations against source InventoryStock per REQ-SM-008 + REQ-SM-009. Grouped by source location; age (time in draft) + operator name visible from the row."
+				"x-drilldown-deferred": "The per-row drill-down to the stock-ledger trace (REQ-SM-005) is NOT WIRED — tracked in ConductionNL/shillinq#508, which carries the full contract analysis. Its page declaration was withdrawn because the manifest was naming a page whose component exists nowhere (registered in neither src/registry.js nor a customComponents.js, which this app does not have), and the route contract does not match stockLedger#trace either: the route supplied an InventoryStock UUID while the endpoint requires administration_id + location_id + sku. The BACKEND HALF IS COMPLETE and untouched (StockLedgerController + StockLedgerService); only the Vue view was never written. Restoring the `StockLedgerTrace` page entry (and a `rowRoute` here, which is the key CnIndexPage actually reads — `detailRoute` is read by nothing) is part of building the view, so the declaration cannot return before the surface does.",
+				"description": "Open any stock line to see the moves behind its current balance, in date order, with a running total that adds up to the quantity on hand."
 			}
 		}
 	]
