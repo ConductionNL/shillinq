@@ -8427,7 +8427,7 @@
 							"format": {
 								"style": "currency",
 								"currency": "EUR",
-								"decimals": 2
+								"decimals": 0
 							},
 							"source": {
 								"register": "shillinq",
@@ -8471,7 +8471,7 @@
 							"format": {
 								"style": "currency",
 								"currency": "EUR",
-								"decimals": 2
+								"decimals": 0
 							},
 							"source": {
 								"register": "shillinq",
@@ -8517,7 +8517,7 @@
 							"format": {
 								"style": "currency",
 								"currency": "EUR",
-								"decimals": 2
+								"decimals": 0
 							},
 							"source": {
 								"register": "shillinq",
@@ -8563,7 +8563,7 @@
 							"format": {
 								"style": "currency",
 								"currency": "EUR",
-								"decimals": 2
+								"decimals": 0
 							},
 							"source": {
 								"register": "shillinq",
@@ -8609,7 +8609,7 @@
 							"format": {
 								"style": "currency",
 								"currency": "EUR",
-								"decimals": 2
+								"decimals": 0
 							},
 							"source": {
 								"register": "shillinq",
@@ -8747,13 +8747,13 @@
 						"gridX": 0,
 						"gridY": 0,
 						"gridWidth": 12,
-						"gridHeight": 8
+						"gridHeight": 5
 					},
 					{
 						"id": "layout-payment-requests",
 						"widgetId": "payment-requests",
 						"gridX": 0,
-						"gridY": 8,
+						"gridY": 5,
 						"gridWidth": 6,
 						"gridHeight": 4
 					}
