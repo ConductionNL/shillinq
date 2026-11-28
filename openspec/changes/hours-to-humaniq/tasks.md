@@ -60,6 +60,18 @@
     `FinancialDashboardServiceTest`, `FinancialDashboardGoldenTest`.
 - [ ] 4.3 `InvoiceGenerationService` (2 references) and
       `TimeIntakeService` (10). Invoicing.
+  - `InvoiceGenerationService` half built (28 Nov 2026): the generate page
+    ticks humaniq `TimeEntry` uuids, which the draft looked up only as
+    `UrenRegistratie` ids and so dropped without a word. A ticked id that is
+    not an `UrenRegistratie` row now resolves through `BillableHoursSource`
+    (humaniq), once per draft, only for the customer's own engagement in the
+    administration, and is priced by the person's assignment rate; while
+    humaniq does not answer no humaniq hour is billed. PHPUnit
+    `InvoiceGenerationHumaniqHoursTest`. Left: `TimeIntakeService`, which
+    materialises the pipelinq batch as `UrenRegistratie` rows. Repointing it
+    means shillinq writes humaniq `TimeEntry` rows (or refuses the batch
+    without humaniq), and the proposal puts the humaniq write path with the
+    dossiq case work, so it waits for that decision.
 - [ ] 4.4 `WBSOExportValidationGuard` (5 references). Subsidy. Run old and
       new side by side over the same period and assert identical output
       before cutting over.
