@@ -25,11 +25,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Command;
 
-use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
 use OCA\Shillinq\Service\HumaniqHoursReader;
 use OCA\Shillinq\Service\UrencriteriumCutoverComparison;
 use Psr\Container\ContainerInterface;
-use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
@@ -48,22 +46,21 @@ use Symfony\Component\Console\Output\OutputInterface;
  *
  * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
  */
-class HoursUrencriteriumCompareCommand extends Command {
-	use ReadsSourceRowsInBatches;
+class HoursUrencriteriumCompareCommand extends HoursCutoverCompareCommand {
 
 	/**
-	 * The hour schema the guard reads today.
+	 * The closing line when a count differs.
 	 *
 	 * @var string
 	 */
-	public const HOUR_SCHEMA = 'UrenRegistratie';
+	protected const DIFFERS = 'The counts differ: the urencriterium guard must keep reading UrenRegistratie.';
 
 	/**
-	 * Exit code while humaniq does not answer.
+	 * The closing line when every count is equal.
 	 *
-	 * @var int
+	 * @var string
 	 */
-	public const UNPROVEN = 2;
+	protected const EQUAL = 'Every count is equal.';
 
 	/**
 	 * Wire collaborators.
@@ -77,11 +74,11 @@ class HoursUrencriteriumCompareCommand extends Command {
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
-		private readonly HumaniqHoursReader $humaniq,
+		ContainerInterface $container,
+		HumaniqHoursReader $humaniq,
 		private readonly UrencriteriumCutoverComparison $comparison,
 	) {
-		parent::__construct();
+		parent::__construct(container: $container, humaniq: $humaniq);
 	}//end __construct()
 
 	/**
@@ -116,101 +113,32 @@ class HoursUrencriteriumCompareCommand extends Command {
 			return 1;
 		}
 
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$rows = $this->readAllRows(objectService: $objectService, registerSlug: 'shillinq', schema: self::HOUR_SCHEMA);
-		} catch (\Throwable $e) {
-			$output->writeln('<error>could not read ' . self::HOUR_SCHEMA . ': ' . $e->getMessage() . '</error>');
-			return 1;
-		}
-
-		$exit = 0;
-		foreach ($this->perAdministration(rows: $rows) as $administration => $registered) {
-			$exit = max($exit, $this->compareAdministration(output: $output, administration: $administration, registered: $registered, year: $year));
-		}
-
-		$output->writeln($this->verdict(exit: $exit));
-
-		return $exit;
+		return $this->compare(output: $output, filters: [], from: $year . '-01-01', until: $year . '-12-31');
 	}//end execute()
 
 	/**
-	 * Compare one administration and print a line per person.
+	 * Per person: the urencriterium count of the year from each side.
 	 *
-	 * @param OutputInterface                  $output         Console output.
-	 * @param string                           $administration The administration.
-	 * @param list<array<string, mixed>>       $registered     Its UrenRegistratie rows.
-	 * @param int                              $year           The calendar year.
+	 * @param list<array<string, mixed>>              $registered The administration's UrenRegistratie rows.
+	 * @param array<int|string, array<string, mixed>> $entries    The administration's humaniq entries.
+	 * @param string                                  $from       The first day of the year.
+	 * @param string                                  $until      The last day of the year.
 	 *
-	 * @return int 0 when equal, 1 when a count differs, 2 when humaniq did not answer.
+	 * @return list<array{0: string, 1: string, 2: bool}>
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
 	 */
-	private function compareAdministration(OutputInterface $output, string $administration, array $registered, int $year): int {
-		$entries = $this->humaniq->entriesInPeriod(administrationId: $administration, from: $year . '-01-01', until: $year . '-12-31');
-		if ($entries === null) {
-			$output->writeln(sprintf('%s: humaniq did not answer, nothing compared', $administration));
-			return self::UNPROVEN;
-		}
-
-		$exit = 0;
+	protected function lines(array $registered, array $entries, string $from, string $until): array {
+		$lines = [];
+		$year = (int)substr($from, 0, 4);
 		foreach ($this->comparison->perPerson(registered: $registered, humaniq: $entries, year: $year) as $row) {
-			$label = 'equal';
-			if ($row['equal'] === false) {
-				$label = 'DIFFERENT';
-				$exit = 1;
-			}
-
-			$output->writeln(
-				sprintf('%s %s: UrenRegistratie %.2f, humaniq %.2f, %s', $administration, $row['personId'], $row['registered'], $row['humaniq'], $label)
-			);
+			$lines[] = [
+				$row['personId'],
+				sprintf('UrenRegistratie %.2f, humaniq %.2f', $row['registered'], $row['humaniq']),
+				$row['equal'],
+			];
 		}
 
-		return $exit;
-	}//end compareAdministration()
-
-	/**
-	 * The UrenRegistratie rows grouped by administration, sorted; rows without one are left out.
-	 *
-	 * @param array<int, mixed> $rows The rows as read.
-	 *
-	 * @return array<string, list<array<string, mixed>>>
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
-	 */
-	private function perAdministration(array $rows): array {
-		$grouped = [];
-		foreach ($rows as $raw) {
-			$row = $this->rowPayload(row: $raw);
-			$administration = $row['administrationId'] ?? null;
-			if (is_scalar($administration) === true && (string)$administration !== '') {
-				$grouped[(string)$administration][] = $row;
-			}
-		}
-
-		ksort($grouped, SORT_STRING);
-
-		return $grouped;
-	}//end perAdministration()
-
-	/**
-	 * The closing line for an exit code.
-	 *
-	 * @param int $exit The exit code.
-	 *
-	 * @return string
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
-	 */
-	private function verdict(int $exit): string {
-		if ($exit === self::UNPROVEN) {
-			return '<comment>Not proven: humaniq did not answer for an administration.</comment>';
-		}
-
-		if ($exit === 1) {
-			return '<comment>The counts differ: the urencriterium guard must keep reading UrenRegistratie.</comment>';
-		}
-
-		return 'Every count is equal.';
-	}//end verdict()
+		return $lines;
+	}//end lines()
 }//end class

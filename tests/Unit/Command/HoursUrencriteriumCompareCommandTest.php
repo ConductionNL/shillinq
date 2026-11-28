@@ -38,6 +38,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * The side-by-side proof printed per administration and person.
  *
  * @covers \OCA\Shillinq\Command\HoursUrencriteriumCompareCommand
+ * @uses   \OCA\Shillinq\Command\HoursCutoverCompareCommand
  * @uses   \OCA\Shillinq\Service\UrencriteriumCutoverComparison
  * @uses   \OCA\Shillinq\Guard\UrencriteriumGuard
  */

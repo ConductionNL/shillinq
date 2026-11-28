@@ -1,0 +1,133 @@
+<?php
+
+/**
+ * Period hours cutover comparison
+ *
+ * Lists one administration's hours over a period twice: from the
+ * UrenRegistratie rows a period guard reads today, and from the humaniq
+ * TimeEntry rows it is to read after the cutover.
+ *
+ * @category Service
+ * @package  OCA\Shillinq\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://shillinq.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Service;
+
+/**
+ * The side-by-side proof REQ-H2H-003 asks for before a period guard cuts over.
+ *
+ * A period guard (the export validation of task 4.4) reads every hour entry
+ * of an administration whose date falls in the period. Per person this lists
+ * how many entries and how many hours each side holds in that period. A
+ * humaniq entry that is rejected, or that carries no number of hours, does
+ * not count on the humaniq side: it is not an hour, and it is not zero hours.
+ *
+ * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+ */
+class PeriodHoursCutoverComparison {
+
+	/**
+	 * The humaniq approval state of an hour that does not count.
+	 *
+	 * @var string
+	 */
+	private const REJECTED = 'rejected';
+
+	/**
+	 * Both sides per person over one administration and period, sorted by person.
+	 *
+	 * Every person with hours on either side is listed, so a person who has
+	 * hours on one side only shows up as a difference, never drops out.
+	 *
+	 * @param array<int|string, array<string, mixed>> $registered The administration's UrenRegistratie rows.
+	 * @param array<int|string, array<string, mixed>> $humaniq    The administration's humaniq entries, as HumaniqHoursReader normalises them.
+	 * @param string                                  $from       The first day of the period, YYYY-MM-DD.
+	 * @param string                                  $until      The last day of the period, YYYY-MM-DD.
+	 *
+	 * @return list<array{personId: string, registeredEntries: int, registeredHours: float, humaniqEntries: int, humaniqHours: float, equal: bool}>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	public function perPerson(array $registered, array $humaniq, string $from, string $until): array {
+		$old = $this->totals(records: $registered, from: $from, until: $until);
+		$new = $this->totals(records: $humaniq, from: $from, until: $until, counts: $this->humaniqCounts(...));
+
+		$people = array_unique(array_merge(array_keys($old), array_keys($new)));
+		sort($people, SORT_STRING);
+
+		$rows = [];
+		foreach ($people as $personId) {
+			$before = ($old[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
+			$after = ($new[$personId] ?? ['entries' => 0, 'hours' => 0.0]);
+			$rows[] = [
+				'personId' => (string)$personId,
+				'registeredEntries' => $before['entries'],
+				'registeredHours' => $before['hours'],
+				'humaniqEntries' => $after['entries'],
+				'humaniqHours' => $after['hours'],
+				// Compare in hundredths: two sums of the same quarter hours may differ in the last float bit.
+				'equal' => $before['entries'] === $after['entries']
+					&& (int)round($before['hours'] * 100) === (int)round($after['hours'] * 100),
+			];
+		}
+
+		return $rows;
+	}//end perPerson()
+
+	/**
+	 * Whether a humaniq entry is an hour: not rejected, and carrying a number of hours.
+	 *
+	 * @param array<string, mixed> $entry The normalised humaniq entry.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	public function humaniqCounts(array $entry): bool {
+		$hours = ($entry['hours'] ?? null);
+
+		return (is_float($hours) === true || is_int($hours) === true) && ($entry['approvalState'] ?? '') !== self::REJECTED;
+	}//end humaniqCounts()
+
+	/**
+	 * Entries and hours per person, for the records in the period that count.
+	 *
+	 * @param array<int|string, array<string, mixed>> $records The hour records.
+	 * @param string                                  $from    The first day of the period.
+	 * @param string                                  $until   The last day of the period.
+	 * @param (callable(array<string, mixed>): bool)|null $counts Whether a record counts; null counts every record.
+	 *
+	 * @return array<string, array{entries: int, hours: float}>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-003--statutory-hour-counts-are-proven-before-cutover
+	 */
+	private function totals(array $records, string $from, string $until, ?callable $counts = null): array {
+		$totals = [];
+		foreach ($records as $record) {
+			$person = (string)($record['personId'] ?? '');
+			$date = substr((string)($record['date'] ?? ''), 0, 10);
+			if ($person === '' || $date < $from || $date > $until || ($counts !== null && $counts($record) === false)) {
+				continue;
+			}
+
+			$totals[$person] ??= ['entries' => 0, 'hours' => 0.0];
+			$totals[$person]['entries']++;
+			$totals[$person]['hours'] += (float)($record['hours'] ?? 0);
+		}
+
+		return $totals;
+	}//end totals()
+}//end class

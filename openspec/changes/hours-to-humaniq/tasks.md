@@ -79,6 +79,19 @@
 - [ ] 4.4 `WBSOExportValidationGuard` (5 references). Subsidy. Run old and
       new side by side over the same period and assert identical output
       before cutting over.
+  - Proof instrument built (28 Nov 2026): `occ shillinq:hours:compare-period
+    --from=YYYY-MM-DD --until=YYYY-MM-DD` lists each person's hour entries of
+    the period per administration twice, from `UrenRegistratie` (read with the
+    guard's own `date` filter) and from humaniq `TimeEntry`
+    (`PeriodHoursCutoverComparison`: the number of entries and the hours; a
+    rejected entry or one without hours does not count). It exits 0 when
+    every side is equal, 1 when one differs, 2 when humaniq did not answer
+    (nothing proven, never a zero). PHPUnit `PeriodHoursCutoverComparisonTest`,
+    `HoursPeriodCompareCommandTest`. Left: run it on the dev instance and
+    every reachable install over the export periods, record the result in
+    `design.md`, and decide where the WBSO tags of a humaniq hour are kept
+    (the booking that references the `TimeEntry` uuid has no field for that
+    reference yet) before the guard reads humaniq.
 - [ ] 4.5 `UrencriteriumGuard` (2 references). A wrong 1225-hour count costs
       a real person a real deduction. Same side-by-side proof as 4.4.
   - Proof instrument built (28 Nov 2026): `occ shillinq:hours:compare-urencriterium
