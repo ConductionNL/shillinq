@@ -45,8 +45,8 @@ rediscovered and neither is built twice.
 
 | candidate | already covered by | what is left |
 |---|---|---|
-| C-deadlines-10, a contract register alerting before renewal or lapse | `compliance-deadline-calendar` REQ-CDC-005, contract renewal and opzegtermijn alerts published by extending `ObligationTaskBridge`, and the CLM `Contract` schema with its `expiring` state | the case-system-facing half: a case names the contract it runs under, and the contract is readable from the case app |
-| C-intake-38, payments and SEPA batches through a provider | `payment-run-sepa-export` REQ-SEPA-001, an approved `PaymentRun` exported as pain.001.001.03 | submitting the run to a provider instead of handing a file to a bank, and reading the per line result back |
+| C-deadlines-10, a contract register alerting before renewal or lapse | `compliance-deadline-calendar` REQ-CDC-005, contract renewal and opzegtermijn alerts published by extending `ObligationTaskBridge`, and the CLM `Contract` schema with its `expiring` state | the case app's half only (28 Nov 2026): shillinq now holds the objects a contract covers (`Contract.linkedObjects`, with the `incurredCost` roll-up) and serves term, counterparty, status and remaining value through the contract leaf (`fees-payments-and-the-contract-register` 5.1 to 6.3); dossiq still has to name the contract on a case and mount the leaf |
+| C-intake-38, payments and SEPA batches through a provider | `payment-run-sepa-export` REQ-SEPA-001, an approved `PaymentRun` exported as pain.001.001.03 | submitting the run to a provider instead of handing a file to a bank, and reading the per line result back; still open (28 Nov 2026): it waits for the batch submission capability to be agreed with the integriq lane (`fees-payments-and-the-contract-register` 4.1), and the pain.001.001.03 export stays the shipped path |
 
 ## The decisions these rest on
 
