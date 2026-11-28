@@ -642,6 +642,44 @@ final class InvoiceApiControllerTest extends TestCase {
 	}//end testGenerateRefusesLinesOfAnotherCustomer()
 
 	/**
+	 * A ticked humaniq hour the server resolved on the customer's project is
+	 * not a foreign line, and the draft receives it (hours-to-humaniq task 4.3).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function testGenerateBillsTheTickedHumaniqHoursOfTheCustomersProject(): void {
+		$this->request->method('getParams')->willReturn(
+			[
+				'billingModel' => 't_and_m',
+				'customerId' => 'cust-1',
+				'fromDate' => '2026-09-01',
+				'toDate' => '2026-09-30',
+				'projectId' => 'p-1',
+				'timeEntryIds' => ['t-own', 'te-uuid'],
+			]
+		);
+		$hour = [
+			'id' => 'te-uuid', 'administrationId' => 'adm-1', 'personId' => 'user-alice',
+			'projectId' => 'p-1', 'date' => '2026-09-10', 'hours' => 3.0,
+		];
+		$this->billableLines->method('tickedHumaniqHours')->willReturn(['te-uuid' => $hour]);
+		$this->billableLines->expects($this->once())
+			->method('foreignLineIds')
+			->with('adm-1', 'cust-1', ['t-own'], [])
+			->willReturn([]);
+		$this->service->expects($this->once())
+			->method('draftInvoice')
+			->with($this->anything(), ['te-uuid' => $hour])
+			->willReturn(['id' => 'inv-1']);
+
+		$response = $this->controller->generate();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testGenerateBillsTheTickedHumaniqHoursOfTheCustomersProject()
+
+	/**
 	 * The lines step reads the customer's billable lines from the server,
 	 * scoped to the caller's administration, never one from the request.
 	 *

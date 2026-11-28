@@ -60,6 +60,22 @@
     `FinancialDashboardServiceTest`, `FinancialDashboardGoldenTest`.
 - [ ] 4.3 `InvoiceGenerationService` (2 references) and
       `TimeIntakeService` (10). Invoicing.
+  - `InvoiceGenerationService` half built (28 Nov 2026): the generate page
+    ticks humaniq `TimeEntry` uuids, which `POST /api/v1/invoices/generate`
+    refused as foreign lines (only `UrenRegistratie` ids counted) and the
+    draft could not load. `BillableLinesService::tickedHumaniqHours()` now
+    reads humaniq once per request, only for a project that is one of the
+    customer's engagements in the administration, and keeps the ticked,
+    approved, billable entries with hours; the controller passes them to
+    `draftInvoice()`, which prices them by the person's assignment rate. While
+    humaniq does not answer the uuids stay foreign. PHPUnit
+    `BillableLinesServiceTest`, `InvoiceGenerationHumaniqHoursTest`,
+    `InvoiceApiControllerTest::testGenerateBillsTheTickedHumaniqHoursOfTheCustomersProject`.
+    Left: `TimeIntakeService`, which materialises the pipelinq batch as
+    `UrenRegistratie` rows. Repointing it means shillinq writes humaniq
+    `TimeEntry` rows (or refuses the batch without humaniq), and the proposal
+    puts the humaniq write path with the dossiq case work, so it waits for
+    that decision.
 - [ ] 4.4 `WBSOExportValidationGuard` (5 references). Subsidy. Run old and
       new side by side over the same period and assert identical output
       before cutting over.

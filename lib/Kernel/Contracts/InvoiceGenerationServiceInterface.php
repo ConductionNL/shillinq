@@ -49,14 +49,20 @@ interface InvoiceGenerationServiceInterface {
 	 * (REQ-001; see loadTimeEntries()/loadExpenses()/loadMeterReadings()/
 	 * loadMilestone()/findScoped()).
 	 *
-	 * @param InvoiceGenerationRequest $request Validated request.
+	 * A ticked id that is a humaniq TimeEntry uuid resolves only through
+	 * `$humaniqHours`, which the caller resolves on the server for the
+	 * customer's own project (BillableLinesServiceInterface::tickedHumaniqHours()).
+	 *
+	 * @param InvoiceGenerationRequest          $request      Validated request.
+	 * @param array<string,array<string,mixed>> $humaniqHours The ticked humaniq hours, keyed by uuid.
 	 *
 	 * @return array<string,mixed> Persisted BillableInvoice (with id).
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	public function draftInvoice(InvoiceGenerationRequest $request): array;
+	public function draftInvoice(InvoiceGenerationRequest $request, array $humaniqHours = []): array;
 
 	/**
 	 * Post a draft invoice — transitions to posted, creates a stub Obligation,

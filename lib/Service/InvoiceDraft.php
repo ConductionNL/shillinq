@@ -54,6 +54,14 @@ final class InvoiceDraft {
 	public array $expenses = [];
 
 	/**
+	 * The ticked humaniq hours the caller resolved on the server, keyed by
+	 * TimeEntry uuid, each shaped as an UrenRegistratie row.
+	 *
+	 * @var array<string,array<string,mixed>>
+	 */
+	public array $humaniqHours = [];
+
+	/**
 	 * Total hours logged on the time entries.
 	 *
 	 * @var float

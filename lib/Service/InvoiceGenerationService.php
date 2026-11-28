@@ -99,18 +99,21 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * (REQ-001; see loadTimeEntries()/loadExpenses()/loadMeterReadings()/
 	 * loadMilestone()/findScoped()).
 	 *
-	 * @param InvoiceGenerationRequest $request Validated request.
+	 * @param InvoiceGenerationRequest          $request      Validated request.
+	 * @param array<string,array<string,mixed>> $humaniqHours The ticked humaniq hours the caller resolved on the server, keyed by uuid.
 	 *
 	 * @return array<string,mixed> Persisted BillableInvoice (with id).
 	 *
 	 * @spec openspec/specs/usage-metered-billing/spec.md
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	public function draftInvoice(InvoiceGenerationRequest $request): array {
+	public function draftInvoice(InvoiceGenerationRequest $request, array $humaniqHours = []): array {
 		$this->assertNoInvoicedSources(request: $request);
 
 		$draft = new InvoiceDraft();
 		$draft->request       = $request;
+		$draft->humaniqHours  = $humaniqHours;
 		$draft->currency      = $this->invoiceCurrency(request: $request);
 		$draft->paymentTermDays = $this->customerTermDays(request: $request);
 		$draft->lineDrafts    = $this->records()->withVatTariffs(lineDrafts: $this->lineDraftsFor(draft: $draft), documentDate: $request->toDate);
@@ -240,13 +243,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 */
 	private function lineDraftsFor(InvoiceDraft $draft): array {
 		$request = $draft->request;
-		$draft->timeEntries = $this->loadTimeEntries(
-			ids: $request->timeEntryIds,
-			rateCardId: $request->rateCardId,
-			administrationId: $request->administrationId,
-			currency: $draft->currency,
-			customerId: $request->customerId
-		);
+		$draft->timeEntries = $this->loadTimeEntries(draft: $draft);
 		$draft->expenses    = $this->loadExpenses(
 			ids: $request->expenseIds,
 			administrationId: $request->administrationId,
@@ -686,11 +683,14 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * timeEntryId can never resolve — it is silently skipped, the same as an
 	 * unknown id (REQ-001).
 	 *
-	 * @param array<int,string> $ids UrenRegistratie ids.
-	 * @param string|null $rateCardId An old RateCard to resolve against, when the request names one.
-	 * @param string $administrationId Caller's server-resolved administration scope.
-	 * @param string $currency The invoice currency, for an override rate.
-	 * @param string $customerId The invoice's customer, for the client tier.
+	 * An id that is not an UrenRegistratie row of the administration may be
+	 * a humaniq `TimeEntry` uuid: the generate page lists the project's hours
+	 * from humaniq and sends the ticked uuids (hours-to-humaniq task 4.3).
+	 * Such an id resolves only through the draft's `humaniqHours`, resolved
+	 * on the server for the customer's own project; any other id is skipped
+	 * as before.
+	 *
+	 * @param InvoiceDraft $draft The draft: its request (ids, rate card, administration, customer), currency and humaniq hours.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
@@ -699,22 +699,24 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-document/tasks.md#task-3.1
 	 * @spec openspec/changes/archive/2026-11-24-sales-billable-rate-per-hour/tasks.md#task-3.1
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	private function loadTimeEntries(
-		array $ids,
-		?string $rateCardId,
-		string $administrationId,
-		string $currency = 'EUR',
-		string $customerId = ''
-	): array {
+	private function loadTimeEntries(InvoiceDraft $draft): array {
+		$ids = $draft->request->timeEntryIds;
 		if (count($ids) === 0) {
 			return [];
 		}
+
+		$rateCardId = $draft->request->rateCardId;
+		$administrationId = $draft->request->administrationId;
+		$currency = $draft->currency;
+		$customerId = $draft->request->customerId;
 
 		$entries = [];
 		$unrated = [];
 		foreach ($ids as $id) {
 			$loaded = $this->findScoped(schema: 'UrenRegistratie', id: $id, administrationId: $administrationId);
+			$loaded ??= ($draft->humaniqHours[(string)$id] ?? null);
 			if ($loaded === null) {
 				continue;
 			}

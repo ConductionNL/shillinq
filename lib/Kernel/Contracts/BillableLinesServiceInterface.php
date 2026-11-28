@@ -24,6 +24,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Kernel\Contracts;
 
+use OCA\Shillinq\Request\InvoiceGenerationRequest;
+
 /**
  * Contract of BillableLinesService.
  *
@@ -67,4 +69,18 @@ interface BillableLinesServiceInterface {
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
 	public function foreignLineIds(string $administrationId, string $customerId, array $timeEntryIds, array $expenseIds): array;
+
+	/**
+	 * The ticked hours of a request that humaniq keeps: approved, billable
+	 * TimeEntry rows on the request's project, read only when that project is
+	 * one of the customer's engagements in the administration, keyed by uuid
+	 * and shaped as UrenRegistratie rows. Empty while humaniq does not answer.
+	 *
+	 * @param InvoiceGenerationRequest $request The generation request.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function tickedHumaniqHours(InvoiceGenerationRequest $request): array;
 }//end interface

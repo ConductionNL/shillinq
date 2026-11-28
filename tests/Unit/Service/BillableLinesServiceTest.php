@@ -18,12 +18,16 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters
+
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BillableRateService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Service\BillableLinesService;
+use OCA\Shillinq\Service\Billing\BillableHoursSource;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -38,9 +42,11 @@ final class BillableLinesServiceTest extends TestCase {
 	 * The service over a store with two customers in one administration and a
 	 * second administration.
 	 *
+	 * @param BillableHoursSource|null $hoursSource The hours humaniq keeps, when the test needs them.
+	 *
 	 * @return BillableLinesService
 	 */
-	private function service(): BillableLinesService {
+	private function service(?BillableHoursSource $hoursSource = null): BillableLinesService {
 		$store = new InMemoryObjectServiceStub(
 			data: [
 				'engagement' => [
@@ -95,9 +101,126 @@ final class BillableLinesServiceTest extends TestCase {
 				$store,
 				$this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
 				$this->createMock(ITimeFactory::class)
-			)
+			),
+			hoursSource: $hoursSource
 		);
 	}//end service()
+
+	/**
+	 * A humaniq source answering the given hours, counting how often it is read.
+	 *
+	 * @param array{available: bool, reason: string, hours: list<array<string, mixed>>} $answer What humaniq answers.
+	 * @param array<int, string>                                                         $asked  The reads, appended.
+	 *
+	 * @return BillableHoursSource
+	 */
+	private function humaniq(array $answer, array &$asked): BillableHoursSource {
+		$source = $this->createMock(BillableHoursSource::class);
+		$source->method('unbilled')->willReturnCallback(
+			static function (string $projectId, string $from, string $to) use ($answer, &$asked): array {
+				$asked[] = $projectId . ' ' . $from . '..' . $to;
+				return $answer;
+			}
+		);
+
+		return $source;
+	}//end humaniq()
+
+	/**
+	 * A generation request ticking the given hours on a project of cust-a.
+	 *
+	 * @param array<int, string> $ids       The ticked hours.
+	 * @param string             $projectId The project.
+	 *
+	 * @return InvoiceGenerationRequest
+	 */
+	private static function generation(array $ids, string $projectId = 'p-a1'): InvoiceGenerationRequest {
+		return new InvoiceGenerationRequest(
+			administrationId: 'adm-1',
+			billingModel: 't_and_m',
+			customerId: 'cust-a',
+			fromDate: '2026-09-01',
+			toDate: '2026-09-30',
+			timeEntryIds: $ids,
+			projectId: $projectId,
+		);
+	}//end generation()
+
+	/**
+	 * Humaniq's answer for p-a1: two approved hours of Alice, one without a number.
+	 *
+	 * @return array{available: bool, reason: string, hours: list<array<string, mixed>>}
+	 */
+	private static function aliceHours(): array {
+		return [
+			'available' => true,
+			'reason' => '',
+			'hours' => [
+				['id' => 'te-1', 'person' => 'user-alice', 'date' => '2026-09-10', 'hours' => 3.0, 'description' => 'Survey'],
+				['id' => 'te-2', 'person' => 'user-alice', 'date' => '2026-09-11', 'hours' => 1.5, 'description' => 'Report'],
+				['id' => 'te-3', 'person' => 'user-alice', 'date' => '2026-09-12', 'hours' => null, 'description' => 'No number'],
+			],
+		];
+	}//end aliceHours()
+
+	/**
+	 * Only the ticked humaniq hours of the customer's own project come back,
+	 * shaped as the hour rows the draft prices; an entry without hours is left out.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function testTheTickedHumaniqHoursOfTheCustomersProject(): void {
+		$asked = [];
+		$hours = $this->service(hoursSource: $this->humaniq(answer: self::aliceHours(), asked: $asked))
+			->tickedHumaniqHours(request: self::generation(ids: ['te-1', 'te-3', 't-late']));
+
+		self::assertSame(['p-a1 2026-09-01..2026-09-30'], $asked);
+		self::assertSame(['te-1'], array_keys($hours));
+		self::assertSame(
+			[
+				'id' => 'te-1', 'administrationId' => 'adm-1', 'personId' => 'user-alice', 'projectId' => 'p-a1',
+				'date' => '2026-09-10', 'hours' => 3.0, 'description' => 'Survey',
+			],
+			$hours['te-1']
+		);
+	}//end testTheTickedHumaniqHoursOfTheCustomersProject()
+
+	/**
+	 * A project of another customer, or of another administration, offers no
+	 * humaniq hours, and humaniq is not read.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function testAnotherCustomersProjectOffersNoHumaniqHours(): void {
+		$asked = [];
+		$service = $this->service(hoursSource: $this->humaniq(answer: self::aliceHours(), asked: $asked));
+
+		self::assertSame([], $service->tickedHumaniqHours(request: self::generation(ids: ['te-1'], projectId: 'p-b')));
+		self::assertSame([], $service->tickedHumaniqHours(request: self::generation(ids: ['te-1'], projectId: 'p-x')));
+		self::assertSame([], $asked);
+	}//end testAnotherCustomersProjectOffersNoHumaniqHours()
+
+	/**
+	 * While humaniq does not answer, or is not wired, no hour comes back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function testNoHumaniqHoursWhileHumaniqDoesNotAnswer(): void {
+		$asked = [];
+		$unavailable = ['available' => false, 'reason' => 'humaniq-unreadable', 'hours' => []];
+
+		self::assertSame(
+			[],
+			$this->service(hoursSource: $this->humaniq(answer: $unavailable, asked: $asked))->tickedHumaniqHours(request: self::generation(ids: ['te-1']))
+		);
+		self::assertSame([], $this->service()->tickedHumaniqHours(request: self::generation(ids: ['te-1'])));
+	}//end testNoHumaniqHoursWhileHumaniqDoesNotAnswer()
 
 	/**
 	 * Only the customer's hours and passed-on claims of the period, inside the
