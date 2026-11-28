@@ -36,6 +36,7 @@ use Symfony\Component\Console\Tester\CommandTester;
  * The side-by-side proof printed per administration and person.
  *
  * @covers \OCA\Shillinq\Command\HoursPeriodCompareCommand
+ * @covers \OCA\Shillinq\Command\HoursCutoverCompareCommand
  * @uses   \OCA\Shillinq\Service\PeriodHoursCutoverComparison
  */
 final class HoursPeriodCompareCommandTest extends TestCase {
@@ -191,6 +192,31 @@ final class HoursPeriodCompareCommandTest extends TestCase {
 		self::assertStringContainsString('Not proven', $tester->getDisplay());
 		self::assertStringNotContainsString('0.00 hours', $tester->getDisplay());
 	}//end testAnUnansweredHumaniqIsUnproven()
+
+	/**
+	 * An unanswered administration outweighs a difference in another: exit 2.
+	 *
+	 * @return void
+	 */
+	public function testAnUnansweredAdministrationOutweighsADifference(): void {
+		$tester = $this->tester(
+			[
+				['administrationId' => 'adm-1', 'personId' => 'user-anna', 'date' => '2026-01-05', 'hours' => 8],
+				['administrationId' => 'adm-2', 'personId' => 'user-bram', 'date' => '2026-01-05', 'hours' => 8],
+				['administrationId' => 'adm-3', 'personId' => 'user-cor', 'date' => '2026-01-05', 'hours' => 8],
+			],
+			[
+				'adm-1' => [['personId' => 'user-anna', 'date' => '2026-01-05', 'hours' => 6.0, 'approvalState' => 'approved']],
+				'adm-2' => null,
+				'adm-3' => [['personId' => 'user-cor', 'date' => '2026-01-05', 'hours' => 1.0, 'approvalState' => 'approved']],
+			]
+		);
+
+		self::assertSame(HoursPeriodCompareCommand::UNPROVEN, $tester->execute(['--from' => '2026-01-01', '--until' => '2026-12-31']));
+		self::assertSame(['adm-1 2026-01-01..2026-12-31', 'adm-2 2026-01-01..2026-12-31', 'adm-3 2026-01-01..2026-12-31'], $this->asked);
+		self::assertStringContainsString('adm-3 user-cor:', $tester->getDisplay());
+		self::assertStringContainsString('Not proven', $tester->getDisplay());
+	}//end testAnUnansweredAdministrationOutweighsADifference()
 
 	/**
 	 * A missing, malformed, impossible or reversed period exits 1 without reading.
