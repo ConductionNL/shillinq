@@ -33,7 +33,6 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
-use Throwable;
 
 /**
  * `occ shillinq:hours:compare-urencriterium --year=YYYY`.
@@ -93,11 +92,11 @@ class HoursUrencriteriumCompareCommand extends Command {
 	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	protected function configure(): void {
-		$this->setName('shillinq:hours:compare-urencriterium')
+		$this->setName(name: 'shillinq:hours:compare-urencriterium')
 			->setDescription(
-				'Compare the urencriterium hours of a year from UrenRegistratie and from humaniq, per administration and person. Read-only.'
+				description: 'Compare the urencriterium hours of a year from UrenRegistratie and from humaniq, per administration and person. Read-only.'
 			)
-			->addOption('year', null, InputOption::VALUE_REQUIRED, 'The calendar year, e.g. 2026.');
+			->addOption(name: 'year', mode: InputOption::VALUE_REQUIRED, description: 'The calendar year, e.g. 2026.');
 	}//end configure()
 
 	/**
@@ -119,8 +118,8 @@ class HoursUrencriteriumCompareCommand extends Command {
 
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$rows = $this->readAllRows($objectService, 'shillinq', self::HOUR_SCHEMA);
-		} catch (Throwable $e) {
+			$rows = $this->readAllRows(objectService: $objectService, registerSlug: 'shillinq', schema: self::HOUR_SCHEMA);
+		} catch (\Throwable $e) {
 			$output->writeln('<error>could not read ' . self::HOUR_SCHEMA . ': ' . $e->getMessage() . '</error>');
 			return 1;
 		}
@@ -182,7 +181,7 @@ class HoursUrencriteriumCompareCommand extends Command {
 	private function perAdministration(array $rows): array {
 		$grouped = [];
 		foreach ($rows as $raw) {
-			$row = $this->rowPayload($raw);
+			$row = $this->rowPayload(row: $raw);
 			$administration = $row['administrationId'] ?? null;
 			if (is_scalar($administration) === true && (string)$administration !== '') {
 				$grouped[(string)$administration][] = $row;
