@@ -81,6 +81,16 @@
       before cutting over.
 - [ ] 4.5 `UrencriteriumGuard` (2 references). A wrong 1225-hour count costs
       a real person a real deduction. Same side-by-side proof as 4.4.
+  - Proof instrument built (28 Nov 2026): `occ shillinq:hours:compare-urencriterium
+    --year=YYYY` counts each person's year per administration twice through
+    the same `UrencriteriumGuard::currentYtdHours()`: from `UrenRegistratie`
+    and from humaniq `TimeEntry` (`UrencriteriumCutoverComparison`; a
+    rejected entry or one without hours is `excluded`). It exits 0 when every
+    count is equal, 1 when one differs, 2 when humaniq did not answer (nothing
+    proven, never a zero). PHPUnit `UrencriteriumCutoverComparisonTest`,
+    `HoursUrencriteriumCompareCommandTest`. Left: run it on the dev instance
+    and every reachable install over a full year, record the result in
+    `design.md`, and only then point the guard's aggregation at humaniq.
 
 ## 5. Retire the dead fields
 
