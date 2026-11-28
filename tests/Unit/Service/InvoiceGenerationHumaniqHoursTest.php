@@ -2,8 +2,8 @@
 
 /**
  * Unit tests for billing hours humaniq keeps: the generate page ticks humaniq
- * TimeEntry uuids, and the draft prices them like UrenRegistratie hours, but
- * only for the customer's own project and only while humaniq answers.
+ * TimeEntry uuids, the server resolves them on the customer's project, and the
+ * draft prices them like UrenRegistratie hours; an unresolved uuid is skipped.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Service
@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Request\InvoiceGenerationRequest;
-use OCA\Shillinq\Service\Billing\BillableHoursSource;
 use OCA\Shillinq\Service\Billing\PassThroughBilling;
 use OCA\Shillinq\Service\BillableRateService;
 use OCA\Shillinq\Service\BillingModelEngine;
@@ -99,21 +98,11 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 	private InMemoryObjectServiceStub $store;
 
 	/**
-	 * The project ids the hours source was asked for.
-	 *
-	 * @var array<int, string>
-	 */
-	private array $asked = [];
-
-	/**
-	 * The generator over the example register and a humaniq answer.
-	 *
-	 * @param array{available: bool, reason: string, hours: list<array<string, mixed>>} $humaniq      What humaniq answers.
-	 * @param string                                                                     $projectOwner The customer the project belongs to.
+	 * The generator over the example register.
 	 *
 	 * @return InvoiceGenerationService
 	 */
-	private function service(array $humaniq, string $projectOwner = self::CUSTOMER): InvoiceGenerationService {
+	private function service(): InvoiceGenerationService {
 		$schedule = static fn (string $id, string $tier, ?string $entity, float $rate): array => [
 			'id' => $id, 'versionId' => 'rcv-std', 'tier' => $tier, 'entityId' => $entity, 'rate' => $rate, 'unit' => 'hourly',
 			'status' => 'active', 'effectiveDate' => '2026-01-01', 'expiryDate' => '2026-12-31', 'administrationId' => self::ADMIN,
@@ -126,7 +115,6 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 		$this->store = new InMemoryObjectServiceStub(
 			[
 				'CustomerMaster' => [['id' => self::CUSTOMER, 'administrationId' => self::ADMIN, 'legalName' => 'Woningcorporatie Het Anker']],
-				'engagement' => [['id' => self::PROJECT, 'administrationId' => self::ADMIN, 'customerId' => $projectOwner]],
 				'UrenRegistratie' => [
 					[
 						'id' => 'ur-bram', 'administrationId' => self::ADMIN, 'personId' => 'user-bram',
@@ -150,15 +138,6 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
 		$logger = new NullLogger();
 
-		$this->asked = [];
-		$source = $this->createMock(BillableHoursSource::class);
-		$source->method('unbilled')->willReturnCallback(
-			function (string $projectId, string $from, string $to) use ($humaniq): array {
-				$this->asked[] = $projectId . ' ' . $from . '..' . $to;
-				return $humaniq;
-			}
-		);
-
 		return new InvoiceGenerationService(
 			$appConfig,
 			$logger,
@@ -176,21 +155,19 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 				$this->createMock(ITimeFactory::class)
 			),
 			passThrough: $this->createMock(PassThroughBilling::class),
-			hoursSource: $source,
 		);
 	}//end service()
 
 	/**
-	 * Humaniq's answer with Alice's 6 approved hours on the project.
+	 * Alice's 6 hours in humaniq, as the server resolved them on the project.
 	 *
-	 * @return array{available: bool, reason: string, hours: list<array<string, mixed>>}
+	 * @return array<string, array<string, mixed>>
 	 */
 	private static function aliceInHumaniq(): array {
 		return [
-			'available' => true,
-			'reason' => '',
-			'hours' => [
-				['id' => 'te-uuid-alice', 'person' => 'user-alice', 'date' => '2026-10-14', 'hours' => 6.0, 'description' => 'Kade 12 survey'],
+			'te-uuid-alice' => [
+				'id' => 'te-uuid-alice', 'administrationId' => self::ADMIN, 'personId' => 'user-alice', 'projectId' => self::PROJECT,
+				'date' => '2026-10-14', 'hours' => 6.0, 'description' => 'Kade 12 survey',
 			],
 		];
 	}//end aliceInHumaniq()
@@ -230,16 +207,15 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 
 	/**
 	 * A ticked humaniq hour is billed at the person's own rate, next to an
-	 * UrenRegistratie hour, and the line keeps the humaniq uuid as its source.
+	 * UrenRegistratie hour, and the invoice keeps the humaniq uuid as a source.
 	 *
 	 * @return void
 	 */
 	public function testATickedHumaniqHourIsBilledAtItsAssignmentRate(): void {
-		$invoice = $this->service(humaniq: self::aliceInHumaniq())->draftInvoice(self::request(['te-uuid-alice', 'ur-bram']));
+		$invoice = $this->service()->draftInvoice(self::request(['te-uuid-alice', 'ur-bram']), self::aliceInHumaniq());
 
 		// 6 h x EUR 130 (Alice's own rate) + 4.5 h x EUR 120 (senior role).
 		self::assertSame(1320.0, $invoice['netAmount']);
-		self::assertSame(['proj-kade-12 2026-10-01..2026-10-31'], $this->asked);
 		$lines = $this->lines();
 		self::assertCount(2, $lines);
 		self::assertSame([6.0, 4.5], array_map(static fn (array $line): float => (float)$line['billableUnits'], $lines));
@@ -248,57 +224,27 @@ final class InvoiceGenerationHumaniqHoursTest extends TestCase {
 	}//end testATickedHumaniqHourIsBilledAtItsAssignmentRate()
 
 	/**
-	 * A uuid that is not one of the project's humaniq hours is skipped, as an
-	 * unknown id always was.
+	 * A uuid the server did not resolve is skipped, as an unknown id always was.
 	 *
 	 * @return void
 	 */
-	public function testAUuidOutsideTheProjectsHoursIsSkipped(): void {
-		$this->service(humaniq: self::aliceInHumaniq())->draftInvoice(self::request(['te-uuid-elsewhere', 'ur-bram']));
+	public function testAnUnresolvedUuidIsSkipped(): void {
+		$invoice = $this->service()->draftInvoice(self::request(['te-uuid-alice', 'ur-bram']));
 
+		self::assertSame(540.0, $invoice['netAmount']);
 		$lines = $this->lines();
 		self::assertCount(1, $lines);
 		self::assertSame(4.5, (float)$lines[0]['billableUnits']);
-	}//end testAUuidOutsideTheProjectsHoursIsSkipped()
+	}//end testAnUnresolvedUuidIsSkipped()
 
 	/**
-	 * The project of another customer offers no humaniq hours, and humaniq is
-	 * not even asked.
+	 * A resolved hour that is not ticked is not billed.
 	 *
 	 * @return void
 	 */
-	public function testAnotherCustomersProjectOffersNoHumaniqHours(): void {
-		$this->service(humaniq: self::aliceInHumaniq(), projectOwner: 'cust-other')->draftInvoice(self::request(['te-uuid-alice', 'ur-bram']));
-
-		self::assertSame([], $this->asked);
-		self::assertCount(1, $this->lines());
-	}//end testAnotherCustomersProjectOffersNoHumaniqHours()
-
-	/**
-	 * While humaniq does not answer, no ticked humaniq hour is billed; never
-	 * at zero, never at a default.
-	 *
-	 * @return void
-	 */
-	public function testAnUnavailableHumaniqBillsNoHumaniqHour(): void {
-		$invoice = $this->service(humaniq: ['available' => false, 'reason' => 'humaniq-unreadable', 'hours' => []])
-			->draftInvoice(self::request(['te-uuid-alice', 'ur-bram']));
-
-		self::assertSame(540.0, $invoice['netAmount']);
-		self::assertCount(1, $this->lines());
-	}//end testAnUnavailableHumaniqBillsNoHumaniqHour()
-
-	/**
-	 * A humaniq entry without a number of hours is not billed as zero hours.
-	 *
-	 * @return void
-	 */
-	public function testAHumaniqEntryWithoutHoursIsLeftOut(): void {
-		$answer = self::aliceInHumaniq();
-		$answer['hours'][0]['hours'] = null;
-
-		$this->service(humaniq: $answer)->draftInvoice(self::request(['te-uuid-alice', 'ur-bram']));
+	public function testAResolvedHourThatIsNotTickedIsNotBilled(): void {
+		$this->service()->draftInvoice(self::request(['ur-bram']), self::aliceInHumaniq());
 
 		self::assertCount(1, $this->lines());
-	}//end testAHumaniqEntryWithoutHoursIsLeftOut()
+	}//end testAResolvedHourThatIsNotTickedIsNotBilled()
 }//end class

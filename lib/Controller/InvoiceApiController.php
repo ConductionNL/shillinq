@@ -340,6 +340,8 @@ class InvoiceApiController extends Controller {
 	 *
 	 * @throws \InvalidArgumentException When the request is invalid.
 	 * @throws \RuntimeException When the draft cannot be completed.
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	private function draft(): JSONResponse {
 		$admin = $this->resolveAdministrationId();
@@ -348,11 +350,12 @@ class InvoiceApiController extends Controller {
 		}
 
 		$req = InvoiceGenerationRequest::fromArray($admin, $this->decodeBody());
-		if ($this->hasForeignLines(req: $req) === true) {
+		$humaniqHours = $this->billableLines->tickedHumaniqHours(request: $req);
+		if ($this->hasForeignLines(req: $req, humaniqIds: array_keys($humaniqHours)) === true) {
 			return new JSONResponse(self::DRAFT_FOREIGN_LINES, Http::STATUS_UNPROCESSABLE_ENTITY);
 		}
 
-		return new JSONResponse($this->service->draftInvoice($req), Http::STATUS_OK);
+		return new JSONResponse($this->service->draftInvoice($req, $humaniqHours), Http::STATUS_OK);
 
 	}//end draft()
 
@@ -360,15 +363,22 @@ class InvoiceApiController extends Controller {
 	 * Whether any chosen time entry or expense is not billable to the
 	 * request's customer in its administration.
 	 *
-	 * @param InvoiceGenerationRequest $req The generation request.
+	 * A ticked humaniq hour the server resolved on the customer's project
+	 * (`$humaniqIds`) is the customer's line, not a foreign one.
+	 *
+	 * @param InvoiceGenerationRequest $req        The generation request.
+	 * @param list<int|string>         $humaniqIds The uuids of the ticked humaniq hours resolved on the server.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
-	private function hasForeignLines(InvoiceGenerationRequest $req): bool {
+	private function hasForeignLines(InvoiceGenerationRequest $req, array $humaniqIds = []): bool {
+		$humaniq = array_map('strval', $humaniqIds);
 		$foreign = $this->billableLines->foreignLineIds(
 			administrationId: $req->administrationId,
 			customerId: $req->customerId,
-			timeEntryIds: array_values(array_map('strval', $req->timeEntryIds)),
+			timeEntryIds: array_values(array_diff(array_map('strval', $req->timeEntryIds), $humaniq)),
 			expenseIds: array_values(array_map('strval', $req->expenseIds))
 		);
 

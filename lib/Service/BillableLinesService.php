@@ -28,6 +28,8 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BillableLinesServiceInterface;
+use OCA\Shillinq\Request\InvoiceGenerationRequest;
+use OCA\Shillinq\Service\Billing\BillableHoursSource;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
@@ -53,11 +55,13 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
 	 * @param IAppConfig             $appConfig     The register slug.
 	 * @param BillableRateService    $billableRates Prices each hour from the assignment's rate card.
+	 * @param BillableHoursSource|null $hoursSource The hours humaniq keeps on a project.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly BillableRateService $billableRates,
+		private readonly ?BillableHoursSource $hoursSource = null,
 	) {
 	}//end __construct()
 
@@ -185,6 +189,61 @@ class BillableLinesService implements BillableLinesServiceInterface {
 
 		return $foreign;
 	}//end foreignLineIds()
+
+	/**
+	 * The ticked hours of a request that humaniq keeps, keyed by uuid.
+	 *
+	 * The generate page lists a project's hours from humaniq and sends the
+	 * ticked TimeEntry uuids. Humaniq is read once, and only when the request
+	 * ticks hours on a project that is one of the customer's engagements in
+	 * the administration: a project of another customer or administration
+	 * offers no hours. Only ticked, approved, billable entries with a number
+	 * of hours come back, each shaped as the UrenRegistratie row the invoice
+	 * draft prices (person, project, date, hours), so the person's assignment
+	 * rate applies. ABSENT IS NOT ZERO: while humaniq does not answer, none
+	 * comes back and the ticked uuids stay foreign lines.
+	 *
+	 * @param InvoiceGenerationRequest $request The generation request.
+	 *
+	 * @return array<string,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
+	 */
+	public function tickedHumaniqHours(InvoiceGenerationRequest $request): array {
+		$projectId = trim((string)$request->projectId);
+		if ($this->hoursSource === null || $request->timeEntryIds === [] || $projectId === '') {
+			return [];
+		}
+
+		$projects = $this->customerProjectIds(administrationId: $request->administrationId, customerId: $request->customerId);
+		if (in_array($projectId, $projects, true) === false) {
+			return [];
+		}
+
+		$read = $this->hoursSource->unbilled(projectId: $projectId, from: $request->fromDate, to: $request->toDate);
+		if (($read['available'] ?? false) !== true) {
+			return [];
+		}
+
+		$ticked = array_map('strval', $request->timeEntryIds);
+		$hours = [];
+		foreach ((array)($read['hours'] ?? []) as $hour) {
+			$id = (string)($hour['id'] ?? '');
+			if (in_array($id, $ticked, true) === true && is_numeric($hour['hours'] ?? null) === true) {
+				$hours[$id] = [
+					'id' => $id,
+					'administrationId' => $request->administrationId,
+					'personId' => (string)($hour['person'] ?? ''),
+					'projectId' => $projectId,
+					'date' => (string)($hour['date'] ?? ''),
+					'hours' => (float)$hour['hours'],
+					'description' => (string)($hour['description'] ?? ''),
+				];
+			}
+		}
+
+		return $hours;
+	}//end tickedHumaniqHours()
 
 	/**
 	 * The billable rate one time entry resolves to, without an audit record.
