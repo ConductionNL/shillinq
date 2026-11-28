@@ -20247,7 +20247,7 @@
         },
         "x-openregister-calculations": {
           "monthValue": {
-            "description": "Monthly-normalized recurring amount: amount × frequencyFactor(frequentie), 0 for ONE_OFF lines (one-offs contribute nothing to recurring run-rate). Factors: MAANDELIJKS=1, KWARTAALS=1/3, JAARLIJKS=1/12, WEKELIJKS=52/12, TWEEWEKELIJKS=26/12. Derived: do not set directly. Pipelinq SUMs this (filtered nature=RECURRING) for its CRM run-rate tile. Expressed in OpenRegister's JSON-AST calc grammar (CalculationEvaluator) with materialise:true. The on-save listener skips calcs without it.",
+            "description": "Monthly-normalized recurring amount: amount × frequencyFactor(frequency), 0 for ONE_OFF lines (one-offs contribute nothing to recurring run-rate). Factors: MONTHLY=1, QUARTERLY=1/3, ANNUALLY=1/12, WEEKLY=52/12, FORTNIGHTLY=26/12 (the frequency enum's own values). Derived: do not set directly. Pipelinq SUMs this (filtered nature=RECURRING) for its CRM run-rate tile. Expressed in OpenRegister's JSON-AST calc grammar (CalculationEvaluator) with materialise:true. The on-save listener skips calcs without it.",
             "materialise": true,
             "targetField": "monthValue",
             "expression": {
@@ -20273,7 +20273,7 @@
                           "prop": "frequency"
                         },
                         {
-                          "lit": "MAANDELIJKS"
+                          "lit": "MONTHLY"
                         }
                       ]
                     },
@@ -20288,7 +20288,7 @@
                               "prop": "frequency"
                             },
                             {
-                              "lit": "KWARTAALS"
+                              "lit": "QUARTERLY"
                             }
                           ]
                         },
@@ -20310,7 +20310,7 @@
                                   "prop": "frequency"
                                 },
                                 {
-                                  "lit": "JAARLIJKS"
+                                  "lit": "ANNUALLY"
                                 }
                               ]
                             },
@@ -20332,7 +20332,7 @@
                                       "prop": "frequency"
                                     },
                                     {
-                                      "lit": "WEKELIJKS"
+                                      "lit": "WEEKLY"
                                     }
                                   ]
                                 },
@@ -20361,7 +20361,7 @@
                                           "prop": "frequency"
                                         },
                                         {
-                                          "lit": "TWEEWEKELIJKS"
+                                          "lit": "FORTNIGHTLY"
                                         }
                                       ]
                                     },

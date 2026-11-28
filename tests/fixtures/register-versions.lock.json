@@ -236,6 +236,10 @@
         {
             "appVersion": "0.5.20-unstable.20261126004504",
             "versionsSha256": "9f60d4ae55695f8692ae173bd9e25c83a4163b35845766e38a5c21148bf3ac35"
+        },
+        {
+            "appVersion": "0.5.27-unstable.20261128231615",
+            "versionsSha256": "0e252712c55cdf7214fdcc688225e36b414feca7a4f2a62cb8e45337c0f7f3d0"
         }
     ],
     "versions": {
@@ -679,7 +683,7 @@
         "schema:SaftFile": "0.1.0",
         "schema:SalarisFeed": "0.1.0",
         "schema:SalesOrder": "0.1.0",
-        "schema:SalesOrderLine": "0.1.0",
+        "schema:SalesOrderLine": "0.1.1",
         "schema:SanctionsScreening": "0.1.0",
         "schema:SchatkistPosition": "0.1.0",
         "schema:SchatkistbankierenSaldo": "0.1.0",

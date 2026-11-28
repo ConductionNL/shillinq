@@ -585,7 +585,7 @@
       "SalesOrderLine": {
         "slug": "SalesOrderLine",
         "icon": "FormatListNumbered",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Sales Order Line",
         "description": "A line on a SalesOrder tracking ordered / delivered / invoiced / backorder quantities (design D2). FK to SalesOrder.",
         "x-spec": "openspec/changes/bookkeeping-quote-order-invoice/specs/bookkeeping-quote-order-invoice/spec.md",
