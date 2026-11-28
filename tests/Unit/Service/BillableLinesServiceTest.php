@@ -18,6 +18,8 @@
 
 declare(strict_types=1);
 
+// phpcs:disable CustomSniffs.Functions.NamedParameters
+
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\BillableRateService;

@@ -660,7 +660,10 @@ final class InvoiceApiControllerTest extends TestCase {
 				'timeEntryIds' => ['t-own', 'te-uuid'],
 			]
 		);
-		$hour = ['id' => 'te-uuid', 'administrationId' => 'adm-1', 'personId' => 'user-alice', 'projectId' => 'p-1', 'date' => '2026-09-10', 'hours' => 3.0];
+		$hour = [
+			'id' => 'te-uuid', 'administrationId' => 'adm-1', 'personId' => 'user-alice',
+			'projectId' => 'p-1', 'date' => '2026-09-10', 'hours' => 3.0,
+		];
 		$this->billableLines->method('tickedHumaniqHours')->willReturn(['te-uuid' => $hour]);
 		$this->billableLines->expects($this->once())
 			->method('foreignLineIds')

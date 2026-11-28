@@ -715,7 +715,8 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		$entries = [];
 		$unrated = [];
 		foreach ($ids as $id) {
-			$loaded = ($this->findScoped(schema: 'UrenRegistratie', id: $id, administrationId: $administrationId) ?? ($draft->humaniqHours[(string)$id] ?? null));
+			$loaded = $this->findScoped(schema: 'UrenRegistratie', id: $id, administrationId: $administrationId);
+			$loaded ??= ($draft->humaniqHours[(string)$id] ?? null);
 			if ($loaded === null) {
 				continue;
 			}
