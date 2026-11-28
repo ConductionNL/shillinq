@@ -58,8 +58,6 @@ final class InvoiceDraft {
 	 * TimeEntry uuid, each shaped as an UrenRegistratie row.
 	 *
 	 * @var array<string,array<string,mixed>>
-	 *
-	 * @spec openspec/changes/hours-to-humaniq/tasks.md#4-repoint-each-consumer-statutory-ones-last
 	 */
 	public array $humaniqHours = [];
 
