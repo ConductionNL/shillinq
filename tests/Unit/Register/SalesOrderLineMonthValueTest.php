@@ -49,11 +49,18 @@ final class SalesOrderLineMonthValueTest extends TestCase {
 		$operator = array_key_first($node);
 		$args     = $node[$operator];
 
+		if ($operator === 'if') {
+			if ($this->evaluate($args[0], $object) === true) {
+				return $this->evaluate($args[1], $object);
+			}
+
+			return $this->evaluate($args[2], $object);
+		}
+
 		return match ($operator) {
 			'lit'   => $args,
 			'prop'  => ($object[$args] ?? null),
 			'eq'    => ($this->evaluate($args[0], $object) === $this->evaluate($args[1], $object)),
-			'if'    => ($this->evaluate($args[0], $object) === true) ? $this->evaluate($args[1], $object) : $this->evaluate($args[2], $object),
 			'*'     => ($this->evaluate($args[0], $object) * $this->evaluate($args[1], $object)),
 			'/'     => ($this->evaluate($args[0], $object) / $this->evaluate($args[1], $object)),
 			default => $this->fail('Operator not expected in monthValue: '.$operator),
