@@ -173,7 +173,7 @@ import {
 	settleByOtherMeans,
 } from './leafApi.js'
 import { leafHostPanelMixin } from './leafHostPanel.js'
-import { leafRaiseLegesMixin } from './leafRaiseLeges.js'
+import { leafRaiseFeeMixin } from './leafRaiseFee.js'
 import { leafReportMixin } from './leafReport.js'
 
 /**
@@ -196,7 +196,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	mixins: [leafReportMixin, leafHostPanelMixin, leafRaiseLegesMixin],
+	mixins: [leafReportMixin, leafHostPanelMixin, leafRaiseFeeMixin],
 
 	data() {
 		return {

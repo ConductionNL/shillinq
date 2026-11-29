@@ -10,7 +10,7 @@
 import { translate as t } from '@nextcloud/l10n'
 import { formatAmount, hostIdentity, raiseLeges } from './leafApi.js'
 
-export const leafRaiseLegesMixin = {
+export const leafRaiseFeeMixin = {
 	data() {
 		return {
 			raising: false,
