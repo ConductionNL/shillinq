@@ -68,6 +68,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
+use JsonSerializable;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -396,17 +397,43 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 						'filters' => ['paymentIntentId' => $paymentIntentId],
 						'limit' => 1,
 					],
-					// Callers are signed gateway webhooks and integriq events, not a user session.
+					// Callers are verified gateway webhooks and integriq events, not a user
+					// session: neither the session's rights nor its organisation apply.
 					_rbac: false,
+					_multitenancy: false,
 				);
 
 			if (empty($matches) === false) {
-				return [$matches[0], $candidateSchema];
+				return [self::recordData(row: $matches[0]), $candidateSchema];
 			}
 		}
 
 		return [null, null];
 	}//end findRecordByIntent()
+
+	/**
+	 * A found row as the record array the outcome is applied to: OpenRegister
+	 * returns an ObjectEntity, whose serialised form carries the id and the
+	 * fields; its `@self` metadata is not written back.
+	 *
+	 * @param mixed $row The row findAll() returned.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-3
+	 */
+	private static function recordData(mixed $row): array {
+		if ($row instanceof JsonSerializable) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === false) {
+			return [];
+		}
+
+		unset($row['@self']);
+		return $row;
+	}//end recordData()
 
 	/**
 	 * Stamp the reported outcome on the record: the target state, the gateway,

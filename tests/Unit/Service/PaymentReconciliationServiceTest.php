@@ -364,6 +364,40 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	}//end testResolvesDepositPaymentWhenNoPaymentRequest()
 
 	/**
+	 * OpenRegister answers findAll() with ObjectEntity rows: the request is read
+	 * through its serialised form, the outcome applies and `@self` is not
+	 * written back (found live 29 Nov: every integriq capture was skipped with
+	 * "Cannot use object of type ObjectEntity as array").
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-3
+	 */
+	public function testAnEntityRowIsReadThroughItsSerialisedForm(): void {
+		$saved = [];
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The serialised object, as OpenRegister's ObjectEntity gives it.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['id' => 'pr-1', 'paymentIntentId' => 'tr_e', 'state' => 'pending', 'invoiceReference' => 'inv-9', '@self' => ['register' => 'shillinq']];
+			}
+		};
+		$stub = $this->buildObjectServiceStub(['PaymentRequest' => [$entity], 'ARInvoice' => []], $saved);
+
+		$out = $this->makeService($stub)->reconcile('mollie', ['paymentIntentId' => 'tr_e', 'outcome' => 'captured']);
+
+		self::assertSame('PaymentRequest', $out['schema']);
+		self::assertNotSame(PaymentReconciliationService::RESULT_NOT_FOUND, $out['result']);
+		$request = end($saved)['object'];
+		self::assertSame('pr-1', $request['id']);
+		self::assertSame('captured_unapplied', $request['state']);
+		self::assertArrayNotHasKey('@self', $request);
+	}//end testAnEntityRowIsReadThroughItsSerialisedForm()
+
+	/**
 	 * An unknown payment intent returns not-found gracefully (no throw).
 	 *
 	 * @return void
