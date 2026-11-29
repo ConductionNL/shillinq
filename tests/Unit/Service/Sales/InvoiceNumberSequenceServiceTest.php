@@ -116,11 +116,31 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 
 		$service->next(administrationId: 'adm-vd', kind: 'sales', year: 2026);
 
+		$key = InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales');
 		$this->assertSame(
-			['acquire shillinq-invoice-seq-adm-vd-sales', 'release shillinq-invoice-seq-adm-vd-sales'],
+			['acquire ' . $key, 'release ' . $key],
 			$this->lockCalls
 		);
 	}//end testTheNumberIsTakenUnderTheSeriesLock()
+
+	/**
+	 * The lock key fits Nextcloud's database lock column (varchar 64) for a uuid
+	 * administration and the longest kind, and differs per series.
+	 *
+	 * @return void
+	 */
+	public function testTheLockKeyFitsTheDatabaseLockColumn(): void {
+		$uuid = '18401c1b-ef51-489a-af0f-dfcccd27ff13';
+		foreach (['sales', 'billable', 'credit'] as $kind) {
+			$key = InvoiceNumberSequenceService::lockKey(administrationId: $uuid, kind: $kind);
+			$this->assertLessThanOrEqual(expected: 64, actual: strlen(string: $key));
+		}
+
+		$this->assertNotSame(
+			expected: InvoiceNumberSequenceService::lockKey(administrationId: $uuid, kind: 'sales'),
+			actual: InvoiceNumberSequenceService::lockKey(administrationId: $uuid, kind: 'billable')
+		);
+	}//end testTheLockKeyFitsTheDatabaseLockColumn()
 
 	/**
 	 * A caller that finds the lock held waits for it, then gets the next number.
@@ -132,7 +152,8 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 
 		$this->assertSame('2026-0042', $service->next(administrationId: 'adm-vd', kind: 'sales', year: 2026));
 		$this->assertSame(3, count(array_filter($this->lockCalls, static fn (string $call): bool => str_starts_with($call, 'acquire'))));
-		$this->assertSame('release shillinq-invoice-seq-adm-vd-sales', end($this->lockCalls));
+		$release = 'release ' . InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales');
+		$this->assertSame(expected: $release, actual: end($this->lockCalls));
 	}//end testASecondCallerWaitsForTheLockAndGetsTheNextNumber()
 
 	/**
@@ -179,7 +200,8 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 		}
 
 		$this->assertSame([], $store->saved);
-		$this->assertNotContains('release shillinq-invoice-seq-adm-vd-sales', $this->lockCalls);
+		$release = 'release ' . InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales');
+		$this->assertNotContains(needle: $release, haystack: $this->lockCalls);
 	}//end testALockThatStaysHeldRefusesTheNumber()
 
 	/**
