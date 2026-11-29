@@ -926,7 +926,7 @@ class PortalContributionProviderTest extends TestCase {
 			self::assertArrayNotHasKey(key: 'noticeField', array: $collection);
 		}
 
-		$customer = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT));
+		$customer = $this->collectionsById(manifest: $this->provider->getContribution(subject: self::CUSTOMER_SUBJECT));
 		self::assertSame(expected: $customer['salesInvoices'], actual: $manifest['collections'][0]);
 		self::assertSame(expected: ['pay'], actual: array_column($manifest['actions'], 'id'));
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
