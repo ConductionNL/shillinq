@@ -3,7 +3,7 @@
 /**
  * Tests for ReminderDays.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -20,7 +20,7 @@ use PHPUnit\Framework\TestCase;
 /**
  * The reminder days: parsed, normalised, defaulted.
  *
- * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+ * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
  */
 final class ReminderDaysTest extends TestCase {
 	/**

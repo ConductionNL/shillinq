@@ -256,7 +256,7 @@ export default {
 		 * stored largest first by the server (default 7 and 1).
 		 *
 		 * @return {Array<object>}
-		 * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
 		 */
 		vpbFields() {
 			return [

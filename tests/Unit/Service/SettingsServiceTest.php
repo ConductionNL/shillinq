@@ -216,7 +216,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
 	 */
 	public function testTheReminderDaysAreStoredLargestFirstOrRefused(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);
