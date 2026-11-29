@@ -152,7 +152,8 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 
 		$this->assertSame('2026-0042', $service->next(administrationId: 'adm-vd', kind: 'sales', year: 2026));
 		$this->assertSame(3, count(array_filter($this->lockCalls, static fn (string $call): bool => str_starts_with($call, 'acquire'))));
-		$this->assertSame('release ' . InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales'), end($this->lockCalls));
+		$release = 'release ' . InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales');
+		$this->assertSame(expected: $release, actual: end($this->lockCalls));
 	}//end testASecondCallerWaitsForTheLockAndGetsTheNextNumber()
 
 	/**
@@ -199,7 +200,8 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 		}
 
 		$this->assertSame([], $store->saved);
-		$this->assertNotContains('release ' . InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales'), $this->lockCalls);
+		$release = 'release ' . InvoiceNumberSequenceService::lockKey(administrationId: 'adm-vd', kind: 'sales');
+		$this->assertNotContains(needle: $release, haystack: $this->lockCalls);
 	}//end testALockThatStaysHeldRefusesTheNumber()
 
 	/**
