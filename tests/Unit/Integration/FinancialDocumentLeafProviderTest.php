@@ -236,9 +236,74 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 		$none = $this->provider(new FinancialDocumentStore([]))->list(new ObjectRef(register: 'dossiq', schema: 'case', id: self::CASE_ID))['acts'];
 		$some = $this->provider(new FinancialDocumentStore([]), ['invoice.issue', 'payment.administer', 'invoice.credit'])->list(new ObjectRef(register: 'dossiq', schema: 'case', id: self::CASE_ID))['acts'];
 
-		self::assertSame(['issueInvoice' => false, 'requestPayment' => false, 'administerPayments' => false, 'createQuote' => false, 'creditInvoice' => false, 'raisePayout' => false], $none);
-		self::assertSame(['issueInvoice' => true, 'requestPayment' => false, 'administerPayments' => true, 'createQuote' => false, 'creditInvoice' => true, 'raisePayout' => false], $some);
+		self::assertSame(
+			expected: [
+				'issueInvoice' => false,
+				'requestPayment' => false,
+				'administerPayments' => false,
+				'createQuote' => false,
+				'creditInvoice' => false,
+				'raisePayout' => false,
+				'raiseLeges' => false,
+			],
+			actual: $none
+		);
+		self::assertSame(
+			expected: [
+				'issueInvoice' => true,
+				'requestPayment' => false,
+				'administerPayments' => true,
+				'createQuote' => false,
+				'creditInvoice' => true,
+				'raisePayout' => false,
+				'raiseLeges' => false,
+			],
+			actual: $some
+		);
 	}//end testTheListSaysWhichActsTheCallerHolds()
+
+	/**
+	 * Raising leges is the payment.request grant, the same one the leges route's create checks.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function testRaisingLegesIsOfferedOnThePaymentRequestGrant(): void {
+		$provider = $this->provider(store: new FinancialDocumentStore(rows: []), actions: ['payment.request']);
+		$acts     = $provider->list(ref: new ObjectRef(register: 'dossiq', schema: 'case', id: self::CASE_ID))['acts'];
+
+		self::assertTrue(condition: $acts['raiseLeges']);
+		self::assertTrue(condition: $acts['requestPayment']);
+	}//end testRaisingLegesIsOfferedOnThePaymentRequestGrant()
+
+	/**
+	 * The route passes acts and fee through, and the leaf reports no fee without a fee lookup.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function testTheActsAndTheFeeAreDeclaredForTheRoute(): void {
+		$provider = $this->provider(store: new FinancialDocumentStore(rows: []));
+
+		self::assertSame(expected: ['acts', 'fee'], actual: $provider->listExtraKeys());
+		self::assertNull(actual: $provider->list(ref: new ObjectRef(register: 'dossiq', schema: 'case', id: self::CASE_ID))['fee']);
+	}//end testTheActsAndTheFeeAreDeclaredForTheRoute()
+
+	/**
+	 * A payment request row says what it asks for; an invoice row has no such field.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function testAPaymentRequestRowSaysWhatItAsksFor(): void {
+		$listed = $this->listed(store: new FinancialDocumentStore(rows: self::rows()));
+
+		self::assertArrayHasKey(key: 'requestType', array: $listed['p-1']);
+		self::assertArrayNotHasKey(key: 'requestType', array: $listed['i-1']);
+	}//end testAPaymentRequestRowSaysWhatItAsksFor()
 
 	public function testGetAnswersAReadableRowAndRefusesTheRest(): void {
 		$provider = $this->provider(new FinancialDocumentStore(self::rows(), hidden: ['i-1']));

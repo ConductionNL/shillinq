@@ -16,6 +16,16 @@ You give the amount, the kind of request (fees, penalty payment, deposit, contri
 
 Raising a request needs the `payment.request` action. Administrators carry it; your administrator maps it to groups.
 
+## Raise the published fee at the desk
+
+When the case's type has a published fee (set under **Government → Fee schedules**), the case offers **Raise leges request** with the amount, in the case's **Financial documents** card or, in the simple layout, the **Linked** card. You do not type the amount: it comes from the fee schedule, and the request's description names the regulation the fee is published in.
+
+![The Linked card of a case offering Raise leges request with the published amount](/screenshots/user-guide/bookkeeping/payment-requests-on-a-case-04.png)
+
+One click raises one pending fee request on the case. The card then lists it, and the action is not offered again while that request is outstanding.
+
+![The same card after the click, listing the outstanding payment request](/screenshots/user-guide/bookkeeping/payment-requests-on-a-case-05.png)
+
 ## Follow requests in Shillinq
 
 The **Payment requests** page lists the requests of the administration you work in, with their amount, payment provider and state.

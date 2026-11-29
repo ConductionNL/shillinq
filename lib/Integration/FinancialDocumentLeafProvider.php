@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Integration;
 
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
+use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\Integration\RefIntegrationProvider;
 use OCA\Shillinq\Kernel\Contracts\FinancialDocumentActionsInterface;
@@ -49,7 +50,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
  */
-final class FinancialDocumentLeafProvider implements RefIntegrationProvider, FinancialDocumentLeafProviderInterface {
+final class FinancialDocumentLeafProvider implements RefIntegrationProvider, FinancialDocumentLeafProviderInterface, DeclaresListExtraKeys {
 
 	/**
 	 * Constructor.
@@ -187,7 +188,9 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 	 * @param ObjectRef $ref The register, schema and id of the object.
 	 * @param array<string, mixed> $filters Optional list filters; unknown keys are ignored.
 	 *
-	 * @return array<string, mixed> The `{items, total, nextCursor, acts}` envelope.
+	 * @return array<string, mixed> The `{items, total, nextCursor, acts, fee}` envelope.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 *
 	 * @spec openspec/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002, REQ-FDO-003)
 	 *
@@ -221,9 +224,24 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 				'createQuote' => $this->authorizer->may(FinancialDocumentAuthoringInterface::ACTION_CREATE_QUOTE),
 				'creditInvoice' => $this->authorizer->may(FinancialDocumentAuthoringInterface::ACTION_CREDIT_INVOICE),
 				'raisePayout' => $this->authorizer->may(FinancialDocumentAuthoringInterface::ACTION_RAISE_PAYOUT),
+				'raiseLeges' => $this->authorizer->may(PaymentActionAuthorizerInterface::ACTION_REQUEST),
 			],
+			'fee' => $this->finder->publishedFee(register: $register, schema: $schema, objectId: $objectId),
 		];
 	}//end list()
+
+	/**
+	 * The top-level keys of list() that OpenRegister passes through next to the
+	 * envelope. Without them the route drops `acts` and `fee`, and the panel
+	 * offers none of the acts the caller holds (REQ-FDO-003, REQ-SOPR-008).
+	 *
+	 * @return array<int, string> The key names.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function listExtraKeys(): array {
+		return ['acts', 'fee'];
+	}//end listExtraKeys()
 
 	/**
 	 * One document on the host object that the caller may read.
