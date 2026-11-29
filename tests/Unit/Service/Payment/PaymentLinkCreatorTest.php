@@ -156,6 +156,64 @@ final class PaymentLinkCreatorTest extends TestCase {
 	}//end testTheSessionNamesTheInvoiceAndTheConfiguredReturnUrl()
 
 	/**
+	 * The raising app's return address on this instance is where the payer comes back.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
+	 */
+	public function testAReturnAddressOnThisInstanceIsUsed(): void {
+		$captured = null;
+		$this->provider->method('createSession')->willReturnCallback(
+			function (PaymentSessionRequest $session) use (&$captured): PaymentSessionResult {
+				$captured = $session;
+				return new PaymentSessionResult(dormant: false, checkoutUrl: 'https://www.mollie.com/checkout/tr_7', paymentIntentId: 'tr_7');
+			}
+		);
+
+		$back = 'https://instance.example/index.php/apps/portaliq/site?portal=open-tilburg&route=%2Fevenement&reference=2026-4833';
+		$this->creator(redirect: 'https://portal.example/betaald')->linkFieldsFor(request: self::request(), returnUrl: $back);
+
+		self::assertSame($back, $captured->redirectUrl);
+	}//end testAReturnAddressOnThisInstanceIsUsed()
+
+	/**
+	 * A return address on another origin is ignored: the configured URL, else the root, is used.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
+	 */
+	public function testAReturnAddressOnAnotherOriginIsIgnored(): void {
+		$seen = [];
+		$this->provider->method('createSession')->willReturnCallback(
+			function (PaymentSessionRequest $session) use (&$seen): PaymentSessionResult {
+				$seen[] = $session->redirectUrl;
+				return new PaymentSessionResult(dormant: false, checkoutUrl: 'https://www.mollie.com/checkout/tr_8', paymentIntentId: 'tr_8');
+			}
+		);
+
+		$foreign = [
+			'https://evil.example/index.php/apps/portaliq/site',
+			'http://instance.example/index.php/apps/portaliq/site',
+			'https://instance.example:8443/index.php/apps/portaliq/site',
+			'https://user:pw@instance.example/index.php/apps/portaliq/site',
+			'https://instance.example.evil.example/',
+			'javascript:alert(1)',
+			'//instance.example/index.php',
+			'/index.php/apps/portaliq/site',
+		];
+		foreach ($foreign as $url) {
+			$this->creator()->linkFieldsFor(request: self::request(), returnUrl: $url);
+		}
+
+		$this->creator(redirect: 'https://portal.example/betaald')->linkFieldsFor(request: self::request(), returnUrl: 'https://evil.example/');
+
+		self::assertSame(array_fill(0, count($foreign), 'https://instance.example/'), array_slice($seen, 0, count($foreign)));
+		self::assertSame('https://portal.example/betaald', $seen[count($foreign)]);
+	}//end testAReturnAddressOnAnotherOriginIsIgnored()
+
+	/**
 	 * A dormant provider gives no link.
 	 *
 	 * @return void

@@ -320,11 +320,19 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 * @param string $service The mapper FQCN (SchemaMapper or RegisterMapper).
 	 * @param string $id The id to resolve.
 	 *
+	 * The lookup reads the row without RBAC and without the organisation
+	 * filter: the guard only compares a slug, and an event raised in a request
+	 * without a session (integriq's sandbox checkout, a provider webhook) runs
+	 * under another active organisation than the register's, so a filtered
+	 * lookup found nothing and every such event was dropped.
+	 *
 	 * @return string The slug, or '' when unresolvable / OpenRegister absent.
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-3
 	 */
 	private function resolveSlug(string $service, string $id): string {
 		try {
-			$entity = $this->container->get($service)->find($id);
+			$entity = $this->container->get($service)->find($id, _rbac: false, _multitenancy: false);
 			if (is_object($entity) === true) {
 				// `getSlug()` is a MAGIC accessor on OpenRegister's Schema /
 				// Register entities (both extend OCP\AppFramework\Db\Entity), so

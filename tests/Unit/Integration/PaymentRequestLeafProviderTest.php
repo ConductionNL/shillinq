@@ -28,6 +28,7 @@ use OCA\Shillinq\Service\DebtorCreditService;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentAdapterInterface;
 use OCA\Shillinq\Service\Payment\PaymentLinkCreator;
 use OCA\Shillinq\Service\Payment\PaymentProviderInterface;
+use OCA\Shillinq\Service\Payment\PaymentSessionRequest;
 use OCA\Shillinq\Service\Payment\PaymentSessionResult;
 use OCP\IURLGenerator;
 use OCA\Shillinq\Service\FeeScheduleService;
@@ -362,6 +363,64 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 			self::assertIsString($created['checkoutExpiresAt']);
 		}
 	}//end testARaisedRequestStoresItsCheckoutLink()
+
+	/**
+	 * The raising app's return address reaches the provider session, and is
+	 * not stored on the request (REQ-RPL-008).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-2
+	 */
+	public function testTheRaisingAppsReturnAddressReachesTheCheckout(): void {
+		$seen     = [];
+		$provider = $this->createMock(PaymentProviderInterface::class);
+		$provider->method('createSession')->willReturnCallback(
+			function (PaymentSessionRequest $session) use (&$seen): PaymentSessionResult {
+				$seen[] = $session->redirectUrl;
+				return new PaymentSessionResult(dormant: false, checkoutUrl: 'https://instance.example/checkout/1', paymentIntentId: 'MOCK-PAY-1');
+			}
+		);
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturn('https://instance.example/webhook');
+		$urls->method('getAbsoluteURL')->willReturn('https://instance.example/');
+		$creator = new PaymentLinkCreator(provider: $provider, urlGenerator: $urls, appConfig: $this->createMock(IAppConfig::class), logger: $this->createMock(LoggerInterface::class));
+
+		$inner = new class {
+			/**
+			 * Every saved object.
+			 *
+			 * @var list<array<string, mixed>>
+			 */
+			public array $saves = [];
+
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function findAll(array $params = [], bool $_rbac = true): array {
+				return [];
+			}
+
+			public function saveObject(array $object, string $register = '', string $schema = '', ?string $uuid = null, bool $_rbac = true): array {
+				$this->saves[] = $object;
+				return $object + ['id' => ($uuid ?? 'pr-new')];
+			}
+		};
+
+		$back = 'https://instance.example/index.php/apps/portaliq/site?portal=p&route=%2Ff&reference=2026-1';
+		$leaf = $this->makeProvider(actionGroups: ['payment.request' => ['finance']], groups: ['finance'], inner: $inner, linkCreator: $creator);
+		$leaf->create(new ObjectRef(register: 'dossiq', schema: 'case', id: 'case-1'), ['requestType' => 'leges', 'amount' => 25.0, 'returnUrl' => $back]);
+
+		self::assertSame([$back], $seen);
+		foreach ($inner->saves as $saved) {
+			self::assertArrayNotHasKey('returnUrl', $saved, 'The return address is not stored on the request.');
+		}
+	}//end testTheRaisingAppsReturnAddressReachesTheCheckout()
 
 	/**
 	 * A caller whose groups do not carry `payment.request` is refused, and NOTHING
