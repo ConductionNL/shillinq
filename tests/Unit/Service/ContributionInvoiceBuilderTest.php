@@ -195,6 +195,60 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	}//end testTheInvoiceIsIssuedWithOneLineAndNoOrder()
 
 	/**
+	 * A charge with a VAT rate bills its amount excluding VAT: the line is
+	 * standard-rated, the VAT is on the invoice and the payer pays the gross
+	 * (REQ-SCON-015).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function testAChargeWithAVatRateCarriesTheVat(): void {
+		$charge = $this->builder->normaliseCharge($this->call(['voluntary' => false, 'kind' => 'activity', 'vatRate' => '21', 'amount' => 450]), '2026-09-27');
+		$beneficiary = ['type' => 'customer', 'id' => 'cm-1'];
+
+		self::assertSame(21.0, $charge['vatRate']);
+		self::assertSame(94.5, $this->builder->vatFor($charge, 450.0));
+
+		$invoice = $this->builder->buildInvoice($charge, 450.0, 'cm-1', $beneficiary, 'ctb-20261001-1a2b3c4d', 1);
+		$request = $this->builder->buildRequest($charge, 450.0, 'cm-1', $beneficiary, 'inv-1', 'ctb-20261001-1a2b3c4d');
+
+		self::assertSame(450.0, $invoice['netAmount']);
+		self::assertSame(94.5, $invoice['vatAmount']);
+		self::assertSame(544.5, $invoice['grossAmount']);
+		self::assertSame('S', $invoice['invoiceLines'][0]['vatCategory']);
+		self::assertSame(21.0, $invoice['invoiceLines'][0]['vatRate']);
+		self::assertSame(450.0, $invoice['invoiceLines'][0]['netAmount']);
+		self::assertSame(544.5, $request['amount']);
+	}//end testAChargeWithAVatRateCarriesTheVat()
+
+	/**
+	 * A charge without a rate, or with rate 0, stays VAT-free exactly as before,
+	 * and the VAT is rounded to cents (REQ-SCON-015).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function testAChargeWithoutARateStaysVatFree(): void {
+		$beneficiary = ['type' => 'learner', 'id' => 'child-a'];
+		foreach ([[], ['vatRate' => null], ['vatRate' => 0], ['vatRate' => '']] as $overrides) {
+			$charge  = $this->builder->normaliseCharge($this->call($overrides), '2026-09-27');
+			$invoice = $this->builder->buildInvoice($charge, 60.0, 'cm-1', $beneficiary, 'ctb-20261001-1a2b3c4d', 1);
+			$request = $this->builder->buildRequest($charge, 60.0, 'cm-1', $beneficiary, 'inv-1', 'ctb-20261001-1a2b3c4d');
+
+			self::assertSame(0.0, $invoice['vatAmount']);
+			self::assertSame(60.0, $invoice['grossAmount']);
+			self::assertSame('E', $invoice['invoiceLines'][0]['vatCategory']);
+			self::assertSame(0.0, $invoice['invoiceLines'][0]['vatRate']);
+			self::assertSame(60.0, $request['amount']);
+		}
+
+		$nine = $this->builder->normaliseCharge($this->call(['vatRate' => 9]), '2026-09-27');
+		self::assertSame(1.11, $this->builder->vatFor($nine, 12.35));
+	}//end testAChargeWithoutARateStaysVatFree()
+
+	/**
 	 * A recipient's own amount overrides the charge (a reduction).
 	 *
 	 * @return void
@@ -306,6 +360,10 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 			'bad invoice date' => [['invoiceDate' => '2026-13-01'], 'invoiceDate'],
 			'due before invoice' => [['dueDate' => '2026-09-01'], 'before the invoice date'],
 			'no description' => [['description' => '  '], 'description'],
+			'vat rate not a number' => [['vatRate' => 'high'], 'vatRate'],
+			'vat rate negative' => [['vatRate' => -1], 'vatRate'],
+			'vat rate above 100' => [['vatRate' => 121], 'vatRate'],
+			'vat rate a boolean' => [['vatRate' => true], 'vatRate'],
 		];
 	}//end malformedCalls()
 

@@ -104,6 +104,7 @@ final class ContributionInvoiceBuilder {
 	 * @throws InvalidArgumentException When the call cannot be raised as a whole.
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function normaliseCharge(array $payload, string $today): array {
 		$chargeable       = $this->normaliseChargeable(chargeable: ($payload['chargeable'] ?? null));
@@ -113,6 +114,7 @@ final class ContributionInvoiceBuilder {
 		self::assertVoluntaryFlag(payload: $payload);
 		$administrationId = self::requiredAdministrationId(payload: $payload);
 		$currency         = self::requiredCurrency(payload: $payload);
+		$vatRate          = self::optionalVatRate(payload: $payload);
 
 		$invoiceDate = $this->date(value: (string)($payload['invoiceDate'] ?? $today), field: 'invoiceDate');
 		$dueDate     = $this->dueDate(payload: $payload, invoiceDate: $invoiceDate);
@@ -123,6 +125,7 @@ final class ContributionInvoiceBuilder {
 			'description' => $description,
 			'amount' => $amount,
 			'currency' => $currency,
+			'vatRate' => $vatRate,
 			'voluntary' => $payload['voluntary'],
 			'administrationId' => $administrationId,
 			'invoiceDate' => $invoiceDate,
@@ -241,6 +244,59 @@ final class ContributionInvoiceBuilder {
 	}//end requiredCurrency()
 
 	/**
+	 * The VAT rate the charge carries, in percent; 0 when none is given.
+	 *
+	 * A school contribution is VAT-free (category E), so a call without a rate
+	 * bills exactly as before. A charge that is a taxable supply, such as an
+	 * academy course billed to an employer, names its rate; its amount is then
+	 * the price excluding VAT (REQ-SCON-015).
+	 *
+	 * @param array<string, mixed> $payload The charge request.
+	 *
+	 * @return float The rate in percent, 0 to 100.
+	 *
+	 * @throws InvalidArgumentException When the rate is not a number from 0 to 100.
+	 *
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	private static function optionalVatRate(array $payload): float {
+		$given = ($payload['vatRate'] ?? null);
+		if ($given === null || $given === '') {
+			return 0.0;
+		}
+
+		if (is_bool($given) === true || is_numeric($given) === false) {
+			throw new InvalidArgumentException('The vatRate is a percentage from 0 to 100.');
+		}
+
+		$rate = round((float)$given, 2);
+		if (is_finite($rate) === false || $rate < 0.0 || $rate > 100.0) {
+			throw new InvalidArgumentException('The vatRate is a percentage from 0 to 100.');
+		}
+
+		return $rate;
+	}//end optionalVatRate()
+
+	/**
+	 * The VAT on one recipient's amount, rounded to cents; 0 without a rate.
+	 *
+	 * @param array<string, mixed> $charge The normalised charge.
+	 * @param float                $amount The amount excluding VAT.
+	 *
+	 * @return float The VAT.
+	 *
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function vatFor(array $charge, float $amount): float {
+		$rate = (float)($charge['vatRate'] ?? 0.0);
+		if ($rate <= 0.0) {
+			return 0.0;
+		}
+
+		return round(($amount * $rate / 100), 2);
+	}//end vatFor()
+
+	/**
 	 * The amount one recipient is billed: their own when given, else the charge's.
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
@@ -328,7 +384,7 @@ final class ContributionInvoiceBuilder {
 	 * The issued invoice one recipient is billed with. No order stands behind it.
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
-	 * @param float $amount The amount for this recipient.
+	 * @param float $amount The amount for this recipient, excluding VAT.
 	 * @param string $customerMasterId The debtor's customer.
 	 * @param array<string, string> $beneficiary Who the charge is for.
 	 * @param string $batchId The raise batch.
@@ -339,6 +395,7 @@ final class ContributionInvoiceBuilder {
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-007)
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function buildInvoice(
 		array $charge,
@@ -348,6 +405,15 @@ final class ContributionInvoiceBuilder {
 		string $batchId,
 		int $sequence,
 	): array {
+		$vat  = $this->vatFor(charge: $charge, amount: $amount);
+		$rate = 0.0;
+		$category = 'E';
+		if ($vat > 0.0) {
+			// A taxable charge: standard-rated, the VAT booked to output VAT on issue (REQ-SCON-015).
+			$rate     = (float)$charge['vatRate'];
+			$category = 'S';
+		}
+
 		$invoice = [
 			'invoiceNumber' => $this->invoiceNumber(batchId: $batchId, sequence: $sequence, invoiceDate: (string)$charge['invoiceDate']),
 			'administrationId' => (string)$charge['administrationId'],
@@ -357,14 +423,15 @@ final class ContributionInvoiceBuilder {
 			'dueDate' => (string)$charge['dueDate'],
 			'currency' => (string)$charge['currency'],
 			'netAmount' => $amount,
-			'vatAmount' => 0.0,
-			'grossAmount' => $amount,
+			'vatAmount' => $vat,
+			'grossAmount' => round(($amount + $vat), 2),
 			'lifecycleState' => 'issued',
 			'invoiceType' => 'standard',
 			// `invoiceLines` is the line property ARInvoice declares (EN 16931
 			// BG-25); an undeclared `lines` would be dropped by OpenRegister in
 			// silence, taking the voluntary mark with it. A school contribution
-			// is exempt from VAT (category E, education).
+			// is exempt from VAT (category E, education); a charge with a rate
+			// is standard-rated (category S, REQ-SCON-015).
 			'invoiceLines' => [
 				[
 					'lineId' => '1',
@@ -373,8 +440,8 @@ final class ContributionInvoiceBuilder {
 					'itemName' => $this->describe(charge: $charge),
 					'netPrice' => $amount,
 					'netAmount' => $amount,
-					'vatCategory' => 'E',
-					'vatRate' => 0,
+					'vatCategory' => $category,
+					'vatRate' => $rate,
 				],
 			],
 			'contribution' => [
@@ -410,6 +477,7 @@ final class ContributionInvoiceBuilder {
 	 * @return array<string, mixed> The PaymentRequest payload.
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
+	 * @spec openspec/changes/contribution-charge-vat/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function buildRequest(
 		array $charge,
@@ -425,7 +493,8 @@ final class ContributionInvoiceBuilder {
 			'requestType' => self::REQUEST_TYPE,
 			'beneficiary' => $beneficiary,
 			'invoiceReference' => $invoiceId,
-			'amount' => $amount,
+			// The payer pays the invoice's gross: the amount plus its VAT (REQ-SCON-015).
+			'amount' => round(($amount + $this->vatFor(charge: $charge, amount: $amount)), 2),
 			'currency' => (string)$charge['currency'],
 			'description' => $this->describe(charge: $charge),
 			'debtor' => ['customerMasterId' => $customerMasterId],
