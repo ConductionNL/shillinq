@@ -13,6 +13,7 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T2.
   - GIVEN a `vatRate` of -1, 101, true or text THEN the call is refused whole
 - [x] Implement
 - [x] Test (PHPUnit: `ContributionInvoiceBuilderTest`, `ContributionRaiseServiceTest`)
+- [x] Contract delta: `contract.md` documents `vatRate` as `extracurricular-fee-to-shillinq` v1.1 (ported from the closed duplicate #3407)
 
 ### Task 2: Archive
 - [x] Archive this change so REQ-SCON-015 syncs into `openspec/specs/school-contributions/spec.md`.

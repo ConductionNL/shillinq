@@ -1,6 +1,6 @@
 # Contract delta: extracurricular-fee-to-shillinq v1.1
 
-Version 1.1, 2026-11-29 (change `contribution-vat-rate`). Additive to version 1 (`openspec/changes/archive/2026-10-07-extracurricular-fee-to-shillinq/contract.md`); every v1 call keeps its meaning.
+Version 1.1, 2026-11-29. Additive to version 1 (`openspec/changes/archive/2026-10-07-extracurricular-fee-to-shillinq/contract.md`); every v1 call keeps its meaning. Implemented by this change (REQ-SCON-015).
 
 ## `POST /apps/shillinq/api/contributions/raise`
 
