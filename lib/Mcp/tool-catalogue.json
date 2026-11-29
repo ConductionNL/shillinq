@@ -4,6 +4,7 @@
         "name": "Read the close status of a period",
         "description": "Read an accounting period of an administration with its close status and the readiness flags the close assistant raises (open items, unposted entries). Use it before starting or finishing a close, or when the user asks whether a month or quarter can be closed. Changes nothing.",
         "scope": "read",
+        "reach": "user",
         "readOnlyHint": true,
         "inputSchema": {
             "type": "object",
@@ -262,6 +263,7 @@
         "name": "Compose the collection dossier of an invoice",
         "description": "Compose the collection dossier of an overdue sales invoice: the invoice, the reminders sent, the collection costs and the customer details a collection agency needs. Use it when the user asks what would be handed over for collection, or before a transfer. Changes nothing and sends nothing.",
         "scope": "read",
+        "reach": "user",
         "readOnlyHint": true,
         "inputSchema": {
             "type": "object",
@@ -1023,6 +1025,7 @@
         "name": "Render an invoice",
         "description": "Render a billable invoice of an administration as its printable document, with its lines. Use it when the user wants to see or check how the invoice reads before or after issuing it. Changes nothing and sends nothing.",
         "scope": "read",
+        "reach": "user",
         "readOnlyHint": true,
         "inputSchema": {
             "type": "object",

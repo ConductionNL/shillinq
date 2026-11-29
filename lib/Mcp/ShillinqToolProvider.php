@@ -33,8 +33,11 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
  * every invocation. Authorisation runs in the handler, through
  * McpAdministrationGate, before any service.
  *
- * Every write declares `scope` and `reach`, which hermiq's default-deny grant
- * matrix and approval gate read; every read declares `readOnlyHint`. The
+ * Every tool declares `scope` and `reach`, which hermiq's default-deny grant
+ * matrix and approval gate read; every read also declares `readOnlyHint` and
+ * reach `user`. A read must name its reach: OpenRegister's ToolReachResolver
+ * infers only `search`/`get` ids, so an undeclared reach on `status` or
+ * `dossier` resolves to `external` and the read would need a grant. The
  * descriptors are advisory: the gate and the service decide.
  *
  * @spec openspec/changes/mcp-action-tool-surface/tasks.md

@@ -204,7 +204,8 @@ class ShillinqToolProviderTest extends TestCase {
 
 	/**
 	 * Every tool is shillinq-prefixed, unique, and declares its grant axes:
-	 * a write both scope and reach, a read readOnlyHint.
+	 * scope and reach on every tool, readOnlyHint true on a read and false on
+	 * a write.
 	 *
 	 * @return void
 	 */
@@ -221,15 +222,36 @@ class ShillinqToolProviderTest extends TestCase {
 			$this->assertNotSame('', $tool['description']);
 			$this->assertSame('object', $tool['inputSchema']['type']);
 			$this->assertContains($tool['scope'], ['read', 'create', 'update', 'delete'], $tool['id']);
+			$this->assertContains($tool['reach'] ?? null, ['self', 'user', 'instance', 'external'], $tool['id']);
 			if ($tool['scope'] === 'read') {
 				$this->assertTrue($tool['readOnlyHint'], $tool['id']);
 				continue;
 			}
 
-			$this->assertContains($tool['reach'] ?? null, ['self', 'user', 'instance', 'external'], $tool['id']);
 			$this->assertFalse($tool['readOnlyHint'], $tool['id']);
 		}
 	}//end testEveryToolDeclaresItsGrantAxes()
+
+	/**
+	 * A read names reach `user`, so hermiq offers it without a grant: a
+	 * missing reach on a `status` or `dossier` id would resolve to `external`
+	 * (OpenRegister infers only `search` and `get`) and need one.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 */
+	public function testEveryReadDeclaresUserReach(): void {
+		$reads = array_values(array_filter(
+			$this->provider->getTools(),
+			static fn (array $tool): bool => $tool['scope'] === 'read'
+		));
+		$this->assertNotSame([], $reads);
+
+		foreach ($reads as $tool) {
+			$this->assertSame('user', $tool['reach'] ?? null, $tool['id']);
+		}
+	}//end testEveryReadDeclaresUserReach()
 
 	/**
 	 * No tool duplicates a derived CRUD id (`shillinq.{Schema}.{verb}`), and
