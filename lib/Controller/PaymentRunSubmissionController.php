@@ -113,6 +113,8 @@ class PaymentRunSubmissionController extends Controller {
 	 *
 	 * @return array<string, mixed>|null
 	 *
+	 * @throws Throwable When the run cannot be read; submit() answers that with a logged 500.
+	 *
 	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	private function accessibleRun(string $id): ?array {
