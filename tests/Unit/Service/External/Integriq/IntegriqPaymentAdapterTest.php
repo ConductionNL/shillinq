@@ -29,7 +29,9 @@ namespace OCA\Shillinq\Tests\Unit\Service\External\Integriq;
 
 use OCA\Integriq\Event\PaymentRequestedEvent;
 use OCA\Shillinq\Service\External\Integriq\IntegriqPaymentAdapter;
+use OCA\Shillinq\Service\SettingsService;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -219,6 +221,52 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 		self::assertSame(expected: '', actual: $result->molliePaymentId);
 		self::assertSame(expected: 'log-provider', actual: $result->extras['reason']);
 	}//end testALogProviderSourceIsDormantWithoutALink()
+
+	/**
+	 * With Sandbox payments on, a log-provider payment is handed out as live
+	 * with integriq's sandbox checkout; off (the default) it stays dormant (REQ-RPL-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+	 */
+	public function testSandboxPaymentsHandsOutTheLogProviderCheckout(): void {
+		$this->dispatcher->expects($this->exactly(2))->method('dispatchTyped')->willReturnCallback(
+			static function (PaymentRequestedEvent $event): void {
+				$event->setHandled(handled: true);
+				$event->setResult(
+					paymentIntentId: 'pi-1',
+					providerPaymentId: 'MOCK-PAY-1-0123456789abcdef',
+					checkoutUrl: 'https://nc.example/index.php/apps/integriq/sandbox/checkout/MOCK-PAY-1-0123456789abcdef',
+					paymentStatus: 'open',
+					dormant: true
+				);
+			}
+		);
+
+		$switch = 'false';
+		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$switch): string {
+				if ($app === 'shillinq' && $key === SettingsService::SANDBOX_PAYMENTS_KEY) {
+					return $switch;
+				}
+
+				return $default;
+			}
+		);
+		$adapter = new IntegriqPaymentAdapter(eventDispatcher: $this->dispatcher, logger: $this->logger, appConfig: $appConfig);
+
+		self::assertTrue(condition: $adapter->createPayment(payload: $this->payload())->dormant);
+
+		$switch = 'true';
+		$result = $adapter->createPayment(payload: $this->payload());
+
+		self::assertFalse(condition: $result->dormant);
+		self::assertSame(expected: 'MOCK-PAY-1-0123456789abcdef', actual: $result->molliePaymentId);
+		self::assertSame(expected: 'https://nc.example/index.php/apps/integriq/sandbox/checkout/MOCK-PAY-1-0123456789abcdef', actual: $result->checkoutUrl);
+		self::assertTrue(condition: $result->extras['sandbox']);
+	}//end testSandboxPaymentsHandsOutTheLogProviderCheckout()
 
 	/**
 	 * A source that is not set up is dormant with integriq's code and reason, and no warning.

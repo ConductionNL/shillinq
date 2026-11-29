@@ -138,6 +138,7 @@ export default {
 		 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
 		 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 		 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+		 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
 		 */
 		configurationFields() {
 			return [
@@ -166,6 +167,14 @@ export default {
 					pattern: '^/.*',
 					patternMessage: 'Use an absolute path on the server, starting with /',
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
+				},
+				{
+					key: 'sandbox_payments',
+					label: 'Sandbox payments',
+					type: 'switch',
+					trueValue: 'true',
+					falseValue: 'false',
+					hint: 'For test instances only. When on, a payment through Integriq\'s log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.',
 				},
 			]
 		},

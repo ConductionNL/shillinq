@@ -8,7 +8,9 @@
  * which needs no Nextcloud session, so a portal forward, a background job and
  * an intake raise all get a checkout. Integriq absent, the command not
  * handled, a refusal or a log-provider source answer dormant with the reason
- * and never with a link no provider created.
+ * and never with a link no provider created. Only when an administrator turned
+ * Sandbox payments on is a log-provider payment handed out as live, with
+ * integriq's sandbox checkout (REQ-RPL-007).
  *
  * @category Service
  * @package  OCA\Shillinq\Service\External\Integriq
@@ -20,6 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
+ * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,8 +35,10 @@ namespace OCA\Shillinq\Service\External\Integriq;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentAdapterInterface;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentResult;
+use OCA\Shillinq\Service\SettingsService;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
+use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -77,11 +82,15 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 * @param IEventDispatcher $eventDispatcher The dispatcher integriq listens on.
 	 * @param LoggerInterface  $logger          Logger for the dormant reasons.
 	 * @param string           $commandEvent    The command class; integriq's unless a test names an absent one.
+	 * @param IAppConfig|null  $appConfig       The Sandbox payments switch; null reads as off.
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
 		private readonly LoggerInterface $logger,
 		private readonly string $commandEvent = self::COMMAND_EVENT,
+		private readonly ?IAppConfig $appConfig = null,
 	) {
 	}//end __construct()
 
@@ -255,14 +264,18 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	}//end resultPayloadOf()
 
 	/**
-	 * The payment result for an answered command: dormant when integriq uses its log provider.
+	 * The payment result for an answered command: dormant when integriq uses its
+	 * log provider, unless Sandbox payments is on (REQ-RPL-007).
 	 *
 	 * @param array<string, mixed> $result The command's result payload.
 	 *
 	 * @return MolliePaymentResult
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
 	 */
 	private function paymentResultFrom(array $result): MolliePaymentResult {
-		if ((bool)($result['dormant'] ?? false) === true) {
+		$sandbox = ((bool)($result['dormant'] ?? false) === true);
+		if ($sandbox === true && $this->sandboxPaymentsOn() === false) {
 			return $this->dormant(reason: 'log-provider', detail: 'The integriq payment source uses its log provider.');
 		}
 
@@ -271,9 +284,20 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 			molliePaymentId: (string)($result['providerPaymentId'] ?? ''),
 			checkoutUrl: (string)($result['checkoutUrl'] ?? ''),
 			dormant: false,
-			extras: ['paymentIntentId' => (string)($result['paymentIntentId'] ?? '')],
+			extras: array_filter(['paymentIntentId' => (string)($result['paymentIntentId'] ?? ''), 'sandbox' => $sandbox], static fn (mixed $value): bool => $value !== false),
 		);
 	}//end paymentResultFrom()
+
+	/**
+	 * Whether an administrator turned Sandbox payments on.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+	 */
+	private function sandboxPaymentsOn(): bool {
+		return $this->appConfig?->getValueString(AppIdentity::APP_ID, SettingsService::SANDBOX_PAYMENTS_KEY, 'false') === 'true';
+	}//end sandboxPaymentsOn()
 
 	/**
 	 * A refused command answers dormant: there is no checkout, whatever the reason.
