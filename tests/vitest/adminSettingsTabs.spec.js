@@ -26,7 +26,7 @@ function instance(state = {}) {
 		requiredFieldCount: null,
 		...state,
 	}
-	for (const name of ['pageSections', 'tabs', 'breadcrumbs', 'configurationFields', 'settingsUrl', 'pipelinqFields', 'pipelinqSettingsUrl', 'fxImportStatusFields', 'fxImportStatusUrl']) {
+	for (const name of ['pageSections', 'tabs', 'breadcrumbs', 'configurationFields', 'settingsUrl', 'pipelinqFields', 'pipelinqSettingsUrl', 'fxImportStatusFields', 'fxImportStatusUrl', 'vpbFields']) {
 		Object.defineProperty(vm, name, {
 			get: () => AdminRoot.computed[name].call(vm),
 		})
@@ -43,7 +43,18 @@ describe('admin settings tabs', () => {
 			'connections',
 			'appointments',
 			'exchange-rates',
+			'vpb',
 		])
+	})
+
+	it('keeps the deadline reminder days on Corporate tax, checked as whole days (ADR-079)', () => {
+		const vpb = instance().tabs.at(-1)
+		expect(vpb).toEqual({ id: 'vpb', label: 'Corporate tax' })
+		const [days] = instance().vpbFields
+		expect(days).toMatchObject({ key: 'vpb_reminder_days', type: 'text' })
+		const pattern = new RegExp(days.pattern)
+		expect(['7,1', ' 14, 7 ,1 ', '30'].every((value) => pattern.test(value))).toBe(true)
+		expect(['7,', 'a', '1.5', '7;1'].some((value) => pattern.test(value))).toBe(false)
 	})
 
 	it('counts the required fields once they are read', () => {

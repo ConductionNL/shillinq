@@ -173,7 +173,7 @@ describe('StandardsPolicyEditor', () => {
 
 describe('AdminRoot', () => {
 	beforeEach(() => {
-		globalThis.window = { location: { search: '?tab=connections' } }
+		globalThis.window = { location: { search: '', hash: '#connections' } }
 	})
 
 	it('opens on the tab the address names and draws a section per tab with its link', async () => {

@@ -6290,7 +6290,12 @@
         "Use an absolute path on the server, starting with /": "Use an absolute path on the server, starting with /",
         "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.",
         "Raise leges request ({amount})": "Raise leges request ({amount})",
-        "The leges request is on the record.": "The leges request is on the record."
+        "The leges request is on the record.": "The leges request is on the record.",
+        "Corporate tax": "Corporate tax",
+        "On which days before a tax deadline the people who follow it get a reminder.": "On which days before a tax deadline the people who follow it get a reminder.",
+        "Reminder days before a deadline": "Reminder days before a deadline",
+        "Use whole numbers of days separated by commas, such as 7,1": "Use whole numbers of days separated by commas, such as 7,1",
+        "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.": "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -211,6 +211,44 @@ class SettingsServiceTest extends TestCase {
 	}//end testTheSandboxPaymentsSwitchIsStoredAsTrueOrFalse()
 
 	/**
+	 * The reminder days are stored largest first; a list that is not whole
+	 * days from 1 to 366 is refused and nothing is written.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+	 */
+	public function testTheReminderDaysAreStoredLargestFirstOrRefused(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		$settings = $this->service->updateSettings(data: [SettingsService::REMINDER_DAYS_KEY => ' 1, 14,7,7 ']);
+		self::assertSame(expected: '14,7,1', actual: $stored[SettingsService::REMINDER_DAYS_KEY]);
+		self::assertSame(expected: '14,7,1', actual: $settings[SettingsService::REMINDER_DAYS_KEY]);
+
+		try {
+			$this->service->updateSettings(data: [SettingsService::REMINDER_DAYS_KEY => '7,next week', 'register' => 'other']);
+			self::fail(message: 'stored reminder days that are not days');
+		} catch (\InvalidArgumentException $e) {
+			self::assertStringContainsString(needle: 'from 1 to 366', haystack: $e->getMessage());
+		}
+
+		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
+	}//end testTheReminderDaysAreStoredLargestFirstOrRefused()
+
+	/**
 	 * The OECD schema folder is stored when it is an absolute path, and a
 	 * relative path or one climbing out with ".." stores nothing at all.
 	 *
