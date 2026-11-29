@@ -216,7 +216,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function testAChargeWithoutARateIsExempt(): void {
 		$charge  = $this->builder->normaliseCharge(payload: $this->call(), today: '2026-09-27');
@@ -244,7 +244,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function testAChargeWithARateCarriesTheVat(): void {
 		$charge = $this->builder->normaliseCharge(
@@ -285,7 +285,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function testAMalformedRateIsRefused(): void {
 		foreach (['abc', -1, 101, true] as $rate) {

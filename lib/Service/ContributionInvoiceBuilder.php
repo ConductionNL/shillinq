@@ -104,7 +104,7 @@ final class ContributionInvoiceBuilder {
 	 * @throws InvalidArgumentException When the call cannot be raised as a whole.
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function normaliseCharge(array $payload, string $today): array {
 		$chargeable       = $this->normaliseChargeable(chargeable: ($payload['chargeable'] ?? null));
@@ -255,7 +255,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @throws InvalidArgumentException When the rate is not a number from 0 to 100.
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	private static function optionalVatRate(array $payload): float {
 		$value = ($payload['vatRate'] ?? null);
@@ -280,7 +280,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return float The VAT, rounded to cents; 0 for a charge without a rate.
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function vatFor(array $charge, float $net): float {
 		$rate = (float)($charge['vatRate'] ?? 0.0);
@@ -299,7 +299,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return float The amount including VAT.
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function grossFor(array $charge, float $net): float {
 		return round(($net + $this->vatFor(charge: $charge, net: $net)), 2);
@@ -401,7 +401,7 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @return array<string, mixed> The ARInvoice payload.
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-001)
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-007)
 	 * @spec openspec/changes/voluntary-contribution-reminder/specs/school-contributions/spec.md (REQ-SCON-011)
