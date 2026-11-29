@@ -21,7 +21,7 @@ Kind: code. Size S. Dependency of buildiq `forms-fee-on-submit` T07; partner of 
   - GIVEN the switch on WHEN integriq answers with its log provider and a checkout THEN the result is live with that checkout, marked `sandbox`
 - [x] Implement
 - [x] Test (PHPUnit)
-- [ ] Live: buildiq `forms-fee-on-submit` T07 walk on a sandbox instance
+- [x] Live: buildiq `forms-fee-on-submit` T07 walk on a sandbox instance (29 Nov 2026, b-buildiq session-20261129T102357: NC 34.0.6 MariaDB behind https, OpenRegister main, portaliq/dossiq/shillinq/integriq/buildiq development, "Sandbox payments" on: dossiq payFee 201, shillinq handed out integriq's sandbox checkout (303), the checkout settled and the request was captured, `captured_unapplied` without a ledger; evidence in shillinq#3421)
 
 ### Task 3: integriq's status event reaches the request (found live 29 Nov)
 - **spec_ref**: `openspec/changes/sandbox-payments-switch/specs/ar-invoice-payment-links/spec.md#requirement-an-administrator-can-hand-out-the-sandbox-checkout-req-rpl-007`

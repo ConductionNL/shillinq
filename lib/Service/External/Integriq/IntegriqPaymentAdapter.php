@@ -22,7 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.2
- * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+ * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -84,7 +84,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 * @param string           $commandEvent    The command class; integriq's unless a test names an absent one.
 	 * @param IAppConfig|null  $appConfig       The Sandbox payments switch; null reads as off.
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
@@ -271,7 +271,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return MolliePaymentResult
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
 	 */
 	private function paymentResultFrom(array $result): MolliePaymentResult {
 		$sandbox = ((bool)($result['dormant'] ?? false) === true);
@@ -296,7 +296,7 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
 	 */
 	private function sandboxPaymentsOn(): bool {
 		return $this->appConfig?->getValueString(AppIdentity::APP_ID, SettingsService::SANDBOX_PAYMENTS_KEY, 'false') === 'true';

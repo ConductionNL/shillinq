@@ -420,7 +420,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-3
 	 */
 	private static function recordData(mixed $row): array {
 		if ($row instanceof JsonSerializable) {

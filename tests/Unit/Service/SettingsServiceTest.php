@@ -173,7 +173,7 @@ class SettingsServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
 	 */
 	public function testTheSandboxPaymentsSwitchIsStoredAsTrueOrFalse(): void {
 		$this->appManager->method('isInstalled')->willReturn(true);

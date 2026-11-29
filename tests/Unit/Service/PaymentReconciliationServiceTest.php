@@ -371,7 +371,7 @@ final class PaymentReconciliationServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-3
 	 */
 	public function testAnEntityRowIsReadThroughItsSerialisedForm(): void {
 		$saved = [];
