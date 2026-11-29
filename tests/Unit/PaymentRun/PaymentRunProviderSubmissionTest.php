@@ -103,8 +103,8 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 		$location = $this->createMock(originalClassName: RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 		$blocks = new PaymentBlockChecker(
-			new InMemoryObjectServiceStub(
-				[
+			objectService: new InMemoryObjectServiceStub(
+				data: 				[
 					'Payee' => [
 						PaymentRunFixture::payee(id: 'p-1', number: 'V-1', name: 'Stichting Buurthuis', iban: 'NL91ABNA0417164300'),
 						PaymentRunFixture::payee(id: 'p-2', number: 'V-2', name: 'Sportclub Oost', iban: 'DE89370400440532013000'),
@@ -115,7 +115,7 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 					],
 				]
 			),
-			$location
+			registerLocation: $location
 		);
 
 		$test  = $this;
@@ -173,13 +173,24 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 		$container = $this->createMock(originalClassName: ContainerInterface::class);
 		$container->method('get')->willReturn($store);
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
+		$sandboxValue = 'false';
+		if ($sandbox === true) {
+			$sandboxValue = 'true';
+		}
+
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default=''): string => ($key === 'sandbox_payments' && $sandbox === true) ? 'true' : $default
+			static function (string $app, string $key, string $default='') use ($sandboxValue): string {
+				if ($key === 'sandbox_payments') {
+					return $sandboxValue;
+				}
+
+				return $default;
+			}
 		);
 
 		return new PaymentRunProviderSubmission(
 			readiness: new PaymentRunReadiness(blockChecker: $blocks, logger: new NullLogger()),
-			duplicateGuard: new PaymentRunDuplicateGuard($container, $appConfig, new NullLogger(), $blocks),
+			duplicateGuard: new PaymentRunDuplicateGuard(container: $container, appConfig: $appConfig, logger: new NullLogger(), blockChecker: $blocks),
 			batches: new IntegriqPaymentBatchAdapter(eventDispatcher: $this->dispatcher, logger: new NullLogger(), appConfig: $appConfig),
 			runs: $this->runs
 		);
@@ -211,13 +222,12 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 				$this->sent[] = $batch + ['sourceApp' => $event->getRequester()];
 				$lines        = [];
 				foreach ($batch['lines'] as $line) {
-					$refused = in_array($line['creditorIban'], $refuse, true);
-					$lines[] = [
-						'lineRef' => $line['lineRef'],
-						'providerPaymentId' => ($refused === true ? '' : 'CT-' . $line['lineRef']),
-						'status' => ($refused === true ? 'refused' : 'accepted'),
-						'reason' => ($refused === true ? 'Account closed' : ''),
-					];
+					$answer = ['lineRef' => $line['lineRef'], 'providerPaymentId' => 'CT-' . $line['lineRef'], 'status' => 'accepted', 'reason' => ''];
+					if (in_array($line['creditorIban'], $refuse, true) === true) {
+						$answer = ['lineRef' => $line['lineRef'], 'providerPaymentId' => '', 'status' => 'refused', 'reason' => 'Account closed'];
+					}
+
+					$lines[] = $answer;
 				}
 
 				$event->setResult(result: ['providerBatchId' => 'B-77', 'provider' => 'bank', 'dormant' => $dormant, 'lines' => $lines]);
@@ -247,8 +257,21 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 				'approvedBy' => 'carol',
 				'approvedAt' => '2026-11-29T10:00:00Z',
 				'paymentLines' => [
-					['payeeId' => 'p-1', 'payeeName' => 'Stichting Buurthuis', 'creditorIban' => 'NL91ABNA0417164300', 'amount' => 1250, 'remittanceInfo' => 'Subsidie 2026', 'apTransactionRef' => 'ap-1'],
-					['payeeId' => 'p-2', 'payeeName' => 'Sportclub Oost', 'creditorIban' => 'DE89370400440532013000', 'amount' => 99.5, 'apTransactionRef' => 'ap-2'],
+					[
+						'payeeId' => 'p-1',
+						'payeeName' => 'Stichting Buurthuis',
+						'creditorIban' => 'NL91ABNA0417164300',
+						'amount' => 1250,
+						'remittanceInfo' => 'Subsidie 2026',
+						'apTransactionRef' => 'ap-1',
+					],
+					[
+						'payeeId' => 'p-2',
+						'payeeName' => 'Sportclub Oost',
+						'creditorIban' => 'DE89370400440532013000',
+						'amount' => 99.5,
+						'apTransactionRef' => 'ap-2',
+					],
 				],
 			],
 			$overrides
@@ -319,7 +342,8 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 	public function testARunCannotBeSubmittedTwice(): void {
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 		$this->runs->expects($this->never())->method('save');
-		$run = $this->approvedRun(['lifecycleState' => 'exported', 'providerSubmission' => ['providerBatchId' => 'B-1', 'submittedAt' => '2026-11-29T12:00:00Z', 'submittedBy' => 'dave']]);
+		$first = ['providerBatchId' => 'B-1', 'submittedAt' => '2026-11-29T12:00:00Z', 'submittedBy' => 'dave'];
+		$run   = $this->approvedRun(overrides: ['lifecycleState' => 'exported', 'providerSubmission' => $first]);
 
 		$result = $this->subject()->submit(paymentRun: $run, actor: 'erin');
 
@@ -341,12 +365,21 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 				[
 					'paymentLines' => [
 						['payeeId' => 'p-1', 'creditorIban' => 'NL91ABNA0417164300', 'amount' => 10, 'apTransactionRef' => 'ap-1'],
-						['payeeId' => 'p-2', 'creditorIban' => 'NL91ABNA0417164300', 'amount' => 10, 'apTransactionRef' => 'ap-2', 'requestedExecutionDate' => '2026-12-15'],
+						[
+							'payeeId' => 'p-2',
+							'creditorIban' => 'NL91ABNA0417164300',
+							'amount' => 10,
+							'apTransactionRef' => 'ap-2',
+							'requestedExecutionDate' => '2026-12-15',
+						],
 					],
 				],
 				'mixed-execution-dates',
 			],
-			'a line without an IBAN' => [['paymentLines' => [['payeeId' => 'p-1', 'creditorIban' => '', 'amount' => 10, 'apTransactionRef' => 'ap-1']]], 'missing-creditor-iban'],
+			'a line without an IBAN' => [
+				['paymentLines' => [['payeeId' => 'p-1', 'creditorIban' => '', 'amount' => 10, 'apTransactionRef' => 'ap-1']]],
+				'missing-creditor-iban',
+			],
 		];
 	}//end runsThatMayNotLeave()
 
@@ -363,7 +396,7 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
 		$this->runs->expects($this->never())->method('save');
 
-		$result = $this->subject()->submit(paymentRun: $this->approvedRun($overrides), actor: 'dave');
+		$result = $this->subject()->submit(paymentRun: $this->approvedRun(overrides: $overrides), actor: 'dave');
 
 		$this->assertSame(expected: $error, actual: $result['error']);
 	}//end testARunMoneyMayNotLeaveForIsRefusedBeforeSending()
@@ -445,7 +478,8 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 		$this->integriqAnswers(dormant: true);
 		$this->runs->method('save')->willReturnCallback(static fn (array $run): array => ['run' => $run]);
 
-		$this->assertTrue(condition: $this->subject(sandbox: true)->submit(paymentRun: $this->approvedRun(), actor: 'dave')['providerSubmission']['dormant']);
+		$result = $this->subject(sandbox: true)->submit(paymentRun: $this->approvedRun(), actor: 'dave');
+		$this->assertTrue(condition: $result['providerSubmission']['dormant']);
 	}//end testTheLogSandboxIsRecordedOnlyWithSandboxPaymentsOn()
 
 	/**

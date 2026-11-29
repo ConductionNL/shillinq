@@ -33,7 +33,6 @@ namespace OCA\Shillinq\Service\External\Integriq;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\SettingsService;
-use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -99,11 +98,11 @@ class IntegriqPaymentBatchAdapter {
 	 * Translate integriq's answer on the event. Read through `method_exists()`:
 	 * the command is integriq's class, which shillinq only knows by name.
 	 *
-	 * @param Event $event The dispatched command.
+	 * @param object $event The dispatched command.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function answerOf(Event $event): array {
+	private function answerOf(object $event): array {
 		if (method_exists($event, 'isHandled') === false || $event->isHandled() !== true) {
 			return $this->refused(code: 'command-not-handled', reason: 'Integriq did not answer the payment batch command.');
 		}

@@ -118,7 +118,11 @@ final class IntegriqPaymentBatchAdapterTest extends TestCase {
 
 		$this->setUp();
 		$this->dispatcher->expects($this->never())->method('dispatchTyped');
-		$absent = new IntegriqPaymentBatchAdapter(eventDispatcher: $this->dispatcher, logger: new NullLogger(), commandEvent: 'OCA\Integriq\Event\NoSuchEvent');
+		$absent = new IntegriqPaymentBatchAdapter(
+			eventDispatcher: $this->dispatcher,
+			logger: new NullLogger(),
+			commandEvent: 'OCA\Integriq\Event\NoSuchEvent'
+		);
 		$this->assertSame(expected: 'integriq-absent', actual: $absent->submit(batch: [])['refusal']['code']);
 	}//end testNoAnswerIsARefusal()
 

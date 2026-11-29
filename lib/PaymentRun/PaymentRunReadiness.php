@@ -67,6 +67,9 @@ final class PaymentRunReadiness {
 	 * @param array<string, mixed> $paymentRun The PaymentRun object array.
 	 *
 	 * @return array<string, mixed>|null The refusal envelope, or null.
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function refusal(array $paymentRun): array|null {
 		$state = (string)($paymentRun['lifecycleState'] ?? $paymentRun['status'] ?? '');
@@ -75,18 +78,9 @@ final class PaymentRunReadiness {
 			return ['error' => 'not-approved', 'state' => $state];
 		}
 
-		if ($this->approvalLock->approvedBeforeLock(run: $paymentRun) === true) {
-			// Approved before the lock stamped a digest; frozen since, so export the lines it holds.
-			$this->logger->info(
-				'PaymentRunReadiness: run approved before the approval lock, exported without a digest',
-				['runNumber' => ($paymentRun['runNumber'] ?? '')]
-			);
-		} else {
-			$approvedDigest = (string)($paymentRun['approvedLinesDigest'] ?? '');
-			if ($approvedDigest === '' || hash_equals($approvedDigest, $this->approvalLock->digest(run: $paymentRun)) === false) {
-				$this->logger->warning('PaymentRunReadiness: run differs from what was approved', ['runNumber' => ($paymentRun['runNumber'] ?? '')]);
-				return ['error' => 'changed-after-approval'];
-			}
+		if ($this->changedSinceApproval(paymentRun: $paymentRun) === true) {
+			$this->logger->warning('PaymentRunReadiness: run differs from what was approved', ['runNumber' => ($paymentRun['runNumber'] ?? '')]);
+			return ['error' => 'changed-after-approval'];
 		}
 
 		$missing = $this->linesMissingCreditorIban(paymentRun: $paymentRun);
@@ -133,4 +127,29 @@ final class PaymentRunReadiness {
 
 		return $missing;
 	}//end linesMissingCreditorIban()
+
+	/**
+	 * Whether the run's lines differ from what was approved. A run approved
+	 * before the approval lock stamped a digest has been frozen since, so the
+	 * lines it holds are the approved ones.
+	 *
+	 * @param array<string, mixed> $paymentRun The PaymentRun object array.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md
+	 */
+	private function changedSinceApproval(array $paymentRun): bool {
+		if ($this->approvalLock->approvedBeforeLock(run: $paymentRun) === true) {
+			$this->logger->info(
+				'PaymentRunReadiness: run approved before the approval lock, exported without a digest',
+				['runNumber' => ($paymentRun['runNumber'] ?? '')]
+			);
+			return false;
+		}
+
+		$approvedDigest = (string)($paymentRun['approvedLinesDigest'] ?? '');
+
+		return $approvedDigest === '' || hash_equals($approvedDigest, $this->approvalLock->digest(run: $paymentRun)) === false;
+	}//end changedSinceApproval()
 }//end class

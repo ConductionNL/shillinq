@@ -35,7 +35,8 @@ use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
-use OCP\IUserSession;
+use Psr\Log\LoggerInterface;
+use Throwable;
 
 /**
  * HTTP API for submitting a payment run to a provider.
@@ -56,14 +57,14 @@ class PaymentRunSubmissionController extends Controller {
 	 *
 	 * @param IRequest                              $request               The request.
 	 * @param PaymentRunSubmissionServiceInterface  $submissions           Finds and submits the run.
-	 * @param AdministrationContextServiceInterface $administrationContext The caller's administrations (ADR-005 guard).
-	 * @param IUserSession                          $session               The signed-in user.
+	 * @param AdministrationContextServiceInterface $administrationContext The caller and their administrations (ADR-005 guard).
+	 * @param LoggerInterface                       $logger                Logs an unexpected failure.
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly PaymentRunSubmissionServiceInterface $submissions,
 		private readonly AdministrationContextServiceInterface $administrationContext,
-		private readonly IUserSession $session,
+		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 	}//end __construct()
@@ -84,21 +85,58 @@ class PaymentRunSubmissionController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function submit(string $id): JSONResponse {
-		$user = $this->session->getUser();
-		if ($user === null) {
+		$actor = (string)$this->administrationContext->currentUserId();
+		if ($actor === '') {
 			return new JSONResponse(['error' => 'Not logged in'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		$run = $this->submissions->find(id: $id);
-		if ($run === null || $this->administrationContext->canAccess(administrationId: (string)($run['administrationId'] ?? '')) === false) {
-			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
-		}
+		try {
+			$run = $this->accessibleRun(id: $id);
+			if ($run === null) {
+				return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
+			}
 
-		$sourceSlug = trim((string)$this->request->getParam('sourceSlug', ''));
-		$result     = $this->submissions->submit(paymentRun: $run, actor: $user->getUID(), sourceSlug: ($sourceSlug === '' ? null : $sourceSlug));
+			$result = $this->submissions->submit(paymentRun: $run, actor: $actor, sourceSlug: $this->sourceSlug());
+		} catch (Throwable $e) {
+			$this->logger->error('PaymentRunSubmissionController: submission failed', ['exception' => $e->getMessage()]);
+			return new JSONResponse(['error' => 'Internal error'], Http::STATUS_INTERNAL_SERVER_ERROR);
+		}
 
 		return new JSONResponse($result, $this->statusOf(result: $result));
 	}//end submit()
+
+	/**
+	 * The run the caller may act on, or null: not found, or outside the
+	 * caller's administrations (masked as not found, ADR-005).
+	 *
+	 * @param string $id The PaymentRun id or UUID.
+	 *
+	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 */
+	private function accessibleRun(string $id): ?array {
+		$run = $this->submissions->find(id: $id);
+		if ($run === null || $this->administrationContext->canAccess(administrationId: (string)($run['administrationId'] ?? '')) === false) {
+			return null;
+		}
+
+		return $run;
+	}//end accessibleRun()
+
+	/**
+	 * The payment source the caller named, or null for integriq's enabled one.
+	 *
+	 * @return string|null
+	 */
+	private function sourceSlug(): ?string {
+		$slug = trim((string)$this->request->getParam('sourceSlug', ''));
+		if ($slug === '') {
+			return null;
+		}
+
+		return $slug;
+	}//end sourceSlug()
 
 	/**
 	 * The HTTP status of a submission result.

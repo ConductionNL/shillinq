@@ -135,7 +135,9 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 			return $notReady;
 		}
 
-		$dates = array_unique(array_map(fn (array $line): string => $this->lineDate(paymentRun: $paymentRun, line: $line), $this->lines(paymentRun: $paymentRun)));
+		$dates = array_unique(
+			array_map(fn (array $line): string => $this->lineDate(paymentRun: $paymentRun, line: $line), $this->lines(paymentRun: $paymentRun))
+		);
 		if (count($dates) > 1) {
 			return ['error' => 'mixed-execution-dates', 'dates' => array_values($dates)];
 		}

@@ -1289,14 +1289,17 @@
             "description": "The run as submitted to a payment provider through integriq instead of, or beside, the pain.001 file (fees-payments-and-the-contract-register REQ-FPCR-004). Written by the server on submission; its presence refuses a second submission. One result per line, keyed by the line's EndToEndId (<runNumber>-<line>); a refused line carries the provider's reason. Kept off paymentLines, which are frozen from approval on.",
             "properties": {
               "providerBatchId": {
+                "description": "The provider's own id for the submitted batch.",
                 "type": "string",
                 "title": "Provider batch id"
               },
               "provider": {
+                "description": "The integriq provider binding that took the batch, such as a bank connection, or log for the sandbox.",
                 "type": "string",
                 "title": "Provider"
               },
               "sourceSlug": {
+                "description": "The integriq payment source the batch went through; empty for the enabled one.",
                 "type": "string",
                 "title": "Payment source"
               },
@@ -1306,39 +1309,47 @@
                 "description": "True when integriq's log provider took the batch (Sandbox payments on): no money moved."
               },
               "submittedAt": {
+                "description": "When the run was submitted.",
                 "type": "string",
                 "format": "date-time",
                 "title": "Submitted at"
               },
               "submittedBy": {
+                "description": "The user who submitted the run.",
                 "type": "string",
                 "title": "Submitted by"
               },
               "acceptedCount": {
+                "description": "How many lines the provider accepted.",
                 "type": "integer",
                 "minimum": 0,
                 "title": "Accepted lines"
               },
               "refusedCount": {
+                "description": "How many lines the provider refused; each names its reason.",
                 "type": "integer",
                 "minimum": 0,
                 "title": "Refused lines"
               },
               "lines": {
+                "description": "One result per payment line, in order.",
                 "type": "array",
                 "title": "Line results",
                 "items": {
                   "type": "object",
                   "properties": {
                     "lineRef": {
+                      "description": "The line's EndToEndId, as in the pain.001 file: <runNumber>-<line>.",
                       "type": "string",
                       "title": "EndToEndId"
                     },
                     "providerPaymentId": {
+                      "description": "The provider's id for the line's transfer; empty for a refused line.",
                       "type": "string",
                       "title": "Provider payment id"
                     },
                     "status": {
+                      "description": "Whether the provider accepted or refused the line.",
                       "type": "string",
                       "enum": [
                         "accepted",
@@ -1347,6 +1358,7 @@
                       "title": "Status"
                     },
                     "reason": {
+                      "description": "Why the provider refused the line; empty for an accepted one.",
                       "type": "string",
                       "title": "Reason"
                     }

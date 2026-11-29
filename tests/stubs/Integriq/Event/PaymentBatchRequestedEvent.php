@@ -8,7 +8,8 @@
  *
  * A verbatim copy of integriq's lib/Event/PaymentBatchRequestedEvent.php (integriq
  * payment-batch-submission, REQ-LPP-011): parameter names, order and the
- * answer slots. A stub that differs from the real class would encode the
+ * answer slots, its @spec anchors pointing at the shillinq requirement that
+ * sends the command. A stub that differs from the real class would encode the
  * caller's bug as correct. tests/bootstrap-unit.php maps the OCA\Integriq
  * namespace here, so a real integriq on the path wins.
  *
@@ -41,7 +42,7 @@
  *
  * @link https://www.Integriq.nl
  *
- * @spec openspec/changes/payment-batch-submission/specs/live-payment-providers/spec.md#requirement-req-lpp-011-a-sibling-app-submits-a-payment-batch-through-a-typed-command
+ * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 
 declare(strict_types=1);
@@ -53,7 +54,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Command: submit a payment batch for a sibling app, answered in the result slot.
  *
- * @spec openspec/changes/payment-batch-submission/specs/live-payment-providers/spec.md#requirement-req-lpp-011-a-sibling-app-submits-a-payment-batch-through-a-typed-command
+ * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 class PaymentBatchRequestedEvent extends Event {
 	use CommandAnswer;
@@ -64,7 +65,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 * @param array<string, mixed> $batch     The batch envelope (see the class comment).
 	 * @param string               $sourceApp The requesting app id, such as `shillinq`.
 	 *
-	 * @spec openspec/changes/payment-batch-submission/specs/live-payment-providers/spec.md#requirement-req-lpp-011-a-sibling-app-submits-a-payment-batch-through-a-typed-command
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function __construct(
 		private readonly array $batch,
@@ -78,7 +79,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/payment-batch-submission/specs/live-payment-providers/spec.md#requirement-req-lpp-011-a-sibling-app-submits-a-payment-batch-through-a-typed-command
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function getBatch(): array {
 		return $this->batch;
@@ -89,7 +90,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/payment-batch-submission/specs/live-payment-providers/spec.md#requirement-req-lpp-011-a-sibling-app-submits-a-payment-batch-through-a-typed-command
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function getRequester(): string {
 		return $this->sourceApp;
@@ -103,7 +104,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payment-batch-submission/specs/live-payment-providers/spec.md#requirement-req-lpp-011-a-sibling-app-submits-a-payment-batch-through-a-typed-command
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function setResult(array $result): void {
 		$this->answer(result: $result);

@@ -77,10 +77,7 @@ class PaymentRunStore {
 			return null;
 		}
 
-		$run = ObjectIdentifier::findScoped(
-			scoped: $this->objectService->setRegister(self::REGISTER)->setSchema(self::SCHEMA),
-			id: $id
-		);
+		$run = ObjectIdentifier::findScoped(scoped: $this->scoped(), id: $id);
 		if ($run === null) {
 			return null;
 		}
@@ -99,7 +96,7 @@ class PaymentRunStore {
 	 */
 	public function save(array $run): array {
 		try {
-			$saved = $this->objectService->setRegister(self::REGISTER)->setSchema(self::SCHEMA)->saveObject(object: $run);
+			$saved = $this->scoped()->saveObject(object: $run);
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'Shillinq: a payment run could not be saved',
@@ -110,4 +107,13 @@ class PaymentRunStore {
 
 		return ['run' => (array)$saved->jsonSerialize()];
 	}//end save()
+
+	/**
+	 * The object service scoped to the payment run schema.
+	 *
+	 * @return ObjectServiceInterface
+	 */
+	private function scoped(): ObjectServiceInterface {
+		return $this->objectService->setRegister(self::REGISTER)->setSchema(self::SCHEMA);
+	}//end scoped()
 }//end class

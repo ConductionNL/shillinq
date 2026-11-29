@@ -32,10 +32,10 @@ use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRunSubmissionServiceInterface;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
-use OCP\IUser;
-use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\NullLogger;
+use RuntimeException;
 
 /**
  * Tests for the payment run submission endpoint.
@@ -70,17 +70,16 @@ final class PaymentRunSubmissionControllerTest extends TestCase {
 	private function controller(?string $uid='dave', bool $access=true): PaymentRunSubmissionController {
 		$request = $this->createMock(originalClassName: IRequest::class);
 		$request->method('getParam')->willReturnMap([['sourceSlug', '', 'bank-live']]);
-		$session = $this->createMock(originalClassName: IUserSession::class);
-		$user    = null;
-		if ($uid !== null) {
-			$user = $this->createConfiguredMock(originalClassName: IUser::class, configuration: ['getUID' => $uid]);
-		}
-
-		$session->method('getUser')->willReturn($user);
 		$context = $this->createMock(originalClassName: AdministrationContextServiceInterface::class);
+		$context->method('currentUserId')->willReturn($uid);
 		$context->method('canAccess')->willReturn($access);
 
-		return new PaymentRunSubmissionController($request, $this->submissions, $context, $session);
+		return new PaymentRunSubmissionController(
+			request: $request,
+			submissions: $this->submissions,
+			administrationContext: $context,
+			logger: new NullLogger()
+		);
 	}//end controller()
 
 	/**
@@ -131,4 +130,15 @@ final class PaymentRunSubmissionControllerTest extends TestCase {
 		$this->assertSame(expected: Http::STATUS_CONFLICT, actual: $this->controller()->submit(id: 'r1')->getStatus());
 		$this->assertSame(expected: Http::STATUS_UNPROCESSABLE_ENTITY, actual: $this->controller()->submit(id: 'r1')->getStatus());
 	}//end testRefusalsMapToTheirStatus()
+
+	/**
+	 * An unexpected failure is a logged 500, never a stack trace.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsA500(): void {
+		$this->submissions->method('find')->willThrowException(new RuntimeException('store down'));
+
+		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $this->controller()->submit(id: 'r1')->getStatus());
+	}//end testAnUnexpectedFailureIsA500()
 }//end class

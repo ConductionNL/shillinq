@@ -1003,7 +1003,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'paymentRun#propose', 'url' => '/api/v1/payment-runs/propose', 'verb' => 'POST'],
             ['name' => 'paymentRun#export', 'url' => '/api/v1/payment-runs/{id}/export', 'verb' => 'POST'],
             ['name' => 'paymentRun#reconcile', 'url' => '/api/v1/payment-runs/{id}/reconcile', 'verb' => 'POST'],
-            // fees-payments-and-the-contract-register REQ-FPCR-004: submit the run to a provider through integriq.
+            // REQ-FPCR-004 (fees-payments-and-the-contract-register): submit the run to a provider through integriq.
             ['name' => 'paymentRunSubmission#submit', 'url' => '/api/v1/payment-runs/{id}/submit', 'verb' => 'POST'],
             // Block or release payment of an APTransaction or a Payee.
             ['name' => 'paymentBlock#update', 'url' => '/api/v1/payment-blocks/{schema}/{id}', 'verb' => 'POST'],
