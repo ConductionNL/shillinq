@@ -8398,7 +8398,10 @@ OC.L10N.register(
         "The GloBE information return was validated and stored under Files.": "De GloBE-informatieaangifte is gecontroleerd en opgeslagen onder Bestanden.",
         "The GloBE information return was not made.": "De GloBE-informatieaangifte is niet gemaakt.",
         "Make the OECD GloBE information return from the records as they are now. Missing elements are listed on the return; it is refused while one is missing or a blocking check fails, and stored only when it passes the OECD schema.": "Maak de OESO GloBE-informatieaangifte uit de records zoals ze nu zijn. Ontbrekende elementen staan op de aangifte; het bestand wordt geweigerd zolang er een ontbreekt of een blokkerende controle faalt, en alleen opgeslagen als het aan het OESO-schema voldoet.",
-        "The constituent entity the element belongs to; empty for a jurisdiction-level element.": "De groepsentiteit waar het element bij hoort; leeg voor een element op het niveau van de jurisdictie."
+        "The constituent entity the element belongs to; empty for a jurisdiction-level element.": "De groepsentiteit waar het element bij hoort; leeg voor een element op het niveau van de jurisdictie.",
+        "OECD schema folder": "OECD-schemamap",
+        "Use an absolute path on the server, starting with /": "Gebruik een absoluut pad op de server, beginnend met /",
+        "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "De map op de server met de OECD XML-schema's die u hebt gedownload (oecd-cbc-v2.0 en oecd-gir-2025-01). Landenrapporten en bijheffingsaangiften worden geweigerd zolang de map ze niet bevat."
     },
     "nplurals=2; plural=(n != 1);"
 )

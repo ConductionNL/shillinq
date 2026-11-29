@@ -88,7 +88,7 @@ exists and no blocking check fails.
 
 ## What is not covered yet
 
-- The XML files themselves: the OECD XSD packages are not bundled yet, so **Generate XML** is not available and no file can be validated.
+- The XML files themselves: the OECD XSD packages are not bundled yet. An administrator can download them from the OECD and set **OECD schema folder** under **Administration settings > Shillinq > Configuration** to the server folder that holds them (`oecd-cbc-v2.0/` with `CbcXML_v2.0.xsd`, `oecd-gir-2025-01/` with `GLOBEXML_v1.0.xsd`, or one set's files directly). Until that folder holds a set, **Generate XML** refuses every file of that kind and nothing is stored.
 - The GloBE information return's figures per constituent entity: the records hold them per jurisdiction, so a computed jurisdiction lists what an adviser has to add.
 - Transport through Digipoort, the notification of the reporting entity, and the top-up tax return file.
 - The comparison of tangible assets with the fixed asset register.

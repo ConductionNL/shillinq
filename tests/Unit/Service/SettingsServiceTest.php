@@ -168,6 +168,47 @@ class SettingsServiceTest extends TestCase {
 	}//end testThePortalReturnAddressIsStoredOnlyWhenHttps()
 
 	/**
+	 * The OECD schema folder is stored when it is an absolute path, and a
+	 * relative path or one climbing out with ".." stores nothing at all.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+	 */
+	public function testTheOecdSchemaFolderIsStoredOnlyWhenAbsolute(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		$settings = $this->service->updateSettings(['oecd_xsd_folder' => '/srv/oecd-xsd']);
+		self::assertSame('/srv/oecd-xsd', $stored['oecd_xsd_folder']);
+		self::assertSame('/srv/oecd-xsd', $settings['oecd_xsd_folder']);
+
+		foreach (['srv/oecd', '/srv/../etc', '../xsd'] as $unsafe) {
+			try {
+				$this->service->updateSettings(['oecd_xsd_folder' => $unsafe, 'register' => 'other']);
+				self::fail('stored an unsafe schema folder: ' . $unsafe);
+			} catch (\InvalidArgumentException $e) {
+				self::assertStringContainsString('absolute path', $e->getMessage());
+			}
+		}
+
+		self::assertSame('/srv/oecd-xsd', $stored['oecd_xsd_folder']);
+		self::assertArrayNotHasKey('register', $stored, 'a refused save must write nothing at all');
+	}//end testTheOecdSchemaFolderIsStoredOnlyWhenAbsolute()
+
+	/**
 	 * Test that seedRgsTemplate returns failure when OpenRegister is not available.
 	 *
 	 * @return void

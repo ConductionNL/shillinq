@@ -29,6 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCA\Shillinq\Kernel\Contracts\SettingsServiceInterface;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCA\Shillinq\Service\Jurisdiction\LegislationPackSeeder;
@@ -75,6 +76,7 @@ class SettingsService implements SettingsServiceInterface {
 		'administration_id',
 		'legal_region',
 		self::PORTAL_REDIRECT_KEY,
+		OecdXsdFolders::CONFIG_KEY,
 	];
 
 	/**
@@ -168,14 +170,22 @@ class SettingsService implements SettingsServiceInterface {
 	 * @return array<string,mixed> The updated settings
 	 *
 	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
+	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
 	public function updateSettings(array $data): array {
 		// Checked before anything is written, so a refused save stores nothing.
 		if (isset($data[self::PORTAL_REDIRECT_KEY]) === true) {
 			$this->assertPortalRedirect(value: (string)$data[self::PORTAL_REDIRECT_KEY]);
+		}
+
+		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true
+			&& OecdXsdFolders::isAcceptable(folder: (string)$data[OecdXsdFolders::CONFIG_KEY]) === false
+		) {
+			throw new InvalidArgumentException('The OECD schema folder must be an absolute path on the server, without "..".');
 		}
 
 		foreach (self::CONFIG_KEYS as $key) {

@@ -32,7 +32,11 @@ use OCA\Shillinq\Reporting\Schedule\ReportRecipientPolicy;
 use OCA\Shillinq\Reporting\Schedule\ReportScheduleService;
 use OCA\Shillinq\Reporting\Schedule\ScheduledReportDelivery;
 use OCA\Shillinq\Reporting\Schedule\ScheduledReportRunner;
+use OCA\Shillinq\Service\Cbcr\CbcXmlDocument;
+use OCA\Shillinq\Service\Cbcr\GirXmlDocument;
+use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use Psr\Container\ContainerInterface;
 
 /**
  * Nextcloud autowires concrete classes but not interfaces, so every contract
@@ -69,5 +73,29 @@ final class ReportingContractRegistrar {
 		$context->registerServiceAlias(ScheduledReportDeliveryInterface::class, ScheduledReportDelivery::class);
 		$context->registerServiceAlias(ScheduledReportRunnerInterface::class, ScheduledReportRunner::class);
 		$context->registerServiceAlias(XafAuditfileGeneratorInterface::class, XafAuditfileGenerator::class);
+		$this->registerOecdDocuments(context: $context);
 	}//end register()
+
+	/**
+	 * Build the CbC and GIR documents over the schema folders OecdXsdFolders
+	 * finds (bundled, else the admin-set folder), so Generate XML validates
+	 * against the set an admin pointed the app to.
+	 *
+	 * @param IRegistrationContext $context Registration context
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
+	 */
+	private function registerOecdDocuments(IRegistrationContext $context): void {
+		$context->registerService(
+			CbcXmlDocument::class,
+			static fn (ContainerInterface $c): CbcXmlDocument => new CbcXmlDocument(xsd: $c->get(OecdXsdFolders::class)->cbc())
+		);
+		$context->registerService(
+			GirXmlDocument::class,
+			static fn (ContainerInterface $c): GirXmlDocument => new GirXmlDocument(xsdFolder: $c->get(OecdXsdFolders::class)->girFolder())
+		);
+	}//end registerOecdDocuments()
 }//end class

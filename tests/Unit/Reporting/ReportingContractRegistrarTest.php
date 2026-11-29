@@ -35,6 +35,8 @@ use OCA\Shillinq\Reporting\Schedule\ReportRecipientPolicy;
 use OCA\Shillinq\Reporting\Schedule\ReportScheduleService;
 use OCA\Shillinq\Reporting\Schedule\ScheduledReportDelivery;
 use OCA\Shillinq\Reporting\Schedule\ScheduledReportRunner;
+use OCA\Shillinq\Service\Cbcr\CbcXmlDocument;
+use OCA\Shillinq\Service\Cbcr\GirXmlDocument;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -48,14 +50,19 @@ use PHPUnit\Framework\TestCase;
 final class ReportingContractRegistrarTest extends TestCase {
 
 	/**
-	 * The registrar aliases each contract to exactly its implementation and registers no services.
+	 * The registrar aliases each contract to exactly its implementation and builds the two OECD documents over the schema folders.
 	 *
 	 * @return void
 	 */
 	public function testEveryContractIsAliasedToItsImplementation(): void {
 		$aliases = [];
 		$context = $this->createMock(IRegistrationContext::class);
-		$context->expects($this->never())->method('registerService');
+		$services = [];
+		$context->expects($this->exactly(2))->method('registerService')->willReturnCallback(
+			static function (string $name, callable $factory) use (&$services): void {
+				$services[] = $name;
+			}
+		);
 		$context->expects($this->exactly(6))->method('registerServiceAlias')->willReturnCallback(
 			static function (string $alias, string $target) use (&$aliases): void {
 				$aliases[$alias] = $target;
@@ -75,6 +82,8 @@ final class ReportingContractRegistrarTest extends TestCase {
 			],
 			$aliases
 		);
+
+		self::assertSame([CbcXmlDocument::class, GirXmlDocument::class], $services);
 
 		foreach ($aliases as $contract => $implementation) {
 			self::assertTrue(is_subclass_of($implementation, $contract), $implementation . ' implements ' . $contract);
