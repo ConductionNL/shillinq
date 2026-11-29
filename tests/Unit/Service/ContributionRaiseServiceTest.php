@@ -265,7 +265,7 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function testARatedChargeAsksTheAmountIncludingVat(): void {
 		$result = $this->service(data: $this->customers())->raise(
