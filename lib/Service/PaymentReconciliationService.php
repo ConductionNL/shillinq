@@ -397,7 +397,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 						'filters' => ['paymentIntentId' => $paymentIntentId],
 						'limit' => 1,
 					],
-					// Callers are signed gateway webhooks and integriq events, not a user
+					// Callers are verified gateway webhooks and integriq events, not a user
 					// session: neither the session's rights nor its organisation apply.
 					_rbac: false,
 					_multitenancy: false,
