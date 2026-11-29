@@ -260,6 +260,31 @@ final class ContributionRaiseServiceTest extends TestCase {
 	}//end testRaisesOneInvoiceAndOneRequestPerRecipient()
 
 	/**
+	 * With a vatRate the request asks the amount including VAT and the invoice
+	 * carries the VAT apart.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function testARatedChargeAsksTheAmountIncludingVat(): void {
+		$result = $this->service(data: $this->customers())->raise(
+			payload: $this->call(
+				recipients: [$this->recipient(customer: 'cm-1', child: 'child-a')],
+				overrides: ['amount' => 450, 'vatRate' => 21, 'voluntary' => false, 'kind' => 'other', 'description' => 'Cursus VCA Basis']
+			)
+		);
+
+		self::assertSame(expected: 1, actual: $result['raised']);
+		$invoice = $this->savedIn(schema: 'ARInvoice')[0];
+		$request = $this->savedIn(schema: 'PaymentRequest')[0];
+		self::assertSame(expected: 450.0, actual: $invoice['netAmount']);
+		self::assertSame(expected: 94.5, actual: $invoice['vatAmount']);
+		self::assertSame(expected: 544.5, actual: $invoice['grossAmount']);
+		self::assertSame(expected: 544.5, actual: $request['amount']);
+	}//end testARatedChargeAsksTheAmountIncludingVat()
+
+	/**
 	 * A child already billed on this fee item is skipped, naming the standing
 	 * request; a duplicate inside the call is skipped too; a voided request
 	 * does not count (REQ-SCON-003).
