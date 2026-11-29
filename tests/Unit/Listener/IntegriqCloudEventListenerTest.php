@@ -176,13 +176,15 @@ final class IntegriqCloudEventListenerTest extends TestCase {
 			/**
 			 * Resolve an id to a slug-bearing entity, as the real mapper's find() does.
 			 *
-			 * @param string $id The id.
+			 * @param string $id            The id.
+			 * @param bool   $_rbac         Whether RBAC applies; the guard passes false.
+			 * @param bool   $_multitenancy Whether the organisation filter applies; the guard passes false.
 			 *
 			 * @return ObjectEntity
 			 *
 			 * @throws \RuntimeException When the id is unknown.
 			 */
-			public function find(string $id): object {
+			public function find(string $id, bool $_rbac = true, bool $_multitenancy = true): object {
 				if (array_key_exists($id, $this->map) === false) {
 					throw new \RuntimeException('not found');
 				}
