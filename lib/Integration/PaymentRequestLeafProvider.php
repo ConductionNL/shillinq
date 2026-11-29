@@ -40,6 +40,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Service\Integration\DeclaresListExtraKeys;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\Integration\RefIntegrationProvider;
 use OCA\Shillinq\Kernel\Contracts\DebtorCreditServiceInterface;
@@ -64,7 +65,7 @@ use RuntimeException;
  *
  * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
  */
-final class PaymentRequestLeafProvider implements RefIntegrationProvider, PaymentRequestLeafProviderInterface {
+final class PaymentRequestLeafProvider implements RefIntegrationProvider, PaymentRequestLeafProviderInterface, DeclaresListExtraKeys {
 
 	/**
 	 * The schema holding payment requests.
@@ -201,6 +202,20 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	}//end authRequirements()
 
 	/**
+	 * The top-level keys of list() that OpenRegister passes through next to the
+	 * envelope. Without them the route drops `fee` and `onlinePayment`, and the
+	 * panel can neither show the published fee nor tell that online payment is
+	 * off (REQ-SOPR-008, REQ-RPL-002).
+	 *
+	 * @return array<int, string> The key names.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function listExtraKeys(): array {
+		return ['fee', 'onlinePayment'];
+	}//end listExtraKeys()
+
+	/**
 	 * The requests standing on this host object, newest first.
 	 *
 	 * @param ObjectRef $ref The register, schema and id of the object.
@@ -299,25 +314,8 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function feeFor(string $register, string $schema, string $objectId): ?array {
-		try {
-			$rows = $this->objectService
-				->setRegister($register)
-				->setSchema($schema)
-				->findAll(['filters' => ['id' => $objectId], 'limit' => 1]);
-
-			if ($rows === [] || is_array($rows[0]) === false) {
-				return null;
-			}
-
-			return $this->feeSchedules->resolveForObject(
-				register: $register,
-				schema: $schema,
-				object: $rows[0],
-				intakeChannel: 'desk',
-			);
-		} catch (\Throwable $e) {
-			return null;
-		}
+		return (new HostObjectFee(objectService: $this->objectService, feeSchedules: $this->feeSchedules))
+			->forObject(register: $register, schema: $schema, objectId: $objectId);
 	}//end feeFor()
 
 	/**

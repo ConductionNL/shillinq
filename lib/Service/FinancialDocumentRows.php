@@ -115,6 +115,7 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function row(string $schema, array $document): array {
 		$fields = self::FIELDS[$schema];
@@ -139,6 +140,10 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 			'dueOn' => substr((string)($document[$fields['dueOn']] ?? ''), 0, 10),
 			'openAmount' => $this->openAmount(document: $document, amount: $amount, paymentState: $paymentState),
 			'paymentState' => $paymentState,
+			// What a payment request asks for (leges, invoice, ...), so the panel
+			// can tell an open leges request before it offers to raise one
+			// (REQ-SOPR-008).
+			'requestType' => (string)($document['requestType'] ?? ''),
 			'path' => str_replace('{id}', rawurlencode($id), (self::PATHS[$kind] ?? '')),
 			'restricted' => false,
 		];
