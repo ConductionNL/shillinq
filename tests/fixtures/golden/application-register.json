@@ -4262,6 +4262,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PaymentRunSubmissionServiceInterface'",
+            "'OCA\\\\Shillinq\\\\PaymentRun\\\\PaymentRunProviderSubmission'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PaymentPlanBankMatcherInterface'",
             "'OCA\\\\Shillinq\\\\PaymentPlan\\\\PaymentPlanBankMatcher'"
         ]
