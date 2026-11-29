@@ -549,6 +549,8 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @param bool                 $asSystem    Write without the session's rights.
 	 *
 	 * @return array<string, mixed> The created request.
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
 	private function finaliseRequest(array $request, array $payload, string $requestedBy, bool $asSystem): array {
 		$request = $this->withRequestedInvoice(request: $request, administrationId: trim((string)($payload['administrationId'] ?? '')));
@@ -558,7 +560,11 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 			$request = $this->credits->applyOpenCredit(request: $request, actor: $requestedBy);
 		}
 
-		return $this->withPaymentLink(created: $this->saveRequest(request: $request, asSystem: $asSystem), asSystem: $asSystem);
+		return $this->withPaymentLink(
+			created: $this->saveRequest(request: $request, asSystem: $asSystem),
+			asSystem: $asSystem,
+			returnUrl: trim((string)($payload['returnUrl'] ?? ''))
+		);
 	}//end finaliseRequest()
 
 	/**
@@ -567,19 +573,21 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * expiry (REQ-RPL-001). Without a live provider the request stays without
 	 * a link.
 	 *
-	 * @param array<string, mixed> $created  The saved request, with its id.
-	 * @param bool                 $asSystem Write without the session's rights.
+	 * @param array<string, mixed> $created   The saved request, with its id.
+	 * @param bool                 $asSystem  Write without the session's rights.
+	 * @param string               $returnUrl Where the raising app wants the payer back, or ''.
 	 *
 	 * @return array<string, mixed> The request, with its link fields when it got a link.
 	 *
 	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
-	private function withPaymentLink(array $created, bool $asSystem): array {
+	private function withPaymentLink(array $created, bool $asSystem, string $returnUrl = ''): array {
 		if ($this->linkCreator === null) {
 			return $created;
 		}
 
-		$fields = $this->linkCreator->linkFieldsFor(request: $created);
+		$fields = $this->linkCreator->linkFieldsFor(request: $created, returnUrl: $returnUrl);
 		if ($fields === []) {
 			return $created;
 		}

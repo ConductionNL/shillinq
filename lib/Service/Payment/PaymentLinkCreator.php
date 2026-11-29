@@ -85,13 +85,16 @@ class PaymentLinkCreator {
 	/**
 	 * The link fields to store on a raised request, or [] when it gets no link.
 	 *
-	 * @param array<string, mixed> $request The saved PaymentRequest, with its id.
+	 * @param array<string, mixed> $request   The saved PaymentRequest, with its id.
+	 * @param string               $returnUrl Where the app that raised the request wants the payer back;
+	 *                                        used only on this instance's own origin (REQ-RPL-008).
 	 *
 	 * @return array<string, string> paymentIntentId, providerPaymentId, paymentLink and checkoutExpiresAt, or [].
 	 *
 	 * @spec openspec/changes/receivables-payment-links/specs/ar-invoice-payment-links/spec.md#requirement-a-payment-request-gets-a-live-link-from-the-provider-through-integriq-req-rpl-001
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
 	 */
-	public function linkFieldsFor(array $request): array {
+	public function linkFieldsFor(array $request, string $returnUrl = ''): array {
 		$amount = ($request['amount'] ?? null);
 		$id     = (string)($request['id'] ?? '');
 		if ($id === '' || (string)($request['state'] ?? 'pending') !== 'pending'
@@ -101,7 +104,7 @@ class PaymentLinkCreator {
 		}
 
 		try {
-			$session = $this->provider->createSession($this->sessionFor(request: $request, amount: (float)$amount));
+			$session = $this->provider->createSession($this->sessionFor(request: $request, amount: (float)$amount, returnUrl: $returnUrl));
 		} catch (Throwable $e) {
 			$this->logger->warning('Shillinq: no payment link could be created for a raised request', ['error' => $e->getMessage()]);
 			return [];
@@ -135,12 +138,15 @@ class PaymentLinkCreator {
 	/**
 	 * The provider session for a request: its own amount, currency and description.
 	 *
-	 * @param array<string, mixed> $request The PaymentRequest, with its id.
-	 * @param float                $amount  The chargeable amount.
+	 * @param array<string, mixed> $request   The PaymentRequest, with its id.
+	 * @param float                $amount    The chargeable amount.
+	 * @param string               $returnUrl The raising app's return address, or ''.
 	 *
 	 * @return PaymentSessionRequest
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
 	 */
-	private function sessionFor(array $request, float $amount): PaymentSessionRequest {
+	private function sessionFor(array $request, float $amount, string $returnUrl = ''): PaymentSessionRequest {
 		$description = trim((string)($request['description'] ?? ''));
 		if ($description === '') {
 			$description = 'Payment request';
@@ -159,7 +165,7 @@ class PaymentLinkCreator {
 			amount: $amount,
 			currency: (string)($request['currency'] ?? 'EUR'),
 			description: $description,
-			redirectUrl: $this->redirectUrl(),
+			redirectUrl: $this->redirectUrl(returnUrl: $returnUrl),
 			webhookUrl: $this->urlGenerator->linkToRouteAbsolute(self::WEBHOOK_ROUTE, ['gateway' => 'mollie']),
 			method: 'ideal',
 			metadata: $metadata,
@@ -167,11 +173,23 @@ class PaymentLinkCreator {
 	}//end sessionFor()
 
 	/**
-	 * The configured payer return URL, else the instance root.
+	 * The raising app's return address when it is on this instance, else the
+	 * configured payer return URL, else the instance root.
+	 *
+	 * A return address on another origin is ignored, so a request can never
+	 * turn the checkout into a redirect to a foreign site (REQ-RPL-008).
+	 *
+	 * @param string $returnUrl The raising app's return address, or ''.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
 	 */
-	private function redirectUrl(): string {
+	private function redirectUrl(string $returnUrl = ''): string {
+		if ($returnUrl !== '' && $this->isOwnOrigin(url: $returnUrl) === true) {
+			return $returnUrl;
+		}
+
 		$configured = $this->appConfig->getValueString(AppIdentity::APP_ID, self::CONFIG_REDIRECT_URL, '');
 		if ($configured !== '') {
 			return $configured;
@@ -179,4 +197,34 @@ class PaymentLinkCreator {
 
 		return $this->urlGenerator->getAbsoluteURL('/');
 	}//end redirectUrl()
+
+	/**
+	 * Whether a URL is absolute http(s) on this instance's own scheme, host and port.
+	 *
+	 * @param string $url The URL to check.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
+	 */
+	private function isOwnOrigin(string $url): bool {
+		if (filter_var($url, FILTER_VALIDATE_URL) === false) {
+			return false;
+		}
+
+		$asked = parse_url($url);
+		$own   = parse_url($this->urlGenerator->getAbsoluteURL('/'));
+		if (is_array($asked) === false || is_array($own) === false || isset($asked['user']) === true || isset($asked['pass']) === true) {
+			return false;
+		}
+
+		$scheme = strtolower((string)($asked['scheme'] ?? ''));
+		if (in_array($scheme, ['http', 'https'], true) === false) {
+			return false;
+		}
+
+		return $scheme === strtolower((string)($own['scheme'] ?? ''))
+			&& strtolower((string)($asked['host'] ?? '')) === strtolower((string)($own['host'] ?? ''))
+			&& (int)($asked['port'] ?? 0) === (int)($own['port'] ?? 0);
+	}//end isOwnOrigin()
 }//end class

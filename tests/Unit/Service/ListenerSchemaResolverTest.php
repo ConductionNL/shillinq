@@ -108,15 +108,25 @@ class ListenerSchemaResolverTest extends TestCase {
 			}
 
 			/**
+			 * Every lookup's RBAC and organisation flags, in order.
+			 *
+			 * @var list<array{0: bool, 1: bool}>
+			 */
+			public array $flags = [];
+
+			/**
 			 * Resolve an id to a slug-bearing entity.
 			 *
-			 * @param string $id The id to resolve.
+			 * @param string $id            The id to resolve.
+			 * @param bool   $_rbac         Whether RBAC applies.
+			 * @param bool   $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return object
 			 *
 			 * @throws \RuntimeException When the id is unknown.
 			 */
-			public function find(string $id): object {
+			public function find(string $id, bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->flags[] = [$_rbac, $_multitenancy];
 				if (array_key_exists($id, $this->map) === false) {
 					throw new \RuntimeException('not found');
 				}
@@ -351,6 +361,38 @@ class ListenerSchemaResolverTest extends TestCase {
 		);
 
 	}//end testMatchesAForeignRegisterAndSchemaFromIds()
+
+	/**
+	 * The guard reads the register and schema without RBAC and without the
+	 * organisation filter, so an event raised without a session (a sandbox
+	 * checkout, a provider webhook) still matches its register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-3
+	 */
+	public function testTheGuardLooksUpWithoutTheOrganisationFilter(): void {
+		$schemaMapper   = $this->mapperReturning(map: ['4101' => 'event']);
+		$registerMapper = $this->mapperReturning(map: ['7' => 'integriq']);
+		$container      = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $service): object => (str_contains($service, 'SchemaMapper') === true ? $schemaMapper : $registerMapper)
+		);
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$resolver = new ListenerSchemaResolver(
+			container: $container,
+			registerLocation: $settings,
+			contract: $this->createMock(ListenerSlugContract::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->assertTrue(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: '7', schemaId: '4101'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+		$this->assertSame([[false, false]], $registerMapper->flags);
+		$this->assertSame([[false, false]], $schemaMapper->flags);
+	}//end testTheGuardLooksUpWithoutTheOrganisationFilter()
 
 	/**
 	 * Both halves must match: the right schema in another register, the right
