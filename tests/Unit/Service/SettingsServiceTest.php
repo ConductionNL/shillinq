@@ -168,6 +168,49 @@ class SettingsServiceTest extends TestCase {
 	}//end testThePortalReturnAddressIsStoredOnlyWhenHttps()
 
 	/**
+	 * The Sandbox payments switch is stored as true or false; anything else is
+	 * refused and nothing is written (REQ-RPL-007).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
+	 */
+	public function testTheSandboxPaymentsSwitchIsStoredAsTrueOrFalse(): void {
+		$this->appManager->method('isInstalled')->willReturn(true);
+		$this->appManager->method('isEnabledForUser')->willReturn(true);
+		$stored = [];
+		$this->appConfig->method('setValueString')->willReturnCallback(
+			static function (string $app, string $key, string $value) use (&$stored): bool {
+				$stored[$key] = $value;
+				return true;
+			}
+		);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = '') use (&$stored): string {
+				return ($stored[$key] ?? $default);
+			}
+		);
+
+		self::assertSame(expected: '', actual: $this->service->getSettings()[SettingsService::SANDBOX_PAYMENTS_KEY]);
+
+		$cases = [[true, 'true'], ['true', 'true'], ['1', 'true'], [false, 'false'], ['false', 'false'], ['0', 'false'], ['', 'false']];
+		foreach ($cases as [$sent, $expected]) {
+			$settings = $this->service->updateSettings(data: [SettingsService::SANDBOX_PAYMENTS_KEY => $sent]);
+			self::assertSame(expected: $expected, actual: $stored[SettingsService::SANDBOX_PAYMENTS_KEY]);
+			self::assertSame(expected: $expected, actual: $settings[SettingsService::SANDBOX_PAYMENTS_KEY]);
+		}
+
+		try {
+			$this->service->updateSettings(data: [SettingsService::SANDBOX_PAYMENTS_KEY => 'yes', 'register' => 'other']);
+			self::fail(message: 'stored a sandbox payments value that is not true or false');
+		} catch (\InvalidArgumentException $e) {
+			self::assertStringContainsString(needle: 'true or false', haystack: $e->getMessage());
+		}
+
+		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
+	}//end testTheSandboxPaymentsSwitchIsStoredAsTrueOrFalse()
+
+	/**
 	 * The OECD schema folder is stored when it is an absolute path, and a
 	 * relative path or one climbing out with ".." stores nothing at all.
 	 *

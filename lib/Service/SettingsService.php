@@ -77,6 +77,7 @@ class SettingsService implements SettingsServiceInterface {
 		'legal_region',
 		self::PORTAL_REDIRECT_KEY,
 		OecdXsdFolders::CONFIG_KEY,
+		self::SANDBOX_PAYMENTS_KEY,
 	];
 
 	/**
@@ -87,6 +88,15 @@ class SettingsService implements SettingsServiceInterface {
 	 * @var string
 	 */
 	public const PORTAL_REDIRECT_KEY = 'portal_payment_redirect_url';
+
+	/**
+	 * Whether a payment on integriq's log provider is handed out as a sandbox
+	 * checkout (`true`) or stays dormant (`false`, the default). Read by
+	 * IntegriqPaymentAdapter (REQ-RPL-007).
+	 *
+	 * @var string
+	 */
+	public const SANDBOX_PAYMENTS_KEY = 'sandbox_payments';
 
 	/**
 	 * The single-schema seed files: file, items key, deduplication key,
@@ -171,8 +181,10 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the portal return address is not an absolute https address.
 	 * @throws InvalidArgumentException When the OECD schema folder is not an absolute path without "..".
+	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
@@ -186,6 +198,10 @@ class SettingsService implements SettingsServiceInterface {
 			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
 		}
 
+		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {
+			$data[self::SANDBOX_PAYMENTS_KEY] = self::switchValue(value: $data[self::SANDBOX_PAYMENTS_KEY]);
+		}
+
 		foreach (self::CONFIG_KEYS as $key) {
 			if (isset($data[$key]) === true) {
 				$this->appConfig->setValueString(AppIdentity::APP_ID, $key, (string)$data[$key]);
@@ -194,6 +210,30 @@ class SettingsService implements SettingsServiceInterface {
 
 		return $this->getSettings();
 	}//end updateSettings()
+
+	/**
+	 * A switch value as it is stored: `true` or `false`.
+	 *
+	 * @param mixed $value The submitted value: a boolean, `true`/`false`, `1`/`0` or empty.
+	 *
+	 * @return string
+	 *
+	 * @throws InvalidArgumentException When the value is not a switch value.
+	 *
+	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
+	 */
+	private static function switchValue(mixed $value): string {
+		$normalized = strtolower(trim(var_export($value, true), "'"));
+		if (in_array($normalized, ['true', '1'], true) === true) {
+			return 'true';
+		}
+
+		if (in_array($normalized, ['false', '0', '', 'null'], true) === true) {
+			return 'false';
+		}
+
+		throw new InvalidArgumentException('Sandbox payments must be true or false.');
+	}//end switchValue()
 
 	/**
 	 * Refuse a portal return address that is neither empty nor an absolute
