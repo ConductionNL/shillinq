@@ -218,15 +218,14 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			}
 
 			$amount = $this->builder->amountFor(charge: $charge, recipient: $recipient);
-			// The request asks the amount including VAT; the invoice carries
-			// the amount and the VAT on it apart (REQ-SCON-015).
-			$gross = $this->builder->grossFor(charge: $charge, net: $amount);
 
 			// Check the request before the invoice is written, so a refusal never
 			// leaves an invoice behind that nothing can pay.
+			// The request asks the amount including VAT; the invoice carries
+			// the amount and the VAT on it apart (REQ-SCON-015).
 			$probe = $this->builder->buildRequest(
 				charge: $charge,
-				amount: $gross,
+				amount: $this->builder->grossFor(charge: $charge, net: $amount),
 				customerMasterId: $customerId,
 				beneficiary: $beneficiary,
 				invoiceId: 'pending-invoice',

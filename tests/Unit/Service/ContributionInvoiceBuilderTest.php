@@ -219,16 +219,23 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function testAChargeWithoutARateIsExempt(): void {
-		$charge  = $this->builder->normaliseCharge($this->call(), '2026-09-27');
-		$invoice = $this->builder->buildInvoice($charge, 60.0, 'cm-1', ['type' => 'learner', 'id' => 'child-a'], 'ctb-20261001-1a2b3c4d', 1);
+		$charge  = $this->builder->normaliseCharge(payload: $this->call(), today: '2026-09-27');
+		$invoice = $this->builder->buildInvoice(
+			charge: $charge,
+			amount: 60.0,
+			customerMasterId: 'cm-1',
+			beneficiary: ['type' => 'learner', 'id' => 'child-a'],
+			batchId: 'ctb-20261001-1a2b3c4d',
+			sequence: 1
+		);
 
-		self::assertSame(0.0, $charge['vatRate']);
-		self::assertSame(60.0, $this->builder->grossFor($charge, 60.0));
-		self::assertSame(60.0, $invoice['netAmount']);
-		self::assertSame(0.0, $invoice['vatAmount']);
-		self::assertSame(60.0, $invoice['grossAmount']);
-		self::assertSame('E', $invoice['invoiceLines'][0]['vatCategory']);
-		self::assertSame(0.0, $invoice['invoiceLines'][0]['vatRate']);
+		self::assertSame(expected: 0.0, actual: $charge['vatRate']);
+		self::assertSame(expected: 60.0, actual: $this->builder->grossFor(charge: $charge, net: 60.0));
+		self::assertSame(expected: 60.0, actual: $invoice['netAmount']);
+		self::assertSame(expected: 0.0, actual: $invoice['vatAmount']);
+		self::assertSame(expected: 60.0, actual: $invoice['grossAmount']);
+		self::assertSame(expected: 'E', actual: $invoice['invoiceLines'][0]['vatCategory']);
+		self::assertSame(expected: 0.0, actual: $invoice['invoiceLines'][0]['vatRate']);
 	}//end testAChargeWithoutARateIsExempt()
 
 	/**
@@ -241,8 +248,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	 */
 	public function testAChargeWithARateCarriesTheVat(): void {
 		$charge = $this->builder->normaliseCharge(
-			$this->call(
-				[
+			payload: $this->call(
+				overrides: [
 					'chargeable' => ['app' => 'learniq', 'type' => 'course-booking', 'register' => 'learniq', 'schema' => 'course-booking', 'id' => 'bk-1'],
 					'kind' => 'other',
 					'description' => 'Cursus VCA Basis',
@@ -251,19 +258,26 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 					'voluntary' => false,
 				]
 			),
-			'2026-11-29'
+			today: '2026-11-29'
 		);
-		$invoice = $this->builder->buildInvoice($charge, 450.0, 'cm-1', ['type' => 'customer', 'id' => 'cm-1'], 'ctb-20261129-1a2b3c4d', 1);
+		$invoice = $this->builder->buildInvoice(
+			charge: $charge,
+			amount: 450.0,
+			customerMasterId: 'cm-1',
+			beneficiary: ['type' => 'customer', 'id' => 'cm-1'],
+			batchId: 'ctb-20261129-1a2b3c4d',
+			sequence: 1
+		);
 
-		self::assertSame(21.0, $charge['vatRate']);
-		self::assertSame(94.5, $this->builder->vatFor($charge, 450.0));
-		self::assertSame(544.5, $this->builder->grossFor($charge, 450.0));
-		self::assertSame(450.0, $invoice['netAmount']);
-		self::assertSame(94.5, $invoice['vatAmount']);
-		self::assertSame(544.5, $invoice['grossAmount']);
-		self::assertSame('S', $invoice['invoiceLines'][0]['vatCategory']);
-		self::assertSame(21.0, $invoice['invoiceLines'][0]['vatRate']);
-		self::assertSame(450.0, $invoice['invoiceLines'][0]['netAmount']);
+		self::assertSame(expected: 21.0, actual: $charge['vatRate']);
+		self::assertSame(expected: 94.5, actual: $this->builder->vatFor(charge: $charge, net: 450.0));
+		self::assertSame(expected: 544.5, actual: $this->builder->grossFor(charge: $charge, net: 450.0));
+		self::assertSame(expected: 450.0, actual: $invoice['netAmount']);
+		self::assertSame(expected: 94.5, actual: $invoice['vatAmount']);
+		self::assertSame(expected: 544.5, actual: $invoice['grossAmount']);
+		self::assertSame(expected: 'S', actual: $invoice['invoiceLines'][0]['vatCategory']);
+		self::assertSame(expected: 21.0, actual: $invoice['invoiceLines'][0]['vatRate']);
+		self::assertSame(expected: 450.0, actual: $invoice['invoiceLines'][0]['netAmount']);
 	}//end testAChargeWithARateCarriesTheVat()
 
 	/**
@@ -276,10 +290,10 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	public function testAMalformedRateIsRefused(): void {
 		foreach (['abc', -1, 101, true] as $rate) {
 			try {
-				$this->builder->normaliseCharge($this->call(['vatRate' => $rate]), '2026-09-27');
-				self::fail('A vatRate of ' . var_export($rate, true) . ' was accepted.');
+				$this->builder->normaliseCharge(payload: $this->call(overrides: ['vatRate' => $rate]), today: '2026-09-27');
+				self::fail(message: 'A vatRate of '.var_export(value: $rate, return: true).' was accepted.');
 			} catch (InvalidArgumentException $e) {
-				self::assertStringContainsString('vatRate', $e->getMessage());
+				self::assertStringContainsString(needle: 'vatRate', haystack: $e->getMessage());
 			}
 		}
 	}//end testAMalformedRateIsRefused()

@@ -268,20 +268,20 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	public function testARatedChargeAsksTheAmountIncludingVat(): void {
-		$result = $this->service($this->customers())->raise(
-			$this->call(
-				[$this->recipient('cm-1', 'child-a')],
-				['amount' => 450, 'vatRate' => 21, 'voluntary' => false, 'kind' => 'other', 'description' => 'Cursus VCA Basis']
+		$result = $this->service(data: $this->customers())->raise(
+			payload: $this->call(
+				recipients: [$this->recipient(customer: 'cm-1', child: 'child-a')],
+				overrides: ['amount' => 450, 'vatRate' => 21, 'voluntary' => false, 'kind' => 'other', 'description' => 'Cursus VCA Basis']
 			)
 		);
 
-		self::assertSame(1, $result['raised']);
-		$invoice = $this->savedIn('ARInvoice')[0];
-		$request = $this->savedIn('PaymentRequest')[0];
-		self::assertSame(450.0, $invoice['netAmount']);
-		self::assertSame(94.5, $invoice['vatAmount']);
-		self::assertSame(544.5, $invoice['grossAmount']);
-		self::assertSame(544.5, $request['amount']);
+		self::assertSame(expected: 1, actual: $result['raised']);
+		$invoice = $this->savedIn(schema: 'ARInvoice')[0];
+		$request = $this->savedIn(schema: 'PaymentRequest')[0];
+		self::assertSame(expected: 450.0, actual: $invoice['netAmount']);
+		self::assertSame(expected: 94.5, actual: $invoice['vatAmount']);
+		self::assertSame(expected: 544.5, actual: $invoice['grossAmount']);
+		self::assertSame(expected: 544.5, actual: $request['amount']);
 	}//end testARatedChargeAsksTheAmountIncludingVat()
 
 	/**
