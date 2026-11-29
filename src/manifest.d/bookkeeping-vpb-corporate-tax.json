@@ -26,13 +26,6 @@
 					"icon": "FileChartOutline",
 					"route": "VpbReports",
 					"order": 30
-				},
-				{
-					"id": "VpbSettings",
-					"label": "Vpb settings",
-					"icon": "CogOutline",
-					"route": "VpbSettings",
-					"order": 40
 				}
 			]
 		}
@@ -183,59 +176,6 @@
 					{ "key": "untaggedCount", "label": "Untagged postings", "sortable": true }
 				],
 				"defaultSort": "fiscalYear"
-			}
-		},
-		{
-			"id": "VpbSettings",
-			"route": "/bookkeeping/vpb/settings",
-			"type": "settings",
-			"title": "Vpb settings",
-			"config": {
-				"saveEndpoint": "/index.php/apps/shillinq/api/settings",
-				"sections": [
-					{
-						"id": "vpb-reminders",
-						"title": "Deadline reminders",
-						"fields": [
-							{
-								"key": "vpb_reminder_days",
-								"label": "Reminder windows (days before)",
-								"type": "string",
-								"help": "Comma-separated days before a deadline to send a reminder. Defaults to 7,1."
-							}
-						]
-					},
-					{
-						"id": "vpb-tax-treatment",
-						"title": "Tax treatment categories",
-						"fields": [
-							{
-								"key": "vpb_treatment_normal",
-								"label": "Normal",
-								"type": "string",
-								"help": "Ordinary deductible business expense or revenue."
-							},
-							{
-								"key": "vpb_treatment_deductible",
-								"label": "Deductible",
-								"type": "string",
-								"help": "Tax-benefit item (R&D, green investment)."
-							},
-							{
-								"key": "vpb_treatment_non_deductible",
-								"label": "Non-deductible",
-								"type": "string",
-								"help": "Disallowed expense (gifts, entertainment, personal use)."
-							},
-							{
-								"key": "vpb_treatment_special",
-								"label": "Special",
-								"type": "string",
-								"help": "Subject to special rules (dividend received, transfer pricing)."
-							}
-						]
-					}
-				]
 			}
 		}
 	]

@@ -95,14 +95,17 @@ describe('AdminRoot render', () => {
 			appId: 'shillinq',
 			appName: 'Shillinq',
 			look: 'board',
-			versionCardPosition: 'end',
 			title: 'Shillinq',
+			tabsVariant: 'underline',
 			breadcrumbNote: 'only for administrators, each section saves on its own',
 			docUrl: 'https://shillinq.conduction.nl/docs/intro',
 		})
-		expect(shell.attrs.tabs.map((tab) => [tab.id, tab.count])).toEqual([['general', undefined], ['required-fields', 3], ['custom-record-types', undefined], ['connections', undefined], ['appointments', undefined], ['exchange-rates', undefined]])
+		expect(shell.attrs.tabs.map((tab) => [tab.id, tab.count])).toEqual([['general', undefined], ['required-fields', 3], ['custom-record-types', undefined], ['connections', undefined], ['appointments', undefined], ['exchange-rates', undefined], ['vpb', undefined]])
+		expect(shell.attrs).not.toHaveProperty('versionCardPosition')
+		expect(shell.attrs.lazyTabs).not.toBe(false)
+		expect(shell.attrs.tabInFragment).not.toBe(false)
 		expect(shell.attrs.breadcrumbs.map((crumb) => crumb.label)).toEqual(['Administration settings', 'Shillinq', 'General'])
-		expect(Object.keys(shell.slots)).toEqual(['tab-exchange-rates', 'default', 'tab-required-fields', 'tab-custom-record-types', 'tab-connections', 'tab-appointments'])
+		expect(Object.keys(shell.slots)).toEqual(['tab-exchange-rates', 'tab-vpb', 'default', 'tab-required-fields', 'tab-custom-record-types', 'tab-connections', 'tab-appointments'])
 	})
 
 	it('maps every kind of payment request and the clearing account to a revenue account (REQ-SOPR-002)', async () => {
@@ -120,7 +123,7 @@ describe('AdminRoot render', () => {
 		const sections = named('CnSettingsFieldsSection')
 		const [configuration] = sections.filter((node) => node.attrs['data-testid'] === 'admin-section-configuration')
 		expect(configuration.attrs).toMatchObject({ appId: 'shillinq', name: 'Configuration', url: '/index.php/apps/shillinq/api/settings' })
-		expect(configuration.attrs.fields.map((field) => field.key)).toEqual(['register', 'portal_payment_redirect_url', 'oecd_xsd_folder'])
+		expect(configuration.attrs.fields.map((field) => field.key)).toEqual(['register', 'portal_payment_redirect_url', 'oecd_xsd_folder', 'sandbox_payments'])
 		expect(sections.filter((node) => node.attrs['data-testid'] === 'admin-section-pipelinq')).toHaveLength(1)
 
 		const ready = await render({ storesReady: true })
@@ -185,11 +188,11 @@ describe('AdminRoot lifecycle', () => {
 		delete globalThis.window
 	})
 
-	it('opens the tab named in the URL, else General', () => {
-		globalThis.window = { location: { search: '?tab=connections' } }
+	it('opens the tab the fragment names, else General', () => {
+		globalThis.window = { location: { search: '', hash: '#connections' } }
 		expect(AdminRoot.data.call({})).toEqual({ storesReady: false, activeTab: 'connections', requiredFieldCount: null })
 
-		globalThis.window = { location: { search: '?other=1' } }
+		globalThis.window = { location: { search: '?other=1', hash: '' } }
 		expect(AdminRoot.data.call({}).activeTab).toBe('general')
 	})
 

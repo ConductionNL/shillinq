@@ -55,13 +55,6 @@ use Psr\Log\LoggerInterface;
  */
 class TaxNotificationService implements TaxNotificationServiceInterface {
 	/**
-	 * Reminder windows in days before the deadline (REQ-VPB-013).
-	 *
-	 * @var array<int,int>
-	 */
-	private const REMINDER_DAYS = [7, 1];
-
-	/**
 	 * Construct the service.
 	 *
 	 * @param IAppConfig $appConfig App config for the register slug.
@@ -105,7 +98,7 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	}//end dispatchDueReminders()
 
 	/**
-	 * Determine the reminder window (7 or 1) a deadline falls into today, or null.
+	 * Determine the reminder window (one of the reminder days) a deadline falls into today, or null.
 	 *
 	 * @param array<string,mixed> $deadline The TaxDeadline record.
 	 * @param DateTimeInterface $today Reference date.
@@ -129,12 +122,26 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 		$todayDay = DateTimeImmutable::createFromInterface($today)->setTime(0, 0);
 		$diffDays = (int)$todayDay->diff($dueDay)->format('%r%a');
 
-		if (in_array($diffDays, self::REMINDER_DAYS, true) === true) {
+		if (in_array($diffDays, $this->reminderDays(), true) === true) {
 			return $diffDays;
 		}
 
 		return null;
 	}//end reminderWindow()
+
+	/**
+	 * The days before a deadline a reminder goes out: what the administrator
+	 * set on the admin page, else 7 and 1 (REQ-VPB-013).
+	 *
+	 * @return array<int,int>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+	 */
+	private function reminderDays(): array {
+		return (new ReminderDays())->fromStored(
+			value: $this->appConfig->getValueString(AppIdentity::APP_ID, SettingsService::REMINDER_DAYS_KEY, '')
+		);
+	}//end reminderDays()
 
 	/**
 	 * Emit a notification for one deadline + window via the NC notification manager.

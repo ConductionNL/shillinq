@@ -5,9 +5,11 @@
 		appId="shillinq"
 		appName="Shillinq"
 		look="board"
-		versionCardPosition="end"
 		title="Shillinq"
 		:tabs="tabs"
+		tabsVariant="underline"
+		lazyTabs
+		tabInFragment
 		:breadcrumbs="breadcrumbs"
 		:breadcrumbNote="
 			t('shillinq', 'only for administrators, each section saves on its own')
@@ -49,6 +51,18 @@
 				:url="fxImportStatusUrl"
 				:fields="fxImportStatusFields"
 				data-testid="admin-section-exchange-rates" />
+		</template>
+
+		<!-- Corporate tax (ADR-079: no settings page inside the app; the former
+		     in-app Vpb settings page lives here). -->
+		<template #tab-vpb>
+			<CnSettingsFieldsSection
+				appId="shillinq"
+				:name="t('shillinq', 'Deadline reminders')"
+				:description="t('shillinq', 'On which days before a tax deadline the people who follow it get a reminder.')"
+				:url="settingsUrl"
+				:fields="vpbFields"
+				data-testid="admin-section-vpb" />
 		</template>
 
 		<template
@@ -111,8 +125,8 @@ export default {
 	data() {
 		return {
 			storesReady: false,
-			activeTab:
-				new URLSearchParams(window.location.search).get('tab') || 'general',
+			// The open tab is the address fragment the shell writes (ADR-004 Settings).
+			activeTab: (window.location.hash || '').replace(/^#/, '') || 'general',
 
 			requiredFieldCount: null,
 		}
@@ -238,6 +252,26 @@ export default {
 		},
 
 		/**
+		 * The Corporate tax tab: the reminder days before a tax deadline,
+		 * stored largest first by the server (default 7 and 1).
+		 *
+		 * @return {Array<object>}
+		 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+		 */
+		vpbFields() {
+			return [
+				{
+					key: 'vpb_reminder_days',
+					label: 'Reminder days before a deadline',
+					type: 'text',
+					pattern: '^\\s*\\d{1,3}(\\s*,\\s*\\d{1,3})*\\s*$',
+					patternMessage: 'Use whole numbers of days separated by commas, such as 7,1',
+					hint: 'Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.',
+				},
+			]
+		},
+
+		/**
 		 * The daily exchange-rate import's state, read by the Exchange rates tab.
 		 *
 		 * @return {string}
@@ -353,6 +387,7 @@ export default {
 						: {}),
 				})),
 				{ id: 'exchange-rates', label: this.t('shillinq', 'Exchange rates') },
+				{ id: 'vpb', label: this.t('shillinq', 'Corporate tax') },
 			]
 		},
 

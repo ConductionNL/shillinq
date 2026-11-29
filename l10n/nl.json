@@ -8426,7 +8426,12 @@
         "Use an absolute path on the server, starting with /": "Gebruik een absoluut pad op de server, beginnend met /",
         "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "De map op de server met de OECD XML-schema's die u hebt gedownload (oecd-cbc-v2.0 en oecd-gir-2025-01). Landenrapporten en bijheffingsaangiften worden geweigerd zolang de map ze niet bevat.",
         "Raise leges request ({amount})": "Leges in rekening brengen ({amount})",
-        "The leges request is on the record.": "Het legesverzoek staat op het record."
+        "The leges request is on the record.": "Het legesverzoek staat op het record.",
+        "Corporate tax": "Vennootschapsbelasting",
+        "On which days before a tax deadline the people who follow it get a reminder.": "Op welke dagen voor een belastingdeadline de mensen die hem volgen een herinnering krijgen.",
+        "Reminder days before a deadline": "Herinneringsdagen voor een deadline",
+        "Use whole numbers of days separated by commas, such as 7,1": "Gebruik hele aantallen dagen, gescheiden door komma's, zoals 7,1",
+        "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.": "Hele dagen voor de deadline, gescheiden door komma's. Laat leeg voor 7 en 1 dag ervoor."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

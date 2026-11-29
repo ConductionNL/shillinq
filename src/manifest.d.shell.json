@@ -3654,13 +3654,6 @@
 							"icon": "FileChartOutline",
 							"route": "VpbReports",
 							"order": 30
-						},
-						{
-							"id": "VpbSettings",
-							"label": "Vpb settings",
-							"icon": "CogOutline",
-							"route": "VpbSettings",
-							"order": 40
 						}
 					]
 				}
@@ -3700,13 +3693,6 @@
 					"route": "/bookkeeping/vpb/reports",
 					"type": "index",
 					"title": "Quarterly statement"
-				},
-				{
-					"_fragment": "bookkeeping-vpb-corporate-tax",
-					"id": "VpbSettings",
-					"route": "/bookkeeping/vpb/settings",
-					"type": "settings",
-					"title": "Vpb settings"
 				}
 			]
 		},

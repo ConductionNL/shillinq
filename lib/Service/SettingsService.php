@@ -78,7 +78,18 @@ class SettingsService implements SettingsServiceInterface {
 		self::PORTAL_REDIRECT_KEY,
 		OecdXsdFolders::CONFIG_KEY,
 		self::SANDBOX_PAYMENTS_KEY,
+		self::REMINDER_DAYS_KEY,
 	];
+
+	/**
+	 * The days before a tax deadline a reminder goes out ("7,1"); read by
+	 * TaxNotificationService, set on the admin page's Corporate tax tab.
+	 *
+	 * @var string
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+	 */
+	public const REMINDER_DAYS_KEY = 'vpb_reminder_days';
 
 	/**
 	 * Where the portal checkout sends the payer back to. Read by
@@ -196,6 +207,10 @@ class SettingsService implements SettingsServiceInterface {
 
 		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true) {
 			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
+		}
+
+		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
+			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
 		}
 
 		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {
