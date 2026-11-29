@@ -79,6 +79,26 @@ export async function sendPaymentLink(requestId) {
 }
 
 /**
+ * Raise the leges request for the host object's published fee. Only the
+ * object is sent: the amount comes from the fee schedule on the server, never
+ * from the desk (REQ-SOPR-008).
+ *
+ * @param {object} context          The host object identity.
+ * @param {string} context.register The host object's register.
+ * @param {string} context.schema   The host object's schema.
+ * @param {string} context.objectId The host object's id.
+ *
+ * @return {Promise<object>} The `{request, fee}` answer.
+ *
+ * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ */
+export async function raiseLeges({ register, schema, objectId }) {
+	const url = generateUrl('/apps/shillinq/api/payment-requests/leges')
+	const response = await axios.post(url, { register, schema, objectId })
+	return response.data || {}
+}
+
+/**
  * Record that the money arrived another way: cash or pin at the counter, a
  * bank transfer, or a waiver. The record is appended, never overwritten, so a
  * later gateway capture still reports as an overpayment (REQ-FPCR-003).

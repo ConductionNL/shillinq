@@ -115,6 +115,7 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 	 * @return array<string, mixed> The row.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function row(string $schema, array $document): array {
 		$fields = self::FIELDS[$schema];
@@ -128,7 +129,7 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 		$paymentState = $this->paymentState(kind: $kind, status: $status);
 		$id = (string)$document['id'];
 
-		return [
+		$row = [
 			'id' => $id,
 			'kind' => $kind,
 			'number' => (string)($document[$fields['number']] ?? ''),
@@ -142,6 +143,15 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 			'path' => str_replace('{id}', rawurlencode($id), (self::PATHS[$kind] ?? '')),
 			'restricted' => false,
 		];
+
+		// What a payment request asks for (leges, deposit, ...), so the panel
+		// can tell an outstanding leges request before it offers to raise one
+		// (REQ-SOPR-008).
+		if ($kind === 'payment-request') {
+			$row['requestType'] = (string)($document['requestType'] ?? '');
+		}
+
+		return $row;
 	}//end row()
 
 	/**

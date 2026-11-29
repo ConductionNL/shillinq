@@ -8401,7 +8401,9 @@ OC.L10N.register(
         "The constituent entity the element belongs to; empty for a jurisdiction-level element.": "De groepsentiteit waar het element bij hoort; leeg voor een element op het niveau van de jurisdictie.",
         "OECD schema folder": "OECD-schemamap",
         "Use an absolute path on the server, starting with /": "Gebruik een absoluut pad op de server, beginnend met /",
-        "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "De map op de server met de OECD XML-schema's die u hebt gedownload (oecd-cbc-v2.0 en oecd-gir-2025-01). Landenrapporten en bijheffingsaangiften worden geweigerd zolang de map ze niet bevat."
+        "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "De map op de server met de OECD XML-schema's die u hebt gedownload (oecd-cbc-v2.0 en oecd-gir-2025-01). Landenrapporten en bijheffingsaangiften worden geweigerd zolang de map ze niet bevat.",
+        "Raise leges request ({amount})": "Leges in rekening brengen ({amount})",
+        "The leges request is on the record.": "Het legesverzoek staat op het record."
     },
     "nplurals=2; plural=(n != 1);"
 )

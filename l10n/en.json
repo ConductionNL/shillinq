@@ -6288,7 +6288,9 @@
         "The constituent entity the element belongs to; empty for a jurisdiction-level element.": "The constituent entity the element belongs to; empty for a jurisdiction-level element.",
         "OECD schema folder": "OECD schema folder",
         "Use an absolute path on the server, starting with /": "Use an absolute path on the server, starting with /",
-        "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them."
+        "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.": "The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.",
+        "Raise leges request ({amount})": "Raise leges request ({amount})",
+        "The leges request is on the record.": "The leges request is on the record."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

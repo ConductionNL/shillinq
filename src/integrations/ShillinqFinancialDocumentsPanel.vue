@@ -30,10 +30,15 @@
 					:key="topAct.id"
 					variant="secondary"
 					:data-testid="`shillinq-${topAct.id}`"
-					@click="openForm(topAct.id)">
+					:disabled="topAct.id === 'raise-leges' && raising"
+					@click="runTopAct(topAct.id)">
 					{{ topAct.label }}
 				</NcButton>
 			</div>
+
+			<p v-if="raiseNotice" class="shillinq-leaf__notice" role="status" data-testid="shillinq-raise-leges-notice">
+				{{ raiseNotice }}
+			</p>
 
 			<form
 				v-if="formFor !== ''"
@@ -236,6 +241,7 @@ import {
 	settleByOtherMeans,
 } from './leafApi.js'
 import { leafHostPanelMixin } from './leafHostPanel.js'
+import { leafRaiseFeeMixin } from './leafRaiseFee.js'
 import { leafReportMixin } from './leafReport.js'
 
 /**
@@ -264,6 +270,7 @@ export const ALL_ACTIONS = [
 	'issue-invoice',
 	'new-quote',
 	'raise-payout',
+	'raise-leges',
 	'request-payment',
 	'credit-invoice',
 	'send-link',
@@ -316,7 +323,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	mixins: [leafReportMixin, leafHostPanelMixin],
+	mixins: [leafReportMixin, leafHostPanelMixin, leafRaiseFeeMixin],
 
 	props: {
 		/** The kinds this placement shows. */
@@ -337,7 +344,10 @@ export default {
 				createQuote: false,
 				creditInvoice: false,
 				raisePayout: false,
+				raiseLeges: false,
 			},
+
+			fee: null,
 
 			loading: false,
 			error: '',
@@ -366,7 +376,7 @@ export default {
 		leafReport() {
 			const actions = this.topActs.map((act) => ({
 				label: act.label,
-				run: () => this.openForm(act.id),
+				run: () => this.runTopAct(act.id),
 			}))
 			return {
 				count: this.visibleRows.length,
@@ -394,8 +404,27 @@ export default {
 				{ id: 'issue-invoice', label: this.issueLabel },
 				{ id: 'new-quote', label: this.newQuoteLabel },
 				{ id: 'raise-payout', label: this.raisePayoutLabel },
+				{ id: 'raise-leges', label: this.raiseLegesLabel },
 			].filter((act) => this.offers(act.id))
 		},
+
+		/**
+		 * Whether the published fee may be raised here: the leaf reports a fee
+		 * with an amount for this record's type and no leges request on it is
+		 * still outstanding, so one click cannot ask twice (REQ-SOPR-008).
+		 *
+		 * @return {boolean} True when the fee can be raised.
+		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 */
+		legesRaisable() {
+			if (this.legesAmount === '') {
+				return false
+			}
+			return this.rows.some((row) => row.kind === 'payment-request'
+				&& row.requestType === 'leges'
+				&& row.paymentState === 'outstanding') === false
+		},
+
 
 		/** @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-003) */
 		newQuoteLabel() {
@@ -542,6 +571,7 @@ export default {
 				apply: (envelope) => {
 					this.rows = Array.isArray(envelope.items) ? envelope.items : []
 					this.acts = { ...this.acts, ...(envelope.acts || {}) }
+					this.fee = envelope.fee || null
 				},
 				failedText: () => t(
 					'shillinq',
@@ -563,6 +593,10 @@ export default {
 				'issue-invoice': 'issueInvoice',
 				'new-quote': 'createQuote',
 				'raise-payout': 'raisePayout',
+				'raise-leges': 'raiseLeges',
+			}
+			if (act === 'raise-leges' && this.legesRaisable === false) {
+				return false
 			}
 			return (
 				grants[act] !== undefined
@@ -650,6 +684,21 @@ export default {
 		 */
 		pageOf(row) {
 			return generateUrl(row.path)
+		},
+
+		/**
+		 * Run one act not tied to a row: raising the published fee needs no
+		 * form, every other act opens its own.
+		 *
+		 * @param {string} act The act.
+		 * @return {Promise<void>|void}
+		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 */
+		runTopAct(act) {
+			if (act === 'raise-leges') {
+				return this.raise()
+			}
+			this.openForm(act)
 		},
 
 		/**

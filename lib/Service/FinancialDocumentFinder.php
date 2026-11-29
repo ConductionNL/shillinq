@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\FinancialDocumentFinderInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
@@ -68,14 +69,36 @@ final class FinancialDocumentFinder implements FinancialDocumentFinderInterface 
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
 	 * @param IAppConfig $appConfig App config, for the register slug.
+	 * @param ?FeeScheduleServiceInterface $feeSchedules The published fee per object type; no fee is reported without it.
 	 *
 	 * @return void
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
+		private readonly ?FeeScheduleServiceInterface $feeSchedules = null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The fee published for the object's type at the desk, or null when it carries none.
+	 *
+	 * @param string $register The object's register.
+	 * @param string $schema The object's schema.
+	 * @param string $objectId The object's id.
+	 *
+	 * @return array<string, mixed>|null The schedule, or null.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function publishedFee(string $register, string $schema, string $objectId): ?array {
+		if ($this->feeSchedules === null) {
+			return null;
+		}
+
+		return (new HostObjectFee(objectService: $this->objectService, feeSchedules: $this->feeSchedules))
+			->forObject(register: $register, schema: $schema, objectId: $objectId);
+	}//end publishedFee()
 
 	/**
 	 * Every document linked to the object, with its schema and whether the caller may read it.
