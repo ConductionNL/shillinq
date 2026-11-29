@@ -805,15 +805,15 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 		$provider = $this->makeAppProvider(
 			appGrants: ['payment.request' => ['dossiq']],
 			enabledApps: ['dossiq'],
-			stored: [$this->storedRequest('pr-1', 'zaak-7', 'captured'), $this->storedRequest('pr-2', 'zaak-9')]
+			stored: [$this->storedRequest(id: 'pr-1', caseId: 'zaak-7', state: 'captured'), $this->storedRequest(id: 'pr-2', caseId: 'zaak-9')]
 		);
 
 		$listed = $provider->listAsApp('dossiq', 'dossiq', 'Zaak', 'zaak-7');
 
-		self::assertSame(['pr-1'], array_column($listed['items'], 'id'));
-		self::assertSame('captured', $listed['items'][0]['state']);
-		self::assertSame(1, $listed['total']);
-		self::assertContains(false, $this->foundWithRbac, 'The requests are read as the system.');
+		self::assertSame(expected: ['pr-1'], actual: array_column($listed['items'], 'id'));
+		self::assertSame(expected: 'captured', actual: $listed['items'][0]['state']);
+		self::assertSame(expected: 1, actual: $listed['total']);
+		self::assertContains(needle: false, haystack: $this->foundWithRbac, message: 'The requests are read as the system.');
 	}//end testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem()
 
 	/**
@@ -830,16 +830,16 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead(string $appId, array $appGrants, array $enabledApps): void {
-		$provider = $this->makeAppProvider(appGrants: $appGrants, enabledApps: $enabledApps, stored: [$this->storedRequest('pr-1', 'reg-42')]);
+		$provider = $this->makeAppProvider(appGrants: $appGrants, enabledApps: $enabledApps, stored: [$this->storedRequest(id: 'pr-1', caseId: 'reg-42')]);
 
 		try {
 			$provider->listAsApp($appId, 'larpinq', 'Registration', 'reg-42');
-			self::fail('The leaf listed requests for an app that is not granted payment.request.');
+			self::fail(message: 'The leaf listed requests for an app that is not granted payment.request.');
 		} catch (RuntimeException $e) {
-			self::assertStringStartsWith('403', $e->getMessage());
+			self::assertStringStartsWith(prefix: '403', string: $e->getMessage());
 		}
 
-		self::assertSame([], $this->foundWithRbac);
+		self::assertSame(expected: [], actual: $this->foundWithRbac);
 	}//end testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead()
 
 	/**
