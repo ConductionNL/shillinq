@@ -30,10 +30,19 @@
 					:key="topAct.id"
 					variant="secondary"
 					:data-testid="`shillinq-${topAct.id}`"
-					@click="openForm(topAct.id)">
+					:disabled="topAct.id === 'raise-leges' && raising"
+					@click="runTopAct(topAct.id)">
 					{{ topAct.label }}
 				</NcButton>
 			</div>
+
+			<p
+				v-if="raiseNotice"
+				class="shillinq-leaf__notice"
+				role="status"
+				data-testid="shillinq-raise-leges-notice">
+				{{ raiseNotice }}
+			</p>
 
 			<form
 				v-if="formFor !== ''"
@@ -230,6 +239,7 @@ import {
 	formatAmount,
 	hostIdentity,
 	issueInvoice,
+	raiseLeges,
 	raisePayout,
 	requestInvoicePayment,
 	sendPaymentLink,
@@ -264,6 +274,7 @@ export const ALL_ACTIONS = [
 	'issue-invoice',
 	'new-quote',
 	'raise-payout',
+	'raise-leges',
 	'request-payment',
 	'credit-invoice',
 	'send-link',
@@ -337,7 +348,12 @@ export default {
 				createQuote: false,
 				creditInvoice: false,
 				raisePayout: false,
+				raiseLeges: false,
 			},
+
+			fee: null,
+			raising: false,
+			raiseNotice: '',
 
 			loading: false,
 			error: '',
@@ -366,7 +382,7 @@ export default {
 		leafReport() {
 			const actions = this.topActs.map((act) => ({
 				label: act.label,
-				run: () => this.openForm(act.id),
+				run: () => this.runTopAct(act.id),
 			}))
 			return {
 				count: this.visibleRows.length,
@@ -394,7 +410,41 @@ export default {
 				{ id: 'issue-invoice', label: this.issueLabel },
 				{ id: 'new-quote', label: this.newQuoteLabel },
 				{ id: 'raise-payout', label: this.raisePayoutLabel },
+				{ id: 'raise-leges', label: this.raiseLegesLabel },
 			].filter((act) => this.offers(act.id))
+		},
+
+		/**
+		 * Whether the published fee may be raised here: the leaf reports a fee
+		 * with an amount for this record's type and no leges request on it is
+		 * still outstanding, so one click cannot ask twice (REQ-SOPR-008).
+		 *
+		 * @return {boolean} True when the fee can be raised.
+		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 */
+		legesRaisable() {
+			if (this.fee === null || typeof this.fee !== 'object'
+				|| formatAmount(this.fee.amount, this.fee.currency) === '') {
+				return false
+			}
+			return this.rows.some((row) => row.kind === 'payment-request'
+				&& row.requestType === 'leges'
+				&& row.paymentState === 'outstanding') === false
+		},
+
+		/**
+		 * The raise act's label, with the amount the clerk will ask for.
+		 *
+		 * @return {string} The label.
+		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 */
+		raiseLegesLabel() {
+			if (this.legesRaisable === false) {
+				return ''
+			}
+			return t('shillinq', 'Raise leges request ({amount})', {
+				amount: formatAmount(this.fee.amount, this.fee.currency),
+			})
 		},
 
 		/** @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-003) */
@@ -542,6 +592,7 @@ export default {
 				apply: (envelope) => {
 					this.rows = Array.isArray(envelope.items) ? envelope.items : []
 					this.acts = { ...this.acts, ...(envelope.acts || {}) }
+					this.fee = envelope.fee || null
 				},
 				failedText: () => t(
 					'shillinq',
@@ -563,6 +614,10 @@ export default {
 				'issue-invoice': 'issueInvoice',
 				'new-quote': 'createQuote',
 				'raise-payout': 'raisePayout',
+				'raise-leges': 'raiseLeges',
+			}
+			if (act === 'raise-leges' && this.legesRaisable === false) {
+				return false
 			}
 			return (
 				grants[act] !== undefined
@@ -650,6 +705,43 @@ export default {
 		 */
 		pageOf(row) {
 			return generateUrl(row.path)
+		},
+
+		/**
+		 * Run one act not tied to a row: raising the published fee needs no
+		 * form, every other act opens its own.
+		 *
+		 * @param {string} act The act.
+		 * @return {Promise<void>|void}
+		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 */
+		runTopAct(act) {
+			if (act === 'raise-leges') {
+				return this.raise()
+			}
+			this.openForm(act)
+		},
+
+		/**
+		 * Raise the published fee as one pending leges request on this record,
+		 * then read the list again so the request shows with its acts
+		 * (REQ-SOPR-008). Only the record is sent: the amount is the schedule's.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 */
+		async raise() {
+			this.raising = true
+			this.raiseNotice = ''
+			try {
+				await raiseLeges(hostIdentity(this.$props))
+				this.raiseNotice = t('shillinq', 'The leges request is on the record.')
+				await this.load()
+			} catch (e) {
+				this.raiseNotice = this.refusal(e)
+			} finally {
+				this.raising = false
+			}
 		},
 
 		/**

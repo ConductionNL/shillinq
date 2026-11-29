@@ -170,8 +170,8 @@ import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import {
 	formatAmount,
-	PAYMENT_REQUESTS_DATA_LEAF,
 	hostIdentity,
+	PAYMENT_REQUESTS_DATA_LEAF,
 	raiseLeges,
 	sendPaymentLink,
 	settleByOtherMeans,
