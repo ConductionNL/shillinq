@@ -284,7 +284,10 @@ class IntegriqPaymentAdapter implements MolliePaymentAdapterInterface {
 			molliePaymentId: (string)($result['providerPaymentId'] ?? ''),
 			checkoutUrl: (string)($result['checkoutUrl'] ?? ''),
 			dormant: false,
-			extras: array_filter(['paymentIntentId' => (string)($result['paymentIntentId'] ?? ''), 'sandbox' => $sandbox], static fn (mixed $value): bool => $value !== false),
+			extras: array_filter(
+				['paymentIntentId' => (string)($result['paymentIntentId'] ?? ''), 'sandbox' => $sandbox],
+				static fn (mixed $value): bool => $value !== false
+			),
 		);
 	}//end paymentResultFrom()
 

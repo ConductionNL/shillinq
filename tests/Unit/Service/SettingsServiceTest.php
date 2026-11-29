@@ -193,7 +193,8 @@ class SettingsServiceTest extends TestCase {
 
 		self::assertSame(expected: '', actual: $this->service->getSettings()[SettingsService::SANDBOX_PAYMENTS_KEY]);
 
-		foreach ([[true, 'true'], ['true', 'true'], ['1', 'true'], [false, 'false'], ['false', 'false'], ['0', 'false'], ['', 'false']] as [$sent, $expected]) {
+		$cases = [[true, 'true'], ['true', 'true'], ['1', 'true'], [false, 'false'], ['false', 'false'], ['0', 'false'], ['', 'false']];
+		foreach ($cases as [$sent, $expected]) {
 			$settings = $this->service->updateSettings(data: [SettingsService::SANDBOX_PAYMENTS_KEY => $sent]);
 			self::assertSame(expected: $expected, actual: $stored[SettingsService::SANDBOX_PAYMENTS_KEY]);
 			self::assertSame(expected: $expected, actual: $settings[SettingsService::SANDBOX_PAYMENTS_KEY]);
