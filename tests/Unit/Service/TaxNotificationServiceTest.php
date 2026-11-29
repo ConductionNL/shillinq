@@ -144,7 +144,13 @@ final class TaxNotificationServiceTest extends TestCase {
 	public function testReminderWindowFollowsTheDaysSetOnTheAdminPage(): void {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === SettingsService::REMINDER_DAYS_KEY ? '14,3' : 'shillinq')
+			static function (string $app, string $key, string $default = ''): string {
+				if ($key === SettingsService::REMINDER_DAYS_KEY) {
+					return '14,3';
+				}
+
+				return 'shillinq';
+			}
 		);
 		$service = new TaxNotificationService(
 			appConfig: $appConfig,

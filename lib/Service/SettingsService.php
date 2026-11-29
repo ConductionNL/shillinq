@@ -210,7 +210,7 @@ class SettingsService implements SettingsServiceInterface {
 		}
 
 		if (isset($data[self::REMINDER_DAYS_KEY]) === true) {
-			$data[self::REMINDER_DAYS_KEY] = ReminderDays::normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
+			$data[self::REMINDER_DAYS_KEY] = (new ReminderDays())->normalise(value: (string)$data[self::REMINDER_DAYS_KEY]);
 		}
 
 		if (array_key_exists(self::SANDBOX_PAYMENTS_KEY, $data) === true) {

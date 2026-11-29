@@ -138,7 +138,7 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	 * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
 	 */
 	private function reminderDays(): array {
-		return ReminderDays::fromStored(
+		return (new ReminderDays())->fromStored(
 			value: $this->appConfig->getValueString(AppIdentity::APP_ID, SettingsService::REMINDER_DAYS_KEY, '')
 		);
 	}//end reminderDays()

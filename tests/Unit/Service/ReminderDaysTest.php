@@ -29,9 +29,9 @@ final class ReminderDaysTest extends TestCase {
 	 * @return void
 	 */
 	public function testStoredValuesFallBackToTheDefault(): void {
-		self::assertSame(expected: [7, 1], actual: ReminderDays::fromStored(value: ''));
-		self::assertSame(expected: [7, 1], actual: ReminderDays::fromStored(value: 'shillinq'));
-		self::assertSame(expected: [30, 14, 2], actual: ReminderDays::fromStored(value: '2,30,14'));
+		self::assertSame(expected: [7, 1], actual: (new ReminderDays())->fromStored(value: ''));
+		self::assertSame(expected: [7, 1], actual: (new ReminderDays())->fromStored(value: 'shillinq'));
+		self::assertSame(expected: [30, 14, 2], actual: (new ReminderDays())->fromStored(value: '2,30,14'));
 	}//end testStoredValuesFallBackToTheDefault()
 
 	/**
@@ -40,9 +40,9 @@ final class ReminderDaysTest extends TestCase {
 	 * @return void
 	 */
 	public function testNormaliseSortsAndDeduplicates(): void {
-		self::assertSame(expected: '14,7,1', actual: ReminderDays::normalise(value: '1, 7 ,14,1'));
-		self::assertSame(expected: '', actual: ReminderDays::normalise(value: '  '));
-		self::assertSame(expected: '366,1', actual: ReminderDays::normalise(value: '1,366'));
+		self::assertSame(expected: '14,7,1', actual: (new ReminderDays())->normalise(value: '1, 7 ,14,1'));
+		self::assertSame(expected: '', actual: (new ReminderDays())->normalise(value: '  '));
+		self::assertSame(expected: '366,1', actual: (new ReminderDays())->normalise(value: '1,366'));
 	}//end testNormaliseSortsAndDeduplicates()
 
 	/**
@@ -53,7 +53,7 @@ final class ReminderDaysTest extends TestCase {
 	public function testNormaliseRefusesWhatIsNotADay(): void {
 		foreach (['0', '-1', '1.5', '367', '7,', 'a', implode(',', range(1, 11))] as $value) {
 			try {
-				ReminderDays::normalise(value: $value);
+				(new ReminderDays())->normalise(value: $value);
 				self::fail(message: 'accepted ' . $value);
 			} catch (InvalidArgumentException $e) {
 				self::assertNotSame(expected: '', actual: $e->getMessage());

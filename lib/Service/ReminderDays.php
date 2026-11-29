@@ -57,14 +57,18 @@ final class ReminderDays {
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
 	 */
-	public static function fromStored(string $value): array {
+	public function fromStored(string $value): array {
 		try {
-			$days = self::parse(value: $value);
+			$days = $this->parse(value: $value);
 		} catch (InvalidArgumentException) {
 			return self::DEFAULT_DAYS;
 		}
 
-		return ($days === [] ? self::DEFAULT_DAYS : $days);
+		if ($days === []) {
+			return self::DEFAULT_DAYS;
+		}
+
+		return $days;
 	}//end fromStored()
 
 	/**
@@ -79,8 +83,8 @@ final class ReminderDays {
 	 *
 	 * @spec openspec/changes/admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
 	 */
-	public static function normalise(string $value): string {
-		return implode(',', self::parse(value: $value));
+	public function normalise(string $value): string {
+		return implode(',', $this->parse(value: $value));
 	}//end normalise()
 
 	/**
@@ -92,7 +96,7 @@ final class ReminderDays {
 	 *
 	 * @throws InvalidArgumentException When a part is not a whole number of days from 1 to 366, or there are too many.
 	 */
-	private static function parse(string $value): array {
+	private function parse(string $value): array {
 		if (trim($value) === '') {
 			return [];
 		}
