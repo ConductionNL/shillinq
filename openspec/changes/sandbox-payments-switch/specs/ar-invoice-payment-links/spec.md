@@ -19,3 +19,9 @@ Shillinq SHALL offer an administrator setting "Sandbox payments", off by default
 - WHEN a payment request of EUR 25.00 is raised
 - THEN the request carries integriq's sandbox checkout as its payment link
 - AND when the payer opens it, the request is recorded as paid
+
+#### Scenario: A capture that cannot be booked is surfaced, not dropped
+
+- GIVEN a payment request raised on an object whose request type has no bookable revenue account
+- WHEN integriq reports the payment as captured
+- THEN the request is in `captured_unapplied` with the reason it could not be booked

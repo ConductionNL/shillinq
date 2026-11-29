@@ -22,3 +22,12 @@ Kind: code. Size S. Dependency of buildiq `forms-fee-on-submit` T07; partner of 
 - [x] Implement
 - [x] Test (PHPUnit)
 - [ ] Live: buildiq `forms-fee-on-submit` T07 walk on a sandbox instance
+
+### Task 3: integriq's status event reaches the request (found live 29 Nov)
+- **spec_ref**: `openspec/changes/sandbox-payments-switch/specs/ar-invoice-payment-links/spec.md#requirement-an-administrator-can-hand-out-the-sandbox-checkout-req-rpl-007`
+- **files**: `lib/Service/PaymentReconciliationService.php`, `lib/Settings/register.d/ar-invoice-payment-links.json`
+- **acceptance_criteria**:
+  - GIVEN integriq's sessionless status event WHEN the request is looked up THEN the organisation scope does not hide it, and the ObjectEntity row OpenRegister returns is read through its serialised form (before: every capture through integriq was skipped, "Cannot use object of type ObjectEntity as array" or not-found)
+  - GIVEN a capture whose receipt cannot be booked WHEN it is reconciled from `pending` THEN the request lands in `captured_unapplied` (before: the lifecycle refused `pending -> captured_unapplied` and the capture was dropped, against REQ-APL-005)
+- [x] Implement
+- [x] Test (PHPUnit; live in a sandbox: raise -> sandbox checkout -> integriq paid -> request captured_unapplied without a ledger)
