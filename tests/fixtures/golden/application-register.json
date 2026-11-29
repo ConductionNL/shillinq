@@ -4167,6 +4167,22 @@
         ]
     ],
     [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Service\\\\Cbcr\\\\CbcXmlDocument'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Service\\\\Cbcr\\\\GirXmlDocument'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
         "registerServiceAlias",
         [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\PeppolDeliveryStatusListenerInterface'",
