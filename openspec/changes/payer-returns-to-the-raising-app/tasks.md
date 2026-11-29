@@ -24,7 +24,7 @@ Kind: code. Size S. Dependency of buildiq `forms-fee-on-submit` T07. Partner of 
   - GIVEN `create` or `createAsApp` with a `returnUrl` THEN the link creator receives it, and the stored request carries no `returnUrl`
 - [x] Implement
 - [x] Test (PHPUnit)
-- [ ] Live: buildiq `forms-fee-on-submit` T07 walk lands on the portal request page as paid
+- [x] Live: buildiq `forms-fee-on-submit` T07 walk lands on the portal request page as paid (29 Nov 2026 18:43Z, NC 34.0.6 on MariaDB behind an https front, OpenRegister main, portaliq#3030, this branch, dossiq `cloud/b-buildiq-dep-payment-state-as-app`, integriq and buildiq development: `tests/e2e/forms-fee-on-submit.spec.ts` 3 passed with `BUILDIQ_E2E_PAY_WALK=1`; before task 4 the page showed no state, because `feeStatus` read `notRequired`)
 
 ### Task 3: An integriq status event raised without a session reaches the request (found live 29 Nov)
 - **spec_ref**: `openspec/changes/payer-returns-to-the-raising-app/specs/ar-invoice-payment-links/spec.md#requirement-the-payer-returns-to-the-app-that-raised-the-request-req-rpl-008`
