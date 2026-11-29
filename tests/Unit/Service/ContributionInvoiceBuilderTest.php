@@ -212,6 +212,79 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 	}//end testRecipientAmountOverridesTheCharge()
 
 	/**
+	 * A charge without a rate stays VAT-exempt, as a school contribution is.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function testAChargeWithoutARateIsExempt(): void {
+		$charge  = $this->builder->normaliseCharge($this->call(), '2026-09-27');
+		$invoice = $this->builder->buildInvoice($charge, 60.0, 'cm-1', ['type' => 'learner', 'id' => 'child-a'], 'ctb-20261001-1a2b3c4d', 1);
+
+		self::assertSame(0.0, $charge['vatRate']);
+		self::assertSame(60.0, $this->builder->grossFor($charge, 60.0));
+		self::assertSame(60.0, $invoice['netAmount']);
+		self::assertSame(0.0, $invoice['vatAmount']);
+		self::assertSame(60.0, $invoice['grossAmount']);
+		self::assertSame('E', $invoice['invoiceLines'][0]['vatCategory']);
+		self::assertSame(0.0, $invoice['invoiceLines'][0]['vatRate']);
+	}//end testAChargeWithoutARateIsExempt()
+
+	/**
+	 * A course price of 450 excluding 21 percent VAT is invoiced as 450 net,
+	 * 94.50 VAT and 544.50 gross, on one standard-rated line.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function testAChargeWithARateCarriesTheVat(): void {
+		$charge = $this->builder->normaliseCharge(
+			$this->call(
+				[
+					'chargeable' => ['app' => 'learniq', 'type' => 'course-booking', 'register' => 'learniq', 'schema' => 'course-booking', 'id' => 'bk-1'],
+					'kind' => 'other',
+					'description' => 'Cursus VCA Basis',
+					'amount' => 450,
+					'vatRate' => '21',
+					'voluntary' => false,
+				]
+			),
+			'2026-11-29'
+		);
+		$invoice = $this->builder->buildInvoice($charge, 450.0, 'cm-1', ['type' => 'customer', 'id' => 'cm-1'], 'ctb-20261129-1a2b3c4d', 1);
+
+		self::assertSame(21.0, $charge['vatRate']);
+		self::assertSame(94.5, $this->builder->vatFor($charge, 450.0));
+		self::assertSame(544.5, $this->builder->grossFor($charge, 450.0));
+		self::assertSame(450.0, $invoice['netAmount']);
+		self::assertSame(94.5, $invoice['vatAmount']);
+		self::assertSame(544.5, $invoice['grossAmount']);
+		self::assertSame('S', $invoice['invoiceLines'][0]['vatCategory']);
+		self::assertSame(21.0, $invoice['invoiceLines'][0]['vatRate']);
+		self::assertSame(450.0, $invoice['invoiceLines'][0]['netAmount']);
+	}//end testAChargeWithARateCarriesTheVat()
+
+	/**
+	 * A rate that is not a percentage refuses the call whole.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 */
+	public function testAMalformedRateIsRefused(): void {
+		foreach (['abc', -1, 101, true] as $rate) {
+			try {
+				$this->builder->normaliseCharge($this->call(['vatRate' => $rate]), '2026-09-27');
+				self::fail('A vatRate of ' . var_export($rate, true) . ' was accepted.');
+			} catch (InvalidArgumentException $e) {
+				self::assertStringContainsString('vatRate', $e->getMessage());
+			}
+		}
+	}//end testAMalformedRateIsRefused()
+
+	/**
 	 * The request stands on the chargeable, names the owning app and the
 	 * child, and is backed by the invoice (REQ-SCON-004).
 	 *

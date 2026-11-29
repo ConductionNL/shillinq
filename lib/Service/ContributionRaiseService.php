@@ -183,6 +183,8 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 * @param array<int, array<string, mixed>> $existing Requests on the chargeable, grown here.
 	 *
 	 * @return array<string, mixed> The result, without its index.
+	 *
+	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	private function raiseOne(
 		array $charge,
@@ -216,12 +218,15 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			}
 
 			$amount = $this->builder->amountFor(charge: $charge, recipient: $recipient);
+			// The request asks the amount including VAT; the invoice carries
+			// the amount and the VAT on it apart (REQ-SCON-015).
+			$gross = $this->builder->grossFor(charge: $charge, net: $amount);
 
 			// Check the request before the invoice is written, so a refusal never
 			// leaves an invoice behind that nothing can pay.
 			$probe = $this->builder->buildRequest(
 				charge: $charge,
-				amount: $amount,
+				amount: $gross,
 				customerMasterId: $customerId,
 				beneficiary: $beneficiary,
 				invoiceId: 'pending-invoice',
