@@ -222,7 +222,7 @@ class ShillinqToolProviderTest extends TestCase {
 			$this->assertNotSame('', $tool['description']);
 			$this->assertSame('object', $tool['inputSchema']['type']);
 			$this->assertContains($tool['scope'], ['read', 'create', 'update', 'delete'], $tool['id']);
-			$this->assertContains($tool['reach'] ?? null, ['self', 'user', 'instance', 'external'], $tool['id']);
+			$this->assertContains(needle: $tool['reach'] ?? null, haystack: ['self', 'user', 'instance', 'external'], message: $tool['id']);
 			if ($tool['scope'] === 'read') {
 				$this->assertTrue($tool['readOnlyHint'], $tool['id']);
 				continue;
@@ -246,10 +246,10 @@ class ShillinqToolProviderTest extends TestCase {
 			$this->provider->getTools(),
 			static fn (array $tool): bool => $tool['scope'] === 'read'
 		));
-		$this->assertNotSame([], $reads);
+		$this->assertNotSame(expected: [], actual: $reads);
 
 		foreach ($reads as $tool) {
-			$this->assertSame('user', $tool['reach'] ?? null, $tool['id']);
+			$this->assertSame(expected: 'user', actual: $tool['reach'] ?? null, message: $tool['id']);
 		}
 	}//end testEveryReadDeclaresUserReach()
 
