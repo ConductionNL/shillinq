@@ -47,6 +47,7 @@
 
 ## 7. Handover
 
-- [ ] 7.1 Give the dossiq lane its half: a case type declaring a fee and its charged channels, a case naming its contract, and the payment state read from shillinq.
+- [x] 7.1 Give the dossiq lane its half: a case type declaring a fee and its charged channels, a case naming its contract, and the payment state read from shillinq. Taken and shipped by dossiq `fees-and-payments-on-the-case` (archived 2026-10-07): dossiq `financial-integration` REQ-FEE-01 consumes this schedule per channel instead of restating amounts (scenario "the balie and the portal cost different amounts"), REQ-FEE-02 reads the payment state from shillinq as a projection that reads stale rather than paid, REQ-FEE-05 lets a case name its contract here without copying its term or costs.
 - [ ] 7.2 Confirm with the portaliq lane that the checkout still fits a channel-dependent amount.
+  - Found 29 Nov (help-dossiq-1): portaliq's checkout (`PortalFee`, archived `intake-pay-on-submit` T03) charges the case type's fee declaration, or the published form's own fee, read on the server; it does not read this schedule's `portal` amount. Whether that declaration is filled from the schedule's portal amount, so the portal and the raised payment request cannot differ, is the portaliq lane's to confirm (FINISH-ORDER decision 29 Nov 20:27Z keeps the case type's fee as the portal default).
 - [ ] 7.3 Tick this change in `competitor-parity-2026-09/tasks.md` when it archives.
