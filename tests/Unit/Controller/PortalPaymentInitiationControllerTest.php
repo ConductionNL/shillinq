@@ -332,6 +332,28 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	}//end testAParentAssertionPassesTheAudienceGate()
 
 	/**
+	 * An employer's assertion passes the audience gate, so an employer can pay
+	 * an invoice billed to their organisation (REQ-SPC-023).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 */
+	public function testAnEmployerAssertionPassesTheAudienceGate(): void {
+		$this->wireRequest(
+			header: $this->mintAssertion(secret: self::SECRET, overrides: ['audience' => 'employer']),
+			invoiceId: self::INVOICE_ID
+		);
+		$this->sessionService->expects($this->once())->method('initiate')->willReturn(
+			PortalPaymentSessionResult::success(checkoutUrl: 'https://mollie.example/checkout/tr_e')
+		);
+
+		$response = $this->controller->initiate();
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+	}//end testAnEmployerAssertionPassesTheAudienceGate()
+
+	/**
 	 * Wire a request whose body carries these params.
 	 *
 	 * @param string $header The X-Portal-Subject header value.

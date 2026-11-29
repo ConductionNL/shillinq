@@ -109,12 +109,13 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 
 	/**
 	 * The audiences this flow serves: customers, and parents paying a school
-	 * contribution (REQ-SCON-010). Any other assertion is refused upstream by
+	 * contribution (REQ-SCON-010), and employers paying an invoice billed to
+	 * their organisation (REQ-SPC-023). Any other assertion is refused upstream by
 	 * the controller, and the service re-checks defensively.
 	 *
 	 * @var array<int, string>
 	 */
-	private const PAYING_AUDIENCES = ['customer', 'parent'];
+	private const PAYING_AUDIENCES = ['customer', 'parent', 'employer'];
 
 	/**
 	 * The webhook route name (shillinq.paymentRequestWebhook.handle) — an

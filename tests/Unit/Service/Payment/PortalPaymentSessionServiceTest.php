@@ -766,6 +766,31 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	}//end testAParentPaysAnIssuedContributionInvoice()
 
 	/**
+	 * An employer pays an issued invoice billed to their organisation through
+	 * the same flow (REQ-SPC-023).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 */
+	public function testAnEmployerPaysAnIssuedInvoice(): void {
+		$this->seedParentContribution();
+		// The employer's own portal account carries the claim the raise linked.
+		$this->objectService->data['portaliq']['portalAccount'][0]['audience'] = 'employer';
+		$this->provider->method('createSession')->willReturn(
+			new PaymentSessionResult(dormant: false, checkoutUrl: 'https://mollie.example/checkout/tr_e', paymentIntentId: 'tr_e')
+		);
+
+		$result = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'employer']), target: self::INVOICE_ID);
+
+		self::assertSame(expected: 'ok', actual: $result->status);
+
+		// The same subject under another audience has no account, so it may not pay.
+		$parent = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'parent']), target: self::INVOICE_ID);
+		self::assertNotSame(expected: 'ok', actual: $parent->status);
+	}//end testAnEmployerPaysAnIssuedInvoice()
+
+	/**
 	 * After a failed attempt the fresh request keeps the contribution
 	 * reference, so the settled signal still names the owning app, and its
 	 * amount comes from `grossAmount` (REQ-SCON-010).

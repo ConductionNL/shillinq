@@ -153,7 +153,7 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	public function testGetAudiencesReturnsCustomerSupplierAccountantParent(): void {
 		$this->assertSame(
-			['customer', 'supplier', 'accountant', 'parent'],
+			['customer', 'supplier', 'accountant', 'parent', 'employer'],
 			$this->provider->getAudiences()
 		);
 
@@ -208,6 +208,7 @@ class PortalContributionProviderTest extends TestCase {
 		$groups = [
 			'customer' => 'Bestellingen en facturen',
 			'parent' => 'Schoolbijdragen',
+			'employer' => 'Facturen',
 			'supplier' => 'Opdrachten en facturen',
 			'accountant' => 'Administratie',
 		];
@@ -903,6 +904,33 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame('pay', $manifest['actions'][0]['id']);
 		self::assertSame('/apps/shillinq/api/portal/payments/initiate', $manifest['actions'][0]['endpoint']);
 	}//end testTheParentManifestListsTheContributionInvoicesAndThePayAction()
+
+	/**
+	 * An employer sees the invoices billed to their organisation and the
+	 * requests on them, scoped by the customerMasterId claim, with only the
+	 * pay action: no quotes, orders or contracts, no voluntary notice and no
+	 * decline (REQ-SPC-023).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 */
+	public function testTheEmployerManifestListsTheInvoicesAndThePayAction(): void {
+		$manifest = $this->provider->getContribution(subject: ['audience' => 'employer']);
+
+		self::assertIsArray(actual: $manifest);
+		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['collections'], 'id'));
+		foreach ($manifest['collections'] as $collection) {
+			self::assertSame(expected: 'customerMasterId', actual: $collection['scopeClaim']);
+			self::assertArrayNotHasKey(key: 'noticeField', array: $collection);
+		}
+
+		$customer = $this->collectionsById(manifest: $this->provider->getContribution(subject: self::CUSTOMER_SUBJECT));
+		self::assertSame(expected: $customer['salesInvoices'], actual: $manifest['collections'][0]);
+		self::assertSame(expected: ['pay'], actual: array_column($manifest['actions'], 'id'));
+		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
+	}//end testTheEmployerManifestListsTheInvoicesAndThePayAction()
 
 	/**
 	 * A parent can answer the voluntary reminder with "I will not pay": the
