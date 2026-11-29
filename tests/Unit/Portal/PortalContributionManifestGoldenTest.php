@@ -54,6 +54,7 @@ final class PortalContributionManifestGoldenTest extends TestCase {
 			'supplier'   => [['audience' => 'supplier']],
 			'accountant' => [['audience' => 'accountant']],
 			'parent'     => [['audience' => 'parent']],
+			'employer'   => [['audience' => 'employer']],
 			'unknown'    => [['audience' => 'employee']],
 			'none'       => [[]],
 		];

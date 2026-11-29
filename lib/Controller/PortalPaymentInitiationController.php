@@ -61,12 +61,13 @@ use Throwable;
 class PortalPaymentInitiationController extends Controller {
 	/**
 	 * The audiences this receiver serves: customers, and parents paying a
-	 * school contribution (REQ-SCON-010). Any other audience is refused before
+	 * school contribution (REQ-SCON-010), and employers paying an invoice
+	 * billed to their organisation (REQ-SPC-023). Any other audience is refused before
 	 * any OpenRegister read (REQ-SPPI-002).
 	 *
 	 * @var array<int, string>
 	 */
-	private const PAYING_AUDIENCES = ['customer', 'parent'];
+	private const PAYING_AUDIENCES = ['customer', 'parent', 'employer'];
 
 	/**
 	 * Constructor.

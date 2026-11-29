@@ -119,6 +119,15 @@ class PortalContributionProvider {
 	private const PARENT_ACTIONS = ['pay'];
 
 	/**
+	 * The collections an employer sees: the invoices billed to their
+	 * organisation (an academy course booked for an employee) and the payment
+	 * requests on them.
+	 *
+	 * @var array<int, string>
+	 */
+	private const EMPLOYER_COLLECTIONS = ['salesInvoices', 'paymentRequests'];
+
+	/**
 	 * The parent-only `decline` action, "I will not pay", for a voluntary
 	 * contribution (REQ-SCON-013).
 	 *
@@ -641,6 +650,7 @@ class PortalContributionProvider {
 			'supplier',
 			'accountant',
 			'parent',
+			'employer',
 		];
 
 	}//end getAudiences()
@@ -685,6 +695,7 @@ class PortalContributionProvider {
 			'supplier' => $this->supplierManifest(),
 			'accountant' => $this->accountantManifest(),
 			'parent' => $this->parentManifest(),
+			'employer' => $this->employerManifest(),
 			default => null,
 		};
 		if ($manifest === null) {
@@ -809,6 +820,41 @@ class PortalContributionProvider {
 
 		return $manifest;
 	}//end parentManifest()
+
+	/**
+	 * The employer manifest: the invoices billed to the employer's
+	 * organisation and the payment requests on them, with the `pay` action
+	 * (REQ-SPC-023).
+	 *
+	 * An employer signs in with audience `employer` (learniq's academy
+	 * bookings, billed through the contribution raise with the employer as the
+	 * debtor). It reuses the customer's AR collections and their scoping on
+	 * the `customerMasterId` claim the raise links, without the customer's
+	 * quotes, orders and contracts and without the parent's voluntary notice.
+	 *
+	 * @return array<string, mixed> The employer manifest.
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 */
+	private function employerManifest(): array {
+		$manifest = self::CUSTOMER_MANIFEST;
+
+		$manifest['label'] = 'Facturen';
+		$manifest['collections'] = array_values(
+			array_filter(
+				$manifest['collections'],
+				static fn (array $collection): bool => in_array($collection['id'], self::EMPLOYER_COLLECTIONS, true)
+			)
+		);
+		$manifest['actions'] = array_values(
+			array_filter(
+				$manifest['actions'],
+				static fn (array $action): bool => in_array($action['id'], self::PARENT_ACTIONS, true)
+			)
+		);
+
+		return $manifest;
+	}//end employerManifest()
 
 	/**
 	 * The customer collections a parent sees, reworded and re-fielded.
