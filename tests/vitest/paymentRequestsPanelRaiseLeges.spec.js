@@ -56,8 +56,8 @@ describe('payment requests panel: Raise leges request', () => {
 		vm.fee = FEE
 
 		expect(vm.canRaiseLeges).toBe(true)
-		expect(vm.raiseLabel).toContain('Raise leges request (')
-		expect(vm.raiseLabel).toContain('125,50')
+		expect(vm.raiseLegesLabel).toContain('Raise leges request (')
+		expect(vm.raiseLegesLabel).toContain('125,50')
 	})
 
 	it('is not offered without a fee, or while a leges request stands open', () => {

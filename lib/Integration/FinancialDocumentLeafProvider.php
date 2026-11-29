@@ -60,7 +60,6 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 	 * @param PaymentActionAuthorizerInterface $authorizer Which acts the caller holds, so the panel offers only those.
 	 * @param FinancialDocumentActionsInterface $actions Issue an invoice and request payment of one.
 	 * @param FinancialDocumentAuthoringInterface $authoring Start a quote, credit an invoice and raise a payout.
-	 * @param ?HostObjectFee $hostFee The fee published for the object's type; none reported when absent.
 	 *
 	 * @return void
 	 */
@@ -70,7 +69,6 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 		private readonly PaymentActionAuthorizerInterface $authorizer,
 		private readonly FinancialDocumentActionsInterface $actions,
 		private readonly FinancialDocumentAuthoringInterface $authoring,
-		private readonly ?HostObjectFee $hostFee = null,
 	) {
 	}//end __construct()
 
@@ -228,7 +226,7 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 				'raisePayout' => $this->authorizer->may(FinancialDocumentAuthoringInterface::ACTION_RAISE_PAYOUT),
 				'raiseLeges' => $this->authorizer->may(PaymentActionAuthorizerInterface::ACTION_REQUEST),
 			],
-			'fee' => $this->hostFee?->forObject(register: $register, schema: $schema, objectId: $objectId),
+			'fee' => $this->finder->publishedFee(register: $register, schema: $schema, objectId: $objectId),
 		];
 	}//end list()
 

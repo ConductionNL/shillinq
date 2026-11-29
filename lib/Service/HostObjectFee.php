@@ -7,8 +7,8 @@
  * next to their rows so a desk reads the tariff on the record instead of in a
  * verordening, and can raise it in one click (REQ-SOPR-008).
  *
- * @category Integration
- * @package  OCA\Shillinq\Integration
+ * @category Service
+ * @package  OCA\Shillinq\Service
  *
  * @author    Conduction Development Team <info@conduction.nl>
  * @copyright 2026 Conduction B.V.
@@ -24,7 +24,7 @@
 
 declare(strict_types=1);
 
-namespace OCA\Shillinq\Integration;
+namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;

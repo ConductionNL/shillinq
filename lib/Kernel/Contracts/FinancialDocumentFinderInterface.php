@@ -49,4 +49,17 @@ interface FinancialDocumentFinderInterface {
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
 	 */
 	public function onObject(string $register, string $schema, string $objectId): array;
+
+	/**
+	 * The fee published for the object's type at the desk, or null when it carries none.
+	 *
+	 * @param string $register The object's register.
+	 * @param string $schema The object's schema.
+	 * @param string $objectId The object's id.
+	 *
+	 * @return array<string, mixed>|null The schedule, or null.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function publishedFee(string $register, string $schema, string $objectId): ?array;
 }//end interface

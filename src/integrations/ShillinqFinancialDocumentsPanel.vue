@@ -36,11 +36,7 @@
 				</NcButton>
 			</div>
 
-			<p
-				v-if="raiseNotice"
-				class="shillinq-leaf__notice"
-				role="status"
-				data-testid="shillinq-raise-leges-notice">
+			<p v-if="raiseNotice" class="shillinq-leaf__notice" role="status" data-testid="shillinq-raise-leges-notice">
 				{{ raiseNotice }}
 			</p>
 
@@ -239,13 +235,13 @@ import {
 	formatAmount,
 	hostIdentity,
 	issueInvoice,
-	raiseLeges,
 	raisePayout,
 	requestInvoicePayment,
 	sendPaymentLink,
 	settleByOtherMeans,
 } from './leafApi.js'
 import { leafHostPanelMixin } from './leafHostPanel.js'
+import { leafRaiseLegesMixin } from './leafRaiseLeges.js'
 import { leafReportMixin } from './leafReport.js'
 
 /**
@@ -327,7 +323,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	mixins: [leafReportMixin, leafHostPanelMixin],
+	mixins: [leafReportMixin, leafHostPanelMixin, leafRaiseLegesMixin],
 
 	props: {
 		/** The kinds this placement shows. */
@@ -352,8 +348,6 @@ export default {
 			},
 
 			fee: null,
-			raising: false,
-			raiseNotice: '',
 
 			loading: false,
 			error: '',
@@ -423,8 +417,7 @@ export default {
 		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		legesRaisable() {
-			if (this.fee === null || typeof this.fee !== 'object'
-				|| formatAmount(this.fee.amount, this.fee.currency) === '') {
+			if (this.legesAmount === '') {
 				return false
 			}
 			return this.rows.some((row) => row.kind === 'payment-request'
@@ -432,20 +425,6 @@ export default {
 				&& row.paymentState === 'outstanding') === false
 		},
 
-		/**
-		 * The raise act's label, with the amount the clerk will ask for.
-		 *
-		 * @return {string} The label.
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
-		 */
-		raiseLegesLabel() {
-			if (this.legesRaisable === false) {
-				return ''
-			}
-			return t('shillinq', 'Raise leges request ({amount})', {
-				amount: formatAmount(this.fee.amount, this.fee.currency),
-			})
-		},
 
 		/** @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-003) */
 		newQuoteLabel() {
@@ -720,28 +699,6 @@ export default {
 				return this.raise()
 			}
 			this.openForm(act)
-		},
-
-		/**
-		 * Raise the published fee as one pending leges request on this record,
-		 * then read the list again so the request shows with its acts
-		 * (REQ-SOPR-008). Only the record is sent: the amount is the schedule's.
-		 *
-		 * @return {Promise<void>}
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
-		 */
-		async raise() {
-			this.raising = true
-			this.raiseNotice = ''
-			try {
-				await raiseLeges(hostIdentity(this.$props))
-				this.raiseNotice = t('shillinq', 'The leges request is on the record.')
-				await this.load()
-			} catch (e) {
-				this.raiseNotice = this.refusal(e)
-			} finally {
-				this.raising = false
-			}
 		},
 
 		/**

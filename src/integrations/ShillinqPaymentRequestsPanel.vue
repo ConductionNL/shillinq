@@ -31,23 +31,21 @@
 				{{ feeLine }}
 			</p>
 
-			<div v-if="canRaiseLeges" class="shillinq-leaf__actions">
+			<div v-if="canRaiseLeges || raiseNotice" class="shillinq-leaf__actions">
 				<NcButton
+					v-if="canRaiseLeges"
 					:disabled="raising"
 					variant="primary"
 					data-testid="shillinq-raise-leges"
 					@click="raise">
-					{{ raiseLabel }}
+					{{ raiseLegesLabel }}
 				</NcButton>
+				<span
+					v-if="raiseNotice"
+					class="shillinq-leaf__notice"
+					role="status"
+					data-testid="shillinq-raise-leges-notice">{{ raiseNotice }}</span>
 			</div>
-
-			<p
-				v-if="raiseNotice"
-				class="shillinq-leaf__notice"
-				role="status"
-				data-testid="shillinq-raise-leges-notice">
-				{{ raiseNotice }}
-			</p>
 
 			<p
 				v-if="onlinePaymentOff"
@@ -170,13 +168,12 @@ import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon } from '@nextcloud/vue'
 import {
 	formatAmount,
-	hostIdentity,
 	PAYMENT_REQUESTS_DATA_LEAF,
-	raiseLeges,
 	sendPaymentLink,
 	settleByOtherMeans,
 } from './leafApi.js'
 import { leafHostPanelMixin } from './leafHostPanel.js'
+import { leafRaiseLegesMixin } from './leafRaiseLeges.js'
 import { leafReportMixin } from './leafReport.js'
 
 /**
@@ -199,7 +196,7 @@ export default {
 		NcLoadingIcon,
 	},
 
-	mixins: [leafReportMixin, leafHostPanelMixin],
+	mixins: [leafReportMixin, leafHostPanelMixin, leafRaiseLegesMixin],
 
 	data() {
 		return {
@@ -209,8 +206,6 @@ export default {
 			loading: false,
 			error: '',
 			busyId: '',
-			raising: false,
-			raiseNotice: '',
 			settleFor: '',
 			notices: {},
 			settleForm: {
@@ -353,25 +348,13 @@ export default {
 		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		canRaiseLeges() {
-			if (this.feeLine === '') {
+			if (this.legesAmount === '') {
 				return false
 			}
 			return this.requests.some((request) => request.requestType === 'leges'
 				&& CLOSED_STATES.includes(String(request.state || '')) === false) === false
 		},
 
-		/**
-		 * The action's label, with the amount the clerk will ask for.
-		 *
-		 * @return {string} The label.
-		 *
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
-		 */
-		raiseLabel() {
-			return t('shillinq', 'Raise leges request ({amount})', {
-				amount: formatAmount(this.fee.amount, this.fee.currency),
-			})
-		},
 	},
 
 	mounted() {
@@ -493,29 +476,6 @@ export default {
 		 */
 		closeSettle() {
 			this.settleFor = ''
-		},
-
-		/**
-		 * Raise the published fee as one pending leges request on this record,
-		 * then read the list again so the panel shows it with its link
-		 * (REQ-SOPR-008).
-		 *
-		 * @return {Promise<void>}
-		 *
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
-		 */
-		async raise() {
-			this.raising = true
-			this.raiseNotice = ''
-			try {
-				await raiseLeges(hostIdentity(this.$props))
-				this.raiseNotice = t('shillinq', 'The leges request is on the record.')
-				await this.load()
-			} catch (e) {
-				this.raiseNotice = this.refusal(e)
-			} finally {
-				this.raising = false
-			}
 		},
 
 		/**
