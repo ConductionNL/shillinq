@@ -184,7 +184,7 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 *
 	 * @return array<string, mixed> The result, without its index.
 	 *
-	 * @spec openspec/changes/contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
+	 * @spec openspec/changes/archive/2026-11-29-contribution-vat-rate/specs/school-contributions/spec.md (REQ-SCON-015)
 	 */
 	private function raiseOne(
 		array $charge,
