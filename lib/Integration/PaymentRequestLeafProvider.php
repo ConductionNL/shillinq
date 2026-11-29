@@ -231,10 +231,58 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * this leaf returns every request on the object and filters nothing yet.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
-		$register = (string) $ref->register;
-		$schema = (string) $ref->schema;
-		$objectId = $ref->id;
-		$requests = $this->requestsOn(register: $register, schema: $schema, objectId: $objectId, asSystem: false);
+		return $this->listed(register: (string) $ref->register, schema: (string) $ref->schema, objectId: $ref->id, asSystem: false);
+	}//end list()
+
+	/**
+	 * The requests standing on an app's own host object, read as the system
+	 * because there may be no user: the case app reading the payment state of
+	 * a case a resident filed through the portal, or its job that projects
+	 * that state with a service account outside the request's organisation.
+	 *
+	 * The app must be granted `payment.request` in `paymentActionApps` and be
+	 * enabled, the same grant createAsApp() writes those requests under; a
+	 * signed-in administrator does not lend it. Like createAsApp() this is not
+	 * part of IntegrationProvider, so OpenRegister's HTTP route never reaches
+	 * it: the app id comes from PHP in the calling app, never from a request.
+	 *
+	 * @param string $appId The calling app's id, for example `dossiq`.
+	 * @param string $register The host object's register.
+	 * @param string $schema The host object's schema.
+	 * @param string $objectId The host object's id.
+	 *
+	 * @return array<string, mixed> The same `{items, total, nextCursor, fee, onlinePayment}` envelope as list().
+	 *
+	 * @throws RuntimeException When the app is not granted payment.request or is not enabled; nothing is read.
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 */
+	public function listAsApp(string $appId, string $register, string $schema, string $objectId): array {
+		if ($this->appGrant->allows(appId: $appId, action: self::ACTION_REQUEST) === false) {
+			throw new RuntimeException('403 This app is not granted the payment.request action (paymentActionApps).');
+		}
+
+		return $this->listed(register: $register, schema: $schema, objectId: $objectId, asSystem: true);
+	}//end listAsApp()
+
+	/**
+	 * The list envelope of the requests on one host object.
+	 *
+	 * @param string $register The host object's register.
+	 * @param string $schema The host object's schema.
+	 * @param string $objectId The host object's id.
+	 * @param bool $asSystem Read without the caller's rights and organisation (an app caller).
+	 *
+	 * @return array<string, mixed> The `{items, total, nextCursor, fee, onlinePayment}` envelope.
+	 *
+	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
+	 * is data the caller decides, not a mode that changes what the method does.
+	 */
+	private function listed(string $register, string $schema, string $objectId, bool $asSystem): array {
+		$requests = $this->requestsOn(register: $register, schema: $schema, objectId: $objectId, asSystem: $asSystem);
 
 		$projected = [];
 		foreach ($requests as $request) {
@@ -281,7 +329,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 			'fee' => $this->feeFor(register: $register, schema: $schema, objectId: $objectId),
 			'onlinePayment' => $this->onlinePayment(),
 		];
-	}//end list()
+	}//end listed()
 
 	/**
 	 * Whether a payment link can be created: a live payment adapter is bound.

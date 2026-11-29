@@ -69,4 +69,21 @@ interface PaymentRequestLeafProviderInterface {
 	 * @spec openspec/changes/arinvoice-lines-and-portal-amounts/specs/portal-payment-initiation/spec.md (REQ-SPPI-008)
 	 */
 	public function create(ObjectRef $ref, array $payload): array;
+
+	/**
+	 * The requests standing on an app's own host object, read as the system,
+	 * for an enabled app granted `payment.request` (REQ-SOPR-012).
+	 *
+	 * @param string $appId The calling app's id.
+	 * @param string $register The host object's register.
+	 * @param string $schema The host object's schema.
+	 * @param string $objectId The host object's id.
+	 *
+	 * @return array<string, mixed> The same envelope as list().
+	 *
+	 * @throws RuntimeException When the app is not granted payment.request or is not enabled.
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 */
+	public function listAsApp(string $appId, string $register, string $schema, string $objectId): array;
 }//end interface
