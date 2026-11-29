@@ -20,7 +20,10 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T3.
   - GIVEN the same subject under an audience whose account does not carry it THEN it is refused
 - [x] Implement
 - [x] Test (PHPUnit)
-- [ ] Live: learniq `academy-invoices-on-the-portal` T3 walk with portaliq's employer audience
+- [x] Live: learniq `academy-invoices-on-the-portal` T3 walk with portaliq's employer audience
+  - Walked 29 Nov 2026 in the sandbox (Nextcloud 34.0.6, MariaDB, OpenRegister main, shillinq/portaliq/learniq/integriq development; shillinq `sandbox_payments` on, an integriq log-provider payment source). learniq's own raise (`BookingInvoiceRequest::requestFor()`) on confirmed booking I-2026-0412 (3 x F-gassen: herhaling en examen, EUR 450 excl. 21% VAT) for Jansen Installatietechniek BV, KvK 09412000: one issued ARInvoice of EUR 1,633.50 (1,350.00 + 283.50 VAT) on the customer registered with that KvK number, booking `invoiceRef` stored with `invoiceStatus` open. An employer portal session for KvK 09412000 (minted through portaliq's `issueSession()` with provider eherkenning, as a broker login does) lists that invoice and its payment request under "Facturen"; a session for KvK 12345678 lists neither.
+  - Found live and fixed here: OpenRegister answers `findAll()` with ObjectEntity rows, so `PortalSubjectResolver::idsOfCompany()` found no customer for any company and every employer pay was refused, `firstAccountClaims()` read an entity as an array, and `PortalPaymentSessionService::pendingPaymentRequest()` returned the entity (TypeError, 502) and `mintOrReusePaymentRequest()` cast a saved entity to an array. With the fix, pay for KvK 09412000 answers the sandbox checkout, pay for KvK 12345678 answers 403.
+  - Not verified: the settled edge (invoice paid, booking `invoiceStatus` paid). The sandbox return captures the payment request, but `PaymentReconciliationService` reads the invoice in the caller's organisation (pinned in d57d1095f) and the return has no user, so the request ends `captured_unapplied`. Queued as a question for Ruben (COORDINATOR-QUEUE.md, 29 Nov 2026).
 
 ### Task 3: The employer's invoices follow the session company
 - **spec_ref**: `openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
