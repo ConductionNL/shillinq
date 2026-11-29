@@ -14,3 +14,7 @@ Decided 29 Nov 2026 (coordinator, delegated by Ruben, option (a) of the learniq 
 ## Out of scope
 
 The employer audience itself in portaliq and learniq's raise (learniq T2/T3).
+
+## Update 29 Nov 2026: scoped by the session company
+
+The per-account scope above was the stopgap until portaliq could scope by the eHerkenning company (decision 29 Nov 2026, b-shillinq 04:24:23Z option (a)). portaliq#2985 added `scopeClaim: "session.kvk"`, so the employer's collections and `pay` now follow the KVK number of the company the session signs in for, through `CustomerMaster.kvkNumber` (task 3).

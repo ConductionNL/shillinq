@@ -921,14 +921,22 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertIsArray(actual: $manifest);
 		self::assertSame(expected: 'Facturen', actual: $manifest['label']);
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['collections'], 'id'));
+		$join = ['register' => 'shillinq', 'schema' => 'CustomerMaster', 'scopeField' => 'kvkNumber', 'targetField' => 'id', 'match' => 'scopeField'];
 		foreach ($manifest['collections'] as $collection) {
-			self::assertSame(expected: 'customerMasterId', actual: $collection['scopeClaim']);
+			self::assertSame(expected: 'session.kvk', actual: $collection['scopeClaim']);
+			self::assertSame(expected: $join, actual: $collection['via']);
 			self::assertArrayNotHasKey(key: 'noticeField', array: $collection);
 		}
 
+		self::assertSame(expected: ['customerId', 'debtor.customerMasterId'], actual: array_column($manifest['collections'], 'scopeField'));
+
 		$customer = $this->collectionsById(manifest: $this->provider->getContribution(subject: self::CUSTOMER_SUBJECT));
-		self::assertSame(expected: $customer['salesInvoices'], actual: $manifest['collections'][0]);
+		$invoices = $manifest['collections'][0];
+		unset($invoices['via']);
+		self::assertSame(expected: ['scopeClaim' => 'session.kvk'] + $customer['salesInvoices'], actual: ['scopeClaim' => 'session.kvk'] + $invoices);
 		self::assertSame(expected: ['pay'], actual: array_column($manifest['actions'], 'id'));
+		self::assertSame(expected: 'session.kvk', actual: $manifest['actions'][0]['scopeClaim']);
+		self::assertSame(expected: 'customerMasterId', actual: $customer['salesInvoices']['scopeClaim']);
 		self::assertSame(expected: ['salesInvoices', 'paymentRequests'], actual: array_column($manifest['pages'], 'id'));
 	}//end testTheEmployerManifestListsTheInvoicesAndThePayAction()
 
