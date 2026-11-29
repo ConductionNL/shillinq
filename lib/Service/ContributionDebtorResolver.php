@@ -109,7 +109,8 @@ final class ContributionDebtorResolver {
 	 * Resolve one debtor to a customer, creating one when nothing matches.
 	 *
 	 * Order: the given `customerMasterId`; the claim on the guardian's portal
-	 * account; the customer with that email in the administration; a new one.
+	 * account; the company with that KvK number in the administration; the
+	 * customer with that email there; a new one (carrying the KvK number).
 	 *
 	 * @param array<string, mixed> $debtor The debtor as the caller named it.
 	 * @param string $administrationId The school's administration.
@@ -170,16 +171,26 @@ final class ContributionDebtorResolver {
 	}//end customerFor()
 
 	/**
-	 * The customer with the debtor's email, or a new one.
+	 * The customer with the debtor's KvK number, else with its email, else a new one.
 	 *
 	 * @param array<string, mixed> $debtor The debtor.
 	 * @param string $administrationId The school's administration.
 	 *
 	 * @return array{0: string, 1: bool} The customer id and whether it was created.
 	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 *
 	 * @throws InvalidArgumentException When the email or, for a new customer, the name is missing.
 	 */
 	private function byEmailOrNew(array $debtor, string $administrationId): array {
+		$kvk = self::kvkOf(debtor: $debtor);
+		if ($kvk !== null) {
+			$company = $this->customerBy(filters: ['kvkNumber' => $kvk, 'administrationId' => $administrationId]);
+			if ($company !== null) {
+				return [$company, false];
+			}
+		}
+
 		$email = strtolower(trim((string)($debtor['email'] ?? '')));
 		if (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
 			throw new InvalidArgumentException('A debtor without a customer needs a valid email.');
@@ -195,8 +206,30 @@ final class ContributionDebtorResolver {
 			throw new InvalidArgumentException('A new debtor needs a name.');
 		}
 
-		return [$this->createCustomer(name: $name, email: $email, administrationId: $administrationId), true];
+		return [$this->createCustomer(name: $name, email: $email, administrationId: $administrationId, kvk: $kvk), true];
 	}//end byEmailOrNew()
+
+	/**
+	 * The debtor's KvK number when it names a company: eight digits, else null.
+	 *
+	 * A company billed through the contribution (an employer booking a course)
+	 * is found and registered by its KvK number, which is what the employer
+	 * portal scopes its invoices by (session.kvk).
+	 *
+	 * @param array<string, mixed> $debtor The debtor.
+	 *
+	 * @return string|null The KvK number, or null when absent or malformed.
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 */
+	private static function kvkOf(array $debtor): ?string {
+		$kvk = preg_replace('/\s+/', '', (string)($debtor['kvkNumber'] ?? ''));
+		if (preg_match('/^\d{8}$/', (string)$kvk) !== 1) {
+			return null;
+		}
+
+		return (string)$kvk;
+	}//end kvkOf()
 
 	/**
 	 * The shillinq claim on a guardian's portal account, when it carries one.
@@ -311,11 +344,24 @@ final class ContributionDebtorResolver {
 	 * @return string|null The uuid, or null.
 	 */
 	private function customerByEmail(string $email, string $administrationId): ?string {
+		return $this->customerBy(filters: ['email' => $email, 'administrationId' => $administrationId]);
+	}//end customerByEmail()
+
+	/**
+	 * The first customer matching the filters in the register, or null.
+	 *
+	 * @param array<string, string> $filters The exact-match filters.
+	 *
+	 * @return string|null The customer's uuid, or null.
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 */
+	private function customerBy(array $filters): ?string {
 		$rows = $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema(self::CUSTOMER)
 			->findAll(
-				['filters' => ['email' => $email, 'administrationId' => $administrationId], 'limit' => 1],
+				['filters' => $filters, 'limit' => 1],
 				_rbac: false,
 				_multitenancy: false,
 			);
@@ -328,7 +374,7 @@ final class ContributionDebtorResolver {
 		}
 
 		return null;
-	}//end customerByEmail()
+	}//end customerBy()
 
 	/**
 	 * Create a customer for a guardian nobody has billed before.
@@ -339,20 +385,28 @@ final class ContributionDebtorResolver {
 	 * @param string $name The guardian's name.
 	 * @param string $email The lowercased email.
 	 * @param string $administrationId The administration.
+	 * @param string|null $kvk The company's KvK number, when the debtor is a company.
 	 *
 	 * @return string The new customer's uuid.
 	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 *
 	 * @throws InvalidArgumentException When OpenRegister answers without an id.
 	 */
-	private function createCustomer(string $name, string $email, string $administrationId): string {
+	private function createCustomer(string $name, string $email, string $administrationId, ?string $kvk=null): string {
+		$customer = [
+			'customerId' => 'G-' . strtoupper(substr(sha1($email), 0, 10)),
+			'legalName' => $name,
+			'email' => $email,
+			'administrationId' => $administrationId,
+			'lifecycleState' => 'active',
+		];
+		if ($kvk !== null) {
+			$customer['kvkNumber'] = $kvk;
+		}
+
 		$saved = $this->objectService->saveObject(
-			object: [
-				'customerId' => 'G-' . strtoupper(substr(sha1($email), 0, 10)),
-				'legalName' => $name,
-				'email' => $email,
-				'administrationId' => $administrationId,
-				'lifecycleState' => 'active',
-			],
+			object: $customer,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->registerSlug(), schema: self::CUSTOMER)),
 			_rbac: false
 		);
