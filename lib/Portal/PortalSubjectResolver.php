@@ -188,7 +188,7 @@ final class PortalSubjectResolver {
 	 *
 	 * @return array<int, string> The customers' ids.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	public function customerMasterIdsForCompany(object $objectService, mixed $kvk): array {
 		if (is_string($kvk) === false || preg_match('/^\d{8}$/D', $kvk) !== 1) {

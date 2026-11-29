@@ -5,7 +5,7 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T3.
 ## Implementation tasks
 
 ### Task 1: The employer manifest
-- **spec_ref**: `openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
 - **files**: `lib/Portal/PortalContributionProvider.php`, `tests/Unit/Portal/fixtures/portal-contribution-golden.json`
 - **acceptance_criteria**:
   - GIVEN a subject with audience `employer` THEN the manifest is labelled "Facturen", lists `salesInvoices` and `paymentRequests` scoped by `customerMasterId`, and carries only `pay`
@@ -13,7 +13,7 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T3.
 - [x] Test (PHPUnit, golden recorded for `employer`)
 
 ### Task 2: The pay receiver accepts employers
-- **spec_ref**: `openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
 - **files**: `lib/Controller/PortalPaymentInitiationController.php`, `lib/Service/Payment/PortalPaymentSessionService.php`
 - **acceptance_criteria**:
   - GIVEN an employer assertion whose portal account carries the invoice's customer WHEN pay is chosen THEN a checkout is opened
@@ -26,7 +26,7 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T3.
   - Not verified: the settled edge (invoice paid, booking `invoiceStatus` paid). The sandbox return captures the payment request, but `PaymentReconciliationService` reads the invoice in the caller's organisation (pinned in d57d1095f) and the return has no user, so the request ends `captured_unapplied`. Queued as a question for Ruben (COORDINATOR-QUEUE.md, 29 Nov 2026).
 
 ### Task 3: The employer's invoices follow the session company
-- **spec_ref**: `openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
 - **files**: `lib/Portal/PortalContributionProvider.php`, `lib/Portal/PortalSubjectResolver.php`, `lib/Service/Payment/PortalPaymentSessionService.php`
 - **depends on**: portaliq#2985 (`scope-by-the-session-company`, merged): `scopeClaim: "session.kvk"` and the `kvk` assertion claim
 - **acceptance_criteria**:
@@ -36,7 +36,7 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T3.
 - [x] Test (PHPUnit: `PortalContributionProviderTest::testTheEmployerManifestListsTheInvoicesAndThePayAction`, `PortalPaymentSessionServiceTest::testAnEmployerPaysAnIssuedInvoice`, `testAnEmployerPaysOnlyForItsSessionCompany`; golden re-recorded)
 
 ### Task 4: The raise registers the employer's company by its KVK number
-- **spec_ref**: `openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
+- **spec_ref**: `openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
 - **files**: `lib/Service/ContributionDebtorResolver.php`
 - **acceptance_criteria**:
   - GIVEN a debtor with `kvkNumber` 12345678 and a customer with that number in the administration THEN that customer is billed, before any email match

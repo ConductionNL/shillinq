@@ -854,7 +854,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The employer manifest.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
 	 */
 	private function employerManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;
@@ -892,7 +892,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	private function companyScoped(array $collection): array {
 		$collection['scopeField'] = self::COMPANY_OWNER_FIELDS[$collection['id']];

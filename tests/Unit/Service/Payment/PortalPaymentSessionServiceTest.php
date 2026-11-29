@@ -815,7 +815,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
 	 */
 	public function testAnEmployerPaysAnIssuedInvoice(): void {
 		$this->seedEmployerCompany();
@@ -836,7 +836,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	public function testAnEmployerPaysOnlyForItsSessionCompany(): void {
 		$this->seedEmployerCompany();
@@ -858,7 +858,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-2-the-pay-receiver-accepts-employers
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-2-the-pay-receiver-accepts-employers
 	 */
 	public function testAnEmployerPaysAgainstStoredEntityRows(): void {
 		$this->seedEmployerCompany();

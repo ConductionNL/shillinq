@@ -217,7 +217,7 @@ final class PortalSubjectResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	public function testTheCompanysCustomersAreReadFromTheStoredEntities(): void {
 		$reader = $this->entities(
@@ -238,7 +238,7 @@ final class PortalSubjectResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	public function testTheCustomerIsReadFromAStoredAccountEntity(): void {
 		$reader = $this->entities(
