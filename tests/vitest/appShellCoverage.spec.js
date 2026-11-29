@@ -19,6 +19,18 @@ const captured = vi.hoisted(() => ({ list: [], sidebarProps: {} }))
 
 vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn(async () => {}) }))
 
+const sidebarStub = vi.hoisted(() => ({
+	name: 'CnObjectSidebar',
+	inheritAttrs: false,
+	ssrRender(ctx, push) {
+		captured.list.push({ name: 'CnObjectSidebar', attrs: { ...ctx.$attrs } })
+		push('<aside data-stub="CnObjectSidebar"></aside>')
+	},
+}))
+
+// App.vue loads the sidebar on demand from the library's own module.
+vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({ default: sidebarStub }))
+
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { ssrRenderSlot } = await import('vue/server-renderer')
 	return {
@@ -30,14 +42,6 @@ vi.mock('@conduction/nextcloud-vue', async () => {
 				push('<main data-stub="CnAppRoot">')
 				ssrRenderSlot(ctx.$slots, 'sidebar', captured.sidebarProps, null, push, parent)
 				push('</main>')
-			},
-		},
-		CnObjectSidebar: {
-			name: 'CnObjectSidebar',
-			inheritAttrs: false,
-			ssrRender(ctx, push) {
-				captured.list.push({ name: 'CnObjectSidebar', attrs: { ...ctx.$attrs } })
-				push('<aside data-stub="CnObjectSidebar"></aside>')
 			},
 		},
 	}
