@@ -1128,7 +1128,7 @@
       "PaymentRun": {
         "slug": "PaymentRun",
         "icon": "BankTransfer",
-        "version": "0.4.0",
+        "version": "0.5.0",
         "title": "Payment Run",
         "description": "A batch of approved Payee payments (consolidate-accounts-payable). Groups open AP invoices into a single outgoing payment instruction with a declarative lifecycle draft → approved → exported → reconciled. Approval (RBAC controller) is a hard gate before export: there is NO direct draft → exported transition. The actual SEPA pain.001 / CSV bank-file GENERATION is the separate payment-run-sepa-export change (writes exportedFileRef); this schema models only the batch + its lifecycle. Each paymentLines[] entry references one Payee + one APTransaction. BankAccount.iban / bankAccount.bic on the referenced Payee are the SEPA creditor source of truth.",
         "x-openregister-audit-trail": {
@@ -1280,6 +1280,80 @@
             "description": "Timestamp the batch was reconciled against the bank statement.",
             "nullable": true,
             "title": "Reconciled At"
+          },
+          "providerSubmission": {
+            "type": "object",
+            "nullable": true,
+            "readOnly": true,
+            "title": "Provider submission",
+            "description": "The run as submitted to a payment provider through integriq instead of, or beside, the pain.001 file (fees-payments-and-the-contract-register REQ-FPCR-004). Written by the server on submission; its presence refuses a second submission. One result per line, keyed by the line's EndToEndId (<runNumber>-<line>); a refused line carries the provider's reason. Kept off paymentLines, which are frozen from approval on.",
+            "properties": {
+              "providerBatchId": {
+                "type": "string",
+                "title": "Provider batch id"
+              },
+              "provider": {
+                "type": "string",
+                "title": "Provider"
+              },
+              "sourceSlug": {
+                "type": "string",
+                "title": "Payment source"
+              },
+              "dormant": {
+                "type": "boolean",
+                "title": "Sandbox",
+                "description": "True when integriq's log provider took the batch (Sandbox payments on): no money moved."
+              },
+              "submittedAt": {
+                "type": "string",
+                "format": "date-time",
+                "title": "Submitted at"
+              },
+              "submittedBy": {
+                "type": "string",
+                "title": "Submitted by"
+              },
+              "acceptedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "title": "Accepted lines"
+              },
+              "refusedCount": {
+                "type": "integer",
+                "minimum": 0,
+                "title": "Refused lines"
+              },
+              "lines": {
+                "type": "array",
+                "title": "Line results",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "lineRef": {
+                      "type": "string",
+                      "title": "EndToEndId"
+                    },
+                    "providerPaymentId": {
+                      "type": "string",
+                      "title": "Provider payment id"
+                    },
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "accepted",
+                        "refused"
+                      ],
+                      "title": "Status"
+                    },
+                    "reason": {
+                      "type": "string",
+                      "title": "Reason"
+                    }
+                  }
+                }
+              }
+            }
           },
           "approvedLinesDigest": {
             "type": "string",
