@@ -156,7 +156,8 @@ class CbcXsdSet {
 					[
 						'line' => 0,
 						'element' => '',
-						'message' => 'The OECD XML schema set is not in lib/Standards/Xsd/' . $this->folderName . ' and the OECD schema folder in the admin settings does not hold it, so the file cannot be validated.',
+						'message' => 'The OECD XML schema set is not in lib/Standards/Xsd/' . $this->folderName
+							. ' and the OECD schema folder in the admin settings does not hold it, so the file cannot be validated.',
 					],
 				],
 				checksum: ''

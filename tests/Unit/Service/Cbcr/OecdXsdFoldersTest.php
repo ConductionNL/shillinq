@@ -118,7 +118,13 @@ final class OecdXsdFoldersTest extends TestCase {
 	private function folders(string $configured): OecdXsdFolders {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === OecdXsdFolders::CONFIG_KEY ? $configured : $default)
+			static function (string $app, string $key, string $default = '') use ($configured): string {
+				if ($key === OecdXsdFolders::CONFIG_KEY) {
+					return $configured;
+				}
+
+				return $default;
+			}
 		);
 
 		return new OecdXsdFolders(appConfig: $config, bundledFolder: $this->root . '/bundled');

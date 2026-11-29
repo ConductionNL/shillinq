@@ -192,20 +192,20 @@ class SettingsServiceTest extends TestCase {
 		);
 
 		$settings = $this->service->updateSettings(['oecd_xsd_folder' => '/srv/oecd-xsd']);
-		self::assertSame('/srv/oecd-xsd', $stored['oecd_xsd_folder']);
-		self::assertSame('/srv/oecd-xsd', $settings['oecd_xsd_folder']);
+		self::assertSame(expected: '/srv/oecd-xsd', actual: $stored['oecd_xsd_folder']);
+		self::assertSame(expected: '/srv/oecd-xsd', actual: $settings['oecd_xsd_folder']);
 
 		foreach (['srv/oecd', '/srv/../etc', '../xsd'] as $unsafe) {
 			try {
 				$this->service->updateSettings(['oecd_xsd_folder' => $unsafe, 'register' => 'other']);
-				self::fail('stored an unsafe schema folder: ' . $unsafe);
+				self::fail(message: 'stored an unsafe schema folder: ' . $unsafe);
 			} catch (\InvalidArgumentException $e) {
-				self::assertStringContainsString('absolute path', $e->getMessage());
+				self::assertStringContainsString(needle: 'absolute path', haystack: $e->getMessage());
 			}
 		}
 
-		self::assertSame('/srv/oecd-xsd', $stored['oecd_xsd_folder']);
-		self::assertArrayNotHasKey('register', $stored, 'a refused save must write nothing at all');
+		self::assertSame(expected: '/srv/oecd-xsd', actual: $stored['oecd_xsd_folder']);
+		self::assertArrayNotHasKey(key: 'register', array: $stored, message: 'a refused save must write nothing at all');
 	}//end testTheOecdSchemaFolderIsStoredOnlyWhenAbsolute()
 
 	/**

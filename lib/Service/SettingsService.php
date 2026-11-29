@@ -182,10 +182,8 @@ class SettingsService implements SettingsServiceInterface {
 			$this->assertPortalRedirect(value: (string)$data[self::PORTAL_REDIRECT_KEY]);
 		}
 
-		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true
-			&& OecdXsdFolders::isAcceptable(folder: (string)$data[OecdXsdFolders::CONFIG_KEY]) === false
-		) {
-			throw new InvalidArgumentException('The OECD schema folder must be an absolute path on the server, without "..".');
+		if (isset($data[OecdXsdFolders::CONFIG_KEY]) === true) {
+			$this->assertSchemaFolder(value: (string)$data[OecdXsdFolders::CONFIG_KEY]);
 		}
 
 		foreach (self::CONFIG_KEYS as $key) {
@@ -222,6 +220,33 @@ class SettingsService implements SettingsServiceInterface {
 			throw new InvalidArgumentException('The portal return address must be an absolute https address.');
 		}
 	}//end assertPortalRedirect()
+
+	/**
+	 * Refuse an OECD schema folder that is neither empty nor an absolute
+	 * path without `..` segments, so the setting never points outside the
+	 * folder an admin meant (the same rule OecdXsdFolders reads it with).
+	 *
+	 * @param string $value The submitted folder.
+	 *
+	 * @return void
+	 *
+	 * @throws InvalidArgumentException When the folder is not acceptable.
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+	 */
+	private function assertSchemaFolder(string $value): void {
+		$value = trim($value);
+		if ($value === '') {
+			return;
+		}
+
+		if (str_starts_with($value, '/') === false
+			|| str_contains($value, "\0") === true
+			|| in_array('..', explode('/', $value), true) === true
+		) {
+			throw new InvalidArgumentException('The OECD schema folder must be an absolute path on the server, without "..".');
+		}
+	}//end assertSchemaFolder()
 
 	/**
 	 * Return the configured register slug, falling back to 'shillinq' if unset.
