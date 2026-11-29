@@ -184,7 +184,7 @@ class SettingsService implements SettingsServiceInterface {
 	 * @throws InvalidArgumentException When the sandbox payments switch is not true or false.
 	 *
 	 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 	 */
@@ -220,7 +220,7 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the value is not a switch value.
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-1
 	 */
 	private static function switchValue(mixed $value): string {
 		$normalized = strtolower(trim(var_export($value, true), "'"));

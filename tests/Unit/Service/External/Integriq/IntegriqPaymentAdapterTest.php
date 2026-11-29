@@ -228,7 +228,7 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/sandbox-payments-switch/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-sandbox-payments-switch/tasks.md#task-2
 	 */
 	public function testSandboxPaymentsHandsOutTheLogProviderCheckout(): void {
 		$this->dispatcher->expects($this->exactly(2))->method('dispatchTyped')->willReturnCallback(
