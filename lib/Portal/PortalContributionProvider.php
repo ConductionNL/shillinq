@@ -854,7 +854,7 @@ class PortalContributionProvider {
 	 *
 	 * @return array<string, mixed> The employer manifest.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/specs/portal-contribution/spec.md (REQ-SPC-023)
 	 */
 	private function employerManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;

@@ -337,7 +337,7 @@ final class PortalPaymentInitiationControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
+	 * @spec openspec/specs/portal-contribution/spec.md (REQ-SPC-023)
 	 */
 	public function testAnEmployerAssertionPassesTheAudienceGate(): void {
 		$this->wireRequest(
