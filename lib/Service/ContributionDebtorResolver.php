@@ -178,7 +178,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @return array{0: string, 1: bool} The customer id and whether it was created.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
 	 *
 	 * @throws InvalidArgumentException When the email or, for a new customer, the name is missing.
 	 */
@@ -220,7 +220,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @return string|null The KvK number, or null when absent or malformed.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
 	 */
 	private static function kvkOf(array $debtor): ?string {
 		$kvk = preg_replace('/\s+/', '', (string)($debtor['kvkNumber'] ?? ''));
@@ -354,7 +354,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @return string|null The customer's uuid, or null.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
 	 */
 	private function customerBy(array $filters): ?string {
 		$rows = $this->objectService
@@ -389,7 +389,7 @@ final class ContributionDebtorResolver {
 	 *
 	 * @return string The new customer's uuid.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
 	 *
 	 * @throws InvalidArgumentException When OpenRegister answers without an id.
 	 */

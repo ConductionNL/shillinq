@@ -432,7 +432,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @return array{request: array<string, mixed>, session: PaymentSessionRequest}|null Null when not payable by this company.
 	 *
-	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 * @spec openspec/changes/archive/2026-11-29-portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
 	 */
 	private function preparedForCompany(array $claims, PaymentTargetLookup $lookup): ?array {
 		$customers = $this->subjects->customerMasterIdsForCompany(objectService: $lookup->objectService, kvk: ($claims['kvk'] ?? null));
