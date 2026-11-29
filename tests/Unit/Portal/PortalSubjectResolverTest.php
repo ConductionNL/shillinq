@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Portal;
 
 use OCA\Shillinq\Portal\PortalSubjectResolver;
+use JsonSerializable;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -133,4 +134,122 @@ final class PortalSubjectResolverTest extends TestCase {
 
 		self::assertNull($resolver->customerMasterId(objectService: $reader, subjectRef: '', audience: 'parent'));
 	}//end testAMissingOrMalformedClaimResolvesToNothing()
+
+	/**
+	 * A reader answering every read with these rows as OpenRegister does: one
+	 * entity per row (payload in getObject(), uuid in jsonSerialize()), never
+	 * a plain array.
+	 *
+	 * @param array<int, array<string, mixed>> $rows The rows the entities serialise to.
+	 *
+	 * @return object The reader.
+	 */
+	private function entities(array $rows): object {
+		return new class($rows) {
+			/**
+			 * @param array<int, array<string, mixed>> $rows The rows.
+			 */
+			public function __construct(private array $rows) {
+			}
+
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * @param string $schema The schema.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			/**
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, JsonSerializable>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return array_map(
+					static fn (array $row): JsonSerializable => new class($row) implements JsonSerializable {
+						/**
+						 * @param array<string, mixed> $row The row.
+						 */
+						public function __construct(private array $row) {
+						}
+
+						/**
+						 * The stored payload, without the uuid, as ObjectEntity::getObject().
+						 *
+						 * @return array<string, mixed>
+						 */
+						public function getObject(): array {
+							return array_diff_key($this->row, ['id' => true]);
+						}
+
+						/**
+						 * The serialised object, with its uuid.
+						 *
+						 * @return array<string, mixed>
+						 */
+						public function jsonSerialize(): array {
+							return $this->row;
+						}
+					},
+					$this->rows
+				);
+			}
+		};
+	}//end entities()
+
+	/**
+	 * The company's customers are found in the entities OpenRegister answers
+	 * with; a row of another company, even when the filter let it through, is
+	 * left out (REQ-SPC-023).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 */
+	public function testTheCompanysCustomersAreReadFromTheStoredEntities(): void {
+		$reader = $this->entities(
+			rows: [
+				['id' => 'cm-jansen', 'kvkNumber' => '09412000'],
+				['id' => 'cm-other', 'kvkNumber' => '12345678'],
+			]
+		);
+		$resolver = new PortalSubjectResolver();
+
+		self::assertSame(expected: ['cm-jansen'], actual: $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: '09412000'));
+		self::assertSame(expected: [], actual: $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: '0941200'));
+		self::assertSame(expected: [], actual: $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: null));
+	}//end testTheCompanysCustomersAreReadFromTheStoredEntities()
+
+	/**
+	 * The subject's customer is read from a stored portal account entity too.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 */
+	public function testTheCustomerIsReadFromAStoredAccountEntity(): void {
+		$reader = $this->entities(
+			rows: [
+				['subjectRef' => 'sub-1', 'audience' => 'customer', 'claims' => ['shillinq' => ['customerMasterId' => 'cm-1']]],
+			]
+		);
+
+		self::assertSame(
+			expected: 'cm-1',
+			actual: (new PortalSubjectResolver())->customerMasterId(objectService: $reader, subjectRef: 'sub-1', audience: 'customer')
+		);
+	}//end testTheCustomerIsReadFromAStoredAccountEntity()
 }//end class

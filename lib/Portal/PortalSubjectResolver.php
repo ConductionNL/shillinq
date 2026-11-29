@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Portal;
 
+use OCA\Shillinq\Util\ObjectIdentifier;
+
 /**
  * Checks the target shape and resolves the subject's customer.
  *
@@ -140,7 +142,12 @@ final class PortalSubjectResolver {
 			return null;
 		}
 
-		return ($rows[0]['claims'] ?? null);
+		$account = ObjectIdentifier::recordWithId(candidate: reset($rows));
+		if ($account === null) {
+			return null;
+		}
+
+		return ($account['claims'] ?? null);
 	}//end firstAccountClaims()
 
 	/**
@@ -214,8 +221,9 @@ final class PortalSubjectResolver {
 			return $ids;
 		}
 
-		foreach ($rows as $row) {
-			if (is_array($row) === false || (string)($row['kvkNumber'] ?? '') !== $kvk) {
+		foreach ($rows as $found) {
+			$row = ObjectIdentifier::recordWithId(candidate: $found);
+			if ($row === null || (string)($row['kvkNumber'] ?? '') !== $kvk) {
 				continue;
 			}
 

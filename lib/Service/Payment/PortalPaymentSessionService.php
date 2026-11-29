@@ -813,7 +813,9 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 			_multitenancy: false
 		);
 
-		return (array)$saved;
+		// The saved ObjectEntity cast to an array would carry its protected
+		// properties, not the request's fields and id.
+		return (ObjectIdentifier::recordWithId(candidate: $saved) ?? (array)$saved);
 	}//end mintOrReusePaymentRequest()
 
 	/**
@@ -834,8 +836,10 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 				_multitenancy: false,
 			);
 
+		// OpenRegister answers with ObjectEntity rows; the caller reads the
+		// request's fields and id from a plain record (portal-employer-invoices task 2 live walk).
 		if (is_array($pending) === true && empty($pending) === false) {
-			return $pending[0];
+			return ObjectIdentifier::recordWithId(candidate: reset($pending));
 		}
 
 		return null;

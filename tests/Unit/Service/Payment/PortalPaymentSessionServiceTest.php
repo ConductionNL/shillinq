@@ -41,9 +41,40 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use JsonSerializable;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+
+/**
+ * A stored row as OpenRegister's ObjectEntity hands it out: the payload
+ * without the uuid in getObject(), the uuid in jsonSerialize().
+ */
+final class PortalPaymentEntityRow implements JsonSerializable {
+	/**
+	 * @param array<string, mixed> $row The stored row, with its id.
+	 */
+	public function __construct(private array $row) {
+	}//end __construct()
+
+	/**
+	 * The payload, without the uuid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function getObject(): array {
+		return array_diff_key($this->row, ['id' => true]);
+	}//end getObject()
+
+	/**
+	 * The serialised object, with its uuid.
+	 *
+	 * @return array<string, mixed>
+	 */
+	public function jsonSerialize(): array {
+		return $this->row;
+	}//end jsonSerialize()
+}//end class
 
 /**
  * Duck-typed ObjectService stub keyed by register + schema. Parameter names
@@ -106,6 +137,14 @@ final class PortalPaymentObjectServiceStub {
 	public int $findAllCalls = 0;
 
 	/**
+	 * Answer findAll() as OpenRegister does: one entity per row (payload in
+	 * getObject() without the uuid, the uuid in jsonSerialize()).
+	 *
+	 * @var bool
+	 */
+	public bool $entityRows = false;
+
+	/**
 	 * Make find() throw an infrastructure error (not a miss).
 	 *
 	 * @var bool
@@ -159,7 +198,7 @@ final class PortalPaymentObjectServiceStub {
 
 		$rows = ($this->data[$this->register][$this->schema] ?? []);
 
-		return array_values(
+		$matches = array_values(
 			array_filter(
 				$rows,
 				static function (array $row) use ($filters): bool {
@@ -173,6 +212,11 @@ final class PortalPaymentObjectServiceStub {
 				}
 			)
 		);
+		if ($this->entityRows === false) {
+			return $matches;
+		}
+
+		return array_map(static fn (array $row): PortalPaymentEntityRow => new PortalPaymentEntityRow(row: $row), $matches);
 	}//end findAll()
 
 	/**
@@ -806,6 +850,40 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 
 		self::assertSame(expected: [], actual: $this->objectService->saved);
 	}//end testAnEmployerPaysOnlyForItsSessionCompany()
+
+	/**
+	 * Against OpenRegister's entity rows the employer still pays its own
+	 * company's invoice, a pending request is reused by its id, and another
+	 * company is refused (portal-employer-invoices task 2 live walk).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-2-the-pay-receiver-accepts-employers
+	 */
+	public function testAnEmployerPaysAgainstStoredEntityRows(): void {
+		$this->seedEmployerCompany();
+		$this->objectService->entityRows = true;
+		$this->objectService->data['shillinq']['PaymentRequest'] = [
+			['id' => 'existing-pr-e', 'invoiceReference' => self::INVOICE_ID, 'amount' => 125.5, 'currency' => 'EUR', 'state' => 'pending'],
+		];
+		$this->provider->method('createSession')->willReturn(
+			new PaymentSessionResult(dormant: false, checkoutUrl: 'https://mollie.example/checkout/tr_f', paymentIntentId: 'tr_f')
+		);
+
+		$other   = $this->claims(overrides: ['audience' => 'employer', 'kvk' => '11112222']);
+		$refused = $this->makeService()->initiate(claims: $other, target: self::INVOICE_ID);
+		self::assertSame(expected: 'forbidden', actual: $refused->status);
+		self::assertSame(expected: [], actual: $this->objectService->saved);
+
+		$own    = $this->claims(overrides: ['audience' => 'employer', 'kvk' => '12345678']);
+		$result = $this->makeService()->initiate(claims: $own, target: self::INVOICE_ID);
+		self::assertSame(expected: 'ok', actual: $result->status);
+		$requestSaves = array_values(
+			array_filter($this->objectService->saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest')
+		);
+		self::assertCount(expectedCount: 1, haystack: $requestSaves);
+		self::assertSame(expected: 'existing-pr-e', actual: $requestSaves[0]['uuid']);
+	}//end testAnEmployerPaysAgainstStoredEntityRows()
 
 	/**
 	 * The parent contribution invoice, its customer registered under KVK 12345678.
