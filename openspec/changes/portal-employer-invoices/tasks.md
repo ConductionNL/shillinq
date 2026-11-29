@@ -31,3 +31,12 @@ Kind: code. Size S. Dependency of learniq `academy-invoices-on-the-portal` T3.
   - GIVEN the assertion's `kvk` names another company, or is absent THEN pay is refused and nothing is written
 - [x] Implement
 - [x] Test (PHPUnit: `PortalContributionProviderTest::testTheEmployerManifestListsTheInvoicesAndThePayAction`, `PortalPaymentSessionServiceTest::testAnEmployerPaysAnIssuedInvoice`, `testAnEmployerPaysOnlyForItsSessionCompany`; golden re-recorded)
+
+### Task 4: The raise registers the employer's company by its KVK number
+- **spec_ref**: `openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023`
+- **files**: `lib/Service/ContributionDebtorResolver.php`
+- **acceptance_criteria**:
+  - GIVEN a debtor with `kvkNumber` 12345678 and a customer with that number in the administration THEN that customer is billed, before any email match
+  - GIVEN no such customer THEN the customer created carries `kvkNumber`, so the employer's session.kvk scope lists its invoices
+- [x] Implement
+- [x] Test (PHPUnit: `ContributionDebtorResolverTest::testACompanyIsFoundByItsKvkNumberBeforeItsEmail`, `testANewCompanyCarriesItsKvkNumber`)

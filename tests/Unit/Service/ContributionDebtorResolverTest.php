@@ -274,4 +274,60 @@ final class ContributionDebtorResolverTest extends TestCase {
 		$this->expectExceptionMessage('name');
 		$this->resolver([])->resolve(['email' => 'ouder@example.nl'], 'adm-school-1');
 	}//end testANewDebtorNeedsAnEmailAndAName()
+
+	/**
+	 * A company debtor is found by its KvK number before its email, so a
+	 * second booking of the same company lands on the same customer even
+	 * when another contact person booked it.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 */
+	public function testACompanyIsFoundByItsKvkNumberBeforeItsEmail(): void {
+		$store = null;
+		$resolver = $this->resolver(
+			data: [
+				'CustomerMaster' => [
+					['id' => 'cm-mail', 'email' => 'linda@jansen.nl', 'administrationId' => 'adm-academy'],
+					['id' => 'cm-kvk', 'email' => 'facturen@jansen.nl', 'kvkNumber' => '12345678', 'administrationId' => 'adm-academy'],
+				],
+			],
+			claimEventClass: FakePortalAccountClaimRequestedEvent::class,
+			store: $store
+		);
+
+		$result = $resolver->resolve(
+			debtor: ['name' => 'Jansen Installatietechniek', 'email' => 'linda@jansen.nl', 'kvkNumber' => '1234 5678'],
+			administrationId: 'adm-academy'
+		);
+
+		self::assertSame(expected: 'cm-kvk', actual: $result['customerMasterId']);
+		self::assertFalse(condition: $result['created']);
+		self::assertSame(expected: [], actual: $store->saved);
+	}//end testACompanyIsFoundByItsKvkNumberBeforeItsEmail()
+
+	/**
+	 * A company nobody has billed is created with its KvK number, which the
+	 * employer portal scopes the invoices by; a malformed number is left off.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md#requirement-an-employer-sees-and-pays-the-invoices-billed-to-their-organisation-req-spc-023
+	 */
+	public function testANewCompanyCarriesItsKvkNumber(): void {
+		$store = null;
+		$resolver = $this->resolver(data: [], claimEventClass: FakePortalAccountClaimRequestedEvent::class, store: $store);
+
+		$resolver->resolve(
+			debtor: ['name' => 'Jansen Installatietechniek', 'email' => 'linda@jansen.nl', 'kvkNumber' => '12345678'],
+			administrationId: 'adm-academy'
+		);
+		$resolver->resolve(debtor: ['name' => 'Bakker', 'email' => 'piet@bakker.nl', 'kvkNumber' => '1234'], administrationId: 'adm-academy');
+
+		self::assertCount(expectedCount: 2, haystack: $store->saved);
+		self::assertSame(expected: '12345678', actual: $store->saved[0]['object']['kvkNumber']);
+		self::assertSame(expected: 'Jansen Installatietechniek', actual: $store->saved[0]['object']['legalName']);
+		self::assertArrayNotHasKey(key: 'kvkNumber', array: $store->saved[1]['object']);
+	}//end testANewCompanyCarriesItsKvkNumber()
 }//end class
