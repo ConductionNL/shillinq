@@ -138,7 +138,7 @@ class InvoiceNumberSequenceService {
 	public function next(string $administrationId, string $kind, int $year): string {
 		$this->requireSeries(administrationId: $administrationId, kind: $kind);
 
-		$lock = $this->lockKey(administrationId: $administrationId, kind: $kind);
+		$lock = self::lockKey(administrationId: $administrationId, kind: $kind);
 		$this->acquire(lock: $lock);
 		try {
 			return (string)$this->objectService->runAsSystem(
@@ -177,7 +177,7 @@ class InvoiceNumberSequenceService {
 	public function seed(string $administrationId, string $kind, int $year, int $lastValue): bool {
 		$this->requireSeries(administrationId: $administrationId, kind: $kind);
 
-		$lock = $this->lockKey(administrationId: $administrationId, kind: $kind);
+		$lock = self::lockKey(administrationId: $administrationId, kind: $kind);
 		$this->acquire(lock: $lock);
 		try {
 			return (bool)$this->objectService->runAsSystem(
@@ -248,13 +248,22 @@ class InvoiceNumberSequenceService {
 	/**
 	 * The lock of one administration's series of one kind.
 	 *
+	 * Nextcloud's database locking stores the key in `oc_file_locks.key`, a
+	 * varchar(64). A uuid administration with the `billable` kind spelled out
+	 * made a 66-character key: MariaDB stored it cut short, the release looked
+	 * for the full key and matched nothing, and the series stayed locked for
+	 * the lock's hour ("The invoice number series is busy"). The
+	 * administration and kind are hashed, so every key is 48 characters.
+	 *
 	 * @param string $administrationId The administration.
 	 * @param string $kind             The kind.
 	 *
-	 * @return string The lock key.
+	 * @return string The lock key, at most 64 characters.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-issue-controls/tasks.md#task-1.2
 	 */
-	private function lockKey(string $administrationId, string $kind): string {
-		return 'shillinq-invoice-seq-' . $administrationId . '-' . $kind;
+	public static function lockKey(string $administrationId, string $kind): string {
+		return 'shillinq-invseq-' . md5($administrationId . "\n" . $kind);
 	}//end lockKey()
 
 	/**
