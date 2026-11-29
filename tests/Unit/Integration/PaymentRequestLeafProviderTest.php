@@ -792,6 +792,57 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	}//end testAnAppThatIsNotGrantedIsRefusedAndNothingIsWritten()
 
 	/**
+	 * The case app reads the requests on its own case with nobody signed in,
+	 * as the system: the resident's portal asking the payment state after
+	 * paying, or its projection job under a service account outside the
+	 * request's organisation. It sees only that case's requests (REQ-SOPR-012).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 */
+	public function testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem(): void {
+		$provider = $this->makeAppProvider(
+			appGrants: ['payment.request' => ['dossiq']],
+			enabledApps: ['dossiq'],
+			stored: [$this->storedRequest(id: 'pr-1', caseId: 'zaak-7', state: 'captured'), $this->storedRequest(id: 'pr-2', caseId: 'zaak-9')]
+		);
+
+		$listed = $provider->listAsApp('dossiq', 'dossiq', 'Zaak', 'zaak-7');
+
+		self::assertSame(expected: ['pr-1'], actual: array_column($listed['items'], 'id'));
+		self::assertSame(expected: 'captured', actual: $listed['items'][0]['state']);
+		self::assertSame(expected: 1, actual: $listed['total']);
+		self::assertContains(needle: false, haystack: $this->foundWithRbac, message: 'The requests are read as the system.');
+	}//end testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem()
+
+	/**
+	 * The same callers createAsApp refuses are refused a read, and nothing is
+	 * read (REQ-SOPR-012).
+	 *
+	 * @param string $appId The calling app.
+	 * @param array<string, array<int, string>> $appGrants The configured grants.
+	 * @param array<int, string> $enabledApps The enabled apps.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
+	public function testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead(string $appId, array $appGrants, array $enabledApps): void {
+		$provider = $this->makeAppProvider(appGrants: $appGrants, enabledApps: $enabledApps, stored: [$this->storedRequest(id: 'pr-1', caseId: 'reg-42')]);
+
+		try {
+			$provider->listAsApp($appId, 'larpinq', 'Registration', 'reg-42');
+			self::fail(message: 'The leaf listed requests for an app that is not granted payment.request.');
+		} catch (RuntimeException $e) {
+			self::assertStringStartsWith(prefix: '403', string: $e->getMessage());
+		}
+
+		self::assertSame(expected: [], actual: $this->foundWithRbac);
+	}//end testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead()
+
+	/**
 	 * An administrator carries every USER action; that does not reach the app
 	 * path. A signed-in administrator does not open createAsApp for an app
 	 * that is not granted (REQ-SOPR-010).
