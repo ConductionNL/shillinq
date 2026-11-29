@@ -624,10 +624,14 @@
               "description": "Payment captured at the gateway. Settles the linked ARInvoice through its existing matchPaid lifecycle transition (AR core owns GL settlement posting, dunning stop, ageing: this change posts nothing) with the PaymentRequest as payment evidence; records capturedAt, settlementReference and gatewayFeeAmount for bank-reconciliation auto-matching. Idempotent: a replayed capture webhook is a no-op."
             },
             "markUnapplied": {
-              "from": "captured",
+              "from": [
+                "pending",
+                "authorized",
+                "captured"
+              ],
               "to": "captured_unapplied",
               "label": "Mark captured but unapplied",
-              "description": "The capture succeeded but the linked ARInvoice settlement transition was impossible (already credited / written-off / paid by other means). The request is surfaced as an exception: never silently dropped. And offers a refund via the adapter's existing refund call."
+              "description": "The capture succeeded but the linked ARInvoice settlement transition was impossible (already credited / written-off / paid by other means), or the receipt could not be booked. The request is surfaced as an exception: never silently dropped. And offers a refund via the adapter's existing refund call. Reached from pending and authorized too: the reconciliation records the capture and its failed settlement in one save."
             },
             "fail": {
               "from": [
