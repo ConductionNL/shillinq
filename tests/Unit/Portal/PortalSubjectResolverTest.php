@@ -152,14 +152,31 @@ final class PortalSubjectResolverTest extends TestCase {
 			public function __construct(private array $rows) {
 			}
 
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return static
+			 */
 			public function setRegister(string $register): static {
 				return $this;
 			}
 
+			/**
+			 * @param string $schema The schema.
+			 *
+			 * @return static
+			 */
 			public function setSchema(string $schema): static {
 				return $this;
 			}
 
+			/**
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, JsonSerializable>
+			 */
 			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				return array_map(
 					static fn (array $row): JsonSerializable => new class($row) implements JsonSerializable {
@@ -178,6 +195,11 @@ final class PortalSubjectResolverTest extends TestCase {
 							return array_diff_key($this->row, ['id' => true]);
 						}
 
+						/**
+						 * The serialised object, with its uuid.
+						 *
+						 * @return array<string, mixed>
+						 */
 						public function jsonSerialize(): array {
 							return $this->row;
 						}
@@ -199,16 +221,16 @@ final class PortalSubjectResolverTest extends TestCase {
 	 */
 	public function testTheCompanysCustomersAreReadFromTheStoredEntities(): void {
 		$reader = $this->entities(
-			[
+			rows: [
 				['id' => 'cm-jansen', 'kvkNumber' => '09412000'],
 				['id' => 'cm-other', 'kvkNumber' => '12345678'],
 			]
 		);
 		$resolver = new PortalSubjectResolver();
 
-		self::assertSame(['cm-jansen'], $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: '09412000'));
-		self::assertSame([], $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: '0941200'));
-		self::assertSame([], $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: null));
+		self::assertSame(expected: ['cm-jansen'], actual: $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: '09412000'));
+		self::assertSame(expected: [], actual: $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: '0941200'));
+		self::assertSame(expected: [], actual: $resolver->customerMasterIdsForCompany(objectService: $reader, kvk: null));
 	}//end testTheCompanysCustomersAreReadFromTheStoredEntities()
 
 	/**
@@ -220,11 +242,14 @@ final class PortalSubjectResolverTest extends TestCase {
 	 */
 	public function testTheCustomerIsReadFromAStoredAccountEntity(): void {
 		$reader = $this->entities(
-			[
+			rows: [
 				['subjectRef' => 'sub-1', 'audience' => 'customer', 'claims' => ['shillinq' => ['customerMasterId' => 'cm-1']]],
 			]
 		);
 
-		self::assertSame('cm-1', (new PortalSubjectResolver())->customerMasterId(objectService: $reader, subjectRef: 'sub-1', audience: 'customer'));
+		self::assertSame(
+			expected: 'cm-1',
+			actual: (new PortalSubjectResolver())->customerMasterId(objectService: $reader, subjectRef: 'sub-1', audience: 'customer')
+		);
 	}//end testTheCustomerIsReadFromAStoredAccountEntity()
 }//end class

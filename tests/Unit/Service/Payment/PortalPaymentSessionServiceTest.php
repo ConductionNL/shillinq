@@ -870,15 +870,19 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 			new PaymentSessionResult(dormant: false, checkoutUrl: 'https://mollie.example/checkout/tr_f', paymentIntentId: 'tr_f')
 		);
 
-		$refused = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'employer', 'kvk' => '11112222']), target: self::INVOICE_ID);
+		$other   = $this->claims(overrides: ['audience' => 'employer', 'kvk' => '11112222']);
+		$refused = $this->makeService()->initiate(claims: $other, target: self::INVOICE_ID);
 		self::assertSame(expected: 'forbidden', actual: $refused->status);
 		self::assertSame(expected: [], actual: $this->objectService->saved);
 
-		$result = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'employer', 'kvk' => '12345678']), target: self::INVOICE_ID);
+		$own    = $this->claims(overrides: ['audience' => 'employer', 'kvk' => '12345678']);
+		$result = $this->makeService()->initiate(claims: $own, target: self::INVOICE_ID);
 		self::assertSame(expected: 'ok', actual: $result->status);
-		$requestSaves = array_values(array_filter($this->objectService->saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest'));
-		self::assertCount(1, $requestSaves);
-		self::assertSame('existing-pr-e', $requestSaves[0]['uuid']);
+		$requestSaves = array_values(
+			array_filter($this->objectService->saved, static fn (array $s): bool => $s['schema'] === 'PaymentRequest')
+		);
+		self::assertCount(expectedCount: 1, haystack: $requestSaves);
+		self::assertSame(expected: 'existing-pr-e', actual: $requestSaves[0]['uuid']);
 	}//end testAnEmployerPaysAgainstStoredEntityRows()
 
 	/**
