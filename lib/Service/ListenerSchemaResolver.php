@@ -328,7 +328,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 *
 	 * @return string The slug, or '' when unresolvable / OpenRegister absent.
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-3
 	 */
 	private function resolveSlug(string $service, string $id): string {
 		try {

@@ -83,7 +83,7 @@ interface PaymentRequestLeafProviderInterface {
 	 *
 	 * @throws RuntimeException When the app is not granted payment.request or is not enabled.
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
 	 */
 	public function listAsApp(string $appId, string $register, string $schema, string $objectId): array;
 }//end interface

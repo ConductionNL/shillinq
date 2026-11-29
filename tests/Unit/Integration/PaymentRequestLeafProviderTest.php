@@ -370,7 +370,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
 	public function testTheRaisingAppsReturnAddressReachesTheCheckout(): void {
 		$seen     = [];
@@ -799,7 +799,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
 	 */
 	public function testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem(): void {
 		$provider = $this->makeAppProvider(
@@ -826,7 +826,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
 	 */
 	#[\PHPUnit\Framework\Attributes\DataProvider('refusedAppCallers')]
 	public function testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead(string $appId, array $appGrants, array $enabledApps): void {
