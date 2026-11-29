@@ -210,7 +210,11 @@ final class PortalSubjectResolver {
 	 */
 	private function idsOfCompany(mixed $rows, string $kvk): array {
 		$ids = [];
-		foreach ((is_array($rows) === true ? $rows : []) as $row) {
+		if (is_array($rows) === false) {
+			return $ids;
+		}
+
+		foreach ($rows as $row) {
 			if (is_array($row) === false || (string)($row['kvkNumber'] ?? '') !== $kvk) {
 				continue;
 			}

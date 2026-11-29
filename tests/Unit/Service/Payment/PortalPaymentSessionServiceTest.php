@@ -779,7 +779,8 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 			new PaymentSessionResult(dormant: false, checkoutUrl: 'https://mollie.example/checkout/tr_e', paymentIntentId: 'tr_e')
 		);
 
-		$result = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'employer', 'kvk' => '12345678']), target: self::INVOICE_ID);
+		$claims = $this->claims(overrides: ['audience' => 'employer', 'kvk' => '12345678']);
+		$result = $this->makeService()->initiate(claims: $claims, target: self::INVOICE_ID);
 
 		self::assertSame(expected: 'ok', actual: $result->status);
 	}//end testAnEmployerPaysAnIssuedInvoice()
