@@ -34,3 +34,13 @@ Kind: code. Size S. Dependency of buildiq `forms-fee-on-submit` T07. Partner of 
   - Before this fix the lookup ran under the request's active organisation. It found nothing ("Did expect one result but found none"), and every such event was dropped silently, so the request stayed `pending`.
 - [x] Implement
 - [x] Test (PHPUnit)
+
+### Task 4: An app reads the requests on its own object as the system (found live 29 Nov, T07 walk)
+- **spec_ref**: `openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md#requirement-an-app-reads-the-requests-on-its-own-object-as-the-system-req-sopr-012`
+- **files**: `lib/Integration/PaymentRequestLeafProvider.php`, `lib/Kernel/Contracts/PaymentRequestLeafProviderInterface.php`
+- **acceptance_criteria**:
+  - GIVEN dossiq granted `payment.request` WHEN it calls `listAsApp` for its case with nobody signed in THEN the case's requests are read as the system and listed; another case's are not
+  - GIVEN an app without the grant, or not enabled THEN 403 and nothing is read
+  - Before this, dossiq's `feeStatus` (the portal's live payment state) and its hourly projection read `list()` under the caller's rights and organisation, saw none of the requests `createAsApp` had written as the system, and answered `notRequired` for a paid case.
+- [x] Implement
+- [x] Test (PHPUnit `PaymentRequestLeafProviderTest::testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem`, `testAnAppThatIsNotGrantedIsRefusedAReadAndNothingIsRead`)
