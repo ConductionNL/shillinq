@@ -29,7 +29,8 @@ use LibXMLError;
  * The CbC set lives in `lib/Standards/Xsd/oecd-cbc-v2.0/`, the GloBE
  * information return set (constructed with GIR_MAIN_XSD and GIR_FOLDER) in `lib/Standards/Xsd/oecd-gir-2025-01/`
  * (task 2.1 of the change fetches both by hand, each with its SOURCE.md).
- * While the folder holds no main XSD the answer is "not valid" with one error
+ * Until it is bundled, an admin may point the app to a folder holding the
+ * sets (OecdXsdFolders). While the folder holds no main XSD the answer is "not valid" with one error
  * saying so: a file that could not be validated is never stored (design D3,
  * D5), so Generate XML fails closed until the set is there.
  *
@@ -155,7 +156,8 @@ class CbcXsdSet {
 					[
 						'line' => 0,
 						'element' => '',
-						'message' => 'The OECD XML schema set is not in lib/Standards/Xsd/' . $this->folderName . ', so the file cannot be validated.',
+						'message' => 'The OECD XML schema set is not in lib/Standards/Xsd/' . $this->folderName
+							. ' and the OECD schema folder in the admin settings does not hold it, so the file cannot be validated.',
 					],
 				],
 				checksum: ''

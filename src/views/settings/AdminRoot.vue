@@ -131,10 +131,12 @@ export default {
 
 		/**
 		 * The app's own settings: the register (chosen from the registers
-		 * OpenRegister has, not typed) and the portal return address.
+		 * OpenRegister has, not typed), the portal return address and the
+		 * folder the OECD XML schemas are read from.
 		 *
 		 * @return {Array<object>}
 		 * @spec openspec/changes/retrofit-2026-05-25-app-administration/tasks.md#task-1
+		 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
 		 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-010)
 		 */
 		configurationFields() {
@@ -156,6 +158,14 @@ export default {
 					pattern: '^https://.+',
 					patternMessage: 'Use an address that starts with https://',
 					hint: 'Where the checkout sends a person back after paying. Use the address of your portal, starting with https://. Leave it empty to send them to Nextcloud.',
+				},
+				{
+					key: 'oecd_xsd_folder',
+					label: 'OECD schema folder',
+					type: 'text',
+					pattern: '^/.*',
+					patternMessage: 'Use an absolute path on the server, starting with /',
+					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
 			]
 		},

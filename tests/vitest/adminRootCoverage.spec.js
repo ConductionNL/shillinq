@@ -120,7 +120,7 @@ describe('AdminRoot render', () => {
 		const sections = named('CnSettingsFieldsSection')
 		const [configuration] = sections.filter((node) => node.attrs['data-testid'] === 'admin-section-configuration')
 		expect(configuration.attrs).toMatchObject({ appId: 'shillinq', name: 'Configuration', url: '/index.php/apps/shillinq/api/settings' })
-		expect(configuration.attrs.fields.map((field) => field.key)).toEqual(['register', 'portal_payment_redirect_url'])
+		expect(configuration.attrs.fields.map((field) => field.key)).toEqual(['register', 'portal_payment_redirect_url', 'oecd_xsd_folder'])
 		expect(sections.filter((node) => node.attrs['data-testid'] === 'admin-section-pipelinq')).toHaveLength(1)
 
 		const ready = await render({ storesReady: true })
