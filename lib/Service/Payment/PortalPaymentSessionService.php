@@ -406,6 +406,10 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 * @return array{request: array<string, mixed>, session: PaymentSessionRequest}|null Null when not payable by this subject.
 	 */
 	private function preparedFor(array $claims, PaymentTargetLookup $lookup): ?array {
+		if ((string)($claims['audience'] ?? '') === 'employer') {
+			return $this->preparedForCompany(claims: $claims, lookup: $lookup);
+		}
+
 		$customerMasterId = $this->subjects->customerMasterId(
 			objectService: $lookup->objectService,
 			subjectRef: (string)($claims['sub'] ?? ''),
@@ -417,6 +421,30 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 
 		return $this->prepareTarget(lookup: $lookup, customerMasterId: $customerMasterId);
 	}//end preparedFor()
+
+	/**
+	 * An employer pays for the company its session signs in for: the target
+	 * must belong to one of the customers registered under the assertion's
+	 * `kvk` claim. Without that claim nothing is payable (REQ-SPC-023).
+	 *
+	 * @param array<string, mixed> $claims The VERIFIED assertion claims.
+	 * @param PaymentTargetLookup $lookup The target lookup.
+	 *
+	 * @return array{request: array<string, mixed>, session: PaymentSessionRequest}|null Null when not payable by this company.
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 */
+	private function preparedForCompany(array $claims, PaymentTargetLookup $lookup): ?array {
+		$customers = $this->subjects->customerMasterIdsForCompany(objectService: $lookup->objectService, kvk: ($claims['kvk'] ?? null));
+		foreach ($customers as $customerMasterId) {
+			$prepared = $this->prepareTarget(lookup: $lookup, customerMasterId: $customerMasterId);
+			if ($prepared !== null) {
+				return $prepared;
+			}
+		}
+
+		return null;
+	}//end preparedForCompany()
 
 	/**
 	 * The target-specific preparation: a payment request without an invoice, or an invoice.

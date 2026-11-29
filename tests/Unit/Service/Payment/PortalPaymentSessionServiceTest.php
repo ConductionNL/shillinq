@@ -774,21 +774,51 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 * @spec openspec/changes/portal-employer-invoices/specs/portal-contribution/spec.md (REQ-SPC-023)
 	 */
 	public function testAnEmployerPaysAnIssuedInvoice(): void {
-		$this->seedParentContribution();
-		// The employer's own portal account carries the claim the raise linked.
-		$this->objectService->data['portaliq']['portalAccount'][0]['audience'] = 'employer';
+		$this->seedEmployerCompany();
 		$this->provider->method('createSession')->willReturn(
 			new PaymentSessionResult(dormant: false, checkoutUrl: 'https://mollie.example/checkout/tr_e', paymentIntentId: 'tr_e')
 		);
 
-		$result = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'employer']), target: self::INVOICE_ID);
+		$claims = $this->claims(overrides: ['audience' => 'employer', 'kvk' => '12345678']);
+		$result = $this->makeService()->initiate(claims: $claims, target: self::INVOICE_ID);
 
 		self::assertSame(expected: 'ok', actual: $result->status);
-
-		// The same subject under another audience has no account, so it may not pay.
-		$parent = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'parent']), target: self::INVOICE_ID);
-		self::assertNotSame(expected: 'ok', actual: $parent->status);
 	}//end testAnEmployerPaysAnIssuedInvoice()
+
+	/**
+	 * An employer pays only for the company its session signs in for: another
+	 * company, no company, and a stored account claim alone are refused
+	 * (REQ-SPC-023, portal-employer-invoices task 3).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 */
+	public function testAnEmployerPaysOnlyForItsSessionCompany(): void {
+		$this->seedEmployerCompany();
+		// The account claim the per-account scope used no longer makes an employer the owner.
+		$this->objectService->data['portaliq']['portalAccount'][0]['audience'] = 'employer';
+
+		foreach ([['kvk' => '87654321'], ['kvk' => ''], [], ['kvk' => '1234567']] as $company) {
+			$result = $this->makeService()->initiate(claims: $this->claims(overrides: ['audience' => 'employer'] + $company), target: self::INVOICE_ID);
+			self::assertNotSame(expected: 'ok', actual: $result->status, message: json_encode(value: $company));
+		}
+
+		self::assertSame(expected: [], actual: $this->objectService->saved);
+	}//end testAnEmployerPaysOnlyForItsSessionCompany()
+
+	/**
+	 * The parent contribution invoice, its customer registered under KVK 12345678.
+	 *
+	 * @return void
+	 */
+	private function seedEmployerCompany(): void {
+		$this->seedParentContribution();
+		$this->objectService->data['shillinq']['CustomerMaster'] = [
+			['id' => self::CUSTOMER_MASTER_ID, 'kvkNumber' => '12345678', 'legalName' => 'Voorbeeld Installatie B.V.'],
+			['id' => 'cm-other', 'kvkNumber' => '87654321', 'legalName' => 'Ander Bedrijf B.V.'],
+		];
+	}//end seedEmployerCompany()
 
 	/**
 	 * After a failed attempt the fresh request keeps the contribution

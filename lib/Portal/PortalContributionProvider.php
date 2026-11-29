@@ -128,6 +128,26 @@ class PortalContributionProvider {
 	private const EMPLOYER_COLLECTIONS = ['salesInvoices', 'paymentRequests'];
 
 	/**
+	 * The scope an employer reads and pays under: the KVK number of the
+	 * company the verified eHerkenning session signs in for (portaliq
+	 * `scope-by-the-session-company`, decision 29 Nov 2026).
+	 *
+	 * @var string
+	 */
+	private const COMPANY_SCOPE_CLAIM = 'session.kvk';
+
+	/**
+	 * Where an employer collection's row names its customer: an invoice in
+	 * `customerId`, a raised payment request in `debtor.customerMasterId`.
+	 *
+	 * @var array<string, string>
+	 */
+	private const COMPANY_OWNER_FIELDS = [
+		'salesInvoices' => 'customerId',
+		'paymentRequests' => 'debtor.customerMasterId',
+	];
+
+	/**
 	 * The parent-only `decline` action, "I will not pay", for a voluntary
 	 * contribution (REQ-SCON-013).
 	 *
@@ -840,21 +860,53 @@ class PortalContributionProvider {
 		$manifest = self::CUSTOMER_MANIFEST;
 
 		$manifest['label'] = 'Facturen';
-		$manifest['collections'] = array_values(
-			array_filter(
-				$manifest['collections'],
-				static fn (array $collection): bool => in_array($collection['id'], self::EMPLOYER_COLLECTIONS, true)
+		$manifest['collections'] = array_map(
+			[$this, 'companyScoped'],
+			array_values(
+				array_filter(
+					$manifest['collections'],
+					static fn (array $collection): bool => in_array($collection['id'], self::EMPLOYER_COLLECTIONS, true)
+				)
 			)
 		);
-		$manifest['actions'] = array_values(
-			array_filter(
-				$manifest['actions'],
-				static fn (array $action): bool => in_array($action['id'], self::PARENT_ACTIONS, true)
+		$manifest['actions'] = array_map(
+			static fn (array $action): array => (['scopeClaim' => self::COMPANY_SCOPE_CLAIM] + $action),
+			array_values(
+				array_filter(
+					$manifest['actions'],
+					static fn (array $action): bool => in_array($action['id'], self::PARENT_ACTIONS, true)
+				)
 			)
 		);
 
 		return $manifest;
 	}//end employerManifest()
+
+	/**
+	 * An employer collection scoped by the session's company: its rows'
+	 * owner (COMPANY_OWNER_FIELDS) must be a customer whose `kvkNumber` is the KVK number of
+	 * the eHerkenning session (portaliq `session.kvk`, one-hop join on
+	 * CustomerMaster). A session without a company reads nothing.
+	 *
+	 * @param array<string, mixed> $collection The customer's collection.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 */
+	private function companyScoped(array $collection): array {
+		$collection['scopeField'] = self::COMPANY_OWNER_FIELDS[$collection['id']];
+		$collection['scopeClaim'] = self::COMPANY_SCOPE_CLAIM;
+		$collection['via'] = [
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'kvkNumber',
+			'targetField' => 'id',
+			'match' => 'scopeField',
+		];
+
+		return $collection;
+	}//end companyScoped()
 
 	/**
 	 * The customer collections a parent sees, reworded and re-fielded.

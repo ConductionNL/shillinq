@@ -169,4 +169,62 @@ final class PortalSubjectResolver {
 
 		return $value;
 	}//end customerMasterIdFromClaims()
+
+	/**
+	 * The customers registered under a company's KVK number: the ones an
+	 * employer session for that company pays for (REQ-SPC-023). Empty for
+	 * anything that is not eight digits, so a session without a company
+	 * owns nothing.
+	 *
+	 * @param object $objectService OpenRegister's ObjectService.
+	 * @param mixed  $kvk           The verified assertion's `kvk` claim.
+	 *
+	 * @return array<int, string> The customers' ids.
+	 *
+	 * @spec openspec/changes/portal-employer-invoices/tasks.md#task-3-the-employers-invoices-follow-the-session-company
+	 */
+	public function customerMasterIdsForCompany(object $objectService, mixed $kvk): array {
+		if (is_string($kvk) === false || preg_match('/^\d{8}$/D', $kvk) !== 1) {
+			return [];
+		}
+
+		$rows = $objectService
+			->setRegister('shillinq')
+			->setSchema('CustomerMaster')
+			->findAll(
+				config: ['filters' => ['kvkNumber' => $kvk], 'limit' => 50],
+				_rbac: false,
+				_multitenancy: false,
+			);
+
+		return $this->idsOfCompany(rows: $rows, kvk: $kvk);
+	}//end customerMasterIdsForCompany()
+
+	/**
+	 * The ids of the rows that really carry the KVK number (the filter is re-checked per row).
+	 *
+	 * @param mixed  $rows The findAll() result.
+	 * @param string $kvk  The company's KVK number.
+	 *
+	 * @return array<int, string>
+	 */
+	private function idsOfCompany(mixed $rows, string $kvk): array {
+		$ids = [];
+		if (is_array($rows) === false) {
+			return $ids;
+		}
+
+		foreach ($rows as $row) {
+			if (is_array($row) === false || (string)($row['kvkNumber'] ?? '') !== $kvk) {
+				continue;
+			}
+
+			$id = (string)($row['id'] ?? ($row['uuid'] ?? ''));
+			if ($id !== '') {
+				$ids[] = $id;
+			}
+		}
+
+		return $ids;
+	}//end idsOfCompany()
 }//end class

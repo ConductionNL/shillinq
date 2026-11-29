@@ -939,7 +939,7 @@
                 "register": "shillinq",
                 "schema": "ARInvoice",
                 "scopeField": "customerId",
-                "scopeClaim": "customerMasterId",
+                "scopeClaim": "session.kvk",
                 "label": "Mijn rekeningen",
                 "listable": true,
                 "rowAction": "pay",
@@ -1004,18 +1004,25 @@
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
+                },
+                "via": {
+                    "register": "shillinq",
+                    "schema": "CustomerMaster",
+                    "scopeField": "kvkNumber",
+                    "targetField": "id",
+                    "match": "scopeField"
                 }
             },
             {
                 "id": "paymentRequests",
                 "register": "shillinq",
                 "schema": "PaymentRequest",
-                "scopeField": "invoiceReference",
-                "scopeClaim": "customerMasterId",
+                "scopeField": "debtor.customerMasterId",
+                "scopeClaim": "session.kvk",
                 "via": {
                     "register": "shillinq",
-                    "schema": "ARInvoice",
-                    "scopeField": "customerId",
+                    "schema": "CustomerMaster",
+                    "scopeField": "kvkNumber",
                     "targetField": "id",
                     "match": "scopeField"
                 },
@@ -1078,6 +1085,7 @@
         ],
         "actions": [
             {
+                "scopeClaim": "session.kvk",
                 "id": "pay",
                 "label": "Nu betalen",
                 "type": "endpoint-forward",
