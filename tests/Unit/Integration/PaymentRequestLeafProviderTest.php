@@ -1075,6 +1075,15 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	}//end testListCarriesSettlementsOnlyWhenTheyAreAList()
 
 	/**
+	 * The route passes the fee and the online payment state through.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function testTheFeeAndTheOnlinePaymentStateAreDeclaredForTheRoute(): void {
+		self::assertSame(['fee', 'onlinePayment'], $this->makeProvider([])->listExtraKeys());
+	}//end testTheFeeAndTheOnlinePaymentStateAreDeclaredForTheRoute()
+
+	/**
 	 * With no row for the host object there is no fee to offer.
 	 *
 	 * @return void
