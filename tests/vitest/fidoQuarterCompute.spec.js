@@ -31,21 +31,35 @@ describe('Fido quarter on the treasury dashboard', () => {
 		[
 			'rente-risico-headroom',
 			'RenteRisicoNorm',
-			['calculatedCeiling', 'headroomPerYear', 'status'],
+			['calculatedCeiling', 'headroomPerYear.0', 'status'],
 		],
 	])('%s reads the latest %s record', (id, schema, keys) => {
+		// An object-table: a `table` widget reads `content`, so its top-level dataSource drew "No items".
 		const w = widget(id)
-		expect(w.type).toBe('table')
-		expect(w.dataSource.schema).toBe(schema)
-		expect(w.dataSource.sort).toBe('-auditYear')
-		expect(w.dataSource.limit).toBe(1)
-		const columns = w.columns.map((c) => c.key)
+		expect(w.type).toBe('object-table')
+		expect(w.content.source.schema).toBe(schema)
+		expect(w.content.source.order).toEqual({ auditYear: 'desc' })
+		expect(w.content.source.limit).toBe(1)
+		const columns = w.content.columns.map((c) => c.key)
 		expect(columns).toEqual(expect.arrayContaining(keys))
 		for (const key of columns) {
 			expect(
-				register.components.schemas[schema].properties[key],
+				register.components.schemas[schema].properties[key.split('.')[0]],
 				key,
 			).toBeDefined()
+		}
+	})
+
+	it.each([
+		['schatkist-saldo', 'SchatkistbankierenSaldo', 'sum'],
+		['open-alerts', 'KasgeldLimiet', 'count'],
+	])('%s aggregates %s instead of showing a fixed 0', (id, schema, metric) => {
+		const w = widget(id)
+		expect(w.type).toBe('stat')
+		expect(w.props).toBeUndefined()
+		expect(w.content.source).toMatchObject({ schema, metric })
+		if (w.content.source.field) {
+			expect(register.components.schemas[schema].properties[w.content.source.field]).toBeDefined()
 		}
 	})
 

@@ -62,48 +62,150 @@
 					{
 						"id": "kasgeld-headroom",
 						"title": "Cash limit headroom",
-						"type": "table",
-						"dataSource": { "register": "shillinq", "schema": "KasgeldLimiet", "sort": "-auditYear", "limit": 1 },
-						"columns": [
-							{ "key": "auditYear", "label": "Year" },
-							{ "key": "calculatedCeiling", "label": "Cash limit" },
-							{ "key": "currentExposure", "label": "Net floating debt" },
-							{ "key": "headroom", "label": "Headroom" },
-							{ "key": "status", "label": "Status" }
-						]
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "KasgeldLimiet",
+								"order": {
+									"auditYear": "desc"
+								},
+								"limit": 1
+							},
+							"emptyText": "No cash limit computed yet.",
+							"columns": [
+								{
+									"key": "auditYear",
+									"label": "Year"
+								},
+								{
+									"key": "calculatedCeiling",
+									"label": "Cash limit",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "currentExposure",
+									"label": "Net floating debt",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "headroom",
+									"label": "Headroom",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "status",
+									"label": "Status",
+									"widget": "badge"
+								}
+							]
+						}
 					},
 					{
 						"id": "rente-risico-headroom",
 						"title": "Interest rate risk norm headroom",
-						"type": "table",
-						"dataSource": { "register": "shillinq", "schema": "RenteRisicoNorm", "sort": "-auditYear", "limit": 1 },
-						"columns": [
-							{ "key": "auditYear", "label": "Year" },
-							{ "key": "calculatedCeiling", "label": "Norm" },
-							{ "key": "headroomPerYear", "label": "Headroom per year" },
-							{ "key": "status", "label": "Status" }
-						]
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "RenteRisicoNorm",
+								"order": {
+									"auditYear": "desc"
+								},
+								"limit": 1
+							},
+							"emptyText": "No interest rate risk norm computed yet.",
+							"columns": [
+								{
+									"key": "auditYear",
+									"label": "Year"
+								},
+								{
+									"key": "calculatedCeiling",
+									"label": "Norm",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "headroomPerYear.0",
+									"label": "Headroom this year",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "status",
+									"label": "Status",
+									"widget": "badge"
+								}
+							]
+						}
 					},
 					{
 						"id": "schatkist-saldo",
 						"title": "Treasury banking balance",
-						"type": "stats-block",
-						"iconClass": "icon-category-office",
-						"props": {
-							"count": 0,
-							"countLabel": "EUR parked",
-							"variant": "success"
+						"type": "stat",
+						"content": {
+							"label": "Treasury banking balance",
+							"icon": "BankOutline",
+							"caption": "EUR parked at the treasury in the latest sweep",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "SchatkistbankierenSaldo",
+								"metric": "sum",
+								"field": "parkedAtTreasury"
+							}
 						}
 					},
 					{
 						"id": "open-alerts",
 						"title": "Open limit alerts",
-						"type": "stats-block",
-						"iconClass": "icon-error",
-						"props": {
-							"count": 0,
-							"countLabel": "alerts",
-							"variant": "warning"
+						"type": "stat",
+						"content": {
+							"label": "Open limit alerts",
+							"icon": "AlertCircleOutline",
+							"caption": "cash limit years outside the norm",
+							"source": {
+								"register": "shillinq",
+								"schema": "KasgeldLimiet",
+								"metric": "count",
+								"filter": {
+									"status": {
+										"ne": "binnen-norm"
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
 						}
 					}
 				],
