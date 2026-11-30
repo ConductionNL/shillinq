@@ -69,7 +69,6 @@ class RuleComplianceGuard {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param PostingRestrictionGuard $restrictions The booking rules (ledger-booking-rules).
 	 * @param SalesInvoiceApprovalGuard|null $approvals The approval threshold of an issue (REQ-SIIC-003).
-	 * @param ReverseChargeNotice $reverseCharge Tells a reverse-charged invoice without its buyer VAT number (REQ-ICR-001).
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -78,7 +77,6 @@ class RuleComplianceGuard {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PostingRestrictionGuard $restrictions,
 		private readonly ?SalesInvoiceApprovalGuard $approvals = null,
-		private readonly ReverseChargeNotice $reverseCharge = new ReverseChargeNotice(),
 	) {
 
 	}//end __construct()
@@ -124,7 +122,7 @@ class RuleComplianceGuard {
 			// name (tax-icp-and-reverse-charge REQ-ICR-001): issue's one `requires`
 			// runs before ReverseChargeIssueGuard, and the rules below would refuse
 			// the same gap only as "breaks a mandatory invoice rule".
-			if ($this->reverseCharge->lacksBuyerVatNumber(invoice: $invoice) === true) {
+			if ((new ReverseChargeNotice())->lacksBuyerVatNumber(invoice: $invoice) === true) {
 				throw new PostingRefusedException(ReverseChargeNotice::MISSING_VAT_NUMBER);
 			}
 

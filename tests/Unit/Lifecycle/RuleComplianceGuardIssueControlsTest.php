@@ -147,14 +147,19 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 		$invoice = $this->invoice(net: 1000.0, extra: ['vatAmount' => 0, 'grossAmount' => 1000.0, 'invoiceLines' => [$line]]);
 		$guard = $this->guard(invoices: [array_merge($invoice, ['lifecycleState' => 'draft'])]);
 		[, $method, $message] = LedgerPostingRegistration::GUARDS['OCA\Shillinq\Lifecycle\RuleComplianceGuard::validateInvoice'];
-		$adapter = new RegisterRequiresGuardAdapter($guard, $method, $message, $this->createMock(LoggerInterface::class));
+		$adapter = new RegisterRequiresGuardAdapter(
+			guard: $guard,
+			method: $method,
+			denyMessage: $message,
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
 
 		$refused = $adapter->check($invoice, 'issue', 'j.devries');
-		$this->assertFalse($refused->isAllowed());
-		$this->assertSame(ReverseChargeNotice::MISSING_VAT_NUMBER, $refused->getMessage());
+		$this->assertFalse(condition: $refused->isAllowed());
+		$this->assertSame(expected: ReverseChargeNotice::MISSING_VAT_NUMBER, actual: $refused->getMessage());
 
 		$withNumber = $adapter->check(array_merge($invoice, ['buyerVatId' => 'BE0123456749']), 'issue', 'j.devries');
-		$this->assertNotSame(ReverseChargeNotice::MISSING_VAT_NUMBER, $withNumber->getMessage());
+		$this->assertNotSame(expected: ReverseChargeNotice::MISSING_VAT_NUMBER, actual: $withNumber->getMessage());
 	}//end testAReverseChargeWithoutTheBuyersVatNumberIsRefusedByName()
 
 	public function testAnApprovedLargeInvoiceReachesTheRuleCheck(): void {
