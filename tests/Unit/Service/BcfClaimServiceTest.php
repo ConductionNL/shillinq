@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Service\BcfClaimService;
 use OCA\Shillinq\Service\BcfCompensationCalculator;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -173,6 +174,46 @@ final class BcfClaimServiceTest extends TestCase {
 		self::assertSame([], $result['breakdown']);
 
 	}//end testComputeClaimZeroWhenNoCompensablePostings()
+
+	/**
+	 * findAll() hands back ObjectEntity rows: the claim is computed from their
+	 * payload, and a transaction's uuid is its id for the GLLine scope check.
+	 * Reading an entity as an array fataled, so `compute` never produced a total.
+	 *
+	 * @spec openspec/specs/bookkeeping-bcf-vat-compensation/spec.md
+	 *
+	 * @return void
+	 */
+	public function testComputeClaimReadsObjectEntityRows(): void {
+		$entity = static function (string $uuid, array $payload): ObjectEntity {
+			$row = new ObjectEntity();
+			$row->setUuid($uuid);
+			$row->setObject($payload);
+			return $row;
+		};
+
+		$service = $this->serviceWith(
+			$this->buildObjectServiceStub(
+				[
+					'GLTransaction' => [$entity('tx-uuid-1', ['administrationId' => 'adm-1', 'periodId' => '2026-Q3'])],
+					'GLLine' => [
+						$entity('l-1', ['transactionId' => 'tx-uuid-1', 'accountNumber' => '4300', 'side' => 'debit', 'amount' => 21000, 'periodId' => '2026-Q3']),
+						$entity('l-2', ['transactionId' => 'tx-uuid-1', 'accountNumber' => '4310', 'side' => 'debit', 'amount' => 4200, 'periodId' => '2026-Q3']),
+						$entity('l-3', ['transactionId' => 'tx-uuid-1', 'accountNumber' => '1600', 'side' => 'credit', 'amount' => 25200, 'periodId' => '2026-Q3']),
+					],
+					'BbvAccountMapping' => [
+						$entity('m-1', ['administrationId' => 'adm-1', 'accountNumber' => '4300', 'bcfCompensable' => true, 'compensablePercentage' => 100]),
+						$entity('m-2', ['administrationId' => 'adm-1', 'accountNumber' => '4310', 'bcfCompensable' => true, 'compensablePercentage' => 50]),
+					],
+				]
+			)
+		);
+
+		$result = $service->computeClaim(administrationId: 'adm-1', claimQuarter: '2026-Q3');
+
+		self::assertEqualsWithDelta(23100.0, $result['totalCompensableAmount'], 0.001);
+		self::assertCount(2, $result['breakdown']);
+	}//end testComputeClaimReadsObjectEntityRows()
 
 	/**
 	 * Build an ObjectService stub that returns per-schema records based on setSchema().

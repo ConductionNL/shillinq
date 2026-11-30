@@ -162,7 +162,8 @@ class BcfClaimService implements BcfClaimServiceInterface {
 			);
 
 		$transactionIds = [];
-		foreach ($transactions as $transaction) {
+		foreach ($transactions as $row) {
+			$transaction = self::rowOf(row: $row);
 			$id = ($transaction['id'] ?? ($transaction['@self']['id'] ?? null));
 			if ($id !== null) {
 				$transactionIds[(string)$id] = true;
@@ -191,7 +192,8 @@ class BcfClaimService implements BcfClaimServiceInterface {
 			->findAll(['filters' => ['periodId' => $scope->claimQuarter]]);
 
 		$centsByAccount = [];
-		foreach ($lines as $line) {
+		foreach ($lines as $row) {
+			$line = self::rowOf(row: $row);
 			if ($this->lineInScope(line: $line, transactionIds: $transactionIds) === true) {
 				$account = (string)($line['accountNumber'] ?? '');
 				$centsByAccount[$account] = ($centsByAccount[$account] ?? 0) + $this->calculator->toCents(amount: ($line['amount'] ?? 0));
@@ -246,7 +248,8 @@ class BcfClaimService implements BcfClaimServiceInterface {
 			->findAll(['filters' => ['administrationId' => $administrationId]]);
 
 		$byNumber = [];
-		foreach ($mappings as $mapping) {
+		foreach ($mappings as $row) {
+			$mapping = self::rowOf(row: $row);
 			$number = (string)($mapping['accountNumber'] ?? '');
 			if ($number !== '') {
 				$byNumber[$number] = $mapping;
@@ -255,6 +258,41 @@ class BcfClaimService implements BcfClaimServiceInterface {
 
 		return $byNumber;
 	}//end mappingsByAccount()
+
+	/**
+	 * Normalise a findAll() row to its payload with its id.
+	 *
+	 * ObjectService::findAll() hands back ObjectEntity rows, not arrays; reading
+	 * one as an array fatals, so computing a claim failed as soon as the compute
+	 * action ran. The entity's uuid is carried as `id`, which the payload itself
+	 * does not hold.
+	 *
+	 * @param mixed $row An array row or an ObjectEntity.
+	 *
+	 * @return array<string,mixed> The row's payload.
+	 *
+	 * @spec openspec/specs/bookkeeping-bcf-vat-compensation/spec.md
+	 */
+	private static function rowOf(mixed $row): array {
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		if (is_object($row) === true && method_exists($row, 'getObject') === true) {
+			$payload = (array)$row->getObject();
+			if (isset($payload['id']) === false && method_exists($row, 'getUuid') === true && $row->getUuid() !== null) {
+				$payload['id'] = (string)$row->getUuid();
+			}
+
+			return $payload;
+		}
+
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		return [];
+	}//end rowOf()
 
 	/**
 	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
