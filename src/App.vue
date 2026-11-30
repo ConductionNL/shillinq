@@ -27,6 +27,10 @@
 		 CnDetailPage publishes the active object's coordinates into
 		 `objectSidebarState` when a detail page enables `config.sidebar`; this
 		 slot renders the tabs. Mirrors the decidesk / procest shell pattern.
+		 The loaded object and its schema object ride along (`object`,
+		 `schemaObject`), as CnAppRoot's own fallback sidebar forwards them:
+		 tab widgets such as InvoiceLayoutPreview read the record from
+		 `objectData` and drew the defaults while this slot dropped it.
 		-->
 		<template #sidebar="{ pageSidebarComponent }">
 			<CnObjectSidebar
@@ -35,6 +39,8 @@
 				:subtitle="objectSidebarState.subtitle"
 				:objectType="objectSidebarState.objectType"
 				:objectId="objectSidebarState.objectId"
+				:objectData="objectSidebarState.object || null"
+				:objectSchema="objectSidebarState.schemaObject || null"
 				:register="objectSidebarState.register"
 				:schema="objectSidebarState.schema"
 				:hiddenTabs="objectSidebarState.hiddenTabs"
@@ -150,11 +156,21 @@ export default {
 		},
 	},
 
+	/**
+	 * The shared sidebar channel. `object` and `schemaObject` hold the loaded
+	 * record and its schema object that CnDetailPage publishes, for the
+	 * sidebar's tab widgets (`objectData` / `objectSchema`).
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-document/tasks.md#task-4.1
+	 * @return {object}
+	 */
 	data() {
 		return {
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
+				object: null,
+				schemaObject: null,
 				schema: null,
 				visibleColumns: null,
 				searchValue: '',
