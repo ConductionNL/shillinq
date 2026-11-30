@@ -45,19 +45,19 @@ final class InvoiceParties {
 	 *
 	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md
 	 */
-	public static function seller(array $administration): array {
+	public function seller(array $administration): array {
 		$address = ($administration['address'] ?? null);
-		$country = self::text(value: $administration['jurisdiction'] ?? null);
+		$country = $this->text(value: $administration['jurisdiction'] ?? null);
 		if ($country === '') {
-			$country = self::countryOf(address: $address);
+			$country = $this->countryOf(address: $address);
 		}
 
-		return self::known(
+		return $this->known(
 			fields: [
-				'sellerName' => self::text(value: $administration['name'] ?? null),
-				'sellerIdentifier' => self::text(value: $administration['kvkNumber'] ?? null),
-				'sellerVatId' => self::text(value: $administration['vatNumber'] ?? null),
-				'sellerAddress' => self::addressLine(address: $address),
+				'sellerName' => $this->text(value: $administration['name'] ?? null),
+				'sellerIdentifier' => $this->text(value: $administration['kvkNumber'] ?? null),
+				'sellerVatId' => $this->text(value: $administration['vatNumber'] ?? null),
+				'sellerAddress' => $this->addressLine(address: $address),
 				'sellerCountryCode' => strtoupper($country),
 			]
 		);
@@ -73,20 +73,20 @@ final class InvoiceParties {
 	 *
 	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md
 	 */
-	public static function buyer(array $customer): array {
-		$name = self::text(value: $customer['legalName'] ?? null);
+	public function buyer(array $customer): array {
+		$name = $this->text(value: $customer['legalName'] ?? null);
 		if ($name === '') {
-			$name = self::text(value: $customer['tradeName'] ?? null);
+			$name = $this->text(value: $customer['tradeName'] ?? null);
 		}
 
 		$address = ($customer['address'] ?? null);
 
-		return self::known(
+		return $this->known(
 			fields: [
 				'buyerName' => $name,
-				'buyerVatId' => self::text(value: $customer['vatId'] ?? null),
-				'buyerAddress' => self::addressLine(address: $address),
-				'buyerCountryCode' => strtoupper(self::countryOf(address: $address)),
+				'buyerVatId' => $this->text(value: $customer['vatId'] ?? null),
+				'buyerAddress' => $this->addressLine(address: $address),
+				'buyerCountryCode' => strtoupper($this->countryOf(address: $address)),
 			]
 		);
 	}//end buyer()
@@ -102,7 +102,7 @@ final class InvoiceParties {
 	 *
 	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md
 	 */
-	public static function addressLine(mixed $address): string {
+	public function addressLine(mixed $address): string {
 		if (is_string($address) === true) {
 			return trim($address);
 		}
@@ -111,9 +111,9 @@ final class InvoiceParties {
 			return '';
 		}
 
-		$street = trim(self::text(value: $address['street'] ?? null) . ' ' . self::text(value: $address['houseNumber'] ?? null));
-		$place = trim(self::text(value: $address['postcode'] ?? null) . ' ' . self::text(value: $address['city'] ?? null));
-		if ($street === '' || self::text(value: $address['city'] ?? null) === '') {
+		$street = trim($this->text(value: $address['street'] ?? null) . ' ' . $this->text(value: $address['houseNumber'] ?? null));
+		$place = trim($this->text(value: $address['postcode'] ?? null) . ' ' . $this->text(value: $address['city'] ?? null));
+		if ($street === '' || $this->text(value: $address['city'] ?? null) === '') {
 			return '';
 		}
 
@@ -127,12 +127,12 @@ final class InvoiceParties {
 	 *
 	 * @return string
 	 */
-	private static function countryOf(mixed $address): string {
+	private function countryOf(mixed $address): string {
 		if (is_array($address) === false) {
 			return '';
 		}
 
-		return self::text(value: $address['country'] ?? null);
+		return $this->text(value: $address['country'] ?? null);
 	}//end countryOf()
 
 	/**
@@ -142,12 +142,11 @@ final class InvoiceParties {
 	 *
 	 * @return string
 	 */
-	private static function text(mixed $value): string {
-		if (is_scalar($value) === false) {
-			return '';
-		}
-
-		return trim((string)$value);
+	private function text(mixed $value): string {
+		return match (is_scalar($value)) {
+			true => trim((string)$value),
+			default => '',
+		};
 	}//end text()
 
 	/**
@@ -157,7 +156,7 @@ final class InvoiceParties {
 	 *
 	 * @return array<string, string>
 	 */
-	private static function known(array $fields): array {
+	private function known(array $fields): array {
 		return array_filter($fields, static fn (string $value): bool => $value !== '');
 	}//end known()
 }//end class

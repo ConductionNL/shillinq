@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "sales-invoice-issue-controls",
     "adr": "ADR-037 modular register fragment",
-    "description": "Gives an administration its postal address, the seller postal address (BG-5, BT-40) every sales invoice it sends must state (EN 16931 BR-8 and BR-9, VAT Directive art. 226(5)); the issue guard refuses an invoice without it. Same address shape as a customer (customer-address-legal-form-contact.json). The quick draft copies it onto the invoice with the administration's name, KvK and VAT numbers (InvoiceParties::seller). Administration's version moves here, the last fragment that sets it."
+    "description": "Gives an administration its postal address, the seller postal address (BG-5, BT-40) every sales invoice it sends must state (EN 16931 BR-8 and BR-9, VAT Directive art. 226(5)); the issue guard refuses an invoice without it. Same address shape as a customer (customer-address-legal-form-contact.json). The quick draft copies it onto the invoice with the administration's name, KvK and VAT numbers (InvoiceParties->seller). Administration's version moves here, the last fragment that sets it."
   },
   "components": {
     "schemas": {

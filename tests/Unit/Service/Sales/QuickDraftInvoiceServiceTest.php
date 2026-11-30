@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 
+use OCA\Shillinq\Service\Sales\InvoiceParties;
 use OCA\Shillinq\Service\Sales\QuickDraftInvoiceService;
 use OCA\Shillinq\Kernel\Exception\QuickDraftRefusedException;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -94,7 +95,7 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		$random = $this->createMock(ISecureRandom::class);
 		$random->method('generate')->willReturnCallback(fn (): string => (string)array_shift($this->suffixes));
 
-		return new QuickDraftInvoiceService(objectService: $this->store, registerLocation: $settings, random: $random);
+		return new QuickDraftInvoiceService(objectService: $this->store, registerLocation: $settings, random: $random, parties: new InvoiceParties());
 	}//end service()
 
 	/**
@@ -170,28 +171,28 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	public function testTheDraftHoldsEveryMandatoryIssueRule(): void {
 		$invoice = $this->service()->draft(administrationId: 'adm-1', request: self::request());
 
-		$this->assertSame('380', $invoice['invoiceTypeCode']);
-		$this->assertSame('urn:cen.eu:en16931:2017', $invoice['specificationId']);
-		$this->assertSame(109.99, $invoice['lineNetTotal']);
+		$this->assertSame(expected: '380', actual: $invoice['invoiceTypeCode']);
+		$this->assertSame(expected: 'urn:cen.eu:en16931:2017', actual: $invoice['specificationId']);
+		$this->assertSame(expected: 109.99, actual: $invoice['lineNetTotal']);
 		$this->assertSame(
-			[
+			expected: [
 				['category' => 'S', 'rate' => 21.0, 'taxableAmount' => 99.99, 'taxAmount' => 21.0],
 				['category' => 'S', 'rate' => 9.0, 'taxableAmount' => 10.0, 'taxAmount' => 0.9],
 			],
-			$invoice['vatBreakdown']
+			actual: $invoice['vatBreakdown']
 		);
-		$this->assertSame('Voorbeeld Advies B.V.', $invoice['sellerName']);
-		$this->assertSame('Stationsplein 1, 3311 AA Zuiddrecht', $invoice['sellerAddress']);
-		$this->assertSame('NL123456789B01', $invoice['sellerVatId']);
-		$this->assertSame('Gemeente Voorbeeld', $invoice['buyerName']);
-		$this->assertSame('Lindelaan 14, 3312 AB Zuiddrecht', $invoice['buyerAddress']);
-		$this->assertSame('NL', $invoice['buyerCountryCode']);
+		$this->assertSame(expected: 'Voorbeeld Advies B.V.', actual: $invoice['sellerName']);
+		$this->assertSame(expected: 'Stationsplein 1, 3311 AA Zuiddrecht', actual: $invoice['sellerAddress']);
+		$this->assertSame(expected: 'NL123456789B01', actual: $invoice['sellerVatId']);
+		$this->assertSame(expected: 'Gemeente Voorbeeld', actual: $invoice['buyerName']);
+		$this->assertSame(expected: 'Lindelaan 14, 3312 AB Zuiddrecht', actual: $invoice['buyerAddress']);
+		$this->assertSame(expected: 'NL', actual: $invoice['buyerCountryCode']);
 
 		// RuleComplianceGuard judges the draft with the number issue will give it.
 		// One rate: the art. 96/97 checks read every S group as the standard rate.
 		$invoice = $this->service()->draft(
 			administrationId: 'adm-1',
-			request: self::request(['lines' => [['description' => 'Advies', 'quantity' => 3, 'unitPrice' => 33.33, 'vatRate' => 21]]])
+			request: self::request(overrides: ['lines' => [['description' => 'Advies', 'quantity' => 3, 'unitPrice' => 33.33, 'vatRate' => 21]]])
 		);
 		$invoice['invoiceNumber'] = '2026-000001';
 		$mandatory = array_values(
@@ -203,7 +204,7 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 				)
 			)
 		);
-		$this->assertSame([], $mandatory);
+		$this->assertSame(expected: [], actual: $mandatory);
 	}//end testTheDraftHoldsEveryMandatoryIssueRule()
 
 	/**
@@ -215,8 +216,8 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	public function testAnAdministrationWithoutAnAddressLeavesTheSellerAddressOut(): void {
 		$invoice = $this->service(administration: ['address' => null])->draft(administrationId: 'adm-1', request: self::request());
 
-		$this->assertArrayNotHasKey('sellerAddress', $invoice);
-		$this->assertSame('Voorbeeld Advies B.V.', $invoice['sellerName']);
+		$this->assertArrayNotHasKey(key: 'sellerAddress', array: $invoice);
+		$this->assertSame(expected: 'Voorbeeld Advies B.V.', actual: $invoice['sellerName']);
 	}//end testAnAdministrationWithoutAnAddressLeavesTheSellerAddressOut()
 
 	/**

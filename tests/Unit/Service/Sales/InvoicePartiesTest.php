@@ -36,14 +36,14 @@ final class InvoicePartiesTest extends TestCase {
 	 */
 	public function testTheAdministrationIsTheSeller(): void {
 		$this->assertSame(
-			[
+			expected: [
 				'sellerName' => 'Voorbeeld Advies B.V.',
 				'sellerIdentifier' => '12345678',
 				'sellerVatId' => 'NL123456789B01',
 				'sellerAddress' => 'Stationsplein 1, 3311 AA Zuiddrecht',
 				'sellerCountryCode' => 'BE',
 			],
-			InvoiceParties::seller(
+			actual: (new InvoiceParties())->seller(
 				administration: [
 					'name' => ' Voorbeeld Advies B.V. ',
 					'kvkNumber' => '12345678',
@@ -62,10 +62,10 @@ final class InvoicePartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheSellerCountryFallsBackToTheAddress(): void {
-		$seller = InvoiceParties::seller(administration: ['name' => 'X', 'address' => ['street' => 'A', 'city' => 'B', 'country' => 'nl']]);
-		$this->assertSame('NL', $seller['sellerCountryCode']);
-		$this->assertSame('A, B', $seller['sellerAddress']);
-		$this->assertSame([], InvoiceParties::seller(administration: []));
+		$seller = (new InvoiceParties())->seller(administration: ['name' => 'X', 'address' => ['street' => 'A', 'city' => 'B', 'country' => 'nl']]);
+		$this->assertSame(expected: 'NL', actual: $seller['sellerCountryCode']);
+		$this->assertSame(expected: 'A, B', actual: $seller['sellerAddress']);
+		$this->assertSame(expected: [], actual: (new InvoiceParties())->seller(administration: []));
 	}//end testTheSellerCountryFallsBackToTheAddress()
 
 	/**
@@ -75,13 +75,13 @@ final class InvoicePartiesTest extends TestCase {
 	 */
 	public function testTheCustomerIsTheBuyer(): void {
 		$this->assertSame(
-			[
+			expected: [
 				'buyerName' => 'Gemeente Voorbeeld',
 				'buyerVatId' => 'NL001234567B01',
 				'buyerAddress' => 'Lindelaan 14, 3312 AB Zuiddrecht',
 				'buyerCountryCode' => 'NL',
 			],
-			InvoiceParties::buyer(
+			actual: (new InvoiceParties())->buyer(
 				customer: [
 					'legalName' => 'Gemeente Voorbeeld',
 					'tradeName' => 'Voorbeeld',
@@ -90,7 +90,10 @@ final class InvoicePartiesTest extends TestCase {
 				]
 			)
 		);
-		$this->assertSame(['buyerName' => 'Voorbeeld'], InvoiceParties::buyer(customer: ['legalName' => '', 'tradeName' => 'Voorbeeld']));
+		$this->assertSame(
+			expected: ['buyerName' => 'Voorbeeld'],
+			actual: (new InvoiceParties())->buyer(customer: ['legalName' => '', 'tradeName' => 'Voorbeeld'])
+		);
 	}//end testTheCustomerIsTheBuyer()
 
 	/**
@@ -99,9 +102,9 @@ final class InvoicePartiesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnIncompleteAddressIsNoAddress(): void {
-		$this->assertSame('', InvoiceParties::addressLine(address: ['city' => 'Zuiddrecht']));
-		$this->assertSame('', InvoiceParties::addressLine(address: ['street' => 'Lindelaan']));
-		$this->assertSame('', InvoiceParties::addressLine(address: null));
-		$this->assertSame('Lindelaan 14, Zuiddrecht', InvoiceParties::addressLine(address: ' Lindelaan 14, Zuiddrecht '));
+		$this->assertSame(expected: '', actual: (new InvoiceParties())->addressLine(address: ['city' => 'Zuiddrecht']));
+		$this->assertSame(expected: '', actual: (new InvoiceParties())->addressLine(address: ['street' => 'Lindelaan']));
+		$this->assertSame(expected: '', actual: (new InvoiceParties())->addressLine(address: null));
+		$this->assertSame(expected: 'Lindelaan 14, Zuiddrecht', actual: (new InvoiceParties())->addressLine(address: ' Lindelaan 14, Zuiddrecht '));
 	}//end testAnIncompleteAddressIsNoAddress()
 }//end class

@@ -77,11 +77,13 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
 	 * @param RegisterLocation        $registerLocation Where the register lives (slug + OpenRegister availability).
 	 * @param ISecureRandom          $random        The provisional number's suffix.
+	 * @param InvoiceParties         $parties       The seller and buyer fields an issued invoice states.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
 		private readonly RegisterLocation $registerLocation,
 		private readonly ISecureRandom $random,
+		private readonly InvoiceParties $parties,
 	) {
 	}//end __construct()
 
@@ -133,8 +135,8 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 			],
 			self::totals(lines: $lines),
 			// The parties as the issue guard checks them (EN 16931 BG-4, BG-7).
-			InvoiceParties::seller(administration: $this->administration(administrationId: $administrationId)),
-			InvoiceParties::buyer(customer: $customer)
+			$this->parties->seller(administration: $this->administration(administrationId: $administrationId)),
+			$this->parties->buyer(customer: $customer)
 		);
 
 		if ($clientId !== null) {
