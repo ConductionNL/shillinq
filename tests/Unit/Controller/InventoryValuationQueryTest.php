@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/inventory-valuation/spec.md
+ * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md
  *
  * @covers \OCA\Shillinq\Controller\InventoryValuationQuery
  *
