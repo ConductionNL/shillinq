@@ -15,11 +15,15 @@
 
 import { expect, test } from '@playwright/test'
 
+// Each run imports for a customer of its own, so a rerun rates and bills its
+// own readings, not ones an earlier run already invoiced.
+const CUSTOMER = `cust-hosting-noord-${Date.now().toString(36)}`
+
 const csv = [
 	'customerId,resourceType,quantity,unit,periodStart,periodEnd',
-	'cust-hosting-noord,storage_gb,250,GB,2026-09-01,2026-09-30',
-	'cust-hosting-noord,storage_gb,100,GB,2026-09-01,2026-09-30',
-	'cust-hosting-noord,storage_gb,-5,GB,2026-09-01,2026-09-30',
+	`${CUSTOMER},storage_gb,250,GB,2026-09-01,2026-09-30`,
+	`${CUSTOMER},storage_gb,100,GB,2026-09-01,2026-09-30`,
+	`${CUSTOMER},storage_gb,-5,GB,2026-09-01,2026-09-30`,
 ].join('\n')
 
 const PLANS = '/index.php/apps/openregister/api/objects/shillinq/UsageRatePlan'
@@ -86,13 +90,13 @@ test.describe('sales-usage-billing', () => {
 	test('rating a 250 GB reading shows EUR 30.00', async ({ page }) => {
 		await page.goto('/index.php/apps/shillinq/sales/meter-readings')
 		// The row checkbox's own label covers the input, so click the label as a user does.
-		const reading = page.getByRole('row', { name: /250/ }).first()
+		const reading = page.getByRole('row').filter({ hasText: CUSTOMER }).filter({ hasText: /250/ }).first()
 		await reading.locator('.checkbox-radio-switch__content').first().click()
 		await expect(reading.getByRole('checkbox').first()).toBeChecked()
 		await page.getByRole('button', { name: 'Rate readings' }).click()
 
-		await expect(page.getByText('1 readings rated.')).toBeVisible()
-		await expect(page.getByRole('row', { name: /250/ })).toContainText('30.00')
+		await expect(page.getByText('1 readings rated.').first()).toBeVisible()
+		await expect(reading).toContainText('30.00')
 	})
 
 	/**
@@ -104,7 +108,7 @@ test.describe('sales-usage-billing', () => {
 	}) => {
 		await page.goto('/index.php/apps/shillinq/invoice/generate')
 		await page.getByLabel('Billing model').selectOption('usage')
-		await page.getByLabel('Customer', { exact: true }).fill('cust-hosting-noord')
+		await page.getByLabel('Customer', { exact: true }).fill(CUSTOMER)
 		await page.getByLabel('From', { exact: true }).fill('2026-09-01')
 		await page.getByLabel('To', { exact: true }).fill('2026-09-30')
 
