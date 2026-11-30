@@ -188,12 +188,9 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		$this->assertSame(expected: 'Lindelaan 14, 3312 AB Zuiddrecht', actual: $invoice['buyerAddress']);
 		$this->assertSame(expected: 'NL', actual: $invoice['buyerCountryCode']);
 
-		// RuleComplianceGuard judges the draft with the number issue will give it.
-		// One rate: the art. 96/97 checks read every S group as the standard rate.
-		$invoice = $this->service()->draft(
-			administrationId: 'adm-1',
-			request: self::request(overrides: ['lines' => [['description' => 'Advies', 'quantity' => 3, 'unitPrice' => 33.33, 'vatRate' => 21]]])
-		);
+		// RuleComplianceGuard judges the draft, 21 % and 9 % lines both coded S,
+		// with the number issue will give it.
+		$invoice = $this->service()->draft(administrationId: 'adm-1', request: self::request());
 		$invoice['invoiceNumber'] = '2026-000001';
 		$mandatory = array_values(
 			array_map(
