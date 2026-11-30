@@ -113,6 +113,20 @@ class FinancialStatementControllerTest extends TestCase {
 	}
 
 	/**
+	 * A dashboard sends its range as instants; the cash flow reads them as days.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.2
+	 */
+	public function testTheCashFlowOfADashboardRange(): void {
+		$response = $this->controller(['from' => '2025-12-31T23:00:00.000Z', 'to' => '2026-09-30T21:59:59.999Z'])->cashFlow();
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(['2026-01-01', '2026-09-30'], [$response->getData()['from'], $response->getData()['to']]);
+	}
+
+	/**
 	 * The cash flow refuses like the other statements, before anything is read.
 	 *
 	 * @return void

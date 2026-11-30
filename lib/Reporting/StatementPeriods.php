@@ -65,6 +65,49 @@ final class StatementPeriods {
 	}//end date()
 
 	/**
+	 * A range bound as the statement reads it: a YYYY-MM-DD date.
+	 *
+	 * A dashboard's date range sends its bounds as instants (ISO 8601 with a
+	 * time), the start and the end of a day in the reader's timezone, which
+	 * the server does not know. A day starts at most twelve hours from a UTC
+	 * midnight, so the start is the nearest UTC midnight and the end is the
+	 * day before the UTC midnight nearest to one millisecond later. A plain
+	 * date, or anything that is not an instant, is returned as given, for
+	 * date() to judge.
+	 *
+	 * @param string $value The bound as sent.
+	 * @param bool   $end   True for the last day of the range, false for the first.
+	 *
+	 * @return string The date.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.2
+	 */
+	public static function bound(string $value, bool $end): string {
+		if (preg_match('/^\d{4}-\d{2}-\d{2}T/', $value) !== 1) {
+			return $value;
+		}
+
+		try {
+			$instant = new DateTimeImmutable($value);
+		} catch (\Exception) {
+			return $value;
+		}
+
+		$seconds = (float)$instant->format('U.u');
+		if ($end === true) {
+			$seconds += 0.001;
+		}
+
+		$midnight = (int)(round($seconds / 86400) * 86400);
+		$day = (new DateTimeImmutable('@' . $midnight))->setTimezone(new \DateTimeZone('UTC'));
+		if ($end === true) {
+			$day = $day->modify('-1 day');
+		}
+
+		return $day->format('Y-m-d');
+	}//end bound()
+
+	/**
 	 * Refuse a range whose dates are malformed, reversed or too far apart.
 	 *
 	 * @param string $from First date, inclusive.

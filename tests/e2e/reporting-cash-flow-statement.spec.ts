@@ -120,7 +120,11 @@ test.describe('reporting-cash-flow-statement: the cash flow statement', () => {
 			await expect(page.getByText(title).first(), `widget ${title}`).toBeVisible()
 		}
 
-		await page.getByRole('button', { name: /Accounts without a category|Rekeningen zonder categorie/i }).first().click()
+		// The widgets read the statement for the page's date range without an error.
+		await expect(page.getByText(/Request failed with status code/i)).toHaveCount(0)
+
+		// An open-page header action renders as a link to the page.
+		await page.getByRole('link', { name: /Accounts without a category|Rekeningen zonder categorie/i }).first().click()
 		await expect(page).toHaveURL(/\/reports\/cash-flow\/accounts/)
 	})
 

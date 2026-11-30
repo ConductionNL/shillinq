@@ -128,4 +128,41 @@ class StatementPeriodsTest extends TestCase {
 		self::assertNull(StatementPeriods::rangeOfLabel('Q1'));
 		self::assertNull(StatementPeriods::rangeOfLabel('2026-13'));
 	}
+
+	/**
+	 * Dashboard range bounds sent as instants read as the reader's days.
+	 *
+	 * @return array<string, array{0: string, 1: bool, 2: string}>
+	 */
+	public static function bounds(): array {
+		return [
+			'plain date start' => ['2026-01-01', false, '2026-01-01'],
+			'plain date end' => ['2026-09-30', true, '2026-09-30'],
+			'UTC start of day' => ['2025-12-01T00:00:00.000Z', false, '2025-12-01'],
+			'UTC end of day' => ['2026-11-30T23:59:59.999Z', true, '2026-11-30'],
+			'Amsterdam start of day' => ['2025-11-30T23:00:00.000Z', false, '2025-12-01'],
+			'Amsterdam end of day' => ['2026-11-30T22:59:59.999Z', true, '2026-11-30'],
+			'New York start of day' => ['2025-12-01T05:00:00.000Z', false, '2025-12-01'],
+			'New York end of day' => ['2026-12-01T04:59:59.999Z', true, '2026-11-30'],
+			'with an offset' => ['2025-12-01T00:00:00+01:00', false, '2025-12-01'],
+			'not an instant' => ['30-11-2026', true, '30-11-2026'],
+			'empty' => ['', false, ''],
+		];
+	}
+
+	/**
+	 * A bound reads as the day it starts or ends.
+	 *
+	 * @param string $value    The bound as sent.
+	 * @param bool   $end      Whether it is the last day.
+	 * @param string $expected The date.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.2
+	 */
+	#[DataProvider('bounds')]
+	public function testBound(string $value, bool $end, string $expected): void {
+		self::assertSame($expected, StatementPeriods::bound($value, $end));
+	}
 }
