@@ -5551,7 +5551,7 @@
 							"label": "Service receipts",
 							"icon": "ClipboardCheckOutline",
 							"route": "ServiceReceipts",
-							"order": 6.5
+							"order": 6
 						}
 					]
 				}
