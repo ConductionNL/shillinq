@@ -131,7 +131,11 @@ class BalanceGuard {
 			return (array)$row->jsonSerialize();
 		}
 
-		return is_array($row) === true ? $row : [];
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return [];
 	}//end lineOf()
 
 	/**

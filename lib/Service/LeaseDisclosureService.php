@@ -220,7 +220,11 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 			return (array)$row->jsonSerialize();
 		}
 
-		return is_array($row) === true ? $row : null;
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
 	}//end leaseOf()
 
 	/**

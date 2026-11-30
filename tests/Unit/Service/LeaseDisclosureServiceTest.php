@@ -132,7 +132,13 @@ final class LeaseDisclosureServiceTest extends TestCase {
 				return array_values(
 					array_filter(
 						$this->leases,
-						static fn (array|ObjectEntity $lease): bool => ((is_array($lease) === true ? $lease : (array)$lease->getObject())['administrationId'] ?? null) === $admin
+						static function (array|ObjectEntity $lease) use ($admin): bool {
+							if ($lease instanceof ObjectEntity) {
+								$lease = (array)$lease->getObject();
+							}
+
+							return ($lease['administrationId'] ?? null) === $admin;
+						}
 					)
 				);
 			}//end findAll()
