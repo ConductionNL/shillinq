@@ -208,7 +208,10 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 	 * @param name     The file name.
 	 * @param mime     The media type.
 	 * @param base64   The content.
-	 * @return The file as the leaf lists it.
+	 * @return The file as the leaf lists it. A file without a share carries no
+	 *         accessUrl or downloadUrl; it then opens at the object's own file
+	 *         endpoint (`files/{fileId}`, which checks read on the object), the
+	 *         URL nextcloud-vue's files browser opens it at.
 	 */
 	async function attach(schema: string, id: string, name: string, mime: string, base64: string): Promise<FileRow> {
 		const res = await api.post(`${OBJECTS}/${schema}/${id}/files`, {
@@ -218,7 +221,11 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 		expect(res.ok(), `upload ${name} to ${schema}: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
 		const row = (await files(schema, id)).find((file) => fileName(file) === name)
 		expect(row, `${name} is listed on the ${schema}`).toBeTruthy()
-		return row as FileRow
+		const listed = row as FileRow
+		if (fileUrl(listed) === '') {
+			return { ...listed, url: `${OBJECTS}/${schema}/${id}/files/${String(listed.id)}` }
+		}
+		return listed
 	}
 
 	/**
