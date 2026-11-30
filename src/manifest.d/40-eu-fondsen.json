@@ -80,19 +80,89 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "EuProject",
-				"fields": [
-					{ "key": "cciNumber", "label": "CCI number", "type": "string" },
-					{ "key": "fonds", "label": "Fund", "type": "string" },
-					{ "key": "programmeName", "label": "Programme", "type": "string" },
-					{ "key": "priorityAxis", "label": "Priority axis", "type": "string" },
-					{ "key": "specificObjective", "label": "Specific objective", "type": "string" },
-					{ "key": "beneficiaryOrganization", "label": "Beneficiary", "type": "string" },
-					{ "key": "managingAuthority", "label": "Managing authority", "type": "string" },
-					{ "key": "euCoFundingRate", "label": "EU co-funding", "type": "number" },
-					{ "key": "totalEligibleBudget", "label": "Eligible budget", "type": "number" },
-					{ "key": "startDate", "label": "Start date", "type": "string" },
-					{ "key": "endDate", "label": "End date", "type": "string" },
-					{ "key": "projectStatus", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"cciNumber",
+								"fonds",
+								"programmeName",
+								"priorityAxis",
+								"specificObjective",
+								"beneficiaryOrganization",
+								"managingAuthority",
+								"euCoFundingRate",
+								"totalEligibleBudget",
+								"startDate",
+								"endDate",
+								"projectStatus"
+							],
+							"overrides": {
+								"cciNumber": {
+									"order": 1,
+									"label": "CCI number"
+								},
+								"fonds": {
+									"order": 2,
+									"label": "Fund"
+								},
+								"programmeName": {
+									"order": 3,
+									"label": "Programme"
+								},
+								"priorityAxis": {
+									"order": 4,
+									"label": "Priority axis"
+								},
+								"specificObjective": {
+									"order": 5,
+									"label": "Specific objective"
+								},
+								"beneficiaryOrganization": {
+									"order": 6,
+									"label": "Beneficiary"
+								},
+								"managingAuthority": {
+									"order": 7,
+									"label": "Managing authority"
+								},
+								"euCoFundingRate": {
+									"order": 8,
+									"label": "EU co-funding"
+								},
+								"totalEligibleBudget": {
+									"order": 9,
+									"label": "Eligible budget"
+								},
+								"startDate": {
+									"order": 10,
+									"label": "Start date"
+								},
+								"endDate": {
+									"order": 11,
+									"label": "End date"
+								},
+								"projectStatus": {
+									"order": 12,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"_note": "MASTER + REPORT record — a co-funded EU project. Body leads with programme identity, co-funding rate and eligible budget, then the two lists an auditor actually opens: the claimed expenditure booked against it and any irregularities detected. Eligible-budget and total-claimed KPIs plus the retained supporting documents and immutable audit portal sit in the sidebar. No comms leaves on a funds ledger.",
 				"indexRoute": "EuProjecten",
@@ -110,45 +180,96 @@
 						"description": "Bundle this quarter's declared expenditure that carries certified, complete evidence into a draft declaration with its EU share; the rest is listed as left out with the reason (REQ-EUF-012). Refused while an irregularity on the project is open (REQ-EUF-007)."
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "declarations",
-						"label": "Declarations",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "EuDeclaration",
-							"filterField": "euProjectId",
-							"columns": ["periodFrom", "periodTo", "eligibleTotal", "euShare", "state"],
-							"detailRoute": "EuBetaalaanvraagDetail",
-							"defaultSort": "-periodFrom"
-						}
+						"title": "Declarations",
+						"register": "shillinq",
+						"schema": "EuDeclaration",
+						"filter": {
+							"euProjectId": "@objectId"
+						},
+						"sort": {
+							"field": "periodFrom",
+							"dir": "desc"
+						},
+						"columns": [
+							{
+								"key": "periodFrom"
+							},
+							{
+								"key": "periodTo"
+							},
+							{
+								"key": "eligibleTotal"
+							},
+							{
+								"key": "euShare"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "EuBetaalaanvraagDetail"
 					},
 					{
-						"id": "expenditures",
-						"label": "Claimed expenditure",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "EuExpenditure",
-							"filterField": "euProjectId",
-							"columns": ["costCategory", "declarationPeriod", "grossAmount", "declaredAmount", "status"],
-							"detailRoute": "EuDeclaratieDetail",
-							"defaultSort": "declarationPeriod"
-						}
+						"title": "Claimed expenditure",
+						"register": "shillinq",
+						"schema": "EuExpenditure",
+						"filter": {
+							"euProjectId": "@objectId"
+						},
+						"sort": {
+							"field": "declarationPeriod",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "costCategory"
+							},
+							{
+								"key": "declarationPeriod"
+							},
+							{
+								"key": "grossAmount"
+							},
+							{
+								"key": "declaredAmount"
+							},
+							{
+								"key": "status"
+							}
+						],
+						"rowRoute": "EuDeclaratieDetail"
 					},
 					{
-						"id": "irregularities",
-						"label": "Irregularities",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "IrregularityReport",
-							"filterField": "euProjectId",
-							"columns": ["detectionDate", "nature", "amountConcerned", "recoveryAmount", "state"],
-							"detailRoute": "EuOnregelmatigheidDetail",
-							"defaultSort": "detectionDate"
-						}
+						"title": "Irregularities",
+						"register": "shillinq",
+						"schema": "IrregularityReport",
+						"filter": {
+							"euProjectId": "@objectId"
+						},
+						"sort": {
+							"field": "detectionDate",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "detectionDate"
+							},
+							{
+								"key": "nature"
+							},
+							{
+								"key": "amountConcerned"
+							},
+							{
+								"key": "recoveryAmount"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "EuOnregelmatigheidDetail"
 					}
 				],
 				"sidebarProps": {
@@ -238,34 +359,115 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "EuExpenditure",
-				"fields": [
-					{ "key": "euProjectId", "label": "Project", "type": "string" },
-					{ "key": "costCategory", "label": "Cost category", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "grossAmount", "label": "Gross amount", "type": "number" },
-					{ "key": "vatTreatment", "label": "BTW treatment", "type": "string" },
-					{ "key": "declaredAmount", "label": "Claimed amount", "type": "number" },
-					{ "key": "euCoFundingAmount", "label": "EU co-funding", "type": "number" },
-					{ "key": "declarationPeriod", "label": "Claim period", "type": "string" },
-					{ "key": "procurementRequired", "label": "Procurement required", "type": "boolean" },
-					{ "key": "eligibilityConfirmed", "label": "Eligibility confirmed", "type": "boolean" },
-					{ "key": "supportingDocumentsCount", "label": "Supporting documents", "type": "number" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"euProjectId",
+								"costCategory",
+								"description",
+								"grossAmount",
+								"vatTreatment",
+								"declaredAmount",
+								"euCoFundingAmount",
+								"declarationPeriod",
+								"procurementRequired",
+								"eligibilityConfirmed",
+								"supportingDocumentsCount",
+								"status"
+							],
+							"overrides": {
+								"euProjectId": {
+									"order": 1,
+									"label": "Project"
+								},
+								"costCategory": {
+									"order": 2,
+									"label": "Cost category"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"grossAmount": {
+									"order": 4,
+									"label": "Gross amount"
+								},
+								"vatTreatment": {
+									"order": 5,
+									"label": "BTW treatment"
+								},
+								"declaredAmount": {
+									"order": 6,
+									"label": "Claimed amount"
+								},
+								"euCoFundingAmount": {
+									"order": 7,
+									"label": "EU co-funding"
+								},
+								"declarationPeriod": {
+									"order": 8,
+									"label": "Claim period"
+								},
+								"procurementRequired": {
+									"order": 9,
+									"label": "Procurement required"
+								},
+								"eligibilityConfirmed": {
+									"order": 10,
+									"label": "Eligibility confirmed"
+								},
+								"supportingDocumentsCount": {
+									"order": 11,
+									"label": "Supporting documents"
+								},
+								"status": {
+									"order": 12,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"_note": "CLAIM (declared expenditure). Body shows the cost line, gross vs claimed vs EU co-funding amount and the eligibility/procurement flags that decide whether it survives an audit. The supporting documents that substantiate this claim are listed directly on the body; the GL linkage and audit trail sit in the sidebar. Financial record — no comms leaves.",
 				"indexRoute": "EuDeclaraties",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "docs",
-						"label": "Supporting documents",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "SupportingDocument",
-							"filterField": "euExpenditureId",
-							"columns": ["documentType", "certifiedTrueCopyStatus", "retentionUntilDate", "state"],
-							"detailRoute": "EuBewijsstukDetail"
-						}
+						"title": "Supporting documents",
+						"register": "shillinq",
+						"schema": "SupportingDocument",
+						"filter": {
+							"euExpenditureId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "documentType"
+							},
+							{
+								"key": "certifiedTrueCopyStatus"
+							},
+							{
+								"key": "retentionUntilDate"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "EuBewijsstukDetail"
 					}
 				],
 				"sidebarProps": {
@@ -318,16 +520,74 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "SupportingDocument",
-				"fields": [
-					{ "key": "documentType", "label": "Document type", "type": "string" },
-					{ "key": "euExpenditureId", "label": "Expenditure", "type": "string" },
-					{ "key": "euProjectId", "label": "Project", "type": "string" },
-					{ "key": "sourceUri", "label": "Source URI (docudesk)", "type": "string" },
-					{ "key": "sha256Hash", "label": "SHA-256 hash", "type": "string" },
-					{ "key": "retentionUntilDate", "label": "Retained until", "type": "string" },
-					{ "key": "accessibilityLevel", "label": "Accessibility", "type": "string" },
-					{ "key": "certifiedTrueCopyStatus", "label": "Certified true copy", "type": "boolean" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"documentType",
+								"euExpenditureId",
+								"euProjectId",
+								"sourceUri",
+								"sha256Hash",
+								"retentionUntilDate",
+								"accessibilityLevel",
+								"certifiedTrueCopyStatus",
+								"state"
+							],
+							"overrides": {
+								"documentType": {
+									"order": 1,
+									"label": "Document type"
+								},
+								"euExpenditureId": {
+									"order": 2,
+									"label": "Expenditure"
+								},
+								"euProjectId": {
+									"order": 3,
+									"label": "Project"
+								},
+								"sourceUri": {
+									"order": 4,
+									"label": "Source URI (docudesk)"
+								},
+								"sha256Hash": {
+									"order": 5,
+									"label": "SHA-256 hash"
+								},
+								"retentionUntilDate": {
+									"order": 6,
+									"label": "Retained until"
+								},
+								"accessibilityLevel": {
+									"order": 7,
+									"label": "Accessibility"
+								},
+								"certifiedTrueCopyStatus": {
+									"order": 8,
+									"label": "Certified true copy"
+								},
+								"state": {
+									"order": 9,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "DOCUMENT (audit evidence). Body pairs the metadata that proves authenticity — SHA-256 hash, certified-true-copy status, retention deadline, docudesk source URI — with the actual file preview from NC Files in the sidebar. The whole purpose of this record is to survive a Commission audit, so the file itself and the audit trail are the sidebar tabs.",
 				"indexRoute": "EuBewijsstukken",
@@ -400,17 +660,79 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "IrregularityReport",
-				"fields": [
-					{ "key": "euProjectId", "label": "Project", "type": "string" },
-					{ "key": "detectionDate", "label": "Detection date", "type": "string" },
-					{ "key": "detectionSource", "label": "Detection source", "type": "string" },
-					{ "key": "nature", "label": "Nature", "type": "string" },
-					{ "key": "amountConcerned", "label": "Amount concerned", "type": "number" },
-					{ "key": "imsReportable", "label": "IMS reportable", "type": "boolean" },
-					{ "key": "recoveryAmount", "label": "Recoverable amount", "type": "number" },
-					{ "key": "imsReference", "label": "IMS reference", "type": "string" },
-					{ "key": "imsSubmittedAt", "label": "Reported to EC", "type": "string" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"euProjectId",
+								"detectionDate",
+								"detectionSource",
+								"nature",
+								"amountConcerned",
+								"imsReportable",
+								"recoveryAmount",
+								"imsReference",
+								"imsSubmittedAt",
+								"state"
+							],
+							"overrides": {
+								"euProjectId": {
+									"order": 1,
+									"label": "Project"
+								},
+								"detectionDate": {
+									"order": 2,
+									"label": "Detection date"
+								},
+								"detectionSource": {
+									"order": 3,
+									"label": "Detection source"
+								},
+								"nature": {
+									"order": 4,
+									"label": "Nature"
+								},
+								"amountConcerned": {
+									"order": 5,
+									"label": "Amount concerned"
+								},
+								"imsReportable": {
+									"order": 6,
+									"label": "IMS reportable"
+								},
+								"recoveryAmount": {
+									"order": 7,
+									"label": "Recoverable amount"
+								},
+								"imsReference": {
+									"order": 8,
+									"label": "IMS reference"
+								},
+								"imsSubmittedAt": {
+									"order": 9,
+									"label": "Reported to EC"
+								},
+								"state": {
+									"order": 10,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "CASE record — a detected irregularity under investigation. Body carries detection source/nature, the amount concerned vs the recoverable amount, and the IMS reporting status that drives the mandatory EC notification. Evidence file and the immutable audit trail sit in the sidebar. It documents a finding, not a conversation, so no email/talk leaf.",
 				"indexRoute": "EuOnregelmatigheden",
@@ -482,15 +804,69 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "AuditTrail",
-				"fields": [
-					{ "key": "timestamp", "label": "Timestamp", "type": "string" },
-					{ "key": "euProjectId", "label": "Project", "type": "string" },
-					{ "key": "euExpenditureId", "label": "Expenditure", "type": "string" },
-					{ "key": "eventType", "label": "Event", "type": "string" },
-					{ "key": "actorRole", "label": "Role", "type": "string" },
-					{ "key": "actorOrganisation", "label": "Organisation", "type": "string" },
-					{ "key": "justification", "label": "Justification", "type": "string" },
-					{ "key": "auditEvidenceUri", "label": "Evidence URI", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"timestamp",
+								"euProjectId",
+								"euExpenditureId",
+								"eventType",
+								"actorRole",
+								"actorOrganisation",
+								"justification",
+								"auditEvidenceUri"
+							],
+							"overrides": {
+								"timestamp": {
+									"order": 1,
+									"label": "Timestamp"
+								},
+								"euProjectId": {
+									"order": 2,
+									"label": "Project"
+								},
+								"euExpenditureId": {
+									"order": 3,
+									"label": "Expenditure"
+								},
+								"eventType": {
+									"order": 4,
+									"label": "Event"
+								},
+								"actorRole": {
+									"order": 5,
+									"label": "Role"
+								},
+								"actorOrganisation": {
+									"order": 6,
+									"label": "Organisation"
+								},
+								"justification": {
+									"order": 7,
+									"label": "Justification"
+								},
+								"auditEvidenceUri": {
+									"order": 8,
+									"label": "Evidence URI"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"_note": "IMMUTABLE LOG entry. A single audit-portal event is a write-once record — actor, role, organisation, before/after state and justification — so the body is a flat read-only field list with the linked evidence file in the sidebar. No object-list, KPI or comms leaf: there is nothing to aggregate or reply to on one log line.",
 				"indexRoute": "EuAuditPortaal",
@@ -547,16 +923,74 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "EuDeclaration",
-				"fields": [
-					{ "key": "euProjectId", "label": "Project", "type": "string" },
-					{ "key": "periodFrom", "label": "From", "type": "date" },
-					{ "key": "periodTo", "label": "To", "type": "date" },
-					{ "key": "eligibleTotal", "label": "Eligible total (EUR)", "type": "number" },
-					{ "key": "euShare", "label": "EU share (EUR)", "type": "number" },
-					{ "key": "expenditureIds", "label": "Expenditure", "type": "array" },
-					{ "key": "leftOut", "label": "Left out", "type": "array" },
-					{ "key": "submittedAt", "label": "Submitted at", "type": "date" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"euProjectId",
+								"periodFrom",
+								"periodTo",
+								"eligibleTotal",
+								"euShare",
+								"expenditureIds",
+								"leftOut",
+								"submittedAt",
+								"state"
+							],
+							"overrides": {
+								"euProjectId": {
+									"order": 1,
+									"label": "Project"
+								},
+								"periodFrom": {
+									"order": 2,
+									"label": "From"
+								},
+								"periodTo": {
+									"order": 3,
+									"label": "To"
+								},
+								"eligibleTotal": {
+									"order": 4,
+									"label": "Eligible total (EUR)"
+								},
+								"euShare": {
+									"order": 5,
+									"label": "EU share (EUR)"
+								},
+								"expenditureIds": {
+									"order": 6,
+									"label": "Expenditure"
+								},
+								"leftOut": {
+									"order": 7,
+									"label": "Left out"
+								},
+								"submittedAt": {
+									"order": 8,
+									"label": "Submitted at"
+								},
+								"state": {
+									"order": 9,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "A declaration (betaalaanvraag) of one EU project for a quarter: the expenditure it holds with the eligible total and EU share, and what was left out with the reason. Submit runs each expenditure's submit transition, all or none (REQ-EUF-013).",
 				"lifecycleActions": true,

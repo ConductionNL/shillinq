@@ -245,17 +245,79 @@
 				"_note": "The treasurystatuut is the governing POLICY DOCUMENT under Wet Fido: it fixes the risk appetite, permitted instruments, counterparty allowlist and signing mandates that every loan and derivative must obey. Body leads with the version/adoption/validity data; the loans and derivatives booked under this statute are listed so a controller can see what the policy actually governs, and the adoption decision document sits with the audit trail in the sidebar. No comms — a policy record.",
 				"register": "shillinq",
 				"schema": "Treasurystatuut",
-				"fields": [
-					{ "key": "version", "label": "Version", "type": "string" },
-					{ "key": "organisationId", "label": "Organisation", "type": "string" },
-					{ "key": "organisationType", "label": "Organisation type", "type": "string" },
-					{ "key": "adoptionDecision", "label": "Adoption decision", "type": "string" },
-					{ "key": "adoptionDate", "label": "Adopted", "type": "string" },
-					{ "key": "effectiveFrom", "label": "Effective from", "type": "string" },
-					{ "key": "effectiveTo", "label": "Effective to", "type": "string" },
-					{ "key": "riskAppetite", "label": "Risk appetite", "type": "string" },
-					{ "key": "reportingCadence", "label": "Reporting cadence", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"version",
+								"organisationId",
+								"organisationType",
+								"adoptionDecision",
+								"adoptionDate",
+								"effectiveFrom",
+								"effectiveTo",
+								"riskAppetite",
+								"reportingCadence",
+								"status"
+							],
+							"overrides": {
+								"version": {
+									"order": 1,
+									"label": "Version"
+								},
+								"organisationId": {
+									"order": 2,
+									"label": "Organisation"
+								},
+								"organisationType": {
+									"order": 3,
+									"label": "Organisation type"
+								},
+								"adoptionDecision": {
+									"order": 4,
+									"label": "Adoption decision"
+								},
+								"adoptionDate": {
+									"order": 5,
+									"label": "Adopted"
+								},
+								"effectiveFrom": {
+									"order": 6,
+									"label": "Effective from"
+								},
+								"effectiveTo": {
+									"order": 7,
+									"label": "Effective to"
+								},
+								"riskAppetite": {
+									"order": 8,
+									"label": "Risk appetite"
+								},
+								"reportingCadence": {
+									"order": 9,
+									"label": "Reporting cadence"
+								},
+								"status": {
+									"order": 10,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@objectId` — Treasurystatuut's payload carries no flat statute-key field (`version`/`adoptionDecision` are different values), so Lening.treasuryStatuteId holds the statute's UUID. ⚠️ The schema example ('statuut-gemeente-2026') is slug-shaped; if statutes are in practice referenced by slug, that value lives at `@self.slug` and is unreachable from any filter token — see the relatedLists sweep report.",
 				"relatedCollections": [
@@ -308,24 +370,138 @@
 				"_note": "A loan (lening) is a treasury INSTRUMENT booked under a treasurystatuut: principal, rate (type + value), issue/maturity dates, signing mandate and any limit breach with its override rationale. Body leads with the terms; principal and rate are surfaced as KPIs and the limit-breach flag is prominent because a breach is what a Wet Fido reviewer looks for. Source documents (loan agreement) and the audit trail live in the sidebar. No comms.",
 				"register": "shillinq",
 				"schema": "Lening",
-				"aggregations": [
-					{"id": "principal", "title": "Principal", "field": "principal", "metric": "value", "format": "currency"},
-					{"id": "rate", "title": "Rate (%)", "field": "rate", "metric": "value"}
+				"widgets": [
+					{
+						"id": "kpi-principal",
+						"title": "Principal",
+						"type": "stat",
+						"content": {
+							"label": "Principal",
+							"objectField": "principal",
+							"format": {
+								"style": "currency",
+								"currencyField": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-rate",
+						"title": "Rate (%)",
+						"type": "stat",
+						"content": {
+							"label": "Rate (%)",
+							"objectField": "rate",
+							"format": {
+								"style": "percent",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"counterparty",
+								"type",
+								"principal",
+								"currency",
+								"rateType",
+								"rate",
+								"issueDate",
+								"maturityDate",
+								"signingMandateRole",
+								"purpose",
+								"limietBreach",
+								"overrideRationale",
+								"status"
+							],
+							"overrides": {
+								"counterparty": {
+									"order": 1,
+									"label": "Counterparty"
+								},
+								"type": {
+									"order": 2,
+									"label": "Instrument"
+								},
+								"principal": {
+									"order": 3,
+									"label": "Principal"
+								},
+								"currency": {
+									"order": 4,
+									"label": "Currency"
+								},
+								"rateType": {
+									"order": 5,
+									"label": "Rate type"
+								},
+								"rate": {
+									"order": 6,
+									"label": "Rate"
+								},
+								"issueDate": {
+									"order": 7,
+									"label": "Issue date"
+								},
+								"maturityDate": {
+									"order": 8,
+									"label": "Maturity"
+								},
+								"signingMandateRole": {
+									"order": 9,
+									"label": "Signing mandate role"
+								},
+								"purpose": {
+									"order": 10,
+									"label": "Purpose"
+								},
+								"limietBreach": {
+									"order": 11,
+									"label": "Limit breach"
+								},
+								"overrideRationale": {
+									"order": 12,
+									"label": "Override rationale"
+								},
+								"status": {
+									"order": 13,
+									"label": "Status"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "counterparty", "label": "Counterparty", "type": "string" },
-					{ "key": "type", "label": "Instrument", "type": "string" },
-					{ "key": "principal", "label": "Principal", "type": "number" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "rateType", "label": "Rate type", "type": "string" },
-					{ "key": "rate", "label": "Rate", "type": "number" },
-					{ "key": "issueDate", "label": "Issue date", "type": "string" },
-					{ "key": "maturityDate", "label": "Maturity", "type": "string" },
-					{ "key": "signingMandateRole", "label": "Signing mandate role", "type": "string" },
-					{ "key": "purpose", "label": "Purpose", "type": "string" },
-					{ "key": "limietBreach", "label": "Limit breach", "type": "boolean" },
-					{ "key": "overrideRationale", "label": "Override rationale", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-principal",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-rate",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "Leningen",
@@ -369,21 +545,123 @@
 				"_note": "A derivative (derivaat) is a hedging INSTRUMENT: notional, the hedged exposure it offsets, inception/maturity, fair value and the RUDDO justification that Wet Fido requires for any derivative use. Body leads with the instrument terms; notional and fair value are KPIs and the RUDDO justification is prominent because a derivative without it is a compliance finding. Source confirmations and the audit trail live in the sidebar. No comms.",
 				"register": "shillinq",
 				"schema": "Derivaat",
-				"aggregations": [
-					{"id": "notional", "title": "Notional", "field": "notional", "metric": "value", "format": "currency"},
-					{"id": "marketValue", "title": "Fair value", "field": "marketValue", "metric": "value", "format": "currency"}
+				"widgets": [
+					{
+						"id": "kpi-notional",
+						"title": "Notional",
+						"type": "stat",
+						"content": {
+							"label": "Notional",
+							"objectField": "notional",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-marketValue",
+						"title": "Fair value",
+						"type": "stat",
+						"content": {
+							"label": "Fair value",
+							"objectField": "marketValue",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"type",
+								"notional",
+								"hedgedExposureId",
+								"hedgedExposureAmount",
+								"inceptionDate",
+								"maturityDate",
+								"marketValue",
+								"RUDDOJustification",
+								"counterpartyRating",
+								"status"
+							],
+							"overrides": {
+								"type": {
+									"order": 1,
+									"label": "Type"
+								},
+								"notional": {
+									"order": 2,
+									"label": "Notional"
+								},
+								"hedgedExposureId": {
+									"order": 3,
+									"label": "Hedged exposure"
+								},
+								"hedgedExposureAmount": {
+									"order": 4,
+									"label": "Hedged exposure amount"
+								},
+								"inceptionDate": {
+									"order": 5,
+									"label": "Inception"
+								},
+								"maturityDate": {
+									"order": 6,
+									"label": "Maturity"
+								},
+								"marketValue": {
+									"order": 7,
+									"label": "Fair value"
+								},
+								"RUDDOJustification": {
+									"order": 8,
+									"label": "RUDDO justification"
+								},
+								"counterpartyRating": {
+									"order": 9,
+									"label": "Counterparty rating"
+								},
+								"status": {
+									"order": 10,
+									"label": "Status"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "type", "label": "Type", "type": "string" },
-					{ "key": "notional", "label": "Notional", "type": "number" },
-					{ "key": "hedgedExposureId", "label": "Hedged exposure", "type": "string" },
-					{ "key": "hedgedExposureAmount", "label": "Hedged exposure amount", "type": "number" },
-					{ "key": "inceptionDate", "label": "Inception", "type": "string" },
-					{ "key": "maturityDate", "label": "Maturity", "type": "string" },
-					{ "key": "marketValue", "label": "Fair value", "type": "number" },
-					{ "key": "RUDDOJustification", "label": "RUDDO justification", "type": "string" },
-					{ "key": "counterpartyRating", "label": "Counterparty rating", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-notional",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-marketValue",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "Derivaten",
@@ -426,17 +704,79 @@
 				"_note": "The quarterly Fido report is the statutory REPORT filed to the toezichthouder: it rolls up kasgeld status, interest-rate-risk status, schatkistbankieren, and the loan/derivative mutations of the quarter into a narrative with dual sign-off (treasurer + concerncontroller) and a submission receipt. Body leads with the period, narrative and submission fields; the underlying loans and derivatives of the organisation are listed for traceability, and the filed PDF + receipt sit with the audit trail in the sidebar. No comms.",
 				"register": "shillinq",
 				"schema": "QuartaalrapportageFido",
-				"fields": [
-					{ "key": "auditYear", "label": "Year", "type": "number" },
-					{ "key": "quarter", "label": "Quarter", "type": "string" },
-					{ "key": "organisationId", "label": "Organisation", "type": "string" },
-					{ "key": "narrative", "label": "Narrative", "type": "string" },
-					{ "key": "signOffTreasurer", "label": "Treasurer sign-off", "type": "object" },
-					{ "key": "signOffConcerncontroller", "label": "Controller sign-off", "type": "object" },
-					{ "key": "toezichthouderName", "label": "Supervisor", "type": "string" },
-					{ "key": "submittedToToezichthouder", "label": "Submitted", "type": "string" },
-					{ "key": "submissionReceipt", "label": "Receipt", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"auditYear",
+								"quarter",
+								"organisationId",
+								"narrative",
+								"signOffTreasurer",
+								"signOffConcerncontroller",
+								"toezichthouderName",
+								"submittedToToezichthouder",
+								"submissionReceipt",
+								"status"
+							],
+							"overrides": {
+								"auditYear": {
+									"order": 1,
+									"label": "Year"
+								},
+								"quarter": {
+									"order": 2,
+									"label": "Quarter"
+								},
+								"organisationId": {
+									"order": 3,
+									"label": "Organisation"
+								},
+								"narrative": {
+									"order": 4,
+									"label": "Narrative"
+								},
+								"signOffTreasurer": {
+									"order": 5,
+									"label": "Treasurer sign-off"
+								},
+								"signOffConcerncontroller": {
+									"order": 6,
+									"label": "Controller sign-off"
+								},
+								"toezichthouderName": {
+									"order": 7,
+									"label": "Supervisor"
+								},
+								"submittedToToezichthouder": {
+									"order": 8,
+									"label": "Submitted"
+								},
+								"submissionReceipt": {
+									"order": 9,
+									"label": "Receipt"
+								},
+								"status": {
+									"order": 10,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.organisationId`, NOT `@objectId` — these are SIBLING lists scoped to the same organisation, not children of the report: QuartaalrapportageFido, Lening and Derivaat each carry a flat `organisationId` field with identical semantics ('FK to the organisation', example 'org-gemeente-1'). `@objectId` would resolve to the report's own UUID and match zero rows.",
 				"relatedCollections": [

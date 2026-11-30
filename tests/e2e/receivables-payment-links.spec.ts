@@ -195,7 +195,9 @@ test.describe('receivables-payment-links: Send payment link and the payment sour
 
 		await page.goto(`/index.php${APP}/bookkeeping/payment-requests/${encodeURIComponent(id)}`)
 		await dismissOverlays(page)
-		const send = page.getByRole('button', { name: 'Send payment link' }).first()
+		// A detail page's header actions sit in its More menu.
+		await page.getByTestId('cn-detail-page').getByRole('button', { name: /^(More|Meer)$/i }).first().click()
+		const send = page.getByRole('menuitem', { name: 'Send payment link' }).first()
 		await expect(send).toBeVisible()
 		if (status.live) {
 			await expect(send).toBeEnabled()

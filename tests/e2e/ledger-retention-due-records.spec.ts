@@ -27,7 +27,7 @@
  * The administration defaults to the seed's `ADM-001`; `E2E_ADMINISTRATION_ID`
  * names another. Every object written here is removed afterwards.
  *
- * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
+ * Written 24 Nov 2026. Live 30 Nov 2026 (NC 34.0.6, PostgreSQL 16, OpenRegister main): 2/2.
  *
  * @spec openspec/changes/ledger-retention-due-records/specs/bookkeeping-archiefwet-retention/spec.md
  * @spec openspec/changes/ledger-retention-due-records/tasks.md
@@ -40,6 +40,7 @@
 import type { APIRequestContext } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/index.php/apps/shillinq'
@@ -180,8 +181,12 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 			invoiceNumber: `${UNIQUE_PREFIX}-RET-AR`,
 			invoiceDate: '2016-05-01',
 			dueDate: '2016-05-31',
-			customerId: `${UNIQUE_PREFIX}-customer`,
+			// customerId is a CustomerMaster uuid; no customer needs to exist for the retention list.
+			customerId: randomUUID(),
 			currency: 'EUR',
+			netAmount: 100,
+			grossAmount: 121,
+			periodId: '2016-05',
 			lifecycleState: 'draft',
 			administrationId: ADMINISTRATION_ID,
 		})

@@ -45,7 +45,7 @@ describe('the account mapping of a group entity (REQ-CBC-002)', () => {
 
 	it('lets the account page set the category', () => {
 		const account = vatFragment.pages.find((page) => page.id === 'ChartOfAccountsDetail')
-		expect(account.config.fields.map((field) => field.key)).toContain('cbcrCategory')
+		expect(account.config.widgets.find((widget) => widget.type === 'data').content.include).toContain('cbcrCategory')
 	})
 
 	it('has Dutch for its title and columns', () => {

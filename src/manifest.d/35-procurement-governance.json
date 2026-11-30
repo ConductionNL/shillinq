@@ -55,15 +55,69 @@
 				"auditTrail": true,
 				"schema": "SupplierQualification",
 				"_note": "Supplier qualification detail. statusCode moves draft -> qualified once every required document is provided and unexpired (SupplierQualificationService::qualify). The required-documents list drives the first-PO gate.",
-				"fields": [
-					{ "key": "supplierName", "label": "Supplier Name", "type": "string" },
-					{ "key": "supplierId", "label": "Supplier ID", "type": "string" },
-					{ "key": "taxId", "label": "Tax / VAT ID", "type": "string" },
-					{ "key": "iban", "label": "IBAN", "type": "string" },
-					{ "key": "requiredDocuments", "label": "Required Documents", "type": "array" },
-					{ "key": "statusCode", "label": "Status", "type": "string" },
-					{ "key": "qualifiedAt", "label": "Qualified At", "type": "datetime" },
-					{ "key": "qualifiedBy", "label": "Qualified By", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"supplierName",
+								"supplierId",
+								"taxId",
+								"iban",
+								"requiredDocuments",
+								"statusCode",
+								"qualifiedAt",
+								"qualifiedBy"
+							],
+							"overrides": {
+								"supplierName": {
+									"order": 1,
+									"label": "Supplier Name"
+								},
+								"supplierId": {
+									"order": 2,
+									"label": "Supplier ID"
+								},
+								"taxId": {
+									"order": 3,
+									"label": "Tax / VAT ID"
+								},
+								"iban": {
+									"order": 4,
+									"label": "IBAN"
+								},
+								"requiredDocuments": {
+									"order": 5,
+									"label": "Required Documents"
+								},
+								"statusCode": {
+									"order": 6,
+									"label": "Status"
+								},
+								"qualifiedAt": {
+									"order": 7,
+									"label": "Qualified At"
+								},
+								"qualifiedBy": {
+									"order": 8,
+									"label": "Qualified By"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "SupplierQualifications",

@@ -169,9 +169,11 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 			throw new DomainException('The declaration holds no expenditure to submit.');
 		}
 
-		$scoped = $this->objectService->setRegister($this->register())->setSchema('EuExpenditure');
 		$blocked = [];
 		foreach ($ids as $id) {
+			// Scoped for every lookup: the guard reads the project, the evidence
+			// rules and the documents through the same shared object service.
+			$scoped = $this->objectService->setRegister($this->register())->setSchema('EuExpenditure');
 			$expenditure = ObjectIdentifier::findOneStrict(scoped: $scoped, id: $id);
 			if ($expenditure === null
 				|| (string)($expenditure['state'] ?? '') !== 'gedeclareerd'

@@ -8909,7 +8909,10 @@
         "quarterly Iv3 files generated for this year": "Iv3-kwartaalbestanden gegenereerd voor dit jaar",
         "sent to Statistics Netherlands (submitted or accepted)": "verstuurd naar het CBS (ingediend of geaccepteerd)",
         "accepted by Statistics Netherlands": "geaccepteerd door het CBS",
-        "rejected and waiting for a correction": "afgewezen, wacht op een correctie"
+        "rejected and waiting for a correction": "afgewezen, wacht op een correctie",
+        "No one is assigned to a project this quarter": "Niemand is dit kwartaal aan een project toegewezen",
+        "Average (50-80%)": "Gemiddeld (50-80%)",
+        "Utilisation per person": "Utilisatie per persoon"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

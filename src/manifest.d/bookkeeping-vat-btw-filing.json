@@ -63,31 +63,190 @@
 				"_note": "A BTW return (VATReturn) is a tax-filing TRANSACTION: a period's declarations and VAT lines rolled up into collected BTW, input tax and the balance owed/refundable, driven through a draft → submitted → verified → filed lifecycle. Body leads with the return header data plus three currency KPIs (BTW collected, input tax, balance); the Declarations (rubrieken) and Lines child tables sit below as the auditable breakdown, and the Submit/Verify/File lifecycle buttons are gated on statusCode. Source documents and the immutable audit trail live in the sidebar. No comms — a tax filing, not a conversation.",
 				"register": "shillinq",
 				"schema": "BtwAangifte",
-				"aggregations": [
-					{"id": "vatCollected", "title": "BTW collected", "field": "totalVATCollected", "metric": "value", "format": "currency"},
-					{"id": "vatPaid", "title": "Input tax", "field": "totalVATPaid", "metric": "value", "format": "currency"},
-					{"id": "vatBalance", "title": "Balance", "field": "vatBalance", "metric": "value", "format": "currency"}
+				"widgets": [
+					{
+						"id": "kpi-vatCollected",
+						"title": "BTW collected",
+						"type": "stat",
+						"content": {
+							"label": "BTW collected",
+							"objectField": "totalVATCollected",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-vatPaid",
+						"title": "Input tax",
+						"type": "stat",
+						"content": {
+							"label": "Input tax",
+							"objectField": "totalVATPaid",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-vatBalance",
+						"title": "Balance",
+						"type": "stat",
+						"content": {
+							"label": "Balance",
+							"objectField": "vatBalance",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"returnNumber",
+								"period",
+								"periodYear",
+								"periodNumber",
+								"startDate",
+								"endDate",
+								"regime",
+								"administrationId",
+								"statusCode",
+								"submissionDate",
+								"verificationDate",
+								"filingReference",
+								"totalVATCollected",
+								"totalVATPaid",
+								"vatBalance",
+								"totalTaxableAmount",
+								"notes",
+								"fiscalUnityId",
+								"vatNumber"
+							],
+							"overrides": {
+								"returnNumber": {
+									"order": 1,
+									"label": "Return number"
+								},
+								"period": {
+									"order": 2,
+									"label": "Period"
+								},
+								"periodYear": {
+									"order": 3,
+									"label": "Fiscal year"
+								},
+								"periodNumber": {
+									"order": 4,
+									"label": "Period number"
+								},
+								"startDate": {
+									"order": 5,
+									"label": "Start date"
+								},
+								"endDate": {
+									"order": 6,
+									"label": "End date"
+								},
+								"regime": {
+									"order": 7,
+									"label": "Regime"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								},
+								"statusCode": {
+									"order": 9,
+									"label": "Status"
+								},
+								"submissionDate": {
+									"order": 10,
+									"label": "Submitted on"
+								},
+								"verificationDate": {
+									"order": 11,
+									"label": "Confirmed on"
+								},
+								"filingReference": {
+									"order": 12,
+									"label": "Belastingdienst reference"
+								},
+								"totalVATCollected": {
+									"order": 13,
+									"label": "BTW collected"
+								},
+								"totalVATPaid": {
+									"order": 14,
+									"label": "Input tax"
+								},
+								"vatBalance": {
+									"order": 15,
+									"label": "Balance"
+								},
+								"totalTaxableAmount": {
+									"order": 16,
+									"label": "Taxable turnover"
+								},
+								"notes": {
+									"order": 17,
+									"label": "Notes"
+								},
+								"fiscalUnityId": {
+									"order": 18,
+									"label": "VAT fiscal unity"
+								},
+								"vatNumber": {
+									"order": 19,
+									"label": "VAT number"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{"key": "returnNumber", "label": "Return number", "type": "string"},
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "periodYear", "label": "Fiscal year", "type": "number"},
-					{"key": "periodNumber", "label": "Period number", "type": "number"},
-					{"key": "startDate", "label": "Start date", "type": "string"},
-					{"key": "endDate", "label": "End date", "type": "string"},
-					{"key": "regime", "label": "Regime", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"},
-					{"key": "statusCode", "label": "Status", "type": "string"},
-					{"key": "submissionDate", "label": "Submitted on", "type": "string"},
-					{"key": "verificationDate", "label": "Confirmed on", "type": "string"},
-					{"key": "filingReference", "label": "Belastingdienst reference", "type": "string"},
-					{"key": "totalVATCollected", "label": "BTW collected", "type": "number"},
-					{"key": "totalVATPaid", "label": "Input tax", "type": "number"},
-					{"key": "vatBalance", "label": "Balance", "type": "number"},
-					{"key": "totalTaxableAmount", "label": "Taxable turnover", "type": "number"},
-					{"key": "notes", "label": "Notes", "type": "string"},
-					{"key": "fiscalUnityId", "label": "VAT fiscal unity", "type": "string"},
-					{"key": "vatNumber", "label": "VAT number", "type": "string"}
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-vatCollected",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-vatPaid",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-vatBalance",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 11
+					}
 				],
 				"sections": [
 					{

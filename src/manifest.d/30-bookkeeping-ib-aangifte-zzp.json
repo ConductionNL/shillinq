@@ -149,76 +149,98 @@
 						}
 					]
 				},
-				"fields": [
+				"widgets": [
 					{
-						"key": "taxYear",
-						"label": "Tax year",
-						"type": "number"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"taxYear",
+								"enterpriseId",
+								"taxReturnType",
+								"status",
+								"submissionChannel",
+								"profitFromEnterprise",
+								"entrepreneurDeduction",
+								"mkbProfitExemption",
+								"taxableProfit",
+								"totalBox1Income",
+								"totalBox3Income",
+								"taxCredits",
+								"teBetalenOfTeOntvangen",
+								"digipoortReceiptConfirmationId"
+							],
+							"overrides": {
+								"taxYear": {
+									"order": 1,
+									"label": "Tax year"
+								},
+								"enterpriseId": {
+									"order": 2,
+									"label": "Business"
+								},
+								"taxReturnType": {
+									"order": 3,
+									"label": "Return type"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								},
+								"submissionChannel": {
+									"order": 5,
+									"label": "Filing channel"
+								},
+								"profitFromEnterprise": {
+									"order": 6,
+									"label": "Business profit"
+								},
+								"entrepreneurDeduction": {
+									"order": 7,
+									"label": "Entrepreneur allowance"
+								},
+								"mkbProfitExemption": {
+									"order": 8,
+									"label": "MKB profit exemption"
+								},
+								"taxableProfit": {
+									"order": 9,
+									"label": "Taxable profit"
+								},
+								"totalBox1Income": {
+									"order": 10,
+									"label": "Total Box 1"
+								},
+								"totalBox3Income": {
+									"order": 11,
+									"label": "Total Box 3"
+								},
+								"taxCredits": {
+									"order": 12,
+									"label": "Tax credits"
+								},
+								"teBetalenOfTeOntvangen": {
+									"order": 13,
+									"label": "Payable / receivable"
+								},
+								"digipoortReceiptConfirmationId": {
+									"order": 14,
+									"label": "Digipoort acknowledgement"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "enterpriseId",
-						"label": "Business",
-						"type": "string"
-					},
-					{
-						"key": "taxReturnType",
-						"label": "Return type",
-						"type": "string"
-					},
-					{
-						"key": "status",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "submissionChannel",
-						"label": "Filing channel",
-						"type": "string"
-					},
-					{
-						"key": "profitFromEnterprise",
-						"label": "Business profit",
-						"type": "number"
-					},
-					{
-						"key": "entrepreneurDeduction",
-						"label": "Entrepreneur allowance",
-						"type": "number"
-					},
-					{
-						"key": "mkbProfitExemption",
-						"label": "MKB profit exemption",
-						"type": "number"
-					},
-					{
-						"key": "taxableProfit",
-						"label": "Taxable profit",
-						"type": "number"
-					},
-					{
-						"key": "totalBox1Income",
-						"label": "Total Box 1",
-						"type": "number"
-					},
-					{
-						"key": "totalBox3Income",
-						"label": "Total Box 3",
-						"type": "number"
-					},
-					{
-						"key": "taxCredits",
-						"label": "Tax credits",
-						"type": "number"
-					},
-					{
-						"key": "teBetalenOfTeOntvangen",
-						"label": "Payable / receivable",
-						"type": "number"
-					},
-					{
-						"key": "digipoortReceiptConfirmationId",
-						"label": "Digipoort acknowledgement",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
 					}
 				],
 				"indexRoute": "IbAangiftenZzp"
@@ -275,21 +297,43 @@
 						}
 					]
 				},
-				"fields": [
+				"widgets": [
 					{
-						"key": "taxReturnId",
-						"label": "Return",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 1,
+							"include": [
+								"taxReturnId",
+								"mkbProfitExemption",
+								"totalDeduction"
+							],
+							"overrides": {
+								"taxReturnId": {
+									"order": 1,
+									"label": "Return"
+								},
+								"mkbProfitExemption": {
+									"order": 2,
+									"label": "MKB profit exemption"
+								},
+								"totalDeduction": {
+									"order": 3,
+									"label": "Total deduction"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "mkbProfitExemption",
-						"label": "MKB profit exemption",
-						"type": "number"
-					},
-					{
-						"key": "totalDeduction",
-						"label": "Total deduction",
-						"type": "number"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
 					}
 				],
 				"indexRoute": "IbOndernemersaftrekken"
@@ -341,16 +385,38 @@
 						}
 					]
 				},
-				"fields": [
+				"widgets": [
 					{
-						"key": "taxReturnId",
-						"label": "Return",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 1,
+							"include": [
+								"taxReturnId",
+								"totalDeductible"
+							],
+							"overrides": {
+								"taxReturnId": {
+									"order": 1,
+									"label": "Return"
+								},
+								"totalDeductible": {
+									"order": 2,
+									"label": "Total deductible"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "totalDeductible",
-						"label": "Total deductible",
-						"type": "number"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 3
 					}
 				],
 				"indexRoute": "IbLijfrenteBeheer"
@@ -412,46 +478,68 @@
 						}
 					]
 				},
-				"fields": [
+				"widgets": [
 					{
-						"key": "taxReturnId",
-						"label": "Return",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"taxReturnId",
+								"referenceDate",
+								"bankEnSavingsBalances",
+								"overigeBezittingen",
+								"debts",
+								"totalYieldBasis",
+								"taxExemptEquity",
+								"taxableBasis"
+							],
+							"overrides": {
+								"taxReturnId": {
+									"order": 1,
+									"label": "Return"
+								},
+								"referenceDate": {
+									"order": 2,
+									"label": "Reference date"
+								},
+								"bankEnSavingsBalances": {
+									"order": 3,
+									"label": "Bank & savings balances"
+								},
+								"overigeBezittingen": {
+									"order": 4,
+									"label": "Other assets"
+								},
+								"debts": {
+									"order": 5,
+									"label": "Debts"
+								},
+								"totalYieldBasis": {
+									"order": 6,
+									"label": "Yield basis"
+								},
+								"taxExemptEquity": {
+									"order": 7,
+									"label": "Tax-free allowance"
+								},
+								"taxableBasis": {
+									"order": 8,
+									"label": "Taxable basis"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "referenceDate",
-						"label": "Reference date",
-						"type": "string"
-					},
-					{
-						"key": "bankEnSavingsBalances",
-						"label": "Bank & savings balances",
-						"type": "number"
-					},
-					{
-						"key": "overigeBezittingen",
-						"label": "Other assets",
-						"type": "number"
-					},
-					{
-						"key": "debts",
-						"label": "Debts",
-						"type": "number"
-					},
-					{
-						"key": "totalYieldBasis",
-						"label": "Yield basis",
-						"type": "number"
-					},
-					{
-						"key": "taxExemptEquity",
-						"label": "Tax-free allowance",
-						"type": "number"
-					},
-					{
-						"key": "taxableBasis",
-						"label": "Taxable basis",
-						"type": "number"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
 					}
 				],
 				"indexRoute": "IbBox3Vermogen"

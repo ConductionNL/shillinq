@@ -188,15 +188,15 @@ test.describe('pipelinq customer-bridge — admin configuration panel', () => {
 		const persistedValue = 'https://pipelinq.persistence.test/api'
 		await endpoint.fill(persistedValue)
 
-		// Scope the Save button to the PIPELINQ form and wait for its own POST.
+		// Scope the Save button to the Pipelinq section and wait for its own POST.
 		// The admin settings page hosts several CnSettingsSections, each with a
 		// "Save" button, so `getByRole('button', {name:/Save/i}).first()` could
 		// submit a different section entirely; and `waitForLoadState(
 		// 'domcontentloaded')` resolves immediately on an already-loaded page,
 		// so the reload could race the in-flight POST. Either alone is enough
 		// to make the endpoint read back empty and blame persistence.
-		const form = page.locator('form:has(#pipelinq-endpoint)')
-		const save = form.getByRole('button', { name: /Save/i }).first()
+		const form = page.getByTestId('admin-section-pipelinq')
+		const save = form.getByRole('button', { name: /^Save$/i })
 		await expect(save).toBeVisible()
 
 		const savePost = page.waitForResponse(

@@ -54,30 +54,119 @@
 				"_note": "A notification trigger is a CONFIG rule: it binds a booking lifecycle event to an ordered channel-fallback list, recipient rules, rate limits, a dedupe window, opt-out policy and an optional template override. Body leads with the rule fields and their computed summaries; there is NO email leaf — this configures dispatch, it is not a mailbox. The deliveries this rule produced and the template it overrides are listed as related for verification, and the audit trail sits in a sidebar tab (rule changes to customer messaging must be evidenced under AVG).",
 				"register": "shillinq",
 				"schema": "BookingNotificationTrigger",
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "triggerType", "label": "Event type", "type": "string", "help": "Which booking lifecycle event fires this trigger (booking.created / changed / cancelled / reminder)." },
+				"widgets": [
 					{
-						"key": "reminderHoursBeforeStart",
-						"label": "Hours before start",
-						"type": "number",
-						"help": "Only used when triggerType = booking.reminder. The notification engine schedules dispatch at bookingStart − this value (±15 min tolerance)."
-					},
-					{ "key": "channels", "label": "Channels (priority order)", "type": "array", "help": "Fallback list. The engine tries channel[0] and, if the adapter fails, moves on to channel[1], and so on." },
-					{ "key": "recipients", "label": "Recipient rules", "type": "array", "help": "Ordered list of {role, channels, condition} rules. Rules with a false condition are skipped (audited as 'condition-false')." },
-					{ "key": "rateLimitPerBookingPerHour", "label": "Rate limit (per booking / hour)", "type": "number" },
-					{ "key": "rateLimitPerOrganizerPerDay", "label": "Rate limit (per organizer / day)", "type": "number" },
-					{ "key": "deduplicationWindowMinutes", "label": "Dedupe window (minutes)", "type": "number" },
-					{ "key": "respectOptOut", "label": "Respect recipient opt-out", "type": "boolean", "help": "When on, which is the default, recipients who opted out of this trigger type are skipped. The AVG and GDPR require honouring an opt-out on non-transactional channels." },
-					{ "key": "templateOverrideSlug", "label": "Template override (slug)", "type": "string", "help": "Optional per-trigger override. When empty, the engine picks the locale-matched published template from bookings-email-templates." },
-					{ "key": "appliesToBookingSlug", "label": "Limits to one booking (slug)", "type": "string", "help": "When set, this trigger fires only for that one booking. The per-booking modal overrides use it." },
-					{ "key": "channelCount", "label": "Channel count", "type": "calculated" },
-					{ "key": "recipientRuleCount", "label": "Recipient-rule count", "type": "calculated" },
-					{ "key": "isReminder", "label": "Is reminder", "type": "calculated" },
-					{ "key": "rateLimitSummary", "label": "Rate-limit summary", "type": "calculated" },
-					{ "key": "lastDispatchedAt", "label": "Last dispatched", "type": "date-time" },
-					{ "key": "activatedAt", "label": "First enabled", "type": "date-time" }
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"status",
+								"triggerType",
+								"reminderHoursBeforeStart",
+								"channels",
+								"recipients",
+								"rateLimitPerBookingPerHour",
+								"rateLimitPerOrganizerPerDay",
+								"deduplicationWindowMinutes",
+								"respectOptOut",
+								"templateOverrideSlug",
+								"appliesToBookingSlug",
+								"channelCount",
+								"recipientRuleCount",
+								"isReminder",
+								"rateLimitSummary",
+								"lastDispatchedAt",
+								"activatedAt"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"status": {
+									"order": 2,
+									"label": "Status"
+								},
+								"triggerType": {
+									"order": 3,
+									"label": "Event type"
+								},
+								"reminderHoursBeforeStart": {
+									"order": 4,
+									"label": "Hours before start"
+								},
+								"channels": {
+									"order": 5,
+									"label": "Channels (priority order)"
+								},
+								"recipients": {
+									"order": 6,
+									"label": "Recipient rules"
+								},
+								"rateLimitPerBookingPerHour": {
+									"order": 7,
+									"label": "Rate limit (per booking / hour)"
+								},
+								"rateLimitPerOrganizerPerDay": {
+									"order": 8,
+									"label": "Rate limit (per organizer / day)"
+								},
+								"deduplicationWindowMinutes": {
+									"order": 9,
+									"label": "Dedupe window (minutes)"
+								},
+								"respectOptOut": {
+									"order": 10,
+									"label": "Respect recipient opt-out"
+								},
+								"templateOverrideSlug": {
+									"order": 11,
+									"label": "Template override (slug)"
+								},
+								"appliesToBookingSlug": {
+									"order": 12,
+									"label": "Limits to one booking (slug)"
+								},
+								"channelCount": {
+									"order": 13,
+									"label": "Channel count"
+								},
+								"recipientRuleCount": {
+									"order": 14,
+									"label": "Recipient-rule count"
+								},
+								"isReminder": {
+									"order": 15,
+									"label": "Is reminder"
+								},
+								"rateLimitSummary": {
+									"order": 16,
+									"label": "Rate-limit summary"
+								},
+								"lastDispatchedAt": {
+									"order": 17,
+									"label": "Last dispatched"
+								},
+								"activatedAt": {
+									"order": 18,
+									"label": "First enabled"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10
+					}
 				],
 				"lifecycleActions": true,
 				"relatedCollections": [
@@ -150,21 +239,99 @@
 				"_note": "A notification delivery is an immutable LOG record: one dispatch attempt for one recipient on one channel, with its status, skip/failure reason, retry count and dispatch-group id linking fallback attempts. Body leads with the delivery outcome; the other attempts in the same dispatch group are listed as related so an operator can follow a fallback chain. NO email leaf — this is a delivery log, not a mailbox; the audit trail sidebar tab evidences the immutable record.",
 				"register": "shillinq",
 				"schema": "NotificationDelivery",
-				"fields": [
-					{ "key": "triggerName", "label": "Trigger", "type": "string" },
-					{ "key": "triggerType", "label": "Event type", "type": "string" },
-					{ "key": "bookingId", "label": "Booking", "type": "string" },
-					{ "key": "recipient", "label": "Recipient", "type": "string", "help": "Raw recipient address, visible to the auditor role only. Other roles see the masked variant in the list view." },
-					{ "key": "maskedRecipient", "label": "Recipient (masked)", "type": "calculated" },
-					{ "key": "channel", "label": "Channel", "type": "string" },
-					{ "key": "templateName", "label": "Template", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "skipReason", "label": "Skip / failure reason", "type": "string" },
-					{ "key": "failureReason", "label": "Adapter / render error", "type": "string" },
-					{ "key": "retryCount", "label": "Retries before this attempt", "type": "number" },
-					{ "key": "dispatchGroupId", "label": "Dispatch group id", "type": "string", "help": "Cross-links fallback attempts for the same logical dispatch." },
-					{ "key": "isDelivered", "label": "Delivered", "type": "calculated" },
-					{ "key": "sentAt", "label": "Sent at", "type": "date-time" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"triggerName",
+								"triggerType",
+								"bookingId",
+								"recipient",
+								"maskedRecipient",
+								"channel",
+								"templateName",
+								"status",
+								"skipReason",
+								"failureReason",
+								"retryCount",
+								"dispatchGroupId",
+								"isDelivered",
+								"sentAt"
+							],
+							"overrides": {
+								"triggerName": {
+									"order": 1,
+									"label": "Trigger"
+								},
+								"triggerType": {
+									"order": 2,
+									"label": "Event type"
+								},
+								"bookingId": {
+									"order": 3,
+									"label": "Booking"
+								},
+								"recipient": {
+									"order": 4,
+									"label": "Recipient"
+								},
+								"maskedRecipient": {
+									"order": 5,
+									"label": "Recipient (masked)"
+								},
+								"channel": {
+									"order": 6,
+									"label": "Channel"
+								},
+								"templateName": {
+									"order": 7,
+									"label": "Template"
+								},
+								"status": {
+									"order": 8,
+									"label": "Status"
+								},
+								"skipReason": {
+									"order": 9,
+									"label": "Skip / failure reason"
+								},
+								"failureReason": {
+									"order": 10,
+									"label": "Adapter / render error"
+								},
+								"retryCount": {
+									"order": 11,
+									"label": "Retries before this attempt"
+								},
+								"dispatchGroupId": {
+									"order": 12,
+									"label": "Dispatch group id"
+								},
+								"isDelivered": {
+									"order": 13,
+									"label": "Delivered"
+								},
+								"sentAt": {
+									"order": 14,
+									"label": "Sent at"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"lifecycleActions": false,
 				"relatedCollections": [

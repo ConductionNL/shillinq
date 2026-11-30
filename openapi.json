@@ -396,6 +396,10 @@
             "description": "The daily treasury position (schatkistbankieren) against its threshold amount."
         },
         {
+            "name": "project-utilisation",
+            "description": "Utilisation per person: billable hours against capacity."
+        },
+        {
             "name": "retention-due",
             "description": "The records whose retention period has ended and are due for destruction."
         },
@@ -15521,6 +15525,40 @@
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
+                    }
+                }
+            }
+        },
+        "/projects/utilisation": {
+            "get": {
+                "operationId": "project-utilisation-per-person",
+                "summary": "Utilisation per assigned person over a period",
+                "description": "Utilisation per person with a project assignment in the administration: billable hours (humaniq) divided by capacity hours (capacityHoursPerWeek x weekdays / 5). Query: `administrationId` (default the active administration), `from` and `to` (YYYY-MM-DD, default the current quarter). `available` is false when humaniq does not answer. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "project-utilisation"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
