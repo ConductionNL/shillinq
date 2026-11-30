@@ -211,9 +211,11 @@ test.describe('Working in more than one administration', () => {
 		const switcher = page.getByRole('region', { name: 'Switch administration' })
 		await expect(switcher).toBeVisible({ timeout: 30_000 })
 		await switcher.getByRole('button').first().click()
+		// The switcher reloads the page itself once the switch is stored; wait
+		// for that load, or the reload below races it (net::ERR_ABORTED).
+		const switched = page.waitForEvent('load')
 		await page.getByRole('menuitem', { name: new RegExp(salon) }).click()
-
-		await page.waitForLoadState('domcontentloaded')
+		await switched
 		await expect(
 			page.getByRole('region', { name: 'Switch administration' }),
 		).toContainText(salon, { timeout: 30_000 })
