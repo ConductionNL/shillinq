@@ -5,7 +5,8 @@
  * The named manifest action handlers in src/utils: which dialog each opens,
  * with which props, and when a handler opens nothing because the row or the
  * selection gives it nothing to act on. The meter readings "Rate" action
- * transitions every selected reading and reports what was and was not rated.
+ * transitions every selected reading, reports what was and was not rated,
+ * and tells the readings index to reload only when one was rated.
  */
 
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -14,6 +15,7 @@ vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn(() => 'di
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn(), get: vi.fn() } }))
+vi.mock('@conduction/nextcloud-vue', () => ({ dispatchObjectsChanged: vi.fn() }))
 for (const modal of ['MissedDepreciationDialog', 'BankLineMatchModal', 'UnmatchedClassifyDialog', 'MeterReadingImportModal', 'ProposePaymentRunModal', 'PrepareVatReturnModal']) {
 	vi.doMock(`../../src/modals/${modal}.vue`, () => ({ default: { name: modal } }))
 }
@@ -21,6 +23,7 @@ for (const modal of ['MissedDepreciationDialog', 'BankLineMatchModal', 'Unmatche
 const { spawnDialog } = await import('@nextcloud/vue/functions/dialog')
 const { showError, showSuccess } = await import('@nextcloud/dialogs')
 const axios = (await import('@nextcloud/axios')).default
+const { dispatchObjectsChanged } = await import('@conduction/nextcloud-vue')
 const { openMissedDepreciation } = await import('../../src/utils/assetActions.js')
 const { lineIdOfRow, openBankLineMatch, classifyUnmatched } = await import('../../src/utils/bankMatchActions.js')
 const { rateMeterReadings, openMeterReadingImport } = await import('../../src/utils/usageBillingActions.js')
@@ -101,6 +104,8 @@ describe('meter reading actions', () => {
 		expect(axios.post).toHaveBeenNthCalledWith(1, '/index.php/apps/openregister/api/objects/r%201/transition', { action: 'rate', data: {} })
 		expect(showSuccess).toHaveBeenCalledWith('2 readings rated.')
 		expect(showError).toHaveBeenCalledWith('1 readings were not rated: they are already rated, or have no rate plan.')
+		expect(dispatchObjectsChanged).toHaveBeenCalledTimes(1)
+		expect(dispatchObjectsChanged.mock.calls[0][0]).toMatchObject({ register: 'shillinq' })
 	})
 
 	it('says nothing it has no news for', async () => {
@@ -112,6 +117,7 @@ describe('meter reading actions', () => {
 		axios.post.mockRejectedValue(new Error('409'))
 		await rateMeterReadings({ selectedIds: ['r1'] })
 		expect(showSuccess).not.toHaveBeenCalled()
+		expect(dispatchObjectsChanged).not.toHaveBeenCalled()
 		expect(showError).toHaveBeenCalledTimes(1)
 	})
 
