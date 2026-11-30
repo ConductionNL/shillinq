@@ -14093,8 +14093,45 @@
                 "widgets": [
                     {
                         "id": "schatkist-position",
-                        "type": "line-with-threshold",
-                        "title": "Treasury position"
+                        "type": "chart",
+                        "title": "Treasury position",
+                        "content": {
+                            "chartKind": "line",
+                            "height": "100%",
+                            "legend": false,
+                            "valueFormat": "currency",
+                            "emptyLabel": "No treasury positions in the last 90 days yet",
+                            "endpointSource": {
+                                "url": "/apps/shillinq/api/v1/public-sector/treasury-position",
+                                "params": {
+                                    "days": 90
+                                },
+                                "labelsPath": "dates",
+                                "series": [
+                                    {
+                                        "name": "Position",
+                                        "path": "position"
+                                    }
+                                ]
+                            },
+                            "referenceLines": [
+                                {
+                                    "valuePath": "threshold",
+                                    "label": "Threshold {value}"
+                                }
+                            ]
+                        }
+                    }
+                ],
+                "_layout_note": "A dashboard draws only the widgets its layout places, and no widget renders the old line-with-threshold type, so the page drew nothing. The position is a line chart over the treasury-position endpoint with the threshold amount as its reference line.",
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "schatkist-position",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 6
                     }
                 ],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"

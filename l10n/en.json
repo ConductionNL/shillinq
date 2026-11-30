@@ -6302,7 +6302,12 @@
         "Reminder days before a deadline": "Reminder days before a deadline",
         "Use whole numbers of days separated by commas, such as 7,1": "Use whole numbers of days separated by commas, such as 7,1",
         "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.": "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.",
-        "Deadline reminders": "Deadline reminders"
+        "No treasury positions in the last 90 days yet": "No treasury positions in the last 90 days yet",
+        "Position": "Position",
+        "Threshold {value}": "Threshold {value}",
+        "days must be a whole number from 1 to 366": "days must be a whole number from 1 to 366",
+        "No administration selected": "No administration selected",
+        "The treasury position could not be read": "The treasury position could not be read"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
