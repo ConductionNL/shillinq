@@ -94,16 +94,17 @@ final class VatChecksBehaviourTest extends TestCase {
 	 */
 	public function testAReducedRateCodedStandardIsNoSecondStandardRate(): void {
 		$mixed = ['vatBreakdown' => [['category' => 'S', 'rate' => 21], ['category' => 'S', 'rate' => 9]]];
-		$this->assertTrue(self::passes(rule: 'vatdir-art96-standard-rate-single', object: $mixed));
-		$this->assertTrue(self::passes(rule: 'vatdir-art97-standard-rate-minimum', object: $mixed));
-		$this->assertTrue(self::passes(rule: 'vatdir-art98-reduced-rates', object: $mixed));
+		$this->assertTrue(condition: self::passes(rule: 'vatdir-art96-standard-rate-single', object: $mixed));
+		$this->assertTrue(condition: self::passes(rule: 'vatdir-art97-standard-rate-minimum', object: $mixed));
+		$this->assertTrue(condition: self::passes(rule: 'vatdir-art98-reduced-rates', object: $mixed));
 
 		$lone = ['vatBreakdown' => [['category' => 'S', 'rate' => 13]]];
-		$this->assertTrue(self::passes(rule: 'vatdir-art97-standard-rate-minimum', object: $lone));
+		$this->assertTrue(condition: self::passes(rule: 'vatdir-art97-standard-rate-minimum', object: $lone));
 
 		$low = ['vatBreakdown' => [['category' => 'S', 'rate' => 12], ['category' => 'S', 'rate' => 9]]];
-		$this->assertFalse(self::passes(rule: 'vatdir-art97-standard-rate-minimum', object: $low));
-		$this->assertFalse(self::passes(rule: 'vatdir-art96-standard-rate-single', object: ['vatBreakdown' => [['category' => 'S', 'rate' => 21], ['category' => 'S', 'rate' => 19], ['category' => 'S', 'rate' => 9]]]));
+		$this->assertFalse(condition: self::passes(rule: 'vatdir-art97-standard-rate-minimum', object: $low));
+		$twoStandard = ['vatBreakdown' => [['category' => 'S', 'rate' => 21], ['category' => 'S', 'rate' => 19], ['category' => 'S', 'rate' => 9]]];
+		$this->assertFalse(condition: self::passes(rule: 'vatdir-art96-standard-rate-single', object: $twoStandard));
 	}//end testAReducedRateCodedStandardIsNoSecondStandardRate()
 
 	/**
