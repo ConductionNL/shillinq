@@ -1621,13 +1621,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Inventory Lot detail — a tracked batch/lot with manufacture/expiry dates, quantity and warehouse location (lot-batch-expiry control). Expiry alerts raised for this lot are listed; audit trail evidences lot status changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "lot-alerts",
                         "title": "Expiry alerts",
+                        "register": "shillinq",
                         "schema": "ExpiryAlert",
                         "filter": {
-                            "lotId": "@self.id"
+                            "lotId": "@objectId"
                         },
                         "columns": [
                             {
@@ -1944,13 +1944,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Stock Level detail — on-hand/available/reserved/in-transit quantities for a SKU at a location, with unit cost. Reorder rules governing this stock are listed; audit trail evidences movement and cost changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "stock-reorder",
                         "title": "Reorder rules",
+                        "register": "shillinq",
                         "schema": "InventoryReorderRule",
                         "filter": {
-                            "inventoryStockId": "@self.id"
+                            "inventoryStockId": "@objectId"
                         },
                         "columns": [
                             {
@@ -2164,13 +2164,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Analytical cost centre detail — a costing dimension (code, budget, hierarchy) used to tag GL lines. GL postings list every movement carrying this cost centre; aggregation surfaces budget-vs-actual. Audit trail evidences budget and hierarchy changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "centre-lines",
                         "title": "GL postings",
+                        "register": "shillinq",
                         "schema": "GLLine",
                         "filter": {
-                            "costCenterCode": "@self.id"
+                            "costCenterCode": "@object.code"
                         },
                         "columns": [
                             {
@@ -2265,13 +2265,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Analytical cost object detail — a costing dimension (code, budget, hierarchy) used to tag GL lines. GL postings list every movement carrying this cost object; aggregation surfaces budget-vs-actual. Audit trail evidences budget and hierarchy changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "object-lines",
                         "title": "GL postings",
+                        "register": "shillinq",
                         "schema": "GLLine",
                         "filter": {
-                            "costCarrierCode": "@self.id"
+                            "costCarrierCode": "@object.code"
                         },
                         "columns": [
                             {
@@ -2948,13 +2948,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "EMU report account detail — an ESA/EMU-classified GL account contributing to the EMU balance (Wet Fido). Shows the account's EMU aggregation hash and ESA classifier; GL postings list the movements rolled up into the EMU figure. Audit trail evidences classification changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "emu-lines",
                         "title": "GL postings",
+                        "register": "shillinq",
                         "schema": "GLLine",
                         "filter": {
-                            "accountNumber": "@self.id"
+                            "accountNumber": "@object.accountNumber"
                         },
                         "columns": [
                             {
@@ -3428,13 +3428,13 @@
                     }
                 ],
                 "_note": "Bank Connection detail — a linked bank account feed (PSD2/statement import). Imported bank statements from this connection are listed; audit trail evidences connection and mandate changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "conn-statements",
                         "title": "Bank statements",
+                        "register": "shillinq",
                         "schema": "BankStatement",
                         "filter": {
-                            "bankConnectionId": "@self.id"
+                            "bankConnectionId": "@objectId"
                         },
                         "columns": [
                             {
@@ -3450,7 +3450,7 @@
                                 "label": "Lines"
                             }
                         ],
-                        "detailRoute": "BankReconciliationDetail"
+                        "rowRoute": "BankReconciliationDetail"
                     }
                 ],
                 "auditTrail": true,
@@ -6495,13 +6495,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Consolidation Group detail — the group definition (parent, member administrations, method, reporting currency/framework). Member entities list ownership and consolidation method per subsidiary; audit trail evidences membership and elimination-rule changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "group-entities",
                         "title": "Group entities",
+                        "register": "shillinq",
                         "schema": "GroupEntity",
                         "filter": {
-                            "consolidationGroupId": "@self.id"
+                            "consolidationGroupId": "@objectId"
                         },
                         "columns": [
                             {
@@ -6631,13 +6631,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Consolidated Report detail — a group financial statement for a consolidation group and fiscal year, with eliminations applied. Intercompany transactions eliminated into this report are listed; aggregation surfaces consolidated totals. Audit trail evidences the consolidation run and review.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "consol-ic",
                         "title": "Intercompany transactions",
+                        "register": "shillinq",
                         "schema": "IntercompanyTransaction",
                         "filter": {
-                            "consolidatedReportId": "@self.id"
+                            "consolidatedReportId": "@objectId"
                         },
                         "columns": [
                             {
@@ -9898,13 +9898,13 @@
                         "gridHeight": 6
                     }
                 ],
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "winst-toerekeningen",
                         "title": "Profit allocation",
+                        "register": "shillinq",
                         "schema": "WinstToerekening",
                         "filter": {
-                            "ipAssetId": "@self.id"
+                            "ipAssetId": "@objectId"
                         },
                         "columns": [
                             {
@@ -9998,17 +9998,13 @@
                         "description": "Berekende innovatiebox-impact voor dit boekjaar"
                     }
                 ],
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "ip-assets",
                         "title": "IP-activa (afpelmethode)",
+                        "register": "shillinq",
                         "schema": "IPAssetValuation",
                         "filter": {
-                            "administrationId": "@self.administrationId"
-                        },
-                        "visibleWhen": {
-                            "field": "route",
-                            "equals": "afpelmethode"
+                            "administrationId": "@object.administrationId"
                         },
                         "columns": [
                             {
@@ -10032,7 +10028,7 @@
                                 "label": "Reference date"
                             }
                         ],
-                        "detailRoute": "IPAssetValuationDetail"
+                        "rowRoute": "IPAssetValuationDetail"
                     }
                 ],
                 "auditTrail": true,
@@ -10211,13 +10207,13 @@
                 ],
                 "lifecycleActions": true,
                 "aggregation": "voortgangsrapportage",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "kostenposten",
                         "title": "Cost items",
+                        "register": "shillinq",
                         "schema": "Kostenpost",
                         "filter": {
-                            "subsidyId": "@self.id"
+                            "subsidyId": "@objectId"
                         },
                         "columns": [
                             {
@@ -10237,7 +10233,7 @@
                                 "label": "Status"
                             }
                         ],
-                        "detailRoute": "KostenpostDetail"
+                        "rowRoute": "KostenpostDetail"
                     }
                 ],
                 "indexRoute": "RDSubsidies",
@@ -10735,13 +10731,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Rate Card Template detail — a reusable pricing template (tier structure, currency) versioned over time. Rate schedules derived from this template are listed; audit trail evidences template changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "card-versions",
                         "title": "Rate card versions",
+                        "register": "shillinq",
                         "schema": "RateCardVersion",
                         "filter": {
-                            "templateId": "@self.id"
+                            "templateId": "@objectId"
                         },
                         "columns": [
                             {
@@ -10879,13 +10875,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Rate Schedule detail — an effective-dated rate for a tier/unit with volume brackets. Resolved rate records that used this schedule are listed; audit trail evidences rate changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "schedule-records",
                         "title": "Resolved records",
+                        "register": "shillinq",
                         "schema": "RateRecord",
                         "filter": {
-                            "resolvedScheduleId": "@self.id"
+                            "resolvedScheduleId": "@objectId"
                         },
                         "columns": [
                             {
@@ -11504,13 +11500,13 @@
                     }
                 ],
                 "_note": "Expense Claim detail — an employee reimbursement claim aggregating receipts, per-diems and mileage into one approvable total. Related receipts and mileage entries list the underlying evidence; source receipt images live under Files. Audit trail evidences the approval workflow.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "claim-receipts",
                         "title": "Receipts",
+                        "register": "shillinq",
                         "schema": "Receipt",
                         "filter": {
-                            "claimId": "@self.id"
+                            "claimId": "@objectId"
                         },
                         "columns": [
                             {
@@ -11534,14 +11530,14 @@
                                 "label": "Amount (EUR)"
                             }
                         ],
-                        "detailRoute": "ReceiptDetail"
+                        "rowRoute": "ReceiptDetail"
                     },
                     {
-                        "id": "claim-mileage",
                         "title": "Mileage entries",
+                        "register": "shillinq",
                         "schema": "MileageEntry",
                         "filter": {
-                            "claimId": "@self.id"
+                            "claimId": "@objectId"
                         },
                         "columns": [
                             {
@@ -11569,7 +11565,7 @@
                                 "label": "Amount (EUR)"
                             }
                         ],
-                        "detailRoute": "MileageLogDetail"
+                        "rowRoute": "MileageLogDetail"
                     }
                 ],
                 "auditTrail": true,
@@ -14333,13 +14329,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Dunning Ladder detail — a reminder escalation ladder (stages, channels, intervals) applied to a customer group. Customer overrides deviating from this ladder are listed; audit trail evidences ladder changes.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "ladder-overrides",
                         "title": "Customer overrides",
+                        "register": "shillinq",
                         "schema": "KlantLadderOverride",
                         "filter": {
-                            "baseLadderId": "@self.id"
+                            "baseLadderId": "@objectId"
                         },
                         "columns": [
                             {
@@ -15070,13 +15066,13 @@
                         "gridHeight": 9
                     }
                 ],
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "requisition-lines",
                         "title": "Lines",
+                        "register": "shillinq",
                         "schema": "RequisitionLine",
                         "filter": {
-                            "requisitionId": "@self.id"
+                            "requisitionId": "@objectId"
                         },
                         "columns": [
                             {
@@ -15276,13 +15272,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Purchase Order detail — commitment document header (PO number, supplier, delivery, VAT totals). Order lines list the ordered goods/services; downstream goods receipts and 3-way match reconcile against this PO. Aggregation surfaces committed vs received value; audit trail evidences approval-chain changes for procurement compliance.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "po-lines",
                         "title": "Order lines",
+                        "register": "shillinq",
                         "schema": "PurchaseOrderLine",
                         "filter": {
-                            "poId": "@self.id"
+                            "poId": "@objectId"
                         },
                         "columns": [
                             {
@@ -15456,13 +15452,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Goods Receipt Note detail — records physically received quantities against one or more purchase orders. Receipt lines capture accepted/received/rejected quantities per PO line for 3-way match; audit trail evidences who received and inspected the goods (segregation of duties).",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "grn-lines",
                         "title": "Receipt lines",
+                        "register": "shillinq",
                         "schema": "GoodsReceiptLine",
                         "filter": {
-                            "grnId": "@self.id"
+                            "grnId": "@objectId"
                         },
                         "columns": [
                             {
@@ -16401,13 +16397,14 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Deferred-tax provision detail — the net current/deferred tax position for a jurisdiction and period (DTA/DTL totals, balance-sheet presentation). Temporary differences and movements driving the position are listed; audit trail evidences recognition judgements.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "td-list",
                         "title": "Temporary differences",
+                        "register": "shillinq",
                         "schema": "TemporaryDifference",
                         "filter": {
-                            "periodId": "@self.id"
+                            "periodId": "@object.periodId",
+                            "administrationId": "@object.administrationId"
                         },
                         "columns": [
                             {
@@ -16433,11 +16430,12 @@
                         ]
                     },
                     {
-                        "id": "dt-movements",
                         "title": "Movements",
+                        "register": "shillinq",
                         "schema": "DeferredTaxMovement",
                         "filter": {
-                            "periodId": "@self.id"
+                            "periodId": "@object.periodId",
+                            "administrationId": "@object.administrationId"
                         },
                         "columns": [
                             {
@@ -17204,13 +17202,13 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "plan-valuations",
                         "title": "Actuarial Valuations",
+                        "register": "shillinq",
                         "schema": "ActuarialValuation",
                         "filter": {
-                            "plan": "@self.id"
+                            "plan": "@objectId"
                         },
                         "columns": [
                             {
@@ -17244,11 +17242,11 @@
                         ]
                     },
                     {
-                        "id": "plan-movements",
                         "title": "Pension Movements",
+                        "register": "shillinq",
                         "schema": "PensionMovement",
                         "filter": {
-                            "plan": "@self.id"
+                            "plan": "@objectId"
                         },
                         "columns": [
                             {
@@ -17404,13 +17402,13 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "valuation-sensitivity",
                         "title": "Sensitivity Analysis",
+                        "register": "shillinq",
                         "schema": "PensionAssumptionSensitivity",
                         "filter": {
-                            "valuation": "@self.id"
+                            "valuation": "@objectId"
                         },
                         "columns": [
                             {
@@ -17432,11 +17430,11 @@
                         ]
                     },
                     {
-                        "id": "valuation-assets",
                         "title": "Asset Breakdown",
+                        "register": "shillinq",
                         "schema": "PensionAssetDetail",
                         "filter": {
-                            "valuation": "@self.id"
+                            "valuation": "@objectId"
                         },
                         "columns": [
                             {
@@ -17553,13 +17551,13 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "tagged-time-entries",
                         "title": "Tagged Time Entries",
+                        "register": "shillinq",
                         "schema": "UrenRegistratie",
                         "filter": {
-                            "wbsoTagId": "@self.id"
+                            "wbsoTagId": "@objectId"
                         },
                         "columns": [
                             {
@@ -18085,13 +18083,13 @@
                         "gridHeight": 5
                     }
                 ],
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "taxonomy-mappings",
                         "title": "Account Mappings",
+                        "register": "shillinq",
                         "schema": "XBRLMapping",
                         "filter": {
-                            "taxonomyVersion": "@self.taxonomyVersion"
+                            "taxonomyVersion": "@object.taxonomyVersion"
                         },
                         "columns": [
                             {
@@ -18998,13 +18996,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "DBA assignment detail — a Wet DBA engagement intake (perspective, risk level/score, model-agreement link, WBA assessment). The evidence dossier and risk flags support the classification; audit trail evidences intake decisions.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "dba-flags",
                         "title": "Risk flags",
+                        "register": "shillinq",
                         "schema": "DBARisicoflag",
                         "filter": {
-                            "assignmentId": "@self.id"
+                            "assignmentId": "@objectId"
                         },
                         "columns": [
                             {
@@ -19488,13 +19486,13 @@
             "config": {
                 "register": "shillinq",
                 "_note": "ENSIA cycle detail — an annual ENSIA self-assessment cycle (year, deadlines, accountability domains, process owner). Evaluation questions and findings for this cycle are listed; the declaration file lives under Files. Audit trail evidences status transitions.",
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "ensia-questions",
                         "title": "Evaluation questions",
+                        "register": "shillinq",
                         "schema": "Evaluatievraag",
                         "filter": {
-                            "cyclusId": "@self.id"
+                            "cyclusId": "@objectId"
                         },
                         "columns": [
                             {
@@ -19522,14 +19520,14 @@
                                 "label": "Peer review"
                             }
                         ],
-                        "detailRoute": "ENSIAEvaluationDetail"
+                        "rowRoute": "ENSIAEvaluationDetail"
                     },
                     {
-                        "id": "ensia-findings",
                         "title": "Findings",
+                        "register": "shillinq",
                         "schema": "Bevinding",
                         "filter": {
-                            "cyclusId": "@self.id"
+                            "cyclusId": "@objectId"
                         },
                         "columns": [
                             {
@@ -19553,7 +19551,7 @@
                                 "label": "Target date"
                             }
                         ],
-                        "detailRoute": "ENSIAFindingDetail"
+                        "rowRoute": "ENSIAFindingDetail"
                     }
                 ],
                 "auditTrail": true,
@@ -20235,13 +20233,13 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "relatedLists": [
+                "relatedCollections": [
                     {
-                        "id": "sisa-indicators",
                         "title": "SiSa indicators",
+                        "register": "shillinq",
                         "schema": "SisaIndicator",
                         "filter": {
-                            "grantId": "@self.id"
+                            "grantId": "@objectId"
                         },
                         "columns": [
                             {
@@ -20271,11 +20269,11 @@
                         ]
                     },
                     {
-                        "id": "repayment-instalments",
                         "title": "Terugbetalingstermijnen",
+                        "register": "shillinq",
                         "schema": "RepaymentInstallment",
                         "filter": {
-                            "subsidyId": "@self.id"
+                            "subsidyId": "@objectId"
                         },
                         "columns": [
                             {
