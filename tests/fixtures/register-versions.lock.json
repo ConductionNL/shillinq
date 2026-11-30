@@ -244,6 +244,10 @@
         {
             "appVersion": "0.5.29-unstable.20261129071303",
             "versionsSha256": "e425184ab72a58c7b6c39cd9e5d5162421f58a31957767f84b21af02f5e246ff"
+        },
+        {
+            "appVersion": "0.5.29-unstable.20261130062035",
+            "versionsSha256": "ab2e40d84ec2b8599f1148c066c62172e1522c86144d51ec31f9e5478f6c1d0c"
         }
     ],
     "versions": {
@@ -540,7 +544,7 @@
         "schema:IroRecord": "0.1.0",
         "schema:IrregularityReport": "0.1.0",
         "schema:Iv3Export": "0.1.0",
-        "schema:JournalEntry": "0.3.0",
+        "schema:JournalEntry": "0.4.0",
         "schema:JubileumvoorzieningDetail": "0.1.0",
         "schema:KIATier": "0.1.0",
         "schema:KORAnnualTurnover": "0.1.0",
