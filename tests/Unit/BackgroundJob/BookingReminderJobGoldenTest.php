@@ -175,8 +175,9 @@ class BookingReminderJobGoldenTest extends TestCase {
 
 		$queries = $this->only(kinds: ['findAll']);
 		self::assertCount(expectedCount: 3, haystack: $queries);
-		// Start / end offsets in minutes. For the 15-minute window the start
-		// is "+-15 minutes", which DateTimeImmutable::modify() reads as +15.
+		// Start / end offsets in minutes. For the 15-minute window the
+		// tolerance (30) exceeds the lead time, so the window starts at +15:
+		// a booking that has already started gets no reminder.
 		$offsets = [[1410, 1470], [30, 90], [15, 45]];
 		foreach ($offsets as $i => [$startOffset, $endOffset]) {
 			$params = $queries[$i][1];

@@ -179,14 +179,27 @@ class BookingReminderJob extends TimedJob {
 	/**
 	 * The booking filter: confirmed, starting between now + window - tolerance and now + window + tolerance (UTC, ISO 8601).
 	 *
+	 * When the tolerance is larger than the lead time (the 15-minute reminder
+	 * with a 30-minute tolerance) the window starts at the lead time instead,
+	 * so a booking that has already started gets no reminder. The offset was
+	 * written as "+-15 minutes", which older PHP read as +15 and current PHP
+	 * reads as -15; the signed offsets below mean the same on every version.
+	 *
 	 * @param int $windowMinutes Minutes before booking start for this reminder.
 	 *
 	 * @return array<string, string>
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
 	 */
 	private static function windowFilters(int $windowMinutes): array {
 		$now = new DateTimeImmutable('now', new DateTimeZone('UTC'));
-		$windowStart = $now->modify('+' . ($windowMinutes - self::MATCH_TOLERANCE_MINUTES) . ' minutes');
-		$windowEnd = $now->modify('+' . ($windowMinutes + self::MATCH_TOLERANCE_MINUTES) . ' minutes');
+		$startOffset = $windowMinutes - self::MATCH_TOLERANCE_MINUTES;
+		if ($startOffset < 0) {
+			$startOffset = $windowMinutes;
+		}
+
+		$windowStart = $now->modify(sprintf('%+d minutes', $startOffset));
+		$windowEnd = $now->modify(sprintf('%+d minutes', $windowMinutes + self::MATCH_TOLERANCE_MINUTES));
 
 		return [
 			'status' => 'confirmed',
