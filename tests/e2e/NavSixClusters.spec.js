@@ -121,13 +121,16 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 
 		// None of the 25 former top-level ids/labels survives as a top-level
 		// entry — spot-check a representative handful (REQ-NAVC-001 scenario 2).
+		// 'Purchase Orders' is not in this list: the board navigation
+		// (src/manifest.d/nav-board-sections.json) puts it back as a daily
+		// page under the Purchasing heading, a link to the page, not the
+		// former top-level group. Boards are canon.
 		const retiredLabels = [
 			'Banking & Treasury',
 			'People & Projects',
 			'Public sector',
 			'DBA Compliance',
 			'Commitments',
-			'Purchase Orders',
 			'Subsidies & Funds',
 		]
 		for (const label of retiredLabels) {

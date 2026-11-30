@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Contract of CrossSubsidyScan
+ * Contract of CommercialActivityCostScan
  *
- * The public surface of CrossSubsidyScan that other components call, so they depend
+ * The public surface of CommercialActivityCostScan that other components call, so they depend
  * on this contract instead of the implementation.
  *
  * @category  Kernel
@@ -25,7 +25,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Kernel\Contracts;
 
 /**
- * Contract of CrossSubsidyScan.
+ * Contract of CommercialActivityCostScan.
  *
  * @category Kernel
  * @package  OCA\Shillinq\Kernel\Contracts
@@ -35,7 +35,7 @@ namespace OCA\Shillinq\Kernel\Contracts;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface CrossSubsidyScanInterface {
+interface CommercialActivityCostScanInterface {
 
 	/**
 	 * Check every active commercial activity and log the new signals.

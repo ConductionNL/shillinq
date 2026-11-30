@@ -1736,6 +1736,22 @@
           "legalBasis",
           "effectiveFrom"
         ],
+        "x-openregister-validations": {
+          "customRetentionNotBelowStatutory": {
+            "condition": {
+              "and": [
+                { "!=": [{ "var": "customRetentionYears" }, null] },
+                { "<": [{ "var": "customRetentionYears" }, { "var": "retentionYears" }] }
+              ]
+            },
+            "severity": "refuse",
+            "message": {
+              "en": "The custom retention period cannot be shorter than the statutory retention period. Operators may extend retention, not shorten it below the Archiefwet minimum.",
+              "nl": "De eigen bewaartermijn kan niet korter zijn dan de wettelijke bewaartermijn. Een beheerder mag de bewaartermijn verlengen, niet inkorten tot onder het minimum van de Archiefwet."
+            },
+            "properties": ["customRetentionYears", "retentionYears"]
+          }
+        },
         "x-openregister-calculations": {
           "daysUntilRetention": {
             "materialise": true,
@@ -1870,11 +1886,6 @@
             "type": "integer",
             "description": "Operator-defined extension of the statutory retention period (archiefverordening override). MUST be >= retentionYears: operators may extend retention but NEVER shorten below the Archiefwet floor.",
             "minimum": 0,
-            "x-openregister-validation": {
-              "rule": "gte_field",
-              "field": "retentionYears",
-              "message": "customRetentionYears MUST be >= retentionYears. Operators may extend retention but not shorten it below the statutory minimum (Archiefwet 1995 + REQ-ARC-004)."
-            },
             "example": 10,
             "title": "Custom Retention Years"
           },

@@ -289,6 +289,11 @@ const DEAD_CONFIG_KEYS = {
 	// A detail page's KPI tiles of its own fields: no Cn* component reads
 	// `aggregations`; a `stat` widget with `objectField` draws them.
 	aggregations: 'widgets',
+	// A named schema aggregation (`aggregation: 'balanceSheetTotals'`): no Cn*
+	// component reads it either. OpenRegister materialises the schema's
+	// x-openregister-aggregations on the record, so a `data` or `stat` widget
+	// listing those fields draws them.
+	aggregation: 'widgets',
 }
 
 /**

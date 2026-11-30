@@ -47,6 +47,7 @@ use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Lifecycle precondition guard for ExpenseClaimEntry dual-mode settlement
@@ -511,10 +512,8 @@ class ExpenseReimbursementGuard {
 			return null;
 		}
 
-		$policy = (array)$matches[0];
-		if (is_array($matches[0]) === true) {
-			$policy = $matches[0];
-		}
+		// OpenRegister hands back entity rows; a bare (array) cast reads none of their fields.
+		$policy = (ObjectRows::all(rows: $matches)[0] ?? []);
 
 		$threshold = ($policy['requiresMarkupApprovalThreshold'] ?? null);
 		if ($threshold === null) {
