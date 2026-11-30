@@ -213,7 +213,12 @@ export async function loadCustomers({ http = axios, storage = globalThis.localSt
 	}
 
 	try {
-		const response = await http.get(generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'), { params: { _limit: 500 } })
+		// Only the active administration's customers: the quick draft is made
+		// there and refuses a customer of any other administration.
+		const context = await http.get(generateUrl('/apps/shillinq/api/administrations/context'))
+		const administrationId = String(context?.data?.activeAdministrationId ?? '')
+		const params = administrationId === '' ? { _limit: 500 } : { _limit: 500, administrationId }
+		const response = await http.get(generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'), { params })
 		const rows = response.data?.results ?? []
 		const options = (Array.isArray(rows) ? rows : []).map((c) => ({
 			value: String(c.customerId ?? c.id ?? ''),
