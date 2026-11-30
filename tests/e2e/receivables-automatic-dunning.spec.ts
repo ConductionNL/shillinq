@@ -121,6 +121,44 @@ async function dismissOverlays(page: Page): Promise<void> {
 	}
 }
 
+/**
+ * One text in both letter languages, so the stage reads the same whichever
+ * language the administration writes in.
+ *
+ * @param text The text.
+ * @return The text per language.
+ */
+function both(text: string): { nl: string, en: string } {
+	return { nl: text, en: text }
+}
+
+/** The two stages of the ladder makeLadder writes. */
+const LADDER_STAGES = [
+	{ nr: 1, daysAfterExpiryDate: 7, name: 'Friendly reminder', channel: 'EMAIL', subject: both('e2e reminder: your invoice is open'), body: both('Our invoice is still open.') },
+	{ nr: 2, daysAfterExpiryDate: 21, name: 'Second reminder', channel: 'EMAIL', subject: both('e2e second reminder: please pay'), body: both('Please pay within 14 days.') },
+]
+
+/**
+ * A switched-off two-stage ladder in the caller's active administration.
+ *
+ * @param request The request context.
+ * @return Its id, or '' when the caller has no active administration.
+ */
+async function makeLadder(request: APIRequestContext): Promise<string> {
+	const context = await request.get(`${API}/administrations/context`, { headers: HEADERS })
+	const active = String(((await context.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
+	if (active === '') {
+		return ''
+	}
+	const created = await request.post(`${OBJECTS}/DunningLadder`, {
+		headers: HEADERS,
+		data: { name: `e2e ladder ${Date.now()}`, customerGroup: 'DEFAULT', actief: false, administrationId: active, stages: LADDER_STAGES },
+	})
+	expect(created.ok(), await created.text()).toBe(true)
+	const body = (await created.json()) as { id?: string, '@self'?: { id?: string } }
+	return String(body.id ?? body['@self']?.id ?? '')
+}
+
 test.describe('receivables-automatic-dunning: the Next run preview', () => {
 	test('the preview lists each administration and writes nothing @spec REQ-RAD-008', async ({ request }) => {
 		const first = await request.get(`${API}/dunning/next-run`, { headers: HEADERS })
@@ -178,23 +216,42 @@ test.describe('receivables-automatic-dunning: the Next run preview', () => {
 		expect(list.ok(), await list.text()).toBe(true)
 		const ladder = (((await list.json()) as { results?: Array<{ id?: string, administrationId?: string, '@self'?: { id?: string } }> }).results ?? [])
 			.find((candidate) => held.has(String(candidate.administrationId ?? '')))
-		test.skip(ladder === undefined, 'the instance holds no dunning ladder of an administration the caller holds')
-		const id = String(ladder?.id ?? ladder?.['@self']?.id ?? '')
+		let id = String(ladder?.id ?? ladder?.['@self']?.id ?? '')
+		// A fresh install's seed ladders belong to the demo administration: then
+		// the test makes a two-stage ladder (switched off) in the caller's active
+		// administration, and removes it at the end.
+		let made = ''
+		if (id === '') {
+			made = await makeLadder(request)
+			test.skip(made === '', 'the caller has no active administration')
+			id = made
+		}
 
-		const stages = await request.get(`${API}/dunning/ladders/${encodeURIComponent(id)}/stages`, { headers: HEADERS })
-		expect(stages.status(), await stages.text()).toBe(200)
-		const rows = ((await stages.json()) as { rows: StageRow[] }).rows
-		const numbers = rows.map((row) => Number(row.nr))
-		expect(numbers).toEqual([...numbers].sort((a, b) => a - b))
+		try {
+			const stages = await request.get(`${API}/dunning/ladders/${encodeURIComponent(id)}/stages`, { headers: HEADERS })
+			expect(stages.status(), await stages.text()).toBe(200)
+			const rows = ((await stages.json()) as { rows: StageRow[] }).rows
+			const numbers = rows.map((row) => Number(row.nr))
+			expect(numbers).toEqual([...numbers].sort((a, b) => a - b))
+			if (made !== '') {
+				expect(rows.map((row) => row.subject), 'each stage carries its own subject').toEqual([LADDER_STAGES[0].subject.en, LADDER_STAGES[1].subject.en])
+			}
 
-		await page.goto(`/index.php${APP}/bookkeeping/dunning/ladders/${encodeURIComponent(id)}`)
-		await dismissOverlays(page)
-		await expect(page.getByText('Stages').first()).toBeVisible()
-		const firstWithSubject = rows.find((row) => typeof row.subject === 'string' && row.subject !== '')
-		if (firstWithSubject !== undefined) {
-			await expect(page.getByText(String(firstWithSubject.subject)).first()).toBeVisible()
-		} else {
-			await expect(page.getByText('This ladder has no stages.').or(page.locator('table'))).toBeVisible()
+			await page.goto(`/index.php${APP}/bookkeeping/dunning/ladders/${encodeURIComponent(id)}`)
+			await dismissOverlays(page)
+			// The stages table: its widget title is not drawn, its columns are.
+			const firstWithSubject = rows.find((row) => typeof row.subject === 'string' && row.subject !== '')
+			if (firstWithSubject !== undefined) {
+				await expect(page.getByRole('columnheader', { name: 'Subject' })).toBeVisible({ timeout: 20_000 })
+				await expect(page.getByText(String(firstWithSubject.subject)).first()).toBeVisible()
+				await expect(page.getByText(String(firstWithSubject.body)).first()).toBeVisible()
+			} else {
+				await expect(page.getByText('This ladder has no stages.').or(page.locator('table'))).toBeVisible()
+			}
+		} finally {
+			if (made !== '') {
+				await request.delete(`${OBJECTS}/DunningLadder/${encodeURIComponent(made)}`, { headers: HEADERS }).catch(() => undefined)
+			}
 		}
 	})
 
