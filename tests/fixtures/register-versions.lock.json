@@ -248,6 +248,10 @@
         {
             "appVersion": "0.5.29-unstable.20261130062035",
             "versionsSha256": "ab2e40d84ec2b8599f1148c066c62172e1522c86144d51ec31f9e5478f6c1d0c"
+        },
+        {
+            "appVersion": "0.5.29-unstable.20261130092339",
+            "versionsSha256": "5c832d1115de80d4e4fd145bdf1a4ef27c2a742f0e59665911798b1b371f873f"
         }
     ],
     "versions": {
@@ -256,7 +260,7 @@
         "schema:ACMReport": "0.1.0",
         "schema:APInvoice": "0.1.0",
         "schema:APTransaction": "0.4.0",
-        "schema:ARInvoice": "0.20.0",
+        "schema:ARInvoice": "0.21.0",
         "schema:Aansluiting": "0.1.0",
         "schema:AansluitingResult": "0.1.0",
         "schema:Account": "0.5.0",

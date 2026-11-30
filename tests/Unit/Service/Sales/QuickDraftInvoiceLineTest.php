@@ -51,6 +51,24 @@ final class QuickDraftInvoiceLineTest extends TestCase {
 			'unpriced only'        => [[['description' => 'Note', 'unitPrice' => 0]], []],
 			'price only'           => [[['unitPrice' => 3]], []],
 			'none'                 => [null, []],
+			'picked product'       => [
+				[['description' => 'Werkshirt, M', 'unitPrice' => 25, 'vatRate' => 21, 'productId' => ' p-1 ', 'sellersItemId' => 'WS-M']],
+				[
+					[
+						'lineId' => '1', 'itemName' => 'Werkshirt, M', 'quantity' => 1.0, 'unitCode' => 'C62', 'netPrice' => 25.0, 'netAmount' => 25.0,
+						'vatRate' => 21.0, 'vatCategory' => 'S', 'glAccount' => '8000', 'productId' => 'p-1', 'sellersItemId' => 'WS-M',
+					],
+				],
+			],
+			'blank product fields' => [
+				[['description' => 'Fee', 'unitPrice' => 10, 'productId' => ' ', 'sellersItemId' => ['x']]],
+				[
+					[
+						'lineId' => '1', 'itemName' => 'Fee', 'quantity' => 1.0, 'unitCode' => 'C62', 'netPrice' => 10.0, 'netAmount' => 10.0,
+						'vatRate' => 0.0, 'vatCategory' => 'Z', 'glAccount' => '8000',
+					],
+				],
+			],
 			'boundary rates'       => [[['description' => 'A', 'unitPrice' => 1, 'vatRate' => 0], ['description' => 'B', 'unitPrice' => 1, 'vatRate' => '100']], [
 				['lineId' => '1', 'itemName' => 'A', 'quantity' => 1.0, 'unitCode' => 'C62', 'netPrice' => 1.0, 'netAmount' => 1.0, 'vatRate' => 0.0, 'vatCategory' => 'Z', 'glAccount' => '8000'],
 				['lineId' => '2', 'itemName' => 'B', 'quantity' => 1.0, 'unitCode' => 'C62', 'netPrice' => 1.0, 'netAmount' => 1.0, 'vatRate' => 100.0, 'vatCategory' => 'S', 'glAccount' => '8000'],

@@ -78,7 +78,7 @@ test.describe('shillinq finance — IFRS 16 lease amortization (computed numbers
 			`shillinq register/schema not imported (missing: ${missing})`,
 		).toBeNull()
 
-		// Seed a capitalised lease with the known inputs above.
+		// Seed a capitalised lease with the known inputs above (in draft).
 		const { id: leaseId } = await fx.create('LeaseContract', {
 			administrationId: ADMIN_ID,
 			leaseNumber: `${UNIQUE_PREFIX}-L1`,
@@ -95,7 +95,9 @@ test.describe('shillinq finance — IFRS 16 lease amortization (computed numbers
 			ibrPercent: 6.0,
 			ibrDerivationMethod: 'group-policy',
 			nonCancellableTermMonths: 3,
-			status: 'active',
+			// A lease starts in draft: the lifecycle refuses `active` on create,
+			// and the schedule is computed from the inputs whatever the state.
+			status: 'draft',
 			title: `${UNIQUE_PREFIX} lease`,
 		})
 
