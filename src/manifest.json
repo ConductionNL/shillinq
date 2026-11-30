@@ -4692,7 +4692,7 @@
                         "type": "stat",
                         "content": {
                             "label": "Submitted",
-                            "icon": "SendCheckOutline",
+                            "icon": "SendOutline",
                             "caption": "sent to Statistics Netherlands (submitted or accepted)",
                             "source": {
                                 "register": "shillinq",
