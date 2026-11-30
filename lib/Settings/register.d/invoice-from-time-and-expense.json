@@ -264,16 +264,24 @@
                     "Receipt",
                     "MileageEntry",
                     "PerDiem"
-                  ]
+                  ],
+                  "title": "Item type",
+                  "description": "The kind of pass-through item: Receipt, MileageEntry or PerDiem."
                 },
                 "id": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Item",
+                  "description": "The id of the pass-through item billed on this invoice."
                 },
                 "claimId": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Claim",
+                  "description": "The expense claim the item belongs to."
                 },
                 "disbursement": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "title": "Disbursement",
+                  "description": "True when the item is billed as a disbursement outside the VAT base."
                 }
               }
             },
@@ -453,29 +461,41 @@
             "nullable": true,
             "properties": {
               "costAmount": {
-                "type": "number"
+                "type": "number",
+                "title": "Cost amount",
+                "description": "The cost of the recharged item before markup."
               },
               "markupRuleId": {
                 "type": "string",
-                "nullable": true
+                "nullable": true,
+                "title": "Markup rule",
+                "description": "The markup rule applied at claim submission; null when none applied."
               },
               "markupRate": {
                 "type": "number",
-                "nullable": true
+                "nullable": true,
+                "title": "Markup rate",
+                "description": "The markup as a fraction of the cost, locked at claim submission; null when none applied."
               },
               "markupAmount": {
-                "type": "number"
+                "type": "number",
+                "title": "Markup amount",
+                "description": "The markup amount added to the cost."
               },
               "vatTreatment": {
                 "type": "string",
                 "enum": [
                   "main-supply",
                   "disbursement"
-                ]
+                ],
+                "title": "VAT treatment",
+                "description": "main-supply takes the VAT rate of the invoice's main supply; disbursement is outside the VAT base at 0 percent."
               },
               "vatMention": {
                 "type": "string",
-                "nullable": true
+                "nullable": true,
+                "title": "VAT mention",
+                "description": "The text printed on the line for a disbursement; null for a main-supply recharge."
               }
             },
             "description": "For a recharged pass-through item: the cost, the markup rule, rate (fraction) and amount locked at claim submission, and the VAT treatment. main-supply takes the VAT rate of the invoice's main supply; disbursement is outside the VAT base at 0 percent with the mention 'Verschotten, buiten de btw-grondslag'. Null on every other line.",
