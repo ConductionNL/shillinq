@@ -118,6 +118,7 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		);
 
 		$this->assertSame('adm-1', $invoice['administrationId']);
+		$this->assertSame(expected: 'uuid-a', actual: $invoice['customerId'], message: 'the invoice names the customer by its object UUID, not its code');
 		$this->assertSame('draft', $invoice['lifecycleState']);
 		$this->assertSame('DRAFT-20261021-a1b2c3d4', $invoice['invoiceNumber']);
 		$this->assertSame(109.99, $invoice['netAmount']);
