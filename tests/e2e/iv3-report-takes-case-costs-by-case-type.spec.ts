@@ -332,7 +332,7 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 */
 	async function openCaseCosts(page: Page): Promise<void> {
 		await page.goto(`${APP}/overheid/zaakkosten`)
-		await page.getByLabel(/period|periode/i).first().fill(QUARTER)
+		await page.getByRole('textbox', { name: /period|periode/i }).first().fill(QUARTER)
 		await page.getByRole('button', { name: /^(show|tonen)$/i }).first().click()
 	}
 
