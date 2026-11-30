@@ -215,49 +215,204 @@
 						}
 					},
 					{
-						"id": "summary",
-						"type": "summary",
-						"label": "BTW overview (year)",
-						"fields": [
-							{"key": "vatBalance", "label": "BTW balance", "aggregation": "sum"},
-							{"key": "totalVATCollected", "label": "BTW collected", "aggregation": "sum"},
-							{"key": "totalVATPaid", "label": "Input tax", "aggregation": "sum"}
-						]
+						"id": "summary-balance",
+						"type": "stat",
+						"title": "BTW balance",
+						"content": {
+							"label": "BTW balance",
+							"caption": "returns this year",
+							"icon": "PercentOutline",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "BtwAangifte",
+								"metric": "sum",
+								"field": "vatBalance",
+								"filter": {
+									"startDate": {
+										"gte": "@yearStart"
+									}
+								}
+							}
+						}
+					},
+					{
+						"id": "summary-collected",
+						"type": "stat",
+						"title": "BTW collected",
+						"content": {
+							"label": "BTW collected",
+							"caption": "returns this year",
+							"icon": "PercentOutline",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "BtwAangifte",
+								"metric": "sum",
+								"field": "totalVATCollected",
+								"filter": {
+									"startDate": {
+										"gte": "@yearStart"
+									}
+								}
+							}
+						}
+					},
+					{
+						"id": "summary-input",
+						"type": "stat",
+						"title": "Input tax",
+						"content": {
+							"label": "Input tax",
+							"caption": "returns this year",
+							"icon": "PercentOutline",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "BtwAangifte",
+								"metric": "sum",
+								"field": "totalVATPaid",
+								"filter": {
+									"startDate": {
+										"gte": "@yearStart"
+									}
+								}
+							}
+						}
 					},
 					{
 						"id": "periodTable",
-						"type": "table",
-						"label": "Returns per period",
-						"columns": [
-							{"key": "returnNumber", "label": "Return"},
-							{"key": "periodYear", "label": "Year"},
-							{"key": "periodNumber", "label": "Period"},
-							{"key": "regime", "label": "Regime"},
-							{"key": "totalVATCollected", "label": "Collected", "type": "money"},
-							{"key": "totalVATPaid", "label": "Input tax", "type": "money"},
-							{"key": "vatBalance", "label": "Balance", "type": "money"},
-							{"key": "statusCode", "label": "Status"}
-						]
+						"type": "object-table",
+						"title": "Returns per period",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "BtwAangifte",
+								"order": {
+									"startDate": "desc"
+								},
+								"limit": 8
+							},
+							"rowRoute": "VATReturnDetail",
+							"emptyText": "No BTW returns yet.",
+							"columns": [
+								{
+									"key": "returnNumber",
+									"label": "Return"
+								},
+								{
+									"key": "periodYear",
+									"label": "Year"
+								},
+								{
+									"key": "periodNumber",
+									"label": "Period"
+								},
+								{
+									"key": "regime",
+									"label": "Regime"
+								},
+								{
+									"key": "totalVATCollected",
+									"label": "Collected",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "totalVATPaid",
+									"label": "Input tax",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "vatBalance",
+									"label": "Balance",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "statusCode",
+									"label": "Status",
+									"widget": "badge"
+								}
+							]
+						}
 					},
 					{
 						"id": "trend",
-						"type": "lineChart",
-						"label": "BTW balance per quarter",
-						"xKey": "periodNumber",
-						"yKey": "vatBalance",
-						"groupBy": "periodYear"
+						"type": "chart",
+						"title": "BTW balance per period",
+						"content": {
+							"chartKind": "line",
+							"height": "100%",
+							"legend": false,
+							"valueFormat": "currency",
+							"emptyLabel": "No BTW returns in the last two years",
+							"dataSource": {
+								"register": "shillinq",
+								"schema": "BtwAangifte",
+								"filter": {
+									"startDate": {
+										"gte": "@today-730d"
+									}
+								},
+								"aggregate": {
+									"groupBy": "startDate",
+									"metric": "sum",
+									"sumField": "vatBalance"
+								}
+							}
+						}
 					},
 					{
 						"id": "statusDistribution",
-						"type": "pieChart",
-						"label": "Status distribution",
-						"groupBy": "statusCode"
+						"type": "chart",
+						"title": "Status distribution",
+						"content": {
+							"chartKind": "donut",
+							"height": "100%",
+							"dataSource": {
+								"register": "shillinq",
+								"schema": "BtwAangifte",
+								"aggregate": {
+									"groupBy": "statusCode",
+									"metric": "count"
+								}
+							}
+						}
 					}
 				],
-				"_layout_note": "tax-vat-position-and-suppletie REQ-VPS-001: a dashboard draws only the widgets its layout places; without one the page showed No widgets configured. The position tile and the per-box table are placed; summary, periodTable, trend and statusDistribution use types no registered widget renders and stay unplaced.",
+				"_layout_note": "tax-vat-position-and-suppletie REQ-VPS-001: a dashboard draws only the widgets its layout places. The position tile and the per-box table come first; the year totals, the returns per period, the balance trend and the status distribution follow, each on a registered widget type.",
 				"layout": [
-					{"id": "1", "widgetId": "position-payable", "gridX": 0, "gridY": 0, "gridWidth": 4, "gridHeight": 2},
-					{"id": "2", "widgetId": "position-boxes", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 6}
+					{"id": "1", "widgetId": "position-payable", "gridX": 0, "gridY": 0, "gridWidth": 3, "gridHeight": 2},
+					{"id": "2", "widgetId": "summary-balance", "gridX": 3, "gridY": 0, "gridWidth": 3, "gridHeight": 2},
+					{"id": "3", "widgetId": "summary-collected", "gridX": 6, "gridY": 0, "gridWidth": 3, "gridHeight": 2},
+					{"id": "4", "widgetId": "summary-input", "gridX": 9, "gridY": 0, "gridWidth": 3, "gridHeight": 2},
+					{"id": "5", "widgetId": "position-boxes", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 6},
+					{"id": "6", "widgetId": "periodTable", "gridX": 0, "gridY": 8, "gridWidth": 12, "gridHeight": 5},
+					{"id": "7", "widgetId": "trend", "gridX": 0, "gridY": 13, "gridWidth": 8, "gridHeight": 5},
+					{"id": "8", "widgetId": "statusDistribution", "gridX": 8, "gridY": 13, "gridWidth": 4, "gridHeight": 5}
 				],
 				"exports": [
 					{"id": "csv", "label": "Export CSV", "format": "csv"},

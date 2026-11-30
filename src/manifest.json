@@ -13998,51 +13998,94 @@
                 "_note": "BCF claim detail — a BTW-compensatiefonds claim (quarter, compensable amount, breakdown, settlement). The supporting attachment lives under Files; audit trail evidences submission and settlement.",
                 "auditTrail": true,
                 "schema": "BcfClaim",
-                "fields": [
+                "widgets": [
                     {
-                        "key": "claimNumber",
-                        "label": "Claim number",
-                        "type": "string"
+                        "id": "bcf-claim",
+                        "type": "data",
+                        "title": "BCF-claim",
+                        "icon": "CashMultiple",
+                        "content": {
+                            "columns": 2,
+                            "include": [
+                                "claimNumber",
+                                "claimQuarter",
+                                "totalCompensableAmount",
+                                "totalClaimAmount",
+                                "state",
+                                "administrationId",
+                                "periodYear",
+                                "periodQuarter"
+                            ],
+                            "overrides": {
+                                "claimNumber": {
+                                    "order": 1,
+                                    "label": "Claim number"
+                                },
+                                "claimQuarter": {
+                                    "order": 2,
+                                    "label": "Claim quarter"
+                                },
+                                "totalCompensableAmount": {
+                                    "order": 3,
+                                    "label": "Compensable VAT"
+                                },
+                                "totalClaimAmount": {
+                                    "order": 4,
+                                    "label": "Claim amount"
+                                },
+                                "state": {
+                                    "order": 5,
+                                    "label": "Status"
+                                },
+                                "administrationId": {
+                                    "order": 6,
+                                    "label": "Administration"
+                                },
+                                "periodYear": {
+                                    "order": 7,
+                                    "label": "Year"
+                                },
+                                "periodQuarter": {
+                                    "order": 8,
+                                    "label": "Quarter"
+                                }
+                            }
+                        }
                     },
                     {
-                        "key": "administrationId",
-                        "label": "Administration",
-                        "type": "string"
+                        "id": "bcf-breakdown",
+                        "type": "data",
+                        "title": "Breakdown per account",
+                        "icon": "TableLarge",
+                        "content": {
+                            "columns": 1,
+                            "include": [
+                                "breakdown"
+                            ],
+                            "overrides": {
+                                "breakdown": {
+                                    "label": "Breakdown per account"
+                                }
+                            }
+                        }
+                    }
+                ],
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "bcf-claim",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 5
                     },
                     {
-                        "key": "periodYear",
-                        "label": "Year",
-                        "type": "number"
-                    },
-                    {
-                        "key": "periodQuarter",
-                        "label": "Quarter",
-                        "type": "number"
-                    },
-                    {
-                        "key": "totalClaimAmount",
-                        "label": "Claim amount",
-                        "type": "number"
-                    },
-                    {
-                        "key": "state",
-                        "label": "Status",
-                        "type": "string"
-                    },
-                    {
-                        "key": "claimQuarter",
-                        "label": "Claim quarter",
-                        "type": "string"
-                    },
-                    {
-                        "key": "totalCompensableAmount",
-                        "label": "Compensable VAT",
-                        "type": "number"
-                    },
-                    {
-                        "key": "breakdown",
-                        "label": "Breakdown per account",
-                        "type": "array"
+                        "id": "2",
+                        "widgetId": "bcf-breakdown",
+                        "gridX": 0,
+                        "gridY": 5,
+                        "gridWidth": 12,
+                        "gridHeight": 5
                     }
                 ],
                 "indexRoute": "BcfClaims",
@@ -14578,33 +14621,58 @@
                     {
                         "id": "low-stock-by-location",
                         "title": "Low Stock by Location",
-                        "type": "table",
-                        "aggregation": "lowStockDashboard",
-                        "schema": "InventoryReorderRule",
-                        "register": "shillinq",
-                        "columns": [
-                            {
-                                "key": "location",
-                                "label": "Location"
+                        "type": "chart",
+                        "iconClass": "icon-category-monitoring",
+                        "description": "Open reorder proposals per location: stock at or below its reorder point.",
+                        "content": {
+                            "chartKind": "bar",
+                            "height": "100%",
+                            "legend": false,
+                            "emptyLabel": "No stock below its reorder point",
+                            "options": {
+                                "plotOptions": {
+                                    "bar": {
+                                        "horizontal": true
+                                    }
+                                }
                             },
-                            {
-                                "key": "itemCount",
-                                "label": "Items Below Minimum"
-                            },
-                            {
-                                "key": "totalDeficit",
-                                "label": "Total Deficit (units)"
+                            "dataSource": {
+                                "register": "shillinq",
+                                "schema": "ReorderProposal",
+                                "filter": {
+                                    "statusCode": "open"
+                                },
+                                "aggregate": {
+                                    "groupBy": "locationCode",
+                                    "metric": "count"
+                                }
                             }
-                        ],
-                        "description": "Locations with stock below minimum levels. Click a location to view its reorder rules."
+                        }
                     },
                     {
                         "id": "auto-po-pending",
                         "title": "Auto-PO Pending Approval",
-                        "type": "stats-block",
-                        "props": {
-                            "countLabel": "purchase orders awaiting approval",
-                            "variant": "warning"
+                        "type": "stat",
+                        "content": {
+                            "label": "Auto-PO Pending Approval",
+                            "icon": "CartOutline",
+                            "caption": "purchase orders awaiting approval",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "PurchaseOrder",
+                                "metric": "count",
+                                "filter": {
+                                    "statusCode": "draft"
+                                }
+                            },
+                            "clickRoute": "PurchaseOrders",
+                            "variantWhen": [
+                                {
+                                    "op": "gt",
+                                    "value": 0,
+                                    "variant": "warning"
+                                }
+                            ]
                         }
                     }
                 ],
