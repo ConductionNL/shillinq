@@ -251,9 +251,6 @@
       },
       "ReconciliationMatch": {
         "description": "T4 extension of the T2 ReconciliationMatch schema declared in add-shillinq-bookkeeping-compliance. T4 adds reconId (FK to BankReconciliation session), matchAlgorithm (exact/fuzzy/manual: T4 supports exact + manual only per), matchedAt timestamp, manualOverride, resolutionStatus + resolutionReason (unmatched-item resolution), and the AR/AP shortcut FKs (arInvoiceId, apTransactionId). Pre-existing T2 fields (matchId, bankStatementLineId, matchType, matchedObjectId, status, confirmedBy, confirmedAt, rejectedReason) are preserved untouched. This fragment deep-merges per ADR-037.",
-        "required": [
-          "reconId"
-        ],
         "properties": {
           "reconId": {
             "type": "string",
