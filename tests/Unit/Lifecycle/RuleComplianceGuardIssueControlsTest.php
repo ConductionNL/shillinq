@@ -29,6 +29,7 @@ use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCA\Shillinq\Lifecycle\RuleComplianceGuard;
 use OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Service\Tax\ReverseChargeNotice;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use OCP\IL10N;
@@ -135,6 +136,27 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	/**
+	 * A reverse-charged invoice without the buyer's VAT number is refused with that reason,
+	 * not with the general mandatory-rule message (REQ-ICR-001).
+	 *
+	 * @return void
+	 */
+	public function testAReverseChargeWithoutTheBuyersVatNumberIsRefusedByName(): void {
+		$line = ['lineId' => '1', 'quantity' => 1, 'netPrice' => 1000, 'netAmount' => 1000, 'vatCategory' => 'K', 'vatRate' => 0];
+		$invoice = $this->invoice(net: 1000.0, extra: ['vatAmount' => 0, 'grossAmount' => 1000.0, 'invoiceLines' => [$line]]);
+		$guard = $this->guard(invoices: [array_merge($invoice, ['lifecycleState' => 'draft'])]);
+		[, $method, $message] = LedgerPostingRegistration::GUARDS['OCA\Shillinq\Lifecycle\RuleComplianceGuard::validateInvoice'];
+		$adapter = new RegisterRequiresGuardAdapter($guard, $method, $message, $this->createMock(LoggerInterface::class));
+
+		$refused = $adapter->check($invoice, 'issue', 'j.devries');
+		$this->assertFalse($refused->isAllowed());
+		$this->assertSame(ReverseChargeNotice::MISSING_VAT_NUMBER, $refused->getMessage());
+
+		$withNumber = $adapter->check(array_merge($invoice, ['buyerVatId' => 'BE0123456749']), 'issue', 'j.devries');
+		$this->assertNotSame(ReverseChargeNotice::MISSING_VAT_NUMBER, $withNumber->getMessage());
+	}//end testAReverseChargeWithoutTheBuyersVatNumberIsRefusedByName()
+
 	public function testAnApprovedLargeInvoiceReachesTheRuleCheck(): void {
 		$invoice = $this->invoice(net: 20000.0, extra: ['invoiceNumber' => '2026-0042']);
 

@@ -42,6 +42,7 @@ use DateTimeImmutable;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
+use OCA\Shillinq\Service\Tax\ReverseChargeNotice;
 use OCA\Shillinq\Standards\RuleEngine;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -68,6 +69,7 @@ class RuleComplianceGuard {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param PostingRestrictionGuard $restrictions The booking rules (ledger-booking-rules).
 	 * @param SalesInvoiceApprovalGuard|null $approvals The approval threshold of an issue (REQ-SIIC-003).
+	 * @param ReverseChargeNotice $reverseCharge Tells a reverse-charged invoice without its buyer VAT number (REQ-ICR-001).
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -76,6 +78,7 @@ class RuleComplianceGuard {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PostingRestrictionGuard $restrictions,
 		private readonly ?SalesInvoiceApprovalGuard $approvals = null,
+		private readonly ReverseChargeNotice $reverseCharge = new ReverseChargeNotice(),
 	) {
 
 	}//end __construct()
@@ -96,6 +99,7 @@ class RuleComplianceGuard {
 	 *
 	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md
 	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-issue-controls/tasks.md#task-2.2
+	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md (REQ-ICR-001)
 	 */
 	public function validateInvoice(string|array $invoiceOrId): bool {
 		$id = $this->idOf(objectOrId: $invoiceOrId);
@@ -114,6 +118,14 @@ class RuleComplianceGuard {
 			// `requires`, so the approval check is delegated from here.
 			if ($this->approvals !== null && $this->approvals->canIssue(invoice: $invoice) === false) {
 				return false;
+			}
+
+			// A reverse-charged invoice without the buyer's VAT number is refused by
+			// name (tax-icp-and-reverse-charge REQ-ICR-001): issue's one `requires`
+			// runs before ReverseChargeIssueGuard, and the rules below would refuse
+			// the same gap only as "breaks a mandatory invoice rule".
+			if ($this->reverseCharge->lacksBuyerVatNumber(invoice: $invoice) === true) {
+				throw new PostingRefusedException(ReverseChargeNotice::MISSING_VAT_NUMBER);
 			}
 
 			$violations = RuleEngine::evaluate('ARInvoice', $this->asNumbered(invoice: $invoice), $this->context($invoice));

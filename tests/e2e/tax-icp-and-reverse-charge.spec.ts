@@ -168,12 +168,19 @@ test.describe('tax-icp-and-reverse-charge: reverse charge and the ICP statement'
 	test('issuing a reverse-charged invoice without a buyer VAT number is refused @spec REQ-ICR-001', async ({ request }) => {
 		test.skip(administrationId === '', 'the e2e user works in no administration on this stack')
 		const today = new Date().toISOString().slice(0, 10)
+		// The buyer, kept without a VAT number; an invoice names its customer by the record's uuid.
+		const buyer = await request.post(`${OBJECTS}/CustomerMaster`, {
+			headers: HEADERS,
+			data: { customerId: `E2E-ANKER-${RUN}`, legalName: 'e2e Brouwerij Het Anker', email: `anker-${RUN}@example.org`, administrationId, lifecycleState: 'active' },
+		})
+		expect(buyer.ok(), await buyer.text()).toBe(true)
+		const buyerId = idOf(await buyer.json() as RegisterObject)
 		const created = await request.post(`${OBJECTS}/ARInvoice`, {
 			headers: HEADERS,
 			data: {
 				invoiceNumber: `E2E-ICR-${RUN}`,
 				administrationId,
-				customerId: `e2e-brouwerij-het-anker-${RUN}`,
+				customerId: buyerId,
 				invoiceDate: today,
 				dueDate: today,
 				periodId: today.slice(0, 7),
@@ -187,6 +194,9 @@ test.describe('tax-icp-and-reverse-charge: reverse charge and the ICP statement'
 				vatBreakdown: [{ category: 'K', rate: 0, taxableAmount: 1000, taxAmount: 0 }],
 			},
 		})
+		if (!created.ok()) {
+			await request.delete(`${OBJECTS}/CustomerMaster/${buyerId}`, { headers: HEADERS }).catch(() => {})
+		}
 		expect(created.ok(), await created.text()).toBe(true)
 		const invoiceId = idOf(await created.json() as RegisterObject)
 
@@ -200,6 +210,7 @@ test.describe('tax-icp-and-reverse-charge: reverse charge and the ICP statement'
 			expect((await after.json() as RegisterObject).lifecycleState, 'the invoice stays a draft').toBe('draft')
 		} finally {
 			await request.delete(`${OBJECTS}/ARInvoice/${invoiceId}`, { headers: HEADERS }).catch(() => {})
+			await request.delete(`${OBJECTS}/CustomerMaster/${buyerId}`, { headers: HEADERS }).catch(() => {})
 		}
 	})
 
