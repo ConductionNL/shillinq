@@ -76,11 +76,34 @@
 				"register": "shillinq",
 				"schema": "StockMove",
 				"_note": "FINANCIAL/TRANSACTION archetype — a stock move is an immutable double-entry ledger row (receipt/transfer/issue/manufacture/repack) that also materialises a GLTransaction. Native shillinq detail contract: config.aggregations[] surface the quantity-moved and unit-cost (currency) KPIs so an operator reads what shifted and its value first; config.fields[] render the move data (number, type, state, item, source/destination, reason, timestamps, locked flag, GL-transaction and offset-of references); lifecycleActions drive draft→posted→cancelled; the sidebar carries a file-references tab for the reference document and an audit-trail tab for the immutable trail (posted moves are locked; cancellation emits an offsetting row, REQ-SM-003). NO comms — a ledger move is not a conversation.",
-				"aggregations": [
-					{ "id": "quantityMoved", "title": "Quantity moved", "field": "quantity", "metric": "value", "format": "number" },
-					{ "id": "unitCost", "title": "Unit cost", "field": "unitCost", "metric": "value", "format": "currency" }
-				],
 				"widgets": [
+					{
+						"id": "kpi-quantityMoved",
+						"title": "Quantity moved",
+						"type": "stat",
+						"content": {
+							"label": "Quantity moved",
+							"objectField": "quantity",
+							"format": {
+								"style": "decimal",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-unitCost",
+						"title": "Unit cost",
+						"type": "stat",
+						"content": {
+							"label": "Unit cost",
+							"objectField": "unitCost",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
 					{
 						"id": "details",
 						"type": "data",
@@ -186,10 +209,26 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-quantityMoved",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-unitCost",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 10
 					}
