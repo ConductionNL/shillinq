@@ -269,12 +269,12 @@ final class JournalEntrySchemaTest extends TestCase {
 		$schema   = $this->fragment['components']['schemas']['JournalEntry'];
 		$currency = ($schema['properties']['currency'] ?? null);
 
-		self::assertIsArray($currency, 'JournalEntry MUST declare currency, or the posting never sees it.');
-		self::assertSame('string', $currency['type']);
-		self::assertSame(3, $currency['minLength']);
-		self::assertSame(3, $currency['maxLength']);
-		self::assertArrayNotHasKey('default', $currency, 'An EUR default would book a non-EUR administration in EUR.');
-		self::assertNotContains('currency', ($schema['required'] ?? []), 'Empty stays allowed: it means the base currency.');
+		self::assertIsArray(actual: $currency, message: 'JournalEntry MUST declare currency, or the posting never sees it.');
+		self::assertSame(expected: 'string', actual: $currency['type']);
+		self::assertSame(expected: 3, actual: $currency['minLength']);
+		self::assertSame(expected: 3, actual: $currency['maxLength']);
+		self::assertArrayNotHasKey(key: 'default', array: $currency, message: 'An EUR default would book a non-EUR administration in EUR.');
+		self::assertNotContains(needle: 'currency', haystack: ($schema['required'] ?? []), message: 'Empty stays allowed: it means the base currency.');
 
 	}//end testCurrencyIsDeclaredSoThePostingSeesIt()
 
