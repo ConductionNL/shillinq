@@ -2232,7 +2232,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "segmentPnl",
                 "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
@@ -2330,7 +2329,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "segmentPnlByCostObject",
                 "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
@@ -2619,7 +2617,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "segmentPnl",
                 "indexRoute": "Projects",
                 "sidebarProps": {
                     "tabs": [
@@ -2912,7 +2909,6 @@
             "config": {
                 "register": "shillinq",
                 "schema": "Account",
-                "aggregation": "emuSaldoByQuarter",
                 "columns": [
                     {
                         "key": "period",
@@ -5184,7 +5180,6 @@
                     }
                 ],
                 "defaultSort": "accountNumber",
-                "aggregation": "consolidatedTrialBalance",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
         },
@@ -5228,7 +5223,6 @@
                         ]
                     }
                 ],
-                "aggregation": "accountBalance",
                 "auditTrail": true,
                 "schema": "Account",
                 "fields": [
@@ -5417,7 +5411,6 @@
                         ]
                     }
                 ],
-                "aggregation": "bookValueRollforward",
                 "auditTrail": true,
                 "schema": "FixedAsset",
                 "fields": [
@@ -6212,7 +6205,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Balance Sheet detail — the statement of financial position at the reporting date (Titel 9 rubrieken). Shows total assets/equity/liabilities and the balanced flag; aggregation reconciles activa=passiva. Audit trail evidences report generation and any manual overrides.",
-                "aggregation": "balanceSheetTotals",
                 "auditTrail": true,
                 "schema": "BalanceSheet",
                 "widgets": [
@@ -6356,7 +6348,6 @@
                         ]
                     }
                 ],
-                "aggregation": "trialBalanceTotals",
                 "auditTrail": true,
                 "schema": "TrialBalance",
                 "widgets": [
@@ -6663,7 +6654,6 @@
                         ]
                     }
                 ],
-                "aggregation": "consolidatedTotals",
                 "auditTrail": true,
                 "schema": "ConsolidatedReport",
                 "widgets": [
@@ -7007,7 +6997,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "SiSa report detail — the Single-information Single-audit accountability report (findings by severity, compliance status, management letter link). Audit trail evidences the report and its assurance.",
-                "aggregation": "sisaFindingTotals",
                 "auditTrail": true,
                 "schema": "SisaReport",
                 "widgets": [
@@ -9991,13 +9980,6 @@
                         "gridHeight": 6
                     }
                 ],
-                "aggregations": [
-                    {
-                        "id": "innovatieboxAdministratie",
-                        "title": "Innovation box administration",
-                        "description": "Berekende innovatiebox-impact voor dit boekjaar"
-                    }
-                ],
                 "relatedCollections": [
                     {
                         "title": "IP-activa (afpelmethode)",
@@ -10206,7 +10188,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "voortgangsrapportage",
                 "relatedCollections": [
                     {
                         "title": "Cost items",
@@ -12065,7 +12046,6 @@
                 "description": "Lists all settlement periods for the active administration with VAT totals broken down by rate. Aggregation source: VATAuditRecord.vatByPeriod (declarative x-openregister-aggregations).",
                 "register": "shillinq",
                 "schema": "VATAuditRecord",
-                "aggregation": "vatByPeriod",
                 "groupBy": "settlementPeriod",
                 "columns": [
                     {
@@ -12132,7 +12112,6 @@
                 "register": "shillinq",
                 "_note": "VAT Reconciliation detail — per-settlement-period VAT reconciliation (REQ-VAT-010). vatByPeriod aggregation surfaces net/VAT-per-rate/gross totals; sidebar tabs list contributing VAT audit records, the four VATGLAccounts balances and a ready-for-filing checklist. Audit trail evidences the reconciliation before the BTW-aangifte is filed.",
                 "schema": "VATAuditRecord",
-                "aggregation": "vatByPeriod",
                 "groupBy": "settlementPeriod",
                 "filterParam": "settlementPeriod",
                 "widgets": [
@@ -13546,7 +13525,6 @@
             "config": {
                 "register": "shillinq",
                 "schema": "InventoryReorderRule",
-                "aggregation": "lowStockTrigger",
                 "columns": [
                     {
                         "key": "inventoryStockId",
@@ -14200,12 +14178,12 @@
                         "sortable": true
                     },
                     {
-                        "key": "alertVooralarm",
+                        "key": "alertPreAlert",
                         "label": "Pre-alert threshold",
                         "sortable": true
                     },
                     {
-                        "key": "alertOndergrens",
+                        "key": "alertLowerLimit",
                         "label": "Critical threshold",
                         "sortable": true
                     },
@@ -15308,7 +15286,6 @@
                         ]
                     }
                 ],
-                "aggregation": "committedVsReceived",
                 "auditTrail": true,
                 "schema": "PurchaseOrder",
                 "widgets": [
@@ -16461,7 +16438,6 @@
                         ]
                     }
                 ],
-                "aggregation": "deferredTaxPosition",
                 "auditTrail": true,
                 "schema": "TaxProvision",
                 "widgets": [
@@ -16938,7 +16914,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Effective-tax-rate reconciliation detail — reconciles statutory to effective tax expense (profit before tax, reconciling items, ETR). Aggregation surfaces the statutory-vs-effective bridge for the Titel-9 tax disclosure. Audit trail evidences the disclosure narrative.",
-                "aggregation": "etrBridge",
                 "auditTrail": true,
                 "schema": "TaxRateReconciliation",
                 "widgets": [
@@ -18875,7 +18850,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Reconciliation Report detail — the sign-off summary of a bank reconciliation (matched count, variance, unmatched bank/GL). Audit trail evidences preparer and verifier sign-off (segregation of duties).",
-                "aggregation": "reconciliationSummary",
                 "auditTrail": true,
                 "schema": "ReconciliationReport",
                 "widgets": [

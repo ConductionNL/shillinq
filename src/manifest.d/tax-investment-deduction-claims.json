@@ -288,7 +288,6 @@
 			"config": {
 				"register": "shillinq",
 				"_note": "Fixed Asset detail — a capitalised asset with commercial and fiscal book values and depreciation method (linear/degressive, VAMIL). The depreciation schedule lists each period's charge and GL posting; audit trail evidences impairment/disposal decisions. Aggregation surfaces book-value roll-forward. tax-investment-deduction-claims REQ-IDC-003 adds the Investeringsaftrek tab with the linked InvestmentAsset (eligibility, reasons, override, notification deadline).",
-				"aggregation": "bookValueRollforward",
 				"auditTrail": true,
 				"schema": "FixedAsset",
 				"headerActions": [

@@ -437,8 +437,8 @@
 							"include": [
 								"policy",
 								"berekendeBuffer",
-								"alertVooralarm",
-								"alertOndergrens",
+								"alertPreAlert",
+								"alertLowerLimit",
 								"administrationId"
 							],
 							"overrides": {
@@ -450,11 +450,11 @@
 									"order": 2,
 									"label": "Calculated buffer"
 								},
-								"alertVooralarm": {
+								"alertPreAlert": {
 									"order": 3,
 									"label": "Pre-alert threshold"
 								},
-								"alertOndergrens": {
+								"alertLowerLimit": {
 									"order": 4,
 									"label": "Critical threshold"
 								},
