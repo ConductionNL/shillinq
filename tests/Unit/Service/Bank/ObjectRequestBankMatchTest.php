@@ -61,6 +61,13 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
  */
 final class ObjectRequestBankMatchTest extends TestCase {
 	/**
+	 * The schema ids OpenRegister stamps on the entities its events carry, by slug.
+	 *
+	 * @var array<string, string>
+	 */
+	private const SCHEMA_IDS = ['BankStatementLine' => '113', 'ReconciliationMatch' => '117'];
+
+	/**
 	 * The in-memory register.
 	 *
 	 * @var InMemoryObjectServiceStub
@@ -133,7 +140,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 				$entity = new ObjectEntity();
 				$entity->setUuid($record['objectId']);
 				$entity->setObject(array_merge($object, ['id' => $record['objectId']]));
-				$entity->setSchema('ReconciliationMatch');
+				$entity->setSchema(self::SCHEMA_IDS['ReconciliationMatch']);
 				$entity->setRegister('shillinq');
 				$this->listener->handle(new ObjectTransitionedEvent(object: $entity, move: new TransitionMove(action: $record['action'], from: $record['from'], to: $record['to']), scope: new RegisterSchemaRef(register: 'shillinq', schema: 'ReconciliationMatch'), actor: new TransitionActor(userId: 'bookkeeper')));
 			}
@@ -158,7 +165,12 @@ final class ObjectRequestBankMatchTest extends TestCase {
 		$manual = new ManualMatchService(objectService: $this->store, transitions: $runner, registerLocation: $settings, logger: $logger);
 		$settlements = new PaymentSettlementService();
 		$resolver = $this->createStub(ListenerSchemaResolver::class);
+		// OpenRegister stamps schema ids on its entities, and schemaSlug() answers that raw id while
+		// listener_slug_contract is off (the default); only matchesSchema() resolves the slug.
 		$resolver->method('schemaSlug')->willReturnCallback(static fn (?object $entity): string => (string)$entity?->getSchema());
+		$resolver->method('matchesSchema')->willReturnCallback(
+			static fn (?object $entity, string $expectedSlug): bool => (self::SCHEMA_IDS[$expectedSlug] ?? null) === (string)$entity?->getSchema()
+		);
 
 		$this->listener = new BankLineObjectRequestListener(
 			matcher: new ObjectRequestBankMatcher(
@@ -227,7 +239,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 		$this->store->setSchema('BankStatementLine')->saveObject($line);
 		$entity = new ObjectEntity();
 		$entity->setUuid('line-1');
-		$entity->setSchema('BankStatementLine');
+		$entity->setSchema(self::SCHEMA_IDS['BankStatementLine']);
 		$entity->setObject($line);
 		$this->listener->handle(new ObjectCreatedEvent($entity));
 	}//end bankLine()
@@ -278,7 +290,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 		// The same created event again, as a replay would deliver it.
 		$entity = new ObjectEntity();
 		$entity->setUuid('line-1');
-		$entity->setSchema('BankStatementLine');
+		$entity->setSchema(self::SCHEMA_IDS['BankStatementLine']);
 		$entity->setObject($this->stored('BankStatementLine', 'line-1'));
 		$this->listener->handle(new ObjectCreatedEvent($entity));
 

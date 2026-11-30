@@ -107,7 +107,7 @@ class BankLineObjectRequestListener implements IEventListener {
 	 * @return void
 	 */
 	private function onLine(?ObjectEntity $entity): void {
-		if ($entity === null || $this->schemaResolver->schemaSlug(entity: $entity) !== 'BankStatementLine') {
+		if ($entity === null || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: 'BankStatementLine') === false) {
 			return;
 		}
 
@@ -143,7 +143,7 @@ class BankLineObjectRequestListener implements IEventListener {
 	 * @return void
 	 */
 	private function onConfirm(?ObjectEntity $entity): void {
-		if ($entity === null || $this->schemaResolver->schemaSlug(entity: $entity) !== 'ReconciliationMatch') {
+		if ($entity === null || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: 'ReconciliationMatch') === false) {
 			return;
 		}
 
