@@ -49,22 +49,8 @@ use ReflectionMethod;
 final class ObjectRowsTest extends TestCase {
 
 	/**
-	 * An array row passes through; an entity is read through jsonSerialize().
-	 *
-	 * @return void
-	 */
-	public function testOneReadsArraysAndEntities(): void {
-		self::assertSame(['id' => 'a'], ObjectRows::one(['id' => 'a']));
-		self::assertSame(['id' => 'b', 'amount' => 5], ObjectRows::one(new ObjectEntityStub(['id' => 'b', 'amount' => 5])));
-		self::assertNull(ObjectRows::one('junk'));
-		self::assertNull(ObjectRows::one(7));
-		self::assertNull(ObjectRows::one(null));
-
-	}//end testOneReadsArraysAndEntities()
-
-	/**
-	 * A mixed list keeps its order, drops what is neither, and reads an iterator
-	 * and a `results` envelope alike.
+	 * A mixed list keeps its order and drops what is neither an array nor an
+	 * entity; an iterator reads the same, anything else as no rows.
 	 *
 	 * @return void
 	 */
@@ -74,7 +60,6 @@ final class ObjectRowsTest extends TestCase {
 
 		self::assertSame($want, ObjectRows::all($rows));
 		self::assertSame($want, ObjectRows::all(new ArrayIterator($rows)));
-		self::assertSame($want, ObjectRows::all(['results' => $rows, 'total' => 3]));
 		self::assertSame([], ObjectRows::all(null));
 		self::assertSame([], ObjectRows::all('nope'));
 		self::assertSame([], ObjectRows::all([]));

@@ -28,8 +28,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use InvalidArgumentException;
-use JsonSerializable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -266,18 +266,7 @@ class AdministrationResultsService {
 	 * @return list<array<string, mixed>>
 	 */
 	private static function payloads(array $page): array {
-		$payloads = [];
-		foreach ($page as $row) {
-			if ($row instanceof JsonSerializable) {
-				$row = $row->jsonSerialize();
-			}
-
-			if (is_array($row) === true) {
-				$payloads[] = $row;
-			}
-		}
-
-		return $payloads;
+		return ObjectRows::all(rows: $page);
 
 	}//end payloads()
 }//end class

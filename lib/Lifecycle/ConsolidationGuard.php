@@ -338,20 +338,19 @@ class ConsolidationGuard {
 	 * @spec openspec/specs/bookkeeping-consolidation-commercial/spec.md
 	 */
 	private static function allEntriesApproved(iterable $entries): bool {
-		$count = 0;
-		foreach ($entries as $entry) {
-			$entry = ObjectRows::one(row: $entry);
-			if ($entry === null) {
-				return false;
-			}
+		$list = iterator_to_array($entries, false);
+		$rows = ObjectRows::all(rows: $list);
+		if ($rows === [] || count($rows) !== count($list)) {
+			return false;
+		}
 
-			$count++;
+		foreach ($rows as $entry) {
 			if ((string)($entry['reviewStatus'] ?? 'pending') !== 'approved') {
 				return false;
 			}
 		}
 
-		return $count > 0;
+		return true;
 	}//end allEntriesApproved()
 
 	/**
