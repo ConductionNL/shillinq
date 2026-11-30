@@ -215,6 +215,22 @@ const SCENARIOS = {
 		'src/leaves/lex.js':
 			"registerIntegration({ id: 'leaf-lex', // comment, }\n /* g */'group': 'g', label: 'It\\'s (here', /* , } */ tab: T, widget: W, icon: \"a\\\"b, (\", surfaces: [`tab`, /* c */'widget'] })\nregisterIntegration({ id: 'leaf-unclosed', tab: T // never closed",
 	},
+	'contract constants and grouped identity': {
+		...PASSING,
+		'lib/Leaf/LeafIds.php':
+			"<?php\ninterface LeafIds {\n\tpublic const DATA_ID = 'leaf-iface';\n\tpublic const PANEL_ID = 'leaf-iface-panel';\n}\n",
+		'lib/Leaf/Grouped.php':
+			leaf(
+				'Grouped',
+				"identity: new LeafIdentity(id: LeafIds::DATA_ID, label: 'Iface', icon: 'icon-i', group: 'g'), kinds: [LeafDescriptor::KIND_DATA_PROVIDER]",
+			)
+			+ leaf(
+				'GroupedPanel',
+				"identity: new LeafIdentity(id: LeafIds::PANEL_ID, label: 'Iface panel', icon: 'icon-i', group: 'g'), kinds: [LeafDescriptor::KIND_RENDER_SURFACE], rendering: new LeafRendering(surfaces: self::SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT)",
+			).replace('<?php\n', ''),
+		'src/leaves/iface.js':
+			"const DATA = 'leaf-iface'\nregisterIntegration({ id: 'leaf-iface-panel', renderMode: 'mount', mount, unmount, label: 'Iface panel', icon: 'icon-i', group: 'g', surfaces: ['tab', 'widget'], data: DATA })\n",
+	},
 	'nothing to check': {
 		'lib/Empty.php': '<?php\nclass Empty {}\n',
 		'src/empty.js': 'export default {}\n',
