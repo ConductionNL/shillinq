@@ -149,6 +149,11 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 		// (REQ-SOPR-008).
 		if ($kind === 'payment-request') {
 			$row['requestType'] = (string)($document['requestType'] ?? '');
+			// What the request is for, in words: for leges it carries the
+			// article of the legesverordening (`Leges <type> (<citation>)`),
+			// which the citizen may ask after and the panel prints under the
+			// row, as DqZaak draws it ("€ 0,00 · geen leges voor dit zaaktype").
+			$row['description'] = (string)($document['description'] ?? '');
 		}
 
 		return $row;
@@ -164,10 +169,21 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
 	 */
 	public function restricted(array $row): array {
-		return array_merge(
-			$row,
-			['number' => '', 'amount' => null, 'currency' => '', 'issuedOn' => '', 'dueOn' => '', 'openAmount' => null, 'path' => '', 'restricted' => true]
-		);
+		$blank = [
+			'number' => '',
+			'amount' => null,
+			'currency' => '',
+			'issuedOn' => '',
+			'dueOn' => '',
+			'openAmount' => null,
+			'path' => '',
+			'restricted' => true,
+		];
+		if (array_key_exists('description', $row) === true) {
+			$blank['description'] = '';
+		}
+
+		return array_merge($row, $blank);
 	}//end restricted()
 
 	/**

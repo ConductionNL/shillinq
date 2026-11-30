@@ -108,6 +108,21 @@ describe('ShillinqFinancialDocumentsPanel template', () => {
 		expect(text(row(html, 'x1'))).toBe('Payout')
 	})
 
+	it('prints what a request is for under its row, the article of a leges request included, and nothing of a restricted one', async () => {
+		const html = await render({
+			rows: [
+				{ id: 'p2', kind: 'payment-request', amount: 120, currency: 'EUR', paymentState: 'outstanding', dueOn: '2026-12-15', description: 'Leges omgevingsvergunning (Legesverordening 2026, article 1.1, in force since 2026-01-01)' },
+				{ id: 'p3', kind: 'payment-request', amount: null, restricted: true, description: '' },
+			],
+			acts: {},
+		})
+
+		const request = row(html, 'p2')
+		expect(text(request)).toContain('Leges omgevingsvergunning (Legesverordening 2026, article 1.1, in force since 2026-01-01) Due 2026-12-15')
+		expect(request).toContain('data-testid="shillinq-financial-document-description-p2"')
+		expect(text(row(html, 'p3'))).toBe('Payment request You cannot open this document; the finance administration holds it.')
+	})
+
 	it('keeps rows of kinds the placement leaves out off the list', async () => {
 		const html = await render({ rows: ROWS, acts: ALL_GRANTS }, { kinds: ['quote'] })
 		expect(html).toContain('shillinq-financial-document-q1')
