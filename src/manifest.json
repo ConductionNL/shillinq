@@ -4800,6 +4800,15 @@
                         ]
                     }
                 ],
+                "_layout_note": "bookkeeping-bbv-compliance REQ-BBV-006: a dashboard draws only the widgets its layout places; without one the page showed No widgets configured. The four quarter tiles and the year tile sit on one row, the recent exports table under them.",
+                "layout": [
+                    {"id": "1", "widgetId": "iv3-status-q1", "gridX": 0, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
+                    {"id": "2", "widgetId": "iv3-status-q2", "gridX": 2, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
+                    {"id": "3", "widgetId": "iv3-status-q3", "gridX": 4, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
+                    {"id": "4", "widgetId": "iv3-status-q4", "gridX": 6, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
+                    {"id": "5", "widgetId": "iv3-status-year", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 2},
+                    {"id": "6", "widgetId": "iv3-recent-exports", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 6}
+                ],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
         },
