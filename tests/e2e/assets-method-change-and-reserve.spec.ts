@@ -42,7 +42,7 @@ function line(month: string, amount: number, status: string) {
 
 test.describe('assets-method-change-and-reserve', () => {
 	test.beforeEach(async ({ page }) => {
-		await page.route(`**/api/objects/shillinq/FixedAsset/${ovenId}**`, (route) =>
+		await page.route(`**/objects/shillinq/FixedAsset/${ovenId}**`, (route) =>
 			route.fulfill({ json: oven }),
 		)
 	})
@@ -51,7 +51,7 @@ test.describe('assets-method-change-and-reserve', () => {
 	 * @e2e bookkeeping-fixed-assets-depreciation::septembers-depreciation-is-posted
 	 */
 	test('the schedule shows September posted at 750', async ({ page }) => {
-		await page.route('**/api/objects/shillinq/DepreciationSchedule**', (route) =>
+		await page.route('**/objects/shillinq/DepreciationSchedule**', (route) =>
 			route.fulfill({
 				json: {
 					results: [
@@ -65,6 +65,8 @@ test.describe('assets-method-change-and-reserve', () => {
 			}),
 		)
 		await page.goto(`/index.php/apps/shillinq/fixed-assets/${ovenId}`)
+		// The schedule is a tab of the asset page.
+		await page.getByRole('tab', { name: /Depreciation schedule/i }).click()
 
 		const september = page.getByRole('row', { name: /2026-09/ })
 		await expect(september).toContainText('750')
@@ -156,7 +158,7 @@ test.describe('assets-method-change-and-reserve', () => {
 	 * @e2e bookkeeping-fixed-assets-depreciation::the-reserve-pays-for-part-of-the-new-van
 	 */
 	test('the reserve of 6,000 expiring 2029-12-31 is listed', async ({ page }) => {
-		await page.route('**/api/objects/shillinq/ReinvestmentReserve**', (route) =>
+		await page.route('**/objects/shillinq/ReinvestmentReserve**', (route) =>
 			route.fulfill({
 				json: {
 					results: [
@@ -182,7 +184,7 @@ test.describe('assets-method-change-and-reserve', () => {
 		)
 
 		const row = page.getByRole('row', { name: /FA-2019-004/ })
-		await expect(row).toContainText('2029-12-31')
+		await expect(row).toContainText(/2029-12-31|Dec 31, 2029|31 dec\.? 2029/i)
 		await expect(row).toContainText(/6[.,]000/)
 	})
 })
