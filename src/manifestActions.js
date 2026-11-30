@@ -91,7 +91,7 @@ export const manifestActions = Object.freeze({
 	// sales-down-payments: the "New down-payment invoice" header action on
 	// Accounts Receivable.
 	openDownPaymentInvoice,
-	// Generate invoices on Sales invoices (board ShFactuurGenereren).
+	// Generate invoices on Sales invoices (board ShGenerateInvoices).
 	openInvoiceGenerateWizard,
 	// sales-invoice-sending 3.2: Send selected on Accounts Receivable.
 	sendSelectedInvoices,

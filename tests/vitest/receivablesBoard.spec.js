@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Board ShDebiteurenbeheer: Receivables management. The page keeps its id and
+ * Board ShReceivables: Receivables management. The page keeps its id and
  * route, the five age tiles split the open invoices without overlap, the board
  * tabs are a tabs widget with a count on the lists that have one, and the
  * list and the cards read fields the schemas carry.

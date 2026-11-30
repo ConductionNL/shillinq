@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "ledger-open-item-clearing",
     "adr": "ADR-037 modular manifest fragment",
-    "description": "Open items (afletteren, board ShGrootboek): the balance accounts kept by open item, and per account its uncleared posted lines, the groups that do not net to zero or were reopened by a reversal, and the suggested exact pairs to clear. Lines to clear lists every line not in a group, to select several and clear them together. Clearing and undoing go through OpenItemClearingController; the suggestions are never cleared without a person pressing Clear."
+    "description": "Open items (afletteren, board ShGeneralLedger): the balance accounts kept by open item, and per account its uncleared posted lines, the groups that do not net to zero or were reopened by a reversal, and the suggested exact pairs to clear. Lines to clear lists every line not in a group, to select several and clear them together. Clearing and undoing go through OpenItemClearingController; the suggestions are never cleared without a person pressing Clear."
   },
   "menu": [
     {

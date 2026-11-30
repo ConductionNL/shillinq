@@ -1,3 +1,3 @@
 # Screens
 
-- ShAfspraken https://identity.conduction.nl/screens/board?id=shillinq/ShAfspraken
+- ShAppointments https://identity.conduction.nl/screens/board?id=shillinq/ShAppointments

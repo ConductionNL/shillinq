@@ -25,5 +25,5 @@ Two things are missing in Shillinq today:
 
 - `lib/Settings/register.d/` overlay for `BbvTaakveld` (`aggregatesUnder`, `deprecated`), `lib/Settings/seeds/bbv-taakvelden-gemeente-2025.json` (18 codes).
 - `lib/Reporting/` a classified-subject cost source read by `Iv3ReportGenerator` and by a new `SubjectCostsPerTypeReportGenerator` registered in `ReportCatalogue`, `lib/Settings/` source configuration with the dossiq entry; reuses `SubjectCostService` / `SubjectCostAggregator` (subject-cost-aggregation).
-- Screens: board ShOverheid (Iv3 Q3 tile and report), the target of dossiq's link card on DqRapportages. No board shows the per case type grouping yet; a board lane draws it.
+- Screens: board ShGovernment (Iv3 Q3 tile and report), the target of dossiq's link card on DqReports. No board shows the per case type grouping yet; a board lane draws it.
 - Depends on `hours-to-humaniq` (hours read from humaniq `TimeEntry`), which the subject cost already reads.
