@@ -68,26 +68,124 @@
 					{"id": "vatPaid", "title": "Input tax", "field": "totalVATPaid", "metric": "value", "format": "currency"},
 					{"id": "vatBalance", "title": "Balance", "field": "vatBalance", "metric": "value", "format": "currency"}
 				],
-				"fields": [
-					{"key": "returnNumber", "label": "Return number", "type": "string"},
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "periodYear", "label": "Fiscal year", "type": "number"},
-					{"key": "periodNumber", "label": "Period number", "type": "number"},
-					{"key": "startDate", "label": "Start date", "type": "string"},
-					{"key": "endDate", "label": "End date", "type": "string"},
-					{"key": "regime", "label": "Regime", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"},
-					{"key": "statusCode", "label": "Status", "type": "string"},
-					{"key": "submissionDate", "label": "Submitted on", "type": "string"},
-					{"key": "verificationDate", "label": "Confirmed on", "type": "string"},
-					{"key": "filingReference", "label": "Belastingdienst reference", "type": "string"},
-					{"key": "totalVATCollected", "label": "BTW collected", "type": "number"},
-					{"key": "totalVATPaid", "label": "Input tax", "type": "number"},
-					{"key": "vatBalance", "label": "Balance", "type": "number"},
-					{"key": "totalTaxableAmount", "label": "Taxable turnover", "type": "number"},
-					{"key": "notes", "label": "Notes", "type": "string"},
-					{"key": "fiscalUnityId", "label": "VAT fiscal unity", "type": "string"},
-					{"key": "vatNumber", "label": "VAT number", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"returnNumber",
+								"period",
+								"periodYear",
+								"periodNumber",
+								"startDate",
+								"endDate",
+								"regime",
+								"administrationId",
+								"statusCode",
+								"submissionDate",
+								"verificationDate",
+								"filingReference",
+								"totalVATCollected",
+								"totalVATPaid",
+								"vatBalance",
+								"totalTaxableAmount",
+								"notes",
+								"fiscalUnityId",
+								"vatNumber"
+							],
+							"overrides": {
+								"returnNumber": {
+									"order": 1,
+									"label": "Return number"
+								},
+								"period": {
+									"order": 2,
+									"label": "Period"
+								},
+								"periodYear": {
+									"order": 3,
+									"label": "Fiscal year"
+								},
+								"periodNumber": {
+									"order": 4,
+									"label": "Period number"
+								},
+								"startDate": {
+									"order": 5,
+									"label": "Start date"
+								},
+								"endDate": {
+									"order": 6,
+									"label": "End date"
+								},
+								"regime": {
+									"order": 7,
+									"label": "Regime"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								},
+								"statusCode": {
+									"order": 9,
+									"label": "Status"
+								},
+								"submissionDate": {
+									"order": 10,
+									"label": "Submitted on"
+								},
+								"verificationDate": {
+									"order": 11,
+									"label": "Confirmed on"
+								},
+								"filingReference": {
+									"order": 12,
+									"label": "Belastingdienst reference"
+								},
+								"totalVATCollected": {
+									"order": 13,
+									"label": "BTW collected"
+								},
+								"totalVATPaid": {
+									"order": 14,
+									"label": "Input tax"
+								},
+								"vatBalance": {
+									"order": 15,
+									"label": "Balance"
+								},
+								"totalTaxableAmount": {
+									"order": 16,
+									"label": "Taxable turnover"
+								},
+								"notes": {
+									"order": 17,
+									"label": "Notes"
+								},
+								"fiscalUnityId": {
+									"order": 18,
+									"label": "VAT fiscal unity"
+								},
+								"vatNumber": {
+									"order": 19,
+									"label": "VAT number"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 11
+					}
 				],
 				"sections": [
 					{

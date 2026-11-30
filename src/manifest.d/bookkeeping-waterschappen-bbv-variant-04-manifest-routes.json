@@ -70,36 +70,58 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "BudgetBBVMapping",
-				"fields": [
+				"widgets": [
 					{
-						"key": "accountNumber",
-						"label": "Ledger",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"accountNumber",
+								"programmeCode",
+								"taskField",
+								"budgetAmount",
+								"administrationId",
+								"lifecycleState"
+							],
+							"overrides": {
+								"accountNumber": {
+									"order": 1,
+									"label": "Ledger"
+								},
+								"programmeCode": {
+									"order": 2,
+									"label": "Programme"
+								},
+								"taskField": {
+									"order": 3,
+									"label": "Task field"
+								},
+								"budgetAmount": {
+									"order": 4,
+									"label": "Budget"
+								},
+								"administrationId": {
+									"order": 5,
+									"label": "Administration"
+								},
+								"lifecycleState": {
+									"order": 6,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "programmeCode",
-						"label": "Programme",
-						"type": "string"
-					},
-					{
-						"key": "taskField",
-						"label": "Task field",
-						"type": "string"
-					},
-					{
-						"key": "budgetAmount",
-						"label": "Budget",
-						"type": "number"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
-					},
-					{
-						"key": "lifecycleState",
-						"label": "Status",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
 					}
 				],
 				"_note": "CONFIG — a waterschappen BBV budget mapping that pins a GL ledger account to a programme/task-field with a budgeted amount, driving BBV-conformant aggregation. Body is a compact key-value mapping; the audit trail (who changed the allocation and when) is the single sidebar tab. A mapping row has no documents, children or correspondence — data + audit only.",

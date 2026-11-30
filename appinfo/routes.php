@@ -286,6 +286,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
 
         // Sales-billable-rate-per-hour: a project's rated hours of one month (REQ-BRPH-003).
             ['name' => 'projectBillableHours#index', 'url' => '/api/v1/projects/{id}/billable-hours', 'verb' => 'GET'],
+            // Utilisation per assigned person over a period (REQ-CPA-011/013), the
+            // Utilisatie dashboard's bars. Administration checked in the controller.
+            ['name' => 'projectUtilisation#perPerson', 'url' => '/api/v1/projects/utilisation', 'verb' => 'GET'],
 
         // Billing intake (time-expense-invoice-intake): authenticated ingress for
         // pipelinq's time-billing-handoff-emit change to POST a batch of approved

@@ -94,16 +94,74 @@
 					{ "id": "yearEndForecast", "title": "Year-end forecast", "field": "forecastYearEnd", "metric": "value", "format": "currency" },
 					{ "id": "thresholdUtilization", "title": "Threshold utilization", "field": "thresholdUtilisation", "metric": "value", "format": "percentage" }
 				],
-				"fields": [
-					{ "key": "registrationId", "label": "Registration", "type": "string" },
-					{ "key": "year", "label": "Calendar year", "type": "integer" },
-					{ "key": "currentRevenue", "label": "Running turnover (EUR)", "type": "money" },
-					{ "key": "threshold", "label": "Threshold (EUR)", "type": "money" },
-					{ "key": "thresholdUtilisation", "label": "Utilization", "type": "number" },
-					{ "key": "perMonth", "label": "Turnover per month", "type": "json" },
-					{ "key": "uitgeslotenPosten", "label": "Excluded items", "type": "array" },
-					{ "key": "forecastYearEnd", "label": "Year-end forecast (EUR)", "type": "money" },
-					{ "key": "prognoseStatus", "label": "Forecast status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"registrationId",
+								"year",
+								"currentRevenue",
+								"threshold",
+								"thresholdUtilisation",
+								"perMonth",
+								"uitgeslotenPosten",
+								"forecastYearEnd",
+								"prognoseStatus"
+							],
+							"overrides": {
+								"registrationId": {
+									"order": 1,
+									"label": "Registration"
+								},
+								"year": {
+									"order": 2,
+									"label": "Calendar year"
+								},
+								"currentRevenue": {
+									"order": 3,
+									"label": "Running turnover (EUR)"
+								},
+								"threshold": {
+									"order": 4,
+									"label": "Threshold (EUR)"
+								},
+								"thresholdUtilisation": {
+									"order": 5,
+									"label": "Utilization"
+								},
+								"perMonth": {
+									"order": 6,
+									"label": "Turnover per month"
+								},
+								"uitgeslotenPosten": {
+									"order": 7,
+									"label": "Excluded items"
+								},
+								"forecastYearEnd": {
+									"order": 8,
+									"label": "Year-end forecast (EUR)"
+								},
+								"prognoseStatus": {
+									"order": 9,
+									"label": "Forecast status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {

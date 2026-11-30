@@ -77,19 +77,89 @@
 				"aggregations": [
 					{ "id": "minimumCashPolicy", "title": "Minimum cash policy", "field": "minimumCashPolicy", "metric": "value", "format": "currency" }
 				],
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "type", "label": "Type", "type": "string" },
-					{ "key": "masterAccount", "label": "Master account", "type": "string" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "dailyInterestRate", "label": "Daily interest rate", "type": "number" },
-					{ "key": "interestAllocationMethod", "label": "Interest allocation", "type": "string" },
-					{ "key": "sweepFrequency", "label": "Sweep frequency", "type": "string" },
-					{ "key": "sweepTime", "label": "Sweep time", "type": "string" },
-					{ "key": "minimumCashPolicy", "label": "Minimum cash policy", "type": "number" },
-					{ "key": "state", "label": "Status", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "notes", "label": "Notes", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"type",
+								"masterAccount",
+								"currency",
+								"dailyInterestRate",
+								"interestAllocationMethod",
+								"sweepFrequency",
+								"sweepTime",
+								"minimumCashPolicy",
+								"state",
+								"administrationId",
+								"notes"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"type": {
+									"order": 2,
+									"label": "Type"
+								},
+								"masterAccount": {
+									"order": 3,
+									"label": "Master account"
+								},
+								"currency": {
+									"order": 4,
+									"label": "Currency"
+								},
+								"dailyInterestRate": {
+									"order": 5,
+									"label": "Daily interest rate"
+								},
+								"interestAllocationMethod": {
+									"order": 6,
+									"label": "Interest allocation"
+								},
+								"sweepFrequency": {
+									"order": 7,
+									"label": "Sweep frequency"
+								},
+								"sweepTime": {
+									"order": 8,
+									"label": "Sweep time"
+								},
+								"minimumCashPolicy": {
+									"order": 9,
+									"label": "Minimum cash policy"
+								},
+								"state": {
+									"order": 10,
+									"label": "Status"
+								},
+								"administrationId": {
+									"order": 11,
+									"label": "Administration"
+								},
+								"notes": {
+									"order": 12,
+									"label": "Notes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"relatedCollections": [
 					{ "title": "Member accounts", "register": "shillinq", "schema": "CashPoolMembership", "filter": { "poolId": "@objectId" }, "columns": [
@@ -144,21 +214,99 @@
 				"aggregations": [
 					{ "id": "principal", "title": "Principal", "field": "principal", "metric": "value", "format": "currency" }
 				],
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "lenderAdministrationId", "label": "Lender", "type": "string" },
-					{ "key": "borrowerAdministrationId", "label": "Borrower", "type": "string" },
-					{ "key": "principal", "label": "Principal", "type": "number" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "rateType", "label": "Rate type", "type": "string" },
-					{ "key": "fixedRate", "label": "Fixed rate", "type": "number" },
-					{ "key": "referenceRate", "label": "Reference rate", "type": "string" },
-					{ "key": "spread", "label": "Spread", "type": "number" },
-					{ "key": "startDate", "label": "Start date", "type": "string" },
-					{ "key": "maturityDate", "label": "Maturity date", "type": "string" },
-					{ "key": "transferPricingDocumentReference", "label": "Transfer pricing document", "type": "string" },
-					{ "key": "ifrsClassification", "label": "IFRS classification", "type": "string" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"lenderAdministrationId",
+								"borrowerAdministrationId",
+								"principal",
+								"currency",
+								"rateType",
+								"fixedRate",
+								"referenceRate",
+								"spread",
+								"startDate",
+								"maturityDate",
+								"transferPricingDocumentReference",
+								"ifrsClassification",
+								"state"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"lenderAdministrationId": {
+									"order": 2,
+									"label": "Lender"
+								},
+								"borrowerAdministrationId": {
+									"order": 3,
+									"label": "Borrower"
+								},
+								"principal": {
+									"order": 4,
+									"label": "Principal"
+								},
+								"currency": {
+									"order": 5,
+									"label": "Currency"
+								},
+								"rateType": {
+									"order": 6,
+									"label": "Rate type"
+								},
+								"fixedRate": {
+									"order": 7,
+									"label": "Fixed rate"
+								},
+								"referenceRate": {
+									"order": 8,
+									"label": "Reference rate"
+								},
+								"spread": {
+									"order": 9,
+									"label": "Spread"
+								},
+								"startDate": {
+									"order": 10,
+									"label": "Start date"
+								},
+								"maturityDate": {
+									"order": 11,
+									"label": "Maturity date"
+								},
+								"transferPricingDocumentReference": {
+									"order": 12,
+									"label": "Transfer pricing document"
+								},
+								"ifrsClassification": {
+									"order": 13,
+									"label": "IFRS classification"
+								},
+								"state": {
+									"order": 14,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"relatedCollections": [
 					{ "title": "Loan movements", "register": "shillinq", "schema": "IntercompanyTransaction", "filter": { "loanId": "@objectId" }, "columns": [
@@ -217,20 +365,94 @@
 					{ "id": "buyAmount", "title": "Buy amount", "field": "buyAmount", "metric": "value", "format": "currency" },
 					{ "id": "sellAmount", "title": "Sell amount", "field": "sellAmount", "metric": "value", "format": "currency" }
 				],
-				"fields": [
-					{ "key": "counterpartyBank", "label": "Counterparty bank", "type": "string" },
-					{ "key": "counterpartyReference", "label": "Counterparty reference", "type": "string" },
-					{ "key": "instrumentType", "label": "Instrument type", "type": "string" },
-					{ "key": "buyCurrency", "label": "Buy currency", "type": "string" },
-					{ "key": "buyAmount", "label": "Buy amount", "type": "number" },
-					{ "key": "sellCurrency", "label": "Sell currency", "type": "string" },
-					{ "key": "sellAmount", "label": "Sell amount", "type": "number" },
-					{ "key": "tradeDate", "label": "Trade date", "type": "string" },
-					{ "key": "valueDate", "label": "Value date", "type": "string" },
-					{ "key": "settlementDate", "label": "Settlement date", "type": "string" },
-					{ "key": "contractRate", "label": "Contract rate", "type": "number" },
-					{ "key": "hedgeDesignation", "label": "Hedge designation", "type": "string" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"counterpartyBank",
+								"counterpartyReference",
+								"instrumentType",
+								"buyCurrency",
+								"buyAmount",
+								"sellCurrency",
+								"sellAmount",
+								"tradeDate",
+								"valueDate",
+								"settlementDate",
+								"contractRate",
+								"hedgeDesignation",
+								"state"
+							],
+							"overrides": {
+								"counterpartyBank": {
+									"order": 1,
+									"label": "Counterparty bank"
+								},
+								"counterpartyReference": {
+									"order": 2,
+									"label": "Counterparty reference"
+								},
+								"instrumentType": {
+									"order": 3,
+									"label": "Instrument type"
+								},
+								"buyCurrency": {
+									"order": 4,
+									"label": "Buy currency"
+								},
+								"buyAmount": {
+									"order": 5,
+									"label": "Buy amount"
+								},
+								"sellCurrency": {
+									"order": 6,
+									"label": "Sell currency"
+								},
+								"sellAmount": {
+									"order": 7,
+									"label": "Sell amount"
+								},
+								"tradeDate": {
+									"order": 8,
+									"label": "Trade date"
+								},
+								"valueDate": {
+									"order": 9,
+									"label": "Value date"
+								},
+								"settlementDate": {
+									"order": 10,
+									"label": "Settlement date"
+								},
+								"contractRate": {
+									"order": 11,
+									"label": "Contract rate"
+								},
+								"hedgeDesignation": {
+									"order": 12,
+									"label": "Hedge designation"
+								},
+								"state": {
+									"order": 13,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {

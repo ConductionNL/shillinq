@@ -136,7 +136,7 @@ describe('the invoice layout pages', () => {
 
 	it('edits every field of the schema', () => {
 		const detail = fragment.pages.find((p) => p.id === 'InvoiceLayoutDetail')
-		const keys = detail.config.fields.map((f) => f.key).sort()
+		const keys = [...detail.config.widgets.find((w) => w.type === 'data').content.include].sort()
 		expect(keys).toEqual(Object.keys(registerFragment.components.schemas.InvoiceLayout.properties).sort())
 	})
 

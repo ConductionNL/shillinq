@@ -271,7 +271,7 @@ describe('Switch on reminders on an administration', () => {
 		expect(
 			evaluateVisibleWhenLocal(action.visibleWhen, { dunningEnabled: true }),
 		).toBe(false)
-		expect(detail.config.fields.map((field) => field.key)).toContain(
+		expect(detail.config.widgets.find((widget) => widget.type === 'data').content.include).toContain(
 			'dunningEnabled',
 		)
 

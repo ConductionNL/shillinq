@@ -73,12 +73,54 @@
 				"register": "shillinq",
 				"schema": "AccountingFramework",
 				"_note": "CONFIG archetype — an accounting framework (IFRS / RJ / a regulator variant) is reference configuration that every dual-GAAP mapping and election points at. Native shillinq detail contract: config.fields[] render the definition (identifier, version, effective date, regulator, base currency); the sidebar carries an audit-trail tab so an accountant can see who changed a framework version. NO comms/files/aggregation — a framework definition carries no documents or financial totals.",
-				"fields": [
-					{"key": "identifier", "label": "Framework", "type": "string"},
-					{"key": "version", "label": "Version", "type": "string"},
-					{"key": "effectiveDate", "label": "Effective date", "type": "string"},
-					{"key": "regulator", "label": "Regulator", "type": "string"},
-					{"key": "baseCurrencyDefault", "label": "Base currency", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"identifier",
+								"version",
+								"effectiveDate",
+								"regulator",
+								"baseCurrencyDefault"
+							],
+							"overrides": {
+								"identifier": {
+									"order": 1,
+									"label": "Framework"
+								},
+								"version": {
+									"order": 2,
+									"label": "Version"
+								},
+								"effectiveDate": {
+									"order": 3,
+									"label": "Effective date"
+								},
+								"regulator": {
+									"order": 4,
+									"label": "Regulator"
+								},
+								"baseCurrencyDefault": {
+									"order": 5,
+									"label": "Base currency"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -122,16 +164,74 @@
 				"aggregations": [
 					{"id": "coveragePercent", "title": "Coverage", "field": "coveragePercent", "metric": "value", "format": "percentage"}
 				],
-				"fields": [
-					{"key": "sourceAccount", "label": "Source account (RJ)", "type": "string"},
-					{"key": "mappingType", "label": "Cardinality", "type": "string"},
-					{"key": "allocationRule", "label": "Allocation rule", "type": "string"},
-					{"key": "allocationDetail", "label": "Allocation detail", "type": "string"},
-					{"key": "coveragePercent", "label": "Coverage %", "type": "number"},
-					{"key": "exceptionJustification", "label": "Exception justification", "type": "string"},
-					{"key": "approver", "label": "Approver", "type": "string"},
-					{"key": "effectiveFrom", "label": "Effective from", "type": "string"},
-					{"key": "effectiveTo", "label": "Effective to", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"sourceAccount",
+								"mappingType",
+								"allocationRule",
+								"allocationDetail",
+								"coveragePercent",
+								"exceptionJustification",
+								"approver",
+								"effectiveFrom",
+								"effectiveTo"
+							],
+							"overrides": {
+								"sourceAccount": {
+									"order": 1,
+									"label": "Source account (RJ)"
+								},
+								"mappingType": {
+									"order": 2,
+									"label": "Cardinality"
+								},
+								"allocationRule": {
+									"order": 3,
+									"label": "Allocation rule"
+								},
+								"allocationDetail": {
+									"order": 4,
+									"label": "Allocation detail"
+								},
+								"coveragePercent": {
+									"order": 5,
+									"label": "Coverage %"
+								},
+								"exceptionJustification": {
+									"order": 6,
+									"label": "Exception justification"
+								},
+								"approver": {
+									"order": 7,
+									"label": "Approver"
+								},
+								"effectiveFrom": {
+									"order": 8,
+									"label": "Effective from"
+								},
+								"effectiveTo": {
+									"order": 9,
+									"label": "Effective to"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -177,17 +277,79 @@
 					{"id": "closingBalanceIfrs", "title": "Closing IFRS", "field": "closingBalanceIfrs", "metric": "value", "format": "currency"},
 					{"id": "totalTemporaryDifferences", "title": "Temporary differences", "field": "totalTemporaryDifferences", "metric": "value", "format": "currency"}
 				],
-				"fields": [
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "fromFramework", "label": "From framework", "type": "string"},
-					{"key": "toFramework", "label": "To framework", "type": "string"},
-					{"key": "metric", "label": "Metric", "type": "string"},
-					{"key": "openingBalanceRj", "label": "Opening RJ", "type": "number"},
-					{"key": "totalTemporaryDifferences", "label": "Temporary differences", "type": "number"},
-					{"key": "totalPermanentDifferences", "label": "Permanent differences", "type": "number"},
-					{"key": "closingBalanceIfrs", "label": "Closing IFRS", "type": "number"},
-					{"key": "approver", "label": "Approver", "type": "string"},
-					{"key": "signoffDate", "label": "Sign-off date", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"fromFramework",
+								"toFramework",
+								"metric",
+								"openingBalanceRj",
+								"totalTemporaryDifferences",
+								"totalPermanentDifferences",
+								"closingBalanceIfrs",
+								"approver",
+								"signoffDate"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"fromFramework": {
+									"order": 2,
+									"label": "From framework"
+								},
+								"toFramework": {
+									"order": 3,
+									"label": "To framework"
+								},
+								"metric": {
+									"order": 4,
+									"label": "Metric"
+								},
+								"openingBalanceRj": {
+									"order": 5,
+									"label": "Opening RJ"
+								},
+								"totalTemporaryDifferences": {
+									"order": 6,
+									"label": "Temporary differences"
+								},
+								"totalPermanentDifferences": {
+									"order": 7,
+									"label": "Permanent differences"
+								},
+								"closingBalanceIfrs": {
+									"order": 8,
+									"label": "Closing IFRS"
+								},
+								"approver": {
+									"order": 9,
+									"label": "Approver"
+								},
+								"signoffDate": {
+									"order": 10,
+									"label": "Sign-off date"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -235,15 +397,69 @@
 					{"id": "divergenceAmount", "title": "Divergence", "field": "divergenceAmount", "metric": "value", "format": "currency"},
 					{"id": "deferredTaxEffect", "title": "Deferred-tax effect", "field": "deferredTaxEffect", "metric": "value", "format": "currency"}
 				],
-				"fields": [
-					{"key": "baseTransactionId", "label": "Base transaction", "type": "string"},
-					{"key": "divergenceReasonCode", "label": "Reason code", "type": "string"},
-					{"key": "divergenceClassification", "label": "Classification", "type": "string"},
-					{"key": "divergenceAmount", "label": "Divergence amount", "type": "number"},
-					{"key": "deferredTaxEffect", "label": "Deferred-tax effect", "type": "number"},
-					{"key": "classificationOverridden", "label": "Overridden", "type": "boolean"},
-					{"key": "overrideReason", "label": "Override reason", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"baseTransactionId",
+								"divergenceReasonCode",
+								"divergenceClassification",
+								"divergenceAmount",
+								"deferredTaxEffect",
+								"classificationOverridden",
+								"overrideReason",
+								"state"
+							],
+							"overrides": {
+								"baseTransactionId": {
+									"order": 1,
+									"label": "Base transaction"
+								},
+								"divergenceReasonCode": {
+									"order": 2,
+									"label": "Reason code"
+								},
+								"divergenceClassification": {
+									"order": 3,
+									"label": "Classification"
+								},
+								"divergenceAmount": {
+									"order": 4,
+									"label": "Divergence amount"
+								},
+								"deferredTaxEffect": {
+									"order": 5,
+									"label": "Deferred-tax effect"
+								},
+								"classificationOverridden": {
+									"order": 6,
+									"label": "Overridden"
+								},
+								"overrideReason": {
+									"order": 7,
+									"label": "Override reason"
+								},
+								"state": {
+									"order": 8,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -284,18 +500,84 @@
 				"register": "shillinq",
 				"schema": "FrameworkElection",
 				"_note": "CONFIG/ELECTION archetype — a legal entity's choice of reporting framework, gated by RJ size criteria (balanstotaal, netto-omzet, gemiddeld werknemers) and formalised by an AVA-besluit. Native shillinq detail contract: config.fields[] render the election (entity, framework, RJ variant, comply-or-explain, the three size thresholds, breach years, effective window, state); the sidebar carries a file-references tab for the AVA-besluit and size-test evidence and an audit-trail tab for the immutable election history. NO comms; no money KPI aggregation (the size thresholds are eligibility criteria, not totals to headline).",
-				"fields": [
-					{"key": "legalEntityId", "label": "Legal entity", "type": "string"},
-					{"key": "primaryFramework", "label": "Primary framework", "type": "string"},
-					{"key": "rjVariant", "label": "RJ variant", "type": "string"},
-					{"key": "complyOrExplainMotivation", "label": "Comply-or-explain", "type": "string"},
-					{"key": "sizeCriteriaBalanceSheetTotal", "label": "Balanstotaal", "type": "number"},
-					{"key": "sizeCriteriaNetRevenue", "label": "Netto-omzet", "type": "number"},
-					{"key": "sizeCriteriaAverageEmployees", "label": "Gem. werknemers", "type": "number"},
-					{"key": "sizeCriteriaBreachYears", "label": "Breach years", "type": "number"},
-					{"key": "avaDecisionReference", "label": "AVA-besluit", "type": "string"},
-					{"key": "effectiveFrom", "label": "Effective from", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"legalEntityId",
+								"primaryFramework",
+								"rjVariant",
+								"complyOrExplainMotivation",
+								"sizeCriteriaBalanceSheetTotal",
+								"sizeCriteriaNetRevenue",
+								"sizeCriteriaAverageEmployees",
+								"sizeCriteriaBreachYears",
+								"avaDecisionReference",
+								"effectiveFrom",
+								"state"
+							],
+							"overrides": {
+								"legalEntityId": {
+									"order": 1,
+									"label": "Legal entity"
+								},
+								"primaryFramework": {
+									"order": 2,
+									"label": "Primary framework"
+								},
+								"rjVariant": {
+									"order": 3,
+									"label": "RJ variant"
+								},
+								"complyOrExplainMotivation": {
+									"order": 4,
+									"label": "Comply-or-explain"
+								},
+								"sizeCriteriaBalanceSheetTotal": {
+									"order": 5,
+									"label": "Balanstotaal"
+								},
+								"sizeCriteriaNetRevenue": {
+									"order": 6,
+									"label": "Netto-omzet"
+								},
+								"sizeCriteriaAverageEmployees": {
+									"order": 7,
+									"label": "Gem. werknemers"
+								},
+								"sizeCriteriaBreachYears": {
+									"order": 8,
+									"label": "Breach years"
+								},
+								"avaDecisionReference": {
+									"order": 9,
+									"label": "AVA-besluit"
+								},
+								"effectiveFrom": {
+									"order": 10,
+									"label": "Effective from"
+								},
+								"state": {
+									"order": 11,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {

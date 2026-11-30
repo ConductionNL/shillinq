@@ -55,19 +55,89 @@
 				"schema": "InvoiceBatch",
 				"indexRoute": "InvoiceBatches",
 				"auditTrail": true,
-				"fields": [
-					{ "key": "batchId", "label": "Batch", "type": "string" },
-					{ "key": "kind", "label": "Kind", "type": "string" },
-					{ "key": "state", "label": "State", "type": "string" },
-					{ "key": "requestedBy", "label": "Requested by", "type": "string" },
-					{ "key": "issue", "label": "Issue", "type": "boolean" },
-					{ "key": "send", "label": "Send", "type": "boolean" },
-					{ "key": "resend", "label": "Resend", "type": "boolean" },
-					{ "key": "sendBatchId", "label": "Send batch", "type": "string" },
-					{ "key": "charge", "label": "Charge", "type": "json" },
-					{ "key": "customerIds", "label": "Customers", "type": "array" },
-					{ "key": "invoiceIds", "label": "Invoices", "type": "array" },
-					{ "key": "outcomes", "label": "Outcomes", "type": "json" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"batchId",
+								"kind",
+								"state",
+								"requestedBy",
+								"issue",
+								"send",
+								"resend",
+								"sendBatchId",
+								"charge",
+								"customerIds",
+								"invoiceIds",
+								"outcomes"
+							],
+							"overrides": {
+								"batchId": {
+									"order": 1,
+									"label": "Batch"
+								},
+								"kind": {
+									"order": 2,
+									"label": "Kind"
+								},
+								"state": {
+									"order": 3,
+									"label": "State"
+								},
+								"requestedBy": {
+									"order": 4,
+									"label": "Requested by"
+								},
+								"issue": {
+									"order": 5,
+									"label": "Issue"
+								},
+								"send": {
+									"order": 6,
+									"label": "Send"
+								},
+								"resend": {
+									"order": 7,
+									"label": "Resend"
+								},
+								"sendBatchId": {
+									"order": 8,
+									"label": "Send batch"
+								},
+								"charge": {
+									"order": 9,
+									"label": "Charge"
+								},
+								"customerIds": {
+									"order": 10,
+									"label": "Customers"
+								},
+								"invoiceIds": {
+									"order": 11,
+									"label": "Invoices"
+								},
+								"outcomes": {
+									"order": 12,
+									"label": "Outcomes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"documentationUrl": "https://shillinq.conduction.nl/guides/send-invoices"
 			}

@@ -79,18 +79,84 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "MeterReading",
-				"fields": [
-					{"key": "customerId", "label": "Customer", "type": "string"},
-					{"key": "meterId", "label": "Meter", "type": "string"},
-					{"key": "resourceType", "label": "Resource", "type": "string"},
-					{"key": "quantity", "label": "Quantity", "type": "number"},
-					{"key": "unit", "label": "Unit", "type": "string"},
-					{"key": "ratePlanId", "label": "Rate plan", "type": "string"},
-					{"key": "periodStart", "label": "From", "type": "string"},
-					{"key": "periodEnd", "label": "To", "type": "string"},
-					{"key": "ratedAmount", "label": "Amount", "type": "number"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "invoiceId", "label": "Invoice", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"customerId",
+								"meterId",
+								"resourceType",
+								"quantity",
+								"unit",
+								"ratePlanId",
+								"periodStart",
+								"periodEnd",
+								"ratedAmount",
+								"status",
+								"invoiceId"
+							],
+							"overrides": {
+								"customerId": {
+									"order": 1,
+									"label": "Customer"
+								},
+								"meterId": {
+									"order": 2,
+									"label": "Meter"
+								},
+								"resourceType": {
+									"order": 3,
+									"label": "Resource"
+								},
+								"quantity": {
+									"order": 4,
+									"label": "Quantity"
+								},
+								"unit": {
+									"order": 5,
+									"label": "Unit"
+								},
+								"ratePlanId": {
+									"order": 6,
+									"label": "Rate plan"
+								},
+								"periodStart": {
+									"order": 7,
+									"label": "From"
+								},
+								"periodEnd": {
+									"order": 8,
+									"label": "To"
+								},
+								"ratedAmount": {
+									"order": 9,
+									"label": "Amount"
+								},
+								"status": {
+									"order": 10,
+									"label": "Status"
+								},
+								"invoiceId": {
+									"order": 11,
+									"label": "Invoice"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "MeterReadings"
@@ -127,15 +193,69 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "UsageRatePlan",
-				"fields": [
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "resourceType", "label": "Resource", "type": "string"},
-					{"key": "unit", "label": "Unit", "type": "string"},
-					{"key": "ratingMethod", "label": "Rating", "type": "string"},
-					{"key": "unitPriceCents", "label": "Price per unit (cents)", "type": "number"},
-					{"key": "vatRate", "label": "VAT %", "type": "number"},
-					{"key": "glRevenueAccount", "label": "Revenue account", "type": "string"},
-					{"key": "effectiveFrom", "label": "From", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"resourceType",
+								"unit",
+								"ratingMethod",
+								"unitPriceCents",
+								"vatRate",
+								"glRevenueAccount",
+								"effectiveFrom"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"resourceType": {
+									"order": 2,
+									"label": "Resource"
+								},
+								"unit": {
+									"order": 3,
+									"label": "Unit"
+								},
+								"ratingMethod": {
+									"order": 4,
+									"label": "Rating"
+								},
+								"unitPriceCents": {
+									"order": 5,
+									"label": "Price per unit (cents)"
+								},
+								"vatRate": {
+									"order": 6,
+									"label": "VAT %"
+								},
+								"glRevenueAccount": {
+									"order": 7,
+									"label": "Revenue account"
+								},
+								"effectiveFrom": {
+									"order": 8,
+									"label": "From"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "UsageRatePlans"
 			}
