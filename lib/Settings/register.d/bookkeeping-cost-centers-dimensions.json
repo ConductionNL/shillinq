@@ -8,6 +8,18 @@
   },
   "components": {
     "schemas": {
+      "engagement": {
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "blocked"
+            ],
+            "description": "Current lifecycle state of the project. 'blocked' is the state the engagement lifecycle's block transition writes; OpenRegister validates every save against this enum.",
+            "title": "State"
+          }
+        }
+      },
       "AnalyticalDimension": {
         "slug": "AnalyticalDimension",
         "icon": "ChartBoxOutline",

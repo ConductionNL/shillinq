@@ -621,7 +621,10 @@
             "enum": [
               "draft",
               "posted",
-              "settled"
+              "settled",
+              "pending",
+              "eliminated",
+              "excluded"
             ],
             "default": "draft",
             "description": "Movement lifecycle.",

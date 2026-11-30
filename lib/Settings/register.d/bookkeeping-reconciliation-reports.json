@@ -94,7 +94,9 @@
               "in-progress",
               "verified",
               "closed",
-              "cancelled"
+              "cancelled",
+              "reconciled",
+              "archived"
             ],
             "default": "draft",
             "example": "draft",
