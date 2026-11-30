@@ -74,21 +74,99 @@
 				"register": "shillinq",
 				"schema": "ImportBatch",
 				"_note": "MASTER archetype (native CnDetailPage). An import batch is a staged administration migration (XAF + companion CSVs → opening journal, open items, relations) that owns its ImportMapping review rows (FK batchReference) as the actual mapping-review surface, so it renders via relatedCollections rather than a bespoke object-list widget. KEY: the prop is `relatedCollections` — a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing. TOKEN: `@objectId` — ImportMapping.batchReference is documented as \"UUID or slug\" and ImportBatch exposes no flat batch-reference field, so the UUID is the only value reachable from a filter token. The source XAF/CSV files are metadata on sourceFiles (Nextcloud Files references, linked not stored) so the Documents sidebar tab surfaces them via openregister-file-references. The status field drives a fail-closed lifecycle (draft → parsing → staged → mapping → validated|validation_failed → dry_run_complete → posting → posted|posting_failed → reversed), so the lifecycle toolbar is preserved via lifecycleActions. Audit trail lives in the canonical sidebarProps audit tab.",
-				"fields": [
-					{"key": "sourceSystem", "label": "Source system", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"},
-					{"key": "sourceFiles", "label": "Source files", "type": "array"},
-					{"key": "migrationDate", "label": "Migration date", "type": "date"},
-					{"key": "scope", "label": "Scope", "type": "object"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "stagedCounts", "label": "Staged counts", "type": "object"},
-					{"key": "validationReport", "label": "Validation findings", "type": "object"},
-					{"key": "dryRunReport", "label": "Dry-run report", "type": "object"},
-					{"key": "postingRefs", "label": "Posted records", "type": "object"},
-					{"key": "postingReport", "label": "Posting findings", "type": "object"},
-					{"key": "idempotencyKey", "label": "Idempotency key", "type": "string"},
-					{"key": "mappingProfile", "label": "Mapping profile", "type": "string"},
-					{"key": "owner", "label": "Owner", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"sourceSystem",
+								"administrationId",
+								"sourceFiles",
+								"migrationDate",
+								"scope",
+								"status",
+								"stagedCounts",
+								"validationReport",
+								"dryRunReport",
+								"postingRefs",
+								"postingReport",
+								"idempotencyKey",
+								"mappingProfile",
+								"owner"
+							],
+							"overrides": {
+								"sourceSystem": {
+									"order": 1,
+									"label": "Source system"
+								},
+								"administrationId": {
+									"order": 2,
+									"label": "Administration"
+								},
+								"sourceFiles": {
+									"order": 3,
+									"label": "Source files"
+								},
+								"migrationDate": {
+									"order": 4,
+									"label": "Migration date"
+								},
+								"scope": {
+									"order": 5,
+									"label": "Scope"
+								},
+								"status": {
+									"order": 6,
+									"label": "Status"
+								},
+								"stagedCounts": {
+									"order": 7,
+									"label": "Staged counts"
+								},
+								"validationReport": {
+									"order": 8,
+									"label": "Validation findings"
+								},
+								"dryRunReport": {
+									"order": 9,
+									"label": "Dry-run report"
+								},
+								"postingRefs": {
+									"order": 10,
+									"label": "Posted records"
+								},
+								"postingReport": {
+									"order": 11,
+									"label": "Posting findings"
+								},
+								"idempotencyKey": {
+									"order": 12,
+									"label": "Idempotency key"
+								},
+								"mappingProfile": {
+									"order": 13,
+									"label": "Mapping profile"
+								},
+								"owner": {
+									"order": 14,
+									"label": "Owner"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"lifecycleActions": {
 					"field": "status",
@@ -212,15 +290,69 @@
 				"register": "shillinq",
 				"schema": "ImportMapping",
 				"_note": "CONFIG archetype (native CnDetailPage). An import mapping ties one source-system account code to a target GL account for a batch — a configuration row a bookkeeper confirms (rgs-auto/profile-default pre-confirmed, manual needs confirmation, unmapped blocks validation). It has no child records of its own and no independent lifecycle state machine (ImportMapping carries no x-openregister-lifecycle), so per the config archetype the page is fields + audit trail only — no relatedLists, no lifecycleActions, no files.",
-				"fields": [
-					{"key": "batchReference", "label": "Batch", "type": "string"},
-					{"key": "sourceCode", "label": "Source code", "type": "string"},
-					{"key": "sourceName", "label": "Source name", "type": "string"},
-					{"key": "sourceRgsCode", "label": "RGS code", "type": "string"},
-					{"key": "targetAccount", "label": "Target account", "type": "string"},
-					{"key": "mappingSource", "label": "Mapping source", "type": "string"},
-					{"key": "confirmed", "label": "Confirmed", "type": "boolean"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"batchReference",
+								"sourceCode",
+								"sourceName",
+								"sourceRgsCode",
+								"targetAccount",
+								"mappingSource",
+								"confirmed",
+								"administrationId"
+							],
+							"overrides": {
+								"batchReference": {
+									"order": 1,
+									"label": "Batch"
+								},
+								"sourceCode": {
+									"order": 2,
+									"label": "Source code"
+								},
+								"sourceName": {
+									"order": 3,
+									"label": "Source name"
+								},
+								"sourceRgsCode": {
+									"order": 4,
+									"label": "RGS code"
+								},
+								"targetAccount": {
+									"order": 5,
+									"label": "Target account"
+								},
+								"mappingSource": {
+									"order": 6,
+									"label": "Mapping source"
+								},
+								"confirmed": {
+									"order": 7,
+									"label": "Confirmed"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"sidebarProps": {
 					"tabs": [

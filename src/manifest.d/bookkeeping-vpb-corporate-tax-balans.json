@@ -87,12 +87,54 @@
 				"register": "shillinq",
 				"schema": "VpbBalansLink",
 				"_note": "CONFIG record (declares which business activity/cost-center is Vpb-liable, over which window, and exactly which GL accounts fall inside that liability). The body is that scoping definition — the liability period, the list of Vpb-liable account numbers and the explanation that substantiates the boundary — since this record IS the mapping that the Vpb balance report reads. No transactions of its own, no comms. The audit trail sidebar matters because moving an account in or out of the Vpb scope directly changes the taxable balance.",
-				"fields": [
-					{ "key": "costCenterId", "label": "Business activity (cost-center)", "type": "string" },
-					{ "key": "vpbLiableFrom", "label": "Vpb-liable from", "type": "date" },
-					{ "key": "vpbLiableToAndWith", "label": "Vpb-liable until", "type": "date" },
-					{ "key": "accountNumbers", "label": "Vpb-liable accounts", "type": "array" },
-					{ "key": "notes", "label": "Explanation", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"costCenterId",
+								"vpbLiableFrom",
+								"vpbLiableToAndWith",
+								"accountNumbers",
+								"notes"
+							],
+							"overrides": {
+								"costCenterId": {
+									"order": 1,
+									"label": "Business activity (cost-center)"
+								},
+								"vpbLiableFrom": {
+									"order": 2,
+									"label": "Vpb-liable from"
+								},
+								"vpbLiableToAndWith": {
+									"order": 3,
+									"label": "Vpb-liable until"
+								},
+								"accountNumbers": {
+									"order": 4,
+									"label": "Vpb-liable accounts"
+								},
+								"notes": {
+									"order": 5,
+									"label": "Explanation"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"indexRoute": "VpbBalansLinks",
 				"sidebarProps": {

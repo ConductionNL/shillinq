@@ -87,18 +87,84 @@
 					{ "id": "fixedConsideration", "title": "Fixed consideration", "field": "fixedConsideration", "metric": "value", "format": "currency" },
 					{ "id": "variableConsideration", "title": "Variable consideration", "field": "variableConsideration", "metric": "value", "format": "currency" }
 				],
-				"fields": [
-					{ "key": "contractNumber", "label": "Contract Number", "type": "string" },
-					{ "key": "customerId", "label": "Customer", "type": "string" },
-					{ "key": "signedAt", "label": "Signed", "type": "string" },
-					{ "key": "startDate", "label": "Start", "type": "string" },
-					{ "key": "endDate", "label": "End", "type": "string" },
-					{ "key": "fixedConsideration", "label": "Fixed Consideration", "type": "number" },
-					{ "key": "variableConsideration", "label": "Variable Consideration", "type": "number" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "quoteOrderReference", "label": "Sales Order", "type": "string" },
-					{ "key": "contractGroupId", "label": "Contract Group", "type": "string" },
-					{ "key": "lifecycleState", "label": "State", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"contractNumber",
+								"customerId",
+								"signedAt",
+								"startDate",
+								"endDate",
+								"fixedConsideration",
+								"variableConsideration",
+								"currency",
+								"quoteOrderReference",
+								"contractGroupId",
+								"lifecycleState"
+							],
+							"overrides": {
+								"contractNumber": {
+									"order": 1,
+									"label": "Contract Number"
+								},
+								"customerId": {
+									"order": 2,
+									"label": "Customer"
+								},
+								"signedAt": {
+									"order": 3,
+									"label": "Signed"
+								},
+								"startDate": {
+									"order": 4,
+									"label": "Start"
+								},
+								"endDate": {
+									"order": 5,
+									"label": "End"
+								},
+								"fixedConsideration": {
+									"order": 6,
+									"label": "Fixed Consideration"
+								},
+								"variableConsideration": {
+									"order": 7,
+									"label": "Variable Consideration"
+								},
+								"currency": {
+									"order": 8,
+									"label": "Currency"
+								},
+								"quoteOrderReference": {
+									"order": 9,
+									"label": "Sales Order"
+								},
+								"contractGroupId": {
+									"order": 10,
+									"label": "Contract Group"
+								},
+								"lifecycleState": {
+									"order": 11,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"relatedCollections": [
 					{ "title": "Performance obligations", "register": "shillinq", "schema": "PerformanceObligation", "filter": { "contractId": "@object.contractNumber" }, "columns": [

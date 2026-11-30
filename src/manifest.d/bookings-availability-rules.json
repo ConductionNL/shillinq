@@ -46,13 +46,59 @@
 				"register": "shillinq",
 				"schema": "AvailabilityRule",
 				"_note": "CONFIG — the availability rule for a bookable resource. Body pairs the rule scope (resource, effective-from/until window, status) with its two child collections rendered inline: the recurring breaks that block time and the booking constraints (notice windows, buffers, cancellation deadline) that shape valid slots. Pure scheduling configuration — no files, KPIs or comms leaves; lifecycle actions drive activate/archive.",
-				"fields": [
-					{ "key": "availabilityRuleId", "label": "Rule ID", "type": "string" },
-					{ "key": "resource", "label": "Resource", "type": "string", "help": "Reference to Resource.resourceId." },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "effectiveFrom", "label": "Effective from", "type": "date", "help": "Date the rule begins to apply. When empty, it applies immediately on activation." },
-					{ "key": "effectiveUntil", "label": "Effective until", "type": "date", "help": "Date the rule stops applying. null = permanent until archived." },
-					{ "key": "description", "label": "Description", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"availabilityRuleId",
+								"resource",
+								"status",
+								"effectiveFrom",
+								"effectiveUntil",
+								"description"
+							],
+							"overrides": {
+								"availabilityRuleId": {
+									"order": 1,
+									"label": "Rule ID"
+								},
+								"resource": {
+									"order": 2,
+									"label": "Resource"
+								},
+								"status": {
+									"order": 3,
+									"label": "Status"
+								},
+								"effectiveFrom": {
+									"order": 4,
+									"label": "Effective from"
+								},
+								"effectiveUntil": {
+									"order": 5,
+									"label": "Effective until"
+								},
+								"description": {
+									"order": 6,
+									"label": "Description"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"lifecycleActions": true,
 				"sections": [
