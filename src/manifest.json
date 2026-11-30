@@ -14093,11 +14093,123 @@
                 "widgets": [
                     {
                         "id": "schatkist-position",
-                        "type": "line-with-threshold",
-                        "title": "Treasury position"
+                        "title": "Treasury position",
+                        "type": "chart",
+                        "iconClass": "icon-quota",
+                        "content": {
+                            "chartKind": "line",
+                            "height": "100%",
+                            "legend": false,
+                            "valueFormat": "currency",
+                            "emptyLabel": "No treasury positions in the last 90 days yet",
+                            "dataSource": {
+                                "register": "shillinq",
+                                "schema": "SchatkistPosition",
+                                "filter": {
+                                    "businessDate": {
+                                        "gte": "@today-90d"
+                                    }
+                                },
+                                "aggregate": {
+                                    "groupBy": "businessDate",
+                                    "metric": "sum",
+                                    "sumField": "position"
+                                }
+                            }
+                        }
+                    },
+                    {
+                        "id": "schatkist-days-above-threshold",
+                        "title": "Days above threshold",
+                        "type": "stats-block",
+                        "content": {
+                            "dataSource": {
+                                "register": "shillinq",
+                                "schema": "SchatkistPosition",
+                                "filter": {
+                                    "aboveThreshold": true,
+                                    "businessDate": {
+                                        "gte": "@today-90d"
+                                    }
+                                }
+                            }
+                        },
+                        "props": {
+                            "countLabel": "days above threshold (90 days)",
+                            "variant": "warning"
+                        }
+                    },
+                    {
+                        "id": "schatkist-recent-positions",
+                        "title": "Daily positions",
+                        "type": "object-table",
+                        "iconClass": "icon-toggle-filelist",
+                        "content": {
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "SchatkistPosition",
+                                "order": {
+                                    "businessDate": "desc"
+                                },
+                                "limit": 10
+                            },
+                            "emptyText": "No treasury positions yet.",
+                            "columns": [
+                                {
+                                    "key": "businessDate",
+                                    "label": "Business date",
+                                    "formatter": "date"
+                                },
+                                {
+                                    "key": "position",
+                                    "label": "Position",
+                                    "formatter": "currency",
+                                    "formatterOptions": {
+                                        "currency": "EUR",
+                                        "decimals": 2
+                                    }
+                                },
+                                {
+                                    "key": "thresholdAmountAmount",
+                                    "label": "Threshold",
+                                    "formatter": "currency",
+                                    "formatterOptions": {
+                                        "currency": "EUR",
+                                        "decimals": 2
+                                    }
+                                }
+                            ]
+                        }
                     }
                 ],
-                "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
+                "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview",
+                "_layout_note": "bookkeeping-schatkistbankieren REQ-SBK-008: the page shows the position, the threshold and the over/under status. line-with-threshold is a type no registered widget renders, so the position is a line chart over the last 90 days, the over/under status a count of days above the threshold, and the threshold sits next to each day's position in the table. A dashboard draws only the widgets its layout places.",
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "schatkist-days-above-threshold",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 4,
+                        "gridHeight": 2
+                    },
+                    {
+                        "id": "2",
+                        "widgetId": "schatkist-position",
+                        "gridX": 0,
+                        "gridY": 2,
+                        "gridWidth": 12,
+                        "gridHeight": 5
+                    },
+                    {
+                        "id": "3",
+                        "widgetId": "schatkist-recent-positions",
+                        "gridX": 0,
+                        "gridY": 7,
+                        "gridWidth": 12,
+                        "gridHeight": 5
+                    }
+                ]
             }
         },
         {
@@ -21587,19 +21699,79 @@
                 "schema": "ENSIAJaarcyclus",
                 "widgets": [
                     {
-                        "id": "ensia-college-verklaring-generator",
-                        "type": "action",
-                        "title": "Generate college verklaring (DOCX)",
-                        "description": "Renders a VNG-template Word document for college sign-off. The active ENSIA cyclus MUST be in college-akkoord status. Output is a downloadable DOCX archived on cyclus.verklaringFile via docudesk."
+                        "id": "ensia-college-verklaring-howto",
+                        "title": "College statement and ENSIA-portal XML",
+                        "type": "text",
+                        "content": {
+                            "text": "A cycle renders its college statement (DOCX) when it moves to college approval, and its ENSIA-portal XML on export. Open a cycle below and use Download statement or Download XML in its header."
+                        }
                     },
                     {
-                        "id": "ensia-portal-xml-export",
-                        "type": "action",
-                        "title": "Export ENSIA-portal XML",
-                        "description": "Renders an ENSIA-XSD-compliant XML payload for upload to the landelijke ENSIA-portal. The active ENSIA cyclus MUST be in college-akkoord with a signed verklaringFile."
+                        "id": "ensia-cycles-for-sign-off",
+                        "title": "Cycles at college approval or submitted",
+                        "type": "object-table",
+                        "iconClass": "icon-toggle-filelist",
+                        "content": {
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "ENSIAJaarcyclus",
+                                "filter": {
+                                    "status": [
+                                        "college-akkoord",
+                                        "submitted"
+                                    ]
+                                },
+                                "order": {
+                                    "year": "desc"
+                                },
+                                "limit": 10
+                            },
+                            "rowRoute": "ENSIACycleDetail",
+                            "emptyText": "No ENSIA cycle has reached college approval yet.",
+                            "columns": [
+                                {
+                                    "key": "year",
+                                    "label": "Year"
+                                },
+                                {
+                                    "key": "status",
+                                    "label": "Status",
+                                    "widget": "badge"
+                                },
+                                {
+                                    "key": "deadlineMinister",
+                                    "label": "Minister deadline",
+                                    "formatter": "date"
+                                },
+                                {
+                                    "key": "submittedAt",
+                                    "label": "Submitted",
+                                    "formatter": "datetime"
+                                }
+                            ]
+                        }
                     }
                 ],
-                "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
+                "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview",
+                "_layout_note": "public-sector-council-and-auditor-statements REQ-ENSIA-012: the statement and XML downloads are header actions on the cycle (they need the cycle id), so this page lists the cycles that carry them and links to each. The former action widgets had a type no registered widget renders.",
+                "layout": [
+                    {
+                        "id": "1",
+                        "widgetId": "ensia-college-verklaring-howto",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 12,
+                        "gridHeight": 2
+                    },
+                    {
+                        "id": "2",
+                        "widgetId": "ensia-cycles-for-sign-off",
+                        "gridX": 0,
+                        "gridY": 2,
+                        "gridWidth": 12,
+                        "gridHeight": 6
+                    }
+                ]
             }
         },
         {
