@@ -256,39 +256,162 @@
 					{
 						"id": "forecast-base",
 						"title": "Base scenario closing cash",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "EUR (week 13)", "variant": "primary" }
+						"type": "stat",
+						"content": {
+							"label": "Base scenario closing cash",
+							"icon": "Calendar",
+							"caption": "week 13, all pools",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "sum",
+								"field": "closingCash",
+								"filter": {
+									"scenario": "base",
+									"forecastWeek": 13
+								}
+							}
+						}
 					},
 					{
 						"id": "forecast-downside",
 						"title": "Downside scenario",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "EUR (week 13)", "variant": "warning" }
+						"type": "stat",
+						"content": {
+							"label": "Downside scenario",
+							"icon": "Calendar",
+							"caption": "week 13, all pools",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "sum",
+								"field": "closingCash",
+								"filter": {
+									"scenario": "downside",
+									"forecastWeek": 13
+								}
+							}
+						}
 					},
 					{
 						"id": "forecast-stress",
 						"title": "Stress scenario",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "EUR (week 13)", "variant": "error" }
+						"type": "stat",
+						"content": {
+							"label": "Stress scenario",
+							"icon": "Calendar",
+							"caption": "week 13, all pools",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "sum",
+								"field": "closingCash",
+								"filter": {
+									"scenario": "stress",
+									"forecastWeek": 13
+								}
+							}
+						}
 					},
 					{
 						"id": "forecast-alerts",
 						"title": "Variance alerts",
-						"type": "stats-block",
-						"iconClass": "icon-error",
-						"props": { "count": 0, "countLabel": "weeks below policy", "variant": "default" }
+						"type": "stat",
+						"content": {
+							"label": "Variance alerts",
+							"icon": "TrendingDown",
+							"caption": "weeks more than EUR 50K below the prior forecast",
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "count",
+								"filter": {
+									"scenario": "base",
+									"varianceVsPriorForecast": {
+										"lt": -50000
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
+						}
 					},
 					{
 						"id": "forecast-weeks",
 						"title": "13-week rolling forecast",
-						"type": "list-block",
-						"dataSource": {
-							"register": "shillinq",
-							"schema": "CashForecast",
-							"sort": "forecastWeek"
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"filter": {
+									"scenario": "base"
+								},
+								"order": {
+									"forecastWeek": "asc"
+								},
+								"limit": 13
+							},
+							"emptyText": "No forecast generated yet.",
+							"columns": [
+								{
+									"key": "forecastWeek",
+									"label": "Week"
+								},
+								{
+									"key": "weekStartDate",
+									"label": "Week start",
+									"formatter": "date"
+								},
+								{
+									"key": "openingCash",
+									"label": "Opening cash",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "closingCash",
+									"label": "Closing cash",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "varianceVsPriorForecast",
+									"label": "Variance vs prior",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								}
+							]
 						}
 					}
 				],
@@ -342,32 +465,124 @@
 					{
 						"id": "fx-exposure",
 						"title": "FX exposure",
-						"type": "stats-block",
-						"iconClass": "icon-category-monitoring",
-						"props": { "count": 0, "countLabel": "EUR unrealised", "variant": "warning" }
+						"type": "stat",
+						"content": {
+							"label": "FX exposure",
+							"icon": "CurrencyEur",
+							"caption": "unrealised, all currencies",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "FXPosition",
+								"metric": "sum",
+								"field": "unrealisedPL"
+							}
+						}
 					},
 					{
 						"id": "liquidity-runway",
 						"title": "Liquidity runway",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "weeks of cash", "variant": "success" }
+						"type": "stat",
+						"content": {
+							"label": "Liquidity runway",
+							"icon": "Calendar",
+							"caption": "weeks of cash, shortest pool measured in the last 7 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "LiquidityKPI",
+								"metric": "min",
+								"field": "forecastRunwayWeeks",
+								"filter": {
+									"measurementDate": {
+										"gte": "@today-7d"
+									}
+								}
+							},
+							"format": {
+								"decimals": 1
+							}
+						}
 					},
 					{
 						"id": "days-cash-on-hand",
 						"title": "Days cash on hand",
-						"type": "stats-block",
-						"iconClass": "icon-checkmark",
-						"props": { "count": 0, "countLabel": "days", "variant": "default" }
+						"type": "stat",
+						"content": {
+							"label": "Days cash on hand",
+							"icon": "CashMultiple",
+							"caption": "days, shortest pool measured in the last 7 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "LiquidityKPI",
+								"metric": "min",
+								"field": "daysCashOnHandDays",
+								"filter": {
+									"measurementDate": {
+										"gte": "@today-7d"
+									}
+								}
+							},
+							"format": {
+								"decimals": 0
+							}
+						}
 					},
 					{
 						"id": "fx-positions",
 						"title": "FX positions by currency",
-						"type": "list-block",
-						"dataSource": {
-							"register": "shillinq",
-							"schema": "FXPosition",
-							"sort": "foreignCurrency"
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "FXPosition",
+								"order": {
+									"foreignCurrency": "asc"
+								},
+								"limit": 20
+							},
+							"emptyText": "No open FX positions.",
+							"columns": [
+								{
+									"key": "foreignCurrency",
+									"label": "Currency"
+								},
+								{
+									"key": "position",
+									"label": "Position"
+								},
+								{
+									"key": "spotRate",
+									"label": "Spot rate"
+								},
+								{
+									"key": "fairValue",
+									"label": "Fair value",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "unrealisedPL",
+									"label": "Unrealised P/L",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "lastUpdated",
+									"label": "Last valued",
+									"formatter": "datetime"
+								}
+							]
 						}
 					}
 				],
