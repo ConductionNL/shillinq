@@ -21,8 +21,9 @@
  * therefore can only ever show literal `Order` rows, so folding must create
  * real Order objects rather than merely tagging the source schema in place.
  * Source rows (Subsidie/PurchaseOrder/DBAOpdracht) are NEVER deleted or
- * modified by this step — see RetireSubsidieSchema for the separate,
- * data-safe Subsidie cleanup that runs after this step.
+ * modified by this step, and no later step removes them: the sources stay
+ * the records and OrderPrimitive is a read-only unified index (decision
+ * 30 Nov 2026, abstract-order-primitive option (b)).
  *
  * MONEY UNITS: PurchaseOrder amounts are integer EURO CENTS (ADR-022);
  * Subsidie/DBAOpdracht amounts are decimal EUR. The shared Order.totalAmount
@@ -44,7 +45,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+ * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters, Generic.Files.LineLength, Squiz.PHP.DisallowInlineIf
  */
@@ -71,7 +72,7 @@ use Psr\Log\LoggerInterface;
  * Folds Subsidie / PurchaseOrder / DBAOpdracht rows into the unified `Order`
  * schema. Idempotent, fail-soft, never deletes or mutates source rows.
  *
- * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+ * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  */
 class FoldIntoOrder implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -112,7 +113,7 @@ class FoldIntoOrder implements IRepairStep {
 	 *
 	 * @return string The display name.
 	 *
-	 * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
 	 */
 	public function getName(): string {
 		return 'Shillinq: fold Subsidie/PurchaseOrder/DBAOpdracht rows onto the unified Order primitive';
@@ -126,7 +127,7 @@ class FoldIntoOrder implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
 	 */
 	public function run(IOutput $output): void {
 		try {
