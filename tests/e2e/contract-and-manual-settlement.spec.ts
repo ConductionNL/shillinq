@@ -35,8 +35,8 @@
 
 import { expect, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
+import { CATALOGUE, catalogueIds } from './integration-catalogue.ts'
 
-const CATALOGUE = '/index.php/apps/openregister/api/integrations'
 const CONTRACT_LEAF = 'shillinq-contracts'
 function SETTLE(id: string) {
 	return `/index.php/apps/shillinq/api/payment-requests/${id}/settle`
@@ -52,14 +52,7 @@ test.describe('fees-payments-and-the-contract-register', () => {
 		test.skip(response.status() === 404, 'OpenRegister is not installed here')
 		expect(response.ok()).toBeTruthy()
 
-		const body = await response.json()
-		const entries = (body.items ?? body.results ?? body ?? []) as Array<
-			Record<string, unknown>
-		>
-
-		expect(entries.map((entry) => String(entry.id ?? ''))).toContain(
-			CONTRACT_LEAF,
-		)
+		expect(catalogueIds(await response.json())).toContain(CONTRACT_LEAF)
 	})
 
 	test('an unauthenticated caller cannot record a counter payment', async ({

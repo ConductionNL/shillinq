@@ -26,22 +26,45 @@
  * @e2e financial-documents-on-any-object/requirement-an-invoice-on-an-object-is-payable-through-shillinq-req-fdo-004/a-citizen-pays-the-invoice-on-their-case
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
+import { capabilityLeafIds, CATALOGUE, catalogueIds, leafRoute } from './integration-catalogue.ts'
 
 const LEAF_ID = 'shillinq-financial-documents'
 const PANEL_ID = 'shillinq-financial-documents-panel'
-const CATALOGUE = '/index.php/apps/openregister/api/integrations'
 const ACTIONS = '/index.php/apps/shillinq/api/financial-documents'
 const HEADERS = { 'OCS-APIRequest': 'true' }
 
 /**
- * Host object ids unique to this run, so a row left by an earlier run cannot
- * make a read look like a working one.
+ * Where this run's host objects are made. The leaf takes any object, and
+ * OpenRegister loads the host before it asks the leaf, so the host has to be
+ * real. A case in dossiq is the story the spec tells, but dossiq is not on
+ * shillinq's CI stack; a StandardsPolicy in shillinq's own register needs one
+ * field and nothing reads it, so it stands in for "any object".
  */
+const HOST_SCHEMA = { register: 'shillinq', schema: 'StandardsPolicy' }
 const RUN = `${Date.now()}-${Math.floor(Math.random() * 10_000)}`
-const HOST = { register: 'dossiq', schema: 'Zaak', objectId: `zaak-e2e-${RUN}` }
-const OTHER_HOST = `zaak-e2e-other-${RUN}`
+
+/**
+ * A host object made for this run, so a row left by an earlier run cannot make
+ * a read look like a working one.
+ *
+ * @param request An authenticated request context.
+ * @param label What tells this host apart in the run.
+ * @return The host: register, schema and the new object's id.
+ */
+async function freshHost(request: APIRequestContext, label: string): Promise<{ register: string, schema: string, objectId: string }> {
+	const made = await request.post(
+		`/index.php/apps/openregister/api/objects/${HOST_SCHEMA.register}/${HOST_SCHEMA.schema}`,
+		{ headers: HEADERS, data: { name: `e2e financial documents host ${label} ${RUN}` } },
+	)
+	expect(made.ok(), await made.text()).toBeTruthy()
+	const body = await made.json()
+
+	return { ...HOST_SCHEMA, objectId: String(body.id ?? body['@self']?.id ?? '') }
+}
 
 /**
  * The rows of a leaf read, whatever envelope OpenRegister puts around them.
@@ -60,15 +83,20 @@ test.describe('financial-documents-on-any-object — the leaf', () => {
 		test.skip(response.status() === 404, 'OpenRegister is not installed here')
 		expect(response.ok()).toBeTruthy()
 
-		const body = await response.json()
-		const entries = (body.items ?? body.results ?? body ?? []) as Array<Record<string, unknown>>
-		const ids = entries.map((entry) => String(entry.id ?? ''))
+		// The data leaf is a provider, so it is on the REST catalogue. The panel
+		// is a render surface with no provider behind it: OpenRegister announces
+		// it with every leaf in the OCS capabilities, where a host app finds it.
+		expect(catalogueIds(await response.json())).toContain(LEAF_ID)
 
-		expect(ids).toContain(LEAF_ID)
-		expect(ids).toContain(PANEL_ID)
+		const leaves = await capabilityLeafIds(request)
+		expect(leaves).toContain(LEAF_ID)
+		expect(leaves).toContain(PANEL_ID)
 	})
 
 	test('an invoice issued on a case comes back from the leaf for that case only', async ({ request }) => {
+		const HOST = await freshHost(request, 'case')
+		const OTHER_HOST = await freshHost(request, 'other')
+
 		const issued = await request.post(`${ACTIONS}/invoices`, {
 			headers: HEADERS,
 			data: {
@@ -85,7 +113,7 @@ test.describe('financial-documents-on-any-object — the leaf', () => {
 		test.skip(issued.status() === 403 || issued.status() === 409, `the instance refused to issue: ${await issued.text()}`)
 		expect(issued.ok(), await issued.text()).toBeTruthy()
 
-		const onCase = await request.get(`${CATALOGUE}/${LEAF_ID}/${HOST.register}/${HOST.schema}/${HOST.objectId}`, { headers: HEADERS })
+		const onCase = await request.get(leafRoute(HOST, LEAF_ID), { headers: HEADERS })
 		expect(onCase.ok(), await onCase.text()).toBeTruthy()
 		const rows = rowsOf(await onCase.json())
 		const invoices = rows.filter((row) => row.kind === 'invoice')
@@ -95,7 +123,7 @@ test.describe('financial-documents-on-any-object — the leaf', () => {
 			expect(invoices[0], `row carries ${key}`).toHaveProperty(key)
 		}
 
-		const elsewhere = await request.get(`${CATALOGUE}/${LEAF_ID}/${HOST.register}/${HOST.schema}/${OTHER_HOST}`, { headers: HEADERS })
+		const elsewhere = await request.get(leafRoute(OTHER_HOST, LEAF_ID), { headers: HEADERS })
 		expect(elsewhere.ok()).toBeTruthy()
 		expect(rowsOf(await elsewhere.json())).toHaveLength(0)
 	})
@@ -124,7 +152,7 @@ test.describe('financial-documents-on-any-object — the panel actions', () => {
 	test('an unauthenticated caller cannot act', async ({ playwright }) => {
 		const anonymous = await playwright.request.newContext({ baseURL: resolveBaseURL() })
 		for (const url of routes) {
-			const response = await anonymous.post(url, { headers: HEADERS, data: { ...HOST, amount: 120 } })
+			const response = await anonymous.post(url, { headers: HEADERS, data: { ...HOST_SCHEMA, objectId: `fd-e2e-absent-${RUN}`, amount: 120 } })
 			expect([200, 201], `${url} answered an anonymous caller`).not.toContain(response.status())
 		}
 		await anonymous.dispose()
