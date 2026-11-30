@@ -7,8 +7,8 @@
  * term, remaining value and the incomplete-cost notice, and the parts a carded
  * or summarised placement leaves to the host.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
  */
 
 import { describe, expect, it } from 'vitest'

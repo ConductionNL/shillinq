@@ -1307,7 +1307,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
 	public function testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount(): void {
 		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
@@ -1344,7 +1344,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
 	public function testTheCallersAmountStandsWithoutASchedule(): void {
 		$none = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);

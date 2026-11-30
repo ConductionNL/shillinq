@@ -7697,7 +7697,7 @@
 				"readOn": "2026-09-26",
 				"reachedOn": "nothing",
 				"change": "fees-payments-and-the-contract-register",
-				"requirement": "openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register :: REQ-FPCR-004 A payment run is submitted to a provider"
+				"requirement": "openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register :: REQ-FPCR-004 A payment run is submitted to a provider"
 			},
 			"screen": {
 				"canvas": "design-system",
@@ -7717,7 +7717,7 @@
 			"source": "competitor",
 			"origin": "changelog",
 			"originUrl": "https://www.odoo.com/odoo-20-release-notes",
-			"note": "Payment runs export a SEPA credit transfer file for the bank (lib/PaymentRun/PaymentRunExportService.php:122); nothing initiates the transfer through a bank connection (bnk-psd2 is no). Specified 2026-09-27 by the existing change openspec/changes/fees-payments-and-the-contract-register (OpenSpec pass). Spec round 2026-10-07: carried by REQ-FPCR-004 (an approved payment run is submitted to a provider through integriq live-payment-providers); its task 4.1 waits on the integriq lane, and integriq's PSD2 change is read-only (AIS, no PIS)."
+			"note": "Payment runs export a SEPA credit transfer file for the bank (lib/PaymentRun/PaymentRunExportService.php:122); nothing initiates the transfer through a bank connection (bnk-psd2 is no). Specified 2026-09-27 by the existing change openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register (OpenSpec pass). Spec round 2026-10-07: carried by REQ-FPCR-004 (an approved payment run is submitted to a provider through integriq live-payment-providers); its task 4.1 waits on the integriq lane, and integriq's PSD2 change is read-only (AIS, no PIS)."
 		},
 		{
 			"id": "exp-company-cards",

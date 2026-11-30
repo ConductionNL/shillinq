@@ -14,7 +14,7 @@
  * registry, with the complete mount pair the host needs to render it.
  *
  * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
  */
 
 import axios from '@nextcloud/axios'

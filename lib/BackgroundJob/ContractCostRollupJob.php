@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Recomputes every contract's incurred cost once a day.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
  */
 class ContractCostRollupJob extends TimedJob {
 	/**
@@ -90,7 +90,7 @@ class ContractCostRollupJob extends TimedJob {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $argument is required by
 	 * TimedJob's run() signature; this job takes no argument.

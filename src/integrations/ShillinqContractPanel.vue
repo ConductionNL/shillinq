@@ -126,12 +126,12 @@ export default {
 			}
 		},
 
-		/** @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006) */
+		/** @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006) */
 		emptyLabel() {
 			return t('shillinq', 'This record is not handled under a contract.')
 		},
 
-		/** @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005) */
+		/** @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005) */
 		incompleteLabel() {
 			return t(
 				'shillinq',
@@ -150,7 +150,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+		 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
 		 */
 		async load() {
 			await this.readHostLeaf(CONTRACTS_DATA_LEAF, {
@@ -167,7 +167,7 @@ export default {
 		 * @param {object} contract One contract.
 		 * @return {string} The heading.
 		 *
-		 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+		 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
 		 */
 		titleOf(contract) {
 			return (
@@ -183,7 +183,7 @@ export default {
 		 * @param {object} contract One contract.
 		 * @return {string} The line.
 		 *
-		 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+		 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
 		 */
 		counterpartyLine(contract) {
 			return t('shillinq', 'With {party}', {
@@ -197,7 +197,7 @@ export default {
 		 * @param {object} contract One contract.
 		 * @return {string} The line, or an empty string when neither date is set.
 		 *
-		 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+		 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
 		 */
 		termLine(contract) {
 			const from = String(contract.startDate || '').slice(0, 10)
@@ -221,7 +221,7 @@ export default {
 		 * @param {object} contract One contract.
 		 * @return {string} The line.
 		 *
-		 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+		 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 		 */
 		remainingLine(contract) {
 			if (

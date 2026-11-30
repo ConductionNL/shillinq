@@ -94,7 +94,7 @@ final class HostObjectFeeTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
 	public function testTheGivenChannelIsPricedInsteadOfTheDesk(): void {
 		$case      = ['caseTypeIdentifier' => 'omgevingsvergunning'];

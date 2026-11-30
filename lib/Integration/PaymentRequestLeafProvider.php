@@ -515,7 +515,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The fields, priced from the schedule where one applies.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
 	private function withScheduledLeges(string $register, string $schema, string $objectId, array $payload): array {
 		$channel = trim((string)($payload['intakeChannel'] ?? ''));
