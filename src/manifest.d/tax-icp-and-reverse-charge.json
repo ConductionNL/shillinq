@@ -44,20 +44,94 @@
 				"auditTrail": true,
 				"schema": "IcpOpgaaf",
 				"lifecycleActions": true,
-				"fields": [
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "periodicity", "label": "Periodicity", "type": "string"},
-					{"key": "type", "label": "Type", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "lines", "label": "Lines", "type": "array"},
-					{"key": "total", "label": "Total", "type": "money"},
-					{"key": "totalGoods", "label": "Goods", "type": "money"},
-					{"key": "totalServices", "label": "Services", "type": "money"},
-					{"key": "totalTriangulation", "label": "Triangulation", "type": "money"},
-					{"key": "taxAuthorityReference", "label": "Belastingdienst reference", "type": "string"},
-					{"key": "submittedAt", "label": "Submitted on", "type": "datetime"},
-					{"key": "correctsPeriod", "label": "Corrects period", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"periodicity",
+								"type",
+								"status",
+								"lines",
+								"total",
+								"totalGoods",
+								"totalServices",
+								"totalTriangulation",
+								"taxAuthorityReference",
+								"submittedAt",
+								"correctsPeriod",
+								"administrationId"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"periodicity": {
+									"order": 2,
+									"label": "Periodicity"
+								},
+								"type": {
+									"order": 3,
+									"label": "Type"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								},
+								"lines": {
+									"order": 5,
+									"label": "Lines"
+								},
+								"total": {
+									"order": 6,
+									"label": "Total"
+								},
+								"totalGoods": {
+									"order": 7,
+									"label": "Goods"
+								},
+								"totalServices": {
+									"order": 8,
+									"label": "Services"
+								},
+								"totalTriangulation": {
+									"order": 9,
+									"label": "Triangulation"
+								},
+								"taxAuthorityReference": {
+									"order": 10,
+									"label": "Belastingdienst reference"
+								},
+								"submittedAt": {
+									"order": 11,
+									"label": "Submitted on"
+								},
+								"correctsPeriod": {
+									"order": 12,
+									"label": "Corrects period"
+								},
+								"administrationId": {
+									"order": 13,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"headerActions": [
 					{"id": "reconcile-icp-statement", "label": "Reconcile with box 3b", "type": "handler", "handler": "reconcileIcpStatement", "icon": "ScaleBalance", "description": "Compare the statement's total with box 3b of the VAT return of the same period."},

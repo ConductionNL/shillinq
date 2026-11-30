@@ -17,71 +17,93 @@
 				"_note": "BTW correction detail — a supplementary VAT correction (suppletie) against an original return, with reason and adjustment amount. The supporting attachment lives under Files; audit trail evidences submission. tax-vat-position-and-suppletie overlays this page from its own fragment to add Prepare, Download and File (REQ-VPS-002).",
 				"auditTrail": true,
 				"schema": "VatCorrection",
-				"fields": [
+				"widgets": [
 					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"administrationId",
+								"correctionReason",
+								"originalReturnId",
+								"adjustmentAmount",
+								"state",
+								"periodYear",
+								"detectedAt",
+								"preparedAt",
+								"thresholdExceeded",
+								"filingDeadline",
+								"glCorrectionTransactionId",
+								"submittedAt",
+								"digipoortMessageId"
+							],
+							"overrides": {
+								"administrationId": {
+									"order": 1,
+									"label": "Administration"
+								},
+								"correctionReason": {
+									"order": 2,
+									"label": "Reason"
+								},
+								"originalReturnId": {
+									"order": 3,
+									"label": "Original return"
+								},
+								"adjustmentAmount": {
+									"order": 4,
+									"label": "Correction amount"
+								},
+								"state": {
+									"order": 5,
+									"label": "Status"
+								},
+								"periodYear": {
+									"order": 6,
+									"label": "Year"
+								},
+								"detectedAt": {
+									"order": 7,
+									"label": "Detected on"
+								},
+								"preparedAt": {
+									"order": 8,
+									"label": "Prepared on"
+								},
+								"thresholdExceeded": {
+									"order": 9,
+									"label": "Above EUR 1,000"
+								},
+								"filingDeadline": {
+									"order": 10,
+									"label": "File before"
+								},
+								"glCorrectionTransactionId": {
+									"order": 11,
+									"label": "Correction posting"
+								},
+								"submittedAt": {
+									"order": 12,
+									"label": "Filed on"
+								},
+								"digipoortMessageId": {
+									"order": 13,
+									"label": "Digipoort reference"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "correctionReason",
-						"label": "Reason",
-						"type": "string"
-					},
-					{
-						"key": "originalReturnId",
-						"label": "Original return",
-						"type": "string"
-					},
-					{
-						"key": "adjustmentAmount",
-						"label": "Correction amount",
-						"type": "number"
-					},
-					{
-						"key": "state",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "periodYear",
-						"label": "Year",
-						"type": "number"
-					},
-					{
-						"key": "detectedAt",
-						"label": "Detected on",
-						"type": "string"
-					},
-					{
-						"key": "preparedAt",
-						"label": "Prepared on",
-						"type": "string"
-					},
-					{
-						"key": "thresholdExceeded",
-						"label": "Above EUR 1,000",
-						"type": "boolean"
-					},
-					{
-						"key": "filingDeadline",
-						"label": "File before",
-						"type": "string"
-					},
-					{
-						"key": "glCorrectionTransactionId",
-						"label": "Correction posting",
-						"type": "string"
-					},
-					{
-						"key": "submittedAt",
-						"label": "Filed on",
-						"type": "string"
-					},
-					{
-						"key": "digipoortMessageId",
-						"label": "Digipoort reference",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
 					}
 				],
 				"indexRoute": "BtwCorrecties",

@@ -272,21 +272,43 @@
 				"register": "shillinq",
 				"schema": "CloseChecklistTemplate",
 				"_note": "CONFIG: the tasks a closing period copies (REQ-LPE-003).",
-				"fields": [
+				"widgets": [
 					{
-						"key": "templateName",
-						"label": "Template",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 1,
+							"include": [
+								"templateName",
+								"administrationTypeId",
+								"tasks"
+							],
+							"overrides": {
+								"templateName": {
+									"order": 1,
+									"label": "Template"
+								},
+								"administrationTypeId": {
+									"order": 2,
+									"label": "Legal form"
+								},
+								"tasks": {
+									"order": 3,
+									"label": "Tasks"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "administrationTypeId",
-						"label": "Legal form",
-						"type": "string"
-					},
-					{
-						"key": "tasks",
-						"label": "Tasks",
-						"type": "array"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
 					}
 				],
 				"auditTrail": true,

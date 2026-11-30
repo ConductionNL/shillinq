@@ -57,18 +57,84 @@
 				"register": "shillinq",
 				"schema": "InvesteringsaftrekClaim",
 				"_note": "CONFIG: one claim per asset, scheme and year. A draft is replaced by the next recalculation; a claim used in a tax return is kept.",
-				"fields": [
-					{"key": "financialYear", "label": "Year", "type": "number"},
-					{"key": "scheme", "label": "Scheme", "type": "string"},
-					{"key": "investmentAssetId", "label": "Asset", "type": "string"},
-					{"key": "basis", "label": "Basis (cents)", "type": "number"},
-					{"key": "percentage", "label": "Percentage", "type": "number"},
-					{"key": "deductionAmount", "label": "Deduction (cents)", "type": "number"},
-					{"key": "rvoReportDeadline", "label": "Notification deadline", "type": "date"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "submittedInTaxReturn", "label": "In tax return", "type": "boolean"},
-					{"key": "voluntaryReduction", "label": "Voluntary reduction", "type": "number"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"financialYear",
+								"scheme",
+								"investmentAssetId",
+								"basis",
+								"percentage",
+								"deductionAmount",
+								"rvoReportDeadline",
+								"status",
+								"submittedInTaxReturn",
+								"voluntaryReduction",
+								"administrationId"
+							],
+							"overrides": {
+								"financialYear": {
+									"order": 1,
+									"label": "Year"
+								},
+								"scheme": {
+									"order": 2,
+									"label": "Scheme"
+								},
+								"investmentAssetId": {
+									"order": 3,
+									"label": "Asset"
+								},
+								"basis": {
+									"order": 4,
+									"label": "Basis (cents)"
+								},
+								"percentage": {
+									"order": 5,
+									"label": "Percentage"
+								},
+								"deductionAmount": {
+									"order": 6,
+									"label": "Deduction (cents)"
+								},
+								"rvoReportDeadline": {
+									"order": 7,
+									"label": "Notification deadline"
+								},
+								"status": {
+									"order": 8,
+									"label": "Status"
+								},
+								"submittedInTaxReturn": {
+									"order": 9,
+									"label": "In tax return"
+								},
+								"voluntaryReduction": {
+									"order": 10,
+									"label": "Voluntary reduction"
+								},
+								"administrationId": {
+									"order": 11,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "InvestmentDeductions"
@@ -106,23 +172,109 @@
 				"register": "shillinq",
 				"schema": "InvestmentAsset",
 				"_note": "The investment deduction eligibility of one fixed asset: the flags and reasons worked out on activation, the bookkeeper's override (never overwritten by a recalculation) and the RVO notification deadline.",
-				"fields": [
-					{"key": "description", "label": "Description", "type": "string"},
-					{"key": "fixedAssetId", "label": "Fixed Asset", "type": "string"},
-					{"key": "acquisitionDate", "label": "Acquisition Date", "type": "date"},
-					{"key": "assignmentAwardDate", "label": "Order date", "type": "date"},
-					{"key": "acquisitionValue", "label": "Value (cents)", "type": "number"},
-					{"key": "energyListCode", "label": "Energy List code", "type": "string"},
-					{"key": "environmentListCode", "label": "Environment List code", "type": "string"},
-					{"key": "kiaEligible", "label": "KIA", "type": "boolean"},
-					{"key": "eiaEligible", "label": "EIA", "type": "boolean"},
-					{"key": "miaEligible", "label": "MIA", "type": "boolean"},
-					{"key": "vamilEligible", "label": "Vamil", "type": "boolean"},
-					{"key": "eligibilityReasons", "label": "Eligibility reasons", "type": "object"},
-					{"key": "eligibilityOverride", "label": "Eligibility override", "type": "object"},
-					{"key": "rvoReportDeadline", "label": "Notification deadline", "type": "date"},
-					{"key": "rvoReportStatus", "label": "Notification status", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"description",
+								"fixedAssetId",
+								"acquisitionDate",
+								"assignmentAwardDate",
+								"acquisitionValue",
+								"energyListCode",
+								"environmentListCode",
+								"kiaEligible",
+								"eiaEligible",
+								"miaEligible",
+								"vamilEligible",
+								"eligibilityReasons",
+								"eligibilityOverride",
+								"rvoReportDeadline",
+								"rvoReportStatus",
+								"administrationId"
+							],
+							"overrides": {
+								"description": {
+									"order": 1,
+									"label": "Description"
+								},
+								"fixedAssetId": {
+									"order": 2,
+									"label": "Fixed Asset"
+								},
+								"acquisitionDate": {
+									"order": 3,
+									"label": "Acquisition Date"
+								},
+								"assignmentAwardDate": {
+									"order": 4,
+									"label": "Order date"
+								},
+								"acquisitionValue": {
+									"order": 5,
+									"label": "Value (cents)"
+								},
+								"energyListCode": {
+									"order": 6,
+									"label": "Energy List code"
+								},
+								"environmentListCode": {
+									"order": 7,
+									"label": "Environment List code"
+								},
+								"kiaEligible": {
+									"order": 8,
+									"label": "KIA"
+								},
+								"eiaEligible": {
+									"order": 9,
+									"label": "EIA"
+								},
+								"miaEligible": {
+									"order": 10,
+									"label": "MIA"
+								},
+								"vamilEligible": {
+									"order": 11,
+									"label": "Vamil"
+								},
+								"eligibilityReasons": {
+									"order": 12,
+									"label": "Eligibility reasons"
+								},
+								"eligibilityOverride": {
+									"order": 13,
+									"label": "Eligibility override"
+								},
+								"rvoReportDeadline": {
+									"order": 14,
+									"label": "Notification deadline"
+								},
+								"rvoReportStatus": {
+									"order": 15,
+									"label": "Notification status"
+								},
+								"administrationId": {
+									"order": 16,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 9
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "InvestmentAssets"

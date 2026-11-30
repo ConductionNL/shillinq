@@ -70,61 +70,83 @@
 				"register": "shillinq",
 				"schema": "CancellationPolicy",
 				"_note": "CONFIG/rule record (the cancellation policy that governs notice periods, reschedule windows and fees for a bookable service). The body is the rule definition — minimum notice, reschedule window, no-show fee, card-hold requirement, refund method and the service it is linked to. It is a policy, not an appointment: no calendar or email leaf is declared or appropriate here. The audit trail sidebar records fee/notice changes, which is what a customer disputes later.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "policyId",
-						"label": "Reference",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"policyId",
+								"name",
+								"description",
+								"minNoticeDays",
+								"rescheduleWindowDays",
+								"noShowFee",
+								"cardHoldRequired",
+								"refundPolicy",
+								"linkedService",
+								"lifecycleState",
+								"administrationId"
+							],
+							"overrides": {
+								"policyId": {
+									"order": 1,
+									"label": "Reference"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"minNoticeDays": {
+									"order": 4,
+									"label": "Minimum notice (days)"
+								},
+								"rescheduleWindowDays": {
+									"order": 5,
+									"label": "Reschedule window (days)"
+								},
+								"noShowFee": {
+									"order": 6,
+									"label": "No-show fee"
+								},
+								"cardHoldRequired": {
+									"order": 7,
+									"label": "Card hold required"
+								},
+								"refundPolicy": {
+									"order": 8,
+									"label": "Refund method"
+								},
+								"linkedService": {
+									"order": 9,
+									"label": "Linked service"
+								},
+								"lifecycleState": {
+									"order": 10,
+									"label": "Status"
+								},
+								"administrationId": {
+									"order": 11,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "name",
-						"label": "Name",
-						"type": "string"
-					},
-					{
-						"key": "description",
-						"label": "Description",
-						"type": "string"
-					},
-					{
-						"key": "minNoticeDays",
-						"label": "Minimum notice (days)",
-						"type": "number"
-					},
-					{
-						"key": "rescheduleWindowDays",
-						"label": "Reschedule window (days)",
-						"type": "number"
-					},
-					{
-						"key": "noShowFee",
-						"label": "No-show fee",
-						"type": "number"
-					},
-					{
-						"key": "cardHoldRequired",
-						"label": "Card hold required",
-						"type": "boolean"
-					},
-					{
-						"key": "refundPolicy",
-						"label": "Refund method",
-						"type": "string"
-					},
-					{
-						"key": "linkedService",
-						"label": "Linked service",
-						"type": "string"
-					},
-					{
-						"key": "lifecycleState",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
 					}
 				],
 				"indexRoute": "Annuleringsbeleid",

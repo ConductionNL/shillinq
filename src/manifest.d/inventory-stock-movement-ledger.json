@@ -80,25 +80,119 @@
 					{ "id": "quantityMoved", "title": "Quantity moved", "field": "quantity", "metric": "value", "format": "number" },
 					{ "id": "unitCost", "title": "Unit cost", "field": "unitCost", "metric": "value", "format": "currency" }
 				],
-				"fields": [
-					{ "key": "movementNumber", "label": "Movement #", "type": "string" },
-					{ "key": "movementType", "label": "Type", "type": "string" },
-					{ "key": "lifecycleState", "label": "Status", "type": "string" },
-					{ "key": "itemId", "label": "Item", "type": "string" },
-					{ "key": "quantity", "label": "Quantity", "type": "number" },
-					{ "key": "unitCost", "label": "Unit Cost", "type": "money" },
-					{ "key": "sourceLocationId", "label": "Source", "type": "string" },
-					{ "key": "destinationLocationId", "label": "Destination", "type": "string" },
-					{ "key": "movementReason", "label": "Reason", "type": "string" },
-					{ "key": "referenceDocumentUri", "label": "Reference Document", "type": "uri" },
-					{ "key": "notes", "label": "Notes", "type": "string" },
-					{ "key": "draftedAt", "label": "Drafted At", "type": "datetime" },
-					{ "key": "postedAt", "label": "Posted At", "type": "datetime" },
-					{ "key": "cancelledAt", "label": "Cancelled At", "type": "datetime" },
-					{ "key": "locked", "label": "Locked", "type": "boolean" },
-					{ "key": "glTransactionId", "label": "GL Transaction", "type": "string" },
-					{ "key": "offsetOfMoveId", "label": "Offset Of", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"movementNumber",
+								"movementType",
+								"lifecycleState",
+								"itemId",
+								"quantity",
+								"unitCost",
+								"sourceLocationId",
+								"destinationLocationId",
+								"movementReason",
+								"referenceDocumentUri",
+								"notes",
+								"draftedAt",
+								"postedAt",
+								"cancelledAt",
+								"locked",
+								"glTransactionId",
+								"offsetOfMoveId",
+								"administrationId"
+							],
+							"overrides": {
+								"movementNumber": {
+									"order": 1,
+									"label": "Movement #"
+								},
+								"movementType": {
+									"order": 2,
+									"label": "Type"
+								},
+								"lifecycleState": {
+									"order": 3,
+									"label": "Status"
+								},
+								"itemId": {
+									"order": 4,
+									"label": "Item"
+								},
+								"quantity": {
+									"order": 5,
+									"label": "Quantity"
+								},
+								"unitCost": {
+									"order": 6,
+									"label": "Unit Cost"
+								},
+								"sourceLocationId": {
+									"order": 7,
+									"label": "Source"
+								},
+								"destinationLocationId": {
+									"order": 8,
+									"label": "Destination"
+								},
+								"movementReason": {
+									"order": 9,
+									"label": "Reason"
+								},
+								"referenceDocumentUri": {
+									"order": 10,
+									"label": "Reference Document"
+								},
+								"notes": {
+									"order": 11,
+									"label": "Notes"
+								},
+								"draftedAt": {
+									"order": 12,
+									"label": "Drafted At"
+								},
+								"postedAt": {
+									"order": 13,
+									"label": "Posted At"
+								},
+								"cancelledAt": {
+									"order": 14,
+									"label": "Cancelled At"
+								},
+								"locked": {
+									"order": 15,
+									"label": "Locked"
+								},
+								"glTransactionId": {
+									"order": 16,
+									"label": "GL Transaction"
+								},
+								"offsetOfMoveId": {
+									"order": 17,
+									"label": "Offset Of"
+								},
+								"administrationId": {
+									"order": 18,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
