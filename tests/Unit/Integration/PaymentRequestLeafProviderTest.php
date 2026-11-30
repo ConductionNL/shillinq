@@ -1311,17 +1311,30 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 */
 	public function testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount(): void {
 		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
-		$schedules = $this->createMock(FeeScheduleServiceInterface::class);
+		$isTheCase = static fn (array $object): bool => ($object['caseTypeIdentifier'] ?? '') === 'omgevingsvergunning';
+		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
 		$schedules->expects(self::once())
 			->method('resolveForObject')
-			->with('dossiq', 'case', self::callback(static fn (array $object): bool => ($object['caseTypeIdentifier'] ?? '') === 'omgevingsvergunning'), 'portal')
+			->with('dossiq', 'case', self::callback(callback: $isTheCase), 'portal')
 			->willReturn(['amount' => 245.0, 'currency' => 'EUR', 'amountChannel' => 'portal']);
 
-		$provider = $this->makeProvider(stored: [$case], appGrants: ['payment.request' => ['dossiq']], enabledApps: ['dossiq'], signedIn: false, feeSchedules: $schedules);
-		$created  = $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'leges', 'amount' => 265.0, 'currency' => 'EUR', 'intakeChannel' => 'portal']);
+		$provider = $this->makeProvider(
+			stored: [$case],
+			signedIn: false,
+			appGrants: ['payment.request' => ['dossiq']],
+			enabledApps: ['dossiq'],
+			feeSchedules: $schedules,
+		);
+		$created  = $provider->createAsApp(
+			appId: 'dossiq',
+			register: 'dossiq',
+			schema: 'case',
+			objectId: 'case-7',
+			payload: ['requestType' => 'leges', 'amount' => 265.0, 'currency' => 'EUR', 'intakeChannel' => 'portal'],
+		);
 
-		self::assertSame(245.0, $created['amount']);
-		self::assertArrayNotHasKey('intakeChannel', $created, 'The channel prices the request; it is not stored on it.');
+		self::assertSame(expected: 245.0, actual: $created['amount']);
+		self::assertArrayNotHasKey(key: 'intakeChannel', array: $created, message: 'The channel prices the request; it is not stored on it.');
 	}//end testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount()
 
 	/**
@@ -1334,21 +1347,36 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
 	public function testTheCallersAmountStandsWithoutASchedule(): void {
-		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
-		$schedules = $this->createMock(FeeScheduleServiceInterface::class);
-		$schedules->expects(self::once())->method('resolveForObject')->willReturn(null);
+		$none = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$none->expects(self::once())->method('resolveForObject')->willReturn(null);
+		$portalLeges = ['requestType' => 'leges', 'amount' => 265.0, 'intakeChannel' => 'portal'];
+		$this->assertSame(expected: 265.0, actual: $this->raisedAmount(feeSchedules: $none, payload: $portalLeges));
 
-		$grants   = ['payment.request' => ['dossiq']];
-		$provider = $this->makeProvider(stored: [$case], appGrants: $grants, enabledApps: ['dossiq'], signedIn: false, feeSchedules: $schedules);
-		$created  = $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'leges', 'amount' => 265.0, 'intakeChannel' => 'portal']);
-		self::assertSame(265.0, $created['amount']);
-
-		$never = $this->createMock(FeeScheduleServiceInterface::class);
+		$never = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
 		$never->expects(self::never())->method('resolveForObject');
-		$this->saved = [];
-		$provider    = $this->makeProvider(stored: [$case], appGrants: $grants, enabledApps: ['dossiq'], signedIn: false, feeSchedules: $never);
-		self::assertSame(265.0, $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'leges', 'amount' => 265.0])['amount']);
-		self::assertSame(45.0, $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'other', 'amount' => 45.0, 'intakeChannel' => 'portal'])['amount']);
+		$this->assertSame(expected: 265.0, actual: $this->raisedAmount(feeSchedules: $never, payload: ['requestType' => 'leges', 'amount' => 265.0]));
+		$otherType = ['requestType' => 'other', 'amount' => 45.0, 'intakeChannel' => 'portal'];
+		$this->assertSame(expected: 45.0, actual: $this->raisedAmount(feeSchedules: $never, payload: $otherType));
 	}//end testTheCallersAmountStandsWithoutASchedule()
+
+	/**
+	 * The amount a granted dossiq raises on case-7 with the given payload.
+	 *
+	 * @param FeeScheduleServiceInterface $feeSchedules The fee schedule double.
+	 * @param array<string, mixed>        $payload      The request fields.
+	 *
+	 * @return mixed The created request's amount.
+	 */
+	private function raisedAmount(FeeScheduleServiceInterface $feeSchedules, array $payload): mixed {
+		$provider = $this->makeProvider(
+			stored: [['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning']],
+			signedIn: false,
+			appGrants: ['payment.request' => ['dossiq']],
+			enabledApps: ['dossiq'],
+			feeSchedules: $feeSchedules,
+		);
+
+		return $provider->createAsApp(appId: 'dossiq', register: 'dossiq', schema: 'case', objectId: 'case-7', payload: $payload)['amount'];
+	}//end raisedAmount()
 
 }//end class
