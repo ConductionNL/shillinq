@@ -33,11 +33,14 @@ function reason(error, fallback) {
 /**
  * The pair of a row, or null when it lacks a customer or a supplier.
  *
- * @param {{item: object}} scope The row scope.
+ * The object-table widget hands a row action its row as the last argument
+ * (CnWidgetObjectTable.runAction); a page scope carries it as `item`.
+ *
+ * @param {object} scope The row, or a scope holding it as `item`.
  * @return {object|null} The pair.
  */
 function suggestedPair(scope) {
-	const pair = scope && scope.item
+	const pair = scope && (scope.item || scope)
 	return pair && pair.customerId && pair.payeeId ? pair : null
 }
 
