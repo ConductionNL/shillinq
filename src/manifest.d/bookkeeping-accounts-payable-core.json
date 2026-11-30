@@ -284,19 +284,36 @@
 				],
 				"lifecycleActions": true,
 				"indexRoute": "Payees",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "ap-invoices",
-						"label": "AP invoices",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "APTransaction",
-							"filterField": "vendorId",
-							"columns": ["invoiceNumber", "invoiceDate", "dueDate", "totalAmount", "state"],
-							"detailRoute": "APTransactionDetail",
-							"defaultSort": "dueDate"
-						}
+						"title": "AP invoices",
+						"register": "shillinq",
+						"schema": "APTransaction",
+						"filter": {
+							"vendorId": "@objectId"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "invoiceNumber"
+							},
+							{
+								"key": "invoiceDate"
+							},
+							{
+								"key": "dueDate"
+							},
+							{
+								"key": "totalAmount"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "APTransactionDetail"
 					}
 				],
 				"sidebarProps": {

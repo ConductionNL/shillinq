@@ -168,17 +168,37 @@
 						"gridHeight": 8
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "cbs-lines",
-						"label": "CBS Lines",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "CBSLine",
-							"filterField": "cbsSubmissionId",
-							"columns": ["cbsLineNumber", "cbsLineClassification", "accountRangeStart", "accountRangeEnd", "aggregatedAmount", "glLineCount", "currency"]
-						}
+						"title": "CBS Lines",
+						"register": "shillinq",
+						"schema": "CBSLine",
+						"filter": {
+							"cbsSubmissionId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "cbsLineNumber"
+							},
+							{
+								"key": "cbsLineClassification"
+							},
+							{
+								"key": "accountRangeStart"
+							},
+							{
+								"key": "accountRangeEnd"
+							},
+							{
+								"key": "aggregatedAmount"
+							},
+							{
+								"key": "glLineCount"
+							},
+							{
+								"key": "currency"
+							}
+						]
 					}
 				],
 				"actions": [
