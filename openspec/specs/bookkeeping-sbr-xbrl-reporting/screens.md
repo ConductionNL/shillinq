@@ -1,4 +1,4 @@
 # Screens
 
-- ShBelastingen https://identity.conduction.nl/screens/board?id=shillinq/ShBelastingen
-- ShRapporten https://identity.conduction.nl/screens/board?id=shillinq/ShRapporten
+- ShTaxes https://identity.conduction.nl/screens/board?id=shillinq/ShTaxes
+- ShReports https://identity.conduction.nl/screens/board?id=shillinq/ShReports

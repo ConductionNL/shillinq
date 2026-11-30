@@ -2,7 +2,7 @@
 
 ## Why
 
-A legesverordening sets out more than flat amounts. Dossiq's VTH settings (DqVthInstellingen) list three Zuiddrecht rules:
+A legesverordening sets out more than flat amounts. Dossiq's VTH settings (DqVthSettings) list three Zuiddrecht rules:
 
 - "Bouwen, per euro bouwkosten": 2,35 % of the building costs, at least € 125;
 - "Kappen": € 82,40 per tree;

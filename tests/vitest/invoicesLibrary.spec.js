@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Boards ShVerkoopfactuur, ShVerkoopfacturen and ShInkoopfacturen: the invoice
+ * Boards ShSalesInvoice, ShSalesInvoices and ShPurchaseInvoices: the invoice
  * page is named by its number, its money facts read as amounts, the count
  * lines take a singular and a plural, and the primary header buttons open a
  * form or a registered modal.
