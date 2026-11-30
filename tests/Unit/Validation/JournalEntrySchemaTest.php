@@ -255,4 +255,27 @@ final class JournalEntrySchemaTest extends TestCase {
 
 	}//end testReversesOnReadyForPeriodBoundaryTrigger()
 
+	/**
+	 * REQ-BFX-001: the entry's currency is a declared property. The posting
+	 * transition carries only declared properties into MaterialiseGlTransactionAction,
+	 * so an undeclared `currency` was dropped there and a USD entry booked at
+	 * face value in EUR. No default: empty means the administration's base.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-banking-fx-at-booking/tasks.md#task-2.1
+	 */
+	public function testCurrencyIsDeclaredSoThePostingSeesIt(): void {
+		$schema   = $this->fragment['components']['schemas']['JournalEntry'];
+		$currency = ($schema['properties']['currency'] ?? null);
+
+		self::assertIsArray($currency, 'JournalEntry MUST declare currency, or the posting never sees it.');
+		self::assertSame('string', $currency['type']);
+		self::assertSame(3, $currency['minLength']);
+		self::assertSame(3, $currency['maxLength']);
+		self::assertArrayNotHasKey('default', $currency, 'An EUR default would book a non-EUR administration in EUR.');
+		self::assertNotContains('currency', ($schema['required'] ?? []), 'Empty stays allowed: it means the base currency.');
+
+	}//end testCurrencyIsDeclaredSoThePostingSeesIt()
+
 }//end class
