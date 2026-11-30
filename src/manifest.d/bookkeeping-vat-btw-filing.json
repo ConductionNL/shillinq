@@ -65,6 +65,48 @@
 				"schema": "BtwAangifte",
 				"widgets": [
 					{
+						"id": "kpi-vatCollected",
+						"title": "BTW collected",
+						"type": "stat",
+						"content": {
+							"label": "BTW collected",
+							"objectField": "totalVATCollected",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-vatPaid",
+						"title": "Input tax",
+						"type": "stat",
+						"content": {
+							"label": "Input tax",
+							"objectField": "totalVATPaid",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-vatBalance",
+						"title": "Balance",
+						"type": "stat",
+						"content": {
+							"label": "Balance",
+							"objectField": "vatBalance",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
 						"id": "details",
 						"type": "data",
 						"title": "Details",
@@ -174,10 +216,34 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-vatCollected",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-vatPaid",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-vatBalance",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 11
 					}

@@ -186,6 +186,21 @@
 				"schema": "TaxPaymentTracking",
 				"widgets": [
 					{
+						"id": "kpi-amount",
+						"title": "Payment amount",
+						"type": "stat",
+						"content": {
+							"label": "Payment amount",
+							"objectField": "amount",
+							"format": {
+								"style": "currency",
+								"currencyField": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
 						"id": "details",
 						"type": "data",
 						"title": "Details",
@@ -245,10 +260,18 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-amount",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 6
 					}

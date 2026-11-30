@@ -2232,7 +2232,7 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "indexRoute": "CostCenters",
+                "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -2329,7 +2329,7 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "indexRoute": "KostenDragers",
+                "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -6550,7 +6550,7 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "indexRoute": "Consolidations",
+                "indexRoute": "ConsolidationGroups",
                 "sidebarProps": {
                     "tabs": [
                         {

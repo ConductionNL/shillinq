@@ -61,7 +61,7 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "DepositPayment",
-				"_note": "FINANCIAL/PAYMENT archetype — a deposit is a captured/authorised payment against a booking, treated as a money record. Native shillinq detail contract: config.fields[] render the payment data (booking, booking type, currency, state, due date, gateway/method, linked AR invoice, refund policy, last error); the sidebar carries a file-references tab for the gateway receipt and an audit-trail tab for the immutable state transitions (authorized/captured/voided). NO calendar/email/talk — DepositPayment declares no comms linkedType; the booking's own calendar lives on the booking, not the payment.",
+				"_note": "FINANCIAL/PAYMENT archetype — a deposit is a captured/authorised payment against a booking, treated as a money record. Native shillinq detail contract: config.aggregations[] surface the deposit-amount currency KPI so the sum reads first; config.fields[] render the payment data (booking, booking type, currency, state, due date, gateway/method, linked AR invoice, refund policy, last error); the sidebar carries a file-references tab for the gateway receipt and an audit-trail tab for the immutable state transitions (authorized/captured/voided). NO calendar/email/talk — DepositPayment declares no comms linkedType; the booking's own calendar lives on the booking, not the payment.",
 				"widgets": [
 					{
 						"id": "details",

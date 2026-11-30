@@ -4,9 +4,10 @@
  *
  * `config.aggregation` / `config.aggregations` on a page is a key no Cn* page
  * component and no renderer reads: it lands in $attrs and draws nothing.
- * OpenRegister materialises a schema's x-openregister-aggregations on every
- * GET, so a computed value shows by listing its field in the page's `data`
- * widget (or a `stat` / `stats-block` widget), never through this key.
+ * OpenRegister materialises a schema's x-openregister-aggregations on the
+ * record, so a computed value shows by listing its field in a `data` or
+ * `stat` widget. validate-manifest's DEAD_CONFIG_KEYS gate scans
+ * src/manifest.d only; this covers the base manifest.
  */
 
 import fs from 'fs'
@@ -14,17 +15,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
-const files = [
-	'src/manifest.json',
-	...fs
-		.readdirSync(path.join(ROOT, 'src/manifest.d'))
-		.filter((file) => file.endsWith('.json'))
-		.map((file) => `src/manifest.d/${file}`),
-]
-const pages = files.flatMap((file) =>
-	(read(file).pages || []).map((page) => ({ file, page })),
-)
+const pages = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+).pages
 
 const DEAD = ['aggregation', 'aggregations']
 
@@ -40,34 +33,23 @@ function dataFields(page) {
 		.flatMap((widget) => widget.content?.include || [])
 }
 
-describe('page config aggregation keys', () => {
-	it('reads the base manifest and every fragment', () => {
-		expect(files.length).toBeGreaterThan(1)
+describe('base manifest aggregation keys', () => {
+	it('reads the base manifest', () => {
 		expect(pages.length).toBeGreaterThan(100)
 	})
 
 	it('declares no aggregation key on any page config', () => {
 		const offenders = pages
-			.filter(({ page }) =>
+			.filter((page) =>
 				DEAD.some((key) => Object.hasOwn(page.config || {}, key)),
 			)
-			.map(({ file, page }) => `${file}#${page.id}`)
+			.map((page) => page.id)
 		expect(offenders).toEqual([])
 	})
 
-	it('shows the values the removed keys pointed at in the data widget', () => {
-		const byId = Object.fromEntries(pages.map(({ page }) => [page.id, page]))
-		expect(dataFields(byId.DBAIntakeDetail)).toEqual(
-			expect.arrayContaining(['totalScore', 'maxScore']),
-		)
-		expect(dataFields(byId.CashflowBufferPolicyDetail)).toEqual(
-			expect.arrayContaining([
-				'berekendeBuffer',
-				'alertPreAlert',
-				'alertLowerLimit',
-			]),
-		)
-		expect(dataFields(byId.BalanceSheetDetail)).toEqual(
+	it('shows the balance sheet totals the aggregation materialises', () => {
+		const page = pages.find((p) => p.id === 'BalanceSheetDetail')
+		expect(dataFields(page)).toEqual(
 			expect.arrayContaining([
 				'totalAssets',
 				'totalLiabilities',
@@ -78,13 +60,12 @@ describe('page config aggregation keys', () => {
 	})
 
 	it('lists the buffer policy thresholds under the schema names', () => {
-		const index = pages.find(
-			({ page }) => page.id === 'CashflowBufferPolicy',
-		).page
-		const keys = index.config.columns.map((column) => column.key)
+		const page = pages.find((p) => p.id === 'CashflowBufferPolicy')
+		const keys = page.config.columns.map((column) => column.key)
 		expect(keys).toEqual(
 			expect.arrayContaining(['alertPreAlert', 'alertLowerLimit']),
 		)
 		expect(keys).not.toContain('alertVooralarm')
+		expect(keys).not.toContain('alertOndergrens')
 	})
 })

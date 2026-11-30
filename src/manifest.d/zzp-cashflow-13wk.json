@@ -56,6 +56,62 @@
 				"schema": "CashflowWeek",
 				"widgets": [
 					{
+						"id": "kpi-totalInflows",
+						"title": "Total inflows",
+						"type": "stat",
+						"content": {
+							"label": "Total inflows",
+							"objectField": "inflows_total",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-totalOutflows",
+						"title": "Total outflows",
+						"type": "stat",
+						"content": {
+							"label": "Total outflows",
+							"objectField": "outflows_total",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-netChange",
+						"title": "Net change",
+						"type": "stat",
+						"content": {
+							"label": "Net change",
+							"objectField": "netMovement",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-closingBalance",
+						"title": "Closing balance",
+						"type": "stat",
+						"content": {
+							"label": "Closing balance",
+							"objectField": "closingBalance",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
 						"id": "details",
 						"type": "data",
 						"title": "Details",
@@ -155,10 +211,42 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-totalInflows",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-totalOutflows",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-netChange",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-4",
+						"widgetId": "kpi-closingBalance",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 10
 					}
@@ -299,6 +387,48 @@
 				"schema": "CashflowBufferPolicy",
 				"widgets": [
 					{
+						"id": "kpi-calculatedBuffer",
+						"title": "Calculated buffer",
+						"type": "stat",
+						"content": {
+							"label": "Calculated buffer",
+							"objectField": "berekendeBuffer",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-preAlert",
+						"title": "Pre-alert threshold",
+						"type": "stat",
+						"content": {
+							"label": "Pre-alert threshold",
+							"objectField": "alertPreAlert",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-critical",
+						"title": "Critical threshold",
+						"type": "stat",
+						"content": {
+							"label": "Critical threshold",
+							"objectField": "alertLowerLimit",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
 						"id": "details",
 						"type": "data",
 						"title": "Details",
@@ -338,10 +468,34 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-calculatedBuffer",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-preAlert",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-critical",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 4
 					}
@@ -461,6 +615,58 @@
 				"schema": "CashflowCalibrationReport",
 				"widgets": [
 					{
+						"id": "kpi-arMape",
+						"title": "AR accuracy (MAPE)",
+						"type": "stat",
+						"content": {
+							"label": "AR accuracy (MAPE)",
+							"objectField": "ar_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "kpi-apMape",
+						"title": "AP accuracy (MAPE)",
+						"type": "stat",
+						"content": {
+							"label": "AP accuracy (MAPE)",
+							"objectField": "ap_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "kpi-recurringMape",
+						"title": "Recurring accuracy",
+						"type": "stat",
+						"content": {
+							"label": "Recurring accuracy",
+							"objectField": "recurring_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "kpi-taxMape",
+						"title": "Tax accuracy",
+						"type": "stat",
+						"content": {
+							"label": "Tax accuracy",
+							"objectField": "tax_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
 						"id": "details",
 						"type": "data",
 						"title": "Details",
@@ -510,10 +716,42 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-arMape",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-apMape",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-recurringMape",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-4",
+						"widgetId": "kpi-taxMape",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 5
 					}

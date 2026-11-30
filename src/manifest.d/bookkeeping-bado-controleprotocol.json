@@ -71,7 +71,10 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "Controleprotocol",
-				"_note": "CONFIG archetype — the controleprotocol is the governing audit framework (materiality base/amount, reference framework, adoption decision, validity window) that tolerance matrices and audit statements hang off. Native shillinq detail contract: config.fields[] render the protocol data; config.relatedCollections[] list the tolerance matrices defined under this protocol (ToleranceMatrix, FK protocol=@objectId). KEY+TOKEN: the prop is `relatedCollections` (a `relatedLists` block lands in $attrs and renders nothing), and the token is `@objectId`, NOT `@self.id` — `@self.id` is not a token resolveFilterTokens.js knows, so it passed through unresolved and the widget skipped the query. Controleprotocol has no flat business key in its payload and OCA\\Shillinq\\Service\\BadoControleprotocolService resolves `protocol` by object identity, so the child holds the protocol's UUID; and the sidebar carries an audit-trail tab. NO comms/files — a protocol is a policy record, not correspondence.",
+				"_note": "CONFIG archetype — the controleprotocol is the governing audit framework (materiality base/amount, reference framework, adoption decision, validity window) that tolerance matrices and audit statements hang off. Native shillinq detail contract: config.aggregations[] surface the materiality-amount currency KPI so an auditor sees the threshold first; config.fields[] render the protocol data; config.relatedCollections[] list the tolerance matrices defined under this protocol (ToleranceMatrix, FK protocol=@objectId). KEY+TOKEN: the prop is `relatedCollections` (a `relatedLists` block lands in $attrs and renders nothing), and the token is `@objectId`, NOT `@self.id` — `@self.id` is not a token resolveFilterTokens.js knows, so it passed through unresolved and the widget skipped the query. Controleprotocol has no flat business key in its payload and OCA\\Shillinq\\Service\\BadoControleprotocolService resolves `protocol` by object identity, so the child holds the protocol's UUID; and the sidebar carries an audit-trail tab. NO comms/files — a protocol is a policy record, not correspondence.",
+				"aggregations": [
+					{ "id": "materialityAmount", "title": "Materiality amount", "field": "materialityAmount", "metric": "value", "format": "currency" }
+				],
 				"fields": [
 					{ "key": "version", "label": "Version", "type": "string" },
 					{ "key": "auditYear", "label": "Audit Year", "type": "number" },
@@ -236,8 +239,22 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "AuditFinding",
-				"_note": "FINDING/CASE archetype — an audit finding pairs a sampled transaction with a lawfulness/fair-presentation classification, a monetary error and an auditor conclusion. Native shillinq detail contract: config.fields[] render the finding narrative (topic, type, classifications, severity, controller response, auditor conclusion, status); the sidebar carries a file-references tab for supporting evidence and an audit-trail tab for the immutable status history. NO comms.",
+				"_note": "FINDING/CASE archetype — an audit finding pairs a sampled transaction with a lawfulness/fair-presentation classification, a monetary error and an auditor conclusion. Native shillinq detail contract: config.aggregations[] surface the finding-amount currency KPI so its financial impact reads first; config.fields[] render the finding narrative (topic, type, classifications, severity, controller response, auditor conclusion, status); the sidebar carries a file-references tab for supporting evidence and an audit-trail tab for the immutable status history. NO comms.",
 				"widgets": [
+					{
+						"id": "kpi-findingAmount",
+						"title": "Finding amount",
+						"type": "stat",
+						"content": {
+							"label": "Finding amount",
+							"objectField": "amount",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
 					{
 						"id": "details",
 						"type": "data",
@@ -303,10 +320,18 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-findingAmount",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 6
 					}
