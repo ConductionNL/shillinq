@@ -83,14 +83,14 @@ async function dismissOverlays(page: Page): Promise<void> {
 	}
 }
 
-/** Run a detail page's header action: a button when it stands alone, else an entry of its Actions menu. */
+/** Run a detail page's header action: a button when it stands alone, else an entry of the page's More menu (the Actions buttons belong to its widgets). */
 async function runHeaderAction(page: Page, name: RegExp): Promise<void> {
 	const button = page.getByRole('button', { name }).first()
 	if (await button.isVisible().catch(() => false)) {
 		await button.click()
 		return
 	}
-	await page.getByTestId('cn-detail-page').getByRole('button', { name: /^(Actions|Acties)$/i }).first().click()
+	await page.getByTestId('cn-detail-page').getByRole('button', { name: /^(More|Meer)$/i }).first().click()
 	await page.getByRole('menuitem', { name }).first().click()
 }
 
