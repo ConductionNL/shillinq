@@ -220,9 +220,19 @@ class SalesOrderInvoicingService {
 			throw new SalesOrderRefusedException(template: 'Confirm order %1$s before you invoice it.', parameters: [$orderNumber]);
 		}
 
-		$customerId = trim((string)($order['counterpartyId'] ?? ''));
-		if ($customerId === '') {
+		$counterparty = trim((string)($order['counterpartyId'] ?? ''));
+		if ($counterparty === '') {
 			throw new SalesOrderRefusedException(template: 'Order %1$s has no customer to invoice.', parameters: [$orderNumber]);
+		}
+
+		// ARInvoice.customerId holds the CustomerMaster's uuid; the order may
+		// name its customer by the customer's key (the quote's reference).
+		$customerId = $this->customerOf(counterparty: $counterparty, administrationId: $administrationId);
+		if ($customerId === null) {
+			throw new SalesOrderRefusedException(
+				template: 'Order %1$s names customer %2$s, which is not a customer of this administration.',
+				parameters: [$orderNumber, $counterparty]
+			);
 		}
 
 		$orderLines = $this->records(schema: 'OrderLine', filters: ['orderId' => (string)$order['id']], sortBy: 'lineNumber');
@@ -305,6 +315,31 @@ class SalesOrderInvoicingService {
 		return $record;
 
 	}//end inAdministration()
+
+	/**
+	 * The uuid of the administration's customer an order names, by uuid or customer key.
+	 *
+	 * @param string $counterparty     The order's counterpartyId.
+	 * @param string $administrationId The administration.
+	 *
+	 * @return string|null The CustomerMaster uuid, or null when it is not a customer of the administration.
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#requirement-a-confirmed-sales-order-becomes-a-draft-invoice-req-qti-003
+	 */
+	private function customerOf(string $counterparty, string $administrationId): ?string {
+		try {
+			$customer = $this->findRecord(schema: 'CustomerMaster', id: $counterparty, fallbackProperty: 'customerId');
+		} catch (OutOfBoundsException) {
+			return null;
+		}
+
+		if ((string)($customer['administrationId'] ?? '') !== $administrationId) {
+			return null;
+		}
+
+		return (string)$customer['id'];
+
+	}//end customerOf()
 
 	/**
 	 * One record of a schema by uuid or business key.

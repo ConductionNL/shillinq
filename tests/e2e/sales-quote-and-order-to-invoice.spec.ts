@@ -52,6 +52,8 @@ const HEADERS = { 'OCS-APIRequest': 'true' }
 const RUN = `${Date.now().toString(36)}`
 const QUOTE_NUMBER = `Q-2026-031-E2E-${RUN}`
 const CUSTOMER = 'Bakkerij De Korenaar'
+// The quote names its customer by the CustomerMaster's key; the run files its own customer.
+const CUSTOMER_KEY = `KORENAAR-E2E-${Date.now().toString(36)}`
 
 /** An OpenRegister object as the list and item endpoints answer it. */
 interface RegisterObject {
@@ -132,7 +134,7 @@ async function list(request: APIRequestContext, schema: string, field: string, v
 async function quoteWithLines(request: APIRequestContext, administrationId: string, quoteNumber: string, status: string): Promise<string> {
 	const quoteId = await create(request, 'Quote', {
 		quoteNumber,
-		customerReference: CUSTOMER,
+		customerReference: CUSTOMER_KEY,
 		currency: 'EUR',
 		administrationId,
 		status,
@@ -148,9 +150,19 @@ test.describe.serial('sales-quote-and-order-to-invoice: quote to order to invoic
 	let acceptedQuoteId = ''
 	let orderId = ''
 	let orderNumber = ''
+	let customerUuid = ''
 
 	test.beforeAll(async ({ request }) => {
 		administrationId = await activeAdministration(request)
+		if (administrationId !== '') {
+			customerUuid = await create(request, 'CustomerMaster', {
+				administrationId,
+				customerId: CUSTOMER_KEY,
+				legalName: CUSTOMER,
+				email: 'e2e-korenaar@example.invalid',
+				lifecycleState: 'active',
+			})
+		}
 	})
 
 	test.afterAll(async ({ request }) => {
@@ -164,7 +176,7 @@ test.describe.serial('sales-quote-and-order-to-invoice: quote to order to invoic
 			}
 			made.push({ schema: 'OrderPrimitive', id: orderId })
 		}
-		const order = ['ARInvoice', 'OrderLine', 'OrderPrimitive', 'QuoteLine', 'Quote']
+		const order = ['ARInvoice', 'OrderLine', 'OrderPrimitive', 'QuoteLine', 'Quote', 'CustomerMaster']
 		made.sort((left, right) => order.indexOf(left.schema) - order.indexOf(right.schema))
 		for (const { schema, id } of made) {
 			await request.delete(`${OBJECTS}/${schema}/${id}`, { headers: HEADERS }).catch(() => {})
@@ -186,7 +198,7 @@ test.describe.serial('sales-quote-and-order-to-invoice: quote to order to invoic
 		orderNumber = String(order.orderNumber ?? '')
 		expect(order.orderType).toBe('sales')
 		expect(order.state).toBe('draft')
-		expect(order.counterpartyId, 'the same customer').toBe(CUSTOMER)
+		expect(order.counterpartyId, 'the same customer').toBe(CUSTOMER_KEY)
 		expect(order.sourceQuote, 'the order names its source quote').toBe(acceptedQuoteId)
 		expect(orderNumber).toBe(`SO-${QUOTE_NUMBER}`)
 
@@ -260,7 +272,7 @@ test.describe.serial('sales-quote-and-order-to-invoice: quote to order to invoic
 		const invoice = await read(request, 'ARInvoice', invoiceId)
 		expect(invoice.lifecycleState).toBe('draft')
 		expect(invoice.salesOrder).toBe(orderId)
-		expect(invoice.customerId).toBe(CUSTOMER)
+		expect(invoice.customerId, 'the invoice names the customer by its uuid').toBe(customerUuid)
 		const lines = (invoice.invoiceLines as InvoiceLine[])
 			.map((line) => ({ itemName: line.itemName, quantity: Number(line.quantity), netPrice: Number(line.netPrice) }))
 			.sort((left, right) => left.itemName.localeCompare(right.itemName))
