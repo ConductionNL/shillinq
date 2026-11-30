@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -81,10 +82,10 @@ final class GuardObjectLookup {
 	 * @return array<string,mixed>|null The row, or null.
 	 */
 	private function find(GuardSubject $subject): array|null {
-		$results = $this->objectService
+		$results = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema($subject->schema)
-			->findAll(['filters' => ['id' => $subject->id]]);
+			->findAll(['filters' => ['id' => $subject->id]]));
 
 		foreach ($results as $result) {
 			if (is_array($result) === true) {

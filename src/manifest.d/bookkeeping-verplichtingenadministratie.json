@@ -71,55 +71,178 @@
 				"register": "shillinq",
 				"schema": "Commitment",
 				"_note": "COMMITMENT (the parent obligation an organisation enters into — a purchase order/contract encumbrance). The body pairs the commitment header (amounts, term, BTW, applied mandate) with its three child registers, all filtered on `verplichting`: the budget lines (CommitmentLine) that break it down per GL/programme with delivered/invoiced/paid running balances, the movements (CommitmentMovement) that draw it down over time, and the approval steps (ApprovalStep) that authorise it. This is the encumbrance-tracking view. No comms leaves; audit trail sidebar records mandate overrides and amount changes.",
-				"fields": [
-					{"key": "commitmentNumber", "label": "Number", "type": "string"},
-					{"key": "kind", "label": "Kind", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "commencementDate", "label": "Start date", "type": "string"},
-					{"key": "term_from", "label": "Term from", "type": "string"},
-					{"key": "term_to", "label": "Term until", "type": "string"},
-					{"key": "total_amount_excl_vat", "label": "Total amount (excl. BTW)", "type": "number"},
-					{"key": "total_amount_incl_vat", "label": "Total amount (incl. BTW)", "type": "number"},
-					{"key": "currency", "label": "Currency", "type": "string"},
-					{"key": "vat_regime", "label": "BTW regime", "type": "string"},
-					{"key": "mandate_applied", "label": "Mandate", "type": "string"},
-					{"key": "override_reason", "label": "Override reason", "type": "string"},
-					{"key": "internal_reference", "label": "Internal reference", "type": "string"},
-					{"key": "sourceReference", "label": "Source reference", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"commitmentNumber",
+								"kind",
+								"status",
+								"commencementDate",
+								"term_from",
+								"term_to",
+								"total_amount_excl_vat",
+								"total_amount_incl_vat",
+								"currency",
+								"vat_regime",
+								"mandate_applied",
+								"override_reason",
+								"internal_reference",
+								"sourceReference"
+							],
+							"overrides": {
+								"commitmentNumber": {
+									"order": 1,
+									"label": "Number"
+								},
+								"kind": {
+									"order": 2,
+									"label": "Kind"
+								},
+								"status": {
+									"order": 3,
+									"label": "Status"
+								},
+								"commencementDate": {
+									"order": 4,
+									"label": "Start date"
+								},
+								"term_from": {
+									"order": 5,
+									"label": "Term from"
+								},
+								"term_to": {
+									"order": 6,
+									"label": "Term until"
+								},
+								"total_amount_excl_vat": {
+									"order": 7,
+									"label": "Total amount (excl. BTW)"
+								},
+								"total_amount_incl_vat": {
+									"order": 8,
+									"label": "Total amount (incl. BTW)"
+								},
+								"currency": {
+									"order": 9,
+									"label": "Currency"
+								},
+								"vat_regime": {
+									"order": 10,
+									"label": "BTW regime"
+								},
+								"mandate_applied": {
+									"order": 11,
+									"label": "Mandate"
+								},
+								"override_reason": {
+									"order": 12,
+									"label": "Override reason"
+								},
+								"internal_reference": {
+									"order": 13,
+									"label": "Internal reference"
+								},
+								"sourceReference": {
+									"order": 14,
+									"label": "Source reference"
+								}
+							}
+						}
+					}
 				],
-				"relatedObjects": [
+				"layout": [
 					{
-						"id": "lines",
-						"label": "Commitment lines",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "CommitmentLine",
-							"filterField": "commitment",
-							"columns": ["ruleNumber", "description", "amount_excl_vat", "delivered_amount", "invoiced_amount", "restant_verplicht"]
-						}
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				],
+				"relatedCollections": [
+					{
+						"title": "Commitment lines",
+						"register": "shillinq",
+						"schema": "CommitmentLine",
+						"filter": {
+							"commitment": "@object.commitmentNumber"
+						},
+						"columns": [
+							{
+								"key": "ruleNumber"
+							},
+							{
+								"key": "description"
+							},
+							{
+								"key": "amount_excl_vat"
+							},
+							{
+								"key": "delivered_amount"
+							},
+							{
+								"key": "invoiced_amount"
+							},
+							{
+								"key": "restant_verplicht"
+							}
+						]
 					},
 					{
-						"id": "movements",
-						"label": "Movements",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "CommitmentMovement",
-							"filterField": "commitment",
-							"columns": ["date", "kind", "amount", "related_invoice", "journalEntry"]
-						}
+						"title": "Movements",
+						"register": "shillinq",
+						"schema": "CommitmentMovement",
+						"filter": {
+							"commitment": "@object.commitmentNumber"
+						},
+						"columns": [
+							{
+								"key": "date"
+							},
+							{
+								"key": "kind"
+							},
+							{
+								"key": "amount"
+							},
+							{
+								"key": "related_invoice"
+							},
+							{
+								"key": "journalEntry"
+							}
+						]
 					},
 					{
-						"id": "approvals",
-						"label": "Approvals",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "ApprovalStep",
-							"filterField": "commitment",
-							"columns": ["stepNumber", "role_required", "assigned_in", "status", "handled_on"]
-						}
+						"title": "Approvals",
+						"register": "shillinq",
+						"schema": "ApprovalStep",
+						"filter": {
+							"commitment": "@object.commitmentNumber"
+						},
+						"columns": [
+							{
+								"key": "stepNumber"
+							},
+							{
+								"key": "role_required"
+							},
+							{
+								"key": "assigned_in"
+							},
+							{
+								"key": "status"
+							},
+							{
+								"key": "handled_on"
+							}
+						]
 					}
 				],
 				"indexRoute": "CommitmentsRegister",
@@ -181,17 +304,79 @@
 				"register": "shillinq",
 				"schema": "SpendingMandate",
 				"_note": "MANDATE (the authority definition that governs who may enter commitments and up to what amount). The body is the rule: holder + holder type, maximum amount, whether it is an override mandate, the second-signature threshold, validity window and the decision that adopted it. A config record with no children of its own; no comms. The audit trail sidebar is critical — a mandate is a delegated-authority control, so every change to its limits or holder must be traceable.",
-				"fields": [
-					{"key": "mandateCode", "label": "Code", "type": "string"},
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "houder", "label": "Holder", "type": "string"},
-					{"key": "houder_type", "label": "Holder type", "type": "string"},
-					{"key": "maximumAmount", "label": "Maximum amount", "type": "number"},
-					{"key": "is_override", "label": "Override mandate", "type": "boolean"},
-					{"key": "required_second_signature_above", "label": "Second signature above", "type": "number"},
-					{"key": "valid_from", "label": "Valid from", "type": "string"},
-					{"key": "valid_to", "label": "Valid until", "type": "string"},
-					{"key": "determined_at", "label": "Adopted by", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"mandateCode",
+								"name",
+								"houder",
+								"houder_type",
+								"maximumAmount",
+								"is_override",
+								"required_second_signature_above",
+								"valid_from",
+								"valid_to",
+								"determined_at"
+							],
+							"overrides": {
+								"mandateCode": {
+									"order": 1,
+									"label": "Code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"houder": {
+									"order": 3,
+									"label": "Holder"
+								},
+								"houder_type": {
+									"order": 4,
+									"label": "Holder type"
+								},
+								"maximumAmount": {
+									"order": 5,
+									"label": "Maximum amount"
+								},
+								"is_override": {
+									"order": 6,
+									"label": "Override mandate"
+								},
+								"required_second_signature_above": {
+									"order": 7,
+									"label": "Second signature above"
+								},
+								"valid_from": {
+									"order": 8,
+									"label": "Valid from"
+								},
+								"valid_to": {
+									"order": 9,
+									"label": "Valid until"
+								},
+								"determined_at": {
+									"order": 10,
+									"label": "Adopted by"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"indexRoute": "Mandates",
 				"sidebarProps": {
@@ -244,15 +429,69 @@
 				"register": "shillinq",
 				"schema": "ApprovalStep",
 				"_note": "APPROVAL STEP (one node in a commitment's authorisation chain). The body is the step: which commitment, step number, required role, assignee, current status, when it was handled, the remark, and whether a signature is required. A single workflow item with no children; no comms. The audit trail sidebar is the sign-off evidence — approvals must be individually traceable for segregation-of-duties.",
-				"fields": [
-					{"key": "commitment", "label": "Commitment", "type": "string"},
-					{"key": "stepNumber", "label": "Step", "type": "number"},
-					{"key": "role_required", "label": "Role required", "type": "string"},
-					{"key": "assigned_in", "label": "Assigned to", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "handled_on", "label": "Handled on", "type": "string"},
-					{"key": "remark", "label": "Remark", "type": "string"},
-					{"key": "required_signature", "label": "Signature required", "type": "boolean"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"commitment",
+								"stepNumber",
+								"role_required",
+								"assigned_in",
+								"status",
+								"handled_on",
+								"remark",
+								"required_signature"
+							],
+							"overrides": {
+								"commitment": {
+									"order": 1,
+									"label": "Commitment"
+								},
+								"stepNumber": {
+									"order": 2,
+									"label": "Step"
+								},
+								"role_required": {
+									"order": 3,
+									"label": "Role required"
+								},
+								"assigned_in": {
+									"order": 4,
+									"label": "Assigned to"
+								},
+								"status": {
+									"order": 5,
+									"label": "Status"
+								},
+								"handled_on": {
+									"order": 6,
+									"label": "Handled on"
+								},
+								"remark": {
+									"order": 7,
+									"label": "Remark"
+								},
+								"required_signature": {
+									"order": 8,
+									"label": "Signature required"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "ApprovalSteps",
 				"sidebarProps": {

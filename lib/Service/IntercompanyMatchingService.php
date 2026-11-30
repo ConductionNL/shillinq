@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -217,16 +218,17 @@ class IntercompanyMatchingService {
 	 * @return void
 	 */
 	private function loadSides(IntercompanyMatchRun $run): void {
-		$relations = $this->objectService()
+		// OpenRegister hands back entity rows; ObjectRows reads them as their fields.
+		$relations = ObjectRows::all(rows: $this->objectService()
 			->setRegister($run->register)
 			->setSchema('IntercompanyRelation')
-			->findAll(['filters' => ['relationId' => $run->relationId]]);
+			->findAll(['filters' => ['relationId' => $run->relationId]]));
 		$run->relation = ($relations[0] ?? []);
 
-		$transactions = $this->objectService()
+		$transactions = ObjectRows::all(rows: $this->objectService()
 			->setRegister($run->register)
 			->setSchema('IntercompanyTransaction')
-			->findAll(['filters' => ['relationId' => $run->relationId]]);
+			->findAll(['filters' => ['relationId' => $run->relationId]]));
 
 		$run->sides = $this->splitSides(
 			transactions: $transactions,
@@ -321,10 +323,10 @@ class IntercompanyMatchingService {
 	 * @return array<int,string> The other matched period ids.
 	 */
 	private function otherMatchedPeriods(IntercompanyMatchRun $run): array {
-		$existingMatches = $this->objectService()
+		$existingMatches = ObjectRows::all(rows: $this->objectService()
 			->setRegister($run->register)
 			->setSchema('IntercompanyMatch')
-			->findAll(['filters' => ['relationId' => $run->relationId]]);
+			->findAll(['filters' => ['relationId' => $run->relationId]]));
 
 		$periodIds = [];
 		foreach ($existingMatches as $existingMatch) {
@@ -541,15 +543,15 @@ class IntercompanyMatchingService {
 			$objectService = $this->objectService();
 			$register = $this->register();
 
-			$priorMatches = $objectService
+			$priorMatches = ObjectRows::all(rows: $objectService
 				->setRegister($register)
 				->setSchema('IntercompanyMatch')
-				->findAll(['filters' => ['relationId' => $relationId, 'periodId' => $priorPeriodId]]);
+				->findAll(['filters' => ['relationId' => $relationId, 'periodId' => $priorPeriodId]]));
 
-			$currentMatches = $objectService
+			$currentMatches = ObjectRows::all(rows: $objectService
 				->setRegister($register)
 				->setSchema('IntercompanyMatch')
-				->findAll(['filters' => ['relationId' => $relationId, 'periodId' => $currentPeriodId]]);
+				->findAll(['filters' => ['relationId' => $relationId, 'periodId' => $currentPeriodId]]));
 
 			// No prior period to roll forward from — trivially consistent.
 			if ($priorMatches === []) {

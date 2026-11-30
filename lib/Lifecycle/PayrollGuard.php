@@ -45,6 +45,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -254,10 +255,10 @@ class PayrollGuard {
 	private function employeeAllowsPayroll(string $employeeId, string $periodStartDate): bool {
 		$register = $this->resolveRegister();
 
-		$employees = $this->objectService
+		$employees = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('payrollEmployee')
-			->findAll(['filters' => ['id' => $employeeId]]);
+			->findAll(['filters' => ['id' => $employeeId]]));
 
 		foreach ($employees as $employee) {
 			if (is_array($employee) === false) {
@@ -322,10 +323,10 @@ class PayrollGuard {
 
 		$register = $this->resolveRegister();
 
-		$payrolls = $this->objectService
+		$payrolls = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Payroll')
-			->findAll(['filters' => ['id' => $payrollId]]);
+			->findAll(['filters' => ['id' => $payrollId]]));
 
 		foreach ($payrolls as $payroll) {
 			if (is_array($payroll) === true) {

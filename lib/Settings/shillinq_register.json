@@ -1736,6 +1736,22 @@
           "legalBasis",
           "effectiveFrom"
         ],
+        "x-openregister-validations": {
+          "customRetentionNotBelowStatutory": {
+            "condition": {
+              "and": [
+                { "!=": [{ "var": "customRetentionYears" }, null] },
+                { "<": [{ "var": "customRetentionYears" }, { "var": "retentionYears" }] }
+              ]
+            },
+            "severity": "refuse",
+            "message": {
+              "en": "The custom retention period cannot be shorter than the statutory retention period. Operators may extend retention, not shorten it below the Archiefwet minimum.",
+              "nl": "De eigen bewaartermijn kan niet korter zijn dan de wettelijke bewaartermijn. Een beheerder mag de bewaartermijn verlengen, niet inkorten tot onder het minimum van de Archiefwet."
+            },
+            "properties": ["customRetentionYears", "retentionYears"]
+          }
+        },
         "x-openregister-calculations": {
           "daysUntilRetention": {
             "materialise": true,
@@ -1870,11 +1886,6 @@
             "type": "integer",
             "description": "Operator-defined extension of the statutory retention period (archiefverordening override). MUST be >= retentionYears: operators may extend retention but NEVER shorten below the Archiefwet floor.",
             "minimum": 0,
-            "x-openregister-validation": {
-              "rule": "gte_field",
-              "field": "retentionYears",
-              "message": "customRetentionYears MUST be >= retentionYears. Operators may extend retention but not shorten it below the statutory minimum (Archiefwet 1995 + REQ-ARC-004)."
-            },
             "example": 10,
             "title": "Custom Retention Years"
           },
@@ -3597,7 +3608,7 @@
       "FixedAsset": {
         "slug": "FixedAsset",
         "icon": "OfficeBuildingOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Fixed Asset",
         "description": "A capitalised tangible or intangible business asset with declarative depreciation rules, parallel commercial/fiscal streams, and a managed lifecycle (proposed → active → disposed → archived). Depreciation values are derived on demand: no materialised schedule table.",
         "type": "object",
@@ -3795,9 +3806,8 @@
           },
           "administrationId": {
             "type": "string",
-            "format": "uuid",
             "$ref": "Administration",
-            "description": "Reference to the Administration owning this asset. Scopes uniqueness of assetNumber.",
+            "description": "Reference to the Administration owning this asset (its administration id, as every other schema holds it). Scopes uniqueness of assetNumber.",
             "example": "adm-1",
             "title": "Administration ID"
           }

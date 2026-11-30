@@ -47,6 +47,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Guards `void` transitions — the object's `glTransactionId` must resolve to
@@ -105,7 +106,8 @@ class GLReversalGuard {
 				return false;
 			}
 
-			$transaction = (array)$found[0];
+			// OpenRegister hands back entity rows; a bare (array) cast reads none of their fields.
+			$transaction = (ObjectRows::all(rows: $found)[0] ?? []);
 			return (string)($transaction['state'] ?? '') === 'reversed';
 		} catch (\Throwable $e) {
 			$this->logger->error(

@@ -140,9 +140,11 @@ test.describe(`l10n browser catalogue (${APP_ID})`, () => {
 			if (!bundle) return { registered: false as const, keys: 0 }
 
 			// A key whose translation differs from itself — the only kind that can
-			// tell a working lookup apart from the identity fallback.
+			// tell a working lookup apart from the identity fallback. Plural
+			// entries (`_one_::_other_` keys with an array of forms) resolve
+			// through n(), not t(), so only singular string entries qualify.
 			const translated =
-				Object.keys(bundle).find((k) => bundle[k] !== k) || null
+				Object.keys(bundle).find((k) => typeof bundle[k] === 'string' && bundle[k] !== k) || null
 			const translate = w.OC?.L10N?.translate || w.t
 			return {
 				registered: true as const,

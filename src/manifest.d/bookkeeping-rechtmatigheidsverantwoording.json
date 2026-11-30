@@ -75,19 +75,89 @@
 				"register": "shillinq",
 				"schema": "Rechtmatigheidstoets",
 				"_note": "ASSESSMENT record (a single lawfulness test against one journal entry/criterion). The body is the test itself — criterion, outcome, assessor, substantiation, the amount at stake, the rule reference and any finding it produced — everything a reviewer needs to defend the judgement, with the supporting-documents reference (bewijsstukken) inline. No comms leaves (a compliance test is not correspondence); the audit trail sidebar is the who-tested-what record that underpins the accountant's opinion.",
-				"fields": [
-					{ "key": "journalEntry", "label": "Journal entry", "type": "string" },
-					{ "key": "criterium", "label": "Criterion", "type": "string" },
-					{ "key": "uitkomst", "label": "Outcome", "type": "string" },
-					{ "key": "toetstype", "label": "Assessment type", "type": "string" },
-					{ "key": "testDate", "label": "Assessment date", "type": "string" },
-					{ "key": "toetser", "label": "Assessor", "type": "string" },
-					{ "key": "substantiation", "label": "Substantiation", "type": "string" },
-					{ "key": "amount_involved", "label": "Amount", "type": "string" },
-					{ "key": "supportingDocuments", "label": "Supporting documents", "type": "string" },
-					{ "key": "ruleReference", "label": "Rule reference", "type": "string" },
-					{ "key": "lawfulnessFinding", "label": "Finding", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"journalEntry",
+								"criterium",
+								"uitkomst",
+								"toetstype",
+								"testDate",
+								"toetser",
+								"substantiation",
+								"amount_involved",
+								"supportingDocuments",
+								"ruleReference",
+								"lawfulnessFinding",
+								"status"
+							],
+							"overrides": {
+								"journalEntry": {
+									"order": 1,
+									"label": "Journal entry"
+								},
+								"criterium": {
+									"order": 2,
+									"label": "Criterion"
+								},
+								"uitkomst": {
+									"order": 3,
+									"label": "Outcome"
+								},
+								"toetstype": {
+									"order": 4,
+									"label": "Assessment type"
+								},
+								"testDate": {
+									"order": 5,
+									"label": "Assessment date"
+								},
+								"toetser": {
+									"order": 6,
+									"label": "Assessor"
+								},
+								"substantiation": {
+									"order": 7,
+									"label": "Substantiation"
+								},
+								"amount_involved": {
+									"order": 8,
+									"label": "Amount"
+								},
+								"supportingDocuments": {
+									"order": 9,
+									"label": "Supporting documents"
+								},
+								"ruleReference": {
+									"order": 10,
+									"label": "Rule reference"
+								},
+								"lawfulnessFinding": {
+									"order": 11,
+									"label": "Finding"
+								},
+								"status": {
+									"order": 12,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"indexRoute": "Rechtmatigheidstoetsing",
 				"sidebarProps": {
@@ -143,20 +213,94 @@
 				"register": "shillinq",
 				"schema": "Rechtmatigheidsbevinding",
 				"_note": "FINDING (a booked error or uncertainty that rolls up into the lawfulness paragraph). The body quantifies the finding — error vs uncertainty amount, criterion, programme, financial year — and captures cause, measure and the responsible portfolio holder, plus the linked correction entry that resolves it. This is the remediation view. No comms leaves; the audit trail sidebar tracks status from open to resolved.",
-				"fields": [
-					{ "key": "findingNumber", "label": "Finding number", "type": "string" },
-					{ "key": "kind", "label": "Kind", "type": "string" },
-					{ "key": "criterium", "label": "Criterion", "type": "string" },
-					{ "key": "amount_error", "label": "Error amount", "type": "string" },
-					{ "key": "amount_uncertainty", "label": "Uncertainty amount", "type": "string" },
-					{ "key": "financialYear", "label": "Financial year", "type": "string" },
-					{ "key": "programme", "label": "Programme", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "cause", "label": "Cause", "type": "string" },
-					{ "key": "measure", "label": "Measure", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "responsible_portfolio_holder", "label": "Portfolio holder", "type": "string" },
-					{ "key": "correction_entry_id", "label": "Linked correction entry", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"findingNumber",
+								"kind",
+								"criterium",
+								"amount_error",
+								"amount_uncertainty",
+								"financialYear",
+								"programme",
+								"description",
+								"cause",
+								"measure",
+								"status",
+								"responsible_portfolio_holder",
+								"correction_entry_id"
+							],
+							"overrides": {
+								"findingNumber": {
+									"order": 1,
+									"label": "Finding number"
+								},
+								"kind": {
+									"order": 2,
+									"label": "Kind"
+								},
+								"criterium": {
+									"order": 3,
+									"label": "Criterion"
+								},
+								"amount_error": {
+									"order": 4,
+									"label": "Error amount"
+								},
+								"amount_uncertainty": {
+									"order": 5,
+									"label": "Uncertainty amount"
+								},
+								"financialYear": {
+									"order": 6,
+									"label": "Financial year"
+								},
+								"programme": {
+									"order": 7,
+									"label": "Programme"
+								},
+								"description": {
+									"order": 8,
+									"label": "Description"
+								},
+								"cause": {
+									"order": 9,
+									"label": "Cause"
+								},
+								"measure": {
+									"order": 10,
+									"label": "Measure"
+								},
+								"status": {
+									"order": 11,
+									"label": "Status"
+								},
+								"responsible_portfolio_holder": {
+									"order": 12,
+									"label": "Portfolio holder"
+								},
+								"correction_entry_id": {
+									"order": 13,
+									"label": "Linked correction entry"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"indexRoute": "Bevindingen",
 				"sidebarProps": {
@@ -210,16 +354,74 @@
 				"register": "shillinq",
 				"schema": "Tolerantiegrens",
 				"_note": "CONFIG threshold (the council-adopted error/uncertainty tolerance for a financial year — the pass/fail line for the whole lawfulness paragraph). The body is the definition: percentages, calculation basis, the council decision that adopted it and its validity window. No transactions, no comms. The audit trail sidebar matters because the threshold is politically adopted; changing it retroactively alters whether a year passes.",
-				"fields": [
-					{ "key": "financialYear", "label": "Financial year", "type": "string" },
-					{ "key": "fout_percentage", "label": "Error %", "type": "string" },
-					{ "key": "uncertainty_percentage", "label": "Uncertainty %", "type": "string" },
-					{ "key": "determined_at_council_resolution", "label": "Council decision", "type": "string" },
-					{ "key": "determined_on", "label": "Adopted on", "type": "string" },
-					{ "key": "valid_from", "label": "Valid from", "type": "string" },
-					{ "key": "valid_to", "label": "Valid until", "type": "string" },
-					{ "key": "calculationBasis", "label": "Calculation basis", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"financialYear",
+								"fout_percentage",
+								"uncertainty_percentage",
+								"determined_at_council_resolution",
+								"determined_on",
+								"valid_from",
+								"valid_to",
+								"calculationBasis",
+								"status"
+							],
+							"overrides": {
+								"financialYear": {
+									"order": 1,
+									"label": "Financial year"
+								},
+								"fout_percentage": {
+									"order": 2,
+									"label": "Error %"
+								},
+								"uncertainty_percentage": {
+									"order": 3,
+									"label": "Uncertainty %"
+								},
+								"determined_at_council_resolution": {
+									"order": 4,
+									"label": "Council decision"
+								},
+								"determined_on": {
+									"order": 5,
+									"label": "Adopted on"
+								},
+								"valid_from": {
+									"order": 6,
+									"label": "Valid from"
+								},
+								"valid_to": {
+									"order": 7,
+									"label": "Valid until"
+								},
+								"calculationBasis": {
+									"order": 8,
+									"label": "Calculation basis"
+								},
+								"status": {
+									"order": 9,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"indexRoute": "Toleranties",
 				"sidebarProps": {
@@ -272,18 +474,84 @@
 				"register": "shillinq",
 				"schema": "Rechtmatigheidsparagraaf",
 				"_note": "REPORT (the year-end lawfulness paragraph adopted by the executive and handled by the council — the formal statement that summed errors/uncertainties stayed within tolerance). The body is the roll-up: total expenses base, tolerance thresholds, total identified errors and uncertainties, the within-tolerance verdict, the executive statement text, and the adoption/handling dates. It is a computed summary of the findings, so no child object-list. No comms. The audit trail sidebar is the adoption record.",
-				"fields": [
-					{ "key": "financialYear", "label": "Financial year", "type": "string" },
-					{ "key": "total_expenses_including_reserve_movements", "label": "Total expenses incl. reserve movements", "type": "string" },
-					{ "key": "tolerance_error_amount", "label": "Tolerance threshold error (amount)", "type": "string" },
-					{ "key": "tolerance_uncertainty_amount", "label": "Tolerance threshold uncertainty (amount)", "type": "string" },
-					{ "key": "total_identified_errors", "label": "Total identified errors", "type": "string" },
-					{ "key": "total_identified_uncertainties", "label": "Total identified uncertainties", "type": "string" },
-					{ "key": "within_tolerance", "label": "Within tolerance", "type": "string" },
-					{ "key": "declaration_college", "label": "Executive statement", "type": "string" },
-					{ "key": "determined_by_college_on", "label": "Adopted by executive on", "type": "string" },
-					{ "key": "handled_in_council_on", "label": "Handled by council on", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"financialYear",
+								"total_expenses_including_reserve_movements",
+								"tolerance_error_amount",
+								"tolerance_uncertainty_amount",
+								"total_identified_errors",
+								"total_identified_uncertainties",
+								"within_tolerance",
+								"declaration_college",
+								"determined_by_college_on",
+								"handled_in_council_on",
+								"status"
+							],
+							"overrides": {
+								"financialYear": {
+									"order": 1,
+									"label": "Financial year"
+								},
+								"total_expenses_including_reserve_movements": {
+									"order": 2,
+									"label": "Total expenses incl. reserve movements"
+								},
+								"tolerance_error_amount": {
+									"order": 3,
+									"label": "Tolerance threshold error (amount)"
+								},
+								"tolerance_uncertainty_amount": {
+									"order": 4,
+									"label": "Tolerance threshold uncertainty (amount)"
+								},
+								"total_identified_errors": {
+									"order": 5,
+									"label": "Total identified errors"
+								},
+								"total_identified_uncertainties": {
+									"order": 6,
+									"label": "Total identified uncertainties"
+								},
+								"within_tolerance": {
+									"order": 7,
+									"label": "Within tolerance"
+								},
+								"declaration_college": {
+									"order": 8,
+									"label": "Executive statement"
+								},
+								"determined_by_college_on": {
+									"order": 9,
+									"label": "Adopted by executive on"
+								},
+								"handled_in_council_on": {
+									"order": 10,
+									"label": "Handled by council on"
+								},
+								"status": {
+									"order": 11,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"indexRoute": "Rechtmatigheidsparagraaf",
 				"sidebarProps": {

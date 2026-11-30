@@ -54,35 +54,207 @@
 				"_note": "A single week in the 13-week ZZP cashflow forecast: a REPORT row aggregating projected/actual AR inflows, AP + recurring outflows (rent, DGA salary, BTW, IB), the net change and the resulting closing balance against the buffer status. Body leads with opening/closing balances and the inflow/outflow breakdown; four currency KPIs (total inflows, total outflows, net change, closing balance) headline the liquidity picture, and the sibling weeks of the same horizon are listed so the treasurer can walk the runway. No comms — a forecast ledger row; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "CashflowWeek",
-				"aggregations": [
-					{"id": "totalInflows", "title": "Total inflows", "field": "inflows_total", "metric": "value", "format": "currency"},
-					{"id": "totalOutflows", "title": "Total outflows", "field": "outflows_total", "metric": "value", "format": "currency"},
-					{"id": "netChange", "title": "Net change", "field": "netMovement", "metric": "value", "format": "currency"},
-					{"id": "closingBalance", "title": "Closing balance", "field": "closingBalance", "metric": "value", "format": "currency"}
+				"widgets": [
+					{
+						"id": "kpi-totalInflows",
+						"title": "Total inflows",
+						"type": "stat",
+						"content": {
+							"label": "Total inflows",
+							"objectField": "inflows_total",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-totalOutflows",
+						"title": "Total outflows",
+						"type": "stat",
+						"content": {
+							"label": "Total outflows",
+							"objectField": "outflows_total",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-netChange",
+						"title": "Net change",
+						"type": "stat",
+						"content": {
+							"label": "Net change",
+							"objectField": "netMovement",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-closingBalance",
+						"title": "Closing balance",
+						"type": "stat",
+						"content": {
+							"label": "Closing balance",
+							"objectField": "closingBalance",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"weekNumber",
+								"weekStart",
+								"weekEnd",
+								"openingBalance",
+								"inflows_ar_geprognosticeerd",
+								"inflows_pipeline",
+								"inflows_total",
+								"outflows_ap_geprognosticeerd",
+								"outflows_recurring_rent",
+								"outflows_recurring_dga_pay",
+								"outflows_vat_remittance",
+								"outflows_ib_assessment",
+								"outflows_total",
+								"netMovement",
+								"closingBalance",
+								"bufferStatus",
+								"administrationId"
+							],
+							"overrides": {
+								"weekNumber": {
+									"order": 1,
+									"label": "Week"
+								},
+								"weekStart": {
+									"order": 2,
+									"label": "Week start"
+								},
+								"weekEnd": {
+									"order": 3,
+									"label": "Week end"
+								},
+								"openingBalance": {
+									"order": 4,
+									"label": "Opening balance"
+								},
+								"inflows_ar_geprognosticeerd": {
+									"order": 5,
+									"label": "AR inflows (projected)"
+								},
+								"inflows_pipeline": {
+									"order": 6,
+									"label": "Pipeline inflows"
+								},
+								"inflows_total": {
+									"order": 7,
+									"label": "Total inflows"
+								},
+								"outflows_ap_geprognosticeerd": {
+									"order": 8,
+									"label": "AP outflows"
+								},
+								"outflows_recurring_rent": {
+									"order": 9,
+									"label": "Rent"
+								},
+								"outflows_recurring_dga_pay": {
+									"order": 10,
+									"label": "DGA salary"
+								},
+								"outflows_vat_remittance": {
+									"order": 11,
+									"label": "BTW settlement"
+								},
+								"outflows_ib_assessment": {
+									"order": 12,
+									"label": "IB assessment"
+								},
+								"outflows_total": {
+									"order": 13,
+									"label": "Total outflows"
+								},
+								"netMovement": {
+									"order": 14,
+									"label": "Net change"
+								},
+								"closingBalance": {
+									"order": 15,
+									"label": "Closing balance"
+								},
+								"bufferStatus": {
+									"order": 16,
+									"label": "Buffer status"
+								},
+								"administrationId": {
+									"order": 17,
+									"label": "Administration"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "weeknummer", "label": "Week", "type": "number" },
-					{ "key": "weekStart", "label": "Week start", "type": "string" },
-					{ "key": "weekEnd", "label": "Week end", "type": "string" },
-					{ "key": "openingBalance", "label": "Opening balance", "type": "number" },
-					{ "key": "inflows_ar_geprognosticeerd", "label": "AR inflows (projected)", "type": "number" },
-					{ "key": "inflows_pipeline", "label": "Pipeline inflows", "type": "number" },
-					{ "key": "inflows_total", "label": "Total inflows", "type": "number" },
-					{ "key": "outflows_ap_geprognosticeerd", "label": "AP outflows", "type": "number" },
-					{ "key": "outflows_recurring_huur", "label": "Rent", "type": "number" },
-					{ "key": "outflows_recurring_dga_pay", "label": "DGA salary", "type": "number" },
-					{ "key": "outflows_vat_remittance", "label": "BTW settlement", "type": "number" },
-					{ "key": "outflows_ib_assessment", "label": "IB assessment", "type": "number" },
-					{ "key": "outflows_total", "label": "Total outflows", "type": "number" },
-					{ "key": "netMovement", "label": "Net change", "type": "number" },
-					{ "key": "closingBalance", "label": "Closing balance", "type": "number" },
-					{ "key": "bufferStatus", "label": "Buffer status", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-totalInflows",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-totalOutflows",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-netChange",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-4",
+						"widgetId": "kpi-closingBalance",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 10
+					}
 				],
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.horizonId`, NOT `@objectId` — this is a SIBLING list (CashflowWeek filtered against CashflowWeek): both sides carry the same flat `horizonId` FK onto the parent CashflowForecastHorizon (example 'hor-2026-w22-adm1'), which is exactly what 'other weeks in this horizon' means. `@objectId` would resolve to THIS week's own UUID and match at most itself. Confirmed by OCA\\Shillinq\\BackgroundJob\\CrisisModeRefreshJob, which reads weeks back with `'filters' => ['horizonId' => $horizonId]`.",
 				"relatedCollections": [
 					{"title": "Other weeks in this horizon", "register": "shillinq", "schema": "CashflowWeek", "filter": {"horizonId": "@object.horizonId"}, "columns": [
-						{"key": "weeknummer", "label": "Week"},
+						{"key": "weekNumber", "label": "Week"},
 						{"key": "inflows_total", "label": "Inflows"},
 						{"key": "outflows_total", "label": "Outflows"},
 						{"key": "closingBalance", "label": "Closing balance"},
@@ -109,19 +281,89 @@
 				"_note": "A recurring cashflow line is CONFIG: a template (label, category, direction, frequency, day/month, standard amount, indexation rule, validity window, GL account) that the forecast engine expands into the weekly outflows/inflows. Body is a compact data card of the schedule and amount; no children, no comms. Audit trail in a sidebar tab so amount/schedule changes to the forecast basis are traceable.",
 				"register": "shillinq",
 				"schema": "CashflowRecurring",
-				"fields": [
-					{ "key": "label", "label": "Label", "type": "string" },
-					{ "key": "category", "label": "Category", "type": "string" },
-					{ "key": "direction", "label": "Direction", "type": "string" },
-					{ "key": "frequency", "label": "Frequency", "type": "string" },
-					{ "key": "dagFromMonth", "label": "Day of month", "type": "number" },
-					{ "key": "monthOfYear", "label": "Month of year", "type": "number" },
-					{ "key": "standardAmount", "label": "Amount", "type": "number" },
-					{ "key": "indexationRule", "label": "Indexation rule", "type": "string" },
-					{ "key": "validFrom", "label": "Valid from", "type": "string" },
-					{ "key": "validTo", "label": "Valid until", "type": "string" },
-					{ "key": "accountNumberExpense", "label": "GL account", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"label",
+								"category",
+								"direction",
+								"frequency",
+								"dagFromMonth",
+								"monthOfYear",
+								"standardAmount",
+								"indexationRule",
+								"validFrom",
+								"validTo",
+								"accountNumberExpense",
+								"administrationId"
+							],
+							"overrides": {
+								"label": {
+									"order": 1,
+									"label": "Label"
+								},
+								"category": {
+									"order": 2,
+									"label": "Category"
+								},
+								"direction": {
+									"order": 3,
+									"label": "Direction"
+								},
+								"frequency": {
+									"order": 4,
+									"label": "Frequency"
+								},
+								"dagFromMonth": {
+									"order": 5,
+									"label": "Day of month"
+								},
+								"monthOfYear": {
+									"order": 6,
+									"label": "Month of year"
+								},
+								"standardAmount": {
+									"order": 7,
+									"label": "Amount"
+								},
+								"indexationRule": {
+									"order": 8,
+									"label": "Indexation rule"
+								},
+								"validFrom": {
+									"order": 9,
+									"label": "Valid from"
+								},
+								"validTo": {
+									"order": 10,
+									"label": "Valid until"
+								},
+								"accountNumberExpense": {
+									"order": 11,
+									"label": "GL account"
+								},
+								"administrationId": {
+									"order": 12,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "CashflowRecurring",
@@ -143,17 +385,120 @@
 				"_note": "Buffer policy is CONFIG: it defines how the minimum cash buffer is computed (fixed amount, months-of-fixed-costs, or custom formula) and the pre-alert and critical thresholds the weekly forecast checks bufferStatus against. Body is a data card; the calculated buffer and its two alert thresholds are shown as currency KPIs so the ZZP'er sees the guardrails at a glance. No children, no comms; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "CashflowBufferPolicy",
-				"aggregations": [
-					{"id": "calculatedBuffer", "title": "Calculated buffer", "field": "berekendeBuffer", "metric": "value", "format": "currency"},
-					{"id": "preAlert", "title": "Pre-alert threshold", "field": "alertPreAlert", "metric": "value", "format": "currency"},
-					{"id": "critical", "title": "Critical threshold", "field": "alertLowerLimit", "metric": "value", "format": "currency"}
+				"widgets": [
+					{
+						"id": "kpi-calculatedBuffer",
+						"title": "Calculated buffer",
+						"type": "stat",
+						"content": {
+							"label": "Calculated buffer",
+							"objectField": "berekendeBuffer",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-preAlert",
+						"title": "Pre-alert threshold",
+						"type": "stat",
+						"content": {
+							"label": "Pre-alert threshold",
+							"objectField": "alertPreAlert",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-critical",
+						"title": "Critical threshold",
+						"type": "stat",
+						"content": {
+							"label": "Critical threshold",
+							"objectField": "alertLowerLimit",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"policy",
+								"berekendeBuffer",
+								"alertPreAlert",
+								"alertLowerLimit",
+								"administrationId"
+							],
+							"overrides": {
+								"policy": {
+									"order": 1,
+									"label": "Policy"
+								},
+								"berekendeBuffer": {
+									"order": 2,
+									"label": "Calculated buffer"
+								},
+								"alertPreAlert": {
+									"order": 3,
+									"label": "Pre-alert threshold"
+								},
+								"alertLowerLimit": {
+									"order": 4,
+									"label": "Critical threshold"
+								},
+								"administrationId": {
+									"order": 5,
+									"label": "Administration"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "policy", "label": "Policy", "type": "string" },
-					{ "key": "berekendeBuffer", "label": "Calculated buffer", "type": "number" },
-					{ "key": "alertVooralarm", "label": "Pre-alert threshold", "type": "number" },
-					{ "key": "alertOndergrens", "label": "Critical threshold", "type": "number" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-calculatedBuffer",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-preAlert",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-critical",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "CashflowBufferPolicy",
@@ -175,13 +520,59 @@
 				"_note": "A cashflow scenario is an analysis REPORT: a named what-if over the base horizon carrying a set of aanpassingen (adjustments) and the computed resultaat. Body leads with the name/description and creation date; the adjustments and result object render below via the data widget. No children FK, no comms; audit trail in a sidebar tab so scenario tweaks are traceable.",
 				"register": "shillinq",
 				"schema": "CashflowScenario",
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "aanpassingen", "label": "Adjustments", "type": "array" },
-					{ "key": "result", "label": "Result", "type": "object" },
-					{ "key": "createdAt", "label": "Created", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"description",
+								"aanpassingen",
+								"result",
+								"createdAt",
+								"administrationId"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"description": {
+									"order": 2,
+									"label": "Description"
+								},
+								"aanpassingen": {
+									"order": 3,
+									"label": "Adjustments"
+								},
+								"result": {
+									"order": 4,
+									"label": "Result"
+								},
+								"createdAt": {
+									"order": 5,
+									"label": "Created"
+								},
+								"administrationId": {
+									"order": 6,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "CashflowScenarios",
@@ -222,20 +613,148 @@
 				"_note": "The calibration report is a forecast-accuracy REPORT: MAPE error rates for AR, AP, recurring and tax predictions over a calibration period, plus the payment-behaviour and pipeline-conversion updates fed back into the model. Body leads with the period/generation stamp and the four MAPE fields; the accuracy metrics are surfaced as KPIs so the analyst sees at a glance where the model drifts. No comms; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "CashflowCalibrationReport",
-				"aggregations": [
-					{"id": "arMape", "title": "AR accuracy (MAPE)", "field": "ar_mape", "metric": "value", "format": "percent"},
-					{"id": "apMape", "title": "AP accuracy (MAPE)", "field": "ap_mape", "metric": "value", "format": "percent"},
-					{"id": "recurringMape", "title": "Recurring accuracy", "field": "recurring_mape", "metric": "value", "format": "percent"},
-					{"id": "taxMape", "title": "Tax accuracy", "field": "tax_mape", "metric": "value", "format": "percent"}
+				"widgets": [
+					{
+						"id": "kpi-arMape",
+						"title": "AR accuracy (MAPE)",
+						"type": "stat",
+						"content": {
+							"label": "AR accuracy (MAPE)",
+							"objectField": "ar_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "kpi-apMape",
+						"title": "AP accuracy (MAPE)",
+						"type": "stat",
+						"content": {
+							"label": "AP accuracy (MAPE)",
+							"objectField": "ap_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "kpi-recurringMape",
+						"title": "Recurring accuracy",
+						"type": "stat",
+						"content": {
+							"label": "Recurring accuracy",
+							"objectField": "recurring_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "kpi-taxMape",
+						"title": "Tax accuracy",
+						"type": "stat",
+						"content": {
+							"label": "Tax accuracy",
+							"objectField": "tax_mape",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"calibrationPeriod",
+								"generatedAt",
+								"ar_mape",
+								"ap_mape",
+								"recurring_mape",
+								"tax_mape",
+								"administrationId"
+							],
+							"overrides": {
+								"calibrationPeriod": {
+									"order": 1,
+									"label": "Period"
+								},
+								"generatedAt": {
+									"order": 2,
+									"label": "Generated at"
+								},
+								"ar_mape": {
+									"order": 3,
+									"label": "AR Accuracy (MAPE)"
+								},
+								"ap_mape": {
+									"order": 4,
+									"label": "AP Accuracy (MAPE)"
+								},
+								"recurring_mape": {
+									"order": 5,
+									"label": "Recurring Costs Accuracy"
+								},
+								"tax_mape": {
+									"order": 6,
+									"label": "Tax Accuracy"
+								},
+								"administrationId": {
+									"order": 7,
+									"label": "Administration"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "calibrationPeriod", "label": "Period", "type": "string" },
-					{ "key": "generatedAt", "label": "Generated at", "type": "string" },
-					{ "key": "ar_mape", "label": "AR Accuracy (MAPE)", "type": "number" },
-					{ "key": "ap_mape", "label": "AP Accuracy (MAPE)", "type": "number" },
-					{ "key": "recurring_mape", "label": "Recurring Costs Accuracy", "type": "number" },
-					{ "key": "tax_mape", "label": "Tax Accuracy", "type": "number" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-arMape",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-apMape",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-recurringMape",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-4",
+						"widgetId": "kpi-taxMape",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "CashflowCalibration",

@@ -24,6 +24,7 @@ use OCA\Shillinq\Kernel\Model\GeneratedFile;
 use OCA\Shillinq\Reporting\ReportGeneratorInterface;
 use OCA\Shillinq\Kernel\Contracts\AnnualAccountsXbrlBuilderInterface;
 use OCA\Shillinq\Service\Sbr\SbrRecords;
+use OCA\Shillinq\Util\ObjectRows;
 use RuntimeException;
 
 /**
@@ -136,7 +137,7 @@ final class SbrXbrlReportGenerator implements ReportGeneratorInterface {
 		}
 
 		$year = substr($period, 0, 4);
-		foreach ($this->records->findAll(schema: 'FinancialStatement', filters: $filters) as $statement) {
+		foreach (ObjectRows::all(rows: $this->records->findAll(schema: 'FinancialStatement', filters: $filters)) as $statement) {
 			$end = substr(trim((string) ($statement['reportingPeriodEnd'] ?? '')), 0, 10);
 			if ($end !== '' && str_starts_with($end, $year) === true) {
 				return $statement;

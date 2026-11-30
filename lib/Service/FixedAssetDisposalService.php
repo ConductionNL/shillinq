@@ -60,6 +60,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\FixedAssetDisposalServiceInterface;
 use OCA\Shillinq\Service\Asset\ReinvestmentReserves;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -717,10 +718,10 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 	 */
 	private function findAll(string $schema, array $filters): array {
 		try {
-			$rows = $this->objectService
+			$rows = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema($schema)
-				->findAll(['filters' => $filters]);
+				->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'FixedAssetDisposalService: failed to query OpenRegister',

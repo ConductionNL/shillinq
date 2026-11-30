@@ -286,6 +286,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
 
         // Sales-billable-rate-per-hour: a project's rated hours of one month (REQ-BRPH-003).
             ['name' => 'projectBillableHours#index', 'url' => '/api/v1/projects/{id}/billable-hours', 'verb' => 'GET'],
+            // Utilisation per assigned person over a period (REQ-CPA-011/013), the
+            // Utilisatie dashboard's bars. Administration checked in the controller.
+            ['name' => 'projectUtilisation#perPerson', 'url' => '/api/v1/projects/utilisation', 'verb' => 'GET'],
 
         // Billing intake (time-expense-invoice-intake): authenticated ingress for
         // pipelinq's time-billing-handoff-emit change to POST a batch of approved
@@ -1054,6 +1057,10 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'directDebitBatch#file', 'url' => '/api/v1/direct-debit-batches/{id}/file', 'verb' => 'GET'],
             // public-sector-reserves-and-interest REQ-PSRI-002: the multi-year reserve overview.
             ['name' => 'reserveOverview#overview', 'url' => '/api/v1/public-sector/reserves/overview', 'verb' => 'GET'],
+            // The daily treasury position (bookkeeping-wet-fido-treasury) and its
+            // threshold amount the Treasury position dashboard draws. #[NoAdminRequired],
+            // administration checked in the controller (masked as 404).
+            ['name' => 'treasuryPosition#position', 'url' => '/api/v1/public-sector/treasury-position', 'verb' => 'GET'],
             // public-sector-council-and-auditor-statements REQ-ENSIA-012: download an
             // ENSIA cycle's submission XML and its college statement. Both
             // #[NoAdminRequired], administration checked in the controller

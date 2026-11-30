@@ -553,14 +553,14 @@
       "id": "ledger-lines-profit-loss",
       "label": "Profit and loss",
       "type": "open-page",
-      "route": "FinancialStatementProfitLoss",
+      "target": "FinancialStatementProfitLoss",
       "icon": "ArrowLeft"
      },
      {
       "id": "ledger-lines-balance-sheet",
       "label": "Balance sheet",
       "type": "open-page",
-      "route": "FinancialStatementBalanceSheet",
+      "target": "FinancialStatementBalanceSheet",
       "icon": "ArrowLeft"
      }
     ],

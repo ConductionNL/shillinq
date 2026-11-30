@@ -54,6 +54,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -417,10 +418,10 @@ class FidoTreasuryGuard {
 			$filters['organisationId'] = $organisationId;
 		}
 
-		$results = $this->objectService
+		$results = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Treasurystatuut')
-			->findAll(['filters' => $filters]);
+			->findAll(['filters' => $filters]));
 
 		foreach ($results as $result) {
 			if (is_array($result) === true && (string)($result['status'] ?? '') === 'adopted') {

@@ -58,6 +58,7 @@ use OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolTransmissionAdapterInterface;
 use OCA\Shillinq\Service\PurchaseOrder\PurchaseOrderMailerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
@@ -1444,10 +1445,10 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 */
 	private function findAll(string $schema, array $filters): array {
 		try {
-			$rows = $this->objectService
+			$rows = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema($schema)
-				->findAll(['filters' => $filters]);
+				->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'PurchaseOrderService: failed to query OpenRegister',

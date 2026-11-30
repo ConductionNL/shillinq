@@ -60,6 +60,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\AuditExportServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Container\ContainerInterface;
@@ -1209,10 +1210,10 @@ HTML;
 	private function findAll(string $schema, array $filters): array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$rows = $objectService
+			$rows = ObjectRows::all(rows: $objectService
 				->setRegister($this->register())
 				->setSchema($schema)
-				->findAll(['filters' => $filters]);
+				->findAll(['filters' => $filters]));
 		} catch (\Throwable $exception) {
 			$this->logger->error(
 				'AuditExportService: failed to query OpenRegister',

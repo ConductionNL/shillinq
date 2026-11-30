@@ -66,6 +66,13 @@ final class EuDeclarationBuilderTest extends TestCase {
 	private array $ran = [];
 
 	/**
+	 * Whether the guard re-scopes the shared object service, as the real one does.
+	 *
+	 * @var boolean
+	 */
+	private bool $guardRescopes = false;
+
+	/**
 	 * Seed a project with three eligible expenditures in the third quarter of
 	 * 2026, one without a certified supporting document.
 	 *
@@ -99,8 +106,19 @@ final class EuDeclarationBuilderTest extends TestCase {
 
 		$config = $this->createStub(IAppConfig::class);
 		$config->method('getValueString')->willReturn('shillinq');
+		$objectService = new DuckObjectServiceAdapter($this->store);
 		$guard = $this->createMock(EuExpenditureGuard::class);
-		$guard->method('canSubmit')->willReturnCallback(fn (string $euExpenditureId): bool => in_array($euExpenditureId, $this->incomplete, true) === false);
+		$guard->method('canSubmit')->willReturnCallback(
+			function (string $euExpenditureId) use ($objectService): bool {
+				if ($this->guardRescopes === true) {
+					// The real guard reads the project, the evidence rules and the
+					// documents through the same (shared) object service.
+					$objectService->setRegister(register: 'shillinq')->setSchema(schema: 'SupportingDocument');
+				}
+
+				return in_array($euExpenditureId, $this->incomplete, true) === false;
+			}
+		);
 		$runner = $this->createMock(ObjectTransitionRunnerInterface::class);
 		$runner->method('run')->willReturnCallback(
 			function (string $objectId, string $action): void {
@@ -108,7 +126,7 @@ final class EuDeclarationBuilderTest extends TestCase {
 			}
 		);
 
-		return new EuDeclarationBuilder(appConfig: $config, objectService: new DuckObjectServiceAdapter($this->store), guard: $guard, transitions: $runner);
+		return new EuDeclarationBuilder(appConfig: $config, objectService: $objectService, guard: $guard, transitions: $runner);
 
 	}//end builder()
 
@@ -221,6 +239,28 @@ final class EuDeclarationBuilderTest extends TestCase {
 		self::assertNotFalse(\DateTimeImmutable::createFromFormat(DATE_ATOM, $result['submittedAt']));
 
 	}//end testSubmittingTheDeclarationSubmitsEachExpenditure()
+
+	/**
+	 * The guard reads other schemas through the same object service; every
+	 * expenditure of the declaration is still found and submitted (live
+	 * 30 Nov 2026: the second one was looked up among the supporting
+	 * documents and the submit refused the whole declaration).
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-public-sector-grant-accountability/specs/bookkeeping-single-audit-eu-fondsen/spec.md#requirement-submitting-a-declaration-submits-its-expenditures-req-euf-013
+	 *
+	 * @return void
+	 */
+	public function testEveryExpenditureIsFoundWhenTheGuardReadsOtherSchemas(): void {
+		$builder = $this->builder();
+		$declaration = $builder->propose(project: self::PROJECT, periodFrom: '2026-07-01', periodTo: '2026-09-30');
+		$this->guardRescopes = true;
+
+		$result = $builder->submit(declaration: $declaration);
+
+		self::assertSame(expected: ['exp-a:submit', 'exp-b:submit'], actual: $this->ran);
+		self::assertArrayHasKey(key: 'submittedAt', array: $result);
+
+	}//end testEveryExpenditureIsFoundWhenTheGuardReadsOtherSchemas()
 
 	/**
 	 * One expenditure that can no longer be submitted stops the whole

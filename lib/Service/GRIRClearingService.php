@@ -82,6 +82,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\GRIRClearingServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -769,14 +770,14 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		$this->assertAccess(administrationId: $administrationId);
 
 		$clearingAccount = $this->grIrClearingAccount(toleranceProfileId: null);
-		$lines = $this->records()->findAll(
+		$lines = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_GL_LINE,
 			filters: [
 				'accountNumber' => $clearingAccount,
 				'periodId' => $periodId,
 				'administrationId' => $administrationId,
 			]
-		);
+		));
 
 		$debitCents = 0;
 		$creditCents = 0;

@@ -56,6 +56,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\CBSExportServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -630,10 +631,10 @@ class CBSExportService implements CBSExportServiceInterface {
 	private function buildSubmissionNumber(DateTimeInterface $periodEnd): string {
 		$year = (int)$periodEnd->format('Y');
 		try {
-			$existing = $this->objectService()
+			$existing = ObjectRows::all(rows: $this->objectService()
 				->setRegister($this->register())
 				->setSchema('CBSSubmission')
-				->findAll(['filters' => []]);
+				->findAll(['filters' => []]));
 			$count = 0;
 			foreach ($existing as $row) {
 				$num = (string)($row['submissionNumber'] ?? '');

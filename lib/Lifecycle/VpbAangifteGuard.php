@@ -52,6 +52,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -286,10 +287,10 @@ class VpbAangifteGuard {
 		}
 
 
-		$claims = $this->objectService
+		$claims = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('Innovatiebox')
-			->findAll(['filters' => ['taxReturn' => $taxReturnId]]);
+			->findAll(['filters' => ['taxReturn' => $taxReturnId]]));
 
 		foreach ($claims as $claim) {
 			if (is_array($claim) === false) {
@@ -318,10 +319,10 @@ class VpbAangifteGuard {
 		}
 
 
-		$records = $this->objectService
+		$records = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema($schema)
-			->findAll(['filters' => ['id' => $id]]);
+			->findAll(['filters' => ['id' => $id]]));
 
 		foreach ($records as $record) {
 			if (is_array($record) === true) {

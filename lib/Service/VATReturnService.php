@@ -56,6 +56,7 @@ use OCA\Shillinq\Service\Vat\VatLineStamper;
 use OCA\Shillinq\Service\Vat\VatReturnBox;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -355,10 +356,10 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-2.1
 	 */
 	public function fetchFiledDeclarations(string $returnId): array {
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('VATDeclaration')
-			->findAll(['filters' => ['returnId' => $returnId]]);
+			->findAll(['filters' => ['returnId' => $returnId]]));
 
 		$result = [];
 		foreach ($rows as $row) {
@@ -917,10 +918,10 @@ class VATReturnService implements VATReturnServiceInterface {
 	private function purgeChildren(string $returnId): void {
 		$register = $this->register();
 
-		$lines = $this->objectService
+		$lines = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('VATLine')
-			->findAll(['filters' => ['returnId' => $returnId]]);
+			->findAll(['filters' => ['returnId' => $returnId]]));
 		foreach ($lines as $line) {
 			$id = (string)($line['id'] ?? ($line['@self']['id'] ?? ''));
 			if ($id !== '') {
@@ -928,10 +929,10 @@ class VATReturnService implements VATReturnServiceInterface {
 			}
 		}
 
-		$declarations = $this->objectService
+		$declarations = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('VATDeclaration')
-			->findAll(['filters' => ['returnId' => $returnId]]);
+			->findAll(['filters' => ['returnId' => $returnId]]));
 		foreach ($declarations as $declaration) {
 			$id = (string)($declaration['id'] ?? ($declaration['@self']['id'] ?? ''));
 			if ($id !== '') {

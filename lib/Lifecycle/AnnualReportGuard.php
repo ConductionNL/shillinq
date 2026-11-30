@@ -45,6 +45,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -294,10 +295,10 @@ class AnnualReportGuard {
 
 		$register = $this->resolveRegister();
 
-		$reports = $this->objectService
+		$reports = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('AnnualReport')
-			->findAll(['filters' => ['id' => $annualReportId]]);
+			->findAll(['filters' => ['id' => $annualReportId]]));
 
 		foreach ($reports as $report) {
 			if (is_array($report) === true) {
@@ -318,10 +319,10 @@ class AnnualReportGuard {
 	private function resolveBalanceSheet(string $reportId): ?array {
 		$register = $this->resolveRegister();
 
-		$sheets = $this->objectService
+		$sheets = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('BalanceSheet')
-			->findAll(['filters' => ['reportId' => $reportId]]);
+			->findAll(['filters' => ['reportId' => $reportId]]));
 
 		foreach ($sheets as $sheet) {
 			if (is_array($sheet) === true) {

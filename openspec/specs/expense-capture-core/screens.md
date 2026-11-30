@@ -1,3 +1,3 @@
 # Screens
 
-- ShDeclaraties https://identity.conduction.nl/screens/board?id=shillinq/ShDeclaraties
+- ShExpenseClaims https://identity.conduction.nl/screens/board?id=shillinq/ShExpenseClaims

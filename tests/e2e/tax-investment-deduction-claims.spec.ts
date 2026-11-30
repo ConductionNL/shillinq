@@ -206,7 +206,8 @@ test.describe.serial('tax-investment-deduction-claims: eligibility on activation
 
 		await page.goto(`${APP}/fixed-assets/${fixedAssetId}`)
 		await dismissOverlays(page)
-		await page.getByText(/^(Investment deduction|Investeringsaftrek)$/).first().click()
+		// The tab carries a count badge ("Investment deduction 1"), so match the tab by its name's start.
+		await page.getByRole('tab', { name: /^(Investment deduction|Investeringsaftrek)/ }).first().click()
 		await expect(page.getByText(ASSET_NAME).first(), 'the tab lists the investment asset').toBeVisible({ timeout: 20_000 })
 	})
 
@@ -245,7 +246,8 @@ test.describe.serial('tax-investment-deduction-claims: eligibility on activation
 		await runHeaderAction(page, /^(Recalculate|Herberekenen)$/i)
 		const dialog = page.getByTestId('recalculate-investment-deductions-modal')
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await dialog.getByTestId('recalculate-year').locator('input').fill('2026')
+		// NcTextField puts the test id on the <input> itself; match either placement.
+		await dialog.locator('input[data-testid="recalculate-year"], [data-testid="recalculate-year"] input').first().fill('2026')
 		await dialog.getByTestId('recalculate-submit').click()
 		await expect(dialog.getByTestId('recalculate-summary').or(dialog.getByTestId('recalculate-error'))).toBeVisible({ timeout: 30_000 })
 		test.skip(await dialog.getByTestId('recalculate-error').isVisible(), 'no KIA tiers are loaded for 2026 on this instance')
@@ -287,7 +289,15 @@ test.describe.serial('tax-investment-deduction-claims: eligibility on activation
 		test.skip(administrationId === '', 'the e2e user works in no administration on this stack')
 		await page.goto(`${APP}/`)
 		await dismissOverlays(page)
-		await page.getByRole('link', { name: /^(Investment deductions|Investeringsaftrek)$/i }).first().click()
+		const menuLink = page.getByRole('link', { name: /^(Investment deductions|Investeringsaftrek)$/i }).first()
+		// The item sits in the collapsible Taxes cluster of the navigation; expand it when the link is not on screen yet.
+		if (!(await menuLink.isVisible().catch(() => false))) {
+			const taxes = page.locator('li.app-navigation-entry--collapsible')
+				.filter({ has: page.locator(':scope > .app-navigation-entry').getByText(/^(Taxes|Belastingen)$/i) })
+				.first()
+			await taxes.locator(':scope > .app-navigation-entry').getByRole('button').last().click()
+		}
+		await menuLink.click()
 		await expect(page).toHaveURL(/\/tax\/investment-deductions/)
 
 		for (const header of [/^(Scheme|Regeling)$/i, /^(Notification deadline|Meldingstermijn)$/i]) {
@@ -295,7 +305,7 @@ test.describe.serial('tax-investment-deduction-claims: eligibility on activation
 		}
 		const claims = await list(request, 'InvesteringsaftrekClaim', { administrationId, financialYear: 2026 })
 		test.skip(claims.length === 0, 'no 2026 claims are calculated in this administration')
-		await expect(page.getByText(/^KIA$/).first(), 'a KIA claim is listed').toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/^\s*KIA\s*$/).first(), 'a KIA claim is listed (the status badge pads its text)').toBeVisible({ timeout: 20_000 })
 		const withDeadline = claims.find((claim) => ['EIA', 'MIA'].includes(String(claim.scheme)) && String(claim.rvoReportDeadline ?? '') !== '')
 		if (withDeadline !== undefined) {
 			expect(String(withDeadline.rvoReportDeadline)).toMatch(/^\d{4}-\d{2}-\d{2}/)

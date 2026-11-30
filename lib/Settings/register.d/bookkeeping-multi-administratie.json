@@ -381,7 +381,7 @@
         },
         "slug": "AdministrationMembership",
         "icon": "AccountKey",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Administration Membership",
         "description": "Join record granting a Nextcloud user a role in a single Administration. One user may hold many memberships with a different role per administration; access is the administratie-aware RBAC boundary. The userId is the Nextcloud account uid (a contact/person is a Nextcloud entity: no person schema is invented).",
         "x-spec": "openspec/changes/bookkeeping-multi-administratie/specs/bookkeeping-multi-administratie/spec.md",
@@ -432,8 +432,7 @@
           },
           "mayPostJournalEntries": {
             "type": "boolean",
-            "description": "Whether the membership may post journaalposten in this administration.",
-            "default": false,
+            "description": "Whether the membership may post journaalposten in this administration. Left unset, the role decides (REQ-MA-003): eigenaar, controller and boekhouder post, inkijker and accountant_extern do not. No default: a default would be written onto every new membership and override the role.",
             "example": true,
             "title": "May Post Journal Entries"
           },

@@ -39,6 +39,7 @@ namespace OCA\Shillinq\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BegrotingswijzigingStackerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -183,14 +184,7 @@ class BudgetOverrunGuard {
 	 * @return array<int,array<string,mixed>> The array rows.
 	 */
 	private function toRows(iterable $rows): array {
-		$result = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				$result[] = $row;
-			}
-		}
-
-		return $result;
+		return ObjectRows::all(rows: $rows);
 	}//end toRows()
 
 	/**

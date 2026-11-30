@@ -522,6 +522,14 @@
     [
         "registerEventListener",
         [
+            "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\WalkthroughStateListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\FieldRequirementListener'",
             "0"
@@ -1226,8 +1234,8 @@
     [
         "registerServiceAlias",
         [
-            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CrossSubsidyScanInterface'",
-            "'OCA\\\\Shillinq\\\\Service\\\\PublicSector\\\\CrossSubsidyScan'"
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CommercialActivityCostScanInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\PublicSector\\\\CommercialActivityCostScan'"
         ]
     ],
     [

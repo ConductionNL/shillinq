@@ -142,29 +142,139 @@
 				"register": "shillinq",
 				"schema": "Payee",
 				"_note": "MASTER vendor record. Body leads with identity, banking and credit terms (what a clerk needs to pay this vendor), then a live list of the payee's own AP invoices as the primary related content — a payee is only meaningful through the invoices booked against it. Open-AP-balance KPI and full audit trail sit in the sidebar; no email/calendar on a financial master record.",
-				"fields": [
-					{"key": "vendorNumber", "label": "Vendor #", "type": "string"},
-					{"key": "name", "label": "Legal Name", "type": "string"},
-					{"key": "tradingName", "label": "Trading Name", "type": "string"},
-					{"key": "kvkNumber", "label": "KvK Number", "type": "string"},
-					{"key": "vatNumber", "label": "BTW Number", "type": "string"},
-					{"key": "vatIdValidationStatus", "label": "VAT number check", "type": "string"},
-					{"key": "vatIdValidatedAt", "label": "VAT number last valid on", "type": "datetime"},
-					{"key": "payeeType", "label": "Payee Type", "type": "string"},
-					{"key": "bankAccount.iban", "label": "IBAN", "type": "string"},
-					{"key": "bankAccount.bic", "label": "BIC / SWIFT", "type": "string"},
-					{"key": "creditLimit", "label": "Credit Limit", "type": "number"},
-					{"key": "apBalance", "label": "Open AP Balance", "type": "number"},
-					{"key": "paymentTermDays", "label": "Payment Terms (days)", "type": "integer"},
-					{"key": "creditTerms", "label": "Credit Terms", "type": "string"},
-					{"key": "defaultExpenseAccountNumber", "label": "Default Expense Account", "type": "string"},
-					{"key": "dunningPolicyRef", "label": "Dunning Policy", "type": "string"},
-					{"key": "email", "label": "Email", "type": "string"},
-					{"key": "phone", "label": "Phone", "type": "string"},
-					{"key": "lifecycleState", "label": "Status", "type": "string"},
-					{"key": "paymentBlocked", "label": "Payment blocked", "type": "boolean"},
-					{"key": "paymentBlockReason", "label": "Payment block reason", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"vendorNumber",
+								"name",
+								"tradingName",
+								"kvkNumber",
+								"vatNumber",
+								"vatIdValidationStatus",
+								"vatIdValidatedAt",
+								"payeeType",
+								"bankAccount.iban",
+								"bankAccount.bic",
+								"creditLimit",
+								"apBalance",
+								"paymentTermDays",
+								"creditTerms",
+								"defaultExpenseAccountNumber",
+								"dunningPolicyRef",
+								"email",
+								"phone",
+								"lifecycleState",
+								"paymentBlocked",
+								"paymentBlockReason",
+								"administrationId"
+							],
+							"overrides": {
+								"vendorNumber": {
+									"order": 1,
+									"label": "Vendor #"
+								},
+								"name": {
+									"order": 2,
+									"label": "Legal Name"
+								},
+								"tradingName": {
+									"order": 3,
+									"label": "Trading Name"
+								},
+								"kvkNumber": {
+									"order": 4,
+									"label": "KvK Number"
+								},
+								"vatNumber": {
+									"order": 5,
+									"label": "BTW Number"
+								},
+								"vatIdValidationStatus": {
+									"order": 6,
+									"label": "VAT number check"
+								},
+								"vatIdValidatedAt": {
+									"order": 7,
+									"label": "VAT number last valid on"
+								},
+								"payeeType": {
+									"order": 8,
+									"label": "Payee Type"
+								},
+								"bankAccount.iban": {
+									"order": 9,
+									"label": "IBAN"
+								},
+								"bankAccount.bic": {
+									"order": 10,
+									"label": "BIC / SWIFT"
+								},
+								"creditLimit": {
+									"order": 11,
+									"label": "Credit Limit"
+								},
+								"apBalance": {
+									"order": 12,
+									"label": "Open AP Balance"
+								},
+								"paymentTermDays": {
+									"order": 13,
+									"label": "Payment Terms (days)"
+								},
+								"creditTerms": {
+									"order": 14,
+									"label": "Credit Terms"
+								},
+								"defaultExpenseAccountNumber": {
+									"order": 15,
+									"label": "Default Expense Account"
+								},
+								"dunningPolicyRef": {
+									"order": 16,
+									"label": "Dunning Policy"
+								},
+								"email": {
+									"order": 17,
+									"label": "Email"
+								},
+								"phone": {
+									"order": 18,
+									"label": "Phone"
+								},
+								"lifecycleState": {
+									"order": 19,
+									"label": "Status"
+								},
+								"paymentBlocked": {
+									"order": 20,
+									"label": "Payment blocked"
+								},
+								"paymentBlockReason": {
+									"order": 21,
+									"label": "Payment block reason"
+								},
+								"administrationId": {
+									"order": 22,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 12
+					}
 				],
 				"headerActions": [
 					{"id": "block-payment", "label": "Block payment", "type": "open-modal", "target": "CnActionDialog", "icon": "CashLock", "props": {"objectId": "@objectId", "config": {"title": "Block payment", "subtitle": "No payment run pays this while the block is on. Bookkeeping goes on as usual.", "reason": {"label": "Reason", "hint": "Shown wherever the block stops a payment."}, "confirm": {"label": "Block payment", "icon": "CashLock", "request": {"method": "POST", "url": "/apps/shillinq/api/v1/payment-blocks/Payee/@objectId", "body": {"blocked": true}}}, "doneText": "Payment is blocked."}}, "visibleWhen": {"field": "paymentBlocked", "op": "neq", "value": true}},
@@ -174,19 +284,36 @@
 				],
 				"lifecycleActions": true,
 				"indexRoute": "Payees",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "ap-invoices",
-						"label": "AP invoices",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "APTransaction",
-							"filterField": "vendorId",
-							"columns": ["invoiceNumber", "invoiceDate", "dueDate", "totalAmount", "state"],
-							"detailRoute": "APTransactionDetail",
-							"defaultSort": "dueDate"
-						}
+						"title": "AP invoices",
+						"register": "shillinq",
+						"schema": "APTransaction",
+						"filter": {
+							"vendorId": "@objectId"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "invoiceNumber"
+							},
+							{
+								"key": "invoiceDate"
+							},
+							{
+								"key": "dueDate"
+							},
+							{
+								"key": "totalAmount"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "APTransactionDetail"
 					}
 				],
 				"sidebarProps": {
@@ -258,24 +385,114 @@
 				"register": "shillinq",
 				"schema": "APTransaction",
 				"_note": "TRANSACTION (supplier invoice). Body shows header + the embedded invoice lines array + amounts + the GL/period linkage that makes it auditable; the source-document PDF and dunning timeline are one click away in the sidebar so the body stays a clean payable summary. Financial record — no email/calendar/meetings; correspondence lives on the dunning notices.",
-				"fields": [
-					{"key": "invoiceNumber", "label": "Invoice #", "type": "string"},
-					{"key": "vendorId", "label": "Vendor", "type": "string"},
-					{"key": "invoiceDate", "label": "Invoice Date", "type": "date"},
-					{"key": "dueDate", "label": "Due Date", "type": "date"},
-					{"key": "currency", "label": "Currency", "type": "string"},
-					{"key": "totalAmount", "label": "Total Amount", "type": "number"},
-					{"key": "taxAmount", "label": "Tax Amount", "type": "number"},
-					{"key": "lines", "label": "Lines", "type": "array"},
-					{"key": "state", "label": "Status", "type": "string"},
-					{"key": "glTransactionId", "label": "GL Transaction", "type": "string"},
-					{"key": "sourceDocumentUri", "label": "Source Document", "type": "string"},
-					{"key": "writeOffReason", "label": "Write-off Reason", "type": "string"},
-					{"key": "writeOffGlTransactionId", "label": "Write-off GL Transaction", "type": "string"},
-					{"key": "periodId", "label": "Fiscal Period", "type": "string"},
-					{"key": "paymentBlocked", "label": "Payment blocked", "type": "boolean"},
-					{"key": "paymentBlockReason", "label": "Payment block reason", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"invoiceNumber",
+								"vendorId",
+								"invoiceDate",
+								"dueDate",
+								"currency",
+								"totalAmount",
+								"taxAmount",
+								"lines",
+								"state",
+								"glTransactionId",
+								"sourceDocumentUri",
+								"writeOffReason",
+								"writeOffGlTransactionId",
+								"periodId",
+								"paymentBlocked",
+								"paymentBlockReason",
+								"administrationId"
+							],
+							"overrides": {
+								"invoiceNumber": {
+									"order": 1,
+									"label": "Invoice #"
+								},
+								"vendorId": {
+									"order": 2,
+									"label": "Vendor"
+								},
+								"invoiceDate": {
+									"order": 3,
+									"label": "Invoice Date"
+								},
+								"dueDate": {
+									"order": 4,
+									"label": "Due Date"
+								},
+								"currency": {
+									"order": 5,
+									"label": "Currency"
+								},
+								"totalAmount": {
+									"order": 6,
+									"label": "Total Amount"
+								},
+								"taxAmount": {
+									"order": 7,
+									"label": "Tax Amount"
+								},
+								"lines": {
+									"order": 8,
+									"label": "Lines"
+								},
+								"state": {
+									"order": 9,
+									"label": "Status"
+								},
+								"glTransactionId": {
+									"order": 10,
+									"label": "GL Transaction"
+								},
+								"sourceDocumentUri": {
+									"order": 11,
+									"label": "Source Document"
+								},
+								"writeOffReason": {
+									"order": 12,
+									"label": "Write-off Reason"
+								},
+								"writeOffGlTransactionId": {
+									"order": 13,
+									"label": "Write-off GL Transaction"
+								},
+								"periodId": {
+									"order": 14,
+									"label": "Fiscal Period"
+								},
+								"paymentBlocked": {
+									"order": 15,
+									"label": "Payment blocked"
+								},
+								"paymentBlockReason": {
+									"order": 16,
+									"label": "Payment block reason"
+								},
+								"administrationId": {
+									"order": 17,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10
+					}
 				],
 				"headerActions": [
 					{"id": "block-payment", "label": "Block payment", "type": "open-modal", "target": "CnActionDialog", "icon": "CashLock", "props": {"objectId": "@objectId", "config": {"title": "Block payment", "subtitle": "No payment run pays this while the block is on. Bookkeeping goes on as usual.", "reason": {"label": "Reason", "hint": "Shown wherever the block stops a payment."}, "confirm": {"label": "Block payment", "icon": "CashLock", "request": {"method": "POST", "url": "/apps/shillinq/api/v1/payment-blocks/APTransaction/@objectId", "body": {"blocked": true}}}, "doneText": "Payment is blocked."}}, "visibleWhen": {"field": "paymentBlocked", "op": "neq", "value": true}},
@@ -427,14 +644,64 @@
 				"register": "shillinq",
 				"schema": "DunningNotice",
 				"_note": "Correspondence artifact — a reminder dispatched against one AP invoice. Body carries the reminder level, template, dispatch/acknowledge timestamps and the invoice it references; the related AP invoice is one hop away and the audit trail proves when and by whom it was sent. It is a record of a sent letter, not a live mailbox, so no email leaf is placed on the body.",
-				"fields": [
-					{"key": "invoiceRef", "label": "AP Invoice", "type": "string"},
-					{"key": "reminderLevel", "label": "Reminder Level", "type": "string"},
-					{"key": "dispatchedAt", "label": "Dispatched At", "type": "datetime"},
-					{"key": "dispatchedBy", "label": "Dispatched By", "type": "string"},
-					{"key": "templateRef", "label": "Template", "type": "string"},
-					{"key": "acknowledgedAt", "label": "Acknowledged At", "type": "datetime"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"invoiceRef",
+								"reminderLevel",
+								"dispatchedAt",
+								"dispatchedBy",
+								"templateRef",
+								"acknowledgedAt",
+								"administrationId"
+							],
+							"overrides": {
+								"invoiceRef": {
+									"order": 1,
+									"label": "AP Invoice"
+								},
+								"reminderLevel": {
+									"order": 2,
+									"label": "Reminder Level"
+								},
+								"dispatchedAt": {
+									"order": 3,
+									"label": "Dispatched At"
+								},
+								"dispatchedBy": {
+									"order": 4,
+									"label": "Dispatched By"
+								},
+								"templateRef": {
+									"order": 5,
+									"label": "Template"
+								},
+								"acknowledgedAt": {
+									"order": 6,
+									"label": "Acknowledged At"
+								},
+								"administrationId": {
+									"order": 7,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "DunningNotices",
 				"relatedObjects": [
@@ -539,19 +806,89 @@
 						"visibleWhen": { "field": "lifecycleState", "op": "eq", "value": "exported" }
 					}
 				],
-				"fields": [
-					{"key": "runNumber", "label": "Run #", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"},
-					{"key": "executionDate", "label": "Execution Date", "type": "date"},
-					{"key": "debtorAccountIban", "label": "Debtor IBAN", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "currency", "label": "Currency", "type": "string"},
-					{"key": "totalAmount", "label": "Total Amount", "type": "number"},
-					{"key": "paymentLines", "label": "Payment Lines", "type": "array"},
-					{"key": "exportedFileRef", "label": "Exported File", "type": "string"},
-					{"key": "exportedAt", "label": "Exported At", "type": "datetime"},
-					{"key": "reconciledAt", "label": "Reconciled At", "type": "datetime"},
-					{"key": "lifecycleState", "label": "Lifecycle", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"runNumber",
+								"administrationId",
+								"executionDate",
+								"debtorAccountIban",
+								"status",
+								"currency",
+								"totalAmount",
+								"paymentLines",
+								"exportedFileRef",
+								"exportedAt",
+								"reconciledAt",
+								"lifecycleState"
+							],
+							"overrides": {
+								"runNumber": {
+									"order": 1,
+									"label": "Run #"
+								},
+								"administrationId": {
+									"order": 2,
+									"label": "Administration"
+								},
+								"executionDate": {
+									"order": 3,
+									"label": "Execution Date"
+								},
+								"debtorAccountIban": {
+									"order": 4,
+									"label": "Debtor IBAN"
+								},
+								"status": {
+									"order": 5,
+									"label": "Status"
+								},
+								"currency": {
+									"order": 6,
+									"label": "Currency"
+								},
+								"totalAmount": {
+									"order": 7,
+									"label": "Total Amount"
+								},
+								"paymentLines": {
+									"order": 8,
+									"label": "Payment Lines"
+								},
+								"exportedFileRef": {
+									"order": 9,
+									"label": "Exported File"
+								},
+								"exportedAt": {
+									"order": 10,
+									"label": "Exported At"
+								},
+								"reconciledAt": {
+									"order": 11,
+									"label": "Reconciled At"
+								},
+								"lifecycleState": {
+									"order": 12,
+									"label": "Lifecycle"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "PaymentRuns",

@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -116,10 +117,10 @@ class SupportingDocumentGuard {
 			return null;
 		}
 
-		$documents = $this->objectService
+		$documents = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('SupportingDocument')
-			->findAll(['filters' => ['id' => $supportingDocumentId], 'limit' => 1]);
+			->findAll(['filters' => ['id' => $supportingDocumentId], 'limit' => 1]));
 
 		foreach ($documents as $document) {
 			if (is_array($document) === true) {

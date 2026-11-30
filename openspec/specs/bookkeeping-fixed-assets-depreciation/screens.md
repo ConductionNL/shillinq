@@ -1,3 +1,3 @@
 # Screens
 
-- ShActief https://identity.conduction.nl/screens/board?id=shillinq/ShActief
+- ShAsset https://identity.conduction.nl/screens/board?id=shillinq/ShAsset

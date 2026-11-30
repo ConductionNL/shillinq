@@ -60,6 +60,48 @@ async function pickAuditfile(page, name: string): Promise<void> {
 	await picker.getByRole('button', { name: /Choose/ }).click()
 }
 
+/** Each run imports its own file: a posted import refuses the same files a second time (idempotencyKey). */
+const RUN = Date.now().toString(36)
+
+/** The fixture's ledger accounts, as the target chart must hold them for the mapping to resolve. */
+const TARGET_ACCOUNTS = [
+	{ accountNumber: '0500', name: 'Eigen vermogen', accountType: 'equity' },
+	{ accountNumber: '1000', name: 'Kas', accountType: 'assets' },
+	{ accountNumber: '1300', name: 'Debiteuren', accountType: 'assets' },
+	{ accountNumber: '1600', name: 'Crediteuren', accountType: 'liabilities' },
+]
+
+/**
+ * Make sure the administration the wizard imports into has the fixture's account numbers.
+ *
+ * The mapping suggests a target by RGS code or by the same account number, and Validate
+ * stays disabled while a row is unmapped. The seeded chart of the e2e administration
+ * holds 1000 but not 0500, 1300 or 1600, so the missing ones are added once and kept:
+ * the posted opening entry books on them.
+ *
+ * @param page The page, signed in as the administrator.
+ */
+async function ensureTargetChart(page): Promise<void> {
+	const headers = { 'OCS-APIRequest': 'true' }
+	const context = await page.request.get('/index.php/apps/shillinq/api/administrations/context', { headers })
+	expect(context.ok(), 'the administrator works in an administration').toBe(true)
+	const administrationId = String((await context.json()).activeAdministrationId ?? '')
+	expect(administrationId, 'an active administration').not.toBe('')
+	const objects = '/index.php/apps/openregister/api/objects/shillinq/Account'
+	for (const account of TARGET_ACCOUNTS) {
+		const query = new URLSearchParams({ administrationId, accountNumber: account.accountNumber, _limit: '1' })
+		const found = await page.request.get(`${objects}?${query.toString()}`, { headers })
+		if (((await found.json()).results ?? []).length > 0) {
+			continue
+		}
+		const created = await page.request.post(objects, {
+			headers,
+			data: { ...account, currency: 'EUR', administrationId, lifecycleState: 'active' },
+		})
+		expect(created.ok(), `add account ${account.accountNumber}: ${await created.text()}`).toBe(true)
+	}
+}
+
 test.describe('platform-administration-import', () => {
 	/**
 	 * @e2e administration-import-migration::an-administrator-moves-over-from-snelstart
@@ -67,12 +109,13 @@ test.describe('platform-administration-import', () => {
 	test('a Snelstart auditfile is posted with its opening entry', async ({
 		page,
 	}) => {
-		await putAuditfile(page, 'snelstart-2025.xaf', fixture)
+		await putAuditfile(page, `snelstart-2025-${RUN}.xaf`, fixture)
+		await ensureTargetChart(page)
 		await page.goto('/index.php/apps/shillinq/import/wizard')
 
-		await pickAuditfile(page, 'snelstart-2025.xaf')
+		await pickAuditfile(page, `snelstart-2025-${RUN}.xaf`)
 		await expect(page.getByTestId('import-picked-file')).toContainText(
-			'snelstart-2025.xaf',
+			`snelstart-2025-${RUN}.xaf`,
 		)
 		await page.getByRole('button', { name: 'Next' }).click()
 
@@ -107,12 +150,13 @@ test.describe('platform-administration-import', () => {
 	test('an unbalanced auditfile stops at validation', async ({ page }) => {
 		await putAuditfile(
 			page,
-			'unbalanced-2025.xaf',
+			`unbalanced-2025-${RUN}.xaf`,
 			fixture.replace('<amnt>5800.00</amnt>', '<amnt>5900.00</amnt>'),
 		)
+		await ensureTargetChart(page)
 		await page.goto('/index.php/apps/shillinq/import/wizard')
 
-		await pickAuditfile(page, 'unbalanced-2025.xaf')
+		await pickAuditfile(page, `unbalanced-2025-${RUN}.xaf`)
 		await page.getByRole('button', { name: 'Next' }).click()
 		await page.getByLabel('Migration date').fill('2026-01-01')
 		await page.getByTestId('import-start').click()

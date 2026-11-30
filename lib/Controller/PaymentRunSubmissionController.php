@@ -81,7 +81,7 @@ class PaymentRunSubmissionController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
-	 * @e2e exclude API-only endpoint; its board ShBetaalrun is not built yet
+	 * @e2e exclude API-only endpoint; its board ShPaymentRun is not built yet
 	 */
 	#[NoAdminRequired]
 	public function submit(string $id): JSONResponse {

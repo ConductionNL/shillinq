@@ -46,6 +46,7 @@ namespace OCA\Shillinq\Service\Peppol;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolTransmissionAdapterInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
@@ -283,11 +284,7 @@ final class LogPeppolTransmissionAdapter implements PeppolTransmissionAdapterInt
 	 * @return string|null
 	 */
 	private function firstParticipantId(array $rows): ?string {
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
-
+		foreach (ObjectRows::all(rows: $rows) as $row) {
 			$participantId = trim((string)($row['peppolParticipantId'] ?? ''));
 			if ($participantId !== '') {
 				return $participantId;

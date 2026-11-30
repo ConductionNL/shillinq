@@ -56,6 +56,7 @@ namespace OCA\Shillinq\Service;
 use OCA\Shillinq\Service\Inventory\StockMoveNumber;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\GoodsReceiptNoteServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -553,13 +554,13 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	 * @return void
 	 */
 	private function postAcceptedLineMoves(GrnAcceptance $acceptance): void {
-		$grnLines = $this->records()->findAll(
+		$grnLines = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_GRN_LINE,
 			filters: [
 				'grnId' => $acceptance->grnRecordId,
 				'administrationId' => $acceptance->administrationId,
 			]
-		);
+		));
 
 		// Post a StockMove credit per accepted line (rejected quantities never
 		// mutate stock per the slice-04 design D3).
@@ -828,12 +829,12 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	 */
 	private function receivedQuantities(string $administrationId): ReceivedQuantities {
 		$received = new ReceivedQuantities();
-		$allGrnLines = $this->records()->findAll(
+		$allGrnLines = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_GRN_LINE,
 			filters: [
 				'administrationId' => $administrationId,
 			]
-		);
+		));
 		foreach ($allGrnLines as $grnLine) {
 			$received->add(poLineId: (string)($grnLine['poLineId'] ?? ''), quantityAccepted: ($grnLine['quantityAccepted'] ?? 0));
 		}
@@ -928,10 +929,10 @@ class GoodsReceiptNoteService implements GoodsReceiptNoteServiceInterface {
 	 */
 	private function generateGrnNumber(string $administrationId): string {
 		$year = (int)date('Y');
-		$existing = $this->records()->findAll(
+		$existing = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_GRN,
 			filters: ['administrationId' => $administrationId]
-		);
+		));
 
 		$thisYear = 0;
 		foreach ($existing as $row) {

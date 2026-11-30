@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// Generate invoices (board ShFactuurGenereren): the header action on Sales
+// Generate invoices (board ShGenerateInvoices): the header action on Sales
 // invoices opens a three-step dialog, Source, Choose lines and Review. The
 // helpers here load the lines a customer can be billed for and build the
 // request POST /api/v1/invoices/generate reads (InvoiceGenerationRequest).

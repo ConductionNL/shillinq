@@ -46,6 +46,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BcfClaimServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BcfCompensationCalculatorInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -151,10 +152,10 @@ class BcfClaimGuard {
 			return null;
 		}
 
-		$claims = $this->objectService
+		$claims = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('BcfClaim')
-			->findAll(['filters' => ['id' => $bcfClaimId]]);
+			->findAll(['filters' => ['id' => $bcfClaimId]]));
 
 		foreach ($claims as $claim) {
 			$id = (string)($claim['id'] ?? ($claim['@self']['id'] ?? ''));
@@ -180,12 +181,12 @@ class BcfClaimGuard {
 	 * @return bool True when the quarter's period is closed.
 	 */
 	private function isQuarterClosed(string $administrationId, string $claimQuarter): bool {
-		$periods = $this->objectService
+		$periods = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('FiscalPeriod')
 			->findAll(
 				['filters' => ['administrationId' => $administrationId, 'periodId' => $claimQuarter]]
-			);
+			));
 
 		$closedStatuses = ['closed', 'locked', 'gesloten', 'vergrendeld'];
 		foreach ($periods as $period) {

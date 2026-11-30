@@ -191,7 +191,8 @@ test.describe('tax-vat-position-and-suppletie: VAT position and supplementary re
 		await page.goto(`${APP}/vat-reports`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
-		for (const title of [/^(BTW position|Btw-positie)$/i, /^(BTW position per box|Btw-positie per rubriek)$/i]) {
+		// The position tile shows its label (a stat tile draws no title, like every dashboard tile); the table shows its title.
+		for (const title of [/^(Payable so far \(negative: refund\)|Tot nu toe te betalen \(negatief: terug te ontvangen\))$/i, /^(BTW position per box|Btw-positie per rubriek)$/i]) {
 			await expect(page.getByText(title).first(), `widget ${title}`).toBeVisible({ timeout: 20_000 })
 		}
 	})

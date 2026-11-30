@@ -1,3 +1,3 @@
 # Screens
 
-- ShWinstEnVerlies https://identity.conduction.nl/screens/board?id=shillinq/ShWinstEnVerlies
+- ShProfitAndLoss https://identity.conduction.nl/screens/board?id=shillinq/ShProfitAndLoss

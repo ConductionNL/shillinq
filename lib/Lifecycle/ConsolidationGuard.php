@@ -67,6 +67,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -337,19 +338,19 @@ class ConsolidationGuard {
 	 * @spec openspec/specs/bookkeeping-consolidation-commercial/spec.md
 	 */
 	private static function allEntriesApproved(iterable $entries): bool {
-		$count = 0;
-		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				return false;
-			}
+		$list = iterator_to_array($entries, false);
+		$rows = ObjectRows::all(rows: $list);
+		if ($rows === [] || count($rows) !== count($list)) {
+			return false;
+		}
 
-			$count++;
+		foreach ($rows as $entry) {
 			if ((string)($entry['reviewStatus'] ?? 'pending') !== 'approved') {
 				return false;
 			}
 		}
 
-		return $count > 0;
+		return true;
 	}//end allEntriesApproved()
 
 	/**

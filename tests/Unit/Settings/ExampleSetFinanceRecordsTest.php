@@ -2,7 +2,7 @@
 
 /**
  * shillinq's part of the Zuiddrecht example set writes the finance records the
- * ShActief, ShBtwAangifte, ShBegroting, ShBetaalrun and ShInkooporder boards
+ * ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards
  * open, in the shipped default administration.
  *
  * @category Test

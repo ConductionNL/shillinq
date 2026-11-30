@@ -54,6 +54,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -382,10 +383,10 @@ class ToleranceProfileService {
 	private function findAll(string $schema, array $filters): array {
 		try {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$rows = $objectService
+			$rows = ObjectRows::all(rows: $objectService
 				->setRegister($this->register())
 				->setSchema($schema)
-				->findAll(['filters' => $filters]);
+				->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'ToleranceProfileService: failed to query OpenRegister',

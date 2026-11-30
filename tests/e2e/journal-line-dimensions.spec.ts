@@ -229,24 +229,36 @@ test.describe('ledger-journal-line-dimensions: dimension codes on journal lines'
 		created.push(id)
 
 		await page.goto(`/index.php/apps/shillinq/journals/${id}`)
-		await page.getByRole('button', { name: /^Edit Lines$/ }).click()
+		// The Lines card on the detail page reads (ledger-booking-rules); the
+		// lines are edited in the entry's Edit dialog.
+		await page.getByRole('button', { name: 'Edit', exact: true }).click()
+		const form = page.getByRole('dialog').filter({ has: page.locator('.cn-sub-objects-field') })
 
-		// The lines are a table whose columns include the three codes.
-		const editor = page.locator('.cn-sub-objects-field')
-		await expect(editor.getByRole('columnheader', { name: 'Cost Center Code' })).toBeVisible()
+		// The lines are a table whose columns include the codes.
+		const editor = form.locator('.cn-sub-objects-field')
+		await editor.scrollIntoViewIfNeeded()
+		await expect(editor.getByRole('columnheader', { name: 'Cost centre' })).toBeVisible()
 		await expect(editor.getByRole('columnheader', { name: 'Cost Carrier Code' })).toBeVisible()
-		await expect(editor.getByRole('columnheader', { name: 'Project Code' })).toBeVisible()
 
 		// Line 1: pick CC-100 by its name in the row dialog.
-		await editor.locator('[data-row-index="0"]').getByRole('button').first().click()
+		await editor.locator('[data-testid="cn-object-row"]').first().getByRole('button').first().click()
+		// The row dialog loads the dimension choices when it opens; the picker
+		// is used once they are in.
+		const choicesLoaded = page.waitForResponse((response) => response.url().includes('/objects/reads')
+			&& (response.request().postData() ?? '').includes('AnalyticalDimension'))
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 		const dialog = page.getByTestId('cn-sub-objects-dialog')
-		await dialog.getByRole('combobox', { name: /Cost Center Code/ }).click()
+		await choicesLoaded
+		// Each code has its field; one with no active dimensions of its type is typed by hand.
+		await expect(dialog.getByLabel(/Project/).first()).toBeVisible()
+		await expect(dialog.getByLabel(/Cost Carrier Code/).first()).toBeVisible()
+		// The picker is searchable: typing the name lists the matching centre.
+		await dialog.getByRole('combobox', { name: /Cost centre/ }).fill(centreName)
 		await page.getByRole('option', { name: new RegExp(centreName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).click()
 		await dialog.getByRole('button', { name: /^(Save|Confirm|OK)$/ }).click()
 		await expect(editor.getByRole('cell', { name: 'CC-100' })).toBeVisible()
 
-		await page.locator('.cn-object-data-widget__editor-actions').getByRole('button', { name: 'Save' }).click()
+		await form.getByRole('button', { name: 'Save', exact: true }).click()
 
 		// The entry stores the code, which posting checks and copies onto the ledger line.
 		await expect.poll(async () => {

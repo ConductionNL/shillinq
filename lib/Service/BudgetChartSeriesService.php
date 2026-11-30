@@ -95,6 +95,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetChartSeriesServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -321,7 +322,7 @@ class BudgetChartSeriesService implements BudgetChartSeriesServiceInterface {
 	 */
 	private function resolveDefaultAnnualBudgetId(string $administrationId, int $fiscalYear): ?string {
 		try {
-			$rows = $this->objectService
+			$rows = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema(self::SCHEMA_ANNUAL_BUDGET)
 				->findAll(
@@ -332,7 +333,7 @@ class BudgetChartSeriesService implements BudgetChartSeriesServiceInterface {
 							'isDefault' => true,
 						],
 					]
-				);
+				));
 		} catch (Throwable $e) {
 			$this->logger->error(
 				'BudgetChartSeriesService: failed to resolve default AnnualBudget',

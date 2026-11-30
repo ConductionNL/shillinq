@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -126,10 +127,10 @@ class SegregatedLedgerGuard {
 			return null;
 		}
 
-		$ledgers = $this->objectService
+		$ledgers = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('SegregatedLedger')
-			->findAll(['filters' => ['id' => $segregatedLedgerId], 'limit' => 1]);
+			->findAll(['filters' => ['id' => $segregatedLedgerId], 'limit' => 1]));
 
 		foreach ($ledgers as $ledger) {
 			if (is_array($ledger) === true) {

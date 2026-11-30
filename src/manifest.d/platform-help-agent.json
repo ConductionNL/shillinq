@@ -44,12 +44,54 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "HelpArticle",
-				"fields": [
-					{ "key": "title", "label": "Title", "type": "string" },
-					{ "key": "documentationUrl", "label": "Documentation page", "type": "string" },
-					{ "key": "pageIds", "label": "Explains pages", "type": "string" },
-					{ "key": "language", "label": "Language", "type": "string" },
-					{ "key": "body", "label": "Text", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"title",
+								"documentationUrl",
+								"pageIds",
+								"language",
+								"body"
+							],
+							"overrides": {
+								"title": {
+									"order": 1,
+									"label": "Title"
+								},
+								"documentationUrl": {
+									"order": 2,
+									"label": "Documentation page"
+								},
+								"pageIds": {
+									"order": 3,
+									"label": "Explains pages"
+								},
+								"language": {
+									"order": 4,
+									"label": "Language"
+								},
+								"body": {
+									"order": 5,
+									"label": "Text"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				]
 			}
 		}

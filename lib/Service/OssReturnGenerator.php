@@ -34,6 +34,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\OssReturnGeneratorInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -219,10 +220,10 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 		$period = $periodYear . '-' . $periodQuarter;
 		$register = $this->register();
 
-		$invoices = $this->objectService
+		$invoices = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Invoice')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$documents = [];
 		foreach ($invoices as $invoice) {

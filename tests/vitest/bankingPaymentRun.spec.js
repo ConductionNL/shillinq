@@ -156,7 +156,7 @@ describe('Block payment and Release payment', () => {
 				value: true,
 			})
 			expect(registryJs).not.toContain('PaymentBlockModal')
-			expect(config.fields.map((f) => f.key)).toEqual(
+			expect(config.widgets.find((w) => w.type === 'data').content.include).toEqual(
 				expect.arrayContaining(['paymentBlocked', 'paymentBlockReason']),
 			)
 		},

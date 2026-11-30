@@ -150,6 +150,15 @@ export default {
 </script>
 
 <style scoped>
+/*
+ * The chart is drawn at height 100%, which resolves against this box: without
+ * a height of its own the box was as tall as the legend (24px) and the chart
+ * drew nothing visible in its dashboard cell.
+ */
+.cashflow-chart {
+	height: 100%;
+}
+
 .cashflow-chart__loading {
 	margin: 24px auto;
 }

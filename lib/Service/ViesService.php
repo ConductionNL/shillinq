@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\ViesServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\Http\Client\IClientService;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -244,10 +245,10 @@ class ViesService implements ViesServiceInterface {
 	 * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md
 	 */
 	public function findRecentValid(string $administrationId, string $vatId): ?array {
-		$records = $this->objectService
+		$records = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('ViesValidation')
-			->findAll(['filters' => ['administrationId' => $administrationId, 'vatId' => $vatId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId, 'vatId' => $vatId]]));
 
 		$best = null;
 		$bestTs = -1;

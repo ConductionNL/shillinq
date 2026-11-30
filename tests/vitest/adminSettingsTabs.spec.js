@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Board ShInstellingen: the admin page draws the board's tab strip. General
+ * Board ShSettings: the admin page draws the board's tab strip. General
  * holds the app's own settings, each other tab one section, the Required
  * fields tab counts its records, and the last crumb names the open tab.
  *

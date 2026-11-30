@@ -63,41 +63,63 @@
 				"register": "shillinq",
 				"schema": "InvoiceLayout",
 				"indexRoute": "InvoiceLayouts",
-				"fields": [
+				"widgets": [
 					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"administrationId",
+								"logoFileId",
+								"primaryColor",
+								"accentColor",
+								"variant",
+								"footerText",
+								"showQr"
+							],
+							"overrides": {
+								"administrationId": {
+									"order": 1,
+									"label": "Administration"
+								},
+								"logoFileId": {
+									"order": 2,
+									"label": "Logo"
+								},
+								"primaryColor": {
+									"order": 3,
+									"label": "Primary colour"
+								},
+								"accentColor": {
+									"order": 4,
+									"label": "Accent colour"
+								},
+								"variant": {
+									"order": 5,
+									"label": "Variant"
+								},
+								"footerText": {
+									"order": 6,
+									"label": "Footer text"
+								},
+								"showQr": {
+									"order": 7,
+									"label": "Show QR codes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "logoFileId",
-						"label": "Logo",
-						"type": "string"
-					},
-					{
-						"key": "primaryColor",
-						"label": "Primary colour",
-						"type": "string"
-					},
-					{
-						"key": "accentColor",
-						"label": "Accent colour",
-						"type": "string"
-					},
-					{
-						"key": "variant",
-						"label": "Variant",
-						"type": "string"
-					},
-					{
-						"key": "footerText",
-						"label": "Footer text",
-						"type": "string"
-					},
-					{
-						"key": "showQr",
-						"label": "Show QR codes",
-						"type": "boolean"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
 					}
 				],
 				"auditTrail": true,

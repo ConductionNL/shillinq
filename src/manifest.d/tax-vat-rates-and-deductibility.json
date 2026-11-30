@@ -88,67 +88,88 @@
         "schema": "VatTariff",
         "auditTrail": true,
         "_note": "One VAT tariff with its rate, return box and validity dates. A statutory tariff is the rate the law sets: a person's change to it is refused on the server (REQ-TVRD-001); add a tariff with its own code and dates instead.",
-        "fields": [
+        "widgets": [
           {
-            "key": "code",
-            "label": "Code",
-            "type": "string"
-          },
+            "id": "details",
+            "type": "data",
+            "title": "Details",
+            "content": {
+              "columns": 2,
+              "include": [
+                "code",
+                "label",
+                "ratePercentage",
+                "category",
+                "section",
+                "reverseCharge",
+                "effectiveFrom",
+                "effectiveTo",
+                "legalBasis",
+                "rgsAccountHint",
+                "statutory",
+                "description"
+              ],
+              "overrides": {
+                "code": {
+                  "order": 1,
+                  "label": "Code"
+                },
+                "label": {
+                  "order": 2,
+                  "label": "Name"
+                },
+                "ratePercentage": {
+                  "order": 3,
+                  "label": "Rate (%)"
+                },
+                "category": {
+                  "order": 4,
+                  "label": "Category"
+                },
+                "section": {
+                  "order": 5,
+                  "label": "Return box"
+                },
+                "reverseCharge": {
+                  "order": 6,
+                  "label": "Reverse charge"
+                },
+                "effectiveFrom": {
+                  "order": 7,
+                  "label": "Valid from"
+                },
+                "effectiveTo": {
+                  "order": 8,
+                  "label": "Valid until"
+                },
+                "legalBasis": {
+                  "order": 9,
+                  "label": "Legal basis"
+                },
+                "rgsAccountHint": {
+                  "order": 10,
+                  "label": "Suggested account (RGS)"
+                },
+                "statutory": {
+                  "order": 11,
+                  "label": "Statutory"
+                },
+                "description": {
+                  "order": 12,
+                  "label": "Description"
+                }
+              }
+            }
+          }
+        ],
+        "layout": [
           {
-            "key": "label",
-            "label": "Name",
-            "type": "string"
-          },
-          {
-            "key": "ratePercentage",
-            "label": "Rate (%)",
-            "type": "number"
-          },
-          {
-            "key": "category",
-            "label": "Category",
-            "type": "string"
-          },
-          {
-            "key": "section",
-            "label": "Return box",
-            "type": "string"
-          },
-          {
-            "key": "reverseCharge",
-            "label": "Reverse charge",
-            "type": "boolean"
-          },
-          {
-            "key": "effectiveFrom",
-            "label": "Valid from",
-            "type": "date"
-          },
-          {
-            "key": "effectiveTo",
-            "label": "Valid until",
-            "type": "date"
-          },
-          {
-            "key": "legalBasis",
-            "label": "Legal basis",
-            "type": "string"
-          },
-          {
-            "key": "rgsAccountHint",
-            "label": "Suggested account (RGS)",
-            "type": "string"
-          },
-          {
-            "key": "statutory",
-            "label": "Statutory",
-            "type": "boolean",
-            "readOnly": true
-          },
-          {
-            "key": "description",
-            "label": "Description",
-            "type": "string"
+            "id": "1",
+            "widgetId": "details",
+            "gridX": 0,
+            "gridY": 0,
+            "gridWidth": 12,
+            "gridHeight": 7
           }
         ],
         "indexRoute": "VatTariffs",
@@ -215,74 +236,95 @@
             ]
           }
         ],
-        "aggregation": "accountBalance",
         "auditTrail": true,
         "schema": "Account",
-        "fields": [
+        "widgets": [
           {
-            "key": "accountNumber",
-            "label": "Account Number",
-            "type": "string"
-          },
+            "id": "details",
+            "type": "data",
+            "title": "Details",
+            "content": {
+              "columns": 2,
+              "include": [
+                "accountNumber",
+                "name",
+                "accountType",
+                "currency",
+                "parentAccountNumber",
+                "administrationId",
+                "lifecycleState",
+                "isClosingAccount",
+                "vatApplicable",
+                "deductiblePercentage",
+                "privateShareAccountNumber",
+                "cbcrCategory",
+                "description"
+              ],
+              "overrides": {
+                "accountNumber": {
+                  "order": 1,
+                  "label": "Account Number"
+                },
+                "name": {
+                  "order": 2,
+                  "label": "Name"
+                },
+                "accountType": {
+                  "order": 3,
+                  "label": "Account Type"
+                },
+                "currency": {
+                  "order": 4,
+                  "label": "Currency"
+                },
+                "parentAccountNumber": {
+                  "order": 5,
+                  "label": "Parent Account"
+                },
+                "administrationId": {
+                  "order": 6,
+                  "label": "Administration"
+                },
+                "lifecycleState": {
+                  "order": 7,
+                  "label": "Status"
+                },
+                "isClosingAccount": {
+                  "order": 8,
+                  "label": "Closing Account"
+                },
+                "vatApplicable": {
+                  "order": 9,
+                  "label": "VAT Applicable"
+                },
+                "deductiblePercentage": {
+                  "order": 10,
+                  "label": "Deductible percentage"
+                },
+                "privateShareAccountNumber": {
+                  "order": 11,
+                  "label": "Private-share account"
+                },
+                "cbcrCategory": {
+                  "order": 12,
+                  "label": "Country-by-country category"
+                },
+                "description": {
+                  "order": 13,
+                  "label": "Description"
+                }
+              }
+            }
+          }
+        ],
+        "layout": [
           {
-            "key": "name",
-            "label": "Name",
-            "type": "string"
-          },
-          {
-            "key": "accountType",
-            "label": "Account Type",
-            "type": "string"
-          },
-          {
-            "key": "currency",
-            "label": "Currency",
-            "type": "string"
-          },
-          {
-            "key": "parentAccountNumber",
-            "label": "Parent Account",
-            "type": "string"
-          },
-          {
-            "key": "administrationId",
-            "label": "Administration",
-            "type": "string"
-          },
-          {
-            "key": "lifecycleState",
-            "label": "Status",
-            "type": "string"
-          },
-          {
-            "key": "isClosingAccount",
-            "label": "Closing Account",
-            "type": "boolean"
-          },
-          {
-            "key": "vatApplicable",
-            "label": "VAT Applicable",
-            "type": "boolean"
-          },
-          {
-            "key": "deductiblePercentage",
-            "label": "Deductible percentage",
-            "type": "number"
-          },
-          {
-            "key": "privateShareAccountNumber",
-            "label": "Private-share account",
-            "type": "string"
-          },
-          {
-            "key": "cbcrCategory",
-            "label": "Country-by-country category",
-            "type": "string"
-          },
-          {
-            "key": "description",
-            "label": "Description",
-            "type": "string"
+            "id": "1",
+            "widgetId": "details",
+            "gridX": 0,
+            "gridY": 0,
+            "gridWidth": 12,
+            "gridHeight": 8
           }
         ],
         "lifecycleActions": true,

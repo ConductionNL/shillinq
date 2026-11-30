@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\Sales\SalesOrderRefusedException;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OutOfBoundsException;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -110,6 +111,10 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 						'id' => self::ORDER_ID, 'orderNumber' => 'SO-Q-2026-020', 'administrationId' => 'adm-korenaar', 'orderType' => 'sales',
 						'direction' => 'incoming', 'state' => 'confirmed', 'counterpartyId' => self::CUSTOMER_ID, 'currency' => 'EUR',
 					],
+				],
+				'CustomerMaster' => [
+					['id' => self::CUSTOMER_ID, 'customerId' => 'KORENAAR', 'administrationId' => 'adm-korenaar', 'legalName' => 'Bakkerij De Korenaar'],
+					['id' => '9e8d7c6b-5a49-4382-a716-f5e4d3c2b1a0', 'customerId' => 'ELSEWHERE', 'administrationId' => 'adm-other', 'legalName' => 'Elders B.V.'],
 				],
 				'OrderLine' => [
 					[
@@ -515,6 +520,72 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 		$this->service()->invoiceFromOrder(self::ORDER_ID, 'adm-korenaar');
 
 	}//end testAnOrderWithoutACustomerIsRefused()
+
+	/**
+	 * An order naming its customer by the customer's key invoices that customer's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#requirement-a-confirmed-sales-order-becomes-a-draft-invoice-req-qti-003
+	 */
+	public function testAnOrderNamingItsCustomerByKeyInvoicesTheCustomersUuid(): void {
+		$this->store->patchObject(
+			new ObjectPatch(
+				objectId: self::ORDER_ID,
+				data: ['counterpartyId' => 'KORENAAR'],
+				target: new ObjectFindTarget(schema: 'OrderPrimitive')
+			)
+		);
+
+		$invoice = $this->service()->invoiceFromOrder(self::ORDER_ID, 'adm-korenaar');
+
+		$this->assertSame(self::CUSTOMER_ID, $invoice['customerId']);
+		$this->assertSame([], RegisterSchema::errors('ARInvoice', $this->savedOf('ARInvoice')[0]));
+
+	}//end testAnOrderNamingItsCustomerByKeyInvoicesTheCustomersUuid()
+
+	/**
+	 * An order naming no customer of its administration is refused by name, and nothing is written.
+	 *
+	 * @param string $counterparty The order's counterpartyId.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#requirement-a-confirmed-sales-order-becomes-a-draft-invoice-req-qti-003
+	 */
+	#[DataProvider('foreignCustomers')]
+	public function testAnOrderNamingNoCustomerOfItsAdministrationIsRefused(string $counterparty): void {
+		$this->store->patchObject(
+			new ObjectPatch(
+				objectId: self::ORDER_ID,
+				data: ['counterpartyId' => $counterparty],
+				target: new ObjectFindTarget(schema: 'OrderPrimitive')
+			)
+		);
+
+		try {
+			$this->service()->invoiceFromOrder(self::ORDER_ID, 'adm-korenaar');
+			$this->fail('the order must be refused');
+		} catch (SalesOrderRefusedException $e) {
+			$this->assertSame('Order SO-Q-2026-020 names customer '.$counterparty.', which is not a customer of this administration.', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->savedOf('ARInvoice'));
+
+	}//end testAnOrderNamingNoCustomerOfItsAdministrationIsRefused()
+
+	/**
+	 * Counterparties that are no customer of adm-korenaar.
+	 *
+	 * @return array<string,array{0: string}>
+	 */
+	public static function foreignCustomers(): array {
+		return [
+			'a name' => ['Bakkerij De Korenaar'],
+			'another administration\'s customer' => ['ELSEWHERE'],
+		];
+
+	}//end foreignCustomers()
 
 	/**
 	 * An order of another administration does not exist for this caller.

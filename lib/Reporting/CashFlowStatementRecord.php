@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Reporting;
 use OCA\Shillinq\Service\RecordStoreLog;
 use OCA\Shillinq\Service\RegisterBinding;
 use OCA\Shillinq\Service\SchemaRecordStore;
+use OCA\Shillinq\Util\ObjectRows;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -127,7 +128,7 @@ class CashFlowStatementRecord {
 			return null;
 		}
 
-		foreach ($this->records->findAll(schema: 'AnnualReport', filters: ['administrationId' => $administrationId]) as $report) {
+		foreach (ObjectRows::all(rows: $this->records->findAll(schema: 'AnnualReport', filters: ['administrationId' => $administrationId])) as $report) {
 			$id = (string)($report['@self']['id'] ?? $report['id'] ?? '');
 			if ($id !== '' && substr((string)($report['financialYearEnd'] ?? ''), 0, 10) === $yearEnd) {
 				return $id;

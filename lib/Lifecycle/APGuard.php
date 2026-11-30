@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -123,7 +124,7 @@ class APGuard {
 	}//end noDuplicateNumber()
 
 	/**
-	 * The APTransactions matching the invoice-number filters; empty on a non-array answer.
+	 * The APTransactions matching the invoice-number filters, as payloads (OpenRegister answers ObjectEntity rows).
 	 *
 	 * @param array<string, string> $filters Invoice number, vendor and administration.
 	 *
@@ -131,14 +132,10 @@ class APGuard {
 	 */
 	private function sameNumbered(array $filters): array {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$existing = $objectService
+		$existing = ObjectRows::all(rows: $objectService
 			->setRegister($this->register())
 			->setSchema('APTransaction')
-			->findAll(['filters' => $filters]);
-
-		if (is_array($existing) === false) {
-			return [];
-		}
+			->findAll(['filters' => $filters]));
 
 		return $existing;
 

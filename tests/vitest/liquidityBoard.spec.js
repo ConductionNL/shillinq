@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Board ShLiquiditeit: the Liquidity page reads the register it names. Every
+ * Board ShLiquidity: the Liquidity page reads the register it names. Every
  * widget source is a schema the register declares, the forecast tiles look at
  * the weeks ahead, and what the page offered before (the PDF export, the
  * 13-week chart in its layout cell, the buffer status) is still there.
