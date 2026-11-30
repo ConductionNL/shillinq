@@ -65,6 +65,16 @@ test.describe('reporting-relation-both-sides', () => {
 	 * @e2e bookkeeping-reconciliation-reports::the-bookkeeper-sees-who-owes-whom
 	 */
 	test('the customer page shows who owes whom', async ({ page }) => {
+		// The detail page reads the customer before it draws its widgets; without it the page says Not found.
+		await page.route('**/objects/shillinq/CustomerMaster/c-zuid**', (route) =>
+			route.fulfill({
+				json: {
+					id: 'c-zuid',
+					customerId: 'DEB-0412',
+					legalName: 'Reclamebureau Zuid B.V.',
+				},
+			}),
+		)
 		await page.route(
 			'**/apps/shillinq/api/relations/c-zuid/both-sides**',
 			(route) =>
@@ -118,6 +128,8 @@ test.describe('reporting-relation-both-sides', () => {
 				}),
 		)
 		await page.goto('/index.php/apps/shillinq/bookkeeping/customers/c-zuid')
+		// Both sides live on the customer page's "Also a supplier" tab.
+		await page.getByRole('tab', { name: /Also a supplier|Ook leverancier/ }).click()
 
 		await expect(page.getByText('INK-2026-118')).toBeVisible()
 		await expect(page.getByText('2026-0355')).toBeVisible()
