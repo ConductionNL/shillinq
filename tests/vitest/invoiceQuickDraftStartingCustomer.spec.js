@@ -89,10 +89,11 @@ describe('InvoiceQuickDraftModal — the starting customer', () => {
 			return Promise.resolve()
 		}
 		ctx.selectStartingCustomer = () => order.push('select')
+		ctx.fetchProducts = () => order.push('products')
 		InvoiceQuickDraftModal.watch.open.handler.call(ctx, true)
-		expect(order).toEqual(['reset', 'fetch'])
+		expect(order).toEqual(['reset', 'fetch', 'products'])
 		await Promise.resolve()
-		expect(order).toEqual(['reset', 'fetch', 'select'])
+		expect(order).toEqual(['reset', 'fetch', 'products', 'select'])
 	})
 })
 

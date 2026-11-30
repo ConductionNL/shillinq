@@ -220,6 +220,43 @@ final class ProductCatalogServiceTest extends TestCase {
 	}//end testMasterProductsAreServedAsAuthoritative()
 
 	/**
+	 * A master product lists the variants a line can sell: active ones with a
+	 * code, named, priced, and a variant without a price takes the product's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+	 */
+	public function testMasterProductsListTheirSaleableVariants(): void {
+		$seed = $this->masterSeed();
+		$seed['product'][] = [
+			'id' => 'prod-shirt',
+			'sku' => 'WS',
+			'name' => 'Werkshirt',
+			'unitPrice' => 20.0,
+			'variants' => [
+				['sku' => 'WS-S', 'name' => 'Werkshirt S', 'attributes' => ['Maat' => 'S']],
+				['sku' => 'WS-XL', 'name' => 'Werkshirt XL', 'unitPrice' => 24.5, 'attributes' => ['Maat' => 'XL']],
+				['sku' => 'WS-OLD', 'status' => 'inactive'],
+				['name' => 'No code'],
+				'not a variant',
+			],
+		];
+
+		$variants = array_column($this->subject($seed)->listProducts()['products'], 'variants', 'productId');
+
+		$this->assertSame(
+			[
+				['sku' => 'WS-S', 'name' => 'Werkshirt S', 'unitPrice' => 20.0, 'attributes' => ['Maat' => 'S']],
+				['sku' => 'WS-XL', 'name' => 'Werkshirt XL', 'unitPrice' => 24.5, 'attributes' => ['Maat' => 'XL']],
+			],
+			$variants['prod-shirt']
+		);
+		$this->assertSame([], $variants['prod-def']);
+
+	}//end testMasterProductsListTheirSaleableVariants()
+
+	/**
 	 * The master's uuid `category` FK is resolved to the category NAME.
 	 *
 	 * Asserted with its negative half — an unresolvable uuid must survive as

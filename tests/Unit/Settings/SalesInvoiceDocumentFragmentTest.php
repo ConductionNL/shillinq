@@ -132,6 +132,6 @@ final class SalesInvoiceDocumentFragmentTest extends TestCase {
 
 		$this->assertSame(['nl', 'en', 'de', 'fr'], $schemas['CustomerMaster']['properties']['language']['enum']);
 		$this->assertSame(['nl', 'en', 'de', 'fr'], $schemas['ARInvoice']['properties']['documentLanguage']['enum']);
-		$this->assertSame(['0.5.0', '0.20.0'], [$schemas['CustomerMaster']['version'], $schemas['ARInvoice']['version']]);
+		$this->assertSame(['0.5.0', '0.21.0'], [$schemas['CustomerMaster']['version'], $schemas['ARInvoice']['version']]);
 	}//end testTheDocumentLanguage()
 }//end class

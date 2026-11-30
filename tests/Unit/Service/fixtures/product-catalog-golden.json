@@ -22,7 +22,8 @@
                         "stockLocations": 0,
                         "quantityOnHand": null,
                         "unitCost": null,
-                        "source": "pipelinq"
+                        "source": "pipelinq",
+                        "variants": []
                     },
                     {
                         "productId": "p1",
@@ -38,7 +39,8 @@
                         "stockLocations": 0,
                         "quantityOnHand": null,
                         "unitCost": null,
-                        "source": "pipelinq"
+                        "source": "pipelinq",
+                        "variants": []
                     }
                 ]
             },
@@ -617,7 +619,8 @@
                         "stockLocations": 0,
                         "quantityOnHand": null,
                         "unitCost": null,
-                        "source": "pipelinq"
+                        "source": "pipelinq",
+                        "variants": []
                     }
                 ]
             },

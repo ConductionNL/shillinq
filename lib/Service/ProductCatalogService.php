@@ -351,6 +351,10 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 			'quantityOnHand' => null,
 			'unitCost' => $this->numberOrNull(value: ($row['cost'] ?? null)),
 			'source' => self::SOURCE_MASTER,
+			'variants' => (new ProductSaleVariants())->forSale(
+				variants: ($row['variants'] ?? null),
+				productPrice: $this->numberOrNull(value: ($row['unitPrice'] ?? null))
+			),
 		];
 
 	}//end mapMasterProduct()
