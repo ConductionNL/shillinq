@@ -39,9 +39,8 @@
 
 import type { APIRequestContext } from '@playwright/test'
 
-import { randomUUID } from 'node:crypto'
-
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/index.php/apps/shillinq'
