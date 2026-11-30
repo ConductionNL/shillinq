@@ -38,7 +38,7 @@ use RuntimeException;
  * bound the action refuses, so the transition fails and nothing is marked
  * submitted that never left shillinq.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
 class HandToDigipoortAction implements LifecycleActionInterface {
 
@@ -54,7 +54,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 	 * @param SbrFilingFileStoreInterface  $files    Stores the XML.
 	 * @param RegisterLocationInterface    $location The register, for the object URI.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
 	public function __construct(
 		private readonly DigipoortSbrAdapterInterface $adapter,
@@ -72,7 +72,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 	 *
 	 * @throws RuntimeException When filing is not configured or the instance has no XML.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;
@@ -123,7 +123,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 	 *
 	 * @return string `kvk` for the KvK entry points, else `belastingdienst`.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
 	public static function recipient(string $entryPoint): string {
 		if (str_starts_with($entryPoint, 'kvk-') === true) {

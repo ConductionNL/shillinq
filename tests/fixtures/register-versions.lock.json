@@ -240,6 +240,10 @@
         {
             "appVersion": "0.5.27-unstable.20261128231615",
             "versionsSha256": "0e252712c55cdf7214fdcc688225e36b414feca7a4f2a62cb8e45337c0f7f3d0"
+        },
+        {
+            "appVersion": "0.5.29-unstable.20261129071303",
+            "versionsSha256": "e425184ab72a58c7b6c39cd9e5d5162421f58a31957767f84b21af02f5e246ff"
         }
     ],
     "versions": {
@@ -600,7 +604,7 @@
         "schema:PaymentPlan": "0.1.0",
         "schema:PaymentPlanInstalment": "0.1.0",
         "schema:PaymentRequest": "0.11.1",
-        "schema:PaymentRun": "0.4.0",
+        "schema:PaymentRun": "0.5.0",
         "schema:Payroll": "0.1.0",
         "schema:PensioenvoorzieningDetail": "0.1.0",
         "schema:PensionAssetDetail": "0.1.0",

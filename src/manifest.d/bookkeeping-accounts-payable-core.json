@@ -519,6 +519,17 @@
 						"visibleWhen": { "field": "lifecycleState", "op": "eq", "value": "approved" }
 					},
 					{
+						"id": "pay-via-bank",
+						"label": "Pay via bank",
+						"type": "api-call",
+						"url": "/apps/shillinq/api/v1/payment-runs/@objectId/submit",
+						"method": "POST",
+						"icon": "BankTransferOut",
+						"successMessage": "Payment run sent to the bank.",
+						"errorMessage": "Could not send the payment run to the bank.",
+						"visibleWhen": { "field": "lifecycleState", "op": "eq", "value": "approved" }
+					},
+					{
 						"id": "reconcile-statement",
 						"label": "Reconcile / import statement",
 						"type": "open-modal",

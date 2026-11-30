@@ -23,6 +23,7 @@ namespace OCA\Shillinq\PaymentRun;
 
 use OCA\Shillinq\Kernel\Contracts\PaymentBlockCheckerInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRunExportServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\PaymentRunSubmissionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRunProposalServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRunReconciliationServiceInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -60,5 +61,6 @@ final class PaymentRunContractRegistrar {
 		$context->registerServiceAlias(PaymentRunExportServiceInterface::class, PaymentRunExportService::class);
 		$context->registerServiceAlias(PaymentRunProposalServiceInterface::class, PaymentRunProposalService::class);
 		$context->registerServiceAlias(PaymentRunReconciliationServiceInterface::class, PaymentRunReconciliationService::class);
+		$context->registerServiceAlias(PaymentRunSubmissionServiceInterface::class, PaymentRunProviderSubmission::class);
 	}//end register()
 }//end class

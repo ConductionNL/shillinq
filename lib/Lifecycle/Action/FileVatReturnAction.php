@@ -40,7 +40,7 @@ use RuntimeException;
  * filings page. Any refusal (validation, hand-off) refuses the return's
  * transition with the same reason.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-vat-btw-filing/spec.md#requirement-a-vat-return-is-filed-through-its-xbrl-instance-req-tdf-001
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-vat-btw-filing/spec.md#requirement-a-vat-return-is-filed-through-its-xbrl-instance-req-tdf-001
  */
 class FileVatReturnAction implements LifecycleActionInterface {
 
@@ -51,7 +51,7 @@ class FileVatReturnAction implements LifecycleActionInterface {
 	 * @param VatReturnXbrlBuilderInterface   $builder     Builds the return's instance.
 	 * @param ObjectTransitionRunnerInterface $transitions Validates and submits it.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.4
 	 */
 	public function __construct(
 		private readonly DigipoortSbrAdapterInterface $adapter,
@@ -69,7 +69,7 @@ class FileVatReturnAction implements LifecycleActionInterface {
 	 *
 	 * @throws RuntimeException When filing is not configured, or the instance is refused or already done.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.4
 	 */
 	public function execute(LifecycleActionContext $context): array {
 		$objectData = $context->objectData;

@@ -442,7 +442,7 @@ final class GuardRegistrar {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.4
 	 */
 	private function bindXbrlFilingReferenceGuard(IRegistrationContext $context): void {
 		$context->registerService(

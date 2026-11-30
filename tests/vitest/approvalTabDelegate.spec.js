@@ -7,7 +7,7 @@
  * @conduction/nextcloud-vue shows the delegate verb (with a mandate, and
  * "on behalf of" on a delegated step) only when `content.delegate` is true.
  *
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-2.1
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-2.1
  */
 
 import fs from 'fs'

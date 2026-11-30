@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.4
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.4
  */
 
 declare(strict_types=1);

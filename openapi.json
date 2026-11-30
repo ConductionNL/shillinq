@@ -9930,6 +9930,51 @@
                 }
             }
         },
+        "/payment-runs/{id}/submit": {
+            "post": {
+                "operationId": "payment-run-submit",
+                "summary": "Submit an approved PaymentRun to a payment provider through integriq (POST /api/v1/payment-runs/{id}/submit)",
+                "description": "Submit an approved PaymentRun to a payment provider through integriq, beside the bank file export (fees-payments-and-the-contract-register REQ-FPCR-004). Optional body field `sourceSlug` names the integriq payment source. Answers the submission with one result per line (keyed by the line's EndToEndId) and moves the run to exported; 404 for a run outside the caller's administrations; 409 when the run is not approved as it stands or was submitted before (naming the first); 422 for any other refusal, the provider's included. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "payment-run"
+                ],
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "description": "The PaymentRun id or UUID.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/payment-blocks/{schema}/{id}": {
             "post": {
                 "operationId": "payment-block-update",

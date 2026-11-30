@@ -28,7 +28,7 @@ use RuntimeException;
 /**
  * Reads and writes the records an SBR filing is made of, in shillinq's register.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md
  */
 class SbrRecords {
 
@@ -38,7 +38,7 @@ class SbrRecords {
 	 * @param ObjectServiceInterface    $objectService OpenRegister's object service.
 	 * @param RegisterLocationInterface $location      Where the register lives.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -55,7 +55,7 @@ class SbrRecords {
 	 *
 	 * @return array<string,mixed>|null The record.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function find(string $schema, string $id, ?string $fallback=null): ?array {
 		if (trim($id) === '') {
@@ -73,7 +73,7 @@ class SbrRecords {
 	 *
 	 * @return list<array<string,mixed>> The records.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function findAll(string $schema, array $filters): array {
 		$records = [];
@@ -97,7 +97,7 @@ class SbrRecords {
 	 *
 	 * @throws RuntimeException When the save returns no uuid.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function save(string $schema, array $record): array {
 		$saved = $this->scoped(schema: $schema)->saveObject(object: $record);

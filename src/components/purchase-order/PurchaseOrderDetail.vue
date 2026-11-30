@@ -349,7 +349,7 @@ export default {
 		 * the button's disabled state, never permission.
 		 *
 		 * @return {boolean}
-		 * @spec openspec/changes/purchasing-approval-delegation/tasks.md
+		 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md
 		 */
 		canSend() {
 			return this.purchaseOrder?.statusCode === 'approved'

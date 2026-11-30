@@ -82,11 +82,12 @@ class PaymentRunExportService implements PaymentRunExportServiceInterface {
 	private ?array $generators = null;
 
 	/**
-	 * The approval lock rules: the digest of a run's lines as approved. Stateless.
+	 * What a run must be before money may leave: approved as it stands, every
+	 * line with a creditor IBAN, nothing blocked. Shared with the provider submission.
 	 *
-	 * @var PaymentRunApprovalLock
+	 * @var PaymentRunReadiness
 	 */
-	private readonly PaymentRunApprovalLock $approvalLock;
+	private readonly PaymentRunReadiness $readiness;
 
 	/**
 	 * Constructor.
@@ -110,7 +111,7 @@ class PaymentRunExportService implements PaymentRunExportServiceInterface {
 		private readonly LoggerInterface $logger,
 		private readonly PaymentBlockChecker $blockChecker,
 	) {
-		$this->approvalLock = new PaymentRunApprovalLock();
+		$this->readiness = new PaymentRunReadiness(blockChecker: $blockChecker, logger: $logger);
 
 	}//end __construct()
 
@@ -126,7 +127,7 @@ class PaymentRunExportService implements PaymentRunExportServiceInterface {
 	 * @spec openspec/specs/payment-run-sepa-export/spec.md#requirement-req-sepa-005-export-shall-write-back-the-file-reference-and-drive-the-lifecycle
 	 */
 	public function export(array $paymentRun): array {
-		$refusal = $this->refusal(paymentRun: $paymentRun);
+		$refusal = $this->readiness->refusal(paymentRun: $paymentRun);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -150,51 +151,6 @@ class PaymentRunExportService implements PaymentRunExportServiceInterface {
 		return $this->writeBack(paymentRun: $paymentRun, run: $run);
 
 	}//end export()
-
-	/**
-	 * Why the run may not be exported, or null when it may: it must be
-	 * approved, every line needs a creditor IBAN, and (REQ-BPR-005) a block
-	 * set after approval stops the file before it is written.
-	 *
-	 * @param array<string, mixed> $paymentRun The PaymentRun object array.
-	 *
-	 * @return array<string, mixed>|null The refusal envelope, or null.
-	 */
-	private function refusal(array $paymentRun): array|null {
-		$state = (string)($paymentRun['lifecycleState'] ?? $paymentRun['status'] ?? '');
-		if ($state !== 'approved') {
-			$this->logger->warning('PaymentRunExportService: run not approved', ['state' => $state]);
-			return ['error' => 'not-approved', 'state' => $state];
-		}
-
-		if ($this->approvalLock->approvedBeforeLock(run: $paymentRun) === true) {
-			// Approved before the lock stamped a digest; frozen since, so export the lines it holds.
-			$this->logger->info(
-				'PaymentRunExportService: run approved before the approval lock, exported without a digest',
-				['runNumber' => ($paymentRun['runNumber'] ?? '')]
-			);
-		} else {
-			$approvedDigest = (string)($paymentRun['approvedLinesDigest'] ?? '');
-			if ($approvedDigest === '' || hash_equals($approvedDigest, $this->approvalLock->digest(run: $paymentRun)) === false) {
-				$this->logger->warning('PaymentRunExportService: run differs from what was approved', ['runNumber' => ($paymentRun['runNumber'] ?? '')]);
-				return ['error' => 'changed-after-approval'];
-			}
-		}
-
-		$missing = $this->linesMissingCreditorIban(paymentRun: $paymentRun);
-		if ($missing !== []) {
-			$this->logger->warning('PaymentRunExportService: lines missing creditorIban', ['lines' => $missing]);
-			return ['error' => 'missing-creditor-iban', 'lines' => $missing];
-		}
-
-		$blocked = $this->blockChecker->blockedLines(paymentRun: $paymentRun);
-		if ($blocked !== []) {
-			$this->logger->warning('PaymentRunExportService: run pays a blocked invoice', ['invoices' => array_column($blocked, 'invoiceNumber')]);
-			return ['error' => 'payment-blocked', 'blocked' => $blocked];
-		}
-
-		return null;
-	}//end refusal()
 
 	/**
 	 * Store one rendered file, tag it with the run, administration and file
@@ -313,36 +269,6 @@ class PaymentRunExportService implements PaymentRunExportServiceInterface {
 
 		return $out;
 	}//end renderArtefacts()
-
-	/**
-	 * Return the 1-based indexes of lines that have no creditorIban.
-	 *
-	 * @param array<string, mixed> $paymentRun The PaymentRun object array.
-	 *
-	 * @return array<int, int>
-	 */
-	private function linesMissingCreditorIban(array $paymentRun): array {
-		$lines = ($paymentRun['paymentLines'] ?? []);
-		if (is_array($lines) === false) {
-			return [];
-		}
-
-		$missing = [];
-		$index = 0;
-		foreach (array_values($lines) as $line) {
-			$index++;
-			$iban = '';
-			if (is_array($line) === true) {
-				$iban = trim((string)($line['creditorIban'] ?? ''));
-			}
-
-			if ($iban === '') {
-				$missing[] = $index;
-			}
-		}
-
-		return $missing;
-	}//end linesMissingCreditorIban()
 
 	/**
 	 * Discover and index the payment-run generators (memoised).

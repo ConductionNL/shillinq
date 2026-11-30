@@ -52,7 +52,7 @@ interface VatReturnXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the return has no id or no period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.4
 	 */
 	public function instanceFor(array $vatReturn): array;
 }//end interface

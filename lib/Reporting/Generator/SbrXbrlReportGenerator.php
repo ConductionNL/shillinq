@@ -35,7 +35,7 @@ use RuntimeException;
  * draft XbrlInstance, which the SBR filings page then lists, and returns its
  * XML as the report file.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-annual-accounts-produce-their-kvk-xbrl-instance-req-tdf-002
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-annual-accounts-produce-their-kvk-xbrl-instance-req-tdf-002
  */
 final class SbrXbrlReportGenerator implements ReportGeneratorInterface {
 
@@ -45,7 +45,7 @@ final class SbrXbrlReportGenerator implements ReportGeneratorInterface {
 	 * @param SbrRecords                         $records The financial statements.
 	 * @param AnnualAccountsXbrlBuilderInterface $builder Builds the instance.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public function __construct(
 		private readonly SbrRecords $records,
@@ -58,7 +58,7 @@ final class SbrXbrlReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public static function reportType(): string {
 		return 'sbr-xbrl';
@@ -69,7 +69,7 @@ final class SbrXbrlReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @return array<int, string>
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public static function supportedFormats(): array {
 		return ['xbrl'];
@@ -85,7 +85,7 @@ final class SbrXbrlReportGenerator implements ReportGeneratorInterface {
 	 *
 	 * @throws RuntimeException When the format is not XBRL or the period has no financial statement.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public function generate(array $context, string $format): GeneratedFile {
 		if ($format !== 'xbrl') {

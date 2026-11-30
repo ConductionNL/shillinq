@@ -219,7 +219,7 @@ class PurchaseOrderController extends Controller {
 	 *
 	 * @return JSONResponse 200 with {chain: [...]} ; 401 anonymous.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
 	 *
 	 * @no-admin-idor-exempt Stateless policy calculator — reads no storage and takes no
 	 *     object reference. The only input is a numeric amount; it goes to

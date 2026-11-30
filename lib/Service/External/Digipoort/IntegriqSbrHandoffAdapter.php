@@ -36,7 +36,7 @@ use OCP\EventDispatcher\IEventDispatcher;
  * names are the contract proposed to integriq in tax-digipoort-filing; they
  * live in the two constants here and on the listener.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
 class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 
@@ -60,7 +60,7 @@ class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 	 *
 	 * @param IEventDispatcher $eventDispatcher Carries the event to integriq.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.1
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
@@ -76,7 +76,7 @@ class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 	 *
 	 * @throws InvalidArgumentException When the object, filing type, recipient or file is missing.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.1
 	 */
 	public function submit(array $payload): DigipoortSubmissionResult {
 		$event = [
@@ -116,7 +116,7 @@ class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 	 *
 	 * @return bool False.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.1
 	 */
 	public function isDormant(): bool {
 		return false;

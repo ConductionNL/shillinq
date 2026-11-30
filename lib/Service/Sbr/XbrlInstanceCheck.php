@@ -35,7 +35,7 @@ use OCP\IL10N;
  * and what adds up is data on the taxonomy record, not code, so a new
  * taxonomy version is a new record.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-an-instance-is-validated-against-its-entry-point-before-submission-req-tdf-003
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-an-instance-is-validated-against-its-entry-point-before-submission-req-tdf-003
  */
 class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 
@@ -54,7 +54,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 	 *
 	 * @param IL10N $l10n Words each failing item.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly IL10N $l10n,
@@ -69,7 +69,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 	 *
 	 * @return list<string> One sentence per failing item.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function problems(array $instance, ?array $taxonomy): array {
 		$problems   = [];
@@ -127,7 +127,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 	 *
 	 * @return list<string> The concept names.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public static function requiredConcepts(array $taxonomy, string $entryPoint): array {
 		$concepts = (($taxonomy['requiredConcepts'] ?? [])[$entryPoint] ?? []);
@@ -153,7 +153,7 @@ class XbrlInstanceCheck implements XbrlInstanceCheckInterface {
 	 *
 	 * @return list<array{total: string, parts: list<string>}> Each total with its parts.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public static function summations(array $taxonomy, string $entryPoint): array {
 		$declared = ($taxonomy['summations'] ?? []);

@@ -35,7 +35,7 @@ use Throwable;
 /**
  * Downloads the XBRL file of an SBR filing (XbrlInstance), in any state.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-annual-accounts-produce-their-kvk-xbrl-instance-req-tdf-002
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-annual-accounts-produce-their-kvk-xbrl-instance-req-tdf-002
  */
 class SbrFilingController extends Controller {
 
@@ -47,7 +47,7 @@ class SbrFilingController extends Controller {
 	 * @param AdministrationContextServiceInterface $context Whether the caller may see its administration.
 	 * @param IUserSession                          $session The caller.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-4.2
 	 */
 	public function __construct(
 		IRequest $request,
@@ -69,7 +69,7 @@ class SbrFilingController extends Controller {
 	 *
 	 * @return DataDownloadResponse|JSONResponse The file, or 401, 404 or 500.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-4.2
 	 */
 	#[NoAdminRequired]
 	public function download(string $id): DataDownloadResponse|JSONResponse {

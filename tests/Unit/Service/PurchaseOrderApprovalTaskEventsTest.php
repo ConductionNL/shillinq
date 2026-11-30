@@ -4,7 +4,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
  */
 
 declare(strict_types=1);
@@ -29,7 +29,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Service\PurchaseOrderApprovalTaskEvents
  * @covers \OCA\Shillinq\Service\AuditExportService
  *
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
