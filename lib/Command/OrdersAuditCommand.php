@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+ * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -43,7 +43,7 @@ use Symfony\Component\Console\Output\OutputInterface;
  * OCC command that count-verifies the Subsidie/PurchaseOrder/DBAOpdracht ->
  * Order fold.
  *
- * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+ * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  *
  * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
  *     #506): early-return refactor deferred pending full behavioral
@@ -103,7 +103,7 @@ class OrdersAuditCommand extends Command {
 	 *
 	 * @return int 0 when every source row has a matching Order, 1 otherwise.
 	 *
-	 * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $input is required by
 	 *     Symfony Command::execute()'s signature; this command takes no

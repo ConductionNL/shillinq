@@ -35,9 +35,22 @@
 ## ADDED Requirements
 
 ### Requirement: REQ-ORD-001 — Order is a single typed primitive
-The system SHALL model purchase orders, sales orders, subsidies and ZZP engagements
-as one `Order` schema discriminated by `orderType` (`purchase | sales | subsidie |
-engagement`) and a `direction` (`incoming | outgoing`), rather than separate schemas.
+The system SHALL offer purchase orders, sales orders, subsidies and ZZP engagements
+through one `Order` schema discriminated by `orderType` (`purchase | sales | subsidie |
+engagement`) and a `direction` (`incoming | outgoing`), as a read-only unified index
+over the separate schemas. `PurchaseOrder`, `Subsidie` and `DBAOpdracht` SHALL stay the
+records their domain services write and read; no step deletes or retires them.
+
+> Scope note (decision 30 Nov 2026, option (b)): the Order index is filled by the
+> `FoldIntoOrder` repair step. Retiring the source schemas, re-pointing their pages,
+> nav entries and compliance providers to Order, and the `RetireSubsidieSchema` step
+> were dropped; no data is deleted.
+
+#### Scenario: the source records stay
+@e2e exclude data-model rule (no browser surface): covered by FoldIntoOrderTest (sources untouched) and the absence of any retire step in appinfo/info.xml.
+- **WHEN** the fold has run
+- **THEN** every Subsidie, PurchaseOrder and DBAOpdracht row still exists unchanged
+  and remains the record its services use.
 
 #### Scenario: a subsidie is an Order of type subsidie
 - **WHEN** a grant is recorded
@@ -62,7 +75,7 @@ audit field dropped in the merge.
 #### Scenario: subsidie keeps its statutory lifecycle
 - **WHEN** a subsidie Order advances
 - **THEN** it follows aanvraag → verleend → vastgesteld → uitbetaald → teruggevorderd
-  → afgehandeld, identical to the retired Subsidie schema.
+  → afgehandeld, identical to the Subsidie schema.
 
 #### Scenario: a transition never crosses orderType boundaries
 - **WHEN** an Order of `orderType = subsidie` is evaluated for a transition

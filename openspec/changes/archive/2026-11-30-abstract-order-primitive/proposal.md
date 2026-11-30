@@ -1,5 +1,11 @@
 # Abstract Subsidie + PurchaseOrder + DBA into a single Order/Contract primitive
 
+> **NARROWED (30 Nov 2026, decision option (b), coordinator delegated by Ruben):**
+> PurchaseOrder, Subsidie and DBAOpdracht stay the records. Order (slug
+> `OrderPrimitive`) ships as a read-only unified index filled by FoldIntoOrder
+> (Phase 1/2). Phase 3/4 and RetireSubsidieSchema are dropped; no data is deleted.
+> The text below is the original plan and is kept for the record.
+
 ## Why
 The menu-IA audit (2026-06) found ~23 bespoke pages that are special cases of a
 few primitives. The owner chose the **aggressive** path: fold the distinct schemas
