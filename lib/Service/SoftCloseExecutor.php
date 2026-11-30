@@ -733,7 +733,7 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			->findAll(['filters' => $filters]);
 
 		$ids = [];
-		// findAll() hands back entity rows; a bare (array) cast reads none of their fields.
+		// OpenRegister hands back entity rows; a bare (array) cast reads none of their fields.
 		foreach (ObjectRows::all(rows: $found) as $relation) {
 			$relationId = (string)($relation['relationId'] ?? '');
 			if ($relationId !== '') {

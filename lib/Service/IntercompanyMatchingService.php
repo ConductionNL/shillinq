@@ -218,7 +218,7 @@ class IntercompanyMatchingService {
 	 * @return void
 	 */
 	private function loadSides(IntercompanyMatchRun $run): void {
-		// findAll() hands back entity rows; ObjectRows reads them as their fields.
+		// OpenRegister hands back entity rows; ObjectRows reads them as their fields.
 		$relations = ObjectRows::all(rows: $this->objectService()
 			->setRegister($run->register)
 			->setSchema('IntercompanyRelation')

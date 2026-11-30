@@ -298,7 +298,14 @@ final class SoftCloseIntercompanyEliminationTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-ledger-group-close/specs/bookkeeping-intercompany-elimination/spec.md#requirement-the-nightly-soft-close-writes-the-elimination-entries-of-each-intercompany-relation-req-ice-011
 	 */
 	public function testAnExistingPeriodStatusReadAsAnEntityIsSoftClosed(): void {
-		$status = ['id' => 'ps-1', 'administrationId' => 'adm-parent', 'periodYear' => 2026, 'periodMonth' => 10, 'stage' => 'open', 'stageChangeHistory' => []];
+		$status = [
+			'id' => 'ps-1',
+			'administrationId' => 'adm-parent',
+			'periodYear' => 2026,
+			'periodMonth' => 10,
+			'stage' => 'open',
+			'stageChangeHistory' => [],
+		];
 		$executor = $this->executor(relations: [], transactions: [], entities: true, statuses: [$status]);
 
 		$executor->execute('adm-parent', '2026-10', new DateTimeImmutable('2026-11-01T02:00:00Z'));
