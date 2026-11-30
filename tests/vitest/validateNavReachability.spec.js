@@ -30,6 +30,7 @@ import {
 	attributeCause,
 	computeReachable,
 	diffBaseline,
+	linkListTargets,
 	replayStages,
 } from '../validate-nav-reachability.js'
 
@@ -198,5 +199,32 @@ describe('validate-nav-reachability — baseline diff (REQ-NAVR-003)', () => {
 
 		expect(newOrphans).toEqual([])
 		expect(staleExceptions).toEqual(['NowReachable'])
+	})
+})
+
+describe('validate-nav-reachability — card and open-page edges', () => {
+	const pages = [
+		{ id: 'Reports', config: { cards: [{ id: 'pl', route: 'ProfitLoss' }] } },
+		{ id: 'ProfitLoss', config: { headerActions: [{ id: 'check', type: 'open-page', route: 'AccountCheck' }, { id: 'run', type: 'handler', route: 'NotALink' }] } },
+		{ id: 'AccountCheck', config: {} },
+		{ id: 'NotALink', config: {} },
+	]
+
+	it('reads card routes and open-page header actions, nothing else', () => {
+		expect(linkListTargets(pages[0].config)).toEqual(['ProfitLoss'])
+		expect(linkListTargets(pages[1].config)).toEqual(['AccountCheck'])
+		expect(linkListTargets({})).toEqual([])
+	})
+
+	it('reaches a card target and its open-page target transitively from a menu entry', () => {
+		const { orphans } = computeReachable({ pages, menu: [{ id: 'reports', route: 'Reports' }] })
+
+		expect(orphans).toEqual(['NotALink'])
+	})
+
+	it('reaches nothing through cards of a page no menu entry reaches', () => {
+		const { orphans } = computeReachable({ pages, menu: [] })
+
+		expect(orphans).toEqual(['AccountCheck', 'NotALink', 'ProfitLoss', 'Reports'])
 	})
 })
