@@ -3597,7 +3597,7 @@
       "FixedAsset": {
         "slug": "FixedAsset",
         "icon": "OfficeBuildingOutline",
-        "version": "0.1.0",
+        "version": "0.2.0",
         "title": "Fixed Asset",
         "description": "A capitalised tangible or intangible business asset with declarative depreciation rules, parallel commercial/fiscal streams, and a managed lifecycle (proposed → active → disposed → archived). Depreciation values are derived on demand: no materialised schedule table.",
         "type": "object",
@@ -3795,9 +3795,8 @@
           },
           "administrationId": {
             "type": "string",
-            "format": "uuid",
             "$ref": "Administration",
-            "description": "Reference to the Administration owning this asset. Scopes uniqueness of assetNumber.",
+            "description": "Reference to the Administration owning this asset (its administration id, as every other schema holds it). Scopes uniqueness of assetNumber.",
             "example": "adm-1",
             "title": "Administration ID"
           }
