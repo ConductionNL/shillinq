@@ -10479,28 +10479,65 @@
                 "widgets": [
                     {
                         "id": "utilisatie-widget",
-                        "title": "Utilisatie per persoon",
-                        "type": "utilisatie-chart",
-                        "iconClass": "ChartLineVariant",
-                        "schema": "ProjectAssignment",
-                        "calculation": "utilization",
-                        "bands": [
-                            {
-                                "min": 0.8,
-                                "color": "success",
-                                "label": "High (>80%)"
+                        "title": "Utilisation per person",
+                        "type": "chart",
+                        "iconClass": "icon-category-monitoring",
+                        "_note": "REQ-CPA-011/013: utilisatie-chart is a type no registered widget renders, so the page drew nothing. The bars read the utilisation endpoint (billable hours / capacity per assigned person, current quarter); the colour ranges are the spec's bands: >80% high, 50-80% average, <50% low.",
+                        "content": {
+                            "chartKind": "bar",
+                            "horizontal": true,
+                            "height": "100%",
+                            "legend": false,
+                            "valueFormat": "percent",
+                            "emptyLabel": "No one is assigned to a project this quarter",
+                            "endpointSource": {
+                                "url": "/apps/shillinq/api/v1/projects/utilisation",
+                                "labelsPath": "people",
+                                "series": [
+                                    {
+                                        "name": "Utilisation",
+                                        "path": "utilisation"
+                                    }
+                                ]
                             },
-                            {
-                                "min": 0.5,
-                                "color": "warning",
-                                "label": "Average (50–80%)"
-                            },
-                            {
-                                "min": 0,
-                                "color": "error",
-                                "label": "Low (<50%)"
+                            "referenceLines": [
+                                {
+                                    "value": 80,
+                                    "label": "High (>80%)",
+                                    "color": "#2d7b41"
+                                },
+                                {
+                                    "value": 50,
+                                    "label": "Average (50-80%)",
+                                    "color": "#a37200"
+                                }
+                            ],
+                            "options": {
+                                "plotOptions": {
+                                    "bar": {
+                                        "colors": {
+                                            "ranges": [
+                                                {
+                                                    "from": 0,
+                                                    "to": 50,
+                                                    "color": "#db0606"
+                                                },
+                                                {
+                                                    "from": 50,
+                                                    "to": 80,
+                                                    "color": "#a37200"
+                                                },
+                                                {
+                                                    "from": 80,
+                                                    "to": 1000,
+                                                    "color": "#2d7b41"
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
                             }
-                        ]
+                        }
                     }
                 ],
                 "layout": [

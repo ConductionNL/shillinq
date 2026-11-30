@@ -8879,7 +8879,10 @@ OC.L10N.register(
         "Z Report Total": "Totaal Z-rapport",
         "Threshold {value}": "Drempelbedrag {value}",
         "days must be a whole number from 1 to 366": "days moet een geheel getal van 1 tot en met 366 zijn",
-        "No administration selected": "Geen administratie geselecteerd"
+        "No administration selected": "Geen administratie geselecteerd",
+        "No one is assigned to a project this quarter": "Niemand is dit kwartaal aan een project toegewezen",
+        "Average (50-80%)": "Gemiddeld (50-80%)",
+        "Utilisation per person": "Utilisatie per persoon"
     },
     "nplurals=2; plural=(n != 1);"
 )
