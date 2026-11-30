@@ -1131,7 +1131,9 @@
                         "enum": [
                             "unmatched",
                             "matched",
-                            "routed-to-suspense"
+                            "routed-to-suspense",
+                            "candidate",
+                            "confirmed"
                         ],
                         "default": "unmatched",
                         "description": "Match state.",

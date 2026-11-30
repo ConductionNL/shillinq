@@ -86,7 +86,8 @@
             "enum": [
               "draft",
               "active",
-              "inactive"
+              "inactive",
+              "archived"
             ],
             "description": "Lifecycle state of the group definition.",
             "default": "draft",

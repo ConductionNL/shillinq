@@ -108,7 +108,10 @@
             "enum": [
               "active",
               "inactive",
-              "retired"
+              "retired",
+              "proposed",
+              "disposed",
+              "archived"
             ],
             "nullable": true,
             "example": "active",
