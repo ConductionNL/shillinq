@@ -13,6 +13,8 @@
  * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
  */
 
+import type { Page } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 
 function row(
@@ -47,11 +49,34 @@ const OVERVIEW = {
 	],
 }
 
+/**
+ * Answer an index page's list read with one row, so the table and its
+ * column headers render (an empty index shows only its empty state).
+ *
+ * @param page   The page.
+ * @param schema The schema slug the page lists.
+ * @param row    The one row.
+ */
+async function oneRow(page: Page, schema: string, row: Record<string, unknown>): Promise<void> {
+	await page.route(`**/objects/shillinq/${schema}?**`, (route) =>
+		route.fulfill({ json: { results: [row], total: 1, page: 1, pages: 1 } }),
+	)
+}
+
 test.describe('bookkeeping-programmabegroting', () => {
 	/**
 	 * @e2e bookkeeping-programmabegroting::a-controller-records-a-withdrawal
 	 */
 	test('a controller records a withdrawal', async ({ page }) => {
+		await oneRow(page, 'ReserveMutation', {
+			id: 'rm-e2e',
+			reserveName: 'Algemene reserve',
+			year: 2026,
+			kind: 'withdrawal',
+			amount: 250000,
+			councilResolution: 'RB-2026-014',
+			status: 'draft',
+		})
 		await page.goto('/index.php/apps/shillinq/overheid/reserve-mutations')
 
 		await expect(
@@ -84,6 +109,14 @@ test.describe('bookkeeping-programmabegroting', () => {
 	 * @e2e bookkeeping-programmabegroting::the-2026-interest-run
 	 */
 	test('the 2026 interest run', async ({ page }) => {
+		await oneRow(page, 'InterestAllocationRun', {
+			id: 'iar-e2e',
+			year: 2026,
+			omslagrentePercentage: 1.5,
+			investmentInterestTotal: 120000,
+			reserveInterestTotal: 0,
+			state: 'draft',
+		})
 		await page.goto('/index.php/apps/shillinq/overheid/interest-allocation')
 
 		await expect(
