@@ -83,6 +83,8 @@ class FinancialStatementController extends Controller {
 	 * @return JSONResponse The statement, or an error.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StatementPeriods is pure period arithmetic; it holds no state.
 	 */
 	#[NoAdminRequired]
 	public function profitAndLoss(): JSONResponse {
@@ -109,6 +111,8 @@ class FinancialStatementController extends Controller {
 	 * @return JSONResponse The statement, or an error.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StatementPeriods is pure period arithmetic; it holds no state.
 	 */
 	#[NoAdminRequired]
 	public function balanceSheet(): JSONResponse {

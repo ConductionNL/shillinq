@@ -258,17 +258,17 @@ class FinancialStatementControllerTest extends TestCase {
 	public function testRangeTimestampsAreReadAsTheirDays(): void {
 		$range = ['from' => '2026-01-01T00:00:00.000Z', 'to' => '2026-09-30T23:59:59.999Z'];
 
-		$pnl = $this->controller([...$range, 'compare' => 'previous-year'])->profitAndLoss();
-		self::assertSame(Http::STATUS_OK, $pnl->getStatus());
-		self::assertSame(['current' => 48000.0, 'previous-year' => 30000.0], $pnl->getData()['totals']['result']['amounts']);
+		$pnl = $this->controller(params: [...$range, 'compare' => 'previous-year'])->profitAndLoss();
+		self::assertSame(expected: Http::STATUS_OK, actual: $pnl->getStatus());
+		self::assertSame(expected: ['current' => 48000.0, 'previous-year' => 30000.0], actual: $pnl->getData()['totals']['result']['amounts']);
 
-		$balance = $this->controller(['asOf' => '2026-09-30T23:59:59.999Z'])->balanceSheet();
-		self::assertSame(Http::STATUS_OK, $balance->getStatus());
-		self::assertSame(174000.0, $balance->getData()['totals']['assets']);
+		$balance = $this->controller(params: ['asOf' => '2026-09-30T23:59:59.999Z'])->balanceSheet();
+		self::assertSame(expected: Http::STATUS_OK, actual: $balance->getStatus());
+		self::assertSame(expected: 174000.0, actual: $balance->getData()['totals']['assets']);
 
-		$cashFlow = $this->controller($range)->cashFlow();
-		self::assertSame(Http::STATUS_OK, $cashFlow->getStatus());
-		self::assertSame(48000.0, $cashFlow->getData()['totals']['operating']);
+		$cashFlow = $this->controller(params: $range)->cashFlow();
+		self::assertSame(expected: Http::STATUS_OK, actual: $cashFlow->getStatus());
+		self::assertSame(expected: 48000.0, actual: $cashFlow->getData()['totals']['operating']);
 	}
 
 	/**

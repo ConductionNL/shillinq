@@ -23,6 +23,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Reporting;
 
 use DateTimeImmutable;
+use DateTimeZone;
+use Exception;
 use InvalidArgumentException;
 
 /**
@@ -87,11 +89,11 @@ final class StatementPeriods {
 
 		try {
 			$instant = new DateTimeImmutable($value);
-		} catch (\Exception) {
+		} catch (Exception) {
 			return $value;
 		}
 
-		return $instant->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d');
+		return $instant->setTimezone(new DateTimeZone('UTC'))->format('Y-m-d');
 	}//end day()
 
 	/**

@@ -89,7 +89,7 @@ class StatementPeriodsTest extends TestCase {
 	 */
 	#[DataProvider('dayCases')]
 	public function testDay(string $value, string $expected): void {
-		self::assertSame($expected, StatementPeriods::day($value));
+		self::assertSame(expected: $expected, actual: StatementPeriods::day(value: $value));
 	}
 
 	/**
