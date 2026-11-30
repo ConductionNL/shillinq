@@ -41,6 +41,7 @@ use OCA\Shillinq\Service\Icp\IcpInvoiceSupplies;
 use OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction;
 use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -187,10 +188,10 @@ class IcpService implements IcpServiceInterface {
 	private function suppliesForPeriod(string $administrationId, string $period): array {
 		// The ICP return is a Dutch filing: refuse an administration kept under other rules (REQ-LFL-004).
 		$this->jurisdiction()->assertIs(administrationId: $administrationId, output: 'Dutch ICP return');
-		$supplies = $this->objectService
+		$supplies = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('IcpSupply')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$supplies = $this->rows(rows: $supplies);
 		$supplies = array_merge($supplies, $this->invoiceSuppliesNotRecorded(administrationId: $administrationId, recorded: $supplies));
@@ -319,10 +320,10 @@ class IcpService implements IcpServiceInterface {
 		}
 
 		$chosen = null;
-		foreach ($this->rows(rows: $this->objectService
+		foreach ($this->rows(rows: ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('BtwAangifte')
-			->findAll(['filters' => ['administrationId' => $administrationId]])) as $return) {
+			->findAll(['filters' => ['administrationId' => $administrationId]]))) as $return) {
 			if ((string)($return['period'] ?? '') !== $wanted['period']
 				|| (int)($return['periodYear'] ?? 0) !== $wanted['year']
 				|| (int)($return['periodNumber'] ?? 0) !== $wanted['number']
@@ -344,10 +345,10 @@ class IcpService implements IcpServiceInterface {
 
 		$returnId = (string)($chosen['@self']['id'] ?? ($chosen['id'] ?? ''));
 		$cents = 0;
-		foreach ($this->rows(rows: $this->objectService
+		foreach ($this->rows(rows: ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('VATDeclaration')
-			->findAll(['filters' => ['returnId' => $returnId]])) as $declaration) {
+			->findAll(['filters' => ['returnId' => $returnId]]))) as $declaration) {
 			if ((string)($declaration['returnBox'] ?? '') === '3b') {
 				$cents += $this->calculator->toCents(amount: ($declaration['totalTaxableAmount'] ?? 0));
 			}

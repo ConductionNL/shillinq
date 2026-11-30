@@ -55,6 +55,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -345,10 +346,10 @@ class RetainerGuard {
 	private function findPoolsForClient(string $clientId): array {
 		$register = $this->resolveRegister();
 
-		$results = $this->objectService
+		$results = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('RetainerPool')
-			->findAll(['filters' => ['clientId' => $clientId]]);
+			->findAll(['filters' => ['clientId' => $clientId]]));
 
 		$pools = [];
 		foreach ($results as $result) {

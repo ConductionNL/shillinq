@@ -47,6 +47,7 @@ namespace OCA\Shillinq\Controller;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\AuditExportServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -443,14 +444,7 @@ class ThreeWayMatchAuditController extends Controller {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private static function recordsOnly(iterable $rows): array {
-		$result = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				$result[] = $row;
-			}
-		}
-
-		return $result;
+		return ObjectRows::all(rows: $rows);
 
 	}//end recordsOnly()
 

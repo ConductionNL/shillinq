@@ -101,6 +101,7 @@
                 OCA\Shillinq\Enums\DBAConstants,
                 OCA\Shillinq\Util\TokenValidator,
                 OCA\Shillinq\Util\ObjectIdentifier,
+                OCA\Shillinq\Util\ObjectRows,
                 OCA\Shillinq\Util\LinkedObjectReferences,
                 OCA\Shillinq\Standards\Checks\CheckFields,
                 OCA\Shillinq\Standards\Checks\GlTransactionLines,

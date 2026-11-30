@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Sbr;
 
 use OCA\Shillinq\Kernel\Contracts\AnnualAccountsXbrlBuilderInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use RuntimeException;
 
 /**
@@ -119,7 +120,7 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 		}
 
 		$existing = null;
-		foreach ($this->records->findAll(schema: 'XbrlInstance', filters: ['sourceStatementId' => $statementId]) as $candidate) {
+		foreach (ObjectRows::all(rows: $this->records->findAll(schema: 'XbrlInstance', filters: ['sourceStatementId' => $statementId])) as $candidate) {
 			if (($candidate['filingType'] ?? '') !== self::FILING_TYPE) {
 				continue;
 			}
@@ -137,10 +138,10 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 		$administration = $this->records->find(schema: 'Administration', id: $administrationId, fallback: 'administrationCode');
 		$mappings       = [];
 		if ($taxonomy !== null) {
-			$mappings = $this->records->findAll(
+			$mappings = ObjectRows::all(rows: $this->records->findAll(
 				schema: 'XBRLMapping',
 				filters: ['administrationId' => $administrationId, 'taxonomyVersion' => (string) ($taxonomy['taxonomyVersion'] ?? '')]
-			);
+			));
 		}
 
 		$instance = $this->instance(

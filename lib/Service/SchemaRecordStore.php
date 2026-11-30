@@ -6,7 +6,7 @@
  * Saves and reads plain-array records on one OpenRegister schema at a time for
  * the services that persist their records through it. A failing save is
  * logged and rethrown as "Failed to persist <schema>"; a failing query is
- * logged and reads as no rows; rows that are not arrays are dropped.
+ * logged and reads as no rows; an entity row is read as its payload, anything else is dropped.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Util\ObjectRows;
 use RuntimeException;
 
 /**
@@ -110,7 +111,7 @@ final class SchemaRecordStore {
 	 */
 	public function findAll(string $schema, array $filters): array {
 		try {
-			$rows = $this->binding->schema(schema: $schema)->findAll(['filters' => $filters]);
+			$rows = ObjectRows::all(rows: $this->binding->schema(schema: $schema)->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->log->error(
 				event: 'failed to query OpenRegister',

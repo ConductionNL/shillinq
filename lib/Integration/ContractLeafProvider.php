@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 use OCA\OpenRegister\Service\Integration\IntegrationProvider;
 use OCA\OpenRegister\Service\Integration\RefIntegrationProvider;
 use OCA\Shillinq\Kernel\Contracts\ContractLeafProviderInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use RuntimeException;
 
@@ -346,10 +347,10 @@ final class ContractLeafProvider implements RefIntegrationProvider, ContractLeaf
 	 * @return array<int, array<string, mixed>> The contracts.
 	 */
 	private function contractsLinkedTo(string $register, string $schema, string $objectId): array {
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema(self::SCHEMA)
-			->findAll(['limit' => 500]);
+			->findAll(['limit' => 500]));
 
 		$key = implode('|', [$register, $schema, $objectId]);
 

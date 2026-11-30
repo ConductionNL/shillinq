@@ -62,6 +62,7 @@ namespace OCA\Shillinq\Listener;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -416,10 +417,10 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 	 * @return string
 	 */
 	private function inProgressSessionId(string $iban, string $periodEnd): string {
-		$sessions = $this->objectService
+		$sessions = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->getRegisterSlug())
 			->setSchema('BankReconciliation')
-			->findAll($this->inProgressSessionQuery(iban: $iban, periodEnd: $periodEnd));
+			->findAll($this->inProgressSessionQuery(iban: $iban, periodEnd: $periodEnd)));
 		return (string)($sessions[0]['id'] ?? '');
 	}//end inProgressSessionId()
 

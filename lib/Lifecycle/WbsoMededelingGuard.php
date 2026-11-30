@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -159,7 +160,7 @@ class WbsoMededelingGuard {
 	private function resolveDecision(string $administrationId, string $decisionNumber): ?array {
 		$register = $this->resolveRegister();
 
-		$beschikkingen = $this->objectService
+		$beschikkingen = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('WbsoBeschikking')
 			->findAll(
@@ -169,7 +170,7 @@ class WbsoMededelingGuard {
 						'decisionNumber' => $decisionNumber,
 					],
 				]
-			);
+			));
 
 		foreach ($beschikkingen as $decision) {
 			if (is_array($decision) === true

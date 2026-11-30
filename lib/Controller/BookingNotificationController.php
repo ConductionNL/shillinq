@@ -34,6 +34,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -313,10 +314,10 @@ class BookingNotificationController extends Controller {
 		try {
 			$registerSlug = $this->settingsService->getRegisterSlug();
 
-			$triggers = $this->objectService
+			$triggers = ObjectRows::all(rows: $this->objectService
 				->setRegister($registerSlug)
 				->setSchema('BookingNotificationTrigger')
-				->findAll(['filters' => ['active' => true], 'limit' => 1000]);
+				->findAll(['filters' => ['active' => true], 'limit' => 1000]));
 
 			$disabled = 0;
 			foreach ($triggers as $trigger) {

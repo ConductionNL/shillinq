@@ -37,6 +37,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TaxReportServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -296,10 +297,10 @@ class TaxReportService implements TaxReportServiceInterface {
 	 * @return array<string,array<string,mixed>> accountNumber => Account object.
 	 */
 	private function fetchAccounts(string $administrationId): array {
-		$accounts = $this->objectService
+		$accounts = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('Account')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$byNumber = [];
 		foreach ($accounts as $account) {

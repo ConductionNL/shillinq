@@ -40,6 +40,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -321,10 +322,10 @@ class IntercompanyMatchingService {
 	 * @return array<int,string> The other matched period ids.
 	 */
 	private function otherMatchedPeriods(IntercompanyMatchRun $run): array {
-		$existingMatches = $this->objectService()
+		$existingMatches = ObjectRows::all(rows: $this->objectService()
 			->setRegister($run->register)
 			->setSchema('IntercompanyMatch')
-			->findAll(['filters' => ['relationId' => $run->relationId]]);
+			->findAll(['filters' => ['relationId' => $run->relationId]]));
 
 		$periodIds = [];
 		foreach ($existingMatches as $existingMatch) {

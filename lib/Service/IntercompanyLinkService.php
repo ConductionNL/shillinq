@@ -49,6 +49,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\IntercompanyLinkServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -311,7 +312,7 @@ class IntercompanyLinkService implements IntercompanyLinkServiceInterface {
 	 */
 	private function findAll(string $schema, array $filters): array {
 		try {
-			$rows = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
+			$rows = ObjectRows::all(rows: $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error('IntercompanyLinkService: failed to query OpenRegister', ['schema' => $schema, 'exception' => $e->getMessage()]);
 			return [];

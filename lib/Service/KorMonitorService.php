@@ -34,6 +34,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\KorMonitorServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -124,12 +125,12 @@ class KorMonitorService implements KorMonitorServiceInterface {
 	 */
 	private function resolveOptOutPermitted(string $administrationId): bool {
 		try {
-			$registrations = $this->objectService
+			$registrations = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema('KORRegistration')
 				->findAll(
 					['filters' => ['administrationId' => $administrationId, 'status' => 'ACTIEF']]
-				);
+				));
 		} catch (\Throwable $e) {
 			return false;
 		}
@@ -238,12 +239,12 @@ class KorMonitorService implements KorMonitorServiceInterface {
 		$default = $this->calculator->toCents(amount: 20000);
 
 		try {
-			$registrations = $this->objectService
+			$registrations = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema('KORRegistration')
 				->findAll(
 					['filters' => ['administrationId' => $administrationId, 'status' => 'ACTIEF']]
-				);
+				));
 		} catch (\Throwable $e) {
 			return $default;
 		}

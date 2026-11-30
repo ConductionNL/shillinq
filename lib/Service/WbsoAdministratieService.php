@@ -38,6 +38,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\WbsoAdministratieServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -135,10 +136,10 @@ class WbsoAdministratieService implements WbsoAdministratieServiceInterface {
 	private function realisedHoursByDecision(string $administrationId): array {
 		$register = $this->register();
 
-		$entries = $this->objectService
+		$entries = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('SoUurregistratie')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$byDecision = [];
 		foreach ($entries as $entry) {
@@ -190,10 +191,10 @@ class WbsoAdministratieService implements WbsoAdministratieServiceInterface {
 	 * @return array<string,array<string,mixed>> beschikkingNumber => beschikking object.
 	 */
 	private function fetchBeschikkingen(string $administrationId): array {
-		$records = $this->objectService
+		$records = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('WbsoBeschikking')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$byNumber = [];
 		foreach ($records as $record) {

@@ -70,6 +70,7 @@ use OCA\Shillinq\Kernel\Contracts\TimeIntakeServiceInterface;
 use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -1016,8 +1017,7 @@ class TimeIntakeService implements TimeIntakeServiceInterface {
 	 */
 	private function findAll(string $schema, array $filters): array {
 		try {
-			$rs = $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
-			return $rs;
+			return ObjectRows::all(rows: $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error(sprintf('TimeIntakeService findAll(%s) failed: %s', $schema, $e->getMessage()));
 			return [];
@@ -1041,7 +1041,7 @@ class TimeIntakeService implements TimeIntakeServiceInterface {
 	 */
 	private function findGuardRows(string $schema, array $filters): array {
 		try {
-			return $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
+			return ObjectRows::all(rows: $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error(sprintf('TimeIntakeService findAll(%s) failed: %s', $schema, $e->getMessage()));
 			throw new RuntimeException('The duplicate check could not read existing records; nothing was written.', 0, $e);

@@ -42,6 +42,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -262,10 +263,10 @@ class IntercompanyTransactionGuard {
 			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$register = $this->getRegisterSlug();
 
-			$rows = $objectService
+			$rows = ObjectRows::all(rows: $objectService
 				->setRegister(register: $register)
 				->setSchema(schema: 'IntercompanyTransaction')
-				->findAll(['filters' => ['id' => $transactionId]]);
+				->findAll(['filters' => ['id' => $transactionId]]));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'IntercompanyTransactionGuard: transaction lookup failed — denying post (fail-closed)',

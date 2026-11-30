@@ -53,6 +53,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\TenderNedStatusSyncInterface;
 use OCA\Shillinq\Support\FleetAppId;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -206,14 +207,8 @@ class TenderNedStatusSync implements TenderNedStatusSyncInterface {
 	 * @return array<string, mixed>|null
 	 */
 	private function firstArrayRow(mixed $rows): array|null {
-		if (is_array($rows) === false) {
-			return null;
-		}
-
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				return $row;
-			}
+		foreach (ObjectRows::all(rows: $rows) as $row) {
+			return $row;
 		}
 
 		return null;

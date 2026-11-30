@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -200,10 +201,10 @@ class VpbBerekeningGuard {
 	private function resolveTariefcatalogus(int $taxYear): ?array {
 		$register = $this->resolveRegister();
 
-		$records = $this->objectService
+		$records = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('VpbTariefcatalogus')
-			->findAll(['filters' => ['taxYear' => $taxYear]]);
+			->findAll(['filters' => ['taxYear' => $taxYear]]));
 
 		foreach ($records as $record) {
 			if (is_array($record) === true) {

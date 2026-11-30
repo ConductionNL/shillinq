@@ -32,6 +32,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TaxPaymentReconciliationServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -159,10 +160,10 @@ class TaxPaymentReconciliationService implements TaxPaymentReconciliationService
 	 * @return array{0:int,1:int} [summed cents, matched line count].
 	 */
 	private function glMovementForAccount(string $periodId, string $accountNumber): array {
-		$lines = $this->objectService
+		$lines = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('GLLine')
-			->findAll(['filters' => ['periodId' => $periodId, 'accountNumber' => $accountNumber]]);
+			->findAll(['filters' => ['periodId' => $periodId, 'accountNumber' => $accountNumber]]));
 
 		$cents = 0;
 		$count = 0;
@@ -191,10 +192,10 @@ class TaxPaymentReconciliationService implements TaxPaymentReconciliationService
 	 * @return array<string,mixed>|null The payment record, or null when absent.
 	 */
 	private function findPayment(string $administrationId, string $paymentId): ?array {
-		$payments = $this->objectService
+		$payments = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('TaxPaymentTracking')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		foreach ($payments as $payment) {
 			$id = (string)($payment['id'] ?? ($payment['@self']['id'] ?? ''));

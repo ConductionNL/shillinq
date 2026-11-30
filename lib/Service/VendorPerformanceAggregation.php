@@ -88,6 +88,7 @@ namespace OCA\Shillinq\Service;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VendorPerformanceAggregationInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -714,7 +715,9 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 */
 	private function grnQuantityTally(string $grnId, string $administrationId): array {
 		$tally = ['eligible' => 0, 'accurate' => 0];
-		$lines = $this->records()->findAll(schema: self::SCHEMA_GRN_LINE, filters: ['grnId' => $grnId, 'administrationId' => $administrationId]);
+		$lines = ObjectRows::all(
+			rows: $this->records()->findAll(schema: self::SCHEMA_GRN_LINE, filters: ['grnId' => $grnId, 'administrationId' => $administrationId])
+		);
 		foreach ($lines as $line) {
 			$poLine = $this->poLineOf(line: $line, administrationId: $administrationId);
 			if ($poLine === null) {

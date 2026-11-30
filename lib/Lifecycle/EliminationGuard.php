@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -161,10 +162,10 @@ class EliminationGuard {
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 		$register = $this->resolveRegister();
 
-		$reports = $objectService
+		$reports = ObjectRows::all(rows: $objectService
 			->setRegister($register)
 			->setSchema('ConsolidatedReport')
-			->findAll(['filters' => ['id' => $reportId]]);
+			->findAll(['filters' => ['id' => $reportId]]));
 
 		foreach ($reports as $report) {
 			$status = '';

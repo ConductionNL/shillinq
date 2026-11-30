@@ -73,6 +73,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AccountantsdossierExportServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
@@ -733,10 +734,10 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 			return [];
 		}
 
-		$all = $this->objects()
+		$all = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema(self::SCHEMA_AUDIT_FINDING)
-			->findAll([]);
+			->findAll([]));
 
 		$findings = [];
 		foreach ($all as $finding) {

@@ -34,6 +34,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -170,10 +171,10 @@ class SupplierQualificationGuard {
 	 * @return array<string,mixed>|null
 	 */
 	private function findOne(string $schema, array $filters): ?array {
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema($schema)
-			->findAll(['filters' => $filters]);
+			->findAll(['filters' => $filters]));
 
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {
