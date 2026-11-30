@@ -255,7 +255,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @throws RuntimeException When the app is not granted payment.request or is not enabled; nothing is read.
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
 	 */
 	public function listAsApp(string $appId, string $register, string $schema, string $objectId): array {
 		if ($this->appGrant->allows(appId: $appId, action: self::ACTION_REQUEST) === false) {
@@ -276,7 +276,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @return array<string, mixed> The `{items, total, nextCursor, fee, onlinePayment}` envelope.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/specs/object-payment-requests/spec.md (REQ-SOPR-012)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-012)
 	 *
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
 	 * is data the caller decides, not a mode that changes what the method does.
@@ -598,7 +598,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
 	private function finaliseRequest(array $request, array $payload, string $requestedBy, bool $asSystem): array {
 		$request = $this->withRequestedInvoice(request: $request, administrationId: trim((string)($payload['administrationId'] ?? '')));
@@ -628,7 +628,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @return array<string, mixed> The request, with its link fields when it got a link.
 	 *
 	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-1.3
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-2
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
 	private function withPaymentLink(array $created, bool $asSystem, string $returnUrl = ''): array {
 		if ($this->linkCreator === null) {

@@ -160,7 +160,7 @@ final class PaymentLinkCreatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
 	 */
 	public function testAReturnAddressOnThisInstanceIsUsed(): void {
 		$captured = null;
@@ -182,7 +182,7 @@ final class PaymentLinkCreatorTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-1
 	 */
 	public function testAReturnAddressOnAnotherOriginIsIgnored(): void {
 		$seen = [];

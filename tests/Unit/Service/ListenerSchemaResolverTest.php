@@ -369,7 +369,7 @@ class ListenerSchemaResolverTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/payer-returns-to-the-raising-app/tasks.md#task-3
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-3
 	 */
 	public function testTheGuardLooksUpWithoutTheOrganisationFilter(): void {
 		$schemaMapper   = $this->mapperReturning(map: ['4101' => 'event']);
