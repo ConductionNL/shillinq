@@ -45,7 +45,7 @@ final class CommercialActivityCostScanJobTest extends TestCase {
 		$time->method('getTime')->willReturn(self::NOW);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($system);
-		return new CommercialActivityCostScanJob($time, $scan, $container, $logger);
+		return new CommercialActivityCostScanJob(time: $time, scan: $scan, container: $container, logger: $logger);
 
 	}//end job()
 
@@ -70,10 +70,11 @@ final class CommercialActivityCostScanJobTest extends TestCase {
 	 * The job runs daily, not in parallel, for today's UTC date, as the system.
 	 */
 	public function testTheJobScansForTodayAsTheSystem(): void {
-		$scan = $this->createMock(CommercialActivityCostScanInterface::class);
+		$scan = $this->createMock(originalClassName: CommercialActivityCostScanInterface::class);
 		$scan->expects($this->once())->method('run')->with('2026-11-14')->willReturn(['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('info')->with('CommercialActivityCostScanJob: scan done', ['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
+		$logger->expects($this->once())->method('info')
+			->with('CommercialActivityCostScanJob: scan done', ['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
 		$logger->expects($this->never())->method('error');
 		$system = self::system();
 
@@ -91,7 +92,7 @@ final class CommercialActivityCostScanJobTest extends TestCase {
 	 * A failing scan is one error.
 	 */
 	public function testAFailingScanIsOneError(): void {
-		$scan = $this->createMock(CommercialActivityCostScanInterface::class);
+		$scan = $this->createMock(originalClassName: CommercialActivityCostScanInterface::class);
 		$scan->method('run')->willThrowException(new RuntimeException('store down'));
 		$logger = $this->createMock(LoggerInterface::class);
 		$logger->expects($this->once())->method('error')->with('CommercialActivityCostScanJob: scan failed', ['exception' => 'store down']);
@@ -109,7 +110,7 @@ final class CommercialActivityCostScanJobTest extends TestCase {
 		$info = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
 		$jobs = array_map('strval', iterator_to_array($info->{'background-jobs'}->job, false));
 
-		$this->assertContains(CommercialActivityCostScanJob::class, $jobs);
+		$this->assertContains(needle: CommercialActivityCostScanJob::class, haystack: $jobs);
 
 	}//end testTheJobIsRegistered()
 }//end class
