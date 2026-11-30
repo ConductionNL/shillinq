@@ -29,9 +29,11 @@ const PENDING = {
 	GlobeInformationReturnDetail: 'tax-cbcr-and-pillar2-returns, owned by the b-shillinq cbcr change',
 }
 
-const fieldsOnly = (page) => page.type === 'detail'
-	&& Array.isArray(page.config?.fields) && page.config.fields.length > 0
-	&& !page.config.widgets && !page.config.layout
+function fieldsOnly(page) {
+	return page.type === 'detail'
+		&& Array.isArray(page.config?.fields) && page.config.fields.length > 0
+		&& !page.config.widgets && !page.config.layout
+}
 
 describe('detail pages place the fields they declare', () => {
 	it('declares no detail page with fields only', () => {
