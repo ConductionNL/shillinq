@@ -303,7 +303,28 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 
 		self::assertArrayHasKey(key: 'requestType', array: $listed['p-1']);
 		self::assertArrayNotHasKey(key: 'requestType', array: $listed['i-1']);
+		// And in words, which for leges names the article the fee rests on.
+		self::assertSame(expected: 'Leges', actual: $listed['p-1']['description']);
+		self::assertArrayNotHasKey(key: 'description', array: $listed['i-1']);
 	}//end testAPaymentRequestRowSaysWhatItAsksFor()
+
+	/**
+	 * A payment request the caller may not read is counted without what it is for.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002)
+	 */
+	public function testARestrictedPaymentRequestKeepsNoDescription(): void {
+		$rows = new \OCA\Shillinq\Service\FinancialDocumentRows();
+		$row = $rows->restricted(
+			row: ['id' => 'p-1', 'kind' => 'payment-request', 'description' => 'Leges (Legesverordening 2026, article 1.1)', 'restricted' => false]
+		);
+
+		self::assertSame(expected: '', actual: $row['description']);
+		self::assertTrue(condition: $row['restricted']);
+		self::assertArrayNotHasKey(key: 'description', array: $rows->restricted(row: ['id' => 'i-1', 'kind' => 'invoice']));
+	}//end testARestrictedPaymentRequestKeepsNoDescription()
 
 	public function testGetAnswersAReadableRowAndRefusesTheRest(): void {
 		$provider = $this->provider(new FinancialDocumentStore(self::rows(), hidden: ['i-1']));
