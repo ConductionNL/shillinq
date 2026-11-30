@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/pluggable-integration-registry/tasks.md#task-1
+ * @link openspec/changes/pluggable-integration-registry/tasks.md#task-1
  */
 
 declare(strict_types=1);
@@ -172,7 +172,7 @@ interface IntegrationProvider {
 	 *
 	 * @return string|null Permission string or null.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function requiresPermission(): ?string;
@@ -188,7 +188,7 @@ interface IntegrationProvider {
 	 *
 	 * @return array<string,mixed> Auth-requirements descriptor.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function authRequirements(): array;
@@ -205,7 +205,7 @@ interface IntegrationProvider {
 	 *
 	 * @return array<string,mixed> Health + auth descriptor.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function health(): array;
