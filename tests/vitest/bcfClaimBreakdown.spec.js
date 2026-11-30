@@ -32,7 +32,13 @@ describe('BCF claim page', () => {
 	const schema = fragment.components.schemas.BcfClaim
 
 	it('shows the quarter, the computed total and the breakdown', () => {
-		const keys = detail.config.fields.map((f) => f.key)
+		// A detail page draws its widgets, not `config.fields` (CnDetailPage
+		// ignores that key), so the keys must sit in a data widget's include.
+		expect(detail.config.fields).toBeUndefined()
+		const placed = new Set(detail.config.layout.map((l) => l.widgetId))
+		const keys = detail.config.widgets
+			.filter((w) => w.type === 'data' && placed.has(w.id))
+			.flatMap((w) => w.content.include)
 		expect(keys).toEqual(
 			expect.arrayContaining([
 				'claimQuarter',

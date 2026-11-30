@@ -36,7 +36,7 @@
  *
  * Every object written here is removed afterwards.
  *
- * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
+ * Written 24 Nov 2026. Live 30 Nov 2026 (NC 34.0.6, PostgreSQL 16, OpenRegister main): 3/3.
  *
  * @spec openspec/changes/public-sector-quarterly-returns/specs/bookkeeping-bcf-vat-compensation/spec.md
  * @spec openspec/changes/public-sector-quarterly-returns/specs/bookkeeping-wet-fido-treasury/spec.md
