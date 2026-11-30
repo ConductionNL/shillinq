@@ -40,7 +40,7 @@
  * Every object written here, by the test or by the soft close and the
  * consolidation run on its behalf, is removed afterwards.
  *
- * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
+ * Written 24 Nov 2026. Live 30 Nov 2026 (NC 34.0.6, PostgreSQL 16, OpenRegister main): green.
  *
  * @spec openspec/changes/ledger-group-close/specs/bookkeeping-intercompany-elimination/spec.md
  * @spec openspec/changes/ledger-group-close/specs/bookkeeping-consolidation-commercial/spec.md
@@ -64,7 +64,7 @@ const SUB = `${UNIQUE_PREFIX}-sub`
 const RELATION_ID = `${UNIQUE_PREFIX}-ic-sale`
 const PERIOD = '2026-10'
 const NEEDED = [
-	'AdministrationMembership', 'Account', 'GLTransaction', 'GLLine',
+	'Administration', 'AdministrationMembership', 'Account', 'GLTransaction', 'GLLine',
 	'IntercompanyRelation', 'IntercompanyTransaction', 'IntercompanyMatch', 'EliminationJournal',
 	'ConsolidationGroup', 'GroupEntity', 'ConsolidationPeriod', 'ConsolidatedBalance', 'ConsolidatedIncomeStatement', 'PeriodStatus',
 ]
@@ -337,8 +337,30 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 		expect(journal.administrationId).toBe(PARENT)
 		expect(journal.description).toBe(`IC elimination ${RELATION_ID}`)
 
-		await page.goto(`${APP}/consolidation/eliminations`)
-		await expect(page.getByRole('row').filter({ hasText: `IC elimination ${RELATION_ID}` }).first()).toBeVisible({ timeout: 20_000 })
+		// The Eliminations index lists the active administration's entries only
+		// (REQ-LMA-002), so the parent, as an administration the caller may use,
+		// is made active for the look and the caller's own choice restored after it.
+		await fx.create('Administration', {
+			administrationCode: PARENT,
+			name: `Moeder ${UNIQUE_PREFIX}`,
+			legalForm: 'bv',
+			status: 'actief',
+			fiscalYearStartMonth: 1,
+			fiscalYearStartDay: 1,
+		})
+		const writeHeaders = { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
+		const context = await api.get(`${APP}/api/administrations/context`, { headers: { 'OCS-APIRequest': 'true' } })
+		const previousActive = String((await context.json())?.activeAdministrationId ?? '')
+		const switched = await api.post(`${APP}/api/administrations/switch`, { headers: writeHeaders, data: { administrationId: PARENT } })
+		expect(switched.status(), await switched.text()).toBe(200)
+		try {
+			await page.goto(`${APP}/consolidation/eliminations`)
+			await expect(page.getByRole('row').filter({ hasText: `IC elimination ${RELATION_ID}` }).first()).toBeVisible({ timeout: 20_000 })
+		} finally {
+			if (previousActive !== '') {
+				await api.post(`${APP}/api/administrations/switch`, { headers: writeHeaders, data: { administrationId: previousActive } })
+			}
+		}
 
 		// 4. The consolidation run for 2026-10.
 		const { id: periodId } = await fx.create('ConsolidationPeriod', {
