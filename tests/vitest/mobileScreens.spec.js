@@ -129,12 +129,30 @@ describe('the shared helpers', () => {
 
 		const online = await app.loadCustomers({ http, storage, online: true })
 		expect(online).toEqual([{ value: 'k1', label: 'Bruid BV' }, { value: 'k2', label: 'Kruidvat' }])
+		const calls = http.get.mock.calls.length
 		expect(await app.loadCustomers({ http, storage, online: false })).toEqual(online)
-		expect(http.get).toHaveBeenCalledTimes(1)
+		expect(http.get).toHaveBeenCalledTimes(calls)
 
 		http.get.mockRejectedValueOnce(new Error('offline'))
 		expect(await app.loadCustomers({ http, storage, online: true })).toEqual(online)
 		expect(await app.loadCustomers({ http, storage: { getItem: () => '{broken' }, online: false })).toEqual([])
+	})
+
+	it('offers only the customers of the active administration, where the draft is made', async () => {
+		// The quick draft refuses a customer of another administration ("This
+		// customer is not part of your administration."), so the phone never
+		// offers one (live 30 Nov 2026: the first offered customer was a seed
+		// customer of another administration and every offline draft failed).
+		const storage = { getItem: () => null, setItem: () => {} }
+		const http = {
+			get: vi.fn(async (url) => (String(url).includes('/administrations/context')
+				? { data: { activeAdministrationId: 'ADM-001' } }
+				: { data: { results: [{ id: 'c1', customerId: 'DEB-1', legalName: 'Bakkerij De Korf', administrationId: 'ADM-001' }] } })),
+		}
+
+		expect(await app.loadCustomers({ http, storage, online: true })).toEqual([{ value: 'DEB-1', label: 'Bakkerij De Korf' }])
+		const customerCall = http.get.mock.calls.find(([url]) => String(url).includes('/objects/shillinq/CustomerMaster'))
+		expect(customerCall[1].params).toEqual({ _limit: 500, administrationId: 'ADM-001' })
 	})
 
 	it('keeps the queue in memory when IndexedDB cannot be opened, and opens it once per load', async () => {
