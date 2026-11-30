@@ -83,13 +83,15 @@ class FinancialStatementController extends Controller {
 	 * @return JSONResponse The statement, or an error.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StatementPeriods is pure period arithmetic; it holds no state.
 	 */
 	#[NoAdminRequired]
 	public function profitAndLoss(): JSONResponse {
 		return $this->answer(
 			compute: function (string $administrationId): array {
-				$from = (string)$this->request->getParam('from', '');
-				$to = (string)$this->request->getParam('to', '');
+				$from = StatementPeriods::day(value: (string)$this->request->getParam('from', ''));
+				$to = StatementPeriods::day(value: (string)$this->request->getParam('to', ''));
 				StatementPeriods::assertRange(from: $from, to: $to);
 				$comparisons = StatementPeriods::comparisons(compare: (string)$this->request->getParam('compare', ''));
 
@@ -109,12 +111,14 @@ class FinancialStatementController extends Controller {
 	 * @return JSONResponse The statement, or an error.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) StatementPeriods is pure period arithmetic; it holds no state.
 	 */
 	#[NoAdminRequired]
 	public function balanceSheet(): JSONResponse {
 		return $this->answer(
 			compute: function (string $administrationId): array {
-				$asOf = (string)$this->request->getParam('asOf', '');
+				$asOf = StatementPeriods::day(value: (string)$this->request->getParam('asOf', ''));
 				StatementPeriods::date(date: $asOf, field: 'asOf');
 
 				return $this->calculator->balancesAsOf(administrationId: $administrationId, asOf: $asOf);
@@ -135,8 +139,8 @@ class FinancialStatementController extends Controller {
 	public function cashFlow(): JSONResponse {
 		return $this->answer(
 			compute: function (string $administrationId): array {
-				$from = (string)$this->request->getParam('from', '');
-				$to = (string)$this->request->getParam('to', '');
+				$from = StatementPeriods::day(value: (string)$this->request->getParam('from', ''));
+				$to = StatementPeriods::day(value: (string)$this->request->getParam('to', ''));
 				StatementPeriods::assertRange(from: $from, to: $to);
 
 				return $this->cashFlow->between(administrationId: $administrationId, from: $from, to: $to);

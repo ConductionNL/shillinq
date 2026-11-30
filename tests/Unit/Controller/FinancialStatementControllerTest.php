@@ -250,6 +250,28 @@ class FinancialStatementControllerTest extends TestCase {
 	}
 
 	/**
+	 * The pages send the dashboard range as ISO-8601 timestamps (whole UTC
+	 * days); each statement answers for those days, the same as for plain dates.
+	 *
+	 * @return void
+	 */
+	public function testRangeTimestampsAreReadAsTheirDays(): void {
+		$range = ['from' => '2026-01-01T00:00:00.000Z', 'to' => '2026-09-30T23:59:59.999Z'];
+
+		$pnl = $this->controller(params: [...$range, 'compare' => 'previous-year'])->profitAndLoss();
+		self::assertSame(expected: Http::STATUS_OK, actual: $pnl->getStatus());
+		self::assertSame(expected: ['current' => 48000.0, 'previous-year' => 30000.0], actual: $pnl->getData()['totals']['result']['amounts']);
+
+		$balance = $this->controller(params: ['asOf' => '2026-09-30T23:59:59.999Z'])->balanceSheet();
+		self::assertSame(expected: Http::STATUS_OK, actual: $balance->getStatus());
+		self::assertSame(expected: 174000.0, actual: $balance->getData()['totals']['assets']);
+
+		$cashFlow = $this->controller(params: $range)->cashFlow();
+		self::assertSame(expected: Http::STATUS_OK, actual: $cashFlow->getStatus());
+		self::assertSame(expected: 48000.0, actual: $cashFlow->getData()['totals']['operating']);
+	}
+
+	/**
 	 * Refusals, before anything is read.
 	 *
 	 * @return void

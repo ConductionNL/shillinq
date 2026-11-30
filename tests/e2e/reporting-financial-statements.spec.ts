@@ -105,6 +105,18 @@ async function dismissOverlays(page: Page): Promise<void> {
 	}
 }
 
+/**
+ * A report's card on the Reports page. Looked up in the page's main content:
+ * the navigation also holds a "Balance Sheet" entry, hidden in a collapsed
+ * group, which a page-wide text match picks first and cannot click.
+ *
+ * @param page  The page.
+ * @param title The card's title.
+ */
+function reportCard(page: Page, title: RegExp) {
+	return page.getByRole('main').getByRole('link', { name: title }).first()
+}
+
 test.describe('reporting-financial-statements: profit and loss and balance sheet', () => {
 	test('the profit and loss compares the range with the previous period and last year @spec REQ-RFS-001', async ({ request }) => {
 		const { from, to } = lastYear()
@@ -133,7 +145,7 @@ test.describe('reporting-financial-statements: profit and loss and balance sheet
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
 
-		await page.getByText(/^(Profit and loss|Winst en verlies)$/i).first().click()
+		await reportCard(page, /^(Profit and loss|Winst en verlies)/i).click()
 		await expect(page).toHaveURL(/\/reports\/profit-and-loss/)
 		for (const header of [/Previous period|Vorige periode/i, /Same period last year|Dezelfde periode vorig jaar/i, /Difference with last year|Verschil met vorig jaar/i]) {
 			await expect(page.getByText(header).first(), `column ${header}`).toBeVisible({ timeout: 20_000 })
@@ -168,7 +180,7 @@ test.describe('reporting-financial-statements: profit and loss and balance sheet
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
 
-		await page.getByText(/^(Balance sheet|Balans)$/i).first().click()
+		await reportCard(page, /^(Balance sheet|Balans)/i).click()
 		await expect(page).toHaveURL(/\/reports\/balance-sheet/)
 		for (const title of [/^(Assets|Activa)$/i, /^(Liabilities|Passiva)$/i, /^(Equity|Eigen vermogen)$/i]) {
 			await expect(page.getByText(title).first(), `widget ${title}`).toBeVisible({ timeout: 20_000 })
