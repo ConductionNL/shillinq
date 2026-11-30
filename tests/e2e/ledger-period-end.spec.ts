@@ -419,7 +419,8 @@ test.describe('ledger-period-end: close checklist templates', () => {
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await row.click()
 		await expect(page).toHaveURL(/\/settings\/close-checklist-templates\/.+/)
-		await expect(page.getByText(template.tasks[0]?.taskName ?? template.templateName).first()).toBeVisible({ timeout: 20_000 })
+		// A template another run left without tasks shows its name only.
+		await expect(page.getByText(template.tasks?.[0]?.taskName ?? template.templateName).first()).toBeVisible({ timeout: 20_000 })
 	})
 
 	test('adding a task to Maandafsluiting makes the template one task longer @spec REQ-LPE-003', async ({ request }) => {
@@ -488,27 +489,40 @@ test.describe('ledger-period-end: deferrals and accruals', () => {
 	})
 
 	test('Spread over periods on a supplier invoice line shows the releases @spec REQ-LPE-004', async ({ page, request }) => {
-		const invoice = (await listAll<{ id?: string, lines?: Array<{ lineNumber: number }>, '@self'?: { id?: string } }>(request, 'SupplierInvoice'))
-			.find((candidate) => (candidate.lines ?? []).length > 0)
-		test.skip(invoice === undefined, 'no supplier invoice with lines')
-		const line = invoice!.lines![0]
+		const administrationId = await activeAdministration(request)
+		test.skip(administrationId === '', 'the caller has no active administration')
+		// The run's own invoice in the active administration: the preview reads that administration,
+		// and the seed holds no supplier invoice with lines there.
+		const line = { lineNumber: 1, description: 'e2e annual software licence', quantity: 1, unitPrice: 120000, lineExtension: 120000, vatRate: 21, accountNumber: '4300' }
+		const created = await request.post(`${OBJECTS}/SupplierInvoice`, {
+			headers: HEADERS,
+			data: { invoiceNumber: `E2E-SPREAD-${Date.now()}`, invoiceDate: '2026-01-05', currency: 'EUR', statusCode: 'received', administrationId, lines: [line] },
+		})
+		expect(created.ok(), await created.text()).toBe(true)
+		const invoice = (await created.json()) as { id?: string, '@self'?: { id?: string } }
 
-		await open(page, `/inkoop/supplier-invoices/${encodeURIComponent(idOf(invoice!))}`)
-		await page.locator(`[data-testid="si-detail-spread-${line.lineNumber}"]`).click({ timeout: 20_000 })
-		const dialog = page.locator('[data-testid="spread-periods-modal"]')
-		await expect(dialog).toBeVisible()
-		await dialog.locator('input[data-testid="spread-periods-from"], [data-testid="spread-periods-from"] input').first().fill('2026-01-01')
-		await dialog.locator('input[data-testid="spread-periods-to"], [data-testid="spread-periods-to"] input').first().fill('2026-12-31')
-		await page.locator('[data-testid="spread-periods-preview"]').click()
+		try {
+			await open(page, `/inkoop/supplier-invoices/${encodeURIComponent(idOf(invoice))}`)
+			await page.locator(`[data-testid="si-detail-spread-${line.lineNumber}"]`).click({ timeout: 20_000 })
+			const dialog = page.locator('[data-testid="spread-periods-modal"]')
+			await expect(dialog).toBeVisible()
+			// The cost account comes from the line's account.
+			await expect(dialog.locator('input[data-testid="spread-periods-result-account"], [data-testid="spread-periods-result-account"] input').first()).toHaveValue('4300')
+			await dialog.locator('input[data-testid="spread-periods-from"], [data-testid="spread-periods-from"] input').first().fill('2026-01-01')
+			await dialog.locator('input[data-testid="spread-periods-to"], [data-testid="spread-periods-to"] input').first().fill('2026-12-31')
+			await page.locator('[data-testid="spread-periods-preview"]').click()
 
-		const releases = page.locator('[data-testid="spread-periods-releases"] tbody tr')
-		await expect(releases).toHaveCount(12, { timeout: 20_000 })
-		await expect(releases.first()).toContainText('2026-01')
-		await expect(releases.last()).toContainText('2026-12')
+			const releases = page.locator('[data-testid="spread-periods-releases"] tbody tr')
+			await expect(releases).toHaveCount(12, { timeout: 20_000 })
+			await expect(releases.first()).toContainText('2026-01')
+			await expect(releases.last()).toContainText('2026-12')
 
-		// Leave without Spread the line: nothing is written.
-		await page.locator('[data-testid="spread-periods-cancel"]').click()
-		await expect(dialog).toBeHidden()
+			// Leave without Spread the line: nothing is written.
+			await page.locator('[data-testid="spread-periods-cancel"]').click()
+			await expect(dialog).toBeHidden()
+		} finally {
+			await request.delete(`${OBJECTS}/SupplierInvoice/${encodeURIComponent(idOf(invoice))}`, { headers: HEADERS })
+		}
 	})
 
 	test('each recorded release is a posted entry back to the result account @spec REQ-LPE-005', async ({ request }) => {

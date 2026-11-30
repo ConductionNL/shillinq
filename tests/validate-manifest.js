@@ -286,6 +286,9 @@ const DEAD_CONFIG_KEYS = {
 	// No Cn* component or the renderer reads it (30 Nov 2026: 14 pages'
 	// child lists rendered nowhere); the converted ones draw since then.
 	relatedObjects: 'relatedCollections',
+	// A detail page's KPI tiles of its own fields: no Cn* component reads
+	// `aggregations`; a `stat` widget with `objectField` draws them.
+	aggregations: 'widgets',
 }
 
 /**
@@ -305,6 +308,7 @@ const DEAD_CONFIG_KEYS = {
 // is genuinely in flight, and name the PR that retires it.
 const PENDING_FRAGMENTS = {
 	'bookkeeping-multi-administratie.json': 'AdministratieDetail relatedObjects: memberships hold the administration as uuid or as administrationCode, so no single filter token lists them; needs one id space first',
+	'bookkeeping-bado-controleprotocol.json': 'AuditProtocolDetail aggregations: the page has widgets but no layout yet, so a tile row cannot be placed without laying the page out first',
 	'bookkeeping-accounts-payable-core.json': 'DunningNoticeDetail relatedObjects: the notice links its AP invoice by uuid (invoiceRef), which a relatedCollections filter on the child cannot express; needs a link widget',
 }
 
