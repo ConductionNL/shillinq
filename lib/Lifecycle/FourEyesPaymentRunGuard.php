@@ -314,13 +314,13 @@ final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 	 * `@method`), so `method_exists()` is false for them: the getter is called
 	 * when it is callable, which covers both declared and magic getters.
 	 *
-	 * @spec openspec/specs/payment-run-four-eyes/spec.md
-	 *
 	 * @param mixed $log A single audit-trail row.
 	 * @param string $key Array key for the array shape.
 	 * @param string $getter Getter method name for the entity shape.
 	 *
 	 * @return string The trimmed string value, or '' when absent.
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md
 	 */
 	private function logField(mixed $log, string $key, string $getter): string {
 		$value = null;

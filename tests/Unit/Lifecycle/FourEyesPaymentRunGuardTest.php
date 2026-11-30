@@ -385,15 +385,15 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 	 */
 	public function testMagicGetterLogsAreHonoured(): void {
 		$this->container->method('get')->willReturn(
-			$this->objectServiceReturning([$this->magicLog('create', 'alice')])
+			$this->objectServiceReturning(logs: [$this->magicLog(action: 'create', user: 'alice')])
 		);
 
 		$selfApproval = $this->guard->check(['id' => 'pr-1'], 'approve', 'alice');
-		self::assertFalse($selfApproval->isAllowed());
-		self::assertSame(FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL, $selfApproval->getMessage());
+		self::assertFalse(condition: $selfApproval->isAllowed());
+		self::assertSame(expected: FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL, actual: $selfApproval->getMessage());
 
 		$otherApprover = $this->guard->check(['id' => 'pr-1'], 'approve', 'bob');
-		self::assertTrue($otherApprover->isAllowed());
+		self::assertTrue(condition: $otherApprover->isAllowed());
 
 	}//end testMagicGetterLogsAreHonoured()
 
