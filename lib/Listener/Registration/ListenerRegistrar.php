@@ -27,7 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Shillinq\Listener\WalkthroughPreferencesListener;
+use OCA\Shillinq\Listener\WalkthroughStateListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
 use OCA\Shillinq\Listener\BankfeedSyncedListener;
 use OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener;
@@ -364,7 +364,7 @@ final class ListenerRegistrar {
 		// Speed: the page carries the walkthrough preferences the shell reads (filinq#2644).
 		$context->registerEventListener(
 			event: BeforeTemplateRenderedEvent::class,
-			listener: WalkthroughPreferencesListener::class
+			listener: WalkthroughStateListener::class
 		);
 
 		(new FieldRequirementRegistration())->register(context: $context);

@@ -523,7 +523,7 @@
         "registerEventListener",
         [
             "'OCP\\\\AppFramework\\\\Http\\\\Events\\\\BeforeTemplateRenderedEvent'",
-            "'OCA\\\\Shillinq\\\\Listener\\\\WalkthroughPreferencesListener'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\WalkthroughStateListener'",
             "0"
         ]
     ],
