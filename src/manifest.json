@@ -14573,33 +14573,58 @@
                     {
                         "id": "low-stock-by-location",
                         "title": "Low Stock by Location",
-                        "type": "table",
-                        "aggregation": "lowStockDashboard",
-                        "schema": "InventoryReorderRule",
-                        "register": "shillinq",
-                        "columns": [
-                            {
-                                "key": "location",
-                                "label": "Location"
+                        "type": "chart",
+                        "iconClass": "icon-category-monitoring",
+                        "description": "Open reorder proposals per location: stock at or below its reorder point.",
+                        "content": {
+                            "chartKind": "bar",
+                            "height": "100%",
+                            "legend": false,
+                            "emptyLabel": "No stock below its reorder point",
+                            "options": {
+                                "plotOptions": {
+                                    "bar": {
+                                        "horizontal": true
+                                    }
+                                }
                             },
-                            {
-                                "key": "itemCount",
-                                "label": "Items Below Minimum"
-                            },
-                            {
-                                "key": "totalDeficit",
-                                "label": "Total Deficit (units)"
+                            "dataSource": {
+                                "register": "shillinq",
+                                "schema": "ReorderProposal",
+                                "filter": {
+                                    "statusCode": "open"
+                                },
+                                "aggregate": {
+                                    "groupBy": "locationCode",
+                                    "metric": "count"
+                                }
                             }
-                        ],
-                        "description": "Locations with stock below minimum levels. Click a location to view its reorder rules."
+                        }
                     },
                     {
                         "id": "auto-po-pending",
                         "title": "Auto-PO Pending Approval",
-                        "type": "stats-block",
-                        "props": {
-                            "countLabel": "purchase orders awaiting approval",
-                            "variant": "warning"
+                        "type": "stat",
+                        "content": {
+                            "label": "Auto-PO Pending Approval",
+                            "icon": "CartOutline",
+                            "caption": "purchase orders awaiting approval",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "PurchaseOrder",
+                                "metric": "count",
+                                "filter": {
+                                    "statusCode": "draft"
+                                }
+                            },
+                            "clickRoute": "PurchaseOrders",
+                            "variantWhen": [
+                                {
+                                    "op": "gt",
+                                    "value": 0,
+                                    "variant": "warning"
+                                }
+                            ]
                         }
                     }
                 ],
