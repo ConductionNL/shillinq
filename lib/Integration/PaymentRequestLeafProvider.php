@@ -484,6 +484,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 		string $requestedBy,
 		bool $asSystem,
 	): array {
+		$payload = $this->withScheduledLeges(register: $register, schema: $schema, objectId: $objectId, payload: $payload);
 		$subject = $this->subjectOf(register: $register, schema: $schema, objectId: $objectId, payload: $payload);
 		$request = $this->newRequest(subject: $subject, payload: $payload, requestedBy: $requestedBy);
 
@@ -493,6 +494,46 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 
 		return $this->finaliseRequest(request: $request, payload: $payload, requestedBy: $requestedBy, asSystem: $asSystem);
 	}//end append()
+
+	/**
+	 * A leges request that names its intake channel is charged at the amount the
+	 * published fee schedule sets for that channel, not at the amount the caller
+	 * sent.
+	 *
+	 * The portal's checkout forwards the case type's own fee declaration
+	 * (portaliq `PortalFee`); the schedule is where the fee per channel is
+	 * published (REQ-FPCR-002), and a second amount must not decide what a
+	 * resident pays (dossiq REQ-FEE-01). Where the host object's type has no
+	 * published schedule, or it cannot be read, the caller's amount stands: the
+	 * case type's fee is the portal default (FINISH-ORDER decision 29 Nov 20:27Z).
+	 * A request without `intakeChannel`, or of another type, is left as sent.
+	 *
+	 * @param string               $register The host object's register.
+	 * @param string               $schema   The host object's schema.
+	 * @param string               $objectId The host object's id.
+	 * @param array<string, mixed> $payload  The request fields.
+	 *
+	 * @return array<string, mixed> The fields, priced from the schedule where one applies.
+	 *
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 */
+	private function withScheduledLeges(string $register, string $schema, string $objectId, array $payload): array {
+		$channel = trim((string)($payload['intakeChannel'] ?? ''));
+		if ($channel === '' || (string)($payload['requestType'] ?? '') !== 'leges') {
+			return $payload;
+		}
+
+		$schedule = (new HostObjectFee(objectService: $this->objectService, feeSchedules: $this->feeSchedules))
+			->forObject(register: $register, schema: $schema, objectId: $objectId, intakeChannel: $channel);
+		if ($schedule === null || isset($schedule['amount']) === false || (float)$schedule['amount'] <= 0.0) {
+			return $payload;
+		}
+
+		$payload['amount']   = (float)$schedule['amount'];
+		$payload['currency'] = (string)($schedule['currency'] ?? ($payload['currency'] ?? 'EUR'));
+
+		return $payload;
+	}//end withScheduledLeges()
 
 	/**
 	 * The request's subject: the host object.

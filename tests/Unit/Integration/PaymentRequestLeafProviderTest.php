@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\Payment\PaymentProviderInterface;
 use OCA\Shillinq\Service\Payment\PaymentSessionRequest;
 use OCA\Shillinq\Service\Payment\PaymentSessionResult;
 use OCP\IURLGenerator;
+use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use OCA\Shillinq\Service\FeeScheduleService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\ObjectPaymentRequestValidator;
@@ -149,6 +150,9 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @param object|null $inner An object-service double to use instead of the default one.
 	 * @param array<string, array<int, string>> $appGrants The configured paymentActionApps matrix.
 	 * @param array<int, string> $enabledApps The apps that are enabled.
+	 * @param MolliePaymentAdapterInterface|null $paymentAdapter The payment adapter, or null.
+	 * @param PaymentLinkCreator|null $linkCreator The link creator, or null.
+	 * @param FeeScheduleServiceInterface|null $feeSchedules A fee schedule double, or null for the real service.
 	 *
 	 * @return PaymentRequestLeafProvider The provider.
 	 */
@@ -163,6 +167,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 		array $enabledApps = [],
 		?MolliePaymentAdapterInterface $paymentAdapter = null,
 		?PaymentLinkCreator $linkCreator = null,
+		?FeeScheduleServiceInterface $feeSchedules = null,
 	): PaymentRequestLeafProvider {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -210,11 +215,11 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 				userSession: $session,
 				groupManager: $groupManager,
 			),
-			feeSchedules: new FeeScheduleService(
+			feeSchedules: ($feeSchedules ?? new FeeScheduleService(
 				objectService: $objectService,
 				appConfig: $appConfig,
 				logger: $this->createMock(LoggerInterface::class),
-			),
+			)),
 			settlements: new PaymentSettlementService(),
 			appGrant: new PaymentActionAppGrant(appConfig: $appConfig, appManager: $appManager),
 			paymentAdapter: $paymentAdapter,
@@ -1295,4 +1300,55 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 
 		self::assertSame([], $this->saved);
 	}//end testAnInvoiceWithoutAnInvoiceServiceIsRefused()
+	/**
+	 * The portal forwards the case type's own fee; a published schedule sets
+	 * the portal channel's amount, and that is what the leges request charges
+	 * (fees-payments-and-the-contract-register task 7.2, REQ-FPCR-002).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 */
+	public function testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount(): void {
+		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
+		$schedules = $this->createMock(FeeScheduleServiceInterface::class);
+		$schedules->expects(self::once())
+			->method('resolveForObject')
+			->with('dossiq', 'case', self::callback(static fn (array $object): bool => ($object['caseTypeIdentifier'] ?? '') === 'omgevingsvergunning'), 'portal')
+			->willReturn(['amount' => 245.0, 'currency' => 'EUR', 'amountChannel' => 'portal']);
+
+		$provider = $this->makeProvider(stored: [$case], appGrants: ['payment.request' => ['dossiq']], enabledApps: ['dossiq'], signedIn: false, feeSchedules: $schedules);
+		$created  = $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'leges', 'amount' => 265.0, 'currency' => 'EUR', 'intakeChannel' => 'portal']);
+
+		self::assertSame(245.0, $created['amount']);
+		self::assertArrayNotHasKey('intakeChannel', $created, 'The channel prices the request; it is not stored on it.');
+	}//end testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount()
+
+	/**
+	 * Without a published schedule the caller's amount stands (the case type's
+	 * fee is the portal default), and a request that names no channel, or is
+	 * not a leges request, is never looked up.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 */
+	public function testTheCallersAmountStandsWithoutASchedule(): void {
+		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
+		$schedules = $this->createMock(FeeScheduleServiceInterface::class);
+		$schedules->expects(self::once())->method('resolveForObject')->willReturn(null);
+
+		$grants   = ['payment.request' => ['dossiq']];
+		$provider = $this->makeProvider(stored: [$case], appGrants: $grants, enabledApps: ['dossiq'], signedIn: false, feeSchedules: $schedules);
+		$created  = $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'leges', 'amount' => 265.0, 'intakeChannel' => 'portal']);
+		self::assertSame(265.0, $created['amount']);
+
+		$never = $this->createMock(FeeScheduleServiceInterface::class);
+		$never->expects(self::never())->method('resolveForObject');
+		$this->saved = [];
+		$provider    = $this->makeProvider(stored: [$case], appGrants: $grants, enabledApps: ['dossiq'], signedIn: false, feeSchedules: $never);
+		self::assertSame(265.0, $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'leges', 'amount' => 265.0])['amount']);
+		self::assertSame(45.0, $provider->createAsApp('dossiq', 'dossiq', 'case', 'case-7', ['requestType' => 'other', 'amount' => 45.0, 'intakeChannel' => 'portal'])['amount']);
+	}//end testTheCallersAmountStandsWithoutASchedule()
+
 }//end class

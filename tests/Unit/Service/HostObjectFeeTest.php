@@ -90,6 +90,26 @@ final class HostObjectFeeTest extends TestCase {
 	}//end testTheFeeIsResolvedFromTheEntityRowAtTheDesk()
 
 	/**
+	 * A caller that names a channel is priced for that channel, not the desk.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 */
+	public function testTheGivenChannelIsPricedInsteadOfTheDesk(): void {
+		$case      = ['caseTypeIdentifier' => 'omgevingsvergunning'];
+		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules->expects(self::once())
+			->method('resolveForObject')
+			->with('dossiq', 'case', $case, 'portal')
+			->willReturn(self::FEE);
+
+		$hostFee = new HostObjectFee(objectService: $this->objectService(found: $this->entity(data: $case)), feeSchedules: $schedules);
+
+		self::assertSame(expected: self::FEE, actual: $hostFee->forObject(register: 'dossiq', schema: 'case', objectId: 'c-1', intakeChannel: 'portal'));
+	}//end testTheGivenChannelIsPricedInsteadOfTheDesk()
+
+	/**
 	 * Without the object, or without an id, there is no fee and no lookup.
 	 *
 	 * @return void
