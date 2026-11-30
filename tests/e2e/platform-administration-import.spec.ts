@@ -60,6 +60,9 @@ async function pickAuditfile(page, name: string): Promise<void> {
 	await picker.getByRole('button', { name: /Choose/ }).click()
 }
 
+/** Each run imports its own file: a posted import refuses the same files a second time (idempotencyKey). */
+const RUN = Date.now().toString(36)
+
 /** The fixture's ledger accounts, as the target chart must hold them for the mapping to resolve. */
 const TARGET_ACCOUNTS = [
 	{ accountNumber: '0500', name: 'Eigen vermogen', accountType: 'equity' },
@@ -106,13 +109,13 @@ test.describe('platform-administration-import', () => {
 	test('a Snelstart auditfile is posted with its opening entry', async ({
 		page,
 	}) => {
-		await putAuditfile(page, 'snelstart-2025.xaf', fixture)
+		await putAuditfile(page, `snelstart-2025-${RUN}.xaf`, fixture)
 		await ensureTargetChart(page)
 		await page.goto('/index.php/apps/shillinq/import/wizard')
 
-		await pickAuditfile(page, 'snelstart-2025.xaf')
+		await pickAuditfile(page, `snelstart-2025-${RUN}.xaf`)
 		await expect(page.getByTestId('import-picked-file')).toContainText(
-			'snelstart-2025.xaf',
+			`snelstart-2025-${RUN}.xaf`,
 		)
 		await page.getByRole('button', { name: 'Next' }).click()
 
@@ -147,13 +150,13 @@ test.describe('platform-administration-import', () => {
 	test('an unbalanced auditfile stops at validation', async ({ page }) => {
 		await putAuditfile(
 			page,
-			'unbalanced-2025.xaf',
+			`unbalanced-2025-${RUN}.xaf`,
 			fixture.replace('<amnt>5800.00</amnt>', '<amnt>5900.00</amnt>'),
 		)
 		await ensureTargetChart(page)
 		await page.goto('/index.php/apps/shillinq/import/wizard')
 
-		await pickAuditfile(page, 'unbalanced-2025.xaf')
+		await pickAuditfile(page, `unbalanced-2025-${RUN}.xaf`)
 		await page.getByRole('button', { name: 'Next' }).click()
 		await page.getByLabel('Migration date').fill('2026-01-01')
 		await page.getByTestId('import-start').click()
