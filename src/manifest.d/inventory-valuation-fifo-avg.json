@@ -95,7 +95,7 @@
 						"gridHeight": 7
 					}
 				],
-				"indexRoute": "InventoryValuations",
+				"indexRoute": "InventoryValuation",
 				"sidebarProps": {
 					"tabs": [
 						{

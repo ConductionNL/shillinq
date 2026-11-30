@@ -163,19 +163,36 @@
 				],
 				"_note": "MASTER — a treasury (schatkistbankieren) bank account. Body pairs the account identity (IBAN/BIC/bank) with the compliance state: classification, master-list status, approval workflow and last-compliant date. Its compliance reports are the primary related content on the body; the audit trail sits in the sidebar. A treasury master record does not correspond — no comms leaves.",
 				"indexRoute": "TreasuryAccounts",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "compliance-reports",
-						"label": "Compliance reports",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "ComplianceReport",
-							"filterField": "treasuryAccountId",
-							"columns": ["reportNumber", "reportPeriod", "complianceScore", "status", "generatedAt"],
-							"detailRoute": "ComplianceReportDetail",
-							"defaultSort": "generatedAt"
-						}
+						"title": "Compliance reports",
+						"register": "shillinq",
+						"schema": "ComplianceReport",
+						"filter": {
+							"treasuryAccountId": "@objectId"
+						},
+						"sort": {
+							"field": "generatedAt",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "reportNumber"
+							},
+							{
+								"key": "reportPeriod"
+							},
+							{
+								"key": "complianceScore"
+							},
+							{
+								"key": "status"
+							},
+							{
+								"key": "generatedAt"
+							}
+						],
+						"rowRoute": "ComplianceReportDetail"
 					}
 				],
 				"sidebarProps": {
