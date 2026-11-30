@@ -44,14 +44,30 @@ export async function clearLines(lineIds) {
 }
 
 /**
+ * The row an action acts on. The object-table widget hands a row action its
+ * row as the argument (CnWidgetObjectTable.runAction); an index page scope
+ * carries it as `item`.
+ *
+ * @param {object} scope The row, or a scope holding it as `item`.
+ * @return {object|null} The row.
+ * @spec openspec/changes/archive/2026-11-24-ledger-open-item-clearing/specs/bookkeeping-general-ledger/spec.md (REQ-LOIC-002)
+ */
+export function actionRow(scope) {
+	if (!scope || typeof scope !== 'object') {
+		return null
+	}
+	return scope.item && typeof scope.item === 'object' ? scope.item : scope
+}
+
+/**
  * Row action: clear a suggested pair.
  *
- * @param {{item: object}} scope The row scope.
+ * @param {object} scope The row, or a scope holding it as `item`.
  * @return {Promise<boolean>} Whether the pair was cleared.
  * @spec openspec/changes/archive/2026-11-24-ledger-open-item-clearing/specs/bookkeeping-general-ledger/spec.md (REQ-LOIC-004)
  */
 export function clearOpenItemSuggestion(scope) {
-	const lineIds = scope?.item?.lineIds
+	const lineIds = actionRow(scope)?.lineIds
 	if (!Array.isArray(lineIds) || lineIds.length < 2) {
 		return Promise.resolve(false)
 	}
@@ -77,12 +93,12 @@ export function clearSelectedOpenItems(scope) {
 /**
  * Row action: undo a clearing, opening its lines again.
  *
- * @param {{item: object}} scope The row scope.
+ * @param {object} scope The row, or a scope holding it as `item`.
  * @return {Promise<boolean>} Whether the clearing was undone.
  * @spec openspec/changes/archive/2026-11-24-ledger-open-item-clearing/specs/bookkeeping-general-ledger/spec.md (REQ-LOIC-002)
  */
 export async function undoOpenItemClearing(scope) {
-	const groupId = scope?.item?.id
+	const groupId = actionRow(scope)?.id
 	if (!groupId) {
 		return false
 	}
