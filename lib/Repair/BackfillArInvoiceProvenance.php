@@ -211,9 +211,15 @@ class BackfillArInvoiceProvenance implements IRepairStep {
 	 * The changed fields of the invoice's create audit entry; empty when there
 	 * is none or the trail cannot be read (that draft is then left alone).
 	 *
+	 * OpenRegister's `AuditTrail` getters are magic (Nextcloud's `Entity::__call`,
+	 * declared only as `@method`), so `method_exists()` is false for them: the
+	 * getter is called when it is callable.
+	 *
 	 * @param string $uuid The invoice uuid.
 	 *
 	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/changes/archive/2026-10-07-arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
 	 */
 	private function createdFields(string $uuid): array {
 		try {
@@ -224,7 +230,7 @@ class BackfillArInvoiceProvenance implements IRepairStep {
 		}
 
 		foreach ($logs as $log) {
-			if (is_object($log) === true && method_exists($log, 'getAction') === true && $log->getAction() === 'create') {
+			if (is_object($log) === true && is_callable([$log, 'getAction']) === true && $log->getAction() === 'create') {
 				return (array)$log->getChanged();
 			}
 
