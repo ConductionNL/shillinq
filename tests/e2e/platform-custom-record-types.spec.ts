@@ -25,6 +25,8 @@ import { resolveBaseURL } from './base-url.ts'
 
 const OR_API = '/index.php/apps/openregister/api'
 const APP_API = '/index.php/apps/shillinq/api'
+// A session request without the page's token passes the CSRF check only as an OCS request.
+const OCS = { 'OCS-APIRequest': 'true' }
 const SUFFIX = Date.now().toString(36)
 const SCHEMA_SLUG = `parkeerplaats-${SUFFIX}`
 const SCHEMA_TITLE = `Parkeerplaats ${SUFFIX}`
@@ -112,8 +114,13 @@ async function bookkeeperContext(baseURL: string): Promise<APIRequestContext> {
 	return playwrightRequest.newContext({
 		baseURL,
 		storageState: { cookies: [], origins: [] },
-		httpCredentials: { username: BOOKKEEPER, password: BOOKKEEPER_PASS },
-		extraHTTPHeaders: { 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+		// Sent up front: Nextcloud answers an app API without a Basic challenge,
+		// so httpCredentials alone never reach it and every call reads as 401.
+		extraHTTPHeaders: {
+			Authorization: `Basic ${Buffer.from(`${BOOKKEEPER}:${BOOKKEEPER_PASS}`).toString('base64')}`,
+			'OCS-APIRequest': 'true',
+			'Content-Type': 'application/json',
+		},
 	})
 }
 
@@ -163,20 +170,23 @@ test.describe('platform-custom-record-types', () => {
 	 * @e2e app-administration::an-administrator-shows-a-parking-space-register
 	 */
 	test('the admin settings list the own schema and not a shipped one', async ({ page }) => {
-		const available = await page.request.get(`${APP_API}/custom-record-types/available`)
+		const available = await page.request.get(`${APP_API}/custom-record-types/available`, { headers: OCS })
 		expect(available.ok()).toBe(true)
 		const slugs = ((await available.json()).types ?? []).map((type: any) => String(type.slug).toLowerCase())
 		expect(slugs).toContain(SCHEMA_SLUG)
 		expect(slugs).not.toContain('invoice')
 
 		await page.goto('/index.php/settings/admin/shillinq')
+		// The admin page is tabbed (admin-settings-tabs); the record types sit under Own records.
+		await page.getByRole('tab', { name: /^(Own records|Eigen registraties|Eigen records)$/i }).click()
 		const row = page.getByRole('row', { name: new RegExp(SCHEMA_TITLE) })
 		await expect(row).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByRole('row', { name: /^Invoice\b/ })).toHaveCount(0)
 
-		await row.getByRole('switch').or(row.getByRole('checkbox')).first().click()
+		// The switch's input is visually hidden under its label; click the label as a user does.
+		await row.locator('.checkbox-radio-switch__content').first().click()
 		await expect.poll(async () => {
-			const shown = await page.request.get(`${APP_API}/custom-record-types`)
+			const shown = await page.request.get(`${APP_API}/custom-record-types`, { headers: OCS })
 			return ((await shown.json()).types ?? []).map((type: any) => type.slug)
 		}, { timeout: 15_000 }).toContain(SCHEMA_SLUG)
 	})
@@ -190,9 +200,9 @@ test.describe('platform-custom-record-types', () => {
 		await page.getByText(SCHEMA_TITLE, { exact: true }).click()
 		await expect(page).toHaveURL(new RegExp(`/records/${SCHEMA_SLUG}$`, 'i'))
 
-		await page.getByTestId('cn-cta-primary').or(
-			page.getByRole('button', { name: /^(Add|New|Toevoegen|Nieuw)/i }),
-		).first().click()
+		// The page's own add button names the record type; the navigation's
+		// primary button (New Booking) opens a journal entry.
+		await page.getByRole('button', { name: new RegExp(`^(Add|New|Toevoegen|Nieuw)\\b.*${SCHEMA_TITLE}`, 'i') }).first().click()
 		const dialog = page.getByRole('dialog')
 		await dialog.getByLabel(/Nummer/i).fill('P-12')
 		await dialog.getByLabel(/Huurder/i).fill('Jansen Bouw')
