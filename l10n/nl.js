@@ -5158,6 +5158,8 @@ OC.L10N.register(
         "Derivatives": "Derivaten",
         "Quarterly Fido Reports": "Kwartaalrapportages Wet Fido",
         "Cash limit headroom": "Ruimte kasgeldlimiet",
+        "No cash limit computed yet.": "Nog geen kasgeldlimiet berekend.",
+        "No interest rate risk norm computed yet.": "Nog geen renterisiconorm berekend.",
         "Interest rate risk norm headroom": "Ruimte renterisiconorm",
         "Treasury banking balance": "Treasurybanksaldo",
         "Open limit alerts": "Openstaande limietmeldingen",

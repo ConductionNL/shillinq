@@ -35,11 +35,15 @@ describe('Fido quarter on the treasury dashboard', () => {
 		],
 	])('%s reads the latest %s record', (id, schema, keys) => {
 		const w = widget(id)
-		expect(w.type).toBe('table')
-		expect(w.dataSource.schema).toBe(schema)
-		expect(w.dataSource.sort).toBe('-auditYear')
-		expect(w.dataSource.limit).toBe(1)
-		const columns = w.columns.map((c) => c.key)
+		// object-table reads `content.source`; the legacy `table` type with a
+		// top-level `dataSource` rendered 'No items'.
+		expect(w.type).toBe('object-table')
+		expect(w.dataSource).toBeUndefined()
+		expect(w.content.source.register).toBe('shillinq')
+		expect(w.content.source.schema).toBe(schema)
+		expect(w.content.source.order).toEqual({ auditYear: 'desc' })
+		expect(w.content.source.limit).toBe(1)
+		const columns = w.content.columns.map((c) => c.key)
 		expect(columns).toEqual(expect.arrayContaining(keys))
 		for (const key of columns) {
 			expect(

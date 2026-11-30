@@ -62,27 +62,33 @@
 					{
 						"id": "kasgeld-headroom",
 						"title": "Cash limit headroom",
-						"type": "table",
-						"dataSource": { "register": "shillinq", "schema": "KasgeldLimiet", "sort": "-auditYear", "limit": 1 },
-						"columns": [
-							{ "key": "auditYear", "label": "Year" },
-							{ "key": "calculatedCeiling", "label": "Cash limit" },
-							{ "key": "currentExposure", "label": "Net floating debt" },
-							{ "key": "headroom", "label": "Headroom" },
-							{ "key": "status", "label": "Status" }
-						]
+						"type": "object-table",
+						"content": {
+							"source": { "register": "shillinq", "schema": "KasgeldLimiet", "order": { "auditYear": "desc" }, "limit": 1 },
+							"emptyText": "No cash limit computed yet.",
+							"columns": [
+								{ "key": "auditYear", "label": "Year" },
+								{ "key": "calculatedCeiling", "label": "Cash limit" },
+								{ "key": "currentExposure", "label": "Net floating debt" },
+								{ "key": "headroom", "label": "Headroom" },
+								{ "key": "status", "label": "Status" }
+							]
+						}
 					},
 					{
 						"id": "rente-risico-headroom",
 						"title": "Interest rate risk norm headroom",
-						"type": "table",
-						"dataSource": { "register": "shillinq", "schema": "RenteRisicoNorm", "sort": "-auditYear", "limit": 1 },
-						"columns": [
-							{ "key": "auditYear", "label": "Year" },
-							{ "key": "calculatedCeiling", "label": "Norm" },
-							{ "key": "headroomPerYear", "label": "Headroom per year" },
-							{ "key": "status", "label": "Status" }
-						]
+						"type": "object-table",
+						"content": {
+							"source": { "register": "shillinq", "schema": "RenteRisicoNorm", "order": { "auditYear": "desc" }, "limit": 1 },
+							"emptyText": "No interest rate risk norm computed yet.",
+							"columns": [
+								{ "key": "auditYear", "label": "Year" },
+								{ "key": "calculatedCeiling", "label": "Norm" },
+								{ "key": "headroomPerYear", "label": "Headroom per year" },
+								{ "key": "status", "label": "Status" }
+							]
+						}
 					},
 					{
 						"id": "schatkist-saldo",
