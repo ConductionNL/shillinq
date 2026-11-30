@@ -42,7 +42,7 @@
  *
  * @link https://www.Integriq.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 
 declare(strict_types=1);
@@ -54,7 +54,7 @@ use OCP\EventDispatcher\Event;
 /**
  * Command: submit a payment batch for a sibling app, answered in the result slot.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 class PaymentBatchRequestedEvent extends Event {
 	use CommandAnswer;
@@ -65,7 +65,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 * @param array<string, mixed> $batch     The batch envelope (see the class comment).
 	 * @param string               $sourceApp The requesting app id, such as `shillinq`.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function __construct(
 		private readonly array $batch,
@@ -79,7 +79,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function getBatch(): array {
 		return $this->batch;
@@ -90,7 +90,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function getRequester(): string {
 		return $this->sourceApp;
@@ -104,7 +104,7 @@ class PaymentBatchRequestedEvent extends Event {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function setResult(array $result): void {
 		$this->answer(result: $result);

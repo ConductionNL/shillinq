@@ -29,7 +29,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use OCA\Shillinq\Service\External\Integriq\IntegriqPaymentBatchAdapter;
 /**
  * Submits an approved payment run to a provider through integriq.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterface {
 
@@ -70,7 +70,7 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function find(string $id): ?array {
 		return $this->runs->find(id: $id);
@@ -85,7 +85,7 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 	 *
 	 * @return array<string, mixed> `{providerSubmission, lifecycleState, paymentRun}`, or `{error, ...}`.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function submit(array $paymentRun, string $actor, ?string $sourceSlug = null): array {
 		$refusal = $this->refusalBeforeSending(paymentRun: $paymentRun, actor: $actor);
@@ -117,7 +117,7 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	private function refusalBeforeSending(array $paymentRun, string $actor): ?array {
 		$first = ($paymentRun['providerSubmission'] ?? null);
@@ -158,7 +158,7 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	private function batchOf(array $paymentRun, ?string $sourceSlug): array {
 		$currency = (string)($paymentRun['currency'] ?? 'EUR');
@@ -200,7 +200,7 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	private function submissionOf(array $result, string $actor, ?string $sourceSlug): array {
 		$lines = [];
@@ -238,7 +238,7 @@ class PaymentRunProviderSubmission implements PaymentRunSubmissionServiceInterfa
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	private function recorded(array $paymentRun, array $submission): array {
 		$update = array_merge(

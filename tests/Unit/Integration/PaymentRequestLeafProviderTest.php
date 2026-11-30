@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\Payment\PaymentProviderInterface;
 use OCA\Shillinq\Service\Payment\PaymentSessionRequest;
 use OCA\Shillinq\Service\Payment\PaymentSessionResult;
 use OCP\IURLGenerator;
+use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use OCA\Shillinq\Service\FeeScheduleService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\ObjectPaymentRequestValidator;
@@ -149,6 +150,9 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 * @param object|null $inner An object-service double to use instead of the default one.
 	 * @param array<string, array<int, string>> $appGrants The configured paymentActionApps matrix.
 	 * @param array<int, string> $enabledApps The apps that are enabled.
+	 * @param MolliePaymentAdapterInterface|null $paymentAdapter The payment adapter, or null.
+	 * @param PaymentLinkCreator|null $linkCreator The link creator, or null.
+	 * @param FeeScheduleServiceInterface|null $feeSchedules A fee schedule double, or null for the real service.
 	 *
 	 * @return PaymentRequestLeafProvider The provider.
 	 */
@@ -163,6 +167,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 		array $enabledApps = [],
 		?MolliePaymentAdapterInterface $paymentAdapter = null,
 		?PaymentLinkCreator $linkCreator = null,
+		?FeeScheduleServiceInterface $feeSchedules = null,
 	): PaymentRequestLeafProvider {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -210,11 +215,11 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 				userSession: $session,
 				groupManager: $groupManager,
 			),
-			feeSchedules: new FeeScheduleService(
+			feeSchedules: ($feeSchedules ?? new FeeScheduleService(
 				objectService: $objectService,
 				appConfig: $appConfig,
 				logger: $this->createMock(LoggerInterface::class),
-			),
+			)),
 			settlements: new PaymentSettlementService(),
 			appGrant: new PaymentActionAppGrant(appConfig: $appConfig, appManager: $appManager),
 			paymentAdapter: $paymentAdapter,
@@ -1295,4 +1300,83 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 
 		self::assertSame([], $this->saved);
 	}//end testAnInvoiceWithoutAnInvoiceServiceIsRefused()
+	/**
+	 * The portal forwards the case type's own fee; a published schedule sets
+	 * the portal channel's amount, and that is what the leges request charges
+	 * (fees-payments-and-the-contract-register task 7.2, REQ-FPCR-002).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 */
+	public function testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount(): void {
+		$case      = ['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning'];
+		$isTheCase = static fn (array $object): bool => ($object['caseTypeIdentifier'] ?? '') === 'omgevingsvergunning';
+		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules->expects(self::once())
+			->method('resolveForObject')
+			->with('dossiq', 'case', self::callback(callback: $isTheCase), 'portal')
+			->willReturn(['amount' => 245.0, 'currency' => 'EUR', 'amountChannel' => 'portal']);
+
+		$provider = $this->makeProvider(
+			stored: [$case],
+			signedIn: false,
+			appGrants: ['payment.request' => ['dossiq']],
+			enabledApps: ['dossiq'],
+			feeSchedules: $schedules,
+		);
+		$created  = $provider->createAsApp(
+			appId: 'dossiq',
+			register: 'dossiq',
+			schema: 'case',
+			objectId: 'case-7',
+			payload: ['requestType' => 'leges', 'amount' => 265.0, 'currency' => 'EUR', 'intakeChannel' => 'portal'],
+		);
+
+		self::assertSame(expected: 245.0, actual: $created['amount']);
+		self::assertArrayNotHasKey(key: 'intakeChannel', array: $created, message: 'The channel prices the request; it is not stored on it.');
+	}//end testALegesRequestNamingItsChannelIsChargedAtTheScheduledAmount()
+
+	/**
+	 * Without a published schedule the caller's amount stands (the case type's
+	 * fee is the portal default), and a request that names no channel, or is
+	 * not a leges request, is never looked up.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
+	 */
+	public function testTheCallersAmountStandsWithoutASchedule(): void {
+		$none = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$none->expects(self::once())->method('resolveForObject')->willReturn(null);
+		$portalLeges = ['requestType' => 'leges', 'amount' => 265.0, 'intakeChannel' => 'portal'];
+		$this->assertSame(expected: 265.0, actual: $this->raisedAmount(feeSchedules: $none, payload: $portalLeges));
+
+		$never = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$never->expects(self::never())->method('resolveForObject');
+		$this->assertSame(expected: 265.0, actual: $this->raisedAmount(feeSchedules: $never, payload: ['requestType' => 'leges', 'amount' => 265.0]));
+		$otherType = ['requestType' => 'other', 'amount' => 45.0, 'intakeChannel' => 'portal'];
+		$this->assertSame(expected: 45.0, actual: $this->raisedAmount(feeSchedules: $never, payload: $otherType));
+	}//end testTheCallersAmountStandsWithoutASchedule()
+
+	/**
+	 * The amount a granted dossiq raises on case-7 with the given payload.
+	 *
+	 * @param FeeScheduleServiceInterface $feeSchedules The fee schedule double.
+	 * @param array<string, mixed>        $payload      The request fields.
+	 *
+	 * @return mixed The created request's amount.
+	 */
+	private function raisedAmount(FeeScheduleServiceInterface $feeSchedules, array $payload): mixed {
+		$provider = $this->makeProvider(
+			stored: [['id' => 'case-7', 'caseTypeIdentifier' => 'omgevingsvergunning']],
+			signedIn: false,
+			appGrants: ['payment.request' => ['dossiq']],
+			enabledApps: ['dossiq'],
+			feeSchedules: $feeSchedules,
+		);
+
+		return $provider->createAsApp(appId: 'dossiq', register: 'dossiq', schema: 'case', objectId: 'case-7', payload: $payload)['amount'];
+	}//end raisedAmount()
+
 }//end class

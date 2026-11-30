@@ -19,7 +19,7 @@
  * unauthenticated caller. The arithmetic is asserted in
  * ContractCostRollupServiceTest.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md
  * @e2e fees-payments-and-the-contract-register/requirement-req-fpcr-006-a-case-reads-its-contract-without-copying-it/a-handler-sees-the-contract-behind-the-case
  * @e2e fees-payments-and-the-contract-register/requirement-req-fpcr-003-a-payment-is-settled-by-hand/a-pin-payment-at-the-counter-is-recorded-against-the-case
  *
