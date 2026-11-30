@@ -143,27 +143,25 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	private function registerPaymentRequestLeaves(RegisterLeafProvidersEvent $event): void {
-		$event->registerLeaf(
-			new LeafDescriptor(
-				identity: new LeafIdentity(id: PaymentRequestLeafProviderInterface::LEAF_ID, label: 'Payment requests', icon: 'CreditCardOutline', group: self::GROUP),
-				kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
-				availability: new LeafAvailability(
-					requiredApp: 'shillinq',
-					requiresPermission: PaymentRequestLeafProviderInterface::ACTION_REQUEST,
-				),
+		$paymentData = new LeafDescriptor(
+			identity: new LeafIdentity(id: PaymentRequestLeafProviderInterface::LEAF_ID, label: 'Payment requests',
+				icon: 'CreditCardOutline', group: self::GROUP),
+			kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
+			availability: new LeafAvailability(
+				requiredApp: 'shillinq',
+				requiresPermission: PaymentRequestLeafProviderInterface::ACTION_REQUEST,
 			),
-			$this->provider,
 		);
+		$event->registerLeaf($paymentData, $this->provider);
 
-		$event->registerLeaf(
-			new LeafDescriptor(
-				identity: new LeafIdentity(id: self::PANEL_ID, label: 'Payment requests', icon: 'CreditCardOutline', group: self::GROUP),
-				kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
-				availability: new LeafAvailability(requiredApp: 'shillinq'),
-				rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
-			),
-			null,
+		$paymentPanel = new LeafDescriptor(
+			identity: new LeafIdentity(id: self::PANEL_ID, label: 'Payment requests',
+				icon: 'CreditCardOutline', group: self::GROUP),
+			kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
+			availability: new LeafAvailability(requiredApp: 'shillinq'),
+			rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
 		);
+		$event->registerLeaf($paymentPanel, null);
 	}//end registerPaymentRequestLeaves()
 
 	/**
@@ -182,23 +180,21 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	private function registerContractAndDocumentProviders(RegisterLeafProvidersEvent $event): void {
-		$event->registerLeaf(
-			new LeafDescriptor(
-				identity: new LeafIdentity(id: ContractLeafProviderInterface::LEAF_ID, label: 'Contract', icon: 'FileDocumentOutline', group: self::GROUP),
-				kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
-				availability: new LeafAvailability(requiredApp: 'shillinq'),
-			),
-			$this->contracts,
+		$contractData = new LeafDescriptor(
+			identity: new LeafIdentity(id: ContractLeafProviderInterface::LEAF_ID, label: 'Contract',
+				icon: 'FileDocumentOutline', group: self::GROUP),
+			kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
+			availability: new LeafAvailability(requiredApp: 'shillinq'),
 		);
+		$event->registerLeaf($contractData, $this->contracts);
 
-		$event->registerLeaf(
-			new LeafDescriptor(
-				identity: new LeafIdentity(id: FinancialDocumentLeafProviderInterface::LEAF_ID, label: 'Financial documents', icon: 'FileDocumentMultipleOutline', group: self::GROUP),
-				kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
-				availability: new LeafAvailability(requiredApp: 'shillinq'),
-			),
-			$this->documents,
+		$documentData = new LeafDescriptor(
+			identity: new LeafIdentity(id: FinancialDocumentLeafProviderInterface::LEAF_ID, label: 'Financial documents',
+				icon: 'FileDocumentMultipleOutline', group: self::GROUP),
+			kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
+			availability: new LeafAvailability(requiredApp: 'shillinq'),
 		);
+		$event->registerLeaf($documentData, $this->documents);
 	}//end registerContractAndDocumentProviders()
 
 	/**
@@ -211,24 +207,22 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
 	 */
 	private function registerDocumentAndContractPanels(RegisterLeafProvidersEvent $event): void {
-		$event->registerLeaf(
-			new LeafDescriptor(
-				identity: new LeafIdentity(id: self::DOCUMENTS_PANEL_ID, label: 'Financial documents', icon: 'FileDocumentMultipleOutline', group: self::GROUP),
-				kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
-				availability: new LeafAvailability(requiredApp: 'shillinq'),
-				rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
-			),
-			null,
+		$documentPanel = new LeafDescriptor(
+			identity: new LeafIdentity(id: self::DOCUMENTS_PANEL_ID, label: 'Financial documents',
+				icon: 'FileDocumentMultipleOutline', group: self::GROUP),
+			kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
+			availability: new LeafAvailability(requiredApp: 'shillinq'),
+			rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
 		);
+		$event->registerLeaf($documentPanel, null);
 
-		$event->registerLeaf(
-			new LeafDescriptor(
-				identity: new LeafIdentity(id: self::CONTRACT_PANEL_ID, label: 'Contract', icon: 'FileDocumentOutline', group: self::GROUP),
-				kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
-				availability: new LeafAvailability(requiredApp: 'shillinq'),
-				rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
-			),
-			null,
+		$contractPanel = new LeafDescriptor(
+			identity: new LeafIdentity(id: self::CONTRACT_PANEL_ID, label: 'Contract',
+				icon: 'FileDocumentOutline', group: self::GROUP),
+			kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
+			availability: new LeafAvailability(requiredApp: 'shillinq'),
+			rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
 		);
+		$event->registerLeaf($contractPanel, null);
 	}//end registerDocumentAndContractPanels()
 }//end class

@@ -41,7 +41,7 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 	/**
 	 * Run the listener on a fresh registration event.
 	 *
-	 * @return array{listener: PaymentRequestLeafRegistrationListener, providers: array<string, object>, leaves: array<string, array{descriptor: LeafDescriptor, provider: mixed}>}
+	 * @return array{providers: array<string, object>, leaves: array<string, array{descriptor: LeafDescriptor, provider: mixed}>}
 	 */
 	private function register(): array {
 		$providers = [
@@ -62,7 +62,7 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 			$leaves[$leaf['descriptor']->getId()] = $leaf;
 		}
 
-		return ['listener' => $listener, 'providers' => $providers, 'leaves' => $leaves];
+		return ['providers' => $providers, 'leaves' => $leaves];
 	}//end register()
 
 	/**
@@ -74,7 +74,7 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 		$leaves = $this->register()['leaves'];
 
 		self::assertSame(
-			[
+			expected: [
 				'shillinq-payment-requests',
 				'shillinq-payment-requests-panel',
 				'shillinq-contracts',
@@ -82,11 +82,11 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 				'shillinq-financial-documents-panel',
 				'shillinq-contracts-panel',
 			],
-			array_keys($leaves),
+			actual: array_keys(array: $leaves),
 		);
 		foreach ($leaves as $id => $leaf) {
-			self::assertSame('Finance', $leaf['descriptor']->getGroup(), $id);
-			self::assertSame('shillinq', $leaf['descriptor']->getRequiredApp(), $id);
+			self::assertSame(expected: 'Finance', actual: $leaf['descriptor']->getGroup(), message: $id);
+			self::assertSame(expected: 'shillinq', actual: $leaf['descriptor']->getRequiredApp(), message: $id);
 		}
 	}//end testRegistersTheSixFinanceLeaves()
 
@@ -106,11 +106,11 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 		];
 		foreach ($expected as $id => [$provider, $label, $icon, $permission]) {
 			$descriptor = $leaves[$id]['descriptor'];
-			self::assertSame([LeafDescriptor::KIND_DATA_PROVIDER], $descriptor->getKinds(), $id);
-			self::assertSame($label, $descriptor->getLabel(), $id);
-			self::assertSame($icon, $descriptor->getIcon(), $id);
-			self::assertSame($permission, $descriptor->requiresPermission(), $id);
-			self::assertSame($run['providers'][$provider], $leaves[$id]['provider'], $id);
+			self::assertSame(expected: [LeafDescriptor::KIND_DATA_PROVIDER], actual: $descriptor->getKinds(), message: $id);
+			self::assertSame(expected: $label, actual: $descriptor->getLabel(), message: $id);
+			self::assertSame(expected: $icon, actual: $descriptor->getIcon(), message: $id);
+			self::assertSame(expected: $permission, actual: $descriptor->requiresPermission(), message: $id);
+			self::assertSame(expected: $run['providers'][$provider], actual: $leaves[$id]['provider'], message: $id);
 		}
 	}//end testDataProvidersCarryTheirProviderAndPermission()
 
@@ -129,13 +129,13 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 		];
 		foreach ($expected as $id => [$label, $icon]) {
 			$descriptor = $leaves[$id]['descriptor'];
-			self::assertSame([LeafDescriptor::KIND_RENDER_SURFACE], $descriptor->getKinds(), $id);
-			self::assertSame(LeafDescriptor::RENDER_MODE_MOUNT, $descriptor->getRenderMode(), $id);
-			self::assertSame(PaymentRequestLeafRegistrationListener::PANEL_SURFACES, $descriptor->getSurfaces(), $id);
-			self::assertSame($label, $descriptor->getLabel(), $id);
-			self::assertSame($icon, $descriptor->getIcon(), $id);
-			self::assertNull($descriptor->requiresPermission(), $id);
-			self::assertNull($leaves[$id]['provider'], $id);
+			self::assertSame(expected: [LeafDescriptor::KIND_RENDER_SURFACE], actual: $descriptor->getKinds(), message: $id);
+			self::assertSame(expected: LeafDescriptor::RENDER_MODE_MOUNT, actual: $descriptor->getRenderMode(), message: $id);
+			self::assertSame(expected: PaymentRequestLeafRegistrationListener::PANEL_SURFACES, actual: $descriptor->getSurfaces(), message: $id);
+			self::assertSame(expected: $label, actual: $descriptor->getLabel(), message: $id);
+			self::assertSame(expected: $icon, actual: $descriptor->getIcon(), message: $id);
+			self::assertNull(actual: $descriptor->requiresPermission(), message: $id);
+			self::assertNull(actual: $leaves[$id]['provider'], message: $id);
 		}
 	}//end testPanelsMountOnThePanelSurfaces()
 }//end class
