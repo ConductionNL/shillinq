@@ -164,8 +164,8 @@ class BudgetOverrunGuard {
 	 */
 	private function postedDebits(BudgetPostCheck $check): float {
 		$glLines = $this->toRows(
-			rows: ObjectRows::all(rows: $this->objectService->setRegister($check->register)->setSchema('GLLine')
-				->findAll(['filters' => ['taskFieldCode' => $check->taskFieldCode, 'side' => 'debit']]))
+			rows: $this->objectService->setRegister($check->register)->setSchema('GLLine')
+				->findAll(['filters' => ['taskFieldCode' => $check->taskFieldCode, 'side' => 'debit']])
 		);
 		$alreadyPostedCents = 0;
 		foreach ($glLines as $line) {
@@ -184,14 +184,7 @@ class BudgetOverrunGuard {
 	 * @return array<int,array<string,mixed>> The array rows.
 	 */
 	private function toRows(iterable $rows): array {
-		$result = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				$result[] = $row;
-			}
-		}
-
-		return $result;
+		return ObjectRows::all(rows: $rows);
 	}//end toRows()
 
 	/**

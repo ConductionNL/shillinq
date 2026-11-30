@@ -42,6 +42,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\VsoLockingValidatorInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -144,15 +145,7 @@ class VsoLockingValidator implements VsoLockingValidatorInterface {
 	 * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-008
 	 */
 	private function anyLocked(mixed $rows): bool {
-		if (is_array($rows) === false) {
-			return false;
-		}
-
-		foreach ($rows as $row) {
-			if (is_array($row) === false) {
-				continue;
-			}
-
+		foreach (ObjectRows::all(rows: $rows) as $row) {
 			if (($row['vso_locked'] ?? false) === true) {
 				return true;
 			}

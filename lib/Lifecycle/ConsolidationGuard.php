@@ -67,6 +67,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -339,7 +340,8 @@ class ConsolidationGuard {
 	private static function allEntriesApproved(iterable $entries): bool {
 		$count = 0;
 		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
+			$entry = ObjectRows::one(row: $entry);
+			if ($entry === null) {
 				return false;
 			}
 

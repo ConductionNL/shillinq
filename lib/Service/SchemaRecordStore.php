@@ -6,7 +6,7 @@
  * Saves and reads plain-array records on one OpenRegister schema at a time for
  * the services that persist their records through it. A failing save is
  * logged and rethrown as "Failed to persist <schema>"; a failing query is
- * logged and reads as no rows; rows that are not arrays are dropped.
+ * logged and reads as no rows; an entity row is read as its payload, anything else is dropped.
  *
  * @category Service
  * @package  OCA\Shillinq\Service

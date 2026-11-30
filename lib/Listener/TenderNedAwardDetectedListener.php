@@ -72,6 +72,7 @@ use OCA\Shillinq\Kernel\Contracts\MilestoneTemplateServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TenderNedAwardDetectedListenerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use OCP\IAppConfig;
@@ -732,14 +733,8 @@ class TenderNedAwardDetectedListener implements IEventListener, TenderNedAwardDe
 	 * @return array<string, mixed>|null
 	 */
 	private function firstArrayRow(mixed $rows): array|null {
-		if (is_array($rows) === false) {
-			return null;
-		}
-
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				return $row;
-			}
+		foreach (ObjectRows::all(rows: $rows) as $row) {
+			return $row;
 		}
 
 		return null;
