@@ -1,4 +1,4 @@
 # Screens
 
-- ShInstellingen: send appointment reminders by SMS https://identity.conduction.nl/screens/board?id=shillinq/ShInstellingen
-- ShAfspraken https://identity.conduction.nl/screens/board?id=shillinq/ShAfspraken
+- ShSettings: send appointment reminders by SMS https://identity.conduction.nl/screens/board?id=shillinq/ShSettings
+- ShAppointments https://identity.conduction.nl/screens/board?id=shillinq/ShAppointments

@@ -210,13 +210,13 @@ const MANIFEST_D_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 // Raised to 1,226,000: 6,198 B of headroom, 0.51%.
 //
 // Re-measured 2026-10-15 (liquidity board, screens round 10: board
-// ShLiquiditeit on the cashflow dashboard, four key figures, the forecast
+// ShLiquidity on the cashflow dashboard, four key figures, the forecast
 // chart, the Wet Fido norms, recurring costs and treasury counts): development
 // held 1,220,469 bytes. This change adds 8,088 B. 1,228,557 in all.
 // Raised to 1,234,700: 6,143 B of headroom, 0.50%.
 //
 // Re-measured 2026-10-15 (receivables board, screens round 10: board
-// ShDebiteurenbeheer on the ar-aging page, five age tiles, the open invoices
+// ShReceivables on the ar-aging page, five age tiles, the open invoices
 // with their reminder step and the payment requests): development held
 // 1,228,532 bytes. This change adds 8,037 B. 1,236,569 in all.
 // Raised to 1,242,800: 6,231 B of headroom, 0.50%.
@@ -227,7 +227,7 @@ const MANIFEST_D_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 // adds 9,601 B. 1,246,170 in all.
 // Raised to 1,252,500: 6,330 B of headroom, 0.51%.
 //
-// Re-measured 2026-10-16 (provider payouts, board ShDebiteurenbeheer: the
+// Re-measured 2026-10-16 (provider payouts, board ShReceivables: the
 // fourth tab of the receivables tab strip and its payouts table):
 // development held 1,251,745 bytes. This change adds 1,393 B. 1,253,138 in all.
 // Raised to 1,259,400: 6,262 B of headroom, 0.50%.

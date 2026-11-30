@@ -8,7 +8,7 @@
 	},
 	"adminTab": {
 		"id": "required-fields",
-		"_note": "Board ShInstellingen, tab Verplichte velden: one switch per active requirement of the caller's administrations. A switch writes the requirement's enabled field at once.",
+		"_note": "Board ShSettings, tab Verplichte velden: one switch per active requirement of the caller's administrations. A switch writes the requirement's enabled field at once.",
 		"widget": {
 			"type": "toggle-table",
 			"content": {

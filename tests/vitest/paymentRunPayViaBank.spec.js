@@ -2,7 +2,7 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * Board ShBetaalrun draws two ways out of an approved payment run, side by
+ * Board ShPaymentRun draws two ways out of an approved payment run, side by
  * side in the header: "Exporteren naar bank" (the pain.001 file) and
  * "Betalen via bank" (submitted to the bank through integriq,
  * fees-payments-and-the-contract-register REQ-FPCR-004). Both are server
