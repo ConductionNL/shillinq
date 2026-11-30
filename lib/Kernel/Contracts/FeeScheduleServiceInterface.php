@@ -67,6 +67,20 @@ interface FeeScheduleServiceInterface {
 	public function citation(array $schedule): string;
 
 	/**
+	 * The sentence a payer reads on the checkout for a leges request on this
+	 * schedule: the type, or the schedule's name when the type is a uuid,
+	 * with the citation.
+	 *
+	 * @param array<string, mixed> $schedule  The resolved schedule.
+	 * @param string               $typeValue The type value the request is for.
+	 *
+	 * @return string The description.
+	 *
+	 * @spec exclude Structural contract, no functional requirement.
+	 */
+	public function describe(array $schedule, string $typeValue): string;
+
+	/**
 	 * The schedule that applies to an object the caller already has in hand.
 	 *
 	 * The leaf knows a register, a schema and an object; it does not know which

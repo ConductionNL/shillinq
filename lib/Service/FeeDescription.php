@@ -50,8 +50,8 @@ final class FeeDescription {
 	 *
 	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
-	public static function describe(string $typeValue, string $name, string $citation): string {
-		$subject = self::subject(typeValue: $typeValue, name: $name);
+	public function describe(string $typeValue, string $name, string $citation): string {
+		$subject = $this->subject(typeValue: $typeValue, name: $name);
 
 		if ($citation === '') {
 			return $subject;
@@ -68,7 +68,7 @@ final class FeeDescription {
 	 *
 	 * @return string The subject of the sentence.
 	 */
-	private static function subject(string $typeValue, string $name): string {
+	private function subject(string $typeValue, string $name): string {
 		$typeValue = trim($typeValue);
 		$name      = trim($name);
 

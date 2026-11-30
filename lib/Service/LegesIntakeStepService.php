@@ -369,11 +369,7 @@ final class LegesIntakeStepService {
 	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function describe(array $context, array $schedule): string {
-		return FeeDescription::describe(
-			typeValue: (string)($context['typeValue'] ?? ''),
-			name: (string)($schedule['name'] ?? ''),
-			citation: $this->feeSchedules->citation($schedule),
-		);
+		return $this->feeSchedules->describe(schedule: $schedule, typeValue: (string)($context['typeValue'] ?? ''));
 	}//end describe()
 
 	/**

@@ -831,16 +831,16 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	public function testAUuidKeyedTypeIsDescribedByTheScheduleName(): void {
 		$uuid       = '0c1fd066-de25-40af-ab8f-f375d76300ad';
 		$controller = $this->makeController(
-			[
+			stored: [
 				'Zaak' => [['id' => 'zaak-7', 'caseType' => $uuid]],
-				'FeeSchedule' => [$this->feeSchedule(['typeValue' => $uuid, 'name' => 'Omgevingsvergunning', 'legalBasis' => null])],
+				'FeeSchedule' => [$this->feeSchedule(overrides: ['typeValue' => $uuid, 'name' => 'Omgevingsvergunning', 'legalBasis' => null])],
 			],
 			mayAdminister: true,
 		);
 
-		$response = $controller->raiseLeges('dossiq', 'Zaak', 'zaak-7');
+		$response = $controller->raiseLeges(register: 'dossiq', schema: 'Zaak', objectId: 'zaak-7');
 
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame('Leges Omgevingsvergunning', $response->getData()['request']['description']);
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'Leges Omgevingsvergunning', actual: $response->getData()['request']['description']);
 	}//end testAUuidKeyedTypeIsDescribedByTheScheduleName()
 }//end class

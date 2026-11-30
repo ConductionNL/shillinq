@@ -37,10 +37,12 @@ final class FeeDescriptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testAReadableTypeNamesTheFee(): void {
-		self::assertSame('Leges bouwvergunning', FeeDescription::describe('bouwvergunning', 'Bouwen', ''));
+		$fees = new FeeDescription();
+
+		self::assertSame(expected: 'Leges bouwvergunning', actual: $fees->describe(typeValue: 'bouwvergunning', name: 'Bouwen', citation: ''));
 		self::assertSame(
-			'Leges omgevingsvergunning (Legesverordening 2026, article 2.3.1)',
-			FeeDescription::describe('omgevingsvergunning', '', 'Legesverordening 2026, article 2.3.1')
+			expected: 'Leges omgevingsvergunning (Legesverordening 2026, article 2.3.1)',
+			actual: $fees->describe(typeValue: 'omgevingsvergunning', name: '', citation: 'Legesverordening 2026, article 2.3.1')
 		);
 	}//end testAReadableTypeNamesTheFee()
 
@@ -51,11 +53,15 @@ final class FeeDescriptionTest extends TestCase {
 	 */
 	public function testAUuidTypeIsNamedByTheSchedule(): void {
 		$uuid = '0c1fd066-de25-40af-ab8f-f375d76300ad';
+		$fees = new FeeDescription();
 
-		self::assertSame('Leges Kappen (Verordening, article 2.3.8)', FeeDescription::describe($uuid, 'Kappen', 'Verordening, article 2.3.8'));
-		self::assertSame('Leges omgevingsvergunning', FeeDescription::describe($uuid, 'Leges omgevingsvergunning', ''));
-		self::assertStringNotContainsString($uuid, FeeDescription::describe($uuid, '', ''));
-		self::assertSame('Leges application', FeeDescription::describe($uuid, '', ''));
+		self::assertSame(
+			expected: 'Leges Kappen (Verordening, article 2.3.8)',
+			actual: $fees->describe(typeValue: $uuid, name: 'Kappen', citation: 'Verordening, article 2.3.8')
+		);
+		self::assertSame(expected: 'Leges omgevingsvergunning', actual: $fees->describe(typeValue: $uuid, name: 'Leges omgevingsvergunning', citation: ''));
+		self::assertStringNotContainsString(needle: $uuid, haystack: $fees->describe(typeValue: $uuid, name: '', citation: ''));
+		self::assertSame(expected: 'Leges application', actual: $fees->describe(typeValue: $uuid, name: '', citation: ''));
 	}//end testAUuidTypeIsNamedByTheSchedule()
 
 	/**
@@ -64,6 +70,6 @@ final class FeeDescriptionTest extends TestCase {
 	 * @return void
 	 */
 	public function testNoTypeIsAnApplication(): void {
-		self::assertSame('Leges application', FeeDescription::describe('', '', ''));
+		self::assertSame(expected: 'Leges application', actual: (new FeeDescription())->describe(typeValue: '', name: '', citation: ''));
 	}//end testNoTypeIsAnApplication()
 }//end class
