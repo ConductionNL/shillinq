@@ -170,9 +170,21 @@ class SalesInvoiceApprovalGuard {
 	 * @return float|null The threshold.
 	 *
 	 * @throws PostingRefusedException When the invoice names no administration that can be read.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-issue-controls/tasks.md#task-2.2
 	 */
 	private function thresholdOf(string $administrationId): ?float {
-		$administration = $this->stored(schema: 'Administration', id: $administrationId);
+		// Invoices name their administration by its code (ADM-001) as often as by
+		// its object id; a code is not an id, and find() throws on that miss.
+		$administration = null;
+		if (trim($administrationId) !== '') {
+			$administration = ObjectIdentifier::findOne(
+				scoped: $this->objectService->setRegister($this->registerLocation->getRegisterSlug())->setSchema('Administration'),
+				id: $administrationId,
+				fallbackProperty: 'administrationCode'
+			);
+		}
+
 		if ($administration === null) {
 			throw new PostingRefusedException('The invoice cannot be issued: its administration could not be read to check the approval threshold.');
 		}
