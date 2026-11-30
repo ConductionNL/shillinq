@@ -113,16 +113,16 @@ final class ProductSaleVariants {
 	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
 	 */
 	private function text(mixed $value): ?string {
-		if (is_string($value) === false && is_numeric($value) === false) {
+		if (is_scalar($value) === false || is_bool($value) === true) {
 			return null;
 		}
 
-		$string = trim((string) $value);
-		if ($string === '') {
-			return null;
+		$trimmed = trim(strval($value));
+		if ($trimmed !== '') {
+			return $trimmed;
 		}
 
-		return $string;
+		return null;
 
 	}//end text()
 }//end class

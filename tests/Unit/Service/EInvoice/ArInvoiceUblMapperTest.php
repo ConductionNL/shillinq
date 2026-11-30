@@ -218,7 +218,8 @@ final class ArInvoiceUblMapperTest extends TestCase {
 
 		self::assertInstanceOf(SimpleXMLElement::class, new SimpleXMLElement($xml));
 		self::assertStringContainsString(
-			'<cbc:Name>Consultancy hours</cbc:Name><cac:SellersItemIdentification><cbc:ID>WS-M</cbc:ID></cac:SellersItemIdentification><cac:ClassifiedTaxCategory>',
+			'<cbc:Name>Consultancy hours</cbc:Name>'
+			. '<cac:SellersItemIdentification><cbc:ID>WS-M</cbc:ID></cac:SellersItemIdentification><cac:ClassifiedTaxCategory>',
 			$xml
 		);
 		self::assertSame(1, substr_count($xml, 'SellersItemIdentification>') / 2);
