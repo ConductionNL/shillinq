@@ -343,6 +343,18 @@ export default [
 	// reports prettier violations AS eslint errors. Deliberately not adopted —
 	// this fleet already runs `prettier --check` separately, and doing both means
 	// one defect reported twice in two places.
+	{
+		// Golden fixtures are captured service output, not hand-written config. A
+		// pivot or report over a record with an empty axis value keys that bucket
+		// by the empty string, exactly as the PHP side returns it, so the fixture
+		// must keep the empty key to pin that behaviour.
+		name: 'conduction/golden-fixtures',
+		files: ['tests/**/fixtures/**/*.json'],
+		rules: {
+			'json/no-empty-keys': 'off',
+		},
+	},
+
 	eslintConfigPrettier,
 
 	{
