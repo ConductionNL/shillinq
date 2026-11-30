@@ -254,6 +254,11 @@
 						"groupBy": "statusCode"
 					}
 				],
+				"_layout_note": "tax-vat-position-and-suppletie REQ-VPS-001: a dashboard draws only the widgets its layout places; without one the page showed No widgets configured. The position tile and the per-box table are placed; summary, periodTable, trend and statusDistribution use types no registered widget renders and stay unplaced.",
+				"layout": [
+					{"id": "1", "widgetId": "position-payable", "gridX": 0, "gridY": 0, "gridWidth": 4, "gridHeight": 2},
+					{"id": "2", "widgetId": "position-boxes", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 6}
+				],
 				"exports": [
 					{"id": "csv", "label": "Export CSV", "format": "csv"},
 					{"id": "pdf", "label": "Export PDF", "format": "pdf"}
