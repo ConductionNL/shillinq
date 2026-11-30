@@ -90,8 +90,8 @@ class FinancialStatementController extends Controller {
 	public function profitAndLoss(): JSONResponse {
 		return $this->answer(
 			compute: function (string $administrationId): array {
-				$from = StatementPeriods::bound(value: (string)$this->request->getParam('from', ''), end: false);
-				$to = StatementPeriods::bound(value: (string)$this->request->getParam('to', ''), end: true);
+				$from = StatementPeriods::day(value: (string)$this->request->getParam('from', ''));
+				$to = StatementPeriods::day(value: (string)$this->request->getParam('to', ''));
 				StatementPeriods::assertRange(from: $from, to: $to);
 				$comparisons = StatementPeriods::comparisons(compare: (string)$this->request->getParam('compare', ''));
 
@@ -118,7 +118,7 @@ class FinancialStatementController extends Controller {
 	public function balanceSheet(): JSONResponse {
 		return $this->answer(
 			compute: function (string $administrationId): array {
-				$asOf = StatementPeriods::bound(value: (string)$this->request->getParam('asOf', ''), end: true);
+				$asOf = StatementPeriods::day(value: (string)$this->request->getParam('asOf', ''));
 				StatementPeriods::date(date: $asOf, field: 'asOf');
 
 				return $this->calculator->balancesAsOf(administrationId: $administrationId, asOf: $asOf);
@@ -139,8 +139,8 @@ class FinancialStatementController extends Controller {
 	public function cashFlow(): JSONResponse {
 		return $this->answer(
 			compute: function (string $administrationId): array {
-				$from = StatementPeriods::bound(value: (string)$this->request->getParam('from', ''), end: false);
-				$to = StatementPeriods::bound(value: (string)$this->request->getParam('to', ''), end: true);
+				$from = StatementPeriods::day(value: (string)$this->request->getParam('from', ''));
+				$to = StatementPeriods::day(value: (string)$this->request->getParam('to', ''));
 				StatementPeriods::assertRange(from: $from, to: $to);
 
 				return $this->cashFlow->between(administrationId: $administrationId, from: $from, to: $to);

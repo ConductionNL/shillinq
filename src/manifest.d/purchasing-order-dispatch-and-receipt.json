@@ -58,17 +58,79 @@
 				"register": "shillinq",
 				"schema": "SvcReceipt",
 				"_note": "A receipt is read through its lines: each says how much of an order line was delivered, by percentage, quantity or amount. Confirm and Accept go through /api/service-receipts/{id}/confirm and /accept, because accepting is what derives the received quantity and moves the order to partially or fully received; a generic transition would skip that. Reject has no endpoint of its own and is the declared `reject` transition with its reason.",
-				"fields": [
-					{ "key": "receiptNumber", "label": "Receipt", "type": "string" },
-					{ "key": "statusCode", "label": "Status", "type": "string" },
-					{ "key": "periodStart", "label": "Period start", "type": "date" },
-					{ "key": "periodEnd", "label": "Period end", "type": "date" },
-					{ "key": "approver", "label": "Approver", "type": "string" },
-					{ "key": "confirmedAt", "label": "Confirmed", "type": "datetime" },
-					{ "key": "costCenter", "label": "Cost centre", "type": "string" },
-					{ "key": "projectCode", "label": "Project", "type": "string" },
-					{ "key": "notes", "label": "Notes", "type": "string" },
-					{ "key": "rejectionReason", "label": "Reason for rejection", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"receiptNumber",
+								"statusCode",
+								"periodStart",
+								"periodEnd",
+								"approver",
+								"confirmedAt",
+								"costCenter",
+								"projectCode",
+								"notes",
+								"rejectionReason"
+							],
+							"overrides": {
+								"receiptNumber": {
+									"order": 1,
+									"label": "Receipt"
+								},
+								"statusCode": {
+									"order": 2,
+									"label": "Status"
+								},
+								"periodStart": {
+									"order": 3,
+									"label": "Period start"
+								},
+								"periodEnd": {
+									"order": 4,
+									"label": "Period end"
+								},
+								"approver": {
+									"order": 5,
+									"label": "Approver"
+								},
+								"confirmedAt": {
+									"order": 6,
+									"label": "Confirmed"
+								},
+								"costCenter": {
+									"order": 7,
+									"label": "Cost centre"
+								},
+								"projectCode": {
+									"order": 8,
+									"label": "Project"
+								},
+								"notes": {
+									"order": 9,
+									"label": "Notes"
+								},
+								"rejectionReason": {
+									"order": 10,
+									"label": "Reason for rejection"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"headerActions": [
 					{

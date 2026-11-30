@@ -88,19 +88,89 @@
 					{"id": "amount", "title": "Requested amount", "field": "amount", "metric": "value", "format": "currency"},
 					{"id": "gatewayFee", "title": "Gateway fee", "field": "gatewayFeeAmount", "metric": "value", "format": "currency"}
 				],
-				"fields": [
-					{"key": "invoiceReference", "label": "Invoice", "type": "string"},
-					{"key": "amount", "label": "Amount", "type": "number"},
-					{"key": "currency", "label": "Currency", "type": "string"},
-					{"key": "paymentGateway", "label": "Gateway", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"},
-					{"key": "paymentLink", "label": "Payment link", "type": "string", "computed": true, "copyable": true, "qr": true},
-					{"key": "expiresAt", "label": "Expires", "type": "datetime"},
-					{"key": "capturedAt", "label": "Captured", "type": "datetime"},
-					{"key": "settlementReference", "label": "Settlement reference", "type": "string"},
-					{"key": "gatewayFeeAmount", "label": "Gateway fee", "type": "number"},
-					{"key": "failureReason", "label": "Failure reason", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"invoiceReference",
+								"amount",
+								"currency",
+								"paymentGateway",
+								"state",
+								"paymentLink",
+								"expiresAt",
+								"capturedAt",
+								"settlementReference",
+								"gatewayFeeAmount",
+								"failureReason",
+								"administrationId"
+							],
+							"overrides": {
+								"invoiceReference": {
+									"order": 1,
+									"label": "Invoice"
+								},
+								"amount": {
+									"order": 2,
+									"label": "Amount"
+								},
+								"currency": {
+									"order": 3,
+									"label": "Currency"
+								},
+								"paymentGateway": {
+									"order": 4,
+									"label": "Gateway"
+								},
+								"state": {
+									"order": 5,
+									"label": "State"
+								},
+								"paymentLink": {
+									"order": 6,
+									"label": "Payment link"
+								},
+								"expiresAt": {
+									"order": 7,
+									"label": "Expires"
+								},
+								"capturedAt": {
+									"order": 8,
+									"label": "Captured"
+								},
+								"settlementReference": {
+									"order": 9,
+									"label": "Settlement reference"
+								},
+								"gatewayFeeAmount": {
+									"order": 10,
+									"label": "Gateway fee"
+								},
+								"failureReason": {
+									"order": 11,
+									"label": "Failure reason"
+								},
+								"administrationId": {
+									"order": 12,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "PaymentRequests",

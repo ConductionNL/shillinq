@@ -81,19 +81,89 @@
 				"register": "shillinq",
 				"schema": "CcmFinding",
 				"_note": "CONTROL/CASE archetype — a Continuous Controls Monitoring finding is an investigation case, not a conversation. Native shillinq detail contract: config.fields[] render the workflow (rule, severity, status, assignee, triggering event, resolution) so an investigator reads the state-of-play first; the sidebar carries a file-references tab for source evidence and an audit-trail tab for the immutable statusHistory / investigationNotes — the correct home for a control finding's change log. NO email/calendar/talk (CcmFinding declares no comms linkedType); no money aggregation (a finding is a case, not a monetary total).",
-				"fields": [
-					{"key": "ruleCode", "label": "Rule", "type": "string"},
-					{"key": "title", "label": "Title", "type": "string"},
-					{"key": "severity", "label": "Severity", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "assignee", "label": "Assignee", "type": "string"},
-					{"key": "triggeringEventType", "label": "Event type", "type": "string"},
-					{"key": "triggeringEventId", "label": "Event id", "type": "string"},
-					{"key": "fireTimestamp", "label": "Fired", "type": "string"},
-					{"key": "resolutionRationale", "label": "Resolution rationale", "type": "string"},
-					{"key": "resolvedBy", "label": "Resolved by", "type": "string"},
-					{"key": "resolvedAt", "label": "Resolved at", "type": "string"},
-					{"key": "escalated", "label": "Escalated", "type": "boolean"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"ruleCode",
+								"title",
+								"severity",
+								"status",
+								"assignee",
+								"triggeringEventType",
+								"triggeringEventId",
+								"fireTimestamp",
+								"resolutionRationale",
+								"resolvedBy",
+								"resolvedAt",
+								"escalated"
+							],
+							"overrides": {
+								"ruleCode": {
+									"order": 1,
+									"label": "Rule"
+								},
+								"title": {
+									"order": 2,
+									"label": "Title"
+								},
+								"severity": {
+									"order": 3,
+									"label": "Severity"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								},
+								"assignee": {
+									"order": 5,
+									"label": "Assignee"
+								},
+								"triggeringEventType": {
+									"order": 6,
+									"label": "Event type"
+								},
+								"triggeringEventId": {
+									"order": 7,
+									"label": "Event id"
+								},
+								"fireTimestamp": {
+									"order": 8,
+									"label": "Fired"
+								},
+								"resolutionRationale": {
+									"order": 9,
+									"label": "Resolution rationale"
+								},
+								"resolvedBy": {
+									"order": 10,
+									"label": "Resolved by"
+								},
+								"resolvedAt": {
+									"order": 11,
+									"label": "Resolved at"
+								},
+								"escalated": {
+									"order": 12,
+									"label": "Escalated"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -138,18 +208,84 @@
 				"register": "shillinq",
 				"schema": "CcmRule",
 				"_note": "CONFIG archetype — a CCM rule is a control definition (logic, schedule, COSO assertion, owner/reviewer, SOX key-control flag). Native shillinq detail contract: config.fields[] render the definition (review cadence and versionHistory included); config.relatedCollections[] show the findings this rule has fired (CcmFinding, FK ruleCode=@object.ruleCode) so a control owner immediately sees the rule's real-world impact. KEY+TOKEN: the prop is `relatedCollections` (a `relatedLists` block lands in $attrs and renders nothing), and the token is `@object.ruleCode`, NOT `@self.ruleCode` — `@self.*` is not a token resolveFilterTokens.js knows, so it never resolved. CcmFinding.ruleCode is a DENORMALISED copy of CcmRule's flat `ruleCode` payload field (e.g. SoD-01), so `@objectId` would match zero rows; the sidebar carries an audit-trail tab. NO comms/files — a rule carries no source documents or conversation.",
-				"fields": [
-					{"key": "ruleCode", "label": "Code", "type": "string"},
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "description", "label": "Description", "type": "string"},
-					{"key": "controlFamily", "label": "Family", "type": "string"},
-					{"key": "controlObjective", "label": "Objective", "type": "string"},
-					{"key": "cosoAssertion", "label": "COSO assertion", "type": "string"},
-					{"key": "severity", "label": "Severity", "type": "string"},
-					{"key": "evaluationMode", "label": "Mode", "type": "string"},
-					{"key": "enabled", "label": "Enabled", "type": "boolean"},
-					{"key": "ruleOwner", "label": "Owner", "type": "string"},
-					{"key": "soxKeyControl", "label": "SOX key control", "type": "boolean"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"ruleCode",
+								"name",
+								"description",
+								"controlFamily",
+								"controlObjective",
+								"cosoAssertion",
+								"severity",
+								"evaluationMode",
+								"enabled",
+								"ruleOwner",
+								"soxKeyControl"
+							],
+							"overrides": {
+								"ruleCode": {
+									"order": 1,
+									"label": "Code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"controlFamily": {
+									"order": 4,
+									"label": "Family"
+								},
+								"controlObjective": {
+									"order": 5,
+									"label": "Objective"
+								},
+								"cosoAssertion": {
+									"order": 6,
+									"label": "COSO assertion"
+								},
+								"severity": {
+									"order": 7,
+									"label": "Severity"
+								},
+								"evaluationMode": {
+									"order": 8,
+									"label": "Mode"
+								},
+								"enabled": {
+									"order": 9,
+									"label": "Enabled"
+								},
+								"ruleOwner": {
+									"order": 10,
+									"label": "Owner"
+								},
+								"soxKeyControl": {
+									"order": 11,
+									"label": "SOX key control"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"relatedCollections": [
 					{"title": "Findings from this rule", "register": "shillinq", "schema": "CcmFinding", "filter": {"ruleCode": "@object.ruleCode"}, "columns": [
@@ -197,11 +333,49 @@
 				"register": "shillinq",
 				"schema": "CcmSegregationMatrix",
 				"_note": "CONFIG archetype — a segregation-of-duties matrix row defines which business functions conflict with this one and the allowed compensating controls. Native shillinq detail contract: config.fields[] render the definition (function code, label, conflicting functions, severity, rationale); the sidebar carries an audit-trail tab so an auditor can see who changed a conflict rule. Pure policy metadata — NO comms/files/aggregation. Live conflicts surface via the Function Assignments screen; this page is the authoritative rule definition.",
-				"fields": [
-					{"key": "functionCode", "label": "Function code", "type": "string"},
-					{"key": "label", "label": "Label", "type": "string"},
-					{"key": "conflictSeverity", "label": "Conflict severity", "type": "string"},
-					{"key": "rationale", "label": "Rationale", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 1,
+							"include": [
+								"functionCode",
+								"label",
+								"conflictSeverity",
+								"rationale"
+							],
+							"overrides": {
+								"functionCode": {
+									"order": 1,
+									"label": "Function code"
+								},
+								"label": {
+									"order": 2,
+									"label": "Label"
+								},
+								"conflictSeverity": {
+									"order": 3,
+									"label": "Conflict severity"
+								},
+								"rationale": {
+									"order": 4,
+									"label": "Rationale"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -241,13 +415,59 @@
 				"register": "shillinq",
 				"schema": "CcmUserFunctionAssignment",
 				"_note": "MAPPING archetype — a user↔function grant is the join between a person and a controlled function, with a provenance and expiry. Native shillinq detail contract: config.fields[] render the grant (user, function, source, granted/expires, granting authority, and the conflictWith array where SoD violations show up); the sidebar carries an audit-trail tab so an auditor can trace who granted and when. NO comms/files/aggregation — a grant carries no documents or conversation.",
-				"fields": [
-					{"key": "user", "label": "User", "type": "string"},
-					{"key": "functionCode", "label": "Function code", "type": "string"},
-					{"key": "source", "label": "Source", "type": "string"},
-					{"key": "grantedAt", "label": "Granted at", "type": "string"},
-					{"key": "grantedBy", "label": "Granted by", "type": "string"},
-					{"key": "expiresAt", "label": "Expires at", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"user",
+								"functionCode",
+								"source",
+								"grantedAt",
+								"grantedBy",
+								"expiresAt"
+							],
+							"overrides": {
+								"user": {
+									"order": 1,
+									"label": "User"
+								},
+								"functionCode": {
+									"order": 2,
+									"label": "Function code"
+								},
+								"source": {
+									"order": 3,
+									"label": "Source"
+								},
+								"grantedAt": {
+									"order": 4,
+									"label": "Granted at"
+								},
+								"grantedBy": {
+									"order": 5,
+									"label": "Granted by"
+								},
+								"expiresAt": {
+									"order": 6,
+									"label": "Expires at"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -292,14 +512,64 @@
 					{"id": "computedValue", "title": "Computed value", "field": "computedValue", "metric": "value", "format": "number"},
 					{"id": "sampleSize", "title": "Sample size", "field": "sampleSize", "metric": "value", "format": "number"}
 				],
-				"fields": [
-					{"key": "baselineScope", "label": "Scope", "type": "string"},
-					{"key": "scopeKey", "label": "Scope key", "type": "string"},
-					{"key": "baselineMetric", "label": "Metric", "type": "string"},
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "sampleSize", "label": "Sample size", "type": "number"},
-					{"key": "computedValue", "label": "Computed value", "type": "number"},
-					{"key": "stable", "label": "Stable", "type": "boolean"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"baselineScope",
+								"scopeKey",
+								"baselineMetric",
+								"period",
+								"sampleSize",
+								"computedValue",
+								"stable"
+							],
+							"overrides": {
+								"baselineScope": {
+									"order": 1,
+									"label": "Scope"
+								},
+								"scopeKey": {
+									"order": 2,
+									"label": "Scope key"
+								},
+								"baselineMetric": {
+									"order": 3,
+									"label": "Metric"
+								},
+								"period": {
+									"order": 4,
+									"label": "Period"
+								},
+								"sampleSize": {
+									"order": 5,
+									"label": "Sample size"
+								},
+								"computedValue": {
+									"order": 6,
+									"label": "Computed value"
+								},
+								"stable": {
+									"order": 7,
+									"label": "Stable"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -340,14 +610,64 @@
 				"register": "shillinq",
 				"schema": "CcmAuditCommitteeReport",
 				"_note": "REPORT/DOCUMENT archetype — a periodic audit-committee report summarises rule firings, SoD compliance and SOX deficiencies for governance sign-off. Native shillinq detail contract: config.fields[] render the narrative (executive summary, recommendations, approver, state); config.relatedCollections[] list the open findings the committee reviews so risk reads first (KEY: `relatedCollections`, not `relatedLists`, which is not a prop on any Cn page component and renders nothing). This filter is a STATIC `status: open` equality with no object token — the section is deliberately register-wide, not scoped to this report, because CcmFinding carries no FK back to CcmAuditCommitteeReport; the sidebar carries a file-references tab for the signed PDF and supporting workpapers and an audit-trail tab for the immutable approval/distribution log — governance evidence. NO comms — this is a formal artefact, not correspondence; no money aggregation of its own.",
-				"fields": [
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "reportingCadence", "label": "Cadence", "type": "string"},
-					{"key": "executiveSummary", "label": "Executive summary", "type": "string"},
-					{"key": "recommendations", "label": "Recommendations", "type": "string"},
-					{"key": "approver", "label": "Approver", "type": "string"},
-					{"key": "approvalDate", "label": "Approved", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"reportingCadence",
+								"executiveSummary",
+								"recommendations",
+								"approver",
+								"approvalDate",
+								"state"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"reportingCadence": {
+									"order": 2,
+									"label": "Cadence"
+								},
+								"executiveSummary": {
+									"order": 3,
+									"label": "Executive summary"
+								},
+								"recommendations": {
+									"order": 4,
+									"label": "Recommendations"
+								},
+								"approver": {
+									"order": 5,
+									"label": "Approver"
+								},
+								"approvalDate": {
+									"order": 6,
+									"label": "Approved"
+								},
+								"state": {
+									"order": 7,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"relatedCollections": [
 					{"title": "Open findings", "register": "shillinq", "schema": "CcmFinding", "filter": {"status": "open"}, "columns": [

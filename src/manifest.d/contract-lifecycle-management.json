@@ -239,18 +239,84 @@
 				"register": "shillinq",
 				"schema": "ContractObligation",
 				"_note": "OBLIGATION — one clause-level deliverable of a contract. Body shows the parent contract, clause reference, obligation type, due date/recurrence and the responsible party, plus the linked NC-Deck/task URI and its sync status. Evidence files and the audit trail sit in the sidebar. It tracks a deliverable, not a conversation — no comms leaf; the task link is the actionable hook.",
-				"fields": [
-					{"key": "contractReference", "label": "Contract", "type": "string"},
-					{"key": "title", "label": "Title", "type": "string"},
-					{"key": "clauseReference", "label": "Clause", "type": "string"},
-					{"key": "obligationType", "label": "Type", "type": "string"},
-					{"key": "dueDate", "label": "Due date", "type": "date"},
-					{"key": "recurrence", "label": "Recurrence", "type": "string"},
-					{"key": "responsible", "label": "Responsible", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "taskUri", "label": "Linked task", "type": "string"},
-					{"key": "taskLinkStatus", "label": "Task link status", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"contractReference",
+								"title",
+								"clauseReference",
+								"obligationType",
+								"dueDate",
+								"recurrence",
+								"responsible",
+								"status",
+								"taskUri",
+								"taskLinkStatus",
+								"administrationId"
+							],
+							"overrides": {
+								"contractReference": {
+									"order": 1,
+									"label": "Contract"
+								},
+								"title": {
+									"order": 2,
+									"label": "Title"
+								},
+								"clauseReference": {
+									"order": 3,
+									"label": "Clause"
+								},
+								"obligationType": {
+									"order": 4,
+									"label": "Type"
+								},
+								"dueDate": {
+									"order": 5,
+									"label": "Due date"
+								},
+								"recurrence": {
+									"order": 6,
+									"label": "Recurrence"
+								},
+								"responsible": {
+									"order": 7,
+									"label": "Responsible"
+								},
+								"status": {
+									"order": 8,
+									"label": "Status"
+								},
+								"taskUri": {
+									"order": 9,
+									"label": "Linked task"
+								},
+								"taskLinkStatus": {
+									"order": 10,
+									"label": "Task link status"
+								},
+								"administrationId": {
+									"order": 11,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"lifecycleActions": false,
 				"indexRoute": "ContractObligations",

@@ -68,46 +68,68 @@
 				"register": "shillinq",
 				"schema": "PostingRestriction",
 				"_note": "CONFIG: one blocked combination with its reason; retire and reactivate are lifecycle actions.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "accountPattern",
-						"label": "Account",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"accountPattern",
+								"costCenterCode",
+								"projectCode",
+								"reason",
+								"validFrom",
+								"validTo",
+								"lifecycleState",
+								"administrationId"
+							],
+							"overrides": {
+								"accountPattern": {
+									"order": 1,
+									"label": "Account"
+								},
+								"costCenterCode": {
+									"order": 2,
+									"label": "Cost centre"
+								},
+								"projectCode": {
+									"order": 3,
+									"label": "Project"
+								},
+								"reason": {
+									"order": 4,
+									"label": "Reason"
+								},
+								"validFrom": {
+									"order": 5,
+									"label": "Valid from"
+								},
+								"validTo": {
+									"order": 6,
+									"label": "Valid until"
+								},
+								"lifecycleState": {
+									"order": 7,
+									"label": "State"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "costCenterCode",
-						"label": "Cost centre",
-						"type": "string"
-					},
-					{
-						"key": "projectCode",
-						"label": "Project",
-						"type": "string"
-					},
-					{
-						"key": "reason",
-						"label": "Reason",
-						"type": "string"
-					},
-					{
-						"key": "validFrom",
-						"label": "Valid from",
-						"type": "date"
-					},
-					{
-						"key": "validTo",
-						"label": "Valid until",
-						"type": "date"
-					},
-					{
-						"key": "lifecycleState",
-						"label": "State",
-						"type": "string"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
 					}
 				],
 				"auditTrail": true,

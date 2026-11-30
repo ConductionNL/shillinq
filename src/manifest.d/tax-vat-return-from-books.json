@@ -45,14 +45,64 @@
 				"register": "shillinq",
 				"schema": "VatFiscalUnity",
 				"auditTrail": true,
-				"fields": [
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "vatNumber", "label": "VAT number", "type": "string"},
-					{"key": "administrationId", "label": "Representative administration", "type": "string"},
-					{"key": "memberAdministrationIds", "label": "Member administrations", "type": "array"},
-					{"key": "startDate", "label": "Start date", "type": "string"},
-					{"key": "endDate", "label": "End date", "type": "string"},
-					{"key": "notes", "label": "Notes", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"vatNumber",
+								"administrationId",
+								"memberAdministrationIds",
+								"startDate",
+								"endDate",
+								"notes"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"vatNumber": {
+									"order": 2,
+									"label": "VAT number"
+								},
+								"administrationId": {
+									"order": 3,
+									"label": "Representative administration"
+								},
+								"memberAdministrationIds": {
+									"order": 4,
+									"label": "Member administrations"
+								},
+								"startDate": {
+									"order": 5,
+									"label": "Start date"
+								},
+								"endDate": {
+									"order": 6,
+									"label": "End date"
+								},
+								"notes": {
+									"order": 7,
+									"label": "Notes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				]
 			}
 		},
@@ -99,66 +149,88 @@
 				],
 				"auditTrail": true,
 				"schema": "FiscalYear",
-				"fields": [
+				"widgets": [
 					{
-						"key": "yearNumber",
-						"label": "Year",
-						"type": "integer"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"yearNumber",
+								"startDate",
+								"endDate",
+								"state",
+								"closingJournalId",
+								"openingJournalId",
+								"closedAt",
+								"closedBy",
+								"reopenedAt",
+								"reopenedBy",
+								"reopenReason",
+								"administrationId"
+							],
+							"overrides": {
+								"yearNumber": {
+									"order": 1,
+									"label": "Year"
+								},
+								"startDate": {
+									"order": 2,
+									"label": "Start Date"
+								},
+								"endDate": {
+									"order": 3,
+									"label": "End Date"
+								},
+								"state": {
+									"order": 4,
+									"label": "Status"
+								},
+								"closingJournalId": {
+									"order": 5,
+									"label": "Closing Journal"
+								},
+								"openingJournalId": {
+									"order": 6,
+									"label": "Opening Journal"
+								},
+								"closedAt": {
+									"order": 7,
+									"label": "Closed At"
+								},
+								"closedBy": {
+									"order": 8,
+									"label": "Closed By"
+								},
+								"reopenedAt": {
+									"order": 9,
+									"label": "Reopened At"
+								},
+								"reopenedBy": {
+									"order": 10,
+									"label": "Reopened By"
+								},
+								"reopenReason": {
+									"order": 11,
+									"label": "Reopen Reason"
+								},
+								"administrationId": {
+									"order": 12,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "startDate",
-						"label": "Start Date",
-						"type": "date"
-					},
-					{
-						"key": "endDate",
-						"label": "End Date",
-						"type": "date"
-					},
-					{
-						"key": "state",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "closingJournalId",
-						"label": "Closing Journal",
-						"type": "string"
-					},
-					{
-						"key": "openingJournalId",
-						"label": "Opening Journal",
-						"type": "string"
-					},
-					{
-						"key": "closedAt",
-						"label": "Closed At",
-						"type": "date-time"
-					},
-					{
-						"key": "closedBy",
-						"label": "Closed By",
-						"type": "string"
-					},
-					{
-						"key": "reopenedAt",
-						"label": "Reopened At",
-						"type": "date-time"
-					},
-					{
-						"key": "reopenedBy",
-						"label": "Reopened By",
-						"type": "string"
-					},
-					{
-						"key": "reopenReason",
-						"label": "Reopen Reason",
-						"type": "string"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
 					}
 				],
 				"lifecycleActions": true,
