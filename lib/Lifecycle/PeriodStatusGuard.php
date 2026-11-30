@@ -40,6 +40,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Lifecycle precondition guard for the continuous-close feature.
@@ -247,11 +248,8 @@ class PeriodStatusGuard {
 			->setSchema('GLTransaction')
 			->findAll(['filters' => ['id' => $transaction], 'limit' => 1]);
 
-		if ($found !== []) {
-			return (array)$found[0];
-		}
-
-		return [];
+		// OpenRegister hands back entity rows; a bare (array) cast reads none of their fields.
+		return (ObjectRows::all(rows: $found)[0] ?? []);
 	}//end resolveTransaction()
 
 	/**
@@ -273,11 +271,8 @@ class PeriodStatusGuard {
 			->setSchema('PeriodStatus')
 			->findAll(['filters' => $filters, 'limit' => 1]);
 
-		if ($found !== []) {
-			return (array)$found[0];
-		}
-
-		return null;
+		// An entity row read through a bare (array) cast has no stage, which read as open.
+		return (ObjectRows::all(rows: $found)[0] ?? null);
 	}//end findStatus()
 
 	/**

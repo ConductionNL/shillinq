@@ -49,6 +49,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PeriodCloseAssistantServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Detects incomplete pre-close tasks and formats them as close-assistant flags.
@@ -406,9 +407,9 @@ class PeriodCloseAssistantService implements PeriodCloseAssistantServiceInterfac
 	 * @param string              $schema  The schema slug.
 	 * @param array<string,mixed> $filters Property filters.
 	 *
-	 * @return array<int,mixed>
+	 * @return array<int,array<string,mixed>> The rows as their fields (OpenRegister hands back entity rows).
 	 */
 	private function find(string $schema, array $filters): array {
-		return $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]);
+		return ObjectRows::all(rows: $this->objectService->setRegister($this->register())->setSchema($schema)->findAll(['filters' => $filters]));
 	}//end find()
 }//end class

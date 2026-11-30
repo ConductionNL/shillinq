@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Lifecycle\GLReversalGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -104,6 +105,23 @@ final class GLReversalGuardLookupTest extends TestCase {
 		);
 
 	}//end testItLooksUpTheLinkedTransactionInTheConfiguredRegister()
+
+	/**
+	 * The linked transaction comes back from OpenRegister as an entity row; its
+	 * state is read, so a reversed transaction lets the void through.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-07-13-missing-lifecycle-guards/tasks.md#task-2
+	 */
+	public function testAReversedTransactionReadAsAnEntityRowAllowsTheVoid(): void {
+		$row = new ObjectEntity();
+		$row->setObject(['id' => 'gl-7', 'state' => 'reversed']);
+		$guard = $this->guard([$row], 'finance', $this->createMock(LoggerInterface::class));
+
+		$this->assertTrue($guard->isReversed(['glTransactionId' => 'gl-7']));
+
+	}//end testAReversedTransactionReadAsAnEntityRowAllowsTheVoid()
 
 	/**
 	 * An empty register setting falls back to the app register.
