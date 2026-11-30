@@ -8428,7 +8428,20 @@ OC.L10N.register(
         "College statement and ENSIA-portal XML": "Collegeverklaring en ENSIA-portaal-XML",
         "A cycle renders its college statement (DOCX) when it moves to college approval, and its ENSIA-portal XML on export. Open a cycle below and use Download statement or Download XML in its header.": "Een cyclus maakt zijn collegeverklaring (DOCX) aan zodra hij naar college-akkoord gaat, en zijn ENSIA-portaal-XML bij de export. Open hieronder een cyclus en gebruik Verklaring downloaden of XML downloaden in de kop.",
         "Cycles at college approval or submitted": "Cycli in college-akkoord of ingediend",
-        "No ENSIA cycle has reached college approval yet.": "Nog geen ENSIA-cyclus heeft college-akkoord bereikt."
+        "No ENSIA cycle has reached college approval yet.": "Nog geen ENSIA-cyclus heeft college-akkoord bereikt.",
+        "week 13, all pools": "week 13, alle pools",
+        "weeks more than EUR 50K below the prior forecast": "weken meer dan EUR 50K onder de vorige prognose",
+        "No forecast generated yet.": "Nog geen prognose gemaakt.",
+        "Opening cash": "Beginsaldo",
+        "Closing cash": "Eindsaldo",
+        "Variance vs prior": "Verschil met vorige prognose",
+        "unrealised, all currencies": "ongerealiseerd, alle valuta",
+        "weeks of cash, shortest pool measured in the last 7 days": "weken liquiditeit, kortste pool gemeten in de afgelopen 7 dagen",
+        "days, shortest pool measured in the last 7 days": "dagen, kortste pool gemeten in de afgelopen 7 dagen",
+        "No open FX positions.": "Geen open valutaposities.",
+        "Spot rate": "Spotkoers",
+        "Unrealised P/L": "Ongerealiseerd resultaat",
+        "Last valued": "Laatst gewaardeerd"
     },
     "nplurals=2; plural=(n != 1);"
 )
