@@ -19,7 +19,7 @@
       "id": "cash-flow-account-check",
       "label": "Accounts without a category",
       "type": "open-page",
-      "route": "CashFlowAccountCheck",
+      "target": "CashFlowAccountCheck",
       "icon": "FormatListChecks"
      }
     ],
@@ -264,7 +264,7 @@
       "id": "cash-flow-lines-back",
       "label": "Cash flow statement",
       "type": "open-page",
-      "route": "FinancialStatementCashFlow",
+      "target": "FinancialStatementCashFlow",
       "icon": "ArrowLeft"
      }
     ],
