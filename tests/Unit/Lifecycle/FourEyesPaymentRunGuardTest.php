@@ -371,4 +371,69 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 		self::assertSame(FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL, $result->getMessage());
 
 	}//end testArrayShapedLogsAreHonoured()
+
+	/**
+	 * Audit rows whose getters are magic, as on OpenRegister's `AuditTrail`
+	 * entity (Nextcloud's `Entity::__call`, declared only as `@method`), name
+	 * their actor: `method_exists()` is false for them, so reading the getter
+	 * must not depend on it. Live, every approve failed closed as
+	 * "preparer could not be determined" before this.
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md
+	 *
+	 * @return void
+	 */
+	public function testMagicGetterLogsAreHonoured(): void {
+		$this->container->method('get')->willReturn(
+			$this->objectServiceReturning(logs: [$this->magicLog(action: 'create', user: 'alice')])
+		);
+
+		$selfApproval = $this->guard->check(['id' => 'pr-1'], 'approve', 'alice');
+		self::assertFalse(condition: $selfApproval->isAllowed());
+		self::assertSame(expected: FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL, actual: $selfApproval->getMessage());
+
+		$otherApprover = $this->guard->check(['id' => 'pr-1'], 'approve', 'bob');
+		self::assertTrue(condition: $otherApprover->isAllowed());
+
+	}//end testMagicGetterLogsAreHonoured()
+
+	/**
+	 * One audit-trail row whose getters exist only through `__call`, like a
+	 * Nextcloud `Entity`.
+	 *
+	 * @param string $action The audit action.
+	 * @param string $user   The actor uid.
+	 *
+	 * @return object
+	 */
+	private function magicLog(string $action, string $user): object {
+		return new class($action, $user) {
+			/**
+			 * @param string $action The audit action.
+			 * @param string $user   The actor uid.
+			 */
+			public function __construct(
+				private string $action,
+				private string $user,
+			) {
+			}
+
+			/**
+			 * Answer getAction() / getUser() the way Entity::__call does.
+			 *
+			 * @param string       $name      The method called.
+			 * @param array<mixed> $arguments Its arguments.
+			 *
+			 * @return string|null
+			 */
+			public function __call(string $name, array $arguments): ?string {
+				return match ($name) {
+					'getAction' => $this->action,
+					'getUser' => $this->user,
+					default => null,
+				};
+			}
+		};
+
+	}//end magicLog()
 }//end class

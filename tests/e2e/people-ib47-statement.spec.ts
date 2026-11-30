@@ -14,17 +14,18 @@
  *   2. after a further EUR 300 in December, a second prepare of 2026 keeps one
  *      record for the payee, now with EUR 2,300.
  *
- * "Paid" is a payment run in `reconciled` (Ib47BatchService). The runs are
- * seeded in that state through the object API: walking a run through approve,
- * export and reconcile needs a second user for the four-eyes guard and a bank
- * statement, which belong to the payment-run suites. When the instance keeps a
- * seeded run in its initial state the test skips and says so, rather than
- * asserting against a batch with no payments in it.
+ * "Paid" is a payment run in `reconciled` (Ib47BatchService). A run reaches
+ * that state only the way the app allows it: it is created as a draft over an
+ * open AP invoice of the payee, approved by a second controller (the four-eyes
+ * guard refuses the preparer), exported to the bank file, and reconciled by a
+ * CAMT.053 statement that books its line (EndToEndId `<runNumber>-1`). The
+ * second controller is a throwaway user created and removed by this suite.
  *
  * The administration defaults to the seed's `ADM-001`; `E2E_ADMINISTRATION_ID`
  * names another. The caller is the suite's administrator, whom the prepare
- * route lets through like a payroll officer. Every object written here, the
- * prepared records and the generated report included, is removed afterwards.
+ * route lets through like a payroll officer. The prepared records, the
+ * generated report and the throwaway approver are removed afterwards; the
+ * reconciled runs stay, as the payment-run lock keeps a paid run.
  *
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/tasks.md
@@ -41,6 +42,11 @@ import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 const APP_API = '/index.php/apps/shillinq/api'
 const ADMINISTRATION_ID = process.env.E2E_ADMINISTRATION_ID ?? 'ADM-001'
 const TAX_YEAR = 2026
+const OR_API = '/index.php/apps/openregister/api'
+/** The second controller who approves the runs the administrator prepared. */
+const APPROVER = `ib47-approver-${UNIQUE_PREFIX}`.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 60)
+const APPROVER_PASS = `Ib47-${UNIQUE_PREFIX}-approve!`
+const CONTROLLER_GROUP = 'shillinq_controller'
 
 /** A prepared entry as the prepare route answers it. */
 interface PreparedEntry {
@@ -54,6 +60,8 @@ interface PreparedEntry {
 test.describe('people-ib47-statement: the annual IB47 batch and statement', () => {
 	let api: APIRequestContext
 	let fx: OrFixtures
+	let approver: APIRequestContext
+	let approverCreated = false
 	let token = ''
 	const recordIds = new Set<string>()
 	const reportIds = new Set<string>()
@@ -86,31 +94,73 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 	}
 
 	/**
-	 * A reconciled payment run with one line for the payee.
+	 * A CAMT.053 statement booking one debit: the line the run exported.
 	 *
-	 * @param suffix   Makes the run number unique within this run.
+	 * @param endToEndId The line's EndToEndId (`<runNumber>-1`).
+	 * @param amount     The amount in EUR.
+	 * @param day        The booking date (YYYY-MM-DD).
+	 * @return The statement XML.
+	 */
+	function camtFor(endToEndId: string, amount: number, day: string): string {
+		return '<?xml version="1.0" encoding="UTF-8"?>'
+			+ '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>'
+			+ `<Id>${endToEndId}</Id>`
+			+ `<Ntry><Amt Ccy="EUR">${amount.toFixed(2)}</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>`
+			+ `<BookgDt><Dt>${day}</Dt></BookgDt><ValDt><Dt>${day}</Dt></ValDt>`
+			+ `<NtryDtls><TxDtls><Refs><EndToEndId>${endToEndId}</EndToEndId></Refs>`
+			+ `<AmtDtls><TxAmt><Amt Ccy="EUR">${amount.toFixed(2)}</Amt></TxAmt></AmtDtls>`
+			+ '<RltdPties><CdtrAcct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></CdtrAcct></RltdPties>'
+			+ '</TxDtls></NtryDtls></Ntry>'
+			+ '</Stmt></BkToCstmrStmt></Document>'
+	}
+
+	/**
+	 * A payment run that paid the payee, walked draft -> approved -> exported
+	 * -> reconciled the way the app allows it.
+	 *
+	 * @param suffix   Makes the run and invoice numbers unique within this run.
 	 * @param payeeId  The payee paid.
 	 * @param amount   The line amount in EUR.
 	 * @param day      The execution date (YYYY-MM-DD).
 	 * @return The run's id and the state the instance stored.
 	 */
 	async function reconciledRun(suffix: string, payeeId: string, amount: number, day: string): Promise<{ id: string, state: string }> {
+		const invoiceNumber = `${UNIQUE_PREFIX}-AP-${suffix}`
+		await fx.create('APTransaction', {
+			invoiceNumber,
+			vendorId: payeeId,
+			invoiceDate: day,
+			dueDate: day,
+			currency: 'EUR',
+			totalAmount: amount,
+			taxAmount: 0,
+			administrationId: ADMINISTRATION_ID,
+			state: 'draft',
+			lines: [{ accountNumber: '4000', amount, description: 'Freelance work' }],
+		})
+		const runNumber = `${UNIQUE_PREFIX}-IB47-${suffix}`
 		const { id } = await fx.create('PaymentRun', {
-			runNumber: `${UNIQUE_PREFIX}-IB47-${suffix}`,
+			runNumber,
 			administrationId: ADMINISTRATION_ID,
 			executionDate: day,
-			status: 'reconciled',
-			lifecycleState: 'reconciled',
 			totalAmount: amount,
 			currency: 'EUR',
 			paymentLines: [{
 				payeeId,
 				creditorIban: 'NL91ABNA0417164300',
 				amount,
-				apTransactionRef: `${UNIQUE_PREFIX}-AP-${suffix}`,
+				apTransactionRef: invoiceNumber,
 				requestedExecutionDate: day,
 			}],
 		})
+
+		const approved = await approver.post(`${OR_API}/objects/${encodeURIComponent(id)}/transition`, { data: { action: 'approve' } })
+		expect(approved.status(), `approve by the second controller: ${await approved.text()}`).toBe(200)
+		const exported = await post(`/v1/payment-runs/${encodeURIComponent(id)}/export`, {})
+		expect(exported.status(), `export: ${await exported.text()}`).toBe(200)
+		const reconciled = await post(`/v1/payment-runs/${encodeURIComponent(id)}/reconcile`, { contents: camtFor(`${runNumber}-1`, amount, day) })
+		expect(reconciled.status(), `reconcile: ${await reconciled.text()}`).toBe(200)
+
 		const stored = await fx.get('PaymentRun', id)
 		return { id, state: String(stored.lifecycleState ?? '') }
 	}
@@ -134,9 +184,42 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 		return mine
 	}
 
+	/**
+	 * OCS provisioning headers for the administrator's session.
+	 *
+	 * @return The headers.
+	 */
+	async function ocsHeaders(): Promise<Record<string, string>> {
+		return { requesttoken: await requestToken(), 'OCS-APIRequest': 'true' }
+	}
+
 	test.beforeAll(async ({ baseURL }) => {
 		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
 		fx = new OrFixtures(api)
+
+		// The four-eyes guard refuses the preparer: a second controller approves.
+		const user = await api.post('/ocs/v2.php/cloud/users?format=json', {
+			headers: await ocsHeaders(),
+			data: { userid: APPROVER, password: APPROVER_PASS },
+		})
+		expect(user.ok(), `create the approving controller: ${user.status()} ${await user.text()}`).toBe(true)
+		approverCreated = true
+		const group = await api.post(`/ocs/v2.php/cloud/users/${APPROVER}/groups?format=json`, {
+			headers: await ocsHeaders(),
+			data: { groupid: CONTROLLER_GROUP },
+		})
+		expect(group.ok(), `add the approver to ${CONTROLLER_GROUP}: ${group.status()}`).toBe(true)
+		// An empty storage state: inside the runner a new context inherits the
+		// project's admin session, whose cookie would win over the Basic header.
+		approver = await pwRequest.newContext({
+			baseURL,
+			storageState: { cookies: [], origins: [] },
+			extraHTTPHeaders: {
+				Authorization: 'Basic ' + Buffer.from(`${APPROVER}:${APPROVER_PASS}`).toString('base64'),
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
+		})
 	})
 
 	test.afterAll(async () => {
@@ -147,6 +230,11 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			await fx?.remove('IB47Record', id)
 		}
 		await fx?.cleanup()
+		await approver?.dispose()
+		if (approverCreated) {
+			await api.delete(`/ocs/v2.php/cloud/users/${APPROVER}?format=json`, { headers: await ocsHeaders() })
+				.catch(() => undefined)
+		}
 		await api?.dispose()
 	})
 
@@ -173,10 +261,9 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			await reconciledRun('B', payeeId, 800, `${TAX_YEAR}-06-30`),
 			await reconciledRun('C', payeeId, 500, `${TAX_YEAR - 1}-11-01`),
 		]
-		test.skip(
-			runs.some((run) => run.state !== 'reconciled'),
-			'the instance keeps a seeded payment run in its initial state; a reconciled run needs the four-eyes approve, export and bank reconcile of the payment-run suites',
-		)
+		for (const run of runs) {
+			expect(run.state, 'the run is paid (reconciled)').toBe('reconciled')
+		}
 
 		// Scenario 1: one record with EUR 2,000; the 2025 payment stays out.
 		const first = await prepare(payeeId)
