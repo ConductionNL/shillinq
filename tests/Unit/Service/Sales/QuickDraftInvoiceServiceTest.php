@@ -23,6 +23,8 @@ namespace OCA\Shillinq\Tests\Unit\Service\Sales;
 use OCA\Shillinq\Service\Sales\QuickDraftInvoiceService;
 use OCA\Shillinq\Kernel\Exception\QuickDraftRefusedException;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Standards\RuleEngine;
+use OCA\Shillinq\Standards\Violation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\Security\ISecureRandom;
 use PHPUnit\Framework\TestCase;
@@ -50,15 +52,38 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	/**
 	 * The service over a store with one customer in each of two administrations.
 	 *
-	 * @param list<array<string,mixed>> $invoices ARInvoices already present.
+	 * @param list<array<string,mixed>> $invoices       ARInvoices already present.
+	 * @param array<string,mixed>       $administration Fields that replace those of adm-1.
 	 *
 	 * @return QuickDraftInvoiceService
 	 */
-	private function service(array $invoices=[]): QuickDraftInvoiceService {
+	private function service(array $invoices=[], array $administration=[]): QuickDraftInvoiceService {
 		$this->store = new InMemoryObjectServiceStub(
 			data: [
+				'Administration' => [
+					array_merge(
+					[
+						'id' => 'adm-uuid-1',
+						'administrationCode' => 'adm-1',
+						'name' => 'Voorbeeld Advies B.V.',
+						'kvkNumber' => '12345678',
+						'vatNumber' => 'NL123456789B01',
+						'jurisdiction' => 'NL',
+						'address' => ['street' => 'Stationsplein', 'houseNumber' => '1', 'postcode' => '3311 AA', 'city' => 'Zuiddrecht', 'country' => 'NL'],
+					],
+					$administration
+					),
+				],
 				'CustomerMaster' => [
-					['id' => 'uuid-a', 'customerId' => 'cust-a', 'administrationId' => 'adm-1', 'paymentTerms' => 'net14'],
+					[
+						'id' => 'uuid-a',
+						'customerId' => 'cust-a',
+						'administrationId' => 'adm-1',
+						'paymentTerms' => 'net14',
+						'legalName' => 'Gemeente Voorbeeld',
+						'vatId' => 'NL001234567B01',
+						'address' => ['street' => 'Lindelaan', 'houseNumber' => '14', 'postcode' => '3312 AB', 'city' => 'Zuiddrecht', 'country' => 'NL'],
+					],
 					['id' => 'uuid-x', 'customerId' => 'cust-x', 'administrationId' => 'adm-2'],
 				],
 				'ARInvoice' => $invoices,
@@ -134,6 +159,65 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		$this->assertCount(1, $this->store->saved);
 		$this->assertSame('adm-1', $this->store->saved[0]['object']['administrationId']);
 	}//end testTheServerTotalsNumbersAndStampsTheDraft()
+
+	/**
+	 * The draft carries what EN 16931 asks of an issued invoice: type code,
+	 * specification, line total, one VAT breakdown group per rate and both
+	 * parties, so the issue guard's mandatory rules hold once it is numbered.
+	 *
+	 * @return void
+	 */
+	public function testTheDraftHoldsEveryMandatoryIssueRule(): void {
+		$invoice = $this->service()->draft(administrationId: 'adm-1', request: self::request());
+
+		$this->assertSame('380', $invoice['invoiceTypeCode']);
+		$this->assertSame('urn:cen.eu:en16931:2017', $invoice['specificationId']);
+		$this->assertSame(109.99, $invoice['lineNetTotal']);
+		$this->assertSame(
+			[
+				['category' => 'S', 'rate' => 21.0, 'taxableAmount' => 99.99, 'taxAmount' => 21.0],
+				['category' => 'S', 'rate' => 9.0, 'taxableAmount' => 10.0, 'taxAmount' => 0.9],
+			],
+			$invoice['vatBreakdown']
+		);
+		$this->assertSame('Voorbeeld Advies B.V.', $invoice['sellerName']);
+		$this->assertSame('Stationsplein 1, 3311 AA Zuiddrecht', $invoice['sellerAddress']);
+		$this->assertSame('NL123456789B01', $invoice['sellerVatId']);
+		$this->assertSame('Gemeente Voorbeeld', $invoice['buyerName']);
+		$this->assertSame('Lindelaan 14, 3312 AB Zuiddrecht', $invoice['buyerAddress']);
+		$this->assertSame('NL', $invoice['buyerCountryCode']);
+
+		// RuleComplianceGuard judges the draft with the number issue will give it.
+		// One rate: the art. 96/97 checks read every S group as the standard rate.
+		$invoice = $this->service()->draft(
+			administrationId: 'adm-1',
+			request: self::request(['lines' => [['description' => 'Advies', 'quantity' => 3, 'unitPrice' => 33.33, 'vatRate' => 21]]])
+		);
+		$invoice['invoiceNumber'] = '2026-000001';
+		$mandatory = array_values(
+			array_map(
+				static fn (Violation $violation): string => $violation->ruleId,
+				array_filter(
+					RuleEngine::evaluate('ARInvoice', $invoice, ['jurisdiction' => 'NL', 'administrationId' => 'adm-1']),
+					static fn (Violation $violation): bool => $violation->severity === 'mandatory'
+				)
+			)
+		);
+		$this->assertSame([], $mandatory);
+	}//end testTheDraftHoldsEveryMandatoryIssueRule()
+
+	/**
+	 * An administration without an address leaves the seller address out, so
+	 * the issue guard refuses the invoice instead of printing an empty one.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministrationWithoutAnAddressLeavesTheSellerAddressOut(): void {
+		$invoice = $this->service(administration: ['address' => null])->draft(administrationId: 'adm-1', request: self::request());
+
+		$this->assertArrayNotHasKey('sellerAddress', $invoice);
+		$this->assertSame('Voorbeeld Advies B.V.', $invoice['sellerName']);
+	}//end testAnAdministrationWithoutAnAddressLeavesTheSellerAddressOut()
 
 	/**
 	 * Without a due date the customer's payment terms set it.

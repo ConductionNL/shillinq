@@ -252,6 +252,10 @@
         {
             "appVersion": "0.5.29-unstable.20261130092339",
             "versionsSha256": "5c832d1115de80d4e4fd145bdf1a4ef27c2a742f0e59665911798b1b371f873f"
+        },
+        {
+            "appVersion": "0.5.29-unstable.20261130104027",
+            "versionsSha256": "0593ad5694fb13b5ccdb5b7cde4c1c4f760a363812c01fa38fd715989b600c92"
         }
     ],
     "versions": {
@@ -267,7 +271,7 @@
         "schema:AccountingFramework": "0.1.0",
         "schema:ActivityCostAllocation": "0.1.0",
         "schema:ActuarialValuation": "0.1.0",
-        "schema:Administration": "0.3.0",
+        "schema:Administration": "0.4.0",
         "schema:AdministrationBackupRun": "0.1.0",
         "schema:AdministrationMembership": "0.1.0",
         "schema:AdministrationMigration": "0.2.0",

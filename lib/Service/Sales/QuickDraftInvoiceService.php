@@ -58,6 +58,20 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	private const DEFAULT_TERM_DAYS = 30;
 
 	/**
+	 * Invoice type code (BT-3, UNTDID 1001): a commercial invoice.
+	 *
+	 * @var string
+	 */
+	private const TYPE_CODE = '380';
+
+	/**
+	 * Specification identifier (BT-24): the EN 16931 core.
+	 *
+	 * @var string
+	 */
+	private const SPECIFICATION_ID = 'urn:cen.eu:en16931:2017';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
@@ -113,9 +127,14 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 				'currency' => 'EUR',
 				'lifecycleState' => 'draft',
 				'customerReference' => trim((string)($request['reference'] ?? '')),
+				'invoiceTypeCode' => self::TYPE_CODE,
+				'specificationId' => self::SPECIFICATION_ID,
 				'invoiceLines' => $lines,
 			],
-			self::totals(lines: $lines)
+			self::totals(lines: $lines),
+			// The parties as the issue guard checks them (EN 16931 BG-4, BG-7).
+			InvoiceParties::seller(administration: $this->administration(administrationId: $administrationId)),
+			InvoiceParties::buyer(customer: $customer)
 		);
 
 		if ($clientId !== null) {
@@ -230,6 +249,27 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 
 		return $row;
 	}//end customer()
+
+	/**
+	 * The administration the invoice is sent by, by object id or code; [] when
+	 * it cannot be read, so the draft still saves and the issue guard names
+	 * the seller fields it lacks.
+	 *
+	 * @param string $administrationId The administration's id or code.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function administration(string $administrationId): array {
+		try {
+			return (ObjectIdentifier::findOne(
+				scoped: $this->scoped(schema: 'Administration'),
+				id: $administrationId,
+				fallbackProperty: 'administrationCode'
+			) ?? []);
+		} catch (Throwable $e) {
+			return [];
+		}
+	}//end administration()
 
 	/**
 	 * The lines with a description or a price, in the EN 16931 BG-25 shape.
@@ -410,31 +450,43 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	}//end nullIfEmpty()
 
 	/**
-	 * Net, VAT and gross: VAT is rounded once per rate, as EN 16931 does.
+	 * Net, VAT and gross, the line net total (BT-106) and one VAT breakdown
+	 * group per rate (BG-23): VAT is rounded once per rate, as EN 16931 does.
 	 *
 	 * @param list<array<string,mixed>> $lines The lines.
 	 *
-	 * @return array{netAmount: float, vatAmount: float, grossAmount: float}
+	 * @return array{netAmount: float, lineNetTotal: float, vatAmount: float, grossAmount: float, vatBreakdown: list<array<string,mixed>>}
+	 *
+	 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md
 	 */
 	private static function totals(array $lines): array {
-		$netCents = 0;
 		$netCentsPerRate = [];
 		foreach ($lines as $line) {
-			$cents = (int)round($line['netAmount'] * 100);
-			$netCents += $cents;
 			$key = (string)$line['vatRate'];
-			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + $cents);
+			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + (int)round($line['netAmount'] * 100));
 		}
 
+		$netCents = 0;
 		$vatCents = 0;
+		$breakdown = [];
 		foreach ($netCentsPerRate as $rate => $cents) {
-			$vatCents += (int)round($cents * (float)$rate / 100);
+			$tax = (int)round($cents * (float)$rate / 100);
+			$netCents += $cents;
+			$vatCents += $tax;
+			$breakdown[] = [
+				'category' => self::vatCategory(rate: (float)$rate),
+				'rate' => (float)$rate,
+				'taxableAmount' => round($cents / 100, 2),
+				'taxAmount' => round($tax / 100, 2),
+			];
 		}
 
 		return [
 			'netAmount' => round($netCents / 100, 2),
+			'lineNetTotal' => round($netCents / 100, 2),
 			'vatAmount' => round($vatCents / 100, 2),
 			'grossAmount' => round(($netCents + $vatCents) / 100, 2),
+			'vatBreakdown' => $breakdown,
 		];
 	}//end totals()
 
