@@ -143,8 +143,12 @@ final class SepaPain008Validator implements SepaPain008ValidatorInterface {
 		libxml_clear_errors();
 		$document = new DOMDocument();
 		$valid = false;
+		// The schema goes in as source: Nextcloud refuses every external entity
+		// load (lib/base.php), which includes reading an XSD by its path. The
+		// pain.008.001.02 XSD is self-contained, it includes nothing.
+		$schema = (string)file_get_contents(self::schemaPath());
 		if ($document->loadXML($xml, LIBXML_NONET) === true) {
-			$valid = $document->schemaValidate(self::schemaPath());
+			$valid = $document->schemaValidateSource($schema, LIBXML_NONET);
 		}
 
 		$errors = array_map(
