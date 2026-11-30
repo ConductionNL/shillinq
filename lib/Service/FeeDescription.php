@@ -32,6 +32,8 @@ namespace OCA\Shillinq\Service;
 
 /**
  * Builds the payer-facing description of a leges request.
+ *
+ * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 final class FeeDescription {
 	/**
