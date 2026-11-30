@@ -166,6 +166,11 @@ class CbcXsdSet {
 
 		$previous = libxml_use_internal_errors(true);
 		libxml_clear_errors();
+		// Nextcloud refuses every external entity load (lib/base.php), which also
+		// refuses the main XSD by its path and every xs:include of the set. While
+		// validating, only the set's own folder resolves; the caller's loader is back after.
+		$callerLoader = libxml_get_external_entity_loader();
+		libxml_set_external_entity_loader($this->folderLoader(...));
 		try {
 			$doc    = new DOMDocument();
 			$loaded = $doc->loadXML($xml, LIBXML_NONET);
@@ -178,12 +183,41 @@ class CbcXsdSet {
 				$errors[] = ['line' => 0, 'element' => '', 'message' => 'The file is not well-formed XML.'];
 			}
 		} finally {
+			libxml_set_external_entity_loader($callerLoader);
 			libxml_clear_errors();
 			libxml_use_internal_errors($previous);
 		}
 
 		return $this->outcome(errors: $errors, checksum: $this->checksum());
 	}//end validate()
+
+	/**
+	 * The entity loader used while validating: a file inside the set's folder
+	 * resolves to its path, anything else (another folder, a URL) to null.
+	 *
+	 * @param string|null          $publicId The public id, unused.
+	 * @param string               $systemId The system id: a path or file:// URL.
+	 * @param array<string,string> $context  The libxml context, unused.
+	 *
+	 * @return string|null The path to read, null to refuse.
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+	 *
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) libxml passes all three.
+	 */
+	private function folderLoader(?string $publicId, string $systemId, array $context): ?string {
+		$folder = realpath($this->folder);
+		$path   = realpath((string)preg_replace('#^file://#', '', $systemId));
+		if ($folder === false || $path === false || is_file($path) === false) {
+			return null;
+		}
+
+		if (str_starts_with($path, $folder . DIRECTORY_SEPARATOR) === false) {
+			return null;
+		}
+
+		return $path;
+	}//end folderLoader()
 
 	/**
 	 * The validation outcome.

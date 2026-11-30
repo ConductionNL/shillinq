@@ -151,6 +151,106 @@ XSD;
 	}//end testAMatchingFileIsValid()
 
 	/**
+	 * Nextcloud refuses every external entity load (lib/base.php sets a loader
+	 * that answers null), which also refuses reading an XSD by its path and
+	 * every xs:include of the OECD set. A matching file stays valid there, the
+	 * set's own included files still load, and the caller's loader is back after.
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+	 *
+	 * @return void
+	 */
+	public function testAMatchingFileStaysValidWithNextcloudsEntityLoader(): void {
+		file_put_contents($this->folder . '/' . CbcXsdSet::MAIN_XSD, self::includingXsd());
+		file_put_contents($this->folder . '/types.xsd', self::typesXsd());
+		$file = '<cbc:CBC_OECD xmlns:cbc="urn:oecd:ties:cbc:v2" version="2.0">'
+			. '<cbc:MessageSpec><cbc:MessageRefId>M-1</cbc:MessageRefId></cbc:MessageSpec></cbc:CBC_OECD>';
+
+		$nextcloud = static fn (): mixed => null;
+		libxml_set_external_entity_loader($nextcloud);
+		try {
+			$outcome = (new CbcXsdSet($this->folder))->validate($file);
+			$after   = libxml_get_external_entity_loader();
+		} finally {
+			libxml_set_external_entity_loader(null);
+		}
+
+		self::assertSame([], $outcome['errors']);
+		self::assertTrue($outcome['valid']);
+		self::assertSame($nextcloud, $after);
+	}//end testAMatchingFileStaysValidWithNextcloudsEntityLoader()
+
+	/**
+	 * The set's loader reads only the set's own folder: a schema that includes
+	 * a file outside it does not validate anything.
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+	 *
+	 * @return void
+	 */
+	public function testTheSetReadsNothingOutsideItsFolder(): void {
+		$outside = $this->folder . '-outside.xsd';
+		file_put_contents($outside, self::typesXsd());
+		file_put_contents(
+			$this->folder . '/' . CbcXsdSet::MAIN_XSD,
+			str_replace('schemaLocation="types.xsd"', 'schemaLocation="../' . basename($outside) . '"', self::includingXsd())
+		);
+		try {
+			$outcome = (new CbcXsdSet($this->folder))->validate(
+				'<cbc:CBC_OECD xmlns:cbc="urn:oecd:ties:cbc:v2" version="2.0">'
+				. '<cbc:MessageSpec><cbc:MessageRefId>M-1</cbc:MessageRefId></cbc:MessageSpec></cbc:CBC_OECD>'
+			);
+		} finally {
+			unlink($outside);
+		}
+
+		self::assertFalse($outcome['valid']);
+		self::assertNotSame([], $outcome['errors']);
+	}//end testTheSetReadsNothingOutsideItsFolder()
+
+	/**
+	 * A main schema that takes its MessageSpec type from an included file, as the OECD set does.
+	 *
+	 * @return string
+	 */
+	private static function includingXsd(): string {
+		return <<<XSD
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:oecd:ties:cbc:v2"
+  xmlns:cbc="urn:oecd:ties:cbc:v2" elementFormDefault="qualified">
+  <xs:include schemaLocation="types.xsd"/>
+  <xs:element name="CBC_OECD">
+    <xs:complexType>
+      <xs:sequence>
+        <xs:element name="MessageSpec" type="cbc:MessageSpec_Type"/>
+      </xs:sequence>
+      <xs:attribute name="version" type="xs:string" use="required"/>
+    </xs:complexType>
+  </xs:element>
+</xs:schema>
+XSD;
+	}//end includingXsd()
+
+	/**
+	 * The included types file.
+	 *
+	 * @return string
+	 */
+	private static function typesXsd(): string {
+		return <<<XSD
+<?xml version="1.0" encoding="UTF-8"?>
+<xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema" targetNamespace="urn:oecd:ties:cbc:v2"
+  xmlns:cbc="urn:oecd:ties:cbc:v2" elementFormDefault="qualified">
+  <xs:complexType name="MessageSpec_Type">
+    <xs:sequence>
+      <xs:element name="MessageRefId" type="xs:string"/>
+    </xs:sequence>
+  </xs:complexType>
+</xs:schema>
+XSD;
+	}//end typesXsd()
+
+	/**
 	 * A file that breaks the schema lists each error with its line and element.
 	 *
 	 * @return void
