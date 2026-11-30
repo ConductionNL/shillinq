@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Cross Subsidy Scan Job
+ * Commercial Activity Cost Scan Job
  *
  * Runs the cross-subsidy checks over every active commercial activity once a
  * day and logs one alert per new signal (public-sector-task-field-allocation,
@@ -30,7 +30,7 @@ namespace OCA\Shillinq\BackgroundJob;
 use DateTimeImmutable;
 use DateTimeZone;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
-use OCA\Shillinq\Kernel\Contracts\CrossSubsidyScanInterface;
+use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
@@ -43,7 +43,7 @@ use Throwable;
  *
  * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-market-government-separation/spec.md
  */
-class CrossSubsidyScanJob extends TimedJob {
+class CommercialActivityCostScanJob extends TimedJob {
 	use RunsJobAsSystem;
 
 	/**
@@ -55,13 +55,13 @@ class CrossSubsidyScanJob extends TimedJob {
 	 * Constructor.
 	 *
 	 * @param ITimeFactory              $time      The clock.
-	 * @param CrossSubsidyScanInterface $scan      The scan.
+	 * @param CommercialActivityCostScanInterface $scan      The scan.
 	 * @param ContainerInterface        $container For OpenRegister's system context.
 	 * @param LoggerInterface           $logger    The log.
 	 */
 	public function __construct(
 		ITimeFactory $time,
-		private readonly CrossSubsidyScanInterface $scan,
+		private readonly CommercialActivityCostScanInterface $scan,
 		private readonly ContainerInterface $container,
 		private readonly LoggerInterface $logger,
 	) {
@@ -89,9 +89,9 @@ class CrossSubsidyScanJob extends TimedJob {
 			work: function () use ($today): void {
 				try {
 					$counts = $this->scan->run(today: $today);
-					$this->logger->info('CrossSubsidyScanJob: scan done', $counts);
+					$this->logger->info('CommercialActivityCostScanJob: scan done', $counts);
 				} catch (Throwable $e) {
-					$this->logger->error('CrossSubsidyScanJob: scan failed', ['exception' => $e->getMessage()]);
+					$this->logger->error('CommercialActivityCostScanJob: scan failed', ['exception' => $e->getMessage()]);
 				}
 			}
 		);

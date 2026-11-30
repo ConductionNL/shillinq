@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Cross Subsidy Scan
+ * Commercial Activity Cost Scan
  *
  * The daily cross-subsidy check over every active commercial activity
  * (public-sector-task-field-allocation, REQ-WMO-014). Per activity the
@@ -33,7 +33,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\PublicSector;
 
 use DateTimeImmutable;
-use OCA\Shillinq\Kernel\Contracts\CrossSubsidyScanInterface;
+use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCA\Shillinq\Service\CrossSubsidyDetector;
 
 /**
@@ -41,7 +41,7 @@ use OCA\Shillinq\Service\CrossSubsidyDetector;
  *
  * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-market-government-separation/spec.md
  */
-class CrossSubsidyScan implements CrossSubsidyScanInterface {
+class CommercialActivityCostScan implements CommercialActivityCostScanInterface {
 
 	/**
 	 * The alert states that still count as open: a new alert of the type waits.
