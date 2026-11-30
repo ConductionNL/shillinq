@@ -274,7 +274,17 @@ const MANIFEST_D_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 // Set to 1,077,800: 5,348 B of headroom, 0.50%, the ratio argued above.
 // The lazy fragments are no longer budgeted here; their growth costs a
 // visitor only when the feature area is opened.
-const DEFAULT_BUDGET_BYTES = 1_077_800
+//
+// Re-measured 2026-11-30 (#3534, the config.fields sweep batch 2): 78 base
+// detail pages that declared `config.fields`, which the detail page ignores,
+// now place one `data` widget with their keys, order and labels, so they
+// show the fields they declare. That is the widget vocabulary's own shape,
+// not prose, and the base pages ship eagerly by design. It landed minutes
+// before the re-basing above: manifest.json 1,028,383 B + shell 154,517 B =
+// 1,182,900 B, +110,448 B. Not trimmed: reindenting manifest.json would save
+// on-disk bytes only and conflict with every open manifest branch.
+// Raised to 1,188,800: 5,900 B of headroom, 0.50%.
+const DEFAULT_BUDGET_BYTES = 1_188_800
 
 /**
  * Measure the manifest JSON that src/main.js bundles into the `main` webpack

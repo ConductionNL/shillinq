@@ -4,7 +4,9 @@
  *
  * Unit tests for tests/check-manifest-budget.js: the budget counts the
  * manifest JSON src/main.js bundles into `main` (manifest.json plus the slim
- * shell), never the lazy manifest.d/ fragments.
+ * shell), never the lazy manifest.d/ fragments. Whether the repository fits
+ * the budget is the CLI check's job (npm run check:manifest-budget), not a
+ * unit test's.
  *
  * @spec openspec/specs/manifest-boot-performance/spec.md#req-mbp-001
  */
@@ -14,7 +16,7 @@ import os from 'os'
 import path from 'path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 const { generateShellDocument } = require('../../scripts/generate-manifest-shell.js')
-const { measureBootPayload, DEFAULT_BUDGET_BYTES } = require('../check-manifest-budget.js')
+const { measureBootPayload } = require('../check-manifest-budget.js')
 
 let tmp
 
@@ -74,11 +76,5 @@ describe('measureBootPayload', () => {
 
 	it('throws when manifest.json is missing, so the CLI fails closed', () => {
 		expect(() => measureBootPayload(path.join(tmp, 'absent.json'), path.join(tmp, 'manifest.d'))).toThrow()
-	})
-})
-
-describe('the repository manifest', () => {
-	it('fits the budget', () => {
-		expect(measureBootPayload().total).toBeLessThanOrEqual(DEFAULT_BUDGET_BYTES)
 	})
 })
