@@ -183,6 +183,36 @@ final class BackfillAuditEntry {
 }//end class
 
 /**
+ * An audit-trail entity whose getters exist only through `__call`, as on
+ * OpenRegister's `AuditTrail` (Nextcloud's `Entity::__call`, declared only as
+ * `@method`): `method_exists()` is false for them.
+ */
+final class BackfillMagicAuditEntry {
+	/**
+	 * @param string $action The action.
+	 * @param array<string, mixed> $changed The changed fields.
+	 */
+	public function __construct(private string $action, private array $changed) {
+	}//end __construct()
+
+	/**
+	 * Answer getAction() / getChanged() the way Entity::__call does.
+	 *
+	 * @param string $name The method called.
+	 * @param array<mixed> $arguments Its arguments.
+	 *
+	 * @return mixed
+	 */
+	public function __call(string $name, array $arguments): mixed {
+		return match ($name) {
+			'getAction' => $this->action,
+			'getChanged' => $this->changed,
+			default => throw new \BadFunctionCallException($name . ' is not a valid attribute'),
+		};
+	}//end __call()
+}//end class
+
+/**
  * Invoices saved before ARInvoice 0.16.0 get the provenance that can be derived, once.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
@@ -411,6 +441,40 @@ final class BackfillArInvoiceProvenanceTest extends TestCase {
 		self::assertSame('8020', $saved['invoiceLines'][0]['glAccount']);
 		self::assertArrayNotHasKey('glAccount', $saved['invoiceLines'][1]);
 	}//end testAQuickDraftGetsItsReferenceAndAccountsFromItsAudit()
+
+	/**
+	 * The create entry of a real OpenRegister audit trail has magic getters;
+	 * the quick draft still gets its reference from it.
+	 *
+	 * @spec openspec/changes/archive/2026-10-07-arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 *
+	 * @return void
+	 */
+	public function testAMagicGetterAuditEntryIsRead(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['ARInvoice']['inv-magic'] = [
+			'invoiceNumber' => 'DRAFT-20260311-111111',
+			'customerId' => self::CUSTOMER,
+			'invoiceDate' => '2026-03-11',
+			'lifecycleState' => 'draft',
+			'invoiceLines' => [['lineId' => '1', 'itemName' => 'Advies']],
+		];
+		$store->logs['inv-magic'] = [
+			new BackfillMagicAuditEntry(
+				action: 'create',
+				changed: [
+					'customerReference' => ['old' => null, 'new' => 'PO-77'],
+					'invoiceLines' => ['old' => null, 'new' => [['lineId' => '1', 'glAccount' => '8020']]],
+				]
+			),
+		];
+
+		$this->runStep(store: $store);
+
+		$saved = $store->rows['ARInvoice']['inv-magic'];
+		self::assertSame('PO-77', $saved['customerReference']);
+		self::assertSame('8020', $saved['invoiceLines'][0]['glAccount']);
+	}//end testAMagicGetterAuditEntryIsRead()
 
 	/**
 	 * The older quick draft wrote `lines` with a lineNumber; its account still reaches the line.
