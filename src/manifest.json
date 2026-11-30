@@ -2233,7 +2233,7 @@
                 ],
                 "lifecycleActions": true,
                 "aggregation": "segmentPnl",
-                "indexRoute": "CostCenters",
+                "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -2331,7 +2331,7 @@
                 ],
                 "lifecycleActions": true,
                 "aggregation": "segmentPnlByCostObject",
-                "indexRoute": "KostenDragers",
+                "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -6559,7 +6559,7 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "indexRoute": "Consolidations",
+                "indexRoute": "ConsolidationGroups",
                 "sidebarProps": {
                     "tabs": [
                         {
