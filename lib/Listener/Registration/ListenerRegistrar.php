@@ -27,6 +27,7 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
+use OCA\Shillinq\Listener\WalkthroughPreferencesListener;
 use OCA\Shillinq\Listener\AppointmentCreatedListener;
 use OCA\Shillinq\Listener\BankfeedSyncedListener;
 use OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener;
@@ -75,6 +76,7 @@ use OCA\Shillinq\Listener\VatTariffStatutoryLockListener;
 use OCA\Shillinq\Support\FleetAppId;
 use OCA\Shillinq\PaymentRun\PaymentRunLockRegistration;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
+use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
 
 /**
@@ -358,6 +360,12 @@ final class ListenerRegistrar {
 		(new PaymentControlsRegistration())->register(context: $context);
 
 		(new ReportingRegistration())->register(context: $context);
+
+		// Speed: the page carries the walkthrough preferences the shell reads (filinq#2644).
+		$context->registerEventListener(
+			event: BeforeTemplateRenderedEvent::class,
+			listener: WalkthroughPreferencesListener::class
+		);
 
 		(new FieldRequirementRegistration())->register(context: $context);
 
