@@ -338,6 +338,12 @@ export default {
 			// mounted with `open` already true (the manifest open-modal action
 			// passes props.open=true, so a false→true transition never fires).
 			immediate: true,
+			/**
+			 * Reset the form and load customers and products when the dialog opens.
+			 *
+			 * @param {boolean} next Whether the dialog is open now.
+			 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+			 */
 			handler(next) {
 				if (next === true) {
 					this.reset()
