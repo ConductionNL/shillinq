@@ -117,9 +117,9 @@ final class GLReversalGuardLookupTest extends TestCase {
 	public function testAReversedTransactionReadAsAnEntityRowAllowsTheVoid(): void {
 		$row = new ObjectEntity();
 		$row->setObject(['id' => 'gl-7', 'state' => 'reversed']);
-		$guard = $this->guard([$row], 'finance', $this->createMock(LoggerInterface::class));
+		$guard = $this->guard(rows: [$row], register: 'finance', logger: $this->createMock(type: LoggerInterface::class));
 
-		$this->assertTrue($guard->isReversed(['glTransactionId' => 'gl-7']));
+		$this->assertTrue(condition: $guard->isReversed(object: ['glTransactionId' => 'gl-7']));
 
 	}//end testAReversedTransactionReadAsAnEntityRowAllowsTheVoid()
 

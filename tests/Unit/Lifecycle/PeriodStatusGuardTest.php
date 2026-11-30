@@ -161,8 +161,8 @@ final class PeriodStatusGuardTest extends TestCase {
 	 */
 	public function testAHardClosedStatusReadAsAnEntityRowRefuses(): void {
 		$guard = $this->guard(periodStatus: ['stage' => 'hard-closed', 'periodId' => '2026-03'], entity: true);
-		self::assertFalse($guard->postingAllowed(transaction: ['periodId' => '2026-03', 'administrationId' => 'adm-smb-1']));
-		self::assertFalse($guard->postingAllowed(transaction: 'tx-1'));
+		self::assertFalse(condition: $guard->postingAllowed(transaction: ['periodId' => '2026-03', 'administrationId' => 'adm-smb-1']));
+		self::assertFalse(condition: $guard->postingAllowed(transaction: 'tx-1'));
 
 	}//end testAHardClosedStatusReadAsAnEntityRowRefuses()
 
