@@ -166,14 +166,6 @@
       },
       "ExpenseClaimEntry": {
         "properties": {
-          "state": {
-            "type": "string",
-            "enum": [
-              "invoiced"
-            ],
-            "description": "Claim state. 'invoiced' is where markInvoiced moves a pass-through entry; OpenRegister validates every save against this enum.",
-            "title": "State"
-          },
           "settlementMode": {
             "type": "string",
             "enum": [

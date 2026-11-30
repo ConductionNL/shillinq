@@ -5383,7 +5383,8 @@
               "active",
               "on-hold",
               "closed",
-              "archived"
+              "archived",
+              "blocked"
             ],
             "example": "active",
             "default": "quote",
@@ -9711,7 +9712,8 @@
               "posted",
               "reimbursed",
               "disputed",
-              "voided"
+              "voided",
+              "invoiced"
             ],
             "description": "Lifecycle state of the expense claim.",
             "example": "draft",
