@@ -165,39 +165,84 @@
 						"gridHeight": 8
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "lines",
-						"label": "Commitment lines",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "CommitmentLine",
-							"filterField": "commitment",
-							"columns": ["ruleNumber", "description", "amount_excl_vat", "delivered_amount", "invoiced_amount", "restant_verplicht"]
-						}
+						"title": "Commitment lines",
+						"register": "shillinq",
+						"schema": "CommitmentLine",
+						"filter": {
+							"commitment": "@object.commitmentNumber"
+						},
+						"columns": [
+							{
+								"key": "ruleNumber"
+							},
+							{
+								"key": "description"
+							},
+							{
+								"key": "amount_excl_vat"
+							},
+							{
+								"key": "delivered_amount"
+							},
+							{
+								"key": "invoiced_amount"
+							},
+							{
+								"key": "restant_verplicht"
+							}
+						]
 					},
 					{
-						"id": "movements",
-						"label": "Movements",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "CommitmentMovement",
-							"filterField": "commitment",
-							"columns": ["date", "kind", "amount", "related_invoice", "journalEntry"]
-						}
+						"title": "Movements",
+						"register": "shillinq",
+						"schema": "CommitmentMovement",
+						"filter": {
+							"commitment": "@object.commitmentNumber"
+						},
+						"columns": [
+							{
+								"key": "date"
+							},
+							{
+								"key": "kind"
+							},
+							{
+								"key": "amount"
+							},
+							{
+								"key": "related_invoice"
+							},
+							{
+								"key": "journalEntry"
+							}
+						]
 					},
 					{
-						"id": "approvals",
-						"label": "Approvals",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "ApprovalStep",
-							"filterField": "commitment",
-							"columns": ["stepNumber", "role_required", "assigned_in", "status", "handled_on"]
-						}
+						"title": "Approvals",
+						"register": "shillinq",
+						"schema": "ApprovalStep",
+						"filter": {
+							"commitment": "@object.commitmentNumber"
+						},
+						"columns": [
+							{
+								"key": "stepNumber"
+							},
+							{
+								"key": "role_required"
+							},
+							{
+								"key": "assigned_in"
+							},
+							{
+								"key": "status"
+							},
+							{
+								"key": "handled_on"
+							}
+						]
 					}
 				],
 				"indexRoute": "CommitmentsRegister",

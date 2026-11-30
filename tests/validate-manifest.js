@@ -283,6 +283,9 @@ const DEAD_CONFIG_KEYS = {
 	// Proven on LedgerGroupDetail: converting the key to `relatedCollections`
 	// made the child rows actually render.
 	relatedLists: 'relatedCollections',
+	// No Cn* component or the renderer reads it (30 Nov 2026: 14 pages'
+	// child lists rendered nowhere); the converted ones draw since then.
+	relatedObjects: 'relatedCollections',
 }
 
 /**
@@ -300,7 +303,10 @@ const DEAD_CONFIG_KEYS = {
 // exactly that the moment #1011 merged — the gate demanded its own exemption
 // be deleted, which is this change. Add an entry only for a fragment whose fix
 // is genuinely in flight, and name the PR that retires it.
-const PENDING_FRAGMENTS = {}
+const PENDING_FRAGMENTS = {
+	'bookkeeping-multi-administratie.json': 'AdministratieDetail relatedObjects: memberships hold the administration as uuid or as administrationCode, so no single filter token lists them; needs one id space first',
+	'bookkeeping-accounts-payable-core.json': 'DunningNoticeDetail relatedObjects: the notice links its AP invoice by uuid (invoiceRef), which a relatedCollections filter on the child cannot express; needs a link widget',
+}
 
 /**
  * Re-derive the `Cn*` prop names from the installed component sources and

@@ -180,45 +180,96 @@
 						"description": "Bundle this quarter's declared expenditure that carries certified, complete evidence into a draft declaration with its EU share; the rest is listed as left out with the reason (REQ-EUF-012). Refused while an irregularity on the project is open (REQ-EUF-007)."
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "declarations",
-						"label": "Declarations",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "EuDeclaration",
-							"filterField": "euProjectId",
-							"columns": ["periodFrom", "periodTo", "eligibleTotal", "euShare", "state"],
-							"detailRoute": "EuBetaalaanvraagDetail",
-							"defaultSort": "-periodFrom"
-						}
+						"title": "Declarations",
+						"register": "shillinq",
+						"schema": "EuDeclaration",
+						"filter": {
+							"euProjectId": "@objectId"
+						},
+						"sort": {
+							"field": "periodFrom",
+							"dir": "desc"
+						},
+						"columns": [
+							{
+								"key": "periodFrom"
+							},
+							{
+								"key": "periodTo"
+							},
+							{
+								"key": "eligibleTotal"
+							},
+							{
+								"key": "euShare"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "EuBetaalaanvraagDetail"
 					},
 					{
-						"id": "expenditures",
-						"label": "Claimed expenditure",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "EuExpenditure",
-							"filterField": "euProjectId",
-							"columns": ["costCategory", "declarationPeriod", "grossAmount", "declaredAmount", "status"],
-							"detailRoute": "EuDeclaratieDetail",
-							"defaultSort": "declarationPeriod"
-						}
+						"title": "Claimed expenditure",
+						"register": "shillinq",
+						"schema": "EuExpenditure",
+						"filter": {
+							"euProjectId": "@objectId"
+						},
+						"sort": {
+							"field": "declarationPeriod",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "costCategory"
+							},
+							{
+								"key": "declarationPeriod"
+							},
+							{
+								"key": "grossAmount"
+							},
+							{
+								"key": "declaredAmount"
+							},
+							{
+								"key": "status"
+							}
+						],
+						"rowRoute": "EuDeclaratieDetail"
 					},
 					{
-						"id": "irregularities",
-						"label": "Irregularities",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "IrregularityReport",
-							"filterField": "euProjectId",
-							"columns": ["detectionDate", "nature", "amountConcerned", "recoveryAmount", "state"],
-							"detailRoute": "EuOnregelmatigheidDetail",
-							"defaultSort": "detectionDate"
-						}
+						"title": "Irregularities",
+						"register": "shillinq",
+						"schema": "IrregularityReport",
+						"filter": {
+							"euProjectId": "@objectId"
+						},
+						"sort": {
+							"field": "detectionDate",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "detectionDate"
+							},
+							{
+								"key": "nature"
+							},
+							{
+								"key": "amountConcerned"
+							},
+							{
+								"key": "recoveryAmount"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "EuOnregelmatigheidDetail"
 					}
 				],
 				"sidebarProps": {
@@ -394,18 +445,29 @@
 				],
 				"_note": "CLAIM (declared expenditure). Body shows the cost line, gross vs claimed vs EU co-funding amount and the eligibility/procurement flags that decide whether it survives an audit. The supporting documents that substantiate this claim are listed directly on the body; the GL linkage and audit trail sit in the sidebar. Financial record — no comms leaves.",
 				"indexRoute": "EuDeclaraties",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "docs",
-						"label": "Supporting documents",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "SupportingDocument",
-							"filterField": "euExpenditureId",
-							"columns": ["documentType", "certifiedTrueCopyStatus", "retentionUntilDate", "state"],
-							"detailRoute": "EuBewijsstukDetail"
-						}
+						"title": "Supporting documents",
+						"register": "shillinq",
+						"schema": "SupportingDocument",
+						"filter": {
+							"euExpenditureId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "documentType"
+							},
+							{
+								"key": "certifiedTrueCopyStatus"
+							},
+							{
+								"key": "retentionUntilDate"
+							},
+							{
+								"key": "state"
+							}
+						],
+						"rowRoute": "EuBewijsstukDetail"
 					}
 				],
 				"sidebarProps": {

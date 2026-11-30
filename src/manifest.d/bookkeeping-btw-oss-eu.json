@@ -117,19 +117,36 @@
 				],
 				"_note": "MASTER — the Union OSS registration (One-Stop-Shop for cross-border EU VAT). Body shows the OSS identifier, home member state, in-scope destination countries and the lock-in window; the primary related content is the list of quarterly OSS returns filed under it. Audit trail in the sidebar. A registration record does not correspond — no comms leaves.",
 				"indexRoute": "OssRegistration",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "returns",
-						"label": "OSS returns",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "OssReturn",
-							"filterField": "registrationId",
-							"columns": ["periodYear", "periodQuarter", "type", "totalVatAmount", "status"],
-							"detailRoute": "OssReturnDetail",
-							"defaultSort": "periodYear"
-						}
+						"title": "OSS returns",
+						"register": "shillinq",
+						"schema": "OssReturn",
+						"filter": {
+							"registrationId": "@objectId"
+						},
+						"sort": {
+							"field": "periodYear",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "periodYear"
+							},
+							{
+								"key": "periodQuarter"
+							},
+							{
+								"key": "type"
+							},
+							{
+								"key": "totalVatAmount"
+							},
+							{
+								"key": "status"
+							}
+						],
+						"rowRoute": "OssReturnDetail"
 					}
 				],
 				"sidebarProps": {
