@@ -2233,7 +2233,7 @@
                 ],
                 "lifecycleActions": true,
                 "aggregation": "segmentPnl",
-                "indexRoute": "CostCenters",
+                "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -2331,7 +2331,7 @@
                 ],
                 "lifecycleActions": true,
                 "aggregation": "segmentPnlByCostObject",
-                "indexRoute": "KostenDragers",
+                "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -6559,7 +6559,7 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "indexRoute": "Consolidations",
+                "indexRoute": "ConsolidationGroups",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -8639,7 +8639,7 @@
                         "id": "invoice-batches",
                         "label": "Invoice batches",
                         "type": "open-page",
-                        "route": "InvoiceBatches",
+                        "target": "InvoiceBatches",
                         "icon": "EmailFastOutline"
                     },
                     {
@@ -9071,7 +9071,7 @@
                         "id": "dunning-runs",
                         "label": "Reminder runs",
                         "type": "open-page",
-                        "route": "DunningRuns",
+                        "target": "DunningRuns",
                         "icon": "EmailFastOutline"
                     },
                     {

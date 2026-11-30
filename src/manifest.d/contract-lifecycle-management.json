@@ -120,19 +120,39 @@
 				"layout": [
 					{ "id": "1", "widgetId": "contract-decisions", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 4 }
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "obligations",
-						"label": "Obligations",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "ContractObligation",
-							"filterField": "contractReference",
-							"columns": ["title", "obligationType", "dueDate", "responsible", "status", "taskLinkStatus"],
-							"detailRoute": "ContractObligationDetail",
-							"defaultSort": "dueDate"
-						}
+						"title": "Obligations",
+						"register": "shillinq",
+						"schema": "ContractObligation",
+						"filter": {
+							"contractReference": "@objectId"
+						},
+						"sort": {
+							"field": "dueDate",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "title"
+							},
+							{
+								"key": "obligationType"
+							},
+							{
+								"key": "dueDate"
+							},
+							{
+								"key": "responsible"
+							},
+							{
+								"key": "status"
+							},
+							{
+								"key": "taskLinkStatus"
+							}
+						],
+						"rowRoute": "ContractObligationDetail"
 					}
 				],
 				"sidebarProps": {
