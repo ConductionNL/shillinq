@@ -536,7 +536,7 @@ HTML;
 	 *
 	 * @return PurchaseOrderApprovalTaskEvents
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
 	 */
 	private function approvalTaskEvents(): PurchaseOrderApprovalTaskEvents {
 		$this->approvalTaskEvents ??= new PurchaseOrderApprovalTaskEvents(container: $this->container, logger: $this->logger);

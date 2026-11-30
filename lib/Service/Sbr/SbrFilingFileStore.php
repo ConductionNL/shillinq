@@ -32,7 +32,7 @@ use RuntimeException;
  * files of the user who files it, so integriq is handed a file, not the
  * bytes, and the filed document stays with the books.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
 class SbrFilingFileStore implements SbrFilingFileStoreInterface {
 
@@ -47,7 +47,7 @@ class SbrFilingFileStore implements SbrFilingFileStoreInterface {
 	 * @param IRootFolder  $rootFolder  Nextcloud Files.
 	 * @param IUserSession $userSession Whose files the filing is stored in.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
@@ -66,7 +66,7 @@ class SbrFilingFileStore implements SbrFilingFileStoreInterface {
 	 *
 	 * @throws RuntimeException When no user is signed in or the folder is taken by a file.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
 	public function store(string $administrationId, string $fileName, string $content): string {
 		$userId = (string) $this->userSession->getUser()?->getUID();

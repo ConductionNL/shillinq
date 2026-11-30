@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use Psr\Log\LoggerInterface;
  * order's tasks. The caller has checked access to the order before it asks:
  * the reader applies no task rights.
  *
- * @spec openspec/changes/purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way/spec.md#requirement-the-approval-audit-export-names-who-acted-on-whose-behalf-req-pad-003
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way/spec.md#requirement-the-approval-audit-export-names-who-acted-on-whose-behalf-req-pad-003
  */
 class PurchaseOrderApprovalTaskEvents {
 
@@ -57,7 +57,7 @@ class PurchaseOrderApprovalTaskEvents {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -76,7 +76,7 @@ class PurchaseOrderApprovalTaskEvents {
 	 *
 	 * @return list<array<string, mixed>> The events, unsorted.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
 	 */
 	public function events(string $orderId): array {
 		$orderId = trim($orderId);
@@ -100,7 +100,7 @@ class PurchaseOrderApprovalTaskEvents {
 	 *
 	 * @return array<int, mixed> The task records.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
 	 */
 	private function tasks(string $orderId): array {
 		if ($orderId === '') {
@@ -135,7 +135,7 @@ class PurchaseOrderApprovalTaskEvents {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
 	 */
 	private function decisionEvent(string $orderId, mixed $task): ?array {
 		if (is_object($task) === false) {
@@ -177,7 +177,7 @@ class PurchaseOrderApprovalTaskEvents {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
 	 */
 	private static function text(mixed $value): string {
 		if (is_scalar($value) === false) {

@@ -33,7 +33,7 @@ use OCP\IAppConfig;
  * is not archived, and its `entryPoints` list the entry point. Of several,
  * the one that took effect last wins.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-an-instance-is-validated-against-its-entry-point-before-submission-req-tdf-003
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-an-instance-is-validated-against-its-entry-point-before-submission-req-tdf-003
  */
 class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 
@@ -48,7 +48,7 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	 * @param IAppConfig             $appConfig     The register slug.
 	 * @param ObjectServiceInterface $objectService Reads the taxonomy records.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -65,7 +65,7 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	 *
 	 * @return array<string, mixed>|null The taxonomy record.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function effectiveFor(string $entryPoint, string $start, string $end): ?array {
 		if ($entryPoint === '' || $start === '' || $end === '') {
@@ -92,7 +92,7 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	 *
 	 * @return array<string, mixed>|null The record.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public static function pick(array $rows, string $entryPoint, string $start, string $end): ?array {
 		$best = null;

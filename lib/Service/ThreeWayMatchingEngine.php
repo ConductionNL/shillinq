@@ -520,7 +520,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 *
 	 * @return string `approved`, `pending_approval` or `not_approved`.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.4
 	 */
 	private function handToApproval(string $administrationId, string $invoiceId): string {
 		try {
@@ -556,7 +556,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.4
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.4
 	 */
 	private static function isPendingApproval(\Throwable $error): bool {
 		for ($cause = $error; $cause !== null; $cause = $cause->getPrevious()) {

@@ -55,7 +55,7 @@ interface PurchaseOrderServiceInterface {
 	 * @throws \RuntimeException When the PO is missing or its statusCode is not
 	 *                           approved by OpenRegister's approval chain.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
 	 */
 	public function markSent(string $administrationId, string $purchaseOrderId): array;
 

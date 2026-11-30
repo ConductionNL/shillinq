@@ -28,7 +28,7 @@ use Psr\Container\ContainerInterface;
  * when integriq is enabled, else the log-only adapter (which the hand-off
  * action refuses, so nothing is marked submitted without integriq).
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
 final class DigipoortSbrBinding {
 
@@ -44,7 +44,7 @@ final class DigipoortSbrBinding {
 	 *
 	 * @return DigipoortSbrAdapterInterface The bound adapter.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.1
 	 */
 	public function adapter(ContainerInterface $container): DigipoortSbrAdapterInterface {
 		$appManager = $container->get(IAppManager::class);

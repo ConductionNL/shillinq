@@ -28,7 +28,7 @@ use OCA\Shillinq\Lifecycle\PostingRefusedException;
  * only integriq's delivery report writes, so no one marks a filing submitted
  * that Digipoort never received.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
 class XbrlDeliveryGuard {
 
@@ -41,7 +41,7 @@ class XbrlDeliveryGuard {
 	 *
 	 * @throws PostingRefusedException When it is not.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.3
 	 */
 	public function requireDeliveryReference(array $instance): bool {
 		if (trim((string) ($instance['digipoortReceiptId'] ?? '')) === '') {
@@ -66,7 +66,7 @@ class XbrlDeliveryGuard {
 	 *
 	 * @throws PostingRefusedException When it is not.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.4
 	 */
 	public function requireFilingReference(array $vatReturn): bool {
 		if (trim((string) ($vatReturn['filingReference'] ?? '')) === '') {

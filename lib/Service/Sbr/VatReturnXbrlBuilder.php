@@ -35,7 +35,7 @@ use RuntimeException;
  * (`conceptMap`); without one the instance is still built, and validation
  * refuses it naming the missing taxonomy.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-vat-btw-filing/spec.md#requirement-a-vat-return-is-filed-through-its-xbrl-instance-req-tdf-001
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-vat-btw-filing/spec.md#requirement-a-vat-return-is-filed-through-its-xbrl-instance-req-tdf-001
  */
 class VatReturnXbrlBuilder implements VatReturnXbrlBuilderInterface {
 
@@ -98,7 +98,7 @@ class VatReturnXbrlBuilder implements VatReturnXbrlBuilderInterface {
 	 * @param SbrRecords         $records    Reads the return and writes the instance.
 	 * @param XbrlTaxonomyLookup $taxonomies Finds the taxonomy effective for the period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function __construct(
 		private readonly SbrRecords $records,
@@ -115,7 +115,7 @@ class VatReturnXbrlBuilder implements VatReturnXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the return has no id or no period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function build(array $vatReturn): array {
 		$saved = $this->instanceFor(vatReturn: $vatReturn);
@@ -141,7 +141,7 @@ class VatReturnXbrlBuilder implements VatReturnXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the return has no id or no period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.4
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.4
 	 */
 	public function instanceFor(array $vatReturn): array {
 		$returnId = trim((string) ($vatReturn['id'] ?? ($vatReturn['@self']['id'] ?? '')));
@@ -186,7 +186,7 @@ class VatReturnXbrlBuilder implements VatReturnXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the return has no period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public function instance(array $vatReturn, array $declarations, array $administration, ?array $taxonomy): array {
 		$period = self::period(vatReturn: $vatReturn);
@@ -289,7 +289,7 @@ class VatReturnXbrlBuilder implements VatReturnXbrlBuilderInterface {
 	 *
 	 * @return array<string,int> The amounts.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public static function amounts(array $declarations): array {
 		$sums = [];

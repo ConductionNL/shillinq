@@ -29,8 +29,8 @@
 
 ## 4. Platform request
 
-- [ ] 4.1 Open an issue on ConductionNL/openregister for a standing delegation on the task performer model (a person's dated rule routing their tasks in a scope to a stand-in), linking this change and the tender row. Verify: the issue link is in the PR body; the issue text is shown to Ruben before it is posted.
-  - Left: the issue text has to be shown to Ruben before it is posted.
+- [x] 4.1 Open an issue on ConductionNL/openregister for a standing delegation on the task performer model (a person's dated rule routing their tasks in a scope to a stand-in), linking this change and the tender row. Verify: the issue link is in the PR body; the issue text is shown to Ruben before it is posted.
+  - Done (30 Nov 2026): the request already stands as ConductionNL/openregister#4527 'Standing delegation on the task performer model: route a person's tasks in a scope to a stand-in for a period' (filed 9 Oct 2026), which links this change and the tender row `pur-approval-delegate`; no second issue posted. Posting was cleared by the 29 Nov 23:40Z decision (option (a)).
 
 ## 5. Docs
 

@@ -45,7 +45,7 @@ interface XbrlInstanceCheckInterface {
 	 *
 	 * @return list<string> One sentence per failing item.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function problems(array $instance, ?array $taxonomy): array;
 }//end interface

@@ -53,7 +53,7 @@ use Throwable;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
 class SbrFilingStatusListener implements IEventListener {
 
@@ -70,7 +70,7 @@ class SbrFilingStatusListener implements IEventListener {
 	 * @param ListenerSchemaResolverInterface $schemaResolver Tells integriq's event records apart.
 	 * @param LoggerInterface                 $logger         Logs what is skipped.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.3
 	 */
 	public function __construct(
 		private readonly SbrRecords $records,
@@ -87,7 +87,7 @@ class SbrFilingStatusListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.3
 	 *
 	 * @listener-placement inline cheap-bounded — every object that is not an
 	 *   integriq filing-status CloudEvent returns on an in-memory type check
@@ -132,7 +132,7 @@ class SbrFilingStatusListener implements IEventListener {
 	 *
 	 * @return string|null The instance's state afterwards, null when nothing was applied.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.3
 	 */
 	public function apply(array $payload): ?string {
 		$objectUri = trim((string) ($payload['objectUri'] ?? ''));
@@ -404,7 +404,7 @@ class SbrFilingStatusListener implements IEventListener {
 	 *
 	 * @return string The errors.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.3
 	 */
 	public static function errors(mixed $errors): string {
 		if (is_string($errors) === true) {

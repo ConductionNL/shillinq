@@ -51,7 +51,7 @@ interface AnnualAccountsXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the statement has no id or no reporting period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public function build(array $statement, string $administrationId): array;
 }//end interface
