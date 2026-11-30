@@ -508,11 +508,33 @@
 				"register": "shillinq",
 				"schema": "CcmBaseline",
 				"_note": "REPORT/METRIC archetype — a baseline is a computed statistical reference (sample size, computed value, confidence interval) that anomaly rules compare against. Native shillinq detail contract: config.aggregations[] surface the two headline numbers (computed value, sample size) so an analyst reads the metric first; config.fields[] render the full definition (scope, metric, period, distribution, refresh cadence, stability); the sidebar carries an audit-trail tab. NO comms/files — a baseline is derived data, not a document; the KPIs are numeric, not currency.",
-				"aggregations": [
-					{"id": "computedValue", "title": "Computed value", "field": "computedValue", "metric": "value", "format": "number"},
-					{"id": "sampleSize", "title": "Sample size", "field": "sampleSize", "metric": "value", "format": "number"}
-				],
 				"widgets": [
+					{
+						"id": "kpi-computedValue",
+						"title": "Computed value",
+						"type": "stat",
+						"content": {
+							"label": "Computed value",
+							"objectField": "computedValue",
+							"format": {
+								"style": "decimal",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-sampleSize",
+						"title": "Sample size",
+						"type": "stat",
+						"content": {
+							"label": "Sample size",
+							"objectField": "sampleSize",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							}
+						}
+					},
 					{
 						"id": "details",
 						"type": "data",
@@ -563,10 +585,26 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-computedValue",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-sampleSize",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 5
 					}

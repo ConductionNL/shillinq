@@ -161,10 +161,20 @@
 				"register": "shillinq",
 				"schema": "ChartOfAccountsMapping",
 				"_note": "MAPPING archetype — a COA mapping translates an RJ source account to one or more IFRS target accounts under an allocation rule. Native shillinq detail contract: config.aggregations[] surface the coverage-% KPI so an accountant sees at a glance whether the mapping is complete; config.fields[] render the mapping definition (cardinality, allocation rule/detail, exception justification, approver, validity window); the sidebar carries an audit-trail tab. NO comms/files — it is a translation rule, not a document.",
-				"aggregations": [
-					{"id": "coveragePercent", "title": "Coverage", "field": "coveragePercent", "metric": "value", "format": "percentage"}
-				],
 				"widgets": [
+					{
+						"id": "kpi-coveragePercent",
+						"title": "Coverage",
+						"type": "stat",
+						"content": {
+							"label": "Coverage",
+							"objectField": "coveragePercent",
+							"format": {
+								"style": "percent",
+								"decimals": 1
+							}
+						}
+					},
 					{
 						"id": "details",
 						"type": "data",
@@ -225,10 +235,18 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-coveragePercent",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 6
 					}
@@ -272,12 +290,49 @@
 				"register": "shillinq",
 				"schema": "ReconciliationBridge",
 				"_note": "REPORT/RECONCILIATION archetype — a bridge reconciles one metric from RJ opening to IFRS closing through temporary and permanent differences. Native shillinq detail contract: config.aggregations[] surface three currency KPIs (opening RJ, closing IFRS, temporary differences) so an auditor reads the reconciliation deltas first; config.fields[] render the full bridge (frameworks, metric, permanent differences, approver, sign-off); the sidebar carries a file-references tab for signed workpapers and an audit-trail tab for the immutable sign-off history. NO comms.",
-				"aggregations": [
-					{"id": "openingBalanceRj", "title": "Opening RJ", "field": "openingBalanceRj", "metric": "value", "format": "currency"},
-					{"id": "closingBalanceIfrs", "title": "Closing IFRS", "field": "closingBalanceIfrs", "metric": "value", "format": "currency"},
-					{"id": "totalTemporaryDifferences", "title": "Temporary differences", "field": "totalTemporaryDifferences", "metric": "value", "format": "currency"}
-				],
 				"widgets": [
+					{
+						"id": "kpi-openingBalanceRj",
+						"title": "Opening RJ",
+						"type": "stat",
+						"content": {
+							"label": "Opening RJ",
+							"objectField": "openingBalanceRj",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-closingBalanceIfrs",
+						"title": "Closing IFRS",
+						"type": "stat",
+						"content": {
+							"label": "Closing IFRS",
+							"objectField": "closingBalanceIfrs",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-totalTemporaryDifferences",
+						"title": "Temporary differences",
+						"type": "stat",
+						"content": {
+							"label": "Temporary differences",
+							"objectField": "totalTemporaryDifferences",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
 					{
 						"id": "details",
 						"type": "data",
@@ -343,10 +398,34 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-openingBalanceRj",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-closingBalanceIfrs",
+						"gridX": 4,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-3",
+						"widgetId": "kpi-totalTemporaryDifferences",
+						"gridX": 8,
+						"gridY": 0,
+						"gridWidth": 4,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 6
 					}
@@ -393,11 +472,35 @@
 				"register": "shillinq",
 				"schema": "DualTransaction",
 				"_note": "TRANSACTION archetype — a dual-ledger transaction records how one base entry diverges between RJ and IFRS books (divergence amount + deferred-tax effect). Native shillinq detail contract: config.aggregations[] surface the divergence and deferred-tax currency KPIs so the size of the book difference reads first; config.fields[] render the divergence data (base transaction, reason code, classification, override, state, and the parallel rjJournalEntries / ifrsJournalEntries arrays); the sidebar carries an audit-trail tab for the immutable override/classification history. NO comms/files — a ledger entry is not a conversation.",
-				"aggregations": [
-					{"id": "divergenceAmount", "title": "Divergence", "field": "divergenceAmount", "metric": "value", "format": "currency"},
-					{"id": "deferredTaxEffect", "title": "Deferred-tax effect", "field": "deferredTaxEffect", "metric": "value", "format": "currency"}
-				],
 				"widgets": [
+					{
+						"id": "kpi-divergenceAmount",
+						"title": "Divergence",
+						"type": "stat",
+						"content": {
+							"label": "Divergence",
+							"objectField": "divergenceAmount",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-deferredTaxEffect",
+						"title": "Deferred-tax effect",
+						"type": "stat",
+						"content": {
+							"label": "Deferred-tax effect",
+							"objectField": "deferredTaxEffect",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
 					{
 						"id": "details",
 						"type": "data",
@@ -453,10 +556,26 @@
 				],
 				"layout": [
 					{
+						"id": "kpi-1",
+						"widgetId": "kpi-divergenceAmount",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-deferredTaxEffect",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
 						"id": "1",
 						"widgetId": "details",
 						"gridX": 0,
-						"gridY": 0,
+						"gridY": 2,
 						"gridWidth": 12,
 						"gridHeight": 5
 					}

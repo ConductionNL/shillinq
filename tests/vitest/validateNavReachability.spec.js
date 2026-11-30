@@ -205,11 +205,13 @@ describe('validate-nav-reachability — baseline diff (REQ-NAVR-003)', () => {
 describe('validate-nav-reachability — card and open-page edges', () => {
 	const pages = [
 		{ id: 'Reports', config: { cards: [{ id: 'pl', route: 'ProfitLoss' }] } },
-		{ id: 'ProfitLoss', config: { headerActions: [{ id: 'check', type: 'open-page', route: 'AccountCheck' }, { id: 'run', type: 'handler', route: 'NotALink' }] } },
+		{ id: 'ProfitLoss', config: { headerActions: [{ id: 'check', type: 'open-page', target: 'AccountCheck' }, { id: 'run', type: 'handler', route: 'NotALink' }, { id: 'old', type: 'open-page', route: 'NotALink' }] } },
 		{ id: 'AccountCheck', config: {} },
 		{ id: 'NotALink', config: {} },
 	]
 
+	// An open-page action opens `target` (nextcloud-vue manifestActionDispatch);
+	// one that names its page in `route` opens nothing, so it is no edge.
 	it('reads card routes and open-page header actions, nothing else', () => {
 		expect(linkListTargets(pages[0].config)).toEqual(['ProfitLoss'])
 		expect(linkListTargets(pages[1].config)).toEqual(['AccountCheck'])
