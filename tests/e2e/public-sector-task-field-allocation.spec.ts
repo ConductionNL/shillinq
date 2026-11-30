@@ -64,6 +64,12 @@ const APP = '/index.php/apps/shillinq'
 const OR_API = '/index.php/apps/openregister/api'
 const OBJECTS = `${OR_API}/objects/shillinq`
 
+// BbvAccountMapping requires programmeCode, autorisatieniveau, iv3Bucket and
+// bcfCompensable (lib/Settings/shillinq_register.json). These fixtures only care
+// about the task field (and, for BCF, the compensable share), so the rest carry
+// neutral valid values; without them OpenRegister answers 400 before any step runs.
+const MAPPING_REQUIRED = { programmeCode: '00-Bestuur', autorisatieniveau: 'programme', iv3Bucket: 'expenses', bcfCompensable: false } as const
+
 /** A seeded ledger line. */
 interface LedgerLine {
 	accountNumber: string
@@ -206,7 +212,7 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 			validFrom: '2024-01-01',
 			validUntil: null,
 		})
-		await fx.create('BbvAccountMapping', { administrationId, accountNumber: '6100', taskField: '0.1' })
+		await fx.create('BbvAccountMapping', { administrationId, accountNumber: '6100', taskField: '0.1', ...MAPPING_REQUIRED })
 		const state = await posted(administrationId, 'BBV-1', `${year}-01-15`, [
 			{ accountNumber: '6100', side: 'debit', amount: 40_000 },
 			{ accountNumber: '6999', side: 'debit', amount: 5_000 },
@@ -345,7 +351,7 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		await account(administrationId, '4400', 'expenses', 'WBedHuiHuu')
 		await account(administrationId, '4900', 'expenses', 'WBedAlgAlk')
 		await account(administrationId, '1100', 'assets', 'BLimKasKas')
-		await fx.create('BbvAccountMapping', { administrationId, accountNumber: '4900', taskField: '0.4' })
+		await fx.create('BbvAccountMapping', { administrationId, accountNumber: '4900', taskField: '0.4', ...MAPPING_REQUIRED })
 		const state = await posted(administrationId, 'WMO-1', '2026-05-31', [
 			{ accountNumber: '4400', side: 'debit', amount: 10_000, costCenterCode: 'SPORT', costCarrierCode: 'ZAALHUUR' },
 			{ accountNumber: '4900', side: 'debit', amount: 50_000 },
