@@ -27,9 +27,9 @@
 
 import { expect, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
+import { CATALOGUE, catalogueIds, leafRoute } from './integration-catalogue.ts'
 
 const LEAF_ID = 'shillinq-payment-requests'
-const CATALOGUE = '/index.php/apps/openregister/api/integrations'
 const HEADERS = { 'OCS-APIRequest': 'true' }
 
 /**
@@ -51,13 +51,7 @@ test.describe('case-payment-requests — the payment-request leaf', () => {
 
 		expect(response.ok()).toBeTruthy()
 
-		const body = await response.json()
-		const entries = (body.items ?? body.results ?? body ?? []) as Array<
-			Record<string, unknown>
-		>
-		const ids = entries.map((entry) => String(entry.id ?? ''))
-
-		expect(ids).toContain(LEAF_ID)
+		expect(catalogueIds(await response.json())).toContain(LEAF_ID)
 	})
 
 	test('an unauthenticated caller cannot append a payment request', async ({
@@ -71,7 +65,7 @@ test.describe('case-payment-requests — the payment-request leaf', () => {
 		})
 
 		const response = await anonymous.post(
-			`${CATALOGUE}/${LEAF_ID}/dossiq/Zaak/${HOST_ID}`,
+			leafRoute({ register: 'dossiq', schema: 'Zaak', objectId: HOST_ID }, LEAF_ID),
 			{
 				headers: HEADERS,
 				data: { requestType: 'dwangsom', amount: 250 },
