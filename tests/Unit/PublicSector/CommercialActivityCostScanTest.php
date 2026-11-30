@@ -13,7 +13,7 @@ namespace OCA\Shillinq\Tests\Unit\PublicSector;
 
 use OCA\Shillinq\Service\CrossSubsidyDetector;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
-use OCA\Shillinq\Service\PublicSector\CrossSubsidyScan;
+use OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan;
 use OCA\Shillinq\Service\PublicSector\PublicSectorRecords;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -26,13 +26,13 @@ use Psr\Container\ContainerInterface;
  * activities with the real detector, one AlertLog per signal that validates
  * against the merged register schema, and no repeat while an alert is open.
  *
- * @covers \OCA\Shillinq\Service\PublicSector\CrossSubsidyScan
+ * @covers \OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan
  * @uses   \OCA\Shillinq\Service\CrossSubsidyDetector
  * @uses   \OCA\Shillinq\Service\PublicSector\PublicSectorRecords
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
-final class CrossSubsidyScanTest extends TestCase {
+final class CommercialActivityCostScanTest extends TestCase {
 
 	private const TODAY = '2026-11-14';
 
@@ -77,14 +77,14 @@ final class CrossSubsidyScanTest extends TestCase {
 	 *
 	 * @param array<string, list<array<string,mixed>>> $rows Rows per schema.
 	 *
-	 * @return CrossSubsidyScan
+	 * @return CommercialActivityCostScan
 	 */
-	private function scan(array $rows): CrossSubsidyScan {
+	private function scan(array $rows): CommercialActivityCostScan {
 		$this->store = new InMemoryObjectServiceStub(array_merge(['CommercialActivity' => [], 'IntegralCostPrice' => [], 'ActivityCostAllocation' => [], 'AlgemeenBelangBesluit' => [], 'MarketBenchmark' => [], 'AlertLog' => []], $rows));
 		$location = $this->createMock(RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 		$records = new PublicSectorRecords($this->store, new ObjectTransitionRunner(container: $this->createMock(ContainerInterface::class)), $location);
-		return new CrossSubsidyScan($records, new CrossSubsidyDetector());
+		return new CommercialActivityCostScan($records, new CrossSubsidyDetector());
 
 	}//end scan()
 

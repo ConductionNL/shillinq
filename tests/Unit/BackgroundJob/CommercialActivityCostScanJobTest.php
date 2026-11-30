@@ -9,8 +9,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
-use OCA\Shillinq\BackgroundJob\CrossSubsidyScanJob;
-use OCA\Shillinq\Kernel\Contracts\CrossSubsidyScanInterface;
+use OCA\Shillinq\BackgroundJob\CommercialActivityCostScanJob;
+use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCP\AppFramework\Utility\ITimeFactory;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -22,9 +22,9 @@ use RuntimeException;
  * OpenRegister's system context, logs the counts and contains a failure, and
  * is registered with the job runner.
  *
- * @covers \OCA\Shillinq\BackgroundJob\CrossSubsidyScanJob
+ * @covers \OCA\Shillinq\BackgroundJob\CommercialActivityCostScanJob
  */
-final class CrossSubsidyScanJobTest extends TestCase {
+final class CommercialActivityCostScanJobTest extends TestCase {
 
 	/**
 	 * 2026-11-14T23:30:00Z.
@@ -34,18 +34,18 @@ final class CrossSubsidyScanJobTest extends TestCase {
 	/**
 	 * A job over the scan, with an ObjectService whose system context is recorded.
 	 *
-	 * @param CrossSubsidyScanInterface $scan   The scan.
+	 * @param CommercialActivityCostScanInterface $scan   The scan.
 	 * @param LoggerInterface           $logger The log.
 	 * @param object                    $system Records runAsSystem calls.
 	 *
-	 * @return CrossSubsidyScanJob
+	 * @return CommercialActivityCostScanJob
 	 */
-	private function job(CrossSubsidyScanInterface $scan, LoggerInterface $logger, object $system): CrossSubsidyScanJob {
+	private function job(CommercialActivityCostScanInterface $scan, LoggerInterface $logger, object $system): CommercialActivityCostScanJob {
 		$time = $this->createMock(ITimeFactory::class);
 		$time->method('getTime')->willReturn(self::NOW);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($system);
-		return new CrossSubsidyScanJob($time, $scan, $container, $logger);
+		return new CommercialActivityCostScanJob($time, $scan, $container, $logger);
 
 	}//end job()
 
@@ -70,10 +70,10 @@ final class CrossSubsidyScanJobTest extends TestCase {
 	 * The job runs daily, not in parallel, for today's UTC date, as the system.
 	 */
 	public function testTheJobScansForTodayAsTheSystem(): void {
-		$scan = $this->createMock(CrossSubsidyScanInterface::class);
+		$scan = $this->createMock(CommercialActivityCostScanInterface::class);
 		$scan->expects($this->once())->method('run')->with('2026-11-14')->willReturn(['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('info')->with('CrossSubsidyScanJob: scan done', ['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
+		$logger->expects($this->once())->method('info')->with('CommercialActivityCostScanJob: scan done', ['activities' => 3, 'alerts' => 1, 'alreadyOpen' => 2]);
 		$logger->expects($this->never())->method('error');
 		$system = self::system();
 
@@ -91,10 +91,10 @@ final class CrossSubsidyScanJobTest extends TestCase {
 	 * A failing scan is one error.
 	 */
 	public function testAFailingScanIsOneError(): void {
-		$scan = $this->createMock(CrossSubsidyScanInterface::class);
+		$scan = $this->createMock(CommercialActivityCostScanInterface::class);
 		$scan->method('run')->willThrowException(new RuntimeException('store down'));
 		$logger = $this->createMock(LoggerInterface::class);
-		$logger->expects($this->once())->method('error')->with('CrossSubsidyScanJob: scan failed', ['exception' => 'store down']);
+		$logger->expects($this->once())->method('error')->with('CommercialActivityCostScanJob: scan failed', ['exception' => 'store down']);
 		$logger->expects($this->never())->method('info');
 
 		$job = $this->job($scan, $logger, self::system());
@@ -109,7 +109,7 @@ final class CrossSubsidyScanJobTest extends TestCase {
 		$info = simplexml_load_file(__DIR__ . '/../../../appinfo/info.xml');
 		$jobs = array_map('strval', iterator_to_array($info->{'background-jobs'}->job, false));
 
-		$this->assertContains(CrossSubsidyScanJob::class, $jobs);
+		$this->assertContains(CommercialActivityCostScanJob::class, $jobs);
 
 	}//end testTheJobIsRegistered()
 }//end class

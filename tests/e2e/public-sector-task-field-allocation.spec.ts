@@ -30,7 +30,7 @@
  *      1,000 units, not covered by the applied rate of EUR 20 (REQ-WMO-013).
  *
  * The cross subsidy scan (REQ-WMO-014) is a daily background job with no
- * route, so it is a fixme here; its arithmetic is CrossSubsidyScanTest's.
+ * route, so it is a fixme here; its arithmetic is CommercialActivityCostScanTest's.
  *
  * Every part runs in an administration of its own named with the run's
  * unique prefix; the dashboard one gets an Administration record and an
@@ -407,7 +407,7 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 	})
 
 	test.fixme('the daily cross subsidy scan writes one open loss financing alert, also when it runs twice @spec REQ-WMO-014', async () => {
-		// CrossSubsidyScanJob is a daily background job, started by Nextcloud's
+		// CommercialActivityCostScanJob is a daily background job, started by Nextcloud's
 		// cron (or `occ background-job:execute`); no route starts it, so a
 		// nightly against a live instance cannot run it twice on demand.
 	})
