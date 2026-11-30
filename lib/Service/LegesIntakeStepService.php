@@ -365,16 +365,15 @@ final class LegesIntakeStepService {
 	 * @param array<string, mixed> $schedule The resolved schedule.
 	 *
 	 * @return string The description.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function describe(array $context, array $schedule): string {
-		$type = (string)($context['typeValue'] ?? 'application');
-		$citation = $this->feeSchedules->citation($schedule);
-
-		if ($citation === '') {
-			return sprintf('Leges %s', $type);
-		}
-
-		return sprintf('Leges %s (%s)', $type, $citation);
+		return FeeDescription::describe(
+			typeValue: (string)($context['typeValue'] ?? ''),
+			name: (string)($schedule['name'] ?? ''),
+			citation: $this->feeSchedules->citation($schedule),
+		);
 	}//end describe()
 
 	/**

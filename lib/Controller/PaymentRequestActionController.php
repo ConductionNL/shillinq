@@ -38,6 +38,7 @@ use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentRequestLeafProviderInterface;
 use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
+use OCA\Shillinq\Service\FeeDescription;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -547,15 +548,14 @@ class PaymentRequestActionController extends Controller {
 	 * @param array<string, mixed> $fee The resolved schedule.
 	 *
 	 * @return string The description.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function describeFee(array $fee): string {
-		$type = (string)($fee['typeValue'] ?? 'application');
-		$citation = $this->feeSchedules->citation($fee);
-
-		if ($citation === '') {
-			return sprintf('Leges %s', $type);
-		}
-
-		return sprintf('Leges %s (%s)', $type, $citation);
+		return FeeDescription::describe(
+			typeValue: (string)($fee['typeValue'] ?? ''),
+			name: (string)($fee['name'] ?? ''),
+			citation: $this->feeSchedules->citation($fee),
+		);
 	}//end describeFee()
 }//end class
