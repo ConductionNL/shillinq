@@ -152,7 +152,7 @@ final class FinancialDocumentRows implements FinancialDocumentRowsInterface {
 			// What the request is for, in words: for leges it carries the
 			// article of the legesverordening (`Leges <type> (<citation>)`),
 			// which the citizen may ask after and the panel prints under the
-			// row, as DqZaak draws it ("€ 0,00 · geen leges voor dit zaaktype").
+			// row, as DqCase draws it ("€ 0,00 · geen leges voor dit zaaktype").
 			$row['description'] = (string)($document['description'] ?? '');
 		}
 

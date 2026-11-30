@@ -1,3 +1,3 @@
 # Screens
 
-- ShBelastingen https://identity.conduction.nl/screens/board?id=shillinq/ShBelastingen
+- ShTaxes https://identity.conduction.nl/screens/board?id=shillinq/ShTaxes

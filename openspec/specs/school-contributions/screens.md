@@ -1,3 +1,3 @@
 # Screens
 
-- ShVerkoopfacturen https://identity.conduction.nl/screens/board?id=shillinq/ShVerkoopfacturen
+- ShSalesInvoices https://identity.conduction.nl/screens/board?id=shillinq/ShSalesInvoices

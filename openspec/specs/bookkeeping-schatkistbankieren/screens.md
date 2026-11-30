@@ -1,3 +1,3 @@
 # Screens
 
-- ShLiquiditeit https://identity.conduction.nl/screens/board?id=shillinq/ShLiquiditeit
+- ShLiquidity https://identity.conduction.nl/screens/board?id=shillinq/ShLiquidity

@@ -1,3 +1,3 @@
 # Screens
 
-- ShMemoriaal https://identity.conduction.nl/screens/board?id=shillinq/ShMemoriaal
+- ShJournalEntry https://identity.conduction.nl/screens/board?id=shillinq/ShJournalEntry

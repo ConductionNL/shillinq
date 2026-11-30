@@ -8441,7 +8441,12 @@ OC.L10N.register(
         "No open FX positions.": "Geen open valutaposities.",
         "Spot rate": "Spotkoers",
         "Unrealised P/L": "Ongerealiseerd resultaat",
-        "Last valued": "Laatst gewaardeerd"
+        "Last valued": "Laatst gewaardeerd",
+        "No cash limit computed yet.": "Nog geen kasgeldlimiet berekend.",
+        "No interest rate risk norm computed yet.": "Nog geen renterisiconorm berekend.",
+        "Headroom this year": "Ruimte dit jaar",
+        "EUR parked at the treasury in the latest sweep": "EUR afgeroomd naar de schatkist bij de laatste afroming",
+        "cash limit years outside the norm": "jaren met de kasgeldlimiet buiten de norm"
     },
     "nplurals=2; plural=(n != 1);"
 )

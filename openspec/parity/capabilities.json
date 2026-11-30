@@ -1100,7 +1100,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShMemoriaal"
+				"board": "ShJournalEntry"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Reference-financial-glaccounts-fingl-createdgltransr (G/L account transactions created by activity): every activity posts paired debit and credit G/L transactions; search snippet of the account types article: \"voor elke boeking die je aanmaakt ... transacties die in balans zijn\" Note: All Boekhouden plans.",
@@ -1139,7 +1139,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShGrootboek"
+				"board": "ShGeneralLedger"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-glaccounts-fingl-glaccmaprgst: \"Exact Online makes this process a lot easier for you by suggesting which RGS classification can be assigned to your G/L account\" Note: RGS is a mapping with suggestions on your own chart, templates for accountants.",
@@ -1180,7 +1180,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShGrootboek"
+				"board": "ShGeneralLedger"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Kostenplaatsen en -dragers ... Boek kosten en opbrengsten op afdeling of vestiging (kostenplaatsen) of op producten of diensten (kostendragers)\" Note: Listed under extra financial options of Boekhouden.",
@@ -1219,7 +1219,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfsluiten"
+				"board": "ShPeriodClose"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Smart Closing is een geintegreerd checklist die over meerdere administraties heen automatische controles uitvoert ... voor je maandafsluiting\"; https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-smartclosing-smartclosing-1checklisttempt: \"Create and monitor checklists\" Note: Premium plan (Slimme periode- en jaarafsluiting); also in the accountancy suite.",
@@ -1258,7 +1258,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: plans include 1 to 2 administraties with \"Extra administratie\" at 20 to 38 euro p/m; FAQ: \"Wanneer je voor meerdere bedrijven de boekhouding wilt doen, dan heb je meerdere administraties nodig\" Note: Essentials is limited to 1 administration; Plus and up can add more.",
@@ -1297,7 +1297,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-importexport-gen-impexp-expaudittrailrepexct: \"Voor iedere wijziging wordt vastgelegd wanneer en door wie de wijziging is gemaakt ... De huidige en vorige waardes worden weergegeven\" Note: Controlelijst covers master data subjects; processed entries cannot be edited.",
@@ -1338,7 +1338,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"twinfield": "https://taasupportportal.wolterskluwer.com/nl/nl-nl/artikel/rekening-couran-3041106 and https://taasupportportal.wolterskluwer.com/nl/nl-nl/artikel/memoriaal-boeki-3062311: \"Bij gebruik van de functie 'Rekening-courant' bepaalt het veld 'Doel' in welke (doel)administratie de transactieregel wordt verwerkt\"; https://taasupportportal.wolterskluwer.com/nl/nl-nl/artikel/administratiegr-3041172: consolidated reports over an administration group Note: Intercompany posting and combined reports are documented; generated eliminations are not.",
@@ -1377,7 +1377,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfsluiten"
+				"board": "ShPeriodClose"
 			},
 			"evidence": {
 				"odoo": "https://www.odoo.com/documentation/19.0/applications/finance/accounting/customer_invoices/deferred_revenues.html 'Odoo can automatically create deferral entries upon invoice validation' or grouped at month end; Community only has the manual cut-off wizard odoo/odoo@19.0 addons/account/wizard/account_automatic_entry_wizard.py:20 action 'change_period' Note: Automatic spreading is Enterprise (account_accountant), not public, rated from docs",
@@ -1418,7 +1418,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerslaggeving"
+				"board": "ShFinancialReporting"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/vooruitblik: \"Het HQ-grootboekrekeningschema in de Premium-edities van Exact Online ... Beheer een of meerdere HQ-schemas voor verschillende rapportagebehoeften (bijv. lokaal en IFRS)\" Note: Group reporting schemes mapped for local and IFRS reporting in Premium; parallel IFRS and Dutch GAAP ledgers with reconciling differences are not described.",
@@ -1458,7 +1458,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched the Exact knowledge base today: archived administrations stay readable and exact.com/nl/producten/overstappen advises keeping 7 years of auditfiles, but no retention schedule or destruction list is described",
@@ -1499,7 +1499,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfsluiten"
+				"board": "ShPeriodClose"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: Professional adds \"Automatisch afwijkingen signaleren\" and \"Continuous monitoring: Ontvang proactief signalen bij afwijkingen in je administratie\" Note: Deviations are flagged continuously; a nightly soft close run is not described.",
@@ -1535,7 +1535,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-importexport-gen-impexp-auditt: \"Je kunt financiele transacties of salarisgegevens exporteren als auditfiles in xml-formaat (XAF of XAS) ... De belastingdienst en accountancybedrijven kunnen salaris-auditfiles gebruiken\"",
@@ -1570,7 +1570,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurImporteren"
+				"board": "ShImportInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Purchase Agent ... doet slimme suggesties om transacties op de juiste grootboekrekening te plaatsen\"; Bank Agent links payments \"aan zowel inkoop- als verkoopfacturen en de juiste grootboekrekening\" Note: All plans list the AI agents.",
@@ -1606,7 +1606,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Maak en verstuur verkoopfacturen voorzien van een professionele lay-out\"; https://support.exactonline.com/community/s/article/All-All-HNO-Concept-general-layout-gen-layt-aboutlayeditc: advanced layout editor for sales invoice layouts",
@@ -1645,7 +1645,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfacturen"
+				"board": "ShSalesInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-sales-invoices-slsinv-detslsinvnrt: \"Wanneer je een factuur aanmaakt, wordt het factuurnummer automatisch toegewezen ... volgens het eerste beschikbare boekstuknummer van je verkoopboek\"",
@@ -1682,7 +1682,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-sales-invoices-slsinv-trackslsinvt: \"Met Verzend en volgen kun je een verkoopfactuur per e-mail naar een klant verzenden en kun je volgen of de klant de factuur heeft gelezen\"",
@@ -1757,7 +1757,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Met Exact Online voeg je eenvoudig en kosteloos een betaallink toe aan je verkoopfacturen en de begeleidende email\"",
@@ -1793,7 +1793,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207915-qr-code-op-je-facturen : 'Zet een betaal QR-code op je facturen ... Zodra je klant de QR-code scant, vult de bank-app automatisch de factuurgegevens in'; enabled per huisstijl",
@@ -1830,7 +1830,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Met Exact Online is het mogelijk om elektronische verkoopfacturen te verzenden via het Peppol-netwerk\"; supported formats \"UBL, Peppol BISv3 en SI-UBL 2.0\"",
@@ -1866,7 +1866,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207102-facturen-versturen-in-andere-talen : a workflow per language sets the invoice language ('Deze taal zal alle vaste teksten ... op de factuur wijzigen') and the email texts, so 'je klant ook de e-mails in de goede taal krijgt'",
@@ -1903,7 +1903,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207503-geregistreerde-uren-factureren : 'via Uren > Rapportage uren een factuur genereren door op Factuur toevoegen te klikken ... zoekt Moneybird naar de uren waarvoor nog geen factuur gemaakt is'",
@@ -1941,7 +1941,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/benl/blog/product-nieuws/exact-online/terugkerende-facturatie-met-exact: \"Voor meer complexe abonnementsvormen kunt u Exact koppelen met partners zoals Younium ... Zo factureert u bijvoorbeeld op basis van verbruik\" Note: Only through a partner app (Younium); native Abonnementenbeheer bills fixed recurring lines.",
@@ -1976,7 +1976,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfacturen"
+				"board": "ShSalesInvoices"
 			},
 			"evidence": {
 				"twinfield": "not checked: searched the Twinfield support portal (help articles and site search) today: approval is documented for payment runs and VAT returns, not for sales invoices before sending; the April citation described purchase approval",
@@ -2015,7 +2015,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfacturen"
+				"board": "ShSalesInvoices"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/account/wizard/account_move_send_batch_wizard.py:9 account.move.send.batch.wizard takes many move_ids (:13) and sends them in one go; sale order list action _create_invoices(grouped) in addons/sale/models/sale_order.py:1552",
@@ -2054,7 +2054,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207499-waarom-uren-registreren : 'Heb je met je klant een uurtarief afgesproken, dan vul je je tarief in. Moneybird berekent vervolgens het bedrag' Note: a rate is entered when billing hours (products carry prices); no rate card per client or role and no rate history stated",
@@ -2094,7 +2094,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207517-instellingen-bij-contacten : per contact a fixed 'Verzendmethode' and a standard invoice workflow, where 'In de workflow bepaal je het vervaltermijn, de teksten op de factuur en de betaalopties'",
@@ -2246,7 +2246,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfacturen"
+				"board": "ShSalesInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Met Exact Online boek je bijvoorbeeld inkoopfacturen in Amerikaanse dollars en verstuur je verkoopfacturen in Britse ponden\"",
@@ -2320,7 +2320,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDebiteurenbeheer"
+				"board": "ShReceivables"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Met Exact Online kun je betalingsherinneringen automatisch laten versturen. De software bepaalt zelf het aantal contactmomenten, de timing en de boodschap\" Note: Debtor Agent from Plus.",
@@ -2356,7 +2356,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: Debtor Agent \"helpt je het juiste communicatieprofiel te kiezen voor elke klant, zodat betalingsherinneringen automatisch en in de juiste tone of voice verstuurd worden\" Note: Plus and up.",
@@ -2395,7 +2395,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Exact Online ondersteunt Europese incasso om betalingen van klanten uit andere landen te incasseren, conform de SEPA-standaarden\"; https://start.exactonline.nl/docs/HlpRestAPIResources.aspx lists cashflow/DirectDebitMandates",
@@ -2459,7 +2459,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDebiteurenbeheer"
+				"board": "ShReceivables"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/208040-uitbetalingen-van-mollie-automatisch-verwerken-in-je-administratie : 'Met de Mollie-koppeling verwerkt Moneybird je uitbetalingen automatisch. Moneybird koppelt de juiste facturen aan elke uitbetaling en verwerkt ook de transactiekosten, chargebacks en refunds' Note: also for payouts of Moneybird Online Betaalmethoden (article 207642)",
@@ -2505,7 +2505,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDebiteurenbeheer"
+				"board": "ShReceivables"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Geintegreerde betaallink van Exact ... voeg je eenvoudig en kosteloos een betaallink toe aan je verkoopfacturen\" Note: A pay link on an invoice; a standalone payment request for a case or intake is not described.",
@@ -2575,7 +2575,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurImporteren"
+				"board": "ShImportInvoice"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207121-ubl-facturen-verwerken : 'Wanneer je een UBL factuur ontvangt en het bestand upload ... of e-mailt naar je Moneybird administratie, worden alle gegevens' read; 'Moneybird ondersteunt UBL 2.1'; also received via Peppol",
@@ -2616,7 +2616,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkoopfacturen"
+				"board": "ShPurchaseInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Vanaf Exact Online Boekhouden Plus kun je facturen opeenvolgend laten goedkeuren in max. vijf stappen\" Note: Plus and up; approval-only users are free.",
@@ -2656,7 +2656,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-wholesale-wd-crtgoodsrcptt?language=en_GB: goods receipts against purchase orders generate a purchase invoice \"with a proposed value\"; https://support.exactonline.com/community/s/article/All-All-HNO-Concept-purchase-purch-efcntprcspurinvc: for scanned invoices \"the Invoices to be received dialogue box will open, where you can select the purchase orders\" Note: Exact Online Handel or Productie; full 3-way-matching is marketed for the separate product Exact Proquro (https://www.exact.com/nl/producten/proquro).",
@@ -2694,7 +2694,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/purchase_requisition/models/purchase_requisition.py:21 requisition_type is only 'blanket_order' or 'purchase_template' (agreements, not internal requests); PO approval by amount in addons/purchase/models/purchase_order.py:1251 _approval_allowed Note: Internal purchase requests that become RFQs need the Enterprise Approvals app (approvals_purchase), not public; in Community a draft RFQ plus two-step PO approval is the nearest path",
@@ -2733,7 +2733,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-psa-purchase-psapurch-crtpurorderst?language=en_GB: \"Go to Purchase > Orders > Purchase orders > Create\" (Plus, Professional or Premium); https://start.exactonline.nl/docs/HlpRestAPIResources.aspx lists purchaseorder/PurchaseOrders Note: Project Plus and up, Handel and Productie.",
@@ -2772,7 +2772,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/purchase_stock/models/purchase_order_line.py:14 qty_received per line; addons/stock/models/stock_picking.py:133 create_backorder handles partial receipts; services via manual qty_received",
@@ -2808,7 +2808,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLeveranciers"
+				"board": "ShSuppliers"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/purchase_stock/models/res_partner.py:14 on_time_rate per vendor computed from received quantities on time (:50-:64); addons/purchase_stock/report/vendor_delay_report.py:8 vendor delay report Note: On-time delivery and quantity only; no score for price or invoice accuracy found",
@@ -2848,7 +2848,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/purchase_requisition/models/purchase_requisition.py:22 'Blanket Order' agreement type; RFQs created against it take its prices (warning at :57 on open blanket order)",
@@ -2887,7 +2887,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurImporteren"
+				"board": "ShImportInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Purchase Agent: Automatische verwerking van inkoopfacturen. Herkent afwijkingen in inkoopfacturen en doet slimme suggesties om transacties op de juiste grootboekrekening te plaatsen\"",
@@ -2927,7 +2927,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/purchase/models/purchase_order.py:1251 _approval_allowed: two_step orders at or above po_double_validation_amount need a purchase manager (settings addons/purchase/models/res_config_settings.py:12-14) Note: One amount threshold with one extra level; several thresholds need Studio approval rules (Enterprise)",
@@ -2967,7 +2967,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLeveranciers"
+				"board": "ShSuppliers"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/purchase/report/purchase_report.py:13 purchase.report with partner_id vendor (:28) and category_id product category (:40), pivot and graph views",
@@ -3007,7 +3007,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBetaalrun"
+				"board": "ShPaymentRun"
 			},
 			"evidence": {
 				"exact-online": "not checked: own-code row",
@@ -3044,7 +3044,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDeclaraties"
+				"board": "ShExpenseClaims"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/scan-herken: \"Met Scan & Herken scan je in een handomdraai bonnen en facturen met je smartphone of tablet via app of e-mail\" Note: Automatic processing beyond 3 documents per month is paid per volume.",
@@ -3083,7 +3083,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDeclaraties"
+				"board": "ShExpenseClaims"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207276-categorie-toevoegen : 'In Moneybird gebruiken we de term Categorieen in plaats van grootboekrekeningen. Je categoriseert factuurregels'; booking rules post recurring lines automatically (article 207582 boekingsregels-instellen)",
@@ -3120,7 +3120,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLiquiditeit"
+				"board": "ShLiquidity"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207118-inkoopfactuur-of-bon-toevoegen : 'Ontvang je regelmatig dezelfde inkoopfactuur, bijvoorbeeld voor verzekeringskosten of abonnementen? Maak deze inkoopfactuur dan periodiek'",
@@ -3160,7 +3160,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/sale/models/product_template.py:22 expense_policy (at cost or sales price) and addons/sale_expense/models/account_move_line.py:16 adds the expense to the customer's sales order; markup through the sales price policy",
@@ -3200,7 +3200,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDeclaraties"
+				"board": "ShExpenseClaims"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/hr_expense/models/hr_expense.py:147 duplicate_expense_ids warns on duplicate claims (:720); categories can carry a fixed cost; https://www.odoo.com/documentation/19.0/applications/finance/expenses.html manager approval before payment Note: No configurable spending-limit policy found in Community hr_expense; checks are duplicate warnings, fixed-cost categories and manager approval",
@@ -3356,7 +3356,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBetaalrun"
+				"board": "ShPaymentRun"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-bank-finbnk-processpaymentst?language=en_GB: \"You process payments to generate a payment file, which you can send to your bank\"; batch payments via https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-matching-fin-mtch-batchpaymentst",
@@ -3392,7 +3392,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBetaalrun"
+				"board": "ShPaymentRun"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-bank-finbnk-processpaymentst says \"You must still authorise the payment with your bank\"; a second approver inside Exact before export is not stated",
@@ -3503,7 +3503,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfsluiten"
+				"board": "ShPeriodClose"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-currency-fincur-revaluationentriest?language=en_GB: \"In Exact Online, you can revalue foreign currency balances for customers (A/R), suppliers (A/P), and bank accounts\"",
@@ -3544,7 +3544,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLiquiditeit"
+				"board": "ShLiquidity"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -3583,7 +3583,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-masterdata-finmd-crtedtlnkvatcodest?language=en_GB: \"You can create VAT codes so that Exact Online can automatically register your VAT amounts when you create financial entries\"",
@@ -3619,7 +3619,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Met Exact Online kun je je btw-aangifte en opgaaf ICP opstellen, goedkeuren en digitaal indienen\"",
@@ -3655,7 +3655,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"opstellen, goedkeuren en digitaal indienen\"; https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-taxes-vat-fintax-sendvatrett (Btw-aangifte indienen via Exact Online)",
@@ -3694,7 +3694,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBelastingen"
+				"board": "ShTaxes"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Btw/ICP-aangiftes\" in Essentials; \"Met Exact Online kun je je btw-aangifte en opgaaf ICP opstellen, goedkeuren en digitaal indienen\"",
@@ -3730,7 +3730,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-taxes-vat-fintax-crtvatreturnt (Btw-aangiften en suppleties aanmaken, search snippet read today): \"Klik op Suppletie aanmaken ... Aangifte definitief maken\"",
@@ -3766,7 +3766,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-masterdata-finmd-crtedtlnkvatcodest (search snippet read today): in the Financial section of a VAT code \"Btw verlegd\" can be ticked",
@@ -3860,7 +3860,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207263-btw-overzicht : 'houdt Moneybird de btw automatisch bij in een btw-rapport ... Per btw-tarief zie je het totaalbedrag ... en de btw die daarover is berekend' for any chosen period",
@@ -4103,7 +4103,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShActief"
+				"board": "ShAsset"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today for KIA, EIA and MIA: not stated",
@@ -4139,7 +4139,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBelastingen"
+				"board": "ShTaxes"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Content-rn-whatsnewlandingpage?language=en_GB (February 2026): the Premium HQ start page shows \"VAT deadlines for all companies\"; https://www.exact.com/nl/producten/accountancy/fiscaal/features-en-prijzen: planning tool with \"De status van de aangifte, uitstel en inleverdatum\" Note: Deadlines are shown in the HQ page and the accountant planning tool; calendar reminders are not described.",
@@ -4177,7 +4177,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBelastingen"
+				"board": "ShTaxes"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/accountancy/fiscaal/features-en-prijzen: VAT, Vpb and IB returns are filed digitally; https://www.exact.com/nl/producten/accountancy/jaarrekening/features-en-prijzen: \"Kredietrapportage ondersteunt de beperkte rapportage. Zie https://sbrnexus.nl/jaarrekening\" Note: KvK filing through Exact Online Jaarrekening (accountant product).",
@@ -4213,7 +4213,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShWinstEnVerlies"
+				"board": "ShProfitAndLoss"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-yearend-finbnk-closefinyeart: \"Ook kun je het resultaat van het huidige jaar vergelijken met dat van het vorige jaar. Hiervoor ga je naar Financieel > Analyse en resultaten > Resultaten > Balans / Winst & Verlies\"",
@@ -4249,7 +4249,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShWinstEnVerlies"
+				"board": "ShProfitAndLoss"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-glaccounts-fingl-glgenbalsheetplt?language=en_GB (Balance sheet / profit and loss statement) with G/L transaction reports https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-glaccounts-fingl-glgengltranslistt; search snippet of the balance sheet troubleshooting article describes clicking through to G/L cards Note: Drill-down wording is implicit in the KB today.",
@@ -4285,7 +4285,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-glaccounts-fingl-glgenbalsheetplt?language=en_GB: \"Get insight into your Balance sheet / profit and loss statement\" per financial year and period",
@@ -4321,7 +4321,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Concept-financial-glaccounts-fingl-gencashflowc?language=en_GB: \"Go to Financial > Banking & Cash > Cash entries > Cash flow statement to generate a cash flow report ... Transactions in the cash flow report are grouped into three activities\"",
@@ -4357,7 +4357,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"odoo": "https://www.odoo.com/odoo-19-release-notes 'A default Annual Statements composite report ... combining the balance sheet, profit and loss, and trial balances' Note: Enterprise account_reports, rated from docs; old evidence pointed at consolidation, now at the standard trial balance",
@@ -4393,7 +4393,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShGrootboek"
+				"board": "ShGeneralLedger"
 			},
 			"evidence": {
 				"snelstart": "https://kennisplein.snelstart.nl/klanten/s/article/financi%C3%ABle-rapportages-in-versie-12 : 'De grootboekmutatiekaarten geven per grootboekrekening een overzicht van alle gemaakte boekingen in een aangegeven periode', with search, column filters and extra columns",
@@ -4470,7 +4470,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShWinstEnVerlies"
+				"board": "ShProfitAndLoss"
 			},
 			"evidence": {
 				"twinfield": "https://taasupportportal.wolterskluwer.com/nl/nl-nl/artikel/budgetteren, -r-3041184 (Budgetteren - Rapportage): \"Budget : Selecteer het gewenste budget waarmee de werkelijke cijfers worden vergeleken\"",
@@ -4509,7 +4509,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207317-jaarrekening-indienen-via-moneybird : 'Moneybird stelt geen volledige jaarrekeningen samen. Je kunt de jaarrekening dan ook niet direct via Moneybird indienen'; balance sheet and P&L can be exported Note: a year-end closing entry exists (https://helpcenter.moneybird.nl/nl/articles/208002-jaarafsluiting) but no annual accounts",
@@ -4553,7 +4553,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: Premium \"Multi-company ondersteuning ... direct inzicht in de financiele positie over administraties heen\"; https://support.exactonline.com/community/s/article/NL-AGSG-HNO-Task-ag-rg-agj-consolidatie4t: consolidated statements with eliminations in Jaarrekening Note: Group statements with eliminations only in the accountant product Exact Online Jaarrekening.",
@@ -4593,7 +4593,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShWinstEnVerlies"
+				"board": "ShProfitAndLoss"
 			},
 			"evidence": {
 				"twinfield": "https://taasupportportal.wolterskluwer.com/nl/nl-nl/artikel/rapporten-3041146: \"Details weergeven van : ... (relatie, kostenplaats, project, activum en/of activiteit)\" and dimension ranges per report",
@@ -4666,7 +4666,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfacturen"
+				"board": "ShSalesInvoices"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207111-facturen-exporteren : 'Exporteer facturen als PDF, UBL of Excel'; reports export to Excel (article 207266) and bank transactions 'exporteren naar Excel' (article 207257) Note: Excel rather than CSV for most lists",
@@ -4705,7 +4705,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: reports sit per menu (Financial > Analysis & Results) but a single report library page is not described",
@@ -4746,7 +4746,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerslaggeving"
+				"board": "ShFinancialReporting"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today for IFRS 16 and lease registers: not stated",
@@ -4786,7 +4786,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLeveranciers"
+				"board": "ShSuppliers"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/add-ons/contract-management: contract management add-on for recurring contracts and invoicing; https://www.exact.com/nl/producten/proquro: \"Contractmanagement stelt je in staat om alle soorten contracten eenvoudig en overzichtelijk vast te leggen en te bewaken\" Note: Add-on or separate Proquro product; obligations and renewal alerts are named only for Proquro.",
@@ -4826,7 +4826,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/proquro: \"Je voorkomt ongeoorloofde verplichtingen als je vooraf een [bestelling goedkeurt]\"; budget holders see budget use Note: Only in the separate Exact Proquro product.",
@@ -4864,7 +4864,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBegroting"
+				"board": "ShBudget"
 			},
 			"evidence": {
 				"twinfield": "https://taasupportportal.wolterskluwer.com/nl/nl-nl/artikel/budgetteren-3041182 (Budgetteren): budget lines per ledger account and period with spreading \"Gelijk\" or by template; https://api.accounting.twinfield.com/Api/swagger/docs/open-v1 exposes budgeting/budgets/annual \"Get annual budget view\"",
@@ -4900,7 +4900,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBegroting"
+				"board": "ShBudget"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-budget-finbdgt-crtbdgtt?language=en_GB: \"After you create a budget scenario, you can create a budget\"; https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Budget geavanceerd: Genereer nieuwe budgetten op basis van bestaande budgetten ... die je vervolgens snel en gemakkelijk [kunt] vergelijken\" Note: Side by side comparison of two scenarios is not shown explicitly.",
@@ -4940,7 +4940,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerslaggeving"
+				"board": "ShFinancialReporting"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -4979,7 +4979,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/stock/models/stock_warehouse.py:24 stock.warehouse, each with its stock location (:46 lot_stock_id); internal transfers are stock.picking moves between locations",
@@ -5021,7 +5021,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"odoo": "https://www.odoo.com/documentation/19.0/applications/inventory_and_mrp/barcode.html Barcode app for receiving, picking, inventory adjustments and transfers with scanners on mobile; odoo/odoo@19.0 addons/stock/models/res_config_settings.py:29 module_stock_barcode toggle Note: Enterprise module stock_barcode, not public, rated from docs",
@@ -5060,7 +5060,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/product_expiry/models/production_lot.py:19 alert_date and :21 product_expiry_alert per lot; FEFO removal addons/product_expiry/models/stock_quant.py:26",
@@ -5099,7 +5099,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"snelstart": "https://kennisplein.snelstart.nl/snelstartpolaris/uitgebreid-voorraadbeheer : 'vanaf het pakket inZicht ook werken met financieel voorraadbeheer ... Selecteer bij Voorraadsysteem Fifo of LiFo'; purchases booked on a voorraadrekening Note: FIFO or LIFO, inZicht and up",
@@ -5136,7 +5136,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/l10n_nl/models/template_nl.py anglo_saxon_accounting True with account_stock_expense_id 7000, so delivered stock posts cost of goods sold via stock_account",
@@ -5177,7 +5177,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"odoo": "odoo/odoo@19.0 addons/product/models/product_template.py:133 attribute_line_ids generate product variants from attribute values",
@@ -5254,7 +5254,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"odoo": "https://www.odoo.com/documentation/19.0/applications/productivity/appointments.html 'self-service scheduling', online appointment booking on the website Note: Enterprise app appointment/website_appointment, not public, rated from docs",
@@ -5293,7 +5293,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfspraken"
+				"board": "ShAppointments"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -5333,7 +5333,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfspraken"
+				"board": "ShAppointments"
 			},
 			"evidence": {
 				"odoo": "https://www.odoo.com/documentation/saas-19.3/applications/productivity/appointments/appointment_types.html Availabilities tab with hours per day of week, restricted per user, user-based or resource-based types Note: Enterprise, rated from docs",
@@ -5374,7 +5374,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfspraken"
+				"board": "ShAppointments"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -5415,7 +5415,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -5456,7 +5456,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -5496,7 +5496,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfspraken"
+				"board": "ShAppointments"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: https://start.exactonline.nl/docs/HlpRestAPIResources.aspx has project/ProjectPlanningRecurring for recurring planning of employees, not customer appointments",
@@ -5535,7 +5535,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfspraken"
+				"board": "ShAppointments"
 			},
 			"evidence": {
 				"odoo": "https://www.odoo.com/documentation/saas-19.3/applications/productivity/appointments/appointment_types.html resource-based types 'meeting rooms or equipment'; bookings land as calendar events (odoo/odoo@19.0 addons/calendar) filterable per attendee or resource Note: Resource bookings are Enterprise appointment",
@@ -5606,7 +5606,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"evidence": {
 				"moneybird": "https://www.moneybird.nl/functies/urenregistratie/ : 'In Moneybird kun je eenvoudig uren registreren ... Werk met het hele team aan een opdracht ... Zet de gewerkte uren in een druk op de knop om naar een factuur'; rates entered when billing (https://helpcenter.moneybird.nl/nl/articles/207499-waarom-uren-registreren) Note: 20 entries in Start, unlimited from Groei (pricing page)",
@@ -5675,7 +5675,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -5716,7 +5716,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today for IB47 and uitbetaalde bedragen aan derden: not stated",
@@ -5753,7 +5753,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShMemoriaal"
+				"board": "ShJournalEntry"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/salaris/features-en-prijzen: \"De journaalposten vanuit Exact HR Salaris Plus kunnen eenvoudig ingelezen worden in Exact Online\"; integrated Salaris posts to the linked administration Note: Salaris module or Exact HR Salaris Plus.",
@@ -5902,7 +5902,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShDeclaraties"
+				"board": "ShExpenseClaims"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Mobiele app: Maak gratis gebruik van de mobiele app voor smartphone en tablet. Beschikbaar voor IOS en Android\"; https://www.exact.com/nl/producten/boekhouden/scan-herken: scan receipts and invoices with the app",
@@ -5939,7 +5939,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/207516-contacten-toevoegen : 'Moneybird zoekt automatisch naar gegevens wanneer je de bedrijfsnaam invoert. Klik op het zoekresultaat om de KVK-gegevens alvast in te vullen'",
@@ -6016,7 +6016,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/223803-bijlage : 'Wanneer je een factuur naar een klant stuurt, kun je ook een extra bijlage meesturen'; purchase documents carry their scan (article 207134)",
@@ -6051,7 +6051,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"moneybird": "https://helpcenter.moneybird.nl/nl/articles/223860-extra-velden-instellen : 'Met extra velden voeg je eigen informatie toe aan je facturen, offertes en contacten', type Tekst or Lijst",
@@ -6124,7 +6124,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"In de Exact Online App Store kun je zakelijke software van derde partijen vinden die je direct kunt koppelen aan Exact Online\"; https://apps.exactonline.com",
@@ -6164,7 +6164,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/overstappen: \"Of je nu al een Exact-pakket gebruikt ... of de overstap maakt vanaf een ander softwarepakket ... onze consultants staan voor je klaar\" and conversion tools; https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Importeer en exporteer data in XML en CSV\"",
@@ -6276,7 +6276,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Content-rn-whatsnewlandingpage?language=en_GB (February 2026, Premium Editions): \"HQ: We've replaced the Companies Note: Overview page with a new HQ start page, showing key details such as pending invoices, bank connections, and VAT deadlines for all companies\"",
@@ -6311,7 +6311,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; BBV and task fields not stated",
@@ -6350,7 +6350,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; Iv3 not stated",
@@ -6390,7 +6390,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -6421,7 +6421,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; SiSa not stated",
@@ -6459,7 +6459,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; the lawfulness statement not stated",
@@ -6494,7 +6494,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; the BCF not stated",
@@ -6532,7 +6532,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLiquiditeit"
+				"board": "ShLiquidity"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; Wet Fido not stated",
@@ -6568,7 +6568,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; the EMU balance not stated",
@@ -6607,7 +6607,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; joint arrangements not stated",
@@ -6646,7 +6646,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; market separation and integral cost prices not stated",
@@ -6684,7 +6684,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; ENSIA not stated",
@@ -6719,7 +6719,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBegroting"
+				"board": "ShBudget"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; programme budgets not stated",
@@ -6758,7 +6758,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; a grants register not stated",
@@ -6796,7 +6796,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; EU fund declarations not stated",
@@ -6834,7 +6834,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShControle"
+				"board": "ShAudit"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages (including /nl/branche/overheid, which lists only the generic business and accountancy products) and the Exact knowledge base today: no Dutch public sector function is described; Exact Online targets businesses and accountants; audit protocols with samples not stated",
@@ -6869,7 +6869,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkoopfacturen"
+				"board": "ShPurchaseInvoices"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: https://support.exactonline.com/community/s/article/All-All-HNO-Task-purchase-invoices-purch-seqapprflwt describes approvers, limits and flows but no stand-in during absence",
@@ -6912,7 +6912,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShMemoriaal"
+				"board": "ShJournalEntry"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-costanalysis-costcenter-fincctr-linkglacctt?language=en_GB: \"From a G/L account: Specify which cost centres or cost units an employee can or must select when they enter a transaction for that G/L account\" Note: Allowed cost centres per account; combinations with projects are not described.",
@@ -6955,7 +6955,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShMemoriaal"
+				"board": "ShJournalEntry"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: blocking G/L accounts for all future bookings exists (search snippet of https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-glaccounts-fingl-crtglaccountst) but blocking only manual postings on control accounts is not stated",
@@ -6997,7 +6997,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfsluiten"
+				"board": "ShPeriodClose"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Concept-endofyear-finyend-yrendprcssc: for \"De overstap van 2025 naar 2026\" you create the new fiscal year before closing the old one; https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-yearend-finbnk-closefinperiodt: periods stay open until closed",
@@ -7040,7 +7040,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurImporteren"
+				"board": "ShImportInvoice"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: the Purchase Agent \"Herkent afwijkingen in inkoopfacturen\" (https://www.exact.com/nl/producten/boekhouden/features-en-prijzen) but a duplicate invoice number warning is not stated",
@@ -7082,7 +7082,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkoopfacturen"
+				"board": "ShPurchaseInvoices"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: supplier bank accounts can be blocked (https://support.exactonline.com/community/s/article/All-All-HNO-Task-accounts-finacc-wrkbnkacct) but a mismatch warning on incoming invoices is not stated",
@@ -7124,7 +7124,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkooporder"
+				"board": "ShPurchaseOrder"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -7166,7 +7166,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBegroting"
+				"board": "ShBudget"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -7213,7 +7213,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkoopfacturen"
+				"board": "ShPurchaseInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-accounts-finacc-wrkbnkacct?language=en_GB: \"Select or deselect Block\" on a supplier bank account; https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-bank-fin-bnkpymt-editsplitpymntt: \"Postpone to enter a period to postpone the payments\" Note: Blocking a bank account or postponing payments; a payment block flag on a supplier or invoice is not stated.",
@@ -7256,7 +7256,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Content-rn-whatsnewlandingpage?language=en_GB (June 2026): \"we've enhanced the standard layout editor so you can edit and create Debtor Statement and Payment arrangement layouts\"; https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-bank-fin-bnkpymt-editsplitpymntt?language=en_GB: split a payment into several payment terms Note: Payment arrangement letters and split terms; instalment follow-up is not described.",
@@ -7299,7 +7299,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: no Dutch public sector function is described",
@@ -7345,7 +7345,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShOverheid"
+				"board": "ShGovernment"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: no Dutch public sector function is described",
@@ -7389,7 +7389,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBegroting"
+				"board": "ShBudget"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-budget-finbdgt-crtbdgtt?language=en_GB: budgets per scenario over a future period; https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Beheer meerdere budgetten tegelijk\"",
@@ -7432,7 +7432,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBegroting"
+				"board": "ShBudget"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -7480,7 +7480,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShRapporten"
+				"board": "ShReports"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -7567,7 +7567,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Reference-accounts-finacc-mntresultsr?language=en_GB: \"If you select a debtor in the report you can easily compare your sales per debtor. If you select a creditor ... your purchases per creditor\" Note: Per side; one combined view for a relation that is both is not described.",
@@ -7612,7 +7612,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/projectadministratie/features-en-prijzen: \"Gebudgetteerde uren & kosten per project bewaken\" and \"Uren & kosten budgetteren (WBS)\" Note: Projectadministratie; the form of the warning is not described.",
@@ -7658,7 +7658,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShActief"
+				"board": "ShAsset"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-asset-finasst-depasstt covers depreciation plans; changing method part way is not stated",
@@ -7701,7 +7701,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBetaalrun"
+				"board": "ShPaymentRun"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/features-en-prijzen: \"Betalen met de Exact Online app: Betaal je openstaande inkoopfacturen snel en gemakkelijk met de mobiele app van Exact Online. Alleen beschikbaar voor enkelvoudige betalingen\"; https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-bank-finbnk-processpaymentst: payment files upload automatically for Rabobank and ING, \"You must still authorise the payment with your bank\"",
@@ -7771,7 +7771,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Reference-financial-taxes-vat-fintax-vatchcklistr?language=en_GB: \"You can use the VAT checklist before you create a VAT return to ensure that there are no inconsistencies\"; https://www.exact.com/nl/producten/boekhouden/features-en-prijzen \"Controle op btw-aansluiting\"",
@@ -7842,7 +7842,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShMemoriaal"
+				"board": "ShJournalEntry"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -7884,7 +7884,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShGrootboek"
+				"board": "ShGeneralLedger"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: processed entries cannot be changed (https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-importexport-gen-impexp-auditt) but a proof of tampering is not described",
@@ -7957,7 +7957,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"exact-online": "https://start.exactonline.nl/docs/HlpRestAPIResources.aspx lists financial/DeductibilityPercentages Note: A resource for deductibility percentages exists; the user flow is not described in pages read today.",
@@ -7999,7 +7999,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurImporteren"
+				"board": "ShImportInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/boekhouden/scan-herken: invoices, PDFs and receipts are processed automatically; https://www.exact.com/nl/producten/boekhouden/features-en-prijzen Purchase Agent \"doet slimme suggesties\" Note: Fields are filled from an attached document for purchase invoices; filling from a free prompt is not described.",
@@ -8038,7 +8038,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -8076,7 +8076,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -8160,7 +8160,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"exact-online": "https://start.exactonline.nl/docs/HlpRestAPIResources.aspx lists subscription/SubscriptionReasonCodes next to Subscriptions and SubscriptionLines Note: Reason codes on subscriptions exist; asking the customer and a reasons overview are not described.",
@@ -8199,7 +8199,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShHerroepen"
+				"board": "ShWithdraw"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -8315,7 +8315,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShActief"
+				"board": "ShAsset"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today: not stated",
@@ -8354,7 +8354,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-general-companies-gen-comp-cremaintcompt: \"Als je een Accountancy-abonnement hebt, kun je ervoor kiezen om de stamgegevens en instellingen van een tem[plate-administratie over te nemen]\"; https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-glaccounts-fingl-glaccmaprgst: accountants map G/L accounts to RGS \"in templates that you use for your client companies\"",
@@ -8395,7 +8395,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShGrootboek"
+				"board": "ShGeneralLedger"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Concept-financial-glaccounts-fingl-intercomptransactionsc: with Boekhouden, Accountancy, Professional or Premium \"kun je ook openstaande posten afletteren\" on rekening-courant accounts Note: Matching on current accounts is described; a report of groups that do not net to zero is not.",
@@ -8433,7 +8433,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBtwAangifte"
+				"board": "ShVatReturn"
 			},
 			"evidence": {
 				"exact-online": "not checked: reason: searched exact.com/nl, the Exact knowledge base and What's New today: not stated for a VAT fiscal unity in Boekhouden; the accountant product Fiscaal files corporate tax for a fiscal unity (https://www.exact.com/nl/producten/accountancy/fiscaal/features-en-prijzen)",
@@ -8472,7 +8472,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShKlant"
+				"board": "ShCustomer"
 			},
 			"evidence": {
 				"exact-online": "not checked: searched exact.com/nl product pages and the Exact knowledge base today for VIES: not stated",
@@ -8511,7 +8511,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBetaalrun"
+				"board": "ShPaymentRun"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-bank-fin-bnkpymt-editsplitpymntt?language=en_GB: \"This is the date the payment will be made. You can select Fixed: Date to enter a new date for all the payments or Postpone\"",
@@ -8585,7 +8585,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInkoopfacturen"
+				"board": "ShPurchaseInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Content-rn-whatsnewlandingpage?language=en_GB (December 2025): \"Easily receive self-billed invoices from your customers\"",
@@ -8624,7 +8624,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Content-rn-whatsnewlandingpage?language=en_GB (May 2026): \"Now receive email notifications for rejected sales invoices sent via Peppol to stay updated and take timely action\"",
@@ -8665,7 +8665,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/vooruitblik: \"Vanaf april kun je als Early Adopter, gebruik maken van de Multi-legislation functionaliteit binnen de nieuwe Premium Plus edities ... een volledige Belgische administratie voeren volgens de Belgische wet en regelgeving\". Early adopter only, Belgium only.",
@@ -8703,7 +8703,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAdministraties"
+				"board": "ShAdministrations"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/vooruitblik: \"Met MDM worden financiele stamgegevens automatisch gesynchroniseerd tussen meerdere administraties ... Een geselecteerde groep klanten kan nu al deelnemen via een controlled release\". Controlled release in Premium Plus.",
@@ -8777,7 +8777,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Content-rn-whatsnewlandingpage?language=en_GB (July 2026, Premium Editions): \"Flex: The Custom entity feature is now available in the Premium editions of Exact Online. You can now define and manage your own business-specific entities\"",
@@ -8887,7 +8887,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBelastingen"
+				"board": "ShTaxes"
 			},
 			"evidence": {
 				"exact-online": "not checked: reason: searched exact.com/nl, the Exact knowledge base and What's New today: not stated",
@@ -8929,7 +8929,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShInstellingen"
+				"board": "ShSettings"
 			},
 			"evidence": {
 				"exact-online": "https://support.exactonline.com/community/s/article/All-All-HNO-Task-financial-costanalysis-costcenter-fincctr-linkglacctt?language=en_GB: which cost centres an employee \"can or must select\" per G/L account; https://www.exact.com/nl/producten/boekhouden/features-en-prijzen Flex adds free fields (Premium) Note: Required dimensions per account; general required-field rules are not described.",
@@ -8975,7 +8975,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfacturen"
+				"board": "ShSalesInvoices"
 			},
 			"evidence": {
 				"exact-online": "https://www.exact.com/nl/producten/projectadministratie/features-en-prijzen: \"Voorschotten & uurbundels\"; fixed price projects billed in terms Note: Advances in Projectadministratie; deduction on a final order invoice is not described.",
@@ -9014,7 +9014,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfspraken"
+				"board": "ShAppointments"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9043,7 +9043,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShAfsluiten"
+				"board": "ShPeriodClose"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9074,7 +9074,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerslaggeving"
+				"board": "ShFinancialReporting"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9107,7 +9107,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9135,7 +9135,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVoorraad"
+				"board": "ShStock"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9166,7 +9166,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShFactuurGenereren"
+				"board": "ShGenerateInvoices"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9194,7 +9194,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerslaggeving"
+				"board": "ShFinancialReporting"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9226,7 +9226,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShLeveranciers"
+				"board": "ShSuppliers"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9254,7 +9254,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShVerkoopfactuur"
+				"board": "ShSalesInvoice"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -9288,7 +9288,7 @@
 			},
 			"screen": {
 				"canvas": "design-system",
-				"board": "ShBelastingen"
+				"board": "ShTaxes"
 			},
 			"provider": "shillinq",
 			"providerHow": "read-from-code",
@@ -10510,7 +10510,7 @@
 	"specScreens": {
 		"accounting-standards-policy": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"accounts-payable-consolidation": {
@@ -10527,8 +10527,8 @@
 		},
 		"ar-invoice-payment-links": {
 			"board": [
-				"ShVerkoopfactuur",
-				"ShDebiteurenbeheer"
+				"ShSalesInvoice",
+				"ShReceivables"
 			]
 		},
 		"background-job-consolidation": {
@@ -10537,61 +10537,61 @@
 		},
 		"bookings": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"bookings-cancellation-rules": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"bookings-create-appointment": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"bookings-deposit-to-invoice": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"bookings-notification-triggers": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"bookings-recurring-series": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"bookkeeping-accounts-payable-core": {
 			"board": [
-				"ShInkoopfacturen",
-				"ShFactuurImporteren"
+				"ShPurchaseInvoices",
+				"ShImportInvoice"
 			]
 		},
 		"bookkeeping-accounts-receivable-core": {
 			"board": [
-				"ShVerkoopfacturen",
-				"ShVerkoopfactuur"
+				"ShSalesInvoices",
+				"ShSalesInvoice"
 			]
 		},
 		"bookkeeping-audit-trail": {
 			"board": [
-				"ShVerkoopfactuur",
-				"ShMemoriaal"
+				"ShSalesInvoice",
+				"ShJournalEntry"
 			]
 		},
 		"bookkeeping-bado-controleprotocol": {
 			"board": [
-				"ShControle"
+				"ShAudit"
 			]
 		},
 		"bookkeeping-bank-connectors": {
 			"board": [
 				"ShBank",
-				"ShInstellingen"
+				"ShSettings"
 			]
 		},
 		"bookkeeping-bank-reconciliation": {
@@ -10601,291 +10601,291 @@
 		},
 		"bookkeeping-bbv-compliance": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-bcf-vat-compensation": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-btw-oss-eu": {
 			"board": [
-				"ShBtwAangifte"
+				"ShVatReturn"
 			]
 		},
 		"bookkeeping-cashflow-13wk": {
 			"board": [
-				"ShLiquiditeit"
+				"ShLiquidity"
 			]
 		},
 		"bookkeeping-cbcr-pillar2": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-cbs-bestanden-extended": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-ccm-rule-engine": {
 			"board": [
-				"ShAfsluiten"
+				"ShPeriodClose"
 			]
 		},
 		"bookkeeping-chart-of-accounts": {
 			"board": [
-				"ShGrootboek"
+				"ShGeneralLedger"
 			]
 		},
 		"bookkeeping-consultancy-project-accounting": {
 			"board": [
-				"ShFactuurGenereren"
+				"ShGenerateInvoices"
 			]
 		},
 		"bookkeeping-continuous-close": {
 			"board": [
-				"ShAfsluiten"
+				"ShPeriodClose"
 			]
 		},
 		"bookkeeping-cost-centers-dimensions": {
 			"board": [
-				"ShWinstEnVerlies"
+				"ShProfitAndLoss"
 			]
 		},
 		"bookkeeping-credit-control-dunning": {
 			"board": [
-				"ShDebiteurenbeheer"
+				"ShReceivables"
 			]
 		},
 		"bookkeeping-deferred-tax": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-document-attachment-integration": {
 			"board": [
-				"ShVerkoopfactuur"
+				"ShSalesInvoice"
 			]
 		},
 		"bookkeeping-einvoicing-ubl-peppol": {
 			"board": [
-				"ShVerkoopfactuur"
+				"ShSalesInvoice"
 			]
 		},
 		"bookkeeping-ensia-zelfevaluatie": {
 			"board": [
-				"ShControle"
+				"ShAudit"
 			]
 		},
 		"bookkeeping-financial-statements": {
 			"board": [
-				"ShWinstEnVerlies"
+				"ShProfitAndLoss"
 			]
 		},
 		"bookkeeping-fixed-assets-depreciation": {
 			"board": [
-				"ShActief"
+				"ShAsset"
 			]
 		},
 		"bookkeeping-general-ledger": {
 			"board": [
-				"ShGrootboek",
-				"ShMemoriaal"
+				"ShGeneralLedger",
+				"ShJournalEntry"
 			]
 		},
 		"bookkeeping-gr-consolidation": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-ib-aangifte-zzp": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-icp-opgaaf": {
 			"board": [
-				"ShBtwAangifte"
+				"ShVatReturn"
 			]
 		},
 		"bookkeeping-innovatiebox-administratie": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-investeringsaftrek": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-journal-entries": {
 			"board": [
-				"ShMemoriaal"
+				"ShJournalEntry"
 			]
 		},
 		"bookkeeping-kor-kleine-ondernemersregeling": {
 			"board": [
-				"ShBtwAangifte"
+				"ShVatReturn"
 			]
 		},
 		"bookkeeping-lease-accounting": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"bookkeeping-lease-contracts": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"bookkeeping-lease-disclosures": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"bookkeeping-lease-exemptions": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"bookkeeping-lease-reassessment": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"bookkeeping-market-government-separation": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-multi-administratie": {
 			"board": [
-				"ShAdministraties"
+				"ShAdministrations"
 			]
 		},
 		"bookkeeping-multi-currency": {
 			"board": [
 				"ShBank",
-				"ShVerkoopfacturen"
+				"ShSalesInvoices"
 			]
 		},
 		"bookkeeping-period-close": {
 			"board": [
-				"ShAfsluiten"
+				"ShPeriodClose"
 			]
 		},
 		"bookkeeping-programmabegroting": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-provincies-bbv-variant": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-purchase-order-3way": {
 			"board": [
-				"ShInkooporder"
+				"ShPurchaseOrder"
 			]
 		},
 		"bookkeeping-r-d-subsidies-mkb": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-rechtmatigheidsverantwoording": {
 			"board": [
-				"ShControle"
+				"ShAudit"
 			]
 		},
 		"bookkeeping-reconciliation-reports": {
 			"board": [
-				"ShAfsluiten"
+				"ShPeriodClose"
 			]
 		},
 		"bookkeeping-rekenkamer-audit-pack": {
 			"board": [
-				"ShControle"
+				"ShAudit"
 			]
 		},
 		"bookkeeping-rule-engine": {
 			"board": [
-				"ShMemoriaal"
+				"ShJournalEntry"
 			]
 		},
 		"bookkeeping-rules": {
 			"board": [
-				"ShMemoriaal"
+				"ShJournalEntry"
 			]
 		},
 		"bookkeeping-sbr-xbrl-reporting": {
 			"board": [
-				"ShBelastingen",
-				"ShRapporten"
+				"ShTaxes",
+				"ShReports"
 			]
 		},
 		"bookkeeping-schatkistbankieren": {
 			"board": [
-				"ShLiquiditeit"
+				"ShLiquidity"
 			]
 		},
 		"bookkeeping-sepa-direct-debit": {
 			"board": [
-				"ShKlant",
-				"ShDebiteurenbeheer"
+				"ShCustomer",
+				"ShReceivables"
 			]
 		},
 		"bookkeeping-sisa-reporting": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-subsidie-verantwoording": {
 			"board": [
-				"ShControle"
+				"ShAudit"
 			]
 		},
 		"bookkeeping-vat-btw-filing": {
 			"board": [
-				"ShBtwAangifte"
+				"ShVatReturn"
 			]
 		},
 		"bookkeeping-verplichtingenadministratie": {
 			"board": [
-				"ShBegroting"
+				"ShBudget"
 			]
 		},
 		"bookkeeping-vpb-corporate-tax": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-waterschappen-bbv-variant": {
 			"board": [
-				"ShOverheid"
+				"ShGovernment"
 			]
 		},
 		"bookkeeping-wbso-sno-administratie": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"bookkeeping-wet-fido-treasury": {
 			"board": [
-				"ShLiquiditeit"
+				"ShLiquidity"
 			]
 		},
 		"bookkeeping-year-end-close": {
 			"board": [
-				"ShAfsluiten"
+				"ShPeriodClose"
 			]
 		},
 		"bookkeeping-zzp-tax-regime": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"budget-core-schema": {
@@ -10918,12 +10918,12 @@
 		},
 		"expense-capture-core": {
 			"board": [
-				"ShDeclaraties"
+				"ShExpenseClaims"
 			]
 		},
 		"first-time-setup": {
 			"board": [
-				"ShAdministraties"
+				"ShAdministrations"
 			]
 		},
 		"frontend-bundle-hygiene": {
@@ -10936,47 +10936,47 @@
 		},
 		"grir-accrual-wiring": {
 			"board": [
-				"ShInkooporder"
+				"ShPurchaseOrder"
 			]
 		},
 		"inventory-accounting-correctness": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"inventory-barcode-sku": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"inventory-cogs-posting": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"inventory-sales-issue-cogs-trigger": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"inventory-stock-movement-ledger": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"inventory-stock-tracking": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"inventory-valuation-fifo-avg": {
 			"board": [
-				"ShVoorraad"
+				"ShStock"
 			]
 		},
 		"invoice-from-time-and-expense": {
 			"board": [
-				"ShFactuurGenereren"
+				"ShGenerateInvoices"
 			]
 		},
 		"list-views-cndatatable": {
@@ -10997,17 +10997,17 @@
 		},
 		"notification-booking-email-templates": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"notification-booking-sms-reminders": {
 			"board": [
-				"ShAfspraken"
+				"ShAppointments"
 			]
 		},
 		"object-payment-requests": {
 			"board": [
-				"ShDebiteurenbeheer"
+				"ShReceivables"
 			]
 		},
 		"object-store-retirement": {
@@ -11016,12 +11016,12 @@
 		},
 		"payment-control-guards": {
 			"board": [
-				"ShBetaalrun"
+				"ShPaymentRun"
 			]
 		},
 		"payment-run-sepa-export": {
 			"board": [
-				"ShBetaalrun"
+				"ShPaymentRun"
 			]
 		},
 		"portal-contribution": {
@@ -11034,7 +11034,7 @@
 		},
 		"rate-card-management": {
 			"board": [
-				"ShFactuurGenereren"
+				"ShGenerateInvoices"
 			]
 		},
 		"realtime-updates": {
@@ -11043,17 +11043,17 @@
 		},
 		"receipt-extraction-consume": {
 			"board": [
-				"ShFactuurImporteren"
+				"ShImportInvoice"
 			]
 		},
 		"recurring-invoicing": {
 			"board": [
-				"ShKlant"
+				"ShCustomer"
 			]
 		},
 		"recurring-revenue-recognition": {
 			"board": [
-				"ShVerslaggeving"
+				"ShFinancialReporting"
 			]
 		},
 		"reports-via-docudesk": {
@@ -11062,7 +11062,7 @@
 		},
 		"retainer-billing-management": {
 			"board": [
-				"ShFactuurGenereren"
+				"ShGenerateInvoices"
 			]
 		},
 		"revive-gl-tax-capabilities": {
@@ -11075,7 +11075,7 @@
 		},
 		"school-contributions": {
 			"board": [
-				"ShVerkoopfacturen"
+				"ShSalesInvoices"
 			]
 		},
 		"security-endpoint-guards": {
@@ -11097,7 +11097,7 @@
 		},
 		"shillinq-bill-import-modal": {
 			"board": [
-				"ShFactuurImporteren"
+				"ShImportInvoice"
 			]
 		},
 		"shillinq-mcp-tool-surface": {
@@ -11122,22 +11122,22 @@
 		},
 		"time-expense-invoice-intake": {
 			"board": [
-				"ShFactuurGenereren"
+				"ShGenerateInvoices"
 			]
 		},
 		"usage-metered-billing": {
 			"board": [
-				"ShFactuurGenereren"
+				"ShGenerateInvoices"
 			]
 		},
 		"wbso-uren-tagging-and-export": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		},
 		"zzp-urencriterium-tracker": {
 			"board": [
-				"ShBelastingen"
+				"ShTaxes"
 			]
 		}
 	}
