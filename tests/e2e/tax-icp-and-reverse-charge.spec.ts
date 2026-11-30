@@ -225,8 +225,8 @@ test.describe('tax-icp-and-reverse-charge: reverse charge and the ICP statement'
 		await runHeaderAction(page, /^(Prepare statement|Opgaaf opstellen)$/i)
 		const dialog = page.getByTestId('prepare-icp-modal')
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
-		await dialog.getByTestId('prepare-icp-year').locator('input').fill('2026')
-		await dialog.getByTestId('prepare-icp-number').locator('input').fill('3')
+		await dialog.getByTestId('prepare-icp-year').fill('2026')
+		await dialog.getByTestId('prepare-icp-number').fill('3')
 		await dialog.getByTestId('prepare-icp-submit').click()
 
 		const refusal = dialog.getByTestId('prepare-icp-error')
