@@ -103,6 +103,22 @@ async function seedDraft(
 	return { id, submissionNumber: payload.submissionNumber }
 }
 
+/**
+ * The administration the signed-in user works in. The list page shows the
+ * submissions of the active administration only, like every
+ * administration-scoped index, so a row seeded anywhere else never appears
+ * there.
+ */
+async function activeAdministration(request: APIRequestContext): Promise<string> {
+	const context = await request.get('/index.php/apps/shillinq/api/administrations/context', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	const administrationId = String((await context.json())?.activeAdministrationId ?? '')
+	test.skip(administrationId === '', 'The e2e user works in no administration on this stack.')
+
+	return administrationId
+}
+
 async function cleanupViaOpenRegister(
 	request: APIRequestContext,
 	id: string,
@@ -187,7 +203,7 @@ test.describe('CBS Submissions — list view', () => {
 		page,
 		request,
 	}) => {
-		const seeded = await seedDraft(request)
+		const seeded = await seedDraft(request, await activeAdministration(request))
 		try {
 			await page.reload()
 			await page.waitForLoadState('domcontentloaded')
@@ -218,7 +234,7 @@ test.describe('CBS Submissions — delete-own-draft flow', () => {
 		page,
 		request,
 	}) => {
-		const seeded = await seedDraft(request)
+		const seeded = await seedDraft(request, await activeAdministration(request))
 		let cleanedUp = false
 
 		try {
