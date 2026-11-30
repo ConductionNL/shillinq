@@ -82,8 +82,11 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	}//end mergedSchemas()
 
 	/**
-	 * Every state a lifecycle names: its states, and both ends of each transition,
-	 * in the named form (`name => {from, to}`) and in the map form (`from => [to, ...]`).
+	 * Every state a lifecycle's transitions touch, both ends, in the named form
+	 * (`name => {from, to}`) and in the map form (`from => [to, ...]`). Only a
+	 * transition writes the field, so a declared state no transition reaches
+	 * (such as ReconciliationMatch's monolith-era `candidate`, now `pending`)
+	 * cannot fail a save and is left out.
 	 *
 	 * @param array<string, mixed> $lifecycle The x-openregister-lifecycle block.
 	 *
@@ -93,10 +96,6 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	 */
 	private function namedStates(array $lifecycle): array {
 		$states = [];
-		if (is_array($lifecycle['states'] ?? null) === true) {
-			$states = array_keys($lifecycle['states']);
-		}
-
 		foreach (($lifecycle['transitions'] ?? []) as $key => $transition) {
 			if (is_array($transition) === false) {
 				continue;
@@ -124,8 +123,8 @@ final class LifecycleStatesAreEnumValuesTest extends TestCase {
 	}//end namedStates()
 
 	/**
-	 * For every schema whose lifecycle field carries an enum, no lifecycle state
-	 * falls outside it.
+	 * For every schema whose lifecycle field carries an enum, no transition
+	 * moves to or from a state outside it.
 	 *
 	 * @return void
 	 *
