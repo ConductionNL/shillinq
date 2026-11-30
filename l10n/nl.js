@@ -8876,7 +8876,10 @@ OC.L10N.register(
         "Weeks": "Weken",
         "Year Number": "Jaarnummer",
         "Years": "Jaren",
-        "Z Report Total": "Totaal Z-rapport"
+        "Z Report Total": "Totaal Z-rapport",
+        "Threshold {value}": "Drempelbedrag {value}",
+        "days must be a whole number from 1 to 366": "days moet een geheel getal van 1 tot en met 366 zijn",
+        "No administration selected": "Geen administratie geselecteerd"
     },
     "nplurals=2; plural=(n != 1);"
 )
