@@ -54,12 +54,6 @@
 				"_note": "A single week in the 13-week ZZP cashflow forecast: a REPORT row aggregating projected/actual AR inflows, AP + recurring outflows (rent, DGA salary, BTW, IB), the net change and the resulting closing balance against the buffer status. Body leads with opening/closing balances and the inflow/outflow breakdown; four currency KPIs (total inflows, total outflows, net change, closing balance) headline the liquidity picture, and the sibling weeks of the same horizon are listed so the treasurer can walk the runway. No comms — a forecast ledger row; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "CashflowWeek",
-				"aggregations": [
-					{"id": "totalInflows", "title": "Total inflows", "field": "inflows_total", "metric": "value", "format": "currency"},
-					{"id": "totalOutflows", "title": "Total outflows", "field": "outflows_total", "metric": "value", "format": "currency"},
-					{"id": "netChange", "title": "Net change", "field": "netMovement", "metric": "value", "format": "currency"},
-					{"id": "closingBalance", "title": "Closing balance", "field": "closingBalance", "metric": "value", "format": "currency"}
-				],
 				"widgets": [
 					{
 						"id": "details",
@@ -303,11 +297,6 @@
 				"_note": "Buffer policy is CONFIG: it defines how the minimum cash buffer is computed (fixed amount, months-of-fixed-costs, or custom formula) and the pre-alert and critical thresholds the weekly forecast checks bufferStatus against. Body is a data card; the calculated buffer and its two alert thresholds are shown as currency KPIs so the ZZP'er sees the guardrails at a glance. No children, no comms; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "CashflowBufferPolicy",
-				"aggregations": [
-					{"id": "calculatedBuffer", "title": "Calculated buffer", "field": "berekendeBuffer", "metric": "value", "format": "currency"},
-					{"id": "preAlert", "title": "Pre-alert threshold", "field": "alertPreAlert", "metric": "value", "format": "currency"},
-					{"id": "critical", "title": "Critical threshold", "field": "alertLowerLimit", "metric": "value", "format": "currency"}
-				],
 				"widgets": [
 					{
 						"id": "details",
@@ -318,8 +307,8 @@
 							"include": [
 								"policy",
 								"berekendeBuffer",
-								"alertVooralarm",
-								"alertOndergrens",
+								"alertPreAlert",
+								"alertLowerLimit",
 								"administrationId"
 							],
 							"overrides": {
@@ -331,11 +320,11 @@
 									"order": 2,
 									"label": "Calculated buffer"
 								},
-								"alertVooralarm": {
+								"alertPreAlert": {
 									"order": 3,
 									"label": "Pre-alert threshold"
 								},
-								"alertOndergrens": {
+								"alertLowerLimit": {
 									"order": 4,
 									"label": "Critical threshold"
 								},
@@ -470,12 +459,6 @@
 				"_note": "The calibration report is a forecast-accuracy REPORT: MAPE error rates for AR, AP, recurring and tax predictions over a calibration period, plus the payment-behaviour and pipeline-conversion updates fed back into the model. Body leads with the period/generation stamp and the four MAPE fields; the accuracy metrics are surfaced as KPIs so the analyst sees at a glance where the model drifts. No comms; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "CashflowCalibrationReport",
-				"aggregations": [
-					{"id": "arMape", "title": "AR accuracy (MAPE)", "field": "ar_mape", "metric": "value", "format": "percent"},
-					{"id": "apMape", "title": "AP accuracy (MAPE)", "field": "ap_mape", "metric": "value", "format": "percent"},
-					{"id": "recurringMape", "title": "Recurring accuracy", "field": "recurring_mape", "metric": "value", "format": "percent"},
-					{"id": "taxMape", "title": "Tax accuracy", "field": "tax_mape", "metric": "value", "format": "percent"}
-				],
 				"widgets": [
 					{
 						"id": "details",

@@ -145,7 +145,6 @@
 						"gridHeight": 7
 					}
 				],
-				"aggregation": "segmentPnl",
 				"auditTrail": true,
 				"indexRoute": "AnalyticalDimensions",
 				"sidebarProps": {

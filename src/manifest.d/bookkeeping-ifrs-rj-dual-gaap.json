@@ -160,10 +160,7 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "ChartOfAccountsMapping",
-				"_note": "MAPPING archetype — a COA mapping translates an RJ source account to one or more IFRS target accounts under an allocation rule. Native shillinq detail contract: config.aggregations[] surface the coverage-% KPI so an accountant sees at a glance whether the mapping is complete; config.fields[] render the mapping definition (cardinality, allocation rule/detail, exception justification, approver, validity window); the sidebar carries an audit-trail tab. NO comms/files — it is a translation rule, not a document.",
-				"aggregations": [
-					{"id": "coveragePercent", "title": "Coverage", "field": "coveragePercent", "metric": "value", "format": "percentage"}
-				],
+				"_note": "MAPPING archetype — a COA mapping translates an RJ source account to one or more IFRS target accounts under an allocation rule. Native shillinq detail contract: config.fields[] render the mapping definition (cardinality, allocation rule/detail, exception justification, approver, validity window); the sidebar carries an audit-trail tab. NO comms/files — it is a translation rule, not a document.",
 				"widgets": [
 					{
 						"id": "details",
@@ -271,12 +268,7 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "ReconciliationBridge",
-				"_note": "REPORT/RECONCILIATION archetype — a bridge reconciles one metric from RJ opening to IFRS closing through temporary and permanent differences. Native shillinq detail contract: config.aggregations[] surface three currency KPIs (opening RJ, closing IFRS, temporary differences) so an auditor reads the reconciliation deltas first; config.fields[] render the full bridge (frameworks, metric, permanent differences, approver, sign-off); the sidebar carries a file-references tab for signed workpapers and an audit-trail tab for the immutable sign-off history. NO comms.",
-				"aggregations": [
-					{"id": "openingBalanceRj", "title": "Opening RJ", "field": "openingBalanceRj", "metric": "value", "format": "currency"},
-					{"id": "closingBalanceIfrs", "title": "Closing IFRS", "field": "closingBalanceIfrs", "metric": "value", "format": "currency"},
-					{"id": "totalTemporaryDifferences", "title": "Temporary differences", "field": "totalTemporaryDifferences", "metric": "value", "format": "currency"}
-				],
+				"_note": "REPORT/RECONCILIATION archetype — a bridge reconciles one metric from RJ opening to IFRS closing through temporary and permanent differences. Native shillinq detail contract: config.fields[] render the full bridge (frameworks, metric, permanent differences, approver, sign-off); the sidebar carries a file-references tab for signed workpapers and an audit-trail tab for the immutable sign-off history. NO comms.",
 				"widgets": [
 					{
 						"id": "details",
@@ -392,11 +384,7 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "DualTransaction",
-				"_note": "TRANSACTION archetype — a dual-ledger transaction records how one base entry diverges between RJ and IFRS books (divergence amount + deferred-tax effect). Native shillinq detail contract: config.aggregations[] surface the divergence and deferred-tax currency KPIs so the size of the book difference reads first; config.fields[] render the divergence data (base transaction, reason code, classification, override, state, and the parallel rjJournalEntries / ifrsJournalEntries arrays); the sidebar carries an audit-trail tab for the immutable override/classification history. NO comms/files — a ledger entry is not a conversation.",
-				"aggregations": [
-					{"id": "divergenceAmount", "title": "Divergence", "field": "divergenceAmount", "metric": "value", "format": "currency"},
-					{"id": "deferredTaxEffect", "title": "Deferred-tax effect", "field": "deferredTaxEffect", "metric": "value", "format": "currency"}
-				],
+				"_note": "TRANSACTION archetype — a dual-ledger transaction records how one base entry diverges between RJ and IFRS books (divergence amount + deferred-tax effect). Native shillinq detail contract: config.fields[] render the divergence data (base transaction, reason code, classification, override, state, and the parallel rjJournalEntries / ifrsJournalEntries arrays); the sidebar carries an audit-trail tab for the immutable override/classification history. NO comms/files — a ledger entry is not a conversation.",
 				"widgets": [
 					{
 						"id": "details",

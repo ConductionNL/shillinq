@@ -370,10 +370,6 @@
 				"_note": "A loan (lening) is a treasury INSTRUMENT booked under a treasurystatuut: principal, rate (type + value), issue/maturity dates, signing mandate and any limit breach with its override rationale. Body leads with the terms; principal and rate are surfaced as KPIs and the limit-breach flag is prominent because a breach is what a Wet Fido reviewer looks for. Source documents (loan agreement) and the audit trail live in the sidebar. No comms.",
 				"register": "shillinq",
 				"schema": "Lening",
-				"aggregations": [
-					{"id": "principal", "title": "Principal", "field": "principal", "metric": "value", "format": "currency"},
-					{"id": "rate", "title": "Rate (%)", "field": "rate", "metric": "value"}
-				],
 				"widgets": [
 					{
 						"id": "details",
@@ -505,10 +501,6 @@
 				"_note": "A derivative (derivaat) is a hedging INSTRUMENT: notional, the hedged exposure it offsets, inception/maturity, fair value and the RUDDO justification that Wet Fido requires for any derivative use. Body leads with the instrument terms; notional and fair value are KPIs and the RUDDO justification is prominent because a derivative without it is a compliance finding. Source confirmations and the audit trail live in the sidebar. No comms.",
 				"register": "shillinq",
 				"schema": "Derivaat",
-				"aggregations": [
-					{"id": "notional", "title": "Notional", "field": "notional", "metric": "value", "format": "currency"},
-					{"id": "marketValue", "title": "Fair value", "field": "marketValue", "metric": "value", "format": "currency"}
-				],
 				"widgets": [
 					{
 						"id": "details",

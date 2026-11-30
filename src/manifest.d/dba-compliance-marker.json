@@ -55,10 +55,6 @@
 				"_note": "DBA intake is a scored assessment REPORT (gezag / persoonlijke arbeid / financieel risico / Deliveroo criteria) that produces the total risk score and interpretation for one assignment. Body leads with the score fields; KPI surfaces the total score and max, and the parent assignment is linked so the assessor can jump back to the engagement. No comms — a compliance record; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "DBAIntake",
-				"aggregations": [
-					{"id": "totalScore", "title": "Total score", "field": "totalScore", "metric": "value"},
-					{"id": "maxScore", "title": "Max score", "field": "maxScore", "metric": "value"}
-				],
 				"widgets": [
 					{
 						"id": "details",
@@ -74,6 +70,7 @@
 								"financieelSubtotaal",
 								"deliverooSubtotaal",
 								"totalScore",
+								"maxScore",
 								"interpretatie",
 								"state"
 							],
@@ -106,12 +103,16 @@
 									"order": 7,
 									"label": "Total score"
 								},
-								"interpretatie": {
+								"maxScore": {
 									"order": 8,
+									"label": "Max score"
+								},
+								"interpretatie": {
+									"order": 9,
 									"label": "Risk band"
 								},
 								"state": {
-									"order": 9,
+									"order": 10,
 									"label": "State"
 								}
 							}
