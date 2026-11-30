@@ -8639,7 +8639,7 @@
                         "id": "invoice-batches",
                         "label": "Invoice batches",
                         "type": "open-page",
-                        "route": "InvoiceBatches",
+                        "target": "InvoiceBatches",
                         "icon": "EmailFastOutline"
                     },
                     {
@@ -9071,7 +9071,7 @@
                         "id": "dunning-runs",
                         "label": "Reminder runs",
                         "type": "open-page",
-                        "route": "DunningRuns",
+                        "target": "DunningRuns",
                         "icon": "EmailFastOutline"
                     },
                     {
