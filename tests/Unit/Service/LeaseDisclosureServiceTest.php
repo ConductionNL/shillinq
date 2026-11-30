@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Service\LeaseDisclosureService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -131,7 +132,13 @@ final class LeaseDisclosureServiceTest extends TestCase {
 				return array_values(
 					array_filter(
 						$this->leases,
-						static fn (array $lease): bool => ($lease['administrationId'] ?? null) === $admin
+						static function (array|ObjectEntity $lease) use ($admin): bool {
+							if ($lease instanceof ObjectEntity) {
+								$lease = (array)$lease->getObject();
+							}
+
+							return ($lease['administrationId'] ?? null) === $admin;
+						}
 					)
 				);
 			}//end findAll()
@@ -189,6 +196,39 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertEqualsWithDelta(4.0, $table['weightedAverageIbrByClass']['vehicle'], 0.01);
 
 	}//end testAggregatesCapitalisedLease()
+
+	/**
+	 * findAll() hands back ObjectEntity rows: an active lease as an entity counts
+	 * like an array row. The filter kept arrays only, so a closed period's table
+	 * came out empty.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 *
+	 * @return void
+	 */
+	public function testActiveLeaseAsObjectEntityCounts(): void {
+		$entity = new ObjectEntity();
+		$entity->setUuid('lease-entity-1');
+		$entity->setObject(
+			[
+				'assetClass' => 'vehicle',
+				'status' => 'active',
+				'classification' => 'IFRS16-capitalised',
+				'nonCancellableTermMonths' => 36,
+				'paymentFrequency' => 'monthly',
+				'paymentTiming' => 'in-arrears',
+				'basePaymentAmount' => 1000.0,
+				'ibrPercent' => 4.0,
+				'administrationId' => 'adm-e',
+				'extensionOptions' => [],
+			]
+		);
+
+		$table = $this->buildService([$entity])->generateForPeriod('adm-e', '2026');
+
+		self::assertEqualsWithDelta(36000.0, array_sum($table['maturityAnalysis']), 1.0);
+		self::assertEqualsWithDelta(12000.0, $table['maturityAnalysis']['lt1y'], 1.0);
+	}//end testActiveLeaseAsObjectEntityCounts()
 
 	/**
 	 * Exempt leases contribute straight-line expense, no RoU / liability (REQ-LE-003).

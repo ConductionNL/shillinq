@@ -92,7 +92,7 @@ test.describe('platform-required-fields', () => {
 	test('the required fields page lists cost centre on supplier invoices with its reason', async ({
 		page,
 	}) => {
-		await page.route('**/api/objects/shillinq/FieldRequirement**', (route) => {
+		await page.route('**/objects/shillinq/FieldRequirement**', (route) => {
 			if (route.request().url().includes(requirementId)) {
 				return route.fulfill({ json: requirement })
 			}
@@ -113,7 +113,8 @@ test.describe('platform-required-fields', () => {
 		await page.goto(
 			`/index.php/apps/shillinq/settings/required-fields/${requirementId}`,
 		)
-		await expect(page.getByText('Fields of this record type')).toBeVisible()
+		// The object-table widget draws no title of its own; read the widget itself.
+		await expect(page.getByRole('group', { name: 'required-field-form-fields' })).toBeVisible()
 		await expect(page.getByRole('row', { name: /Cost Center/ })).toContainText(
 			'In this administration',
 		)
@@ -128,7 +129,7 @@ test.describe('platform-required-fields', () => {
 	test('a save without the cost centre is refused and the form shows the reason', async ({
 		page,
 	}) => {
-		await page.route('**/api/objects/shillinq/SupplierInvoice**', (route) => {
+		await page.route('**/objects/shillinq/SupplierInvoice**', (route) => {
 			if (route.request().method() !== 'POST') {
 				return route.continue()
 			}
@@ -161,7 +162,7 @@ test.describe('platform-required-fields', () => {
 	test('a save the server accepts closes the form without a refusal', async ({
 		page,
 	}) => {
-		await page.route('**/api/objects/shillinq/SupplierInvoice**', (route) => {
+		await page.route('**/objects/shillinq/SupplierInvoice**', (route) => {
 			if (route.request().method() !== 'POST') {
 				return route.continue()
 			}

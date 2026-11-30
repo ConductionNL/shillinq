@@ -185,7 +185,7 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 
 		$leases = array_values(
 			array_filter(
-				$leases,
+				array_map(static fn ($row): ?array => self::leaseOf(row: $row), $leases),
 				static function ($lease): bool {
 					return is_array($lease) === true
 						&& in_array(($lease['status'] ?? ''), ['active', 'modified'], true) === true;
@@ -201,6 +201,31 @@ class LeaseDisclosureService implements LeaseDisclosureServiceInterface {
 
 		return $table;
 	}//end generateForPeriod()
+
+	/**
+	 * A findAll() row as its payload.
+	 *
+	 * ObjectService::findAll() hands back ObjectEntity rows; the active-lease
+	 * filter kept arrays only, so every lease was dropped and a closed period's
+	 * disclosure table came out empty (all maturity buckets 0).
+	 *
+	 * @param mixed $row An array row or an ObjectEntity.
+	 *
+	 * @return array<string,mixed>|null The lease payload, or null for anything else.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 */
+	private static function leaseOf(mixed $row): ?array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return null;
+	}//end leaseOf()
 
 	/**
 	 * Generate the disclosure table for a closed period and store it as the

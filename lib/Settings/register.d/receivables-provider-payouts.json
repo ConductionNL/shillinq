@@ -439,12 +439,16 @@
           "targetType": {
             "enum": [
               "provider-payout"
-            ]
+            ],
+            "title": "Target Type",
+            "description": "The type of objects on the M-side of the match."
           },
           "matchType": {
             "enum": [
               "provider-payout"
-            ]
+            ],
+            "title": "Match Type",
+            "description": "What the line matched against (alias: candidateType in legacy tasks docs)."
           }
         }
       },

@@ -45,12 +45,14 @@
               "nl": {
                 "type": "string",
                 "title": "Name (Dutch)",
-                "example": "Openbaar vervoer"
+                "example": "Openbaar vervoer",
+                "description": "The category name shown to Dutch-speaking users."
               },
               "en": {
                 "type": "string",
                 "title": "Name (English)",
-                "example": "Public transport"
+                "example": "Public transport",
+                "description": "The category name shown to English-speaking users."
               }
             },
             "example": {
@@ -185,7 +187,9 @@
           "journalType": {
             "enum": [
               "expense-claim"
-            ]
+            ],
+            "title": "Journal Type",
+            "description": "Discriminator folding the former dedicated journal-entry families into this single GLTransaction schema. 'manual' is the default general-journal entry; 'ar-invoice'/'ap-invoice' are sales/purchase journal postings; 'bank' is a bank-statement-derived posting; 'closing' carries the folded ClosingEntry fields (year-end closing); 'intercompany' carries the folded IntercompanyTransaction detection fields."
           }
         }
       },
@@ -205,14 +209,16 @@
                 "category": {
                   "type": "string",
                   "description": "Expense category code.",
-                  "example": "hotel"
+                  "example": "hotel",
+                  "title": "Category"
                 },
                 "limit": {
                   "type": "number",
                   "multipleOf": 0.01,
                   "minimum": 0,
                   "description": "Highest amount in EUR per unit.",
-                  "example": 150
+                  "example": 150,
+                  "title": "Limit"
                 },
                 "per": {
                   "type": "string",
@@ -222,7 +228,8 @@
                   ],
                   "default": "line",
                   "description": "What the limit counts: one receipt line, or one night (the receipt amount divided by its nights).",
-                  "example": "night"
+                  "example": "night",
+                  "title": "Per"
                 }
               }
             },
@@ -247,22 +254,34 @@
               "type": "object",
               "properties": {
                 "receiptId": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Receipt",
+                  "description": "The receipt the line over its limit belongs to."
                 },
                 "line": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Line",
+                  "description": "The receipt line that is over its limit."
                 },
                 "category": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Category",
+                  "description": "The expense category code whose limit the line exceeds."
                 },
                 "amount": {
-                  "type": "number"
+                  "type": "number",
+                  "title": "Amount",
+                  "description": "The amount in EUR the limit was compared with: per line, or per night."
                 },
                 "limit": {
-                  "type": "number"
+                  "type": "number",
+                  "title": "Limit",
+                  "description": "The category's limit in EUR at submission."
                 },
                 "per": {
-                  "type": "string"
+                  "type": "string",
+                  "title": "Per",
+                  "description": "What the limit counts: line or night."
                 }
               }
             },

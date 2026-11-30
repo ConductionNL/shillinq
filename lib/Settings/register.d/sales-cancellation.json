@@ -60,12 +60,14 @@
          "other",
          "not-given"
         ],
-        "title": "Reason"
+        "title": "Reason",
+        "description": "Why the subscription was cancelled."
        },
        "reasonText": {
         "type": "string",
         "nullable": true,
-        "title": "Note"
+        "title": "Note",
+        "description": "A free-text note on the cancellation."
        },
        "cancelledBy": {
         "type": "string",
@@ -73,17 +75,20 @@
          "staff",
          "customer"
         ],
-        "title": "Cancelled by"
+        "title": "Cancelled by",
+        "description": "Whether staff or the customer cancelled."
        },
        "requestedAt": {
         "type": "string",
         "format": "date-time",
-        "title": "Requested at"
+        "title": "Requested at",
+        "description": "When the cancellation was requested."
        },
        "effectiveDate": {
         "type": "string",
         "format": "date",
-        "title": "Effective date"
+        "title": "Effective date",
+        "description": "The date the cancellation takes effect."
        }
       }
      },
@@ -207,12 +212,14 @@
       "properties": {
        "withdrawalId": {
         "type": "string",
-        "title": "Withdrawal record"
+        "title": "Withdrawal record",
+        "description": "The withdrawal record that cancelled this appointment."
        },
        "withdrawnAt": {
         "type": "string",
         "format": "date-time",
-        "title": "Withdrawn at"
+        "title": "Withdrawn at",
+        "description": "When the appointment was withdrawn."
        }
       }
      }
