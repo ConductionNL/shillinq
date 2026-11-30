@@ -5,6 +5,7 @@
 // "Import readings" header action and the "Rate" bulk action. CnIndexPage
 // resolves them through `customComponents` in src/main.js.
 
+import { dispatchObjectsChanged } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
@@ -13,6 +14,9 @@ import { rateReadings } from './usageBilling.js'
 
 /**
  * Bulk action "Rate" on the meter readings page.
+ *
+ * The page reloads its rows afterwards, so a rated reading shows its status
+ * and amount at once.
  *
  * @param {object} scope The bulk scope, with `selectedIds`.
  * @return {Promise<{rated: number, failed: number}>|undefined} The counts.
@@ -25,6 +29,7 @@ export async function rateMeterReadings(scope) {
 	}
 	const outcome = await rateReadings(ids)
 	if (outcome.rated > 0) {
+		dispatchObjectsChanged({ register: 'shillinq', schema: 'MeterReading' })
 		showSuccess(
 			t('shillinq', '{count} readings rated.', { count: outcome.rated }),
 		)

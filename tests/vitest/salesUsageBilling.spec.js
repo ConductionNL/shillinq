@@ -17,6 +17,8 @@ const axiosMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
+const changedMock = vi.hoisted(() => vi.fn())
+vi.mock('@conduction/nextcloud-vue', () => ({ dispatchObjectsChanged: changedMock }))
 vi.mock('@nextcloud/vue/functions/dialog', () => ({
 	spawnDialog: vi.fn(() => Promise.resolve(null)),
 }))
@@ -79,6 +81,24 @@ describe('the Rate bulk action', () => {
 			'/index.php/apps/openregister/api/objects/r-1/transition',
 			{ action: 'rate', data: {} },
 		)
+	})
+
+	it('reloads the page rows once a reading is rated', async () => {
+		changedMock.mockReset()
+		axiosMock.post.mockResolvedValueOnce({ data: {} })
+
+		await rateMeterReadings({ selectedIds: ['r-1'] })
+
+		expect(changedMock).toHaveBeenCalledWith({ register: 'shillinq', schema: 'MeterReading' })
+	})
+
+	it('leaves the rows alone when nothing was rated', async () => {
+		changedMock.mockReset()
+		axiosMock.post.mockRejectedValueOnce(new Error('no plan'))
+
+		await rateMeterReadings({ selectedIds: ['r-1'] })
+
+		expect(changedMock).not.toHaveBeenCalled()
 	})
 
 	it('does nothing without a selection', async () => {
