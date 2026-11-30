@@ -6729,7 +6729,11 @@
         "Position": "Position",
         "Threshold {value}": "Threshold {value}",
         "days must be a whole number from 1 to 366": "days must be a whole number from 1 to 366",
-        "No administration selected": "No administration selected"
+        "No administration selected": "No administration selected",
+        "No one is assigned to a project this quarter": "No one is assigned to a project this quarter",
+        "High (>80%)": "High (>80%)",
+        "Average (50-80%)": "Average (50-80%)",
+        "Utilisation per person": "Utilisation per person"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
