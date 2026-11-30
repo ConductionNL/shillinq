@@ -199,7 +199,9 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 		await page.goto(APP + '/general-ledger')
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
-		await page.getByRole('button', { name: /^(Check ledger seal|Grootboekzegel controleren)$/i }).click({ timeout: 20_000 })
+		// A header action of an index page sits in its Actions menu.
+		await page.getByTestId('cn-actions').getByRole('button', { name: 'Actions' }).click({ timeout: 20_000 })
+		await page.getByRole('menuitem', { name: /^(Check ledger seal|Grootboekzegel controleren)$/i }).click()
 		const dialog = page.locator('[data-testid="ledger-seal-modal"]')
 		await expect(dialog).toBeVisible()
 		const outcome = page.locator(result.intact ? '[data-testid="ledger-seal-intact"]' : '[data-testid="ledger-seal-broken"]')
