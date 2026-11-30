@@ -2,17 +2,14 @@
 // SPDX-License-Identifier: EUPL-1.2
 // Copyright (C) 2026 Conduction B.V.
 //
-// check-manifest-budget.js — fails the build when the combined byte size of
-// src/manifest.json + src/manifest.d/*.json exceeds a defined budget
-// (shillinq-manifest-boot-payload-reduction, REQ-MBP-001). ALL of this JSON
-// is currently bundled synchronously into the `main` webpack chunk
-// (src/main.js: `import bundledManifest from './manifest.json'` +
-// `require.context('./manifest.d/', ...)`), so every byte here ships on
-// EVERY page load regardless of which feature area the user opens. This
-// script does not implement code-splitting (that is a larger, currently
-// undecided architecture change — see openspec/changes/
-// shillinq-manifest-boot-payload-reduction/design.md) — it only stops the
-// payload from silently growing further while that decision is pending.
+// check-manifest-budget.js — fails the build when the byte size of the
+// manifest JSON bundled into `main` (src/manifest.json + the generated
+// src/manifest.d.shell.json) exceeds a defined budget
+// (shillinq-manifest-boot-payload-reduction, REQ-MBP-001). Both files are
+// imported statically by src/main.js, so every byte here ships on EVERY page
+// load regardless of which feature area the user opens. The full
+// `manifest.d/*.json` fragments are lazy chunks (`require.context(...,
+// 'lazy')`) and are not counted; see the 2026-11-30 note below.
 //
 // Usage:
 //   node tests/check-manifest-budget.js
@@ -26,6 +23,7 @@
 
 const fs = require('fs')
 const path = require('path')
+const { generateShellDocument } = require('../scripts/generate-manifest-shell.js')
 
 const REPO_ROOT = path.resolve(__dirname, '..')
 const MANIFEST_PATH = path.join(REPO_ROOT, 'src', 'manifest.json')
@@ -260,35 +258,58 @@ const MANIFEST_D_DIR = path.join(REPO_ROOT, 'src', 'manifest.d')
 // chart-of-accounts choice.
 // 1,343,978 in all.
 // Raised to 1,350,700: 6,722 B of headroom, 0.50%.
-const DEFAULT_BUDGET_BYTES = 1_350_700
+//
+// Re-measured 2026-11-30 (the check measures what `main` ships): since the
+// lazy split of REQ-MBP-001 landed, src/main.js imports only
+// `src/manifest.json` and `src/manifest.d.shell.json` statically; each
+// `manifest.d/*.json` fragment is its own lazy chunk
+// (`require.context(..., 'lazy')`), fetched the first time a route of that
+// fragment opens. This check still summed every fragment, so it reported
+// 1,854,131 B against bytes that never ship on boot and stayed red for
+// growth it was not written to measure. It now sums the two files main.js
+// imports, the shell computed from manifest.d/ exactly as
+// scripts/generate-manifest-shell.js writes it (the generated file is
+// gitignored, so a stale copy on disk cannot hide growth). development
+// measured manifest.json 917,935 B + shell 154,517 B = 1,072,452 B.
+// Set to 1,077,800: 5,348 B of headroom, 0.50%, the ratio argued above.
+// The lazy fragments are no longer budgeted here; their growth costs a
+// visitor only when the feature area is opened.
+const DEFAULT_BUDGET_BYTES = 1_077_800
 
 /**
- * Sum the byte size of every regular file in a directory (non-recursive),
- * matching the require.context('./manifest.d/', false, /\.json$/) glob
- * shape used by src/main.js.
+ * Measure the manifest JSON that src/main.js bundles into the `main` webpack
+ * chunk: `manifest.json` as it sits on disk, plus the slim
+ * `manifest.d.shell.json` computed from `manifestDDir` byte for byte as
+ * scripts/generate-manifest-shell.js writes it. The full `manifest.d/*.json`
+ * fragments are lazy chunks and are not counted.
  *
- * @param {string} dir Directory to scan.
- * @return {number} Combined byte size of every *.json file in dir.
+ * @spec openspec/specs/manifest-boot-performance/spec.md#req-mbp-001
+ *
+ * @param {string} [manifestPath] Path of the base manifest.
+ * @param {string} [manifestDDir] Directory holding the manifest fragments.
+ * @return {{manifestBytes: number, shellBytes: number, total: number}} The boot payload in bytes.
  */
-function sumJsonFileSizes(dir) {
-	const entries = fs.readdirSync(dir, { withFileTypes: true })
-	let total = 0
-	for (const entry of entries) {
-		if (entry.isFile() && entry.name.endsWith('.json')) {
-			total += fs.statSync(path.join(dir, entry.name)).size
-		}
-	}
-	return total
+function measureBootPayload(manifestPath = MANIFEST_PATH, manifestDDir = MANIFEST_D_DIR) {
+	const manifestBytes = fs.statSync(manifestPath).size
+	const shell = generateShellDocument(manifestDDir)
+	const shellBytes = Buffer.byteLength(JSON.stringify(shell, null, '\t') + '\n', 'utf8')
+	return { manifestBytes, shellBytes, total: manifestBytes + shellBytes }
 }
 
+/**
+ * CLI entrypoint: compare the boot payload with the budget and exit 1 when
+ * it is over (or the manifest files are unreadable).
+ *
+ * @spec openspec/specs/manifest-boot-performance/spec.md#req-mbp-001
+ *
+ * @return {void}
+ */
 function main() {
 	const budget = Number(process.env.MANIFEST_BUDGET_BYTES) || DEFAULT_BUDGET_BYTES
 
-	let manifestSize
-	let fragmentsSize
+	let measured
 	try {
-		manifestSize = fs.statSync(MANIFEST_PATH).size
-		fragmentsSize = sumJsonFileSizes(MANIFEST_D_DIR)
+		measured = measureBootPayload()
 	} catch (err) {
 		console.error(
 			`[check-manifest-budget] could not read manifest files: ${err.message}`,
@@ -297,19 +318,19 @@ function main() {
 		return
 	}
 
-	const total = manifestSize + fragmentsSize
+	const { manifestBytes, shellBytes, total } = measured
 
 	console.log(
-		`[check-manifest-budget] manifest.json=${manifestSize}B manifest.d/=${fragmentsSize}B `
-			+ `total=${total}B budget=${budget}B`,
+		`[check-manifest-budget] manifest.json=${manifestBytes}B manifest.d.shell.json=${shellBytes}B `
+			+ `total=${total}B budget=${budget}B (lazy manifest.d/ fragments not counted)`,
 	)
 
 	if (total > budget) {
 		console.error(
-			`[check-manifest-budget] FAIL: combined manifest JSON (${total}B) exceeds the `
-				+ `${budget}B budget shipped in the main webpack chunk (REQ-MBP-001). Either trim `
-				+ `the added fragment(s), or raise MANIFEST_BUDGET_BYTES deliberately if the growth `
-				+ `is justified — re-measure with \`du -bc src/manifest.json src/manifest.d/*.json\`.`,
+			`[check-manifest-budget] FAIL: manifest JSON in the main webpack chunk (${total}B) exceeds the `
+				+ `${budget}B budget (REQ-MBP-001). Either trim manifest.json or the fragments' slim `
+				+ `menu/page data, or raise MANIFEST_BUDGET_BYTES deliberately if the growth is `
+				+ `justified, and re-state the headroom in this file.`,
 		)
 		process.exit(1)
 		return
@@ -318,4 +339,8 @@ function main() {
 	console.log('[check-manifest-budget] PASS')
 }
 
-main()
+if (require.main === module) {
+	main()
+}
+
+module.exports = { measureBootPayload, DEFAULT_BUDGET_BYTES }
