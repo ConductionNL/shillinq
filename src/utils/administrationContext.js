@@ -6,7 +6,7 @@
  * administration is named (name, else code, else id), the select options
  * built from the list.
  *
- * @spec openspec/specs/administration-context/spec.md
+ * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
  */
 
 import axios from '@nextcloud/axios'

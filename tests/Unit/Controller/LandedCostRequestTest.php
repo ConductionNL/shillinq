@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/inventory-landed-cost/spec.md
+ * @spec openspec/specs/inventory-accounting-correctness/spec.md
  *
  * @covers \OCA\Shillinq\Controller\LandedCostRequest
  *

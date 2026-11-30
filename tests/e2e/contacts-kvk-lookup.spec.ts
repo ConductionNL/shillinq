@@ -91,7 +91,8 @@ async function linkTheKvkSource(page: Page): Promise<void> {
  */
 async function captureSave(page: Page, schema: string): Promise<Array<Record<string, unknown>>> {
 	const posted: Array<Record<string, unknown>> = []
-	await page.route(`**/apps/openregister/api/objects/*/${schema}**`, (route: Route) => {
+	// The object store writes through /api/v1/objects/ now; match both paths.
+	await page.route(new RegExp(`/apps/openregister/api/(v1/)?objects/[^/]+/${schema}(/|\\?|$)`), (route: Route) => {
 		const request = route.request()
 		if (request.method() !== 'POST' && request.method() !== 'PUT') {
 			return route.fallback()
@@ -104,8 +105,8 @@ async function captureSave(page: Page, schema: string): Promise<Array<Record<str
 }
 
 /**
- * Open the index page's own create dialog. The button is labelled from the
- * schema ("Add …"), the dialog renders in a body-level portal.
+ * Open the index page's own create dialog. The dialog renders in a
+ * body-level portal.
  *
  * @param page The page.
  * @param path The index page.
@@ -113,7 +114,8 @@ async function captureSave(page: Page, schema: string): Promise<Array<Record<str
  */
 async function openCreateDialog(page: Page, path: string): Promise<Locator> {
 	await page.goto(path)
-	await page.getByRole('main').getByRole('button', { name: /^Add\b/i }).first().click()
+	// Labelled from the page's addLabel ("New supplier") or, without one, from the schema ("Add …").
+	await page.getByRole('main').getByRole('button', { name: /^(Add|New)\b/i }).first().click()
 	const dialog = page.getByRole('dialog').last()
 	await expect(dialog).toBeVisible({ timeout: 15_000 })
 	return dialog

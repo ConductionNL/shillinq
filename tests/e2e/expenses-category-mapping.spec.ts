@@ -26,7 +26,8 @@ import type { Page, Route } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 
-const OBJECTS = '**/apps/openregister/api/objects/shillinq'
+// The object store reads through /api/v1/objects/ now; match both paths.
+const OBJECTS = '/apps/openregister/api/(?:v1/)?objects/shillinq'
 const ADMINISTRATION = 'adm-kade'
 
 const SOFTWARE = {
@@ -55,7 +56,7 @@ const ACCOUNT_4340 = {
  * @param rows   The objects.
  */
 async function answer(page: Page, schema: string, rows: object[]): Promise<void> {
-	await page.route(`${OBJECTS}/${schema}**`, (route: Route) => {
+	await page.route(new RegExp(`${OBJECTS}/${schema}(/|\\?|$)`), (route: Route) => {
 		const request = route.request()
 		if (request.method() !== 'GET') {
 			return route.fallback()
@@ -107,6 +108,10 @@ test.describe('expenses-category-mapping — the account a receipt posts to', ()
 		await answer(page, 'ExpenseCategory', [SOFTWARE])
 
 		await page.goto(`/index.php/apps/shillinq/inkoop/expense-claims/${claim.id}`)
+		// The widget sits below the fold, and a detail grid cell mounts only near the screen.
+		const cell = page.getByRole('group', { name: 'claim-receipt-accounts' })
+		await expect(cell).toBeAttached({ timeout: 20_000 })
+		await cell.scrollIntoViewIfNeeded()
 
 		const row = page.getByTestId('claim-receipt-accounts-row').filter({ hasText: 'R-E2E-1' })
 		await expect(row).toBeVisible({ timeout: 20_000 })

@@ -55,6 +55,12 @@ import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 const APP = '/index.php/apps/shillinq'
 const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq'
 const HEADERS = { 'OCS-APIRequest': 'true' }
+
+// BbvAccountMapping requires programmeCode, autorisatieniveau, iv3Bucket and
+// bcfCompensable (lib/Settings/shillinq_register.json). These fixtures only care
+// about the task field (and, for BCF, the compensable share), so the rest carry
+// neutral valid values; without them OpenRegister answers 400 before any step runs.
+const MAPPING_REQUIRED = { programmeCode: '00-Bestuur', autorisatieniveau: 'programme', iv3Bucket: 'expenses', bcfCompensable: false } as const
 const BCF_ADMINISTRATION = `${UNIQUE_PREFIX}-BCF`
 const FIDO_ORGANISATION = `${UNIQUE_PREFIX}-FIDO`
 const CLAIM_QUARTER = '2026-Q3'
@@ -127,6 +133,7 @@ test.describe('public-sector-quarterly-returns: the BCF claim and the Fido quart
 				administrationId: BCF_ADMINISTRATION,
 				accountNumber,
 				taskField: '0.4',
+				...MAPPING_REQUIRED,
 				bcfCompensable: true,
 				compensablePercentage,
 			})
