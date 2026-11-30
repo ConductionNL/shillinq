@@ -8476,7 +8476,14 @@
         "returns this year": "aangiften dit jaar",
         "No BTW returns yet.": "Nog geen btw-aangiften.",
         "BTW balance per period": "Btw-saldo per periode",
-        "No BTW returns in the last two years": "Geen btw-aangiften in de afgelopen twee jaar"
+        "No BTW returns in the last two years": "Geen btw-aangiften in de afgelopen twee jaar",
+        "Exports this year": "Exports dit jaar",
+        "Recent exports": "Recente exports",
+        "No Iv3 export generated this year yet.": "Nog geen Iv3-export gegenereerd dit jaar.",
+        "quarterly Iv3 files generated for this year": "Iv3-kwartaalbestanden gegenereerd voor dit jaar",
+        "sent to Statistics Netherlands (submitted or accepted)": "verstuurd naar het CBS (ingediend of geaccepteerd)",
+        "accepted by Statistics Netherlands": "geaccepteerd door het CBS",
+        "rejected and waiting for a correction": "afgewezen, wacht op een correctie"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
