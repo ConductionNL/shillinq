@@ -230,7 +230,8 @@ final class ManualMatchServiceTest extends TestCase {
 	 * @spec openspec/specs/bookkeeping-bank-connectors/spec.md
 	 */
 	public function testALineSourceReadAsAnArrayIsStoredAsTextAgain(): void {
-		$this->store->setSchema('BankStatementLine')->patchObject(new ObjectPatch(objectId: 'line-devries', data: ['rawPayload' => ['amount' => -2420, 'remittanceInfo' => 'factuur sept']]));
+		$source = ['amount' => -2420, 'remittanceInfo' => 'factuur sept'];
+		$this->store->setSchema('BankStatementLine')->patchObject(new ObjectPatch(objectId: 'line-devries', data: ['rawPayload' => $source]));
 		$service = $this->service();
 		$service->matchInvoices(line: $service->findLine(lineId: 'line-devries'), targetIds: ['ap-dv7781'], actor: 'bookkeeper');
 

@@ -38,8 +38,8 @@ class RawPayloadTextTest extends TestCase {
 	public function testAnArrayBecomesLines(): void {
 		$text = RawPayloadText::fromSource(raw: ['amount' => 85, 'booked' => true, 'note' => null, 'party' => ['name' => 'Anna']]);
 
-		self::assertSame("amount: 85\nbooked: true\nnote: \nparty: {\"name\":\"Anna\"}", $text);
-		self::assertNull(json_decode($text, true));
+		self::assertSame(expected: "amount: 85\nbooked: true\nnote: \nparty: {\"name\":\"Anna\"}", actual: $text);
+		self::assertNull(actual: json_decode($text, true));
 
 	}//end testAnArrayBecomesLines()
 
@@ -49,10 +49,11 @@ class RawPayloadTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStringIsKeptUnlessItReadsAsJson(): void {
-		self::assertSame('amount: 5', RawPayloadText::fromSource(raw: ' {"amount":5}'));
-		self::assertSame('<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>', RawPayloadText::fromSource(raw: '<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>'));
-		self::assertSame('{not json', RawPayloadText::fromSource(raw: '{not json'));
-		self::assertSame('', RawPayloadText::fromSource(raw: null));
+		self::assertSame(expected: 'amount: 5', actual: RawPayloadText::fromSource(raw: ' {"amount":5}'));
+		$xml = '<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>';
+		self::assertSame(expected: $xml, actual: RawPayloadText::fromSource(raw: $xml));
+		self::assertSame(expected: '{not json', actual: RawPayloadText::fromSource(raw: '{not json'));
+		self::assertSame(expected: '', actual: RawPayloadText::fromSource(raw: null));
 
 	}//end testAStringIsKeptUnlessItReadsAsJson()
 
@@ -62,10 +63,10 @@ class RawPayloadTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testNeedsRewrite(): void {
-		self::assertTrue(RawPayloadText::needsRewrite(line: ['rawPayload' => ['amount' => 5]]));
-		self::assertFalse(RawPayloadText::needsRewrite(line: ['rawPayload' => 'amount: 5']));
-		self::assertFalse(RawPayloadText::needsRewrite(line: ['rawPayload' => null]));
-		self::assertFalse(RawPayloadText::needsRewrite(line: []));
+		self::assertTrue(condition: RawPayloadText::needsRewrite(line: ['rawPayload' => ['amount' => 5]]));
+		self::assertFalse(condition: RawPayloadText::needsRewrite(line: ['rawPayload' => 'amount: 5']));
+		self::assertFalse(condition: RawPayloadText::needsRewrite(line: ['rawPayload' => null]));
+		self::assertFalse(condition: RawPayloadText::needsRewrite(line: []));
 
 	}//end testNeedsRewrite()
 }//end class
