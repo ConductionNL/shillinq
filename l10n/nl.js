@@ -8879,7 +8879,14 @@ OC.L10N.register(
         "Z Report Total": "Totaal Z-rapport",
         "Threshold {value}": "Drempelbedrag {value}",
         "days must be a whole number from 1 to 366": "days moet een geheel getal van 1 tot en met 366 zijn",
-        "No administration selected": "Geen administratie geselecteerd"
+        "No administration selected": "Geen administratie geselecteerd",
+        "Exports this year": "Exports dit jaar",
+        "Recent exports": "Recente exports",
+        "No Iv3 export generated this year yet.": "Nog geen Iv3-export gegenereerd dit jaar.",
+        "quarterly Iv3 files generated for this year": "Iv3-kwartaalbestanden gegenereerd voor dit jaar",
+        "sent to Statistics Netherlands (submitted or accepted)": "verstuurd naar het CBS (ingediend of geaccepteerd)",
+        "accepted by Statistics Netherlands": "geaccepteerd door het CBS",
+        "rejected and waiting for a correction": "afgewezen, wacht op een correctie"
     },
     "nplurals=2; plural=(n != 1);"
 )
