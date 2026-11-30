@@ -46,7 +46,7 @@ interface XbrlTaxonomyLookupInterface {
 	 *
 	 * @return array<string, mixed>|null The taxonomy record.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function effectiveFor(string $entryPoint, string $start, string $end): ?array;
 }//end interface

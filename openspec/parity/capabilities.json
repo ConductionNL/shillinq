@@ -2610,7 +2610,7 @@
 				"requirement": [
 					"openspec/specs/bookkeeping-three-way-matching-engine :: Automated line-level 3-way matching within tolerance (REQ-TWM-001)",
 					"openspec/specs/bookkeeping-purchase-order-3way :: REQ-PO3W-005: Exception workflow for price deviation",
-					"openspec/changes/purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way :: A matched supplier invoice above a threshold runs on an approval chain before payment (REQ-PAD-004)"
+					"openspec/changes/archive/2026-11-30-purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way :: A matched supplier invoice above a threshold runs on an approval chain before payment (REQ-PAD-004)"
 				],
 				"plan": "purchasing-approval-delegation"
 			},
@@ -2921,7 +2921,7 @@
 				"spec": "openspec/specs/bookkeeping-purchase-order-core",
 				"requirement": [
 					"openspec/specs/bookkeeping-purchase-order-core :: Create purchase order with amount-threshold approval chain (REQ-POC-001)",
-					"openspec/changes/purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way :: Purchase order approval runs on OpenRegister's approval chain (REQ-PAD-001)"
+					"openspec/changes/archive/2026-11-30-purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way :: Purchase order approval runs on OpenRegister's approval chain (REQ-PAD-001)"
 				],
 				"plan": "purchasing-approval-delegation"
 			},
@@ -3651,7 +3651,7 @@
 				"reachedOn": "nothing reaches it: the Submit button on VATReturnDetail is an OpenRegister lifecycle transition that changes a status, it sends nothing",
 				"owner": "ConductionNL/shillinq",
 				"change": "tax-digipoort-filing",
-				"requirement": "openspec/changes/tax-digipoort-filing/specs/bookkeeping-vat-btw-filing :: A VAT return is filed through its XBRL instance (REQ-TDF-001)"
+				"requirement": "openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-vat-btw-filing :: A VAT return is filed through its XBRL instance (REQ-TDF-001)"
 			},
 			"screen": {
 				"canvas": "design-system",
@@ -4171,8 +4171,8 @@
 				"owner": "ConductionNL/shillinq",
 				"change": "tax-digipoort-filing",
 				"requirement": [
-					"openspec/changes/tax-digipoort-filing/specs/bookkeeping-vat-btw-filing :: A VAT return is filed through its XBRL instance (REQ-TDF-001)",
-					"openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting :: Annual accounts produce their KvK XBRL instance (REQ-TDF-002)"
+					"openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-vat-btw-filing :: A VAT return is filed through its XBRL instance (REQ-TDF-001)",
+					"openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting :: Annual accounts produce their KvK XBRL instance (REQ-TDF-002)"
 				]
 			},
 			"screen": {
@@ -6865,7 +6865,7 @@
 				"readOn": "2026-09-26",
 				"reachedOn": "nothing",
 				"change": "purchasing-approval-delegation",
-				"requirement": "openspec/changes/purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way :: An approver hands a pending approval to a colleague (REQ-PAD-002)"
+				"requirement": "openspec/changes/archive/2026-11-30-purchasing-approval-delegation/specs/bookkeeping-purchase-order-3way :: An approver hands a pending approval to a colleague (REQ-PAD-002)"
 			},
 			"screen": {
 				"canvas": "design-system",

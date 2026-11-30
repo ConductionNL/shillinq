@@ -31,7 +31,7 @@ use XMLWriter;
  * schema) is decided by the builder that calls it; this class only writes the
  * document, with `XMLWriter` as the other generators do.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md
  */
 final class XbrlInstanceWriter {
 
@@ -80,7 +80,7 @@ final class XbrlInstanceWriter {
 	 *
 	 * @throws InvalidArgumentException When a fact's prefix has no namespace.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public static function write(array $header, array $facts): string {
 		self::assertNamespaced(facts: $facts, namespaces: $header['namespaces']);
@@ -119,7 +119,7 @@ final class XbrlInstanceWriter {
 	 *
 	 * @return array<string,mixed> The instance record.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public static function record(array $identity, string $xml): array {
 		return $identity + [
@@ -202,7 +202,7 @@ final class XbrlInstanceWriter {
 	 *
 	 * @return array<string,string> Prefix to namespace URI.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public static function namespaces(?array $taxonomy, array $defaults): array {
 		$namespaces = $defaults;
@@ -223,7 +223,7 @@ final class XbrlInstanceWriter {
 	 *
 	 * @return string|null The schema URL.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.2
 	 */
 	public static function schemaRef(?array $taxonomy, string $entryPoint): ?string {
 		$ref = (($taxonomy['schemaRefs'] ?? [])[$entryPoint] ?? null);

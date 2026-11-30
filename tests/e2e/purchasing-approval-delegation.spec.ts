@@ -41,7 +41,7 @@
  * @e2e purchasing-approval-delegation::requester-refused-on-own-order
  * @e2e purchasing-approval-delegation::controller-approves-large-matched-invoice
  * @e2e purchasing-approval-delegation::hand-approval-to-colleague
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md
  */
 
 import type { Browser, Page } from '@playwright/test'

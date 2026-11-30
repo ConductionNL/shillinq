@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.1
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -187,7 +187,7 @@ final class TaxDigipoortFilingFragmentTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.1
 	 */
 	public function testTheSeedTaxonomyIsEffectiveForTheOb2026AndKvk2025Periods(): void {
 		$rows = array_values(array_filter(

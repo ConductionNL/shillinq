@@ -22,7 +22,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
  */
 
 declare(strict_types=1);
@@ -63,7 +63,7 @@ class PurchaseOrderApprovalTiers {
 	 *
 	 * @return array<string,mixed> The chain declaration.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
 	 */
 	public function chain(): array {
 		if (is_file($this->fragmentPath) === false) {
@@ -91,7 +91,7 @@ class PurchaseOrderApprovalTiers {
 	 *
 	 * @return array<int,array{role:string,order:int}> The ordered roles.
 	 *
-	 * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
 	 */
 	public function rolesFor(int $cents): array {
 		if ($cents <= 0) {

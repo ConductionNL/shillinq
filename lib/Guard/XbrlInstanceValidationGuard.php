@@ -34,7 +34,7 @@ use OCA\Shillinq\Kernel\Contracts\XbrlTaxonomyLookupInterface;
  * RegisterRequiresGuardAdapter turns into a deny carrying its message; any
  * other failure (the taxonomy cannot be read) denies too, fail-closed.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-an-instance-is-validated-against-its-entry-point-before-submission-req-tdf-003
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-an-instance-is-validated-against-its-entry-point-before-submission-req-tdf-003
  */
 class XbrlInstanceValidationGuard {
 
@@ -44,7 +44,7 @@ class XbrlInstanceValidationGuard {
 	 * @param XbrlTaxonomyLookupInterface $taxonomies Finds the taxonomy effective for the period.
 	 * @param XbrlInstanceCheckInterface  $check      Lists the failing items.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function __construct(
 		private readonly XbrlTaxonomyLookupInterface $taxonomies,
@@ -61,7 +61,7 @@ class XbrlInstanceValidationGuard {
 	 *
 	 * @throws PostingRefusedException Naming every failing item.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-2.1
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-2.1
 	 */
 	public function requireValidInstance(array $instance): bool {
 		$taxonomy = $this->taxonomies->effectiveFor(

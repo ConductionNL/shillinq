@@ -20,7 +20,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/enforced-schema-authorization/tasks.md#task-2.4
- * @spec openspec/changes/purchasing-approval-delegation/tasks.md#task-1.3
+ * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-1.3
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

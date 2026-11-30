@@ -50,7 +50,7 @@ interface SbrFilingFileStoreInterface {
 	 *
 	 * @throws RuntimeException When no user is signed in or the folder is taken by a file.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
 	public function store(string $administrationId, string $fileName, string $content): string;
 }//end interface

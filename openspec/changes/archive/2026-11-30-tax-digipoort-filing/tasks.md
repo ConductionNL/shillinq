@@ -26,6 +26,7 @@
 
 ## 5. Platform request
 
-- [ ] 5.1 Open an issue on ConductionNL/integriq for a Digipoort/SBR connector under `digipoort-sbr` with the proposed event contract, linking this change. Verify: the issue link is in the PR body; the text is shown to Ruben before it is posted.
+- [x] 5.1 Open an issue on ConductionNL/integriq for a Digipoort/SBR connector under `digipoort-sbr` with the proposed event contract, linking this change. Verify: the issue link is in the PR body; the text is shown to Ruben before it is posted.
+  - Done (30 Nov 2026): integriq already carries the connector, so no issue was posted: its change `connectors-digipoort-sbr-filing` was built in ConductionNL/integriq#3601 (`SbrFilingConsumer` takes the `nl.conduction.sbr.filing.requested` CloudEvent shillinq raises, `SbrFilingService` delivers through `WusDigipoortProvider` or the log provider, `SbrFilingStatusJob` reports the status back), and `digipoort-sbr` is in integriq's catalogue (integriq#3866). Posting was cleared by the 29 Nov 23:40Z decision (option (a)); a duplicate request would only restate shipped work.
 
 Quality reminders (not tracked as tasks): `composer check:strict` once before push, `@spec openspec/changes/tax-digipoort-filing/tasks.md#task-N` on every new method, Dutch and English strings for every label and message.

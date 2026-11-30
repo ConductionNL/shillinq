@@ -37,7 +37,7 @@ use RuntimeException;
  * schema is the taxonomy's `schemaRefs` entry for `kvk-jaarrekening:<size
  * class>`, else for `kvk-jaarrekening`.
  *
- * @spec openspec/changes/tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-annual-accounts-produce-their-kvk-xbrl-instance-req-tdf-002
+ * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-annual-accounts-produce-their-kvk-xbrl-instance-req-tdf-002
  */
 class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 
@@ -90,7 +90,7 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 	 * @param SbrRecords         $records    Reads the statement and writes the instance.
 	 * @param XbrlTaxonomyLookup $taxonomies Finds the taxonomy effective for the year.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public function __construct(
 		private readonly SbrRecords $records,
@@ -110,7 +110,7 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the statement has no id or no reporting period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public function build(array $statement, string $administrationId): array {
 		$statementId = trim((string) ($statement['id'] ?? ($statement['@self']['id'] ?? '')));
@@ -168,7 +168,7 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 	 *
 	 * @throws RuntimeException When the statement has no reporting period.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public function instance(array $statement, array $administration, ?array $taxonomy, array $mappings=[]): array {
 		$period = self::period(statement: $statement);
@@ -294,7 +294,7 @@ class AnnualAccountsXbrlBuilder implements AnnualAccountsXbrlBuilderInterface {
 	 *
 	 * @return array<string,int> The amounts.
 	 *
-	 * @spec openspec/changes/tax-digipoort-filing/tasks.md#task-1.3
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-1.3
 	 */
 	public static function amounts(array $statement): array {
 		$balance = self::figures(value: ($statement['balanceSheet'] ?? []));
