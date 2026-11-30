@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Service;
 
 use DateInterval;
 use DateTimeImmutable;
+use DateTimeInterface;
 use OCP\IUserManager;
 use Psr\Log\LoggerInterface;
 
@@ -216,6 +217,8 @@ class ProjectUtilisation {
 	 * @param string $until Last day.
 	 *
 	 * @return integer The number of weekdays.
+	 *
+	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md
 	 */
 	public static function weekdays(string $from, string $until): int {
 		$day  = new DateTimeImmutable($from);
@@ -231,6 +234,60 @@ class ProjectUtilisation {
 
 		return $days;
 	}//end weekdays()
+
+	/**
+	 * The calendar quarter a day falls in.
+	 *
+	 * @param DateTimeInterface $day The day.
+	 *
+	 * @return array{0:string,1:string} First and last day.
+	 *
+	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md
+	 */
+	public function quarterOf(DateTimeInterface $day): array {
+		$month = (intdiv(((int)$day->format('n') - 1), 3) * 3) + 1;
+		$first = DateTimeImmutable::createFromInterface($day)->setDate(year: (int)$day->format('Y'), month: $month, day: 1);
+
+		return [$first->format('Y-m-d'), $first->modify('+2 months')->format('Y-m-t')];
+	}//end quarterOf()
+
+	/**
+	 * A period of two strict `YYYY-MM-DD` dates, from not after until and at
+	 * most `$maxDays` days long; null otherwise.
+	 *
+	 * @param string  $from    First day.
+	 * @param string  $until   Last day.
+	 * @param integer $maxDays The longest period in days.
+	 *
+	 * @return array{0:string,1:string}|null First and last day.
+	 *
+	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md
+	 */
+	public function period(string $from, string $until, int $maxDays): ?array {
+		$first = self::strictDate(value: $from);
+		$last  = self::strictDate(value: $until);
+		if ($first === null || $last === null || $first > $last || $first->diff($last)->days >= $maxDays) {
+			return null;
+		}
+
+		return [$from, $until];
+	}//end period()
+
+	/**
+	 * A strict `YYYY-MM-DD` date, null otherwise.
+	 *
+	 * @param string $value The raw value.
+	 *
+	 * @return DateTimeImmutable|null The date.
+	 */
+	private static function strictDate(string $value): ?DateTimeImmutable {
+		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
+		if ($date === false || $date->format('Y-m-d') !== $value) {
+			return null;
+		}
+
+		return $date;
+	}//end strictDate()
 
 	/**
 	 * A person's display name, their id when the account is unknown.

@@ -61,7 +61,11 @@ final class ProjectUtilisationControllerTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->utilisation = $this->createMock(ProjectUtilisation::class);
+		// Only the read is stubbed; the period rules are the real ones.
+		$this->utilisation = $this->getMockBuilder(ProjectUtilisation::class)
+			->disableOriginalConstructor()
+			->onlyMethods(['between'])
+			->getMock();
 		$this->context     = $this->createMock(AdministrationContextServiceInterface::class);
 
 	}//end setUp()
@@ -141,13 +145,16 @@ final class ProjectUtilisationControllerTest extends TestCase {
 	 */
 	public function testAMalformedPeriodIsRefused(): void {
 		$this->context->method('currentUserId')->willReturn('alice');
+		// A valid administration, so only the period can refuse.
+		$this->context->method('buildContext')->willReturn(['activeAdministrationId' => 'ADM-001']);
+		$this->context->method('canAccess')->willReturn(true);
 		$this->utilisation->expects(self::never())->method('between');
 
 		$cases = [
 			['from' => '2026-02-30', 'to' => '2026-03-31'],
 			['from' => '2026-03-31', 'to' => '2026-01-01'],
 			['from' => '2026-01-01'],
-			['from' => '2026-01-01', 'to' => '2027-01-01'],
+			['from' => '2026-01-01', 'to' => '2027-01-02'],
 			['from' => '01-01-2026', 'to' => '2026-03-31'],
 		];
 		foreach ($cases as $params) {

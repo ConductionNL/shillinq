@@ -33,7 +33,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DateTimeImmutable;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Service\ProjectUtilisation;
@@ -91,7 +90,8 @@ class ProjectUtilisationController extends Controller {
 
 		$period = $this->period();
 		if ($period === null) {
-			return new Http\JSONResponse(['error' => 'from and to must be YYYY-MM-DD dates, from not after to, at most 366 days apart'], Http::STATUS_BAD_REQUEST);
+			$message = 'from and to must be YYYY-MM-DD dates, from not after to, at most 366 days apart';
+			return new Http\JSONResponse(['error' => $message], Http::STATUS_BAD_REQUEST);
 		}
 
 		$administrationId = trim((string)$this->request->getParam('administrationId', ''));
@@ -119,44 +119,9 @@ class ProjectUtilisationController extends Controller {
 		$from = trim((string)$this->request->getParam('from', ''));
 		$to   = trim((string)$this->request->getParam('to', ''));
 		if ($from === '' && $to === '') {
-			return $this->currentQuarter();
+			return $this->utilisation->quarterOf(day: $this->time->now());
 		}
 
-		$first = self::date(value: $from);
-		$last  = self::date(value: $to);
-		if ($first === null || $last === null || $first > $last || $first->diff($last)->days >= self::MAX_DAYS) {
-			return null;
-		}
-
-		return [$first->format('Y-m-d'), $last->format('Y-m-d')];
+		return $this->utilisation->period(from: $from, until: $to, maxDays: self::MAX_DAYS);
 	}//end period()
-
-	/**
-	 * The current calendar quarter.
-	 *
-	 * @return array{0:string,1:string} First and last day.
-	 */
-	private function currentQuarter(): array {
-		$now   = DateTimeImmutable::createFromInterface($this->time->now());
-		$month = (intdiv(((int)$now->format('n') - 1), 3) * 3) + 1;
-		$first = $now->setDate(year: (int)$now->format('Y'), month: $month, day: 1);
-
-		return [$first->format('Y-m-d'), $first->modify('+2 months')->format('Y-m-t')];
-	}//end currentQuarter()
-
-	/**
-	 * A strict `YYYY-MM-DD` date, null otherwise.
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return DateTimeImmutable|null The date.
-	 */
-	private static function date(string $value): ?DateTimeImmutable {
-		$date = DateTimeImmutable::createFromFormat('!Y-m-d', $value);
-		if ($date === false || $date->format('Y-m-d') !== $value) {
-			return null;
-		}
-
-		return $date;
-	}//end date()
 }//end class

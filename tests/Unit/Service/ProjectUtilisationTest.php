@@ -63,9 +63,7 @@ final class ProjectUtilisationTest extends TestCase {
 			->willReturn($entries);
 
 		$users = $this->createMock(IUserManager::class);
-		$users->method('getDisplayName')->willReturnCallback(
-			static fn (string $uid): ?string => ($uid === 'anna' ? 'Anna de Vries' : null)
-		);
+		$users->method('getDisplayName')->willReturnMap([['anna', 'Anna de Vries'], ['bram', null]]);
 
 		return new ProjectUtilisation(
 			new ShillinqRegister($config, $objects),
@@ -125,6 +123,22 @@ final class ProjectUtilisationTest extends TestCase {
 		self::assertSame([], $result['utilisation']);
 
 	}//end testAbsentHoursAreNotZero()
+
+	/**
+	 * Quarters and periods.
+	 *
+	 * @return void
+	 */
+	public function testQuarterAndPeriod(): void {
+		$service = $this->getMockBuilder(ProjectUtilisation::class)->disableOriginalConstructor()->onlyMethods(['between'])->getMock();
+		self::assertSame(['2026-10-01', '2026-12-31'], $service->quarterOf(new \DateTimeImmutable('2026-11-30')));
+		self::assertSame(['2026-01-01', '2026-03-31'], $service->quarterOf(new \DateTimeImmutable('2026-01-01')));
+		self::assertSame(['2026-01-01', '2026-01-31'], $service->period('2026-01-01', '2026-01-31', 366));
+		self::assertNull($service->period('2026-01-31', '2026-01-01', 366));
+		self::assertNull($service->period('2026-1-1', '2026-01-31', 366));
+		self::assertNull($service->period('2026-01-01', '2027-01-02', 366));
+
+	}//end testQuarterAndPeriod()
 
 	/**
 	 * Weekdays are Monday to Friday, both ends inclusive.
