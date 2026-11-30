@@ -33,8 +33,7 @@
  * post-migration step, ahead of InitializeSettings.
  *
  * OBJECT ROWS. `openregister_objects.schema` may carry either the schema id or
- * the schema slug (the sibling RetireSubsidieSchema step matches on both for
- * exactly this reason). Id-bearing rows need nothing — the id does not change.
+ * the schema slug. Id-bearing rows need nothing — the id does not change.
  * Slug-bearing rows are rewritten to the new slug here.
  *
  * SAFETY. Idempotent, non-destructive and fail-soft:

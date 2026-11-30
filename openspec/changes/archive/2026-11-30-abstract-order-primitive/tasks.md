@@ -135,7 +135,7 @@
       `appinfo/info.xml` after the live end-to-end verification above proved it
       non-destructive + idempotent across all three source types. It runs after
       `InitializeSettings` (which imports OrderPrimitive) and before any retire step.
-- [ ] **RetireSubsidieSchema STILL HELD** (deliberately). It DELETES folded Subsidie
+- DROPPED (decision 30 Nov 2026 02:45Z, coordinator delegated by Ruben, option (b)): the step and its tests are removed; no folded Subsidie row is ever deleted. Was: **RetireSubsidieSchema STILL HELD** (deliberately). It DELETES folded Subsidie
       rows, so it must lag the fold by at least one release to leave a rollback
       window on a folded instance; and it still carries the limit=>0 dead-read bug
       (issue #382, RetireSubsidieSchema.php:265) that would make it a silent no-op.
@@ -152,21 +152,30 @@
       schema references now resolve (Order exists; OrderLine/Payment already
       existed from the earlier partial build, unpopulated by this change's
       fold — see zz-order-base.json's updated description).
-- [ ] Type-aware detail page / widget work, retiring the bespoke Subsidie/PO/
+- DROPPED (decision 30 Nov 2026 02:45Z, coordinator delegated by Ruben, option (b)): the bespoke Subsidie/PO/DBA pages stay, they edit the records. Was: Type-aware detail page / widget work, retiring the bespoke Subsidie/PO/
       DBA pages: **NOT built in this pass**. Out of scope for this wave — the
       manifest fix only makes the existing page's schema references resolve;
       it does not verify the frontend renders correctly, nor does it retire
       any existing page.
-- [ ] menu-layout: remove the 6 subsidie + PO + DBA nav entries: **NOT done**.
+- DROPPED (decision 30 Nov 2026 02:45Z, coordinator delegated by Ruben, option (b)): the nav entries stay. Was: menu-layout: remove the 6 subsidie + PO + DBA nav entries: **NOT done**.
       The old nav entries are untouched; removing them without confirming the
       new workspace actually renders would strand users (same caution the
       original proposal.md called for).
 
 ## Phase 4 — Compliance + cleanup
-- [ ] Re-point subsidie/PO compliance providers to Order (preserve rule ids):
+- DROPPED (decision 30 Nov 2026 02:45Z, coordinator delegated by Ruben, option (b)): the compliance providers keep reading the records. Was: Re-point subsidie/PO compliance providers to Order (preserve rule ids):
       **NOT done** in this pass.
 - [x] Retire the duplicate Subsidie schema (add-shillinq-bookkeeping-
       operations.json): already done by the prereq
       `consolidate-order-subsidie-collisions` change (verified: that file's
       Subsidie entry is gone; its 11 OTHER, unrelated schemas — VatReturn,
       IcpStatement, VatCorrection, etc. — correctly remain).
+
+## Closing (30 Nov 2026)
+- [x] Narrowed per the decision of 30 Nov 2026 02:45Z (option (b)): PurchaseOrder,
+      Subsidie and DBAOpdracht stay the records their services write and read;
+      OrderPrimitive is the read-only unified index FoldIntoOrder fills (Phase 1/2).
+      Phase 3/4 and RetireSubsidieSchema are dropped; `RetireSubsidieSchema.php`
+      and its two test classes are removed and the info.xml hold comment says why.
+      No data is deleted. Spec REQ-ORD-001/002 reworded to the narrowed scope and
+      synced into `openspec/specs/order-primitive/spec.md`.

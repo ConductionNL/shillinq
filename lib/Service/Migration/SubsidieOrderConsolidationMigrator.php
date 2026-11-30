@@ -30,8 +30,8 @@
  * `Subsidie` slug untouched, so there are no orphaned duplicate-schema objects
  * to move. {@see subsidieMigrationRequired()} returns false for this reason.
  * (The separate downstream fold of Subsidie onto Grant/Order is owned by the
- * `abstract-order-primitive` change's FoldIntoOrder / RetireSubsidieSchema
- * repair steps — out of scope here.)
+ * `abstract-order-primitive` change's FoldIntoOrder
+ * repair step — out of scope here.)
  *
  * ## Order → BookingOrder is a rename
  *
@@ -44,12 +44,12 @@
  *
  * The LIVE re-point of persisted `Order` objects to `BookingOrder` against a
  * running OpenRegister — and its interaction with the already-registered
- * FoldIntoOrder / RetireSubsidieSchema repair steps — is verified on a live
+ * FoldIntoOrder repair step — is verified on a live
  * import (the spec marks the full register migration `@e2e exclude … verified
  * on a live import`). This class is the buildable, unit-tested half; wiring the
  * live re-point as its own repair step is deferred so it cannot run untested
- * against — and never risk — the regulatory Subsidie data those sibling steps
- * also touch.
+ * against — and never risk — the regulatory Subsidie data that sibling step
+ * also reads.
  *
  * @category Service
  * @package  OCA\Shillinq\Service\Migration
