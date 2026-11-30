@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\StatementIntakeServiceInterface;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\RawPayloadText;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -183,7 +184,7 @@ class StatementIntakeService implements StatementIntakeServiceInterface {
 			'administrationId' => $administrationId,
 			'counterpartyName' => (string)($line['counterpartyName'] ?? ''),
 			'counterpartyIban' => (string)($line['counterpartyIban'] ?? ''),
-			'rawPayload' => (string)json_encode($line['raw'] ?? $line),
+			'rawPayload' => RawPayloadText::of(raw: ($line['raw'] ?? $line)),
 		];
 		$optional = [
 			'endToEndRef' => $ref,

@@ -45,6 +45,7 @@ use OCA\Shillinq\Kernel\Contracts\ManualMatchServiceInterface;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\RawPayloadText;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Kernel\Exception\ManualMatchRefusedException;
@@ -683,6 +684,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 		);
 
 		$lineUuid = (string)($line['id'] ?? '');
+		$this->rewriteRawPayload(line: $line, lineUuid: $lineUuid);
 		$this->transitions->run(objectId: $lineUuid, action: 'mark-matched');
 		$this->scoped(schema: 'BankStatementLine')->patchObject(
 			new ObjectPatch(
@@ -700,6 +702,32 @@ class ManualMatchService implements ManualMatchServiceInterface {
 		return array_merge(($stored ?? $payload), ['id' => $matchId]);
 
 	}//end writeConfirmedMatch()
+
+	/**
+	 * Store a line's source as text again when OpenRegister read it back as an
+	 * array, so the transition and patch that follow pass the declared
+	 * `rawPayload` string type (lines imported before RawPayloadText).
+	 *
+	 * @param array<string,mixed> $line     The line as read.
+	 * @param string              $lineUuid The line uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-bank-connectors/spec.md
+	 */
+	private function rewriteRawPayload(array $line, string $lineUuid): void {
+		if (RawPayloadText::needsRewrite(line: $line) === false) {
+			return;
+		}
+
+		$this->scoped(schema: 'BankStatementLine')->patchObject(
+			new ObjectPatch(
+				objectId: $lineUuid,
+				data: ['rawPayload' => RawPayloadText::of(raw: $line['rawPayload'])]
+			)
+		);
+
+	}//end rewriteRawPayload()
 
 	/**
 	 * Refuse a line that is already matched or sits on a closed statement.
