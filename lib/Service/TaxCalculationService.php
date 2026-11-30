@@ -37,6 +37,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -305,8 +306,8 @@ class TaxCalculationService {
 	 * @return array<int,string> Unique jurisdiction codes.
 	 */
 	private function observedJurisdictions(DeferredTaxRun $run): array {
-		$diffs = $this->store(schema: 'TemporaryDifference')
-			->findAll(['filters' => $run->periodFilters()]);
+		$diffs = ObjectRows::all(rows: $this->store(schema: 'TemporaryDifference')
+			->findAll(['filters' => $run->periodFilters()]));
 
 		$jurisdictions = [];
 		foreach ($diffs as $diff) {
@@ -548,8 +549,8 @@ class TaxCalculationService {
 		$effectiveYear = (int)substr($run->effectiveDate, 0, 4);
 
 		// Fetch all TemporaryDifference records for this jurisdiction.
-		$diffs = $this->store(schema: 'TemporaryDifference')
-			->findAll(['filters' => $run->jurisdictionFilters()]);
+		$diffs = ObjectRows::all(rows: $this->store(schema: 'TemporaryDifference')
+			->findAll(['filters' => $run->jurisdictionFilters()]));
 
 		foreach ($diffs as $diff) {
 			if (((int)($diff['expectedReversalYear'] ?? 0)) >= $effectiveYear) {
@@ -937,7 +938,7 @@ class TaxCalculationService {
 		$data = $row;
 		unset($data['slug']);
 
-		$existing = $this->store(schema: $schema)->findAll(['filters' => ['slug' => $row['slug']]]);
+		$existing = ObjectRows::all(rows: $this->store(schema: $schema)->findAll(['filters' => ['slug' => $row['slug']]]));
 		$id = null;
 		if (empty($existing) === false) {
 			$id = ($existing[0]['id'] ?? ($existing[0]['@self']['id'] ?? null));

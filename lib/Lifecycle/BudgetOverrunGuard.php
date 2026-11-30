@@ -39,6 +39,7 @@ namespace OCA\Shillinq\Lifecycle;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BegrotingswijzigingStackerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -163,8 +164,8 @@ class BudgetOverrunGuard {
 	 */
 	private function postedDebits(BudgetPostCheck $check): float {
 		$glLines = $this->toRows(
-			rows: $this->objectService->setRegister($check->register)->setSchema('GLLine')
-				->findAll(['filters' => ['taskFieldCode' => $check->taskFieldCode, 'side' => 'debit']])
+			rows: ObjectRows::all(rows: $this->objectService->setRegister($check->register)->setSchema('GLLine')
+				->findAll(['filters' => ['taskFieldCode' => $check->taskFieldCode, 'side' => 'debit']]))
 		);
 		$alreadyPostedCents = 0;
 		foreach ($glLines as $line) {

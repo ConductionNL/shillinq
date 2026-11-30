@@ -46,6 +46,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -285,10 +286,10 @@ class EuExpenditureGuard {
 			return null;
 		}
 
-		$projects = $this->objectService
+		$projects = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('EuProject')
-			->findAll(['filters' => ['id' => $euProjectId], 'limit' => 1]);
+			->findAll(['filters' => ['id' => $euProjectId], 'limit' => 1]));
 
 		foreach ($projects as $project) {
 			if (is_array($project) === true && isset($project['fonds']) === true) {
@@ -308,10 +309,10 @@ class EuExpenditureGuard {
 	 * @return bool True when an active EligibilityRule lists the category.
 	 */
 	private function isCostCategoryEligible(string $fonds, string $costCategory): bool {
-		$rules = $this->objectService
+		$rules = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('EligibilityRule')
-			->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]);
+			->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]));
 
 		foreach ($rules as $rule) {
 			if (is_array($rule) === false) {
@@ -339,10 +340,10 @@ class EuExpenditureGuard {
 	 */
 	private function resolveRequiredEvidence(?string $fonds, string $costCategory): array {
 		if ($fonds !== null) {
-			$rules = $this->objectService
+			$rules = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->resolveRegister())
 				->setSchema('EligibilityRule')
-				->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]);
+				->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]));
 
 			foreach ($rules as $rule) {
 				if (is_array($rule) === false) {
@@ -370,10 +371,10 @@ class EuExpenditureGuard {
 	 * @return array<string> The present document-type enums.
 	 */
 	private function resolvePresentDocumentTypes(string $euExpenditureId): array {
-		$documents = $this->objectService
+		$documents = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('SupportingDocument')
-			->findAll(['filters' => ['euExpenditureId' => $euExpenditureId]]);
+			->findAll(['filters' => ['euExpenditureId' => $euExpenditureId]]));
 
 		$types = [];
 		foreach ($documents as $document) {

@@ -52,6 +52,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ServiceReceiptServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -538,12 +539,12 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 */
 	private function acceptedReceiptIds(string $administrationId): array {
 		$acceptedReceiptIds = [];
-		$receipts = $this->records()->findAll(
+		$receipts = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_SVC_RECEIPT,
 			filters: [
 				'administrationId' => $administrationId,
 			]
-		);
+		));
 		foreach ($receipts as $receiptRow) {
 			$id = (string)($receiptRow['id'] ?? ($receiptRow['@self']['id'] ?? ''));
 			if ((string)($receiptRow['statusCode'] ?? '') === 'accepted' && $id !== '') {
@@ -564,12 +565,12 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 */
 	private function receivedQuantities(string $administrationId, array $acceptedReceiptIds): ReceivedQuantities {
 		$received = new ReceivedQuantities();
-		$allReceiptLines = $this->records()->findAll(
+		$allReceiptLines = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_SVC_RECEIPT_LINE,
 			filters: [
 				'administrationId' => $administrationId,
 			]
-		);
+		));
 		foreach ($allReceiptLines as $receiptLine) {
 			if (isset($acceptedReceiptIds[(string)($receiptLine['serviceReceiptId'] ?? '')]) === true) {
 				$received->add(poLineId: (string)($receiptLine['poLineId'] ?? ''), quantityAccepted: ($receiptLine['quantityAccepted'] ?? 0));
@@ -623,10 +624,10 @@ class ServiceReceiptService implements ServiceReceiptServiceInterface {
 	 */
 	private function generateReceiptNumber(string $administrationId): string {
 		$year = (int)date('Y');
-		$existing = $this->records()->findAll(
+		$existing = ObjectRows::all(rows: $this->records()->findAll(
 			schema: self::SCHEMA_SVC_RECEIPT,
 			filters: ['administrationId' => $administrationId]
-		);
+		));
 
 		$thisYear = 0;
 		foreach ($existing as $row) {

@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -278,10 +279,10 @@ class JournalEntryGuard {
 	private function isReversed(string $glTransactionId): bool {
 		$register = $this->resolveRegister();
 
-		$transactions = $this->objectService
+		$transactions = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('GLTransaction')
-			->findAll(['filters' => ['id' => $glTransactionId]]);
+			->findAll(['filters' => ['id' => $glTransactionId]]));
 
 		foreach ($transactions as $transaction) {
 			if (is_array($transaction) === true && ($transaction['state'] ?? '') === 'reversed') {
@@ -312,10 +313,10 @@ class JournalEntryGuard {
 
 		$register = $this->resolveRegister();
 
-		$entries = $this->objectService
+		$entries = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('JournalEntry')
-			->findAll(['filters' => ['id' => $journalEntryId]]);
+			->findAll(['filters' => ['id' => $journalEntryId]]));
 
 		foreach ($entries as $entry) {
 			if (is_array($entry) === true && isset($entry['lines']) === true && is_array($entry['lines']) === true) {

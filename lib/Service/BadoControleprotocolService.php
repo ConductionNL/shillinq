@@ -45,6 +45,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BadoControleprotocolServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 
@@ -375,10 +376,10 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * @return float The materialiteit amount in EUR.
 	 */
 	private function materialityAmount(string $protocolId): float {
-		$materialiteiten = $this->objects()
+		$materialiteiten = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema('Materialiteit')
-			->findAll(['filters' => ['protocol' => $protocolId]]);
+			->findAll(['filters' => ['protocol' => $protocolId]]));
 
 		foreach ($materialiteiten as $row) {
 			if ((string)($row['scope'] ?? '') === 'overall' && isset($row['calculatedAmount']) === true) {
@@ -404,10 +405,10 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * @return array<string,array<string,mixed>> topic => ToleranceMatrix row.
 	 */
 	private function toleranceRowsByTopic(string $protocolId): array {
-		$rows = $this->objects()
+		$rows = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema('ToleranceMatrix')
-			->findAll(['filters' => ['protocol' => $protocolId]]);
+			->findAll(['filters' => ['protocol' => $protocolId]]));
 
 		$byTopic = [];
 		foreach ($rows as $row) {
@@ -440,10 +441,10 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 			return [];
 		}
 
-		$findings = $this->objects()
+		$findings = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema('AuditFinding')
-			->findAll([]);
+			->findAll([]));
 
 		$classified = [];
 		foreach ($findings as $finding) {
@@ -475,10 +476,10 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * @return array<string,true> The sample ids.
 	 */
 	private function protocolSampleIds(string $protocolId): array {
-		$samples = $this->objects()
+		$samples = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema('AuditSample')
-			->findAll(['filters' => ['protocol' => $protocolId]]);
+			->findAll(['filters' => ['protocol' => $protocolId]]));
 
 		$sampleIds = [];
 		foreach ($samples as $sample) {
@@ -529,10 +530,10 @@ class BadoControleprotocolService implements BadoControleprotocolServiceInterfac
 	 * @return bool True when all in-scope regelingen are covered.
 	 */
 	private function allSisaRegelingenCovered(string $protocolId): bool {
-		$assurances = $this->objects()
+		$assurances = ObjectRows::all(rows: $this->objects()
 			->setRegister($this->register())
 			->setSchema('SiSaAssurance')
-			->findAll(['filters' => ['protocol' => $protocolId]]);
+			->findAll(['filters' => ['protocol' => $protocolId]]));
 
 		foreach ($assurances as $assurance) {
 			if (trim((string)($assurance['schemeCode'] ?? '')) === '') {

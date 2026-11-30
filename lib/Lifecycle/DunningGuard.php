@@ -56,6 +56,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -358,10 +359,10 @@ class DunningGuard {
 
 		$register = $this->resolveRegister();
 
-		$results = $this->objectService
+		$results = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('IncassoKostenBerekening')
-			->findAll(['filters' => ['invoiceId' => $invoiceId]]);
+			->findAll(['filters' => ['invoiceId' => $invoiceId]]));
 
 		foreach ($results as $result) {
 			if (is_array($result) === true && isset($result['partyType']) === true) {

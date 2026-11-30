@@ -43,6 +43,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetBlockerInterface;
 use OCA\Shillinq\Kernel\Contracts\RequisitionServiceInterface;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -493,10 +494,10 @@ class RequisitionService implements RequisitionServiceInterface {
 	private function generateRequisitionNumber(string $administrationId): string {
 		$year = (int)date('Y');
 
-		$existing = $this->records()->findAll(
+		$existing = ObjectRows::all(rows: $this->records()->findAll(
 			schema: 'Requisition',
 			filters: ['administrationId' => $administrationId]
-		);
+		));
 
 		$thisYear = 0;
 		foreach ($existing as $row) {

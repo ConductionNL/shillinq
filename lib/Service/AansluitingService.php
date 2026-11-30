@@ -65,6 +65,7 @@ use OCA\Shillinq\Kernel\Contracts\AansluitingResolutionGuardInterface;
 use OCA\Shillinq\Kernel\Contracts\AansluitingServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -558,10 +559,10 @@ class AansluitingService implements AansluitingServiceInterface {
 		$register = $this->register();
 		$transactionIds = $this->transactionIdSet(register: $register, administrationId: $administrationId);
 
-		$lines = $this->objectService
+		$lines = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('GLLine')
-			->findAll(['filters' => ['accountNumber' => $accountNumber]]);
+			->findAll(['filters' => ['accountNumber' => $accountNumber]]));
 
 		$balanceCents = 0;
 		foreach ($lines as $line) {
@@ -587,10 +588,10 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<string,bool>
 	 */
 	private function transactionIdSet(string $register, string $administrationId): array {
-		$transactions = $this->objectService
+		$transactions = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('GLTransaction')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 		$ids = [];
 		foreach ($transactions as $transaction) {
 			$id = (string)($transaction['id'] ?? ($transaction['@self']['id'] ?? ''));
@@ -629,10 +630,10 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<int,array{itemId:string,amount:float}>
 	 */
 	private function openArInvoices(string $administrationId): array {
-		$invoices = $this->objectService
+		$invoices = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('ARInvoice')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$open = [];
 		foreach ($invoices as $invoice) {
@@ -659,10 +660,10 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<int,array{itemId:string,amount:float}>
 	 */
 	private function openApTransactions(string $administrationId): array {
-		$transactions = $this->objectService
+		$transactions = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('APTransaction')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$open = [];
 		foreach ($transactions as $transaction) {
@@ -691,10 +692,10 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<string,mixed>|null The VATReturn record, or null when none is filed for the period.
 	 */
 	private function findFiledVatReturn(string $administrationId, string $periodId): ?array {
-		$returns = $this->objectService
+		$returns = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('BtwAangifte')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		foreach ($returns as $return) {
 			$status = (string)($return['statusCode'] ?? '');
@@ -745,10 +746,10 @@ class AansluitingService implements AansluitingServiceInterface {
 			return null;
 		}
 
-		$corrections = $this->objectService
+		$corrections = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('VatCorrection')
-			->findAll(['filters' => ['originalVatReturnId' => $originalVatReturnId]]);
+			->findAll(['filters' => ['originalVatReturnId' => $originalVatReturnId]]));
 
 		foreach ($corrections as $correction) {
 			return (string)($correction['id'] ?? ($correction['@self']['id'] ?? ''));

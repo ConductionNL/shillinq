@@ -37,6 +37,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\AppointmentConfirmationServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCA\Shillinq\Util\TokenValidator;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -348,10 +349,10 @@ class AppointmentConfirmationService implements AppointmentConfirmationServiceIn
 	private function revokeActiveTokens(object $objectService, string $register, string $appointmentId): bool {
 		// Revoke any active tokens for this appointment.
 		try {
-			$existing = $objectService
+			$existing = ObjectRows::all(rows: $objectService
 				->setRegister($register)
 				->setSchema('ConfirmationToken')
-				->findAll(['filters' => ['appointmentId' => $appointmentId, 'status' => 'active']]);
+				->findAll(['filters' => ['appointmentId' => $appointmentId, 'status' => 'active']]));
 			foreach ($existing as $tok) {
 				$tok['status'] = 'revoked';
 				$objectService->saveObject(
@@ -533,10 +534,10 @@ class AppointmentConfirmationService implements AppointmentConfirmationServiceIn
 		string $rawToken,
 	): ?array {
 		try {
-			$tokens = $objectService
+			$tokens = ObjectRows::all(rows: $objectService
 				->setRegister($register)
 				->setSchema('ConfirmationToken')
-				->findAll(['filters' => ['appointmentId' => $appointmentId]]);
+				->findAll(['filters' => ['appointmentId' => $appointmentId]]));
 		} catch (Throwable $e) {
 			$this->logger->error('Shillinq: failed to load tokens: ' . $e->getMessage());
 			return null;

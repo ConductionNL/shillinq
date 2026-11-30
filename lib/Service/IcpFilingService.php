@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\IcpFilingServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use RuntimeException;
 use ZipArchive;
@@ -214,10 +215,10 @@ class IcpFilingService implements IcpFilingServiceInterface {
 			}
 		}
 
-		$validations = $this->objectService
+		$validations = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('ViesValidation')
-			->findAll(['filters' => ['administrationId' => $administrationId, 'outage' => true]]);
+			->findAll(['filters' => ['administrationId' => $administrationId, 'outage' => true]]));
 
 		$pending = [];
 		foreach ($validations as $validation) {
@@ -257,10 +258,10 @@ class IcpFilingService implements IcpFilingServiceInterface {
 			}
 		}
 
-		$validations = $this->objectService
+		$validations = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('ViesValidation')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$map = [];
 		foreach ($validations as $validation) {

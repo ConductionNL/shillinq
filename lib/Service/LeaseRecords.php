@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Util\ObjectRows;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -63,10 +64,10 @@ final class LeaseRecords {
 	 */
 	public function lease(string $leaseContractId, string $administrationId, string $failure): ?array {
 		try {
-			$matches = $this->objectService
+			$matches = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register)
 				->setSchema('LeaseContract')
-				->findAll(['filters' => ['administrationId' => $administrationId]]);
+				->findAll(['filters' => ['administrationId' => $administrationId]]));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				$failure,

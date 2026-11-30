@@ -39,6 +39,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\TaxNotificationServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
@@ -186,10 +187,10 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	 * @return array<int,array<string,mixed>> Open TaxDeadline records.
 	 */
 	private function fetchPendingDeadlines(): array {
-		$deadlines = $this->objectService
+		$deadlines = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('TaxDeadline')
-			->findAll([]);
+			->findAll([]));
 
 		$open = [];
 		foreach ($deadlines as $deadline) {

@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -245,10 +246,10 @@ class VatPreconditionGuard {
 		string $register,
 		string $administrationId,
 	): array {
-		$overrideRecords = $objectService
+		$overrideRecords = ObjectRows::all(rows: $objectService
 			->setRegister($register)
 			->setSchema('ServiceCategoryOverride')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$overrides = [];
 		foreach ($overrideRecords as $override) {
