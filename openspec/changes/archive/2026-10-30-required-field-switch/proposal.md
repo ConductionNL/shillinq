@@ -7,7 +7,7 @@ depends_on: [platform-required-fields]
 
 ## Summary
 
-Board ShInstellingen draws the "Verplichte velden" tab as a list of required
+Board ShSettings draws the "Verplichte velden" tab as a list of required
 fields, each with an on/off switch. A `FieldRequirement` only knows
 `lifecycleState` (active or retired), so the switch had nothing to write and
 the tab showed a link only. This change gives a requirement an `enabled`

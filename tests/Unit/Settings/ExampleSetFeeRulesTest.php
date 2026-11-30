@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Example data for dossiq's VTH settings (DqVthInstellingen): the three
+ * Example data for dossiq's VTH settings (DqVthSettings): the three
  * Zuiddrecht fee rules, each a calculation shillinq accepts.
  *
  * @category Test

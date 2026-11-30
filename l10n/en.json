@@ -6306,8 +6306,7 @@
         "Position": "Position",
         "Threshold {value}": "Threshold {value}",
         "days must be a whole number from 1 to 366": "days must be a whole number from 1 to 366",
-        "No administration selected": "No administration selected",
-        "The treasury position could not be read": "The treasury position could not be read"
+        "No administration selected": "No administration selected"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

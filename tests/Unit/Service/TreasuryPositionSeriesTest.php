@@ -78,7 +78,13 @@ final class TreasuryPositionSeriesTest extends TestCase {
 	public function testOrdersTheWindowAndCarriesTheThreshold(): void {
 		$result = $this->series(
 			[
-				['businessDate' => '2026-06-10', 'position' => 1600000, 'thresholdAmountApplies' => true, 'thresholdAmountAmount' => 1500000, 'aboveThreshold' => true],
+				[
+					'businessDate'           => '2026-06-10',
+					'position'               => 1600000,
+					'thresholdAmountApplies' => true,
+					'thresholdAmountAmount'  => 1500000,
+					'aboveThreshold'         => true,
+				],
 				['businessDate' => '2026-06-08', 'position' => 900000.456, 'thresholdAmountApplies' => true, 'thresholdAmountAmount' => 1400000],
 				['businessDate' => '2026-06-01', 'position' => 1200000, 'thresholdAmountApplies' => false],
 				// Outside the 10-day window, and after today.
@@ -106,7 +112,13 @@ final class TreasuryPositionSeriesTest extends TestCase {
 	public function testNoThresholdWhenItAppliesOnNoDay(): void {
 		$result = $this->series(
 			[
-				['businessDate' => '2026-06-09T00:00:00+00:00', 'position' => 10, 'currency' => 'EUR', 'thresholdAmountApplies' => false, 'thresholdAmountAmount' => 99],
+				[
+					'businessDate'           => '2026-06-09T00:00:00+00:00',
+					'position'               => 10,
+					'currency'               => 'EUR',
+					'thresholdAmountApplies' => false,
+					'thresholdAmountAmount'  => 99,
+				],
 			]
 		)->series('ADM-001', 90);
 

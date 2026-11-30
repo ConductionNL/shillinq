@@ -1,3 +1,3 @@
 # Screens
 
-- ShBetaalrun https://identity.conduction.nl/screens/board?id=shillinq/ShBetaalrun
+- ShPaymentRun https://identity.conduction.nl/screens/board?id=shillinq/ShPaymentRun

@@ -2,10 +2,10 @@
  * SPDX-License-Identifier: EUPL-1.2
  * Copyright (C) 2026 Conduction B.V.
  *
- * bookkeeping-wet-fido-treasury: the Treasury position dashboard draws the
- * daily position as a line with the threshold amount as its reference line.
- * The page declared one widget of a type nothing renders and no layout, so it
- * drew nothing (30 Nov 2026).
+ * bookkeeping-wet-fido-treasury: the Treasury position chart draws the
+ * active administration's daily position as a line with the threshold amount
+ * as its reference line, read from the treasury-position endpoint (the
+ * placement is pinned by treasuryAndEnsiaDashboardLayout.spec.js).
  *
  * @spec openspec/specs/bookkeeping-wet-fido-treasury/spec.md
  */
@@ -20,14 +20,6 @@ const page = manifest.pages.find((candidate) => candidate.id === 'SchatkistPosit
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
 
 describe('SchatkistPositie dashboard', () => {
-	it('places only widgets the page declares', () => {
-		const declared = new Set(page.config.widgets.map((widget) => widget.id))
-		expect(page.config.layout.map((item) => item.widgetId)).toEqual(['schatkist-position'])
-		for (const item of page.config.layout) {
-			expect(declared.has(item.widgetId), item.widgetId).toBe(true)
-		}
-	})
-
 	it('draws the position as a line chart with the threshold as reference line', () => {
 		const widget = page.config.widgets.find((candidate) => candidate.id === 'schatkist-position')
 		expect(widget.type).toBe('chart')

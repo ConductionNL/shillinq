@@ -309,7 +309,7 @@ export default {
 		},
 
 		/**
-		 * Board ShInstellingen's sections whose settings live on their own
+		 * Board ShSettings's sections whose settings live on their own
 		 * app page: each is a tab that names what it holds and opens that page.
 		 * A section whose manifest fragment declares an `adminTab` widget draws
 		 * that widget above the link.
@@ -369,7 +369,7 @@ export default {
 		},
 
 		/**
-		 * Board ShInstellingen's tab strip: General holds the app's own
+		 * Board ShSettings's tab strip: General holds the app's own
 		 * settings and the version card, each other tab one section.
 		 *
 		 * @return {Array<{id: string, label: string, count?: number}>}
@@ -392,7 +392,7 @@ export default {
 		},
 
 		/**
-		 * Board ShInstellingen: the path under the title, "Beheerinstellingen /
+		 * Board ShSettings: the path under the title, "Beheerinstellingen /
 		 * Shillinq / Algemeen". The first crumb goes back to the server's
 		 * administration settings.
 		 *

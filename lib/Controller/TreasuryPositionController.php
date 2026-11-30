@@ -40,11 +40,8 @@ use OCA\Shillinq\Service\TreasuryPositionSeries;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
-use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
-use Psr\Log\LoggerInterface;
-use Throwable;
 
 /**
  * Serves the treasury position series of one administration.
@@ -72,14 +69,12 @@ class TreasuryPositionController extends Controller {
 	 *
 	 * @param IRequest                              $request The request.
 	 * @param IL10N                                 $l10n    Translations for error messages.
-	 * @param LoggerInterface                       $logger  Logger, never receives a record body.
-	 * @param TreasuryPositionSeries                $series  Reads the positions.
+	 * @param TreasuryPositionSeries                $series  Reads the positions; a failed read is an empty series.
 	 * @param AdministrationContextServiceInterface $context The caller's administrations (ADR-005).
 	 */
 	public function __construct(
 		IRequest $request,
 		private readonly IL10N $l10n,
-		private readonly LoggerInterface $logger,
 		private readonly TreasuryPositionSeries $series,
 		private readonly AdministrationContextServiceInterface $context,
 	) {
@@ -89,12 +84,12 @@ class TreasuryPositionController extends Controller {
 	/**
 	 * GET /api/v1/public-sector/treasury-position?administrationId=&days=
 	 *
-	 * @return JSONResponse `{dates, position, threshold, currency, daysAboveThreshold}`, 400, 401, a masked 404 or 500.
+	 * @return Http\JSONResponse `{dates, position, threshold, currency, daysAboveThreshold}`, 400, 401 or a masked 404.
 	 *
 	 * @spec openspec/specs/bookkeeping-wet-fido-treasury/spec.md
 	 */
 	#[NoAdminRequired]
-	public function series(): JSONResponse {
+	public function position(): Http\JSONResponse {
 		if ($this->context->currentUserId() === null) {
 			return $this->error(message: $this->l10n->t('Not logged in'), status: Http::STATUS_UNAUTHORIZED);
 		}
@@ -113,13 +108,8 @@ class TreasuryPositionController extends Controller {
 			return $this->error(message: $this->l10n->t('Not found'), status: Http::STATUS_NOT_FOUND);
 		}
 
-		try {
-			return new JSONResponse($this->series->series(administrationId: $administrationId, days: $days));
-		} catch (Throwable $e) {
-			$this->logger->error('Treasury position series failed: '.$e->getMessage(), ['exception' => $e]);
-			return $this->error(message: $this->l10n->t('The treasury position could not be read'), status: Http::STATUS_INTERNAL_SERVER_ERROR);
-		}
-	}//end series()
+		return new Http\JSONResponse($this->series->series(administrationId: $administrationId, days: $days));
+	}//end position()
 
 	/**
 	 * The requested window in days, the default without one, null when malformed.
@@ -159,9 +149,9 @@ class TreasuryPositionController extends Controller {
 	 * @param string  $message The translated message.
 	 * @param integer $status  The HTTP status.
 	 *
-	 * @return JSONResponse The response.
+	 * @return Http\JSONResponse The response.
 	 */
-	private function error(string $message, int $status): JSONResponse {
-		return new JSONResponse(['error' => $message], $status);
+	private function error(string $message, int $status): Http\JSONResponse {
+		return new Http\JSONResponse(['error' => $message], $status);
 	}//end error()
 }//end class

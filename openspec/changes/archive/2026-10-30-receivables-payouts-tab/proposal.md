@@ -7,7 +7,7 @@ depends_on: [receivables-provider-payouts]
 
 ## Summary
 
-Board ShDebiteurenbeheer has a fourth tab, "Uitbetalingen provider": the
+Board ShReceivables has a fourth tab, "Uitbetalingen provider": the
 payouts a payment provider (Mollie, Stripe) made to the bank account, with
 the fees it kept and how many of its payments are matched. The change
 `receivables-provider-payouts` designs the `ProviderPayout` record (design.md

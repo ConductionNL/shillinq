@@ -30,8 +30,6 @@ use OCP\IL10N;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * Authentication, window validation, administration resolution and the
@@ -82,7 +80,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnArgument(0);
 
-		return new TreasuryPositionController($request, $l10n, $this->createMock(LoggerInterface::class), $this->series, $this->context);
+		return new TreasuryPositionController($request, $l10n, $this->series, $this->context);
 
 	}//end controller()
 
@@ -98,7 +96,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$payload = ['dates' => ['2026-06-10'], 'position' => [1.0], 'threshold' => 2.0, 'currency' => 'EUR', 'daysAboveThreshold' => 0];
 		$this->series->expects(self::once())->method('series')->with('ADM-001', 90)->willReturn($payload);
 
-		$response = $this->controller([])->series();
+		$response = $this->controller([])->position();
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame($payload, $response->getData());
@@ -116,7 +114,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$this->context->method('canAccess')->with('ADM-002')->willReturn(true);
 		$this->series->expects(self::once())->method('series')->with('ADM-002', 366)->willReturn([]);
 
-		$response = $this->controller(['administrationId' => 'ADM-002', 'days' => '366'])->series();
+		$response = $this->controller(['administrationId' => 'ADM-002', 'days' => '366'])->position();
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 
@@ -131,7 +129,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$this->context->method('currentUserId')->willReturn(null);
 		$this->series->expects(self::never())->method('series');
 
-		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller([])->series()->getStatus());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller([])->position()->getStatus());
 
 	}//end testAnAnonymousCallerIsRefused()
 
@@ -145,7 +143,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$this->series->expects(self::never())->method('series');
 
 		foreach (['0', '367', '-5', '7.5', 'abc'] as $days) {
-			self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(['days' => $days])->series()->getStatus(), $days);
+			self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller(['days' => $days])->position()->getStatus(), $days);
 		}
 
 	}//end testAMalformedWindowIsRefused()
@@ -160,7 +158,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$this->context->method('buildContext')->willReturn(['activeAdministrationId' => null]);
 		$this->series->expects(self::never())->method('series');
 
-		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller([])->series()->getStatus());
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller([])->position()->getStatus());
 
 	}//end testNoAdministrationIsRefused()
 
@@ -174,24 +172,7 @@ final class TreasuryPositionControllerTest extends TestCase {
 		$this->context->method('canAccess')->with('ADM-999')->willReturn(false);
 		$this->series->expects(self::never())->method('series');
 
-		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['administrationId' => 'ADM-999'])->series()->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['administrationId' => 'ADM-999'])->position()->getStatus());
 
 	}//end testAnotherAdministrationIsMaskedAsNotFound()
-
-	/**
-	 * A failing read is a 500 without the failure's text.
-	 *
-	 * @return void
-	 */
-	public function testAFailureIsAPlain500(): void {
-		$this->context->method('currentUserId')->willReturn('alice');
-		$this->context->method('canAccess')->willReturn(true);
-		$this->series->method('series')->willThrowException(new RuntimeException('secret detail'));
-
-		$response = $this->controller(['administrationId' => 'ADM-001'])->series();
-
-		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
-		self::assertStringNotContainsString('secret', json_encode($response->getData()));
-
-	}//end testAFailureIsAPlain500()
 }//end class
