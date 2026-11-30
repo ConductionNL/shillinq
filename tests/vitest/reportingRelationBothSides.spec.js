@@ -104,6 +104,21 @@ describe('relations both ways', () => {
 		)
 	})
 
+	it('confirms the row the suggestions table hands the action', async () => {
+		const { confirmRelationSuggestion, dismissRelationSuggestion } =
+			await import('../../src/utils/relationActions.js')
+		axiosMock.post.mockResolvedValue({ data: {} })
+
+		// CnWidgetObjectTable.runAction appends the row itself as the handler's last argument.
+		expect(await confirmRelationSuggestion(pair)).toBe(true)
+		expect(axiosMock.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/relations/links',
+			{ customerId: 'c-noord', payeeId: 'p-noord', matchedOn: 'vat' },
+		)
+		expect(await dismissRelationSuggestion(pair)).toBe(true)
+		expect(await confirmRelationSuggestion({ customerName: 'No ids' })).toBe(false)
+	})
+
 	it('dismisses the pair the row shows', async () => {
 		const { dismissRelationSuggestion } =
 			await import('../../src/utils/relationActions.js')
