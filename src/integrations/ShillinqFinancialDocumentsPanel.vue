@@ -121,7 +121,13 @@
 					<p v-if="row.restricted" class="shillinq-leaf__description">
 						{{ restrictedLabel }}
 					</p>
-					<p v-else-if="dueLine(row)" class="shillinq-leaf__due">
+					<p
+						v-else-if="row.description"
+						class="shillinq-leaf__description"
+						:data-testid="`shillinq-financial-document-description-${row.id}`">
+						{{ row.description }}
+					</p>
+					<p v-if="!row.restricted && dueLine(row)" class="shillinq-leaf__due">
 						{{ dueLine(row) }}
 					</p>
 
