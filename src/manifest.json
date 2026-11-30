@@ -5255,7 +5255,7 @@
                 "detailRoute": "ChartOfAccountsDetail",
                 "rowRoute": "ChartOfAccountsDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/chart-of-accounts",
-                "_boardNote": "Board ShGrootboek is the chart of accounts: title, count line, Download / Actions / New account, chips for balance sheet, profit and loss and control accounts, the RGS code first and the account with its type under it. The board balance column waits on data: an account carries no balance.",
+                "_boardNote": "Board ShGeneralLedger is the chart of accounts: title, count line, Download / Actions / New account, chips for balance sheet, profit and loss and control accounts, the RGS code first and the account with its type under it. The board balance column waits on data: an account carries no balance.",
                 "showTitle": true,
                 "countSubtitle": "{total} accounts",
                 "showCount": false,
@@ -8652,7 +8652,7 @@
                 "schema": "CustomerMaster",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/customers",
                 "indexRoute": "Customers",
-                "_note": "Debtor master on the shared organisation page (nextcloud-vue screens-relation-pages, board ShKlant): the board look, a breadcrumb to Customers, one tab strip (Overview stack of details, agreements and open invoices; Invoices; Payment plans; Also a supplier with the both-sides figures; History last) and a side column with the SEPA mandate, the contact person, the address, the links and the History card. Every widget the page had stays, now placed through the tabs or the side column.",
+                "_note": "Debtor master on the shared organisation page (nextcloud-vue screens-relation-pages, board ShCustomer): the board look, a breadcrumb to Customers, one tab strip (Overview stack of details, agreements and open invoices; Invoices; Payment plans; Also a supplier with the both-sides figures; History last) and a side column with the SEPA mandate, the contact person, the address, the links and the History card. Every widget the page had stays, now placed through the tabs or the side column.",
                 "widgets": [
                     {
                         "id": "customer-identity",
@@ -9323,7 +9323,7 @@
                         "icon": "Plus"
                     }
                 ],
-                "_boardNote": "Board ShVerkoopfacturen: title, count line, Download / Actions / New invoice, status chips with counts, Currency and Amount in the invoice currency. The invoice date stays as a column the reader can switch on. New invoice names its schema as the slug arInvoice: the create form kebab-cases ARInvoice to ar-invoice, which OpenRegister does not know, and a slug matches case-insensitively.",
+                "_boardNote": "Board ShSalesInvoices: title, count line, Download / Actions / New invoice, status chips with counts, Currency and Amount in the invoice currency. The invoice date stays as a column the reader can switch on. New invoice names its schema as the slug arInvoice: the create form kebab-cases ARInvoice to ar-invoice, which OpenRegister does not know, and a slug matches case-insensitively.",
                 "showTitle": true,
                 "showAdd": false,
                 "countSubtitle": {
@@ -9737,7 +9737,7 @@
             "config": {
                 "description": "Open sales invoices by age, the reminder step they are in and the payment requests that are out",
                 "documentationUrl": "https://shillinq.conduction.nl/guides/create-invoices",
-                "_boardNote": "Board ShDebiteurenbeheer. This page was an index over ARInvoice with the columns agingBucket, count and totalAmount, which an invoice does not carry (and an `aggregation` key the index never read), so every row showed the customer id and three dashes. The age buckets are now five tiles over the open invoices (issued, overdue, disputed) by due date. The board's tab strip is a tabs widget: Open balance (each open invoice with its reminder step from ARInvoice.dunning), Reminder runs (the DunningRun log, counted), Payment requests (counted) and Provider payouts (ProviderPayout, counted); the payment requests card stays below it. Not drawn: the latest-payout card beside the payment requests card, and the Next step this week / Paused chips (no paused flag on an invoice).",
+                "_boardNote": "Board ShReceivables. This page was an index over ARInvoice with the columns agingBucket, count and totalAmount, which an invoice does not carry (and an `aggregation` key the index never read), so every row showed the customer id and three dashes. The age buckets are now five tiles over the open invoices (issued, overdue, disputed) by due date. The board's tab strip is a tabs widget: Open balance (each open invoice with its reminder step from ARInvoice.dunning), Reminder runs (the DunningRun log, counted), Payment requests (counted) and Provider payouts (ProviderPayout, counted); the payment requests card stays below it. Not drawn: the latest-payout card beside the payment requests card, and the Next step this week / Paused chips (no paused flag on an invoice).",
                 "headerActions": [
                     {
                         "id": "dunning-runs",
@@ -12218,7 +12218,7 @@
                 ],
                 "detailRoute": "ExpenseClaimDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/overview",
-                "_boardNote": "Board ShDeclaraties: title, count line, Download / Actions / New claim, chips with counts on the approval and payment state.",
+                "_boardNote": "Board ShExpenseClaims: title, count line, Download / Actions / New claim, chips with counts on the approval and payment state.",
                 "showTitle": true,
                 "countSubtitle": "{total} claims",
                 "showCount": false,
@@ -15056,7 +15056,7 @@
                     }
                 ],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/cashflow/overview",
-                "_boardNote": "Board ShLiquiditeit: four key figures, the balance per week of the 13-week forecast, the Wet Fido norms, the recurring costs counted as expected outflows and the treasury facts. The forecast tiles and the chart read the CashflowWeek objects of the weeks ahead; the buffer status stays. The crisis banner had a widget type the library does not have (`alert`) and only ever drew \"Widget not available\".",
+                "_boardNote": "Board ShLiquidity: four key figures, the balance per week of the 13-week forecast, the Wet Fido norms, the recurring costs counted as expected outflows and the treasury facts. The forecast tiles and the chart read the CashflowWeek objects of the weeks ahead; the buffer status stays. The crisis banner had a widget type the library does not have (`alert`) and only ever drew \"Widget not available\".",
                 "description": "13-week forecast from open items, recurring costs and the budget",
                 "kpiRow": [
                     "cash-today",
@@ -16737,7 +16737,7 @@
                 "_note_rowRoute_overlay": "See the Receipts index — `rowRoute` is the key CnPageRenderer reads; SupplierInvoiceDetail is `type:\"custom\"`, so without it these rows are dead on click.",
                 "description": "Read-only stub at slice-01. Member 05 owns UBL/Peppol/OCR ingestion.",
                 "documentationUrl": "https://shillinq.conduction.nl/guides/import-bills",
-                "_boardNote": "Board ShInkoopfacturen: title, count line, Download / Actions, chips with counts on the match status, the supplier by name with the invoice number under it. The primary button imports a purchase invoice (BillImportModal); New purchase invoice stays in the Actions menu, its schema written as the slug supplierInvoice for the same reason as New invoice on Sales invoices.",
+                "_boardNote": "Board ShPurchaseInvoices: title, count line, Download / Actions, chips with counts on the match status, the supplier by name with the invoice number under it. The primary button imports a purchase invoice (BillImportModal); New purchase invoice stays in the Actions menu, its schema written as the slug supplierInvoice for the same reason as New invoice on Sales invoices.",
                 "showTitle": true,
                 "showAdd": false,
                 "countSubtitle": {

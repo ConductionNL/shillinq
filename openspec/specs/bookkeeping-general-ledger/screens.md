@@ -1,4 +1,4 @@
 # Screens
 
-- ShGrootboek https://identity.conduction.nl/screens/board?id=shillinq/ShGrootboek
-- ShMemoriaal https://identity.conduction.nl/screens/board?id=shillinq/ShMemoriaal
+- ShGeneralLedger https://identity.conduction.nl/screens/board?id=shillinq/ShGeneralLedger
+- ShJournalEntry https://identity.conduction.nl/screens/board?id=shillinq/ShJournalEntry

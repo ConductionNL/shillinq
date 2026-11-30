@@ -1,3 +1,3 @@
 # Screens
 
-- ShOverheid https://identity.conduction.nl/screens/board?id=shillinq/ShOverheid
+- ShGovernment https://identity.conduction.nl/screens/board?id=shillinq/ShGovernment

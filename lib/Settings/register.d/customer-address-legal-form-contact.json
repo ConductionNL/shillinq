@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "screens-relation-pages",
     "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
-    "description": "Gives a customer its postal address, its legal form and the contact person at the customer, the three facts the customer page (ShKlant) shows beside the KvK and VAT numbers. Same address shape as a supplier (Payee), so the shared organisation page reads both the same way. Decided by Ruben, 11 Oct 2026.",
+    "description": "Gives a customer its postal address, its legal form and the contact person at the customer, the three facts the customer page (ShCustomer) shows beside the KvK and VAT numbers. Same address shape as a supplier (Payee), so the shared organisation page reads both the same way. Decided by Ruben, 11 Oct 2026.",
     "spec": "nextcloud-vue openspec/changes/screens-relation-pages"
   },
   "info": {

@@ -3,7 +3,7 @@
 
 <!--
  InvoiceGenerateWizard: Generate invoices from hours, costs and meter
- readings (board ShFactuurGenereren).
+ readings (board ShGenerateInvoices).
 
  Three steps in CnWizardDialog: Source (customer, project, period, billing
  model and what that model needs), Choose lines (the time entries, the

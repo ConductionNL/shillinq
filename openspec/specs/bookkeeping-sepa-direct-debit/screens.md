@@ -1,4 +1,4 @@
 # Screens
 
-- ShKlant https://identity.conduction.nl/screens/board?id=shillinq/ShKlant
-- ShDebiteurenbeheer https://identity.conduction.nl/screens/board?id=shillinq/ShDebiteurenbeheer
+- ShCustomer https://identity.conduction.nl/screens/board?id=shillinq/ShCustomer
+- ShReceivables https://identity.conduction.nl/screens/board?id=shillinq/ShReceivables

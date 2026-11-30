@@ -1,4 +1,4 @@
 # Screens
 
-- ShLeveranciers: the spend analysis card, spend per category for the year https://identity.conduction.nl/screens/board?id=shillinq/ShLeveranciers
+- ShSuppliers: the spend analysis card, spend per category for the year https://identity.conduction.nl/screens/board?id=shillinq/ShSuppliers
 - Design backlog: ShUitgavenAnalyse (decision 157), for the full analysis page

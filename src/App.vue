@@ -202,7 +202,7 @@ export default {
 
 		/**
 		 * The sections of the Personal settings dialog, in the board's order
-		 * (ShPersoonlijkeInstellingen): notifications, credentials, integrations, then the walkthrough replay.
+		 * (ShPersonalSettings): notifications, credentials, integrations, then the walkthrough replay.
 		 *
 		 * @spec exclude Shell glue: section order of the library dialog.
 		 * @return {string[]} Section keys.

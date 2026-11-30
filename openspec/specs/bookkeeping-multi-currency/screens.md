@@ -1,5 +1,5 @@
 # Screens
 
-- ShAfsluiten: revalue foreign-currency balances at period end https://identity.conduction.nl/screens/board?id=shillinq/ShAfsluiten
+- ShPeriodClose: revalue foreign-currency balances at period end https://identity.conduction.nl/screens/board?id=shillinq/ShPeriodClose
 - ShBank https://identity.conduction.nl/screens/board?id=shillinq/ShBank
-- ShVerkoopfacturen https://identity.conduction.nl/screens/board?id=shillinq/ShVerkoopfacturen
+- ShSalesInvoices https://identity.conduction.nl/screens/board?id=shillinq/ShSalesInvoices
