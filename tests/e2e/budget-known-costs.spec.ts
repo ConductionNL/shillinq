@@ -121,7 +121,9 @@ test.describe('budget-known-costs — the operator-triggered run (design.md §12
 			timeout: 15_000,
 		})
 
-		await page.getByRole('button', { name: 'Regenerate known costs' }).click()
+		// An index page's header actions sit in its Actions menu.
+		await page.getByTestId('cn-actions').getByRole('button', { name: 'Actions' }).click()
+		await page.getByRole('menuitem', { name: 'Regenerate known costs' }).click()
 		const dialog = page.getByTestId('regenerate-known-costs-modal')
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 
