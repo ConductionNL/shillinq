@@ -85,7 +85,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 
 		$this->assertNotLocked(run: $run);
 
-		$participants = $this->participants();
+		$participants = $this->participants(administrationId: (string)$run['administrationId']);
 		if ($participants === []) {
 			throw new DomainException('There is no active participant with a share to split the costs over.');
 		}
@@ -254,15 +254,26 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	}//end assertNotLocked()
 
 	/**
-	 * The active participants with a share, largest share first.
+	 * The administration's active participants with a share, largest share first.
+	 *
+	 * A participant of another administration is never part of the split, so
+	 * a run never invoices a member of another arrangement.
+	 *
+	 * @param string $administrationId The run's administration.
 	 *
 	 * @return list<array{id: string, name: string, share: float}>
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-gr-consolidation/spec.md
 	 */
-	private function participants(): array {
+	private function participants(string $administrationId): array {
 		$participants = [];
-		foreach ($this->records->records(schema: 'GRDeelnemer', filters: []) as $row) {
+		foreach ($this->records->records(schema: 'GRDeelnemer', filters: ['administrationId' => $administrationId]) as $row) {
 			$share = (float)($row['share'] ?? 0);
-			if (($row['actief'] ?? true) === false || (string)($row['lifecycleState'] ?? 'active') !== 'active' || $share <= 0) {
+			if ((string)($row['administrationId'] ?? '') !== $administrationId
+				|| ($row['actief'] ?? true) === false
+				|| (string)($row['lifecycleState'] ?? 'active') !== 'active'
+				|| $share <= 0
+			) {
 				continue;
 			}
 
