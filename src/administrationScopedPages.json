@@ -406,6 +406,7 @@
 		"Calendars",
 		"CancellationTemplates",
 		"CashPools",
+		"CashflowBufferPolicy",
 		"CashflowCalibration",
 		"CashflowRecurring",
 		"CashflowScenarios",
