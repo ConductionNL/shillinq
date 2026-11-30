@@ -207,33 +207,8 @@ class SalesOrderInvoicingService {
 	public function invoiceFromOrder(string $orderId, string $administrationId): array {
 		$order = $this->inAdministration(record: $this->findOrder(orderId: $orderId), administrationId: $administrationId);
 		$orderNumber = (string)($order['orderNumber'] ?? $order['id']);
-		if ((string)($order['orderType'] ?? '') !== self::ORDER_TYPE) {
-			throw new SalesOrderRefusedException(template: 'Order %1$s is not a sales order.', parameters: [$orderNumber]);
-		}
-
-		$state = (string)($order['state'] ?? '');
-		if ($state === 'invoiced') {
-			throw new SalesOrderRefusedException(template: 'Every line of order %1$s is already invoiced.', parameters: [$orderNumber]);
-		}
-
-		if (in_array($state, self::INVOICEABLE_STATES, true) === false) {
-			throw new SalesOrderRefusedException(template: 'Confirm order %1$s before you invoice it.', parameters: [$orderNumber]);
-		}
-
-		$counterparty = trim((string)($order['counterpartyId'] ?? ''));
-		if ($counterparty === '') {
-			throw new SalesOrderRefusedException(template: 'Order %1$s has no customer to invoice.', parameters: [$orderNumber]);
-		}
-
-		// ARInvoice.customerId holds the CustomerMaster's uuid; the order may
-		// name its customer by the customer's key (the quote's reference).
-		$customerId = $this->customerOf(counterparty: $counterparty, administrationId: $administrationId);
-		if ($customerId === null) {
-			throw new SalesOrderRefusedException(
-				template: 'Order %1$s names customer %2$s, which is not a customer of this administration.',
-				parameters: [$orderNumber, $counterparty]
-			);
-		}
+		self::assertInvoiceable(order: $order, orderNumber: $orderNumber);
+		$customerId = $this->invoiceCustomer(order: $order, orderNumber: $orderNumber, administrationId: $administrationId);
 
 		$orderLines = $this->records(schema: 'OrderLine', filters: ['orderId' => (string)$order['id']], sortBy: 'lineNumber');
 		$open = array_values(array_filter($orderLines, static fn (array $line): bool => self::remainingOf(line: $line) > 0));
@@ -315,6 +290,68 @@ class SalesOrderInvoicingService {
 		return $record;
 
 	}//end inAdministration()
+
+	/**
+	 * Refuse an order that is not a confirmed, not yet fully invoiced sales order.
+	 *
+	 * @param array<string,mixed> $order       The order.
+	 * @param string              $orderNumber The order's number, for the message.
+	 *
+	 * @return void
+	 *
+	 * @throws SalesOrderRefusedException When the order cannot be invoiced.
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#requirement-a-confirmed-sales-order-becomes-a-draft-invoice-req-qti-003
+	 */
+	private static function assertInvoiceable(array $order, string $orderNumber): void {
+		if ((string)($order['orderType'] ?? '') !== self::ORDER_TYPE) {
+			throw new SalesOrderRefusedException(template: 'Order %1$s is not a sales order.', parameters: [$orderNumber]);
+		}
+
+		$state = (string)($order['state'] ?? '');
+		if ($state === 'invoiced') {
+			throw new SalesOrderRefusedException(template: 'Every line of order %1$s is already invoiced.', parameters: [$orderNumber]);
+		}
+
+		if (in_array($state, self::INVOICEABLE_STATES, true) === false) {
+			throw new SalesOrderRefusedException(template: 'Confirm order %1$s before you invoice it.', parameters: [$orderNumber]);
+		}
+
+	}//end assertInvoiceable()
+
+	/**
+	 * The uuid of the customer an order is invoiced to.
+	 *
+	 * ARInvoice.customerId holds the CustomerMaster's uuid; the order may name
+	 * its customer by the customer's key (the quote's reference).
+	 *
+	 * @param array<string,mixed> $order            The order.
+	 * @param string              $orderNumber      The order's number, for the message.
+	 * @param string              $administrationId The administration.
+	 *
+	 * @return string The CustomerMaster uuid.
+	 *
+	 * @throws SalesOrderRefusedException When the order names no customer of the administration.
+	 *
+	 * @spec openspec/specs/sales-quote-order-invoice/spec.md#requirement-a-confirmed-sales-order-becomes-a-draft-invoice-req-qti-003
+	 */
+	private function invoiceCustomer(array $order, string $orderNumber, string $administrationId): string {
+		$counterparty = trim((string)($order['counterpartyId'] ?? ''));
+		if ($counterparty === '') {
+			throw new SalesOrderRefusedException(template: 'Order %1$s has no customer to invoice.', parameters: [$orderNumber]);
+		}
+
+		$customerId = $this->customerOf(counterparty: $counterparty, administrationId: $administrationId);
+		if ($customerId === null) {
+			throw new SalesOrderRefusedException(
+				template: 'Order %1$s names customer %2$s, which is not a customer of this administration.',
+				parameters: [$orderNumber, $counterparty]
+			);
+		}
+
+		return $customerId;
+
+	}//end invoiceCustomer()
 
 	/**
 	 * The uuid of the administration's customer an order names, by uuid or customer key.
