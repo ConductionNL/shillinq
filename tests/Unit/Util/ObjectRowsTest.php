@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Util;
 
 use ArrayIterator;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Lifecycle\APGuard;
 use OCA\Shillinq\Lifecycle\BudgetOverrunGuard;
 use OCA\Shillinq\Lifecycle\ConsolidationGuard;
 use OCA\Shillinq\Lifecycle\DunningGuard;
@@ -223,6 +224,29 @@ final class ObjectRowsTest extends TestCase {
 		self::assertTrue($validator->isYearLocked(administrationId: 'adm-1', financialYear: 2026));
 
 	}//end testVsoLockSeesAnEntityRow()
+
+	/**
+	 * APGuard read its own invoice back as an entity, indexed it as an array,
+	 * threw and failed closed: every vendor invoice receive answered "a vendor
+	 * invoice with this invoice number already exists".
+	 *
+	 * @return void
+	 */
+	public function testVendorInvoiceNumberCheckReadsEntityRows(): void {
+		$invoice = ['id' => 'ap-1', 'invoiceNumber' => 'TANK-70', 'vendorId' => 'v-1', 'administrationId' => 'adm-1'];
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->objectService(rows: [new ObjectEntityStub($invoice)]));
+		$guard = new APGuard(container: $container, appConfig: $this->appConfig(), logger: $this->createMock(LoggerInterface::class));
+		self::assertTrue($guard->isInvoiceNumberUnique($invoice), 'the invoice itself is no duplicate');
+
+		$other = new ObjectEntityStub(['id' => 'ap-2'] + $invoice);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($this->objectService(rows: [new ObjectEntityStub($invoice), $other]));
+		$guard = new APGuard(container: $container, appConfig: $this->appConfig(), logger: $this->createMock(LoggerInterface::class));
+		self::assertFalse($guard->isInvoiceNumberUnique($invoice), 'another invoice with the number is');
+
+	}//end testVendorInvoiceNumberCheckReadsEntityRows()
 
 	/**
 	 * An object service whose findAll() answers the given rows.
