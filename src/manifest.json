@@ -11453,6 +11453,12 @@
                         "type": "integration",
                         "integrationId": "files",
                         "title": "Receipt evidence",
+                        "props": {
+                            "related": {
+                                "schema": "Receipt",
+                                "ids": "@object.receiptIds"
+                            }
+                        },
                         "icon": "Receipt"
                     },
                     {
