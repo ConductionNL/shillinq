@@ -183,6 +183,21 @@ export async function issueInvoice(recordId, http = axios) {
 	}
 }
 
+/**
+ * The query for the customers the phone may offer: only those of the active
+ * administration, since the quick draft is made there and refuses a customer
+ * of any other administration.
+ *
+ * @param {object} http The HTTP client.
+ * @return {Promise<object>} The list parameters.
+ * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-work-done-offline-is-queued-and-synced-once-req-pmp-003
+ */
+async function customerQuery(http) {
+	const context = await http.get(generateUrl('/apps/shillinq/api/administrations/context'))
+	const administrationId = String(context?.data?.activeAdministrationId ?? '')
+	return administrationId === '' ? { _limit: 500 } : { _limit: 500, administrationId }
+}
+
 /** Where the customer list is kept for drafting offline. */
 export const CUSTOMER_CACHE_KEY = 'shillinq-mobile-customers'
 
@@ -213,7 +228,8 @@ export async function loadCustomers({ http = axios, storage = globalThis.localSt
 	}
 
 	try {
-		const response = await http.get(generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'), { params: { _limit: 500 } })
+		const params = await customerQuery(http)
+		const response = await http.get(generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'), { params })
 		const rows = response.data?.results ?? []
 		const options = (Array.isArray(rows) ? rows : []).map((c) => ({
 			value: String(c.customerId ?? c.id ?? ''),
