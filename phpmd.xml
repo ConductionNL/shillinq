@@ -45,7 +45,7 @@
         can apply to. If a future edit gives it state or an injected dependency,
         remove this entry rather than keep it.
 
-        (f) ObjectIdentifier (shillinq#526) is a pure function of its argument.
+        (f) ObjectIdentifier (shillinq#526) and RawPayloadText are pure functions of their argument.
         The exemption's reason is a TESTABLE CLAIM about the class, not a claim
         about the world, so it cannot rot: the class declares NO constructor, NO
         properties and NO collaborators, so there is nothing the rule's
@@ -101,6 +101,7 @@
                 OCA\Shillinq\Enums\DBAConstants,
                 OCA\Shillinq\Util\TokenValidator,
                 OCA\Shillinq\Util\ObjectIdentifier,
+                OCA\Shillinq\Util\RawPayloadText,
                 OCA\Shillinq\Util\ObjectRows,
                 OCA\Shillinq\Util\LinkedObjectReferences,
                 OCA\Shillinq\Standards\Checks\CheckFields,
