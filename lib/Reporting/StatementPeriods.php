@@ -65,6 +65,36 @@ final class StatementPeriods {
 	}//end date()
 
 	/**
+	 * The calendar day a request names.
+	 *
+	 * A `YYYY-MM-DD` date comes back as it is. An ISO-8601 timestamp with a
+	 * zone comes back as its day in UTC: the dashboard's day presets send
+	 * whole UTC days (`2025-12-01T00:00:00.000Z` to `2026-11-30T23:59:59.999Z`)
+	 * through `@workspace.dateFrom` and `@workspace.dateTo`. Anything else
+	 * comes back unchanged, so date() refuses it with its usual message.
+	 *
+	 * @param string $value The request parameter.
+	 *
+	 * @return string The day, or the value as given.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
+	 */
+	public static function day(string $value): string {
+		$timestamp = '/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d{1,6})?)?(Z|[+-]\d{2}:?\d{2})$/';
+		if (preg_match($timestamp, $value) !== 1) {
+			return $value;
+		}
+
+		try {
+			$instant = new DateTimeImmutable($value);
+		} catch (\Exception) {
+			return $value;
+		}
+
+		return $instant->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d');
+	}//end day()
+
+	/**
 	 * Refuse a range whose dates are malformed, reversed or too far apart.
 	 *
 	 * @param string $from First date, inclusive.

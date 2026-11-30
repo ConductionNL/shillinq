@@ -62,6 +62,37 @@ class StatementPeriodsTest extends TestCase {
 	}
 
 	/**
+	 * The day a request names: a date as given, the UTC day of a timestamp.
+	 *
+	 * @return array<string, array{0: string, 1: string}>
+	 */
+	public static function dayCases(): array {
+		return [
+			'a date stays as it is' => ['2026-09-30', '2026-09-30'],
+			'a range preset start, midnight UTC' => ['2025-12-01T00:00:00.000Z', '2025-12-01'],
+			'a range preset end, the last millisecond UTC' => ['2026-11-30T23:59:59.999Z', '2026-11-30'],
+			'an offset is read as the UTC day' => ['2026-10-01T01:30:00+02:00', '2026-09-30'],
+			'a timestamp without a zone is left for date() to refuse' => ['2026-09-30T10:00:00', '2026-09-30T10:00:00'],
+			'anything else is left for date() to refuse' => ['30-09-2026', '30-09-2026'],
+			'empty stays empty' => ['', ''],
+		];
+	}
+
+	/**
+	 * The dashboard's range presets send whole UTC days as ISO-8601 timestamps;
+	 * the statements read the day.
+	 *
+	 * @param string $value    What the request carried.
+	 * @param string $expected The day.
+	 *
+	 * @return void
+	 */
+	#[DataProvider('dayCases')]
+	public function testDay(string $value, string $expected): void {
+		self::assertSame($expected, StatementPeriods::day($value));
+	}
+
+	/**
 	 * Comparisons are read from a list, in a fixed order, and unknown ones refused.
 	 *
 	 * @return void
