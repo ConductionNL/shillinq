@@ -92,7 +92,8 @@ class BalanceGuard {
 
 			$debitCents = 0;
 			$creditCents = 0;
-			foreach ($lines as $line) {
+			foreach ($lines as $row) {
+				$line = self::lineOf(row: $row);
 				$cents = (int)round((float)($line['amount'] ?? 0) * 100);
 				if (($line['side'] ?? '') === 'debit') {
 					$debitCents += $cents;
@@ -111,6 +112,31 @@ class BalanceGuard {
 			return false;
 		}//end try
 	}//end isBalanced()
+
+	/**
+	 * A findAll() row as its payload.
+	 *
+	 * ObjectService::findAll() hands back ObjectEntity rows. Reading one as an
+	 * array threw, the catch above denied the post, and so every GLTransaction
+	 * `post` was refused as unbalanced however its lines added up.
+	 *
+	 * @param mixed $row An array row or an ObjectEntity.
+	 *
+	 * @return array<string,mixed> The row's payload.
+	 *
+	 * @spec openspec/specs/bookkeeping-general-ledger/spec.md
+	 */
+	private static function lineOf(mixed $row): array {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			return (array)$row->jsonSerialize();
+		}
+
+		if (is_array($row) === true) {
+			return $row;
+		}
+
+		return [];
+	}//end lineOf()
 
 	/**
 	 * Returns true iff an AP invoice's own amounts add up: the sum of

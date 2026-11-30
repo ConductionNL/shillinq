@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/bookkeeping-revenue/spec.md
+ * @spec openspec/specs/recurring-revenue-recognition/spec.md
  *
  * @covers \OCA\Shillinq\Controller\RevenueWindow
  *

@@ -32,7 +32,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
  */
 
 declare(strict_types=1);
@@ -48,7 +48,7 @@ use OCP\IAppConfig;
 /**
  * Rolls the cost of a contract's linked objects up onto the contract.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
  */
 final class ContractCostRollupService implements ContractCostRollupServiceInterface {
 
@@ -76,7 +76,7 @@ final class ContractCostRollupService implements ContractCostRollupServiceInterf
 	 *
 	 * @return array<string, mixed> The contract with the roll-up applied.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 	 */
 	public function rollUp(array $contract): array {
 		$total = 0.0;
@@ -114,7 +114,7 @@ final class ContractCostRollupService implements ContractCostRollupServiceInterf
 	 *
 	 * @return array{0: array<mixed>, 1: float, 2: int} [links with their cost, total cost, unreadable links].
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 	 */
 	private function priceLinks(array $links): array {
 		$total = 0.0;
@@ -151,7 +151,7 @@ final class ContractCostRollupService implements ContractCostRollupServiceInterf
 	 *
 	 * @return array<string, mixed> The contract.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 	 */
 	private function withRemainingValue(array $contract, int $unreadable): array {
 		$agreed = ($contract['totalContractValue'] ?? null);
@@ -175,7 +175,7 @@ final class ContractCostRollupService implements ContractCostRollupServiceInterf
 	 *
 	 * @return array<string, mixed> The contract with the link gone and the total recomputed.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 	 */
 	public function unlink(array $contract, array $reference): array {
 		$key = $this->linkKey(link: $reference);

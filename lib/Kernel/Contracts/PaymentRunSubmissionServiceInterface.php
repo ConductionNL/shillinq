@@ -44,7 +44,7 @@ interface PaymentRunSubmissionServiceInterface {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function find(string $id): ?array;
 
@@ -57,7 +57,7 @@ interface PaymentRunSubmissionServiceInterface {
 	 *
 	 * @return array<string, mixed> `{providerSubmission, lifecycleState, paymentRun}`, or `{error, ...}`.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function submit(array $paymentRun, string $actor, ?string $sourceSlug = null): array;
 }//end interface

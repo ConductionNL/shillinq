@@ -8414,6 +8414,52 @@
         {
             "id": "TaxConfiguration",
             "route": "/tax-configuration",
+            "type": "index",
+            "title": "Tax Configuration",
+            "config": {
+                "register": "shillinq",
+                "schema": "TaxRegimeConfiguration",
+                "_note": "Tax Configuration index: one row per fiscal year's tax-regime parameters; a row opens TaxConfigurationDetail. An id-less detail page is CnDetailPage's create mode, so the menu landed on a blank form and a saved configuration was never listed.",
+                "columns": [
+                    {
+                        "key": "name",
+                        "label": "Configuration Name",
+                        "sortable": true
+                    },
+                    {
+                        "key": "fiscalYear",
+                        "label": "Fiscal Year",
+                        "sortable": true
+                    },
+                    {
+                        "key": "regimeType",
+                        "label": "Regime Type",
+                        "sortable": true
+                    },
+                    {
+                        "key": "incomeTaxRate",
+                        "label": "Income Tax Rate",
+                        "sortable": true
+                    },
+                    {
+                        "key": "filingDeadline",
+                        "label": "Filing Deadline",
+                        "sortable": true
+                    }
+                ],
+                "defaultSort": "-fiscalYear",
+                "detailRoute": "TaxConfigurationDetail",
+                "visibility": {
+                    "roles": [
+                        "administrator"
+                    ]
+                },
+                "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
+            }
+        },
+        {
+            "id": "TaxConfigurationDetail",
+            "route": "/tax-configuration/:id",
             "type": "detail",
             "title": "Tax Configuration",
             "config": {
@@ -8496,7 +8542,7 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "indexRoute": "Dashboard",
+                "indexRoute": "TaxConfiguration",
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -14958,76 +15004,41 @@
         {
             "id": "CashflowBufferPolicy",
             "route": "/cashflow/buffer-policy",
-            "type": "detail",
+            "type": "index",
             "title": "Buffer Policy",
             "config": {
                 "register": "shillinq",
-                "_note": "Cashflow Buffer Policy detail — the liquidity-buffer policy (fixed amount / months of fixed costs / custom formula) with alert thresholds. Audit trail evidences policy changes driving cashflow alerts.",
-                "auditTrail": true,
                 "schema": "CashflowBufferPolicy",
-                "fields": [
+                "_note": "Buffer Policy index: the liquidity-buffer policies per administration; a row opens CashflowBufferPolicyDetail (manifest.d/zzp-cashflow-13wk.json, whose indexRoute is this page). An id-less detail page is CnDetailPage's create mode, so the menu landed on a blank form and a saved policy was never listed.",
+                "columns": [
                     {
                         "key": "policy",
                         "label": "Policy",
-                        "type": "string"
-                    },
-                    {
-                        "key": "fixedAmount",
-                        "label": "Fixed amount",
-                        "type": "number"
-                    },
-                    {
-                        "key": "monthsFixedCost",
-                        "label": "Months of fixed costs",
-                        "type": "number"
-                    },
-                    {
-                        "key": "customFormula",
-                        "label": "Custom formula",
-                        "type": "string"
+                        "sortable": true
                     },
                     {
                         "key": "berekendeBuffer",
                         "label": "Calculated buffer",
-                        "type": "number"
-                    },
-                    {
-                        "key": "alertOndergrens",
-                        "label": "Critical threshold",
-                        "type": "number"
+                        "sortable": true
                     },
                     {
                         "key": "alertVooralarm",
                         "label": "Pre-alert threshold",
-                        "type": "number"
+                        "sortable": true
+                    },
+                    {
+                        "key": "alertOndergrens",
+                        "label": "Critical threshold",
+                        "sortable": true
                     },
                     {
                         "key": "administrationId",
                         "label": "Administration",
-                        "type": "string"
+                        "sortable": true
                     }
                 ],
+                "detailRoute": "CashflowBufferPolicyDetail",
                 "description": "Configure the cash buffer threshold and two-tier alert levels.",
-                "sidebarProps": {
-                    "tabs": [
-                        {
-                            "id": "audit",
-                            "label": "Audit Trail",
-                            "icon": "History",
-                            "order": 90,
-                            "widgets": [
-                                {
-                                    "type": "data",
-                                    "componentName": "openregister-audit-trail",
-                                    "props": {
-                                        "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
-                                        "collapsed": true
-                                    }
-                                }
-                            ]
-                        }
-                    ]
-                },
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/cashflow/overview"
             }
         },

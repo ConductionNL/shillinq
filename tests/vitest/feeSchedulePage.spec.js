@@ -6,7 +6,7 @@
  * legal basis beside the amount (fees-payments-and-the-contract-register
  * 1.3, leges-at-intake 1.2), reachable from the Government menu.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/tasks.md
+ * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md
  * @spec openspec/changes/leges-at-intake/design.md
  */
 

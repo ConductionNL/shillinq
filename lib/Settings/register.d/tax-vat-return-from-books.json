@@ -137,23 +137,28 @@
               "properties": {
                 "administrationId": {
                   "type": "string",
-                  "title": "Administration"
+                  "title": "Administration",
+                  "description": "The member administration of the VAT group these subtotals are for."
                 },
                 "totalVATCollected": {
                   "type": "number",
-                  "title": "BTW collected"
+                  "title": "BTW collected",
+                  "description": "The output VAT this member collected in the period."
                 },
                 "totalVATPaid": {
                   "type": "number",
-                  "title": "Input tax"
+                  "title": "Input tax",
+                  "description": "The input tax this member paid in the period."
                 },
                 "vatBalance": {
                   "type": "number",
-                  "title": "Balance"
+                  "title": "Balance",
+                  "description": "This member's output VAT minus its input tax."
                 },
                 "totalTaxableAmount": {
                   "type": "number",
-                  "title": "Taxable turnover"
+                  "title": "Taxable turnover",
+                  "description": "This member's taxable turnover in the period."
                 }
               }
             }

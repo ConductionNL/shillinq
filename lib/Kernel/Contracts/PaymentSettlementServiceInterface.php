@@ -49,7 +49,7 @@ interface PaymentSettlementServiceInterface {
 	 *
 	 * @return float|null The amount, or null when it is missing or not a number.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function amountOf(array $request): ?float;
 
@@ -61,7 +61,7 @@ interface PaymentSettlementServiceInterface {
 	 *
 	 * @return array<string, mixed> The request with the settlement appended.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function append(array $request, array $settlement): array;
 
@@ -77,7 +77,7 @@ interface PaymentSettlementServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the method, the amount or the evidence is missing.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function build(array $input, string $actor, string $settledAt = ''): array;
 
@@ -94,7 +94,7 @@ interface PaymentSettlementServiceInterface {
 	 *                                                                                     only when a settlement could
 	 *                                                                                     not be read.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function report(array $request): array;
 

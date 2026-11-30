@@ -105,7 +105,9 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 				'invoiceNumber' => $this->provisionalNumber(administrationId: $administrationId, invoiceDate: $invoiceDate),
 				'administrationId' => $administrationId,
 				'periodId' => substr($invoiceDate, 0, 7),
-				'customerId' => (string)($customer['customerId'] ?? $customer['id']),
+				// ARInvoice.customerId holds the CustomerMaster's object UUID, not
+				// its per-administration code (a code fails the uuid format).
+				'customerId' => ObjectIdentifier::resolve(saved: $customer),
 				'invoiceDate' => $invoiceDate,
 				'dueDate' => $dueDate,
 				'currency' => 'EUR',

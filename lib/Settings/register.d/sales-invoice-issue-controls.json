@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "sales-invoice-issue-controls",
     "adr": "ADR-037 modular register fragment",
-    "description": "The two controls on the moment a sales invoice goes out (REQ-SIIC-001, REQ-SIIC-003). InvoiceNumberSequence: one series per administration, kind and fiscal year, from which AssignInvoiceNumberAction (first action of ARInvoice.issue, declared in add-shillinq-bookkeeping-compliance.json) and InvoiceGenerationService take the next number under a lock. Administration.salesInvoiceApprovalThreshold, and on ARInvoice the states awaiting-approval and approved with the transitions requestApproval, approve (refused to the invoice's creator by SalesInvoiceApprovalGuard::canApprove) and rejectApproval; issue also leaves approved, and from draft it is refused above the threshold (SalesInvoiceApprovalGuard::canIssue, called by RuleComplianceGuard::validateInvoice, the one requires of issue)."
+    "description": "The two controls on the moment a sales invoice goes out (REQ-SIIC-001, REQ-SIIC-003). InvoiceNumberSequence: one series per administration, kind and fiscal year, from which AssignInvoiceNumberAction (first action of ARInvoice.issue, declared in add-shillinq-bookkeeping-compliance.json) and InvoiceGenerationService take the next number under a lock. Administration.salesInvoiceApprovalThreshold, and on ARInvoice the states awaiting-approval and approved both also added to the lifecycleState enum, which OpenRegister validates every save against, with the transitions requestApproval, approve (refused to the invoice's creator by SalesInvoiceApprovalGuard::canApprove) and rejectApproval; issue also leaves approved, and from draft it is refused above the threshold (SalesInvoiceApprovalGuard::canIssue, called by RuleComplianceGuard::validateInvoice, the one requires of issue)."
   },
   "components": {
     "schemas": {
@@ -101,6 +101,15 @@
       },
       "ARInvoice": {
         "properties": {
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "awaiting-approval",
+              "approved"
+            ],
+            "description": "AR invoice lifecycle state.",
+            "title": "Lifecycle State"
+          },
           "approvalRejectionReason": {
             "type": "string",
             "nullable": true,

@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ namespace OCA\Integriq\Event;
 /**
  * Handled flag, result and refusal of a command event.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 trait CommandAnswer {
 
@@ -71,7 +71,7 @@ trait CommandAnswer {
 	 *
 	 * @return array<string,mixed>|null The result.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function getResult(): ?array {
 		return $this->result;
@@ -85,7 +85,7 @@ trait CommandAnswer {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function refuse(string $code, string $reason): void {
 		$this->handled = true;
@@ -98,7 +98,7 @@ trait CommandAnswer {
 	 *
 	 * @return array<string,string>|null The refusal.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function getRefusal(): ?array {
 		return $this->refusal;
@@ -109,7 +109,7 @@ trait CommandAnswer {
 	 *
 	 * @return bool True when handled.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function isHandled(): bool {
 		return $this->handled;

@@ -175,7 +175,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return array<string, mixed> The schedule with `amount`, `currency` and `amountChannel` set.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-002)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-002)
 	 */
 	public function applyChannelAmount(array $schedule, string $intakeChannel): array {
 		$amounts = ($schedule['amounts'] ?? null);
@@ -411,7 +411,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the basis is missing or incomplete.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-001)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-001)
 	 */
 	public function assertLegalBasis(array $schedule): void {
 		$basis = ($schedule['legalBasis'] ?? null);
@@ -451,7 +451,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When there is no single default entry.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-002)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-002)
 	 */
 	public function assertAmountsHaveADefault(array $schedule): void {
 		$amounts = ($schedule['amounts'] ?? null);

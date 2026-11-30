@@ -6,7 +6,7 @@
  * dialogs: what each renders (server-side, no DOM) in each state, and
  * what their loads and submits send and do with the answer.
  *
- * @spec openspec/specs/dunning/spec.md
+ * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md
  */
 
 import axios from '@nextcloud/axios'

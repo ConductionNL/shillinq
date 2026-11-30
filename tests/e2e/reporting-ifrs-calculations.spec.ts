@@ -182,7 +182,7 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 			name: `2026 (${UNIQUE_PREFIX})`,
 			startDate: '2026-01-01',
 			endDate: '2026-12-31',
-			fiscalYear: '2026',
+			fiscalYear: 2026,
 			administrationId: ADMINISTRATION_ID,
 			state: 'open',
 		})
@@ -224,6 +224,9 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 			currency: 'EUR',
 			state: 'draft',
 			description: `${UNIQUE_PREFIX} receivables provision`,
+			// The posting guard's mandatory rules (gl-source-document-traceability,
+			// VAT Directive art. 244) refuse an entry without its source document.
+			sourceReference: `${UNIQUE_PREFIX}-ECL-calculation`,
 			divergenceReasonCode: 'ECL_IFRS9',
 			adjustmentCalculationId: calculationId,
 		})
@@ -350,7 +353,7 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 			.filter((lease) => lease.administrationId === ADMINISTRATION_ID && ['active', 'modified'].includes(String(lease.status ?? '')))
 		const leaseIds: string[] = []
 		for (const n of [1, 2, 3]) {
-			const { id } = await fx.create('LeaseContract', {
+			const lease = {
 				administrationId: ADMINISTRATION_ID,
 				leaseNumber: `${UNIQUE_PREFIX}-LEASE-${n}`,
 				counterparty: 'e2e Lease B.V.',
@@ -367,12 +370,25 @@ test.describe('reporting-ifrs-calculations: close a year and read the three outp
 				ibrPercent: 4,
 				ibrDerivationMethod: 'group-policy',
 				classification: 'IFRS16-capitalised',
-				status: 'active',
-			})
+				status: 'draft',
+			}
+			// A lease starts in draft (the lifecycle refuses `active` on create);
+			// activating it is the draft -> active move, which runs LeaseContractGuard.
+			const { id } = await fx.create('LeaseContract', lease)
+			await fx.update('LeaseContract', id, { ...lease, status: 'active' })
 			leaseIds.push(id)
 		}
 		const states = await Promise.all(leaseIds.map(async (id) => String((await fx.get('LeaseContract', id)).status ?? '')))
 		test.skip(states.some((state) => state !== 'active'), 'the instance keeps a seeded lease in its initial draft state; activation goes through LeaseContractGuard in the lease suites')
+
+		// The close is guided (REQ-PC-002): start-close moves the period open -> closing,
+		// close moves it closing -> closed. Closing an open period directly is refused.
+		const started = await api.post(`${APP}/api/period-close/${encodeURIComponent(PERIOD_ID)}/start-close`, {
+			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			data: { administration_id: ADMINISTRATION_ID },
+		})
+		test.skip(started.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		expect(started.status(), await started.text()).toBe(200)
 
 		const closed = await api.post(`${APP}/api/period-close/${encodeURIComponent(PERIOD_ID)}/close`, {
 			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },

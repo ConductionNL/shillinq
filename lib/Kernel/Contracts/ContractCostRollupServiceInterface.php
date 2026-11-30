@@ -52,7 +52,7 @@ interface ContractCostRollupServiceInterface {
 	 *
 	 * @return array<string, mixed> The contract with the roll-up applied.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-005)
 	 */
 	public function rollUp(array $contract): array;
 }//end interface

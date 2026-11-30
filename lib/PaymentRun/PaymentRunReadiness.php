@@ -22,7 +22,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/payment-run-sepa-export/spec.md
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Refuses a payment run money may not leave for.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
  */
 final class PaymentRunReadiness {
 
@@ -69,7 +69,7 @@ final class PaymentRunReadiness {
 	 * @return array<string, mixed>|null The refusal envelope, or null.
 	 *
 	 * @spec openspec/specs/payment-run-sepa-export/spec.md
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md#requirement-req-fpcr-004-a-payment-run-is-submitted-to-a-provider
 	 */
 	public function refusal(array $paymentRun): array|null {
 		$state = (string)($paymentRun['lifecycleState'] ?? $paymentRun['status'] ?? '');

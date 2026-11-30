@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use OCA\Shillinq\Kernel\Contracts\PaymentSettlementServiceInterface;
 /**
  * Appends settlements and derives the state a human reads.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
  */
 final class PaymentSettlementService implements PaymentSettlementServiceInterface {
 	/**
@@ -125,7 +125,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @throws InvalidArgumentException When the method, the amount or the evidence is missing.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function build(array $input, string $actor, string $settledAt = ''): array {
 		$method = (string)($input['method'] ?? '');
@@ -268,7 +268,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @return array<string, mixed> The request with the settlement appended.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function append(array $request, array $settlement): array {
 		$settlements = ($request['settlements'] ?? []);
@@ -291,7 +291,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *               this signature cannot say "unknown"; report() can, and a
 	 *               caller that needs to tell the two apart asks that instead.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function settledAmount(array $request): float {
 		$cents = $this->settledCents(request: $request);
@@ -312,7 +312,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *
 	 * @return float|null The amount, or null when it is missing or not a number.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function amountOf(array $request): ?float {
 		$cents = $this->cents(value: ($request['amount'] ?? null));
@@ -408,7 +408,7 @@ final class PaymentSettlementService implements PaymentSettlementServiceInterfac
 	 *                                                                                     only when a settlement could
 	 *                                                                                     not be read.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-003)
 	 */
 	public function report(array $request): array {
 		$dueCents      = $this->cents(value: ($request['amount'] ?? null));

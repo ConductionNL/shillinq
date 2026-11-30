@@ -126,7 +126,9 @@ describe('the invoice layout pages', () => {
 		const detail = fragment.pages.find((p) => p.id === 'InvoiceLayoutDetail')
 		expect(index).toMatchObject({ type: 'index', config: { schema: 'InvoiceLayout', detailRoute: 'InvoiceLayoutDetail' } })
 		expect(detail).toMatchObject({ type: 'detail', config: { schema: 'InvoiceLayout', indexRoute: 'InvoiceLayouts' } })
-		const tab = detail.config.sidebarProps.tabs.find((x) => x.id === 'preview')
+		// The object form: a detail page's sidebar is off unless `sidebar.enabled` says otherwise.
+		expect(detail.config.sidebar.enabled).toBe(true)
+		const tab = detail.config.sidebar.tabs.find((x) => x.id === 'preview')
 		expect(tab.widgets[0].type).toBe('InvoiceLayoutPreview')
 		const entry = registryJs.slice(registryJs.indexOf('\tInvoiceLayoutPreview: {'))
 		expect(entry.slice(0, entry.indexOf('\n\t},'))).toContain("kind: 'widget'")

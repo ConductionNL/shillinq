@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/inventory-stock-ledger/spec.md
+ * @spec openspec/specs/inventory-stock-movement-ledger/spec.md
  *
  * @covers \OCA\Shillinq\Controller\StockLocationQuery
  *

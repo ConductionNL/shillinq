@@ -63,12 +63,14 @@ final class HostObjectFee {
 	 * @param string $register The host object's register.
 	 * @param string $schema The host object's schema.
 	 * @param string $objectId The host object's id.
+	 * @param string $intakeChannel The channel to price for; the desk when not given.
 	 *
 	 * @return array<string, mixed>|null The schedule, or null.
 	 *
 	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
-	public function forObject(string $register, string $schema, string $objectId): ?array {
+	public function forObject(string $register, string $schema, string $objectId, string $intakeChannel = 'desk'): ?array {
 		try {
 			$scoped = ObjectIdentifier::scopedTo(objectService: $this->objectService, register: $register, schema: $schema);
 			if ($scoped === null) {
@@ -84,7 +86,7 @@ final class HostObjectFee {
 				register: $register,
 				schema: $schema,
 				object: $object,
-				intakeChannel: 'desk',
+				intakeChannel: $intakeChannel,
 			);
 		} catch (\Throwable $e) {
 			return null;

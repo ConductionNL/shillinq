@@ -8,7 +8,7 @@
  * value in words instead of as 0,00. Methods and computed run against a fake
  * instance; only HTTP is replaced.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
  */
 
 import axios from '@nextcloud/axios'

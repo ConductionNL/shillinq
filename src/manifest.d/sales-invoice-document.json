@@ -101,7 +101,8 @@
 					}
 				],
 				"auditTrail": true,
-				"sidebarProps": {
+				"sidebar": {
+					"enabled": true,
 					"tabs": [
 						{
 							"id": "preview",

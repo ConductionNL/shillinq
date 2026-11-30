@@ -499,6 +499,9 @@ function readSources(files) {
 
 /**
  * Build the global `Class::CONST` table, so `Application::APP_ID` resolves.
+ * Interfaces, traits and enums count too: a leaf id kept as a contract
+ * constant (`ContractLeafProviderInterface::LEAF_ID`) is as readable as one
+ * on a class.
  *
  * @param {Map<string, string>} sources PHP path to source text.
  *
@@ -508,7 +511,7 @@ function phpGlobalConsts(sources) {
 	const globalConsts = {}
 	for (const src of sources.values()) {
 		const cls =
-			/\b(?:final\s+|abstract\s+)?class\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(src)
+			/\b(?:(?:final\s+|abstract\s+)?class|interface|trait|enum)\s+([A-Za-z_][A-Za-z0-9_]*)/.exec(src)
 		if (cls === null) {
 			continue
 		}

@@ -24,7 +24,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -45,7 +45,7 @@ use RuntimeException;
 /**
  * Reads the contract a case is handled under, without letting it be copied.
  *
- * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+ * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
  */
 final class ContractLeafProvider implements RefIntegrationProvider, ContractLeafProviderInterface {
 
@@ -176,7 +176,7 @@ final class ContractLeafProvider implements RefIntegrationProvider, ContractLeaf
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor}` envelope.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $filters is IntegrationProvider's;
 	 * this leaf returns every request on the object and filters nothing yet.
@@ -208,7 +208,7 @@ final class ContractLeafProvider implements RefIntegrationProvider, ContractLeaf
 	 *
 	 * @throws RuntimeException When the contract is not linked here, or not readable.
 	 *
-	 * @spec openspec/changes/fees-payments-and-the-contract-register/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
+	 * @spec openspec/specs/fees-payments-and-the-contract-register/spec.md (REQ-FPCR-006)
 	 */
 	public function get(ObjectRef $ref, string $entityId): array {
 		$register = (string) $ref->register;

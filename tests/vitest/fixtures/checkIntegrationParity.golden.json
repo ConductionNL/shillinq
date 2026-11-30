@@ -122,6 +122,16 @@
 			"✗ [R2 id-correlation] a LeafDescriptor in lib/Leaf/Open.php declares no statically-readable `id` — a leaf whose id cannot be read cannot be correlated with its JS half."
 		]
 	},
+	"contract constants and grouped identity": {
+		"status": 0,
+		"stdout": [
+			"",
+			"✓ integration parity: 9 server leaf face(s), 10 JS registration(s), 1 OpenRegister schema declaration file(s) — all rules pass (assertions run per rule: R1:7 R2:16 R3:2 R4:10 R5:4 R6:4)"
+		],
+		"stderr": [
+			""
+		]
+	},
 	"nothing to check": {
 		"status": 1,
 		"stdout": [
