@@ -163,6 +163,6 @@ class StatementPeriodsTest extends TestCase {
 	 */
 	#[DataProvider('bounds')]
 	public function testBound(string $value, bool $end, string $expected): void {
-		self::assertSame($expected, StatementPeriods::bound($value, $end));
+		self::assertSame(expected: $expected, actual: StatementPeriods::bound(value: $value, end: $end));
 	}
 }

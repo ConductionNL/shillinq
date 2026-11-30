@@ -120,10 +120,10 @@ class FinancialStatementControllerTest extends TestCase {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-2.2
 	 */
 	public function testTheCashFlowOfADashboardRange(): void {
-		$response = $this->controller(['from' => '2025-12-31T23:00:00.000Z', 'to' => '2026-09-30T21:59:59.999Z'])->cashFlow();
+		$response = $this->controller(params: ['from' => '2025-12-31T23:00:00.000Z', 'to' => '2026-09-30T21:59:59.999Z'])->cashFlow();
 
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-		self::assertSame(['2026-01-01', '2026-09-30'], [$response->getData()['from'], $response->getData()['to']]);
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: ['2026-01-01', '2026-09-30'], actual: [$response->getData()['from'], $response->getData()['to']]);
 	}
 
 	/**
