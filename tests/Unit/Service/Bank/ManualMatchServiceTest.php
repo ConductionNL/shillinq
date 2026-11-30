@@ -221,6 +221,46 @@ final class ManualMatchServiceTest extends TestCase {
 	}//end assertSavesAreValid()
 
 	/**
+	 * A line whose source OpenRegister read back as an array (a JSON object
+	 * string in a string column) is stored as text again before it is marked
+	 * matched, so the line passes its declared `rawPayload` string type.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-bank-connectors/spec.md
+	 */
+	public function testALineSourceReadAsAnArrayIsStoredAsTextAgain(): void {
+		$source = ['amount' => -2420, 'remittanceInfo' => 'factuur sept'];
+		$this->store->setSchema('BankStatementLine')->patchObject(new ObjectPatch(objectId: 'line-devries', data: ['rawPayload' => $source]));
+		$service = $this->service();
+		$service->matchInvoices(line: $service->findLine(lineId: 'line-devries'), targetIds: ['ap-dv7781'], actor: 'bookkeeper');
+
+		$line = $this->stored(schema: 'BankStatementLine', id: 'line-devries');
+		self::assertSame("amount: -2420\nremittanceInfo: factuur sept", $line['rawPayload']);
+		self::assertSame('confirmed', $line['matchState']);
+		self::assertIsString($line['rawPayload'], 'rawPayload is the string the schema declares');
+
+	}//end testALineSourceReadAsAnArrayIsStoredAsTextAgain()
+
+	/**
+	 * A line whose source is already text is not written again.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-bank-connectors/spec.md
+	 */
+	public function testALineSourceThatIsTextIsLeftAlone(): void {
+		$this->store->setSchema('BankStatementLine')->patchObject(new ObjectPatch(objectId: 'line-devries', data: ['rawPayload' => 'amount: -2420']));
+		$service = $this->service();
+		$service->matchInvoices(line: $service->findLine(lineId: 'line-devries'), targetIds: ['ap-dv7781'], actor: 'bookkeeper');
+
+		$line = $this->stored(schema: 'BankStatementLine', id: 'line-devries');
+		self::assertSame('amount: -2420', $line['rawPayload']);
+		self::assertSame('confirmed', $line['matchState']);
+
+	}//end testALineSourceThatIsTextIsLeftAlone()
+
+	/**
 	 * Scenario: a bookkeeper pairs a supplier payment with its invoice.
 	 *
 	 * @return void
