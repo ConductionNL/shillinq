@@ -257,10 +257,11 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		const others = await api.get(`${OBJECTS}/GRDeelnemer`, { headers: { 'OCS-APIRequest': 'true' }, params: { _limit: '500' } })
 		expect(others.ok()).toBeTruthy()
 		const active = ((await others.json()).results ?? []) as Array<Record<string, unknown>>
-		const foreign = active.filter((row) => row.actief !== false && (row.lifecycleState ?? 'active') === 'active' && Number(row.share ?? 0) > 0)
-		test.skip(foreign.length > 0, `the instance holds ${foreign.length} other active GR participant(s); the allocation splits over every active participant, so the 50/30/20 split cannot be asserted here`)
-
+		// The run splits over the active participants of its own administration only.
 		const administrationId = `${UNIQUE_PREFIX}-gr`
+		const foreign = active.filter((row) => row.administrationId === administrationId && row.actief !== false && (row.lifecycleState ?? 'active') === 'active' && Number(row.share ?? 0) > 0)
+		test.skip(foreign.length > 0, `the administration holds ${foreign.length} other active GR participant(s), so the 50/30/20 split cannot be asserted here`)
+
 		const { id: keyId } = await fx.create('GRVerdeelsleutel', {
 			keyName: `Shared services ${UNIQUE_PREFIX}`,
 			costClusterAccountNumbers: ['4810'],
@@ -268,7 +269,7 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 			lineNumber: 1,
 		})
 		const participants: Array<{ name: string, share: number, customerId: string, id: string }> = []
-		for (const [name, share] of [['Gemeente Noord', 50], ['Gemeente Midden', 30], ['Gemeente Zuid', 20]] as Array<[string, number]>) {
+		for (const [name, share] of [['Gemeente Noord', 0.5], ['Gemeente Midden', 0.3], ['Gemeente Zuid', 0.2]] as Array<[string, number]>) {
 			const customerId = randomUUID()
 			const { id } = await fx.create('GRDeelnemer', {
 				participantType: 'municipality',
