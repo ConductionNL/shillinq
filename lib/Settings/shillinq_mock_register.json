@@ -2,7 +2,7 @@
   "openapi": "3.0.0",
   "info": {
     "title": "shillinq demo data",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "description": "Demo data covering every schema this app supplies, offered as the first step of the app's setup walkthrough. Generated from the schemas themselves, so every object satisfies the schema that will validate it."
   },
   "x-openregister": {
@@ -34107,6 +34107,198 @@
         "purchaseOrderId": "Voorbeeld Purchaseorderid 3",
         "raisedAt": "2026-03-03T09:00:00+00:00",
         "resolvedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ClearingGroup",
+          "slug": "clearinggroup-clearinggroup-1-1"
+        },
+        "administrationId": "Voorbeeld Administrationid 1",
+        "accountNumber": "Voorbeeld Accountnumber 1",
+        "lineIds": [
+          "Voorbeeld Lineids 1",
+          "Voorbeeld Lineids 2"
+        ],
+        "debitCents": 0,
+        "creditCents": 0,
+        "clearedBy": "Voorbeeld Clearedby 1",
+        "clearedAt": "2026-03-01T09:00:00+00:00",
+        "state": "cleared",
+        "balanceCents": 1,
+        "reason": "Voorbeeld Reason 1",
+        "reopenedAt": "2026-03-01T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ClearingGroup",
+          "slug": "clearinggroup-clearinggroup-2-2"
+        },
+        "administrationId": "Voorbeeld Administrationid 2",
+        "accountNumber": "Voorbeeld Accountnumber 2",
+        "lineIds": [
+          "Voorbeeld Lineids 2",
+          "Voorbeeld Lineids 3"
+        ],
+        "debitCents": 1,
+        "creditCents": 1,
+        "clearedBy": "Voorbeeld Clearedby 2",
+        "clearedAt": "2026-03-02T09:00:00+00:00",
+        "state": "reopened",
+        "balanceCents": 2,
+        "reason": "Voorbeeld Reason 2",
+        "reopenedAt": "2026-03-02T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "ClearingGroup",
+          "slug": "clearinggroup-clearinggroup-3-3"
+        },
+        "administrationId": "Voorbeeld Administrationid 3",
+        "accountNumber": "Voorbeeld Accountnumber 3",
+        "lineIds": [
+          "Voorbeeld Lineids 3",
+          "Voorbeeld Lineids 4"
+        ],
+        "debitCents": 2,
+        "creditCents": 2,
+        "clearedBy": "Voorbeeld Clearedby 3",
+        "clearedAt": "2026-03-03T09:00:00+00:00",
+        "state": "cleared",
+        "balanceCents": 3,
+        "reason": "Voorbeeld Reason 3",
+        "reopenedAt": "2026-03-03T09:00:00+00:00"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HelpArticle",
+          "slug": "helparticle-voorbeeld-title-1-1"
+        },
+        "slug": "Voorbeeld Slug 1",
+        "title": "Voorbeeld Title 1",
+        "sourcePath": "Voorbeeld Sourcepath 1",
+        "sourceHash": "Voorbeeld Sourcehash 1",
+        "body": "Voorbeeld Body 1",
+        "documentationUrl": "https://example.invalid/resource/0",
+        "pageIds": [
+          "Voorbeeld Pageids 1"
+        ],
+        "language": "Voorbeeld "
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HelpArticle",
+          "slug": "helparticle-voorbeeld-title-2-2"
+        },
+        "slug": "Voorbeeld Slug 2",
+        "title": "Voorbeeld Title 2",
+        "sourcePath": "Voorbeeld Sourcepath 2",
+        "sourceHash": "Voorbeeld Sourcehash 2",
+        "body": "Voorbeeld Body 2",
+        "documentationUrl": "https://example.invalid/resource/1",
+        "pageIds": [
+          "Voorbeeld Pageids 2"
+        ],
+        "language": "Voorbeeld "
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "HelpArticle",
+          "slug": "helparticle-voorbeeld-title-3-3"
+        },
+        "slug": "Voorbeeld Slug 3",
+        "title": "Voorbeeld Title 3",
+        "sourcePath": "Voorbeeld Sourcepath 3",
+        "sourceHash": "Voorbeeld Sourcehash 3",
+        "body": "Voorbeeld Body 3",
+        "documentationUrl": "https://example.invalid/resource/2",
+        "pageIds": [
+          "Voorbeeld Pageids 3"
+        ],
+        "language": "Voorbeeld "
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentDevice",
+          "slug": "paymentdevice-paymentdevice-1-1"
+        },
+        "userId": "Voorbeeld Userid 1",
+        "provider": "mollie",
+        "deviceId": "Voorbeeld Deviceid 1",
+        "label": "Voorbeeld Label 1",
+        "administrationId": "Voorbeeld Administrationid 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentDevice",
+          "slug": "paymentdevice-paymentdevice-2-2"
+        },
+        "userId": "Voorbeeld Userid 2",
+        "provider": "stripe",
+        "deviceId": "Voorbeeld Deviceid 2",
+        "label": "Voorbeeld Label 2",
+        "administrationId": "Voorbeeld Administrationid 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "PaymentDevice",
+          "slug": "paymentdevice-paymentdevice-3-3"
+        },
+        "userId": "Voorbeeld Userid 3",
+        "provider": "mollie",
+        "deviceId": "Voorbeeld Deviceid 3",
+        "label": "Voorbeeld Label 3",
+        "administrationId": "Voorbeeld Administrationid 3"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatFiscalUnity",
+          "slug": "vatfiscalunity-voorbeeld-name-1-1"
+        },
+        "name": "Voorbeeld Name 1",
+        "administrationId": "Voorbeeld Administrationid 1",
+        "vatNumber": "NL012345678B01",
+        "startDate": "2026-03-01",
+        "memberAdministrationIds": [],
+        "endDate": "2026-03-01",
+        "notes": "Voorbeeld Notes 1"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatFiscalUnity",
+          "slug": "vatfiscalunity-voorbeeld-name-2-2"
+        },
+        "name": "Voorbeeld Name 2",
+        "administrationId": "Voorbeeld Administrationid 2",
+        "vatNumber": "NL123456789B12",
+        "startDate": "2026-03-02",
+        "memberAdministrationIds": [],
+        "endDate": "2026-03-02",
+        "notes": "Voorbeeld Notes 2"
+      },
+      {
+        "@self": {
+          "register": "shillinq",
+          "schema": "VatFiscalUnity",
+          "slug": "vatfiscalunity-voorbeeld-name-3-3"
+        },
+        "name": "Voorbeeld Name 3",
+        "administrationId": "Voorbeeld Administrationid 3",
+        "vatNumber": "NL234567890B23",
+        "startDate": "2026-03-03",
+        "memberAdministrationIds": [],
+        "endDate": "2026-03-03",
+        "notes": "Voorbeeld Notes 3"
       }
     ]
   }
