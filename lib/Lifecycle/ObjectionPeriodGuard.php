@@ -41,6 +41,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -199,10 +200,10 @@ class ObjectionPeriodGuard {
 		// 'DefinitieveAanslag' and the 'taxReturn' filter key are the data
 		// contract — the registered schema title and one of its property
 		// columns. Both move with the schema rename and its migration.
-		$assessments = $this->objectService
+		$assessments = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('DefinitieveAanslag')
-			->findAll(['filters' => ['taxReturn' => $taxReturnId]]);
+			->findAll(['filters' => ['taxReturn' => $taxReturnId]]));
 
 		foreach ($assessments as $assessment) {
 			if (is_array($assessment) === true) {
@@ -228,10 +229,10 @@ class ObjectionPeriodGuard {
 
 		$register = $this->resolveRegister();
 
-		$objects = $this->objectService
+		$objects = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema($schema)
-			->findAll(['filters' => ['id' => $id]]);
+			->findAll(['filters' => ['id' => $id]]));
 
 		foreach ($objects as $object) {
 			if (is_array($object) === true) {

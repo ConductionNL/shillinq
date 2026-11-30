@@ -323,10 +323,10 @@ class PayrollGuard {
 
 		$register = $this->resolveRegister();
 
-		$payrolls = $this->objectService
+		$payrolls = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Payroll')
-			->findAll(['filters' => ['id' => $payrollId]]);
+			->findAll(['filters' => ['id' => $payrollId]]));
 
 		foreach ($payrolls as $payroll) {
 			if (is_array($payroll) === true) {

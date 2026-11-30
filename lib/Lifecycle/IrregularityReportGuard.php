@@ -44,6 +44,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -140,10 +141,10 @@ class IrregularityReportGuard {
 			return null;
 		}
 
-		$reports = $this->objectService
+		$reports = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('IrregularityReport')
-			->findAll(['filters' => ['id' => $irregularityReportId], 'limit' => 1]);
+			->findAll(['filters' => ['id' => $irregularityReportId], 'limit' => 1]));
 
 		foreach ($reports as $report) {
 			if (is_array($report) === true) {

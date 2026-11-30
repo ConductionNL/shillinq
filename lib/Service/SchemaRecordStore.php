@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Util\ObjectRows;
 use RuntimeException;
 
 /**
@@ -110,7 +111,7 @@ final class SchemaRecordStore {
 	 */
 	public function findAll(string $schema, array $filters): array {
 		try {
-			$rows = $this->binding->schema(schema: $schema)->findAll(['filters' => $filters]);
+			$rows = ObjectRows::all(rows: $this->binding->schema(schema: $schema)->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->log->error(
 				event: 'failed to query OpenRegister',

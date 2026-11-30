@@ -260,10 +260,10 @@ class EuExpenditureGuard {
 			return null;
 		}
 
-		$entries = $this->objectService
+		$entries = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('EuExpenditure')
-			->findAll(['filters' => ['id' => $euExpenditureId], 'limit' => 1]);
+			->findAll(['filters' => ['id' => $euExpenditureId], 'limit' => 1]));
 
 		foreach ($entries as $entry) {
 			if (is_array($entry) === true) {

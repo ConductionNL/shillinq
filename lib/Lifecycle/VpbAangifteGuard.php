@@ -319,10 +319,10 @@ class VpbAangifteGuard {
 		}
 
 
-		$records = $this->objectService
+		$records = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema($schema)
-			->findAll(['filters' => ['id' => $id]]);
+			->findAll(['filters' => ['id' => $id]]));
 
 		foreach ($records as $record) {
 			if (is_array($record) === true) {

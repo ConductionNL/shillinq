@@ -38,6 +38,7 @@ namespace OCA\Shillinq\Service;
 use DateTimeImmutable;
 use OCA\Shillinq\Kernel\Contracts\SuspenseAgeingServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -290,18 +291,14 @@ class SuspenseAgeingService implements SuspenseAgeingServiceInterface {
 			return null;
 		}
 
-		$statements = $this->container->get(self::OBJECT_SERVICE)
+		$statements = ObjectRows::all(rows: $this->container->get(self::OBJECT_SERVICE)
 			->setRegister($this->register())
 			->setSchema('BankStatement')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$scope = [];
-		if (is_array($statements) === true) {
-			foreach ($statements as $statement) {
-				if (is_array($statement) === true) {
-					$scope += self::statementKeys(statement: $statement);
-				}
-			}
+		foreach ($statements as $statement) {
+			$scope += self::statementKeys(statement: $statement);
 		}
 
 		return $scope;

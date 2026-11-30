@@ -37,6 +37,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InnovatieboxAggregationServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -209,10 +210,10 @@ class InnovatieboxAggregationService implements InnovatieboxAggregationServiceIn
 	 * @return array<int,array<string,mixed>> Valid assets.
 	 */
 	private function fetchValidAssets(string $administrationId): array {
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('QualifyingAsset')
-			->findAll(['filters' => ['administrationId' => $administrationId, 'status' => 'valid']]);
+			->findAll(['filters' => ['administrationId' => $administrationId, 'status' => 'valid']]));
 
 		// Re-run the toegangsticket validator at compute time so an asset whose
 		// persisted status='valid' is now stale (e.g. S&O cert expired since the

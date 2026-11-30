@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ProgrammabegrotingServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -173,7 +174,7 @@ class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	private function fetchMany(string $schema, array $filters): array {
 		$register = $this->resolveRegister();
 
-		$rows = $this->objectService->setRegister($register)->setSchema($schema)->findAll(['filters' => $filters]);
+		$rows = ObjectRows::all(rows: $this->objectService->setRegister($register)->setSchema($schema)->findAll(['filters' => $filters]));
 		$result = [];
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {

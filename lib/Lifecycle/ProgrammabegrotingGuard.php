@@ -43,6 +43,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -239,10 +240,10 @@ final class ProgrammabegrotingGuard {
 
 		$register = $this->resolveRegister();
 
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Paragraaf')
-			->findAll(['filters' => ['budgetId' => $budgetId]]);
+			->findAll(['filters' => ['budgetId' => $budgetId]]));
 		$result = [];
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {
@@ -267,10 +268,10 @@ final class ProgrammabegrotingGuard {
 
 		$register = $this->resolveRegister();
 
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Programmabegroting')
-			->findAll(['filters' => ['id' => $budgetId]]);
+			->findAll(['filters' => ['id' => $budgetId]]));
 
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {
