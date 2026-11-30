@@ -380,6 +380,12 @@ test.describe('sales-invoice-document: the invoice document', () => {
 		await dismissOverlays(page)
 		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 15_000 })
 		const tab = page.getByTestId('cn-object-sidebar-tab-preview')
+		await expect(tab).toBeAttached({ timeout: 15_000 })
+		if (await tab.isVisible() === false) {
+			// The detail page opens with its sidebar closed; More opens it.
+			await page.getByRole('button', { name: 'More' }).click()
+			await page.getByRole('menuitem', { name: 'Open sidebar' }).click()
+		}
 		await expect(tab).toBeVisible({ timeout: 15_000 })
 		await tab.click()
 
@@ -412,7 +418,8 @@ test.describe('sales-invoice-document: the invoice document', () => {
 		const { id } = await seedInvoice('NODD', 'EUR', 'nl', 1000)
 		const served = await fetchPdf(api, id)
 		expect(served.status, served.bytes.toString('utf8')).toBe(503)
-		expect(served.contentType).toContain('application/json')
+		// A JSON error body on the versioned API is problem details (RFC 9457); it keeps `error` and `message`.
+		expect(served.contentType).toMatch(/^application\/(problem\+)?json/)
 		const body = JSON.parse(served.bytes.toString('utf8')) as { error?: string, message?: string }
 		expect(body.error).toBe('docudesk-unavailable')
 		expect(body.message).toBe(DOCUDESK_NEEDED)
