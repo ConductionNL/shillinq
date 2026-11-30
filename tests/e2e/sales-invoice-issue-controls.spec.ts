@@ -529,7 +529,8 @@ test.describe('sales-invoice-issue-controls: invoice number check', () => {
 		await open(page, '/reports')
 		await page.getByText(/^(Invoice number check|Controle factuurnummers)$/i).first().click({ timeout: 20_000 })
 		await expect(page).toHaveURL(/\/reports\/invoice-number-check/)
-		const findings = page.getByText(/^(Findings|Bevindingen)$/i).first()
+		// The page's own Findings heading; a hidden navigation entry of the same name comes first in the DOM.
+		const findings = page.getByRole('main').getByRole('heading', { name: /^(Findings|Bevindingen)$/i })
 		await expect(findings).toBeVisible({ timeout: 20_000 })
 	})
 })

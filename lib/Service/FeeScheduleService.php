@@ -498,6 +498,26 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	}//end entryChannels()
 
 	/**
+	 * The sentence a payer reads on the checkout for a leges request on this
+	 * schedule. A dossiq case type is keyed by uuid, and a uuid says nothing to
+	 * a citizen, so the schedule's name stands in for it.
+	 *
+	 * @param array<string, mixed> $schedule  The resolved schedule.
+	 * @param string               $typeValue The type value the request is for.
+	 *
+	 * @return string The description.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function describe(array $schedule, string $typeValue): string {
+		return (new FeeDescription())->describe(
+			typeValue: $typeValue,
+			name: (string)($schedule['name'] ?? ''),
+			citation: $this->citation(schedule: $schedule),
+		);
+	}//end describe()
+
+	/**
 	 * The citation as an administrator reads it beside the amount
 	 * (REQ-FPCR-001).
 	 *

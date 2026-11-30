@@ -49,7 +49,9 @@ class SalesInvoiceApprovalGuardTest extends TestCase {
 	private function guard(?string $uid, float|string|null $threshold = 10000.0, array $invoice = []): SalesInvoiceApprovalGuard {
 		$store = new InMemoryObjectServiceStub(
 			data: [
-				'Administration' => [['id' => 'adm-vd', 'name' => 'Adviesbureau Van Dijk', 'salesInvoiceApprovalThreshold' => $threshold]],
+				'Administration' => [
+					['id' => 'adm-vd', 'administrationCode' => 'ADM-VD', 'name' => 'Adviesbureau Van Dijk', 'salesInvoiceApprovalThreshold' => $threshold],
+				],
 				'ARInvoice' => [
 					array_merge(['id' => 'inv-gv', 'administrationId' => 'adm-vd', 'grossAmount' => 24200.0, 'lifecycleState' => 'draft', 'owner' => 'j.devries'], $invoice),
 					['id' => 'inv-bj', 'administrationId' => 'adm-vd', 'grossAmount' => 1210.0, 'lifecycleState' => 'draft', 'owner' => 'j.devries'],
@@ -115,6 +117,20 @@ class SalesInvoiceApprovalGuardTest extends TestCase {
 		$this->assertTrue($this->guard(uid: 'j.devries', threshold: '')->canIssue(invoice: $this->large()));
 		$this->assertTrue($this->guard(uid: 'j.devries', threshold: 24200.0)->canIssue(invoice: $this->large()));
 	}//end testASmallDraftOrNoThresholdIssuesDirectly()
+
+	/**
+	 * An invoice that names its administration by code gets that administration's threshold.
+	 *
+	 * @return void
+	 */
+	public function testAnAdministrationNamedByItsCodeIsRead(): void {
+		$small = ['id' => 'inv-bj', 'administrationId' => 'ADM-VD', 'grossAmount' => 1210.0];
+		$this->assertTrue(condition: $this->guard(uid: 'j.devries')->canIssue(invoice: $small));
+
+		$this->expectException(exception: PostingRefusedException::class);
+		$this->expectExceptionMessage(message: SalesInvoiceApprovalGuard::MESSAGE_NEEDS_APPROVAL);
+		$this->guard(uid: 'j.devries')->canIssue(invoice: ['id' => 'inv-gv', 'administrationId' => 'ADM-VD', 'grossAmount' => 24200.0]);
+	}//end testAnAdministrationNamedByItsCodeIsRead()
 
 	/**
 	 * An invoice whose administration cannot be read is not issued unchecked.

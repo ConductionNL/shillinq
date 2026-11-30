@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/specs/bookkeeping-accounts-receivable-core/specs.md
+ * @spec openspec/specs/bookkeeping-accounts-receivable-core/spec.md
  *
  * @covers \OCA\Shillinq\Controller\InvoiceLineScope
  *

@@ -819,4 +819,28 @@ final class PaymentRequestActionControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame('Leges bouwvergunning', $response->getData()['request']['description']);
 	}//end testAFeeWithoutALegalBasisIsDescribedByItsType()
+
+	/**
+	 * A case type keyed by its uuid is named on the checkout by the schedule's
+	 * name, never by the uuid (dossiq keys case types by uuid).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 */
+	public function testAUuidKeyedTypeIsDescribedByTheScheduleName(): void {
+		$uuid       = '0c1fd066-de25-40af-ab8f-f375d76300ad';
+		$controller = $this->makeController(
+			stored: [
+				'Zaak' => [['id' => 'zaak-7', 'caseType' => $uuid]],
+				'FeeSchedule' => [$this->feeSchedule(overrides: ['typeValue' => $uuid, 'name' => 'Omgevingsvergunning', 'legalBasis' => null])],
+			],
+			mayAdminister: true,
+		);
+
+		$response = $controller->raiseLeges(register: 'dossiq', schema: 'Zaak', objectId: 'zaak-7');
+
+		self::assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+		self::assertSame(expected: 'Leges Omgevingsvergunning', actual: $response->getData()['request']['description']);
+	}//end testAUuidKeyedTypeIsDescribedByTheScheduleName()
 }//end class

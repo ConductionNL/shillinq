@@ -7,7 +7,7 @@
  * loads: which endpoint, which filters, and how the OCS and plain
  * envelopes are read.
  *
- * @spec openspec/specs/bookkeeping/spec.md
+ * @spec openspec/specs/bookkeeping-general-ledger/spec.md
  */
 
 import axios from '@nextcloud/axios'

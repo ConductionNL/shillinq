@@ -38,7 +38,7 @@ test.describe('tax-vat-number-check', () => {
 	 */
 	test('checking a German customer shows the VIES result', async ({ page }) => {
 		await page.route(
-			`**/api/objects/shillinq/CustomerMaster/${mullerId}**`,
+			`**/objects/shillinq/CustomerMaster/${mullerId}**`,
 			(route) =>
 				route.fulfill({
 					json: {
@@ -68,7 +68,7 @@ test.describe('tax-vat-number-check', () => {
 		await page.goto(`/index.php/apps/shillinq/bookkeeping/customers/${mullerId}`)
 		await checkVatNumber(page)
 
-		await expect(page.getByText(/VAT number DE000000000 is valid/)).toBeVisible()
+		await expect(page.getByText(/VAT number DE000000000 is valid/).filter({ visible: true }).first()).toBeVisible()
 	})
 
 	/**
@@ -78,7 +78,7 @@ test.describe('tax-vat-number-check', () => {
 		page,
 	}) => {
 		await page.route(
-			`**/api/objects/shillinq/Payee/${softwarehuisId}**`,
+			`**/objects/shillinq/Payee/${softwarehuisId}**`,
 			(route) =>
 				route.fulfill({
 					json: {
@@ -112,7 +112,7 @@ test.describe('tax-vat-number-check', () => {
 		await expect(
 			page.getByText(
 				/VIES cannot be reached\. VAT number BE0000000000 was last valid on/,
-			),
+			).filter({ visible: true }).first(),
 		).toBeVisible()
 	})
 
@@ -124,7 +124,7 @@ test.describe('tax-vat-number-check', () => {
 		page,
 	}) => {
 		await page.route(
-			`**/api/objects/shillinq/SupplierInvoice/${billId}**`,
+			`**/objects/shillinq/SupplierInvoice/${billId}**`,
 			(route) =>
 				route.fulfill({
 					json: {

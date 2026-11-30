@@ -4,7 +4,7 @@
       "JournalEntry": {
         "slug": "JournalEntry",
         "icon": "BookEditOutline",
-        "version": "0.3.0",
+        "version": "0.4.0",
         "title": "Journal Entry",
         "description": "A human-authored bookkeeping construct (memoriaalboeking / recurring template / reversing accrual). Posting one materialises exactly one balanced GLTransaction with its GLLine children. Distinct from the GLTransaction it produces.",
         "x-schema-org": "schema:AccountingTransaction",
@@ -257,6 +257,14 @@
             "description": "FK to the Administration owning this entry.",
             "example": "adm-consultancy-nl",
             "title": "Administration ID"
+          },
+          "currency": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 3,
+            "description": "ISO 4217 code the line amounts are in. Empty means the administration's base currency. Posting a foreign-currency entry books each line at the rate of its date (REQ-BFX-001).",
+            "example": "USD",
+            "title": "Currency"
           },
           "state": {
             "type": "string",

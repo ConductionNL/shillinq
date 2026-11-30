@@ -201,6 +201,8 @@ class BookingNotificationController extends Controller {
 	 * @param string                           $bookingId    The booking id.
 	 *
 	 * @return array<int, mixed> The saved triggers.
+	 *
+	 * @throws \Exception When OpenRegister refuses a trigger; the caller translates it.
 	 */
 	private function saveTriggers(array $triggers, string $registerSlug, string $bookingId): array {
 		$saved = [];

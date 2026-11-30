@@ -26,7 +26,7 @@ namespace OCA\OpenRegister\Kernel\Contracts;
  * Replaces the loose `string $register, string $schema, string $id` triple
  * (ADR-011 rule 1), which travelled in two different orders.
  *
- * @spec exclude ADR-011 shared parameter object, not a capability of its own
+ * @link exclude ADR-011 shared parameter object, not a capability of its own
  */
 final class ObjectRef {
 
@@ -49,7 +49,7 @@ final class ObjectRef {
 	 *
 	 * @return RegisterSchemaRef The pair.
 	 *
-	 * @spec exclude ADR-011 shared parameter object, not a capability of its own
+	 * @link exclude ADR-011 shared parameter object, not a capability of its own
 	 */
 	public function registerSchema(): RegisterSchemaRef {
 		return new RegisterSchemaRef(register: $this->register, schema: $this->schema);

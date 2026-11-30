@@ -547,15 +547,10 @@ class PaymentRequestActionController extends Controller {
 	 * @param array<string, mixed> $fee The resolved schedule.
 	 *
 	 * @return string The description.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function describeFee(array $fee): string {
-		$type = (string)($fee['typeValue'] ?? 'application');
-		$citation = $this->feeSchedules->citation($fee);
-
-		if ($citation === '') {
-			return sprintf('Leges %s', $type);
-		}
-
-		return sprintf('Leges %s (%s)', $type, $citation);
+		return $this->feeSchedules->describe(schedule: $fee, typeValue: (string)($fee['typeValue'] ?? ''));
 	}//end describeFee()
 }//end class

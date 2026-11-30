@@ -58,7 +58,7 @@
     `unavailable` (REQ-H2H-002), so the tiles show a dash, never a zero.
     The golden fixture keeps the same hour figures. PHPUnit
     `FinancialDashboardServiceTest`, `FinancialDashboardGoldenTest`.
-- [ ] 4.3 `InvoiceGenerationService` (2 references) and
+- [x] 4.3 `InvoiceGenerationService` (2 references) and
       `TimeIntakeService` (10). Invoicing.
   - `InvoiceGenerationService` half built (28 Nov 2026): the generate page
     ticks humaniq `TimeEntry` uuids, which `POST /api/v1/invoices/generate`
@@ -76,9 +76,17 @@
     `TimeEntry` rows (or refuses the batch without humaniq), and the proposal
     puts the humaniq write path with the dossiq case work, so it waits for
     that decision.
+  - Decided 30 Nov 2026 (coordinator, delegated; FINISH-ORDER DECISIONS
+    02:45Z, option (a)): the pipelinq intake stays on `UrenRegistratie` until
+    the 4.4/4.5 cutover and moves to humaniq in that same step, because both
+    statutory guards still read `UrenRegistratie` and an intake hour must be
+    counted where they count. 4.3 is closed on its invoicing half; the
+    `TimeIntakeService` move is part of 4.4/4.5.
 - [ ] 4.4 `WBSOExportValidationGuard` (5 references). Subsidy. Run old and
       new side by side over the same period and assert identical output
       before cutting over.
+      `TimeIntakeService` (10 references) moves to humaniq in this same
+      cutover (decision 30 Nov 2026, see 4.3).
   - Proof instrument built (28 Nov 2026): `occ shillinq:hours:compare-period
     --from=YYYY-MM-DD --until=YYYY-MM-DD` lists each person's hour entries of
     the period per administration twice, from `UrenRegistratie` (read with the
@@ -107,8 +115,17 @@
 
 ## 5. Retire the dead fields
 
-- [ ] 5.1 Delete `lib/Settings/register.d/uren-domain-subject-link.json`.
-- [ ] 5.2 Delete `tests/Unit/Settings/UrenDomainSubjectLinkTest.php`.
+- [x] 5.1 Write the schema-prune runbook step that deletes
+      `lib/Settings/register.d/uren-domain-subject-link.json`, in `design.md`
+      section 4.
+  - Decided 30 Nov 2026 (coordinator, delegated; FINISH-ORDER DECISIONS
+    02:45Z): dropping `subjectApp`/`subjectId` from `UrenRegistratie` is a
+    schema prune, so it is a runbook step run by an operator once task 2.3
+    holds on every install, not a code change a lane builds and merges.
+- [x] 5.2 The same runbook step deletes
+      `tests/Unit/Settings/UrenDomainSubjectLinkTest.php` together with the
+      fragment (`design.md` section 4), so the suite never asserts a field the
+      register no longer has.
 - [ ] 5.3 Update the four affected specs: `invoice-from-time-and-expense`,
       `time-expense-invoice-intake`, `wbso-uren-tagging-and-export`,
       `zzp-urencriterium-tracker`.

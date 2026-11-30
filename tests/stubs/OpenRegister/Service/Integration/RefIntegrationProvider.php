@@ -29,7 +29,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 /**
  * An integration provider in the parameter-object form.
  *
- * @spec openspec/specs/integration-registry/spec.md
+ * @link openspec/specs/integration-registry/spec.md
  */
 interface RefIntegrationProvider extends IntegrationProvider {
 	/**
@@ -59,7 +59,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 * @return array<int,array<string,mixed>>|array<string,mixed> Flat list
 	 *                                                            of linked things, or a `{items, total, nextCursor}` envelope.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array;
@@ -81,7 +81,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 *
 	 * @return array<string,mixed> The linked thing.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function get(ObjectRef $ref, string $entityId): array;
@@ -97,7 +97,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 *
 	 * @return array<string,mixed> The created linked thing.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function create(ObjectRef $ref, array $payload): array;
@@ -114,7 +114,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 *
 	 * @return array<string,mixed> The updated linked thing.
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function update(ObjectRef $ref, string $entityId, array $payload): array;
@@ -130,7 +130,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 *
 	 * @return void
 	 *
-	 * @spec exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
+	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
 	 */
 	public function delete(ObjectRef $ref, string $entityId): void;

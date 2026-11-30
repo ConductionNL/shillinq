@@ -7,7 +7,7 @@
  * builds (name, else code, else id), the active administration it picks, and
  * what a failed read leaves behind.
  *
- * @spec openspec/specs/administration-context/spec.md
+ * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
  */
 
 import axios from '@nextcloud/axios'
