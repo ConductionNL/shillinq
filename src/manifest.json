@@ -14188,20 +14188,25 @@
                             "legend": false,
                             "valueFormat": "currency",
                             "emptyLabel": "No treasury positions in the last 90 days yet",
-                            "dataSource": {
-                                "register": "shillinq",
-                                "schema": "SchatkistPosition",
-                                "filter": {
-                                    "businessDate": {
-                                        "gte": "@today-90d"
-                                    }
+                            "endpointSource": {
+                                "url": "/apps/shillinq/api/v1/public-sector/treasury-position",
+                                "params": {
+                                    "days": 90
                                 },
-                                "aggregate": {
-                                    "groupBy": "businessDate",
-                                    "metric": "sum",
-                                    "sumField": "position"
+                                "labelsPath": "dates",
+                                "series": [
+                                    {
+                                        "name": "Position",
+                                        "path": "position"
+                                    }
+                                ]
+                            },
+                            "referenceLines": [
+                                {
+                                    "valuePath": "threshold",
+                                    "label": "Threshold {value}"
                                 }
-                            }
+                            ]
                         }
                     },
                     {
