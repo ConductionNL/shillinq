@@ -53,7 +53,8 @@ const KORENAAR = {
 async function stubCustomersAndDrafts(page: Page): Promise<object[]> {
 	const posted: object[] = []
 	await page.route(
-		'**/apps/openregister/api/objects/shillinq/CustomerMaster**',
+		// The object store reads through /api/v1/objects/ now; match both paths.
+		/\/apps\/openregister\/api\/(v1\/)?objects\/shillinq\/CustomerMaster(\/|\?|$)/,
 		(route: Route) => {
 			const path = new URL(route.request().url()).pathname
 			const id = decodeURIComponent(path.split('/CustomerMaster/')[1] ?? '').split('/')[0]
