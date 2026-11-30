@@ -34,16 +34,14 @@
  *
  * ## Fixtures
  *
- * `lib/Settings/register.d/purchase-requisition.json` DECLARES its own seed
- * objects — `REQ-2026-adm-demo-000001` (`draft`) and `REQ-2026-adm-demo-000002`
- * (`submitted`), the spec's own "seed data covers every lifecycle-reachable
- * starting status" scenario. They are imported with the register itself (by the
- * install repair step locally, and explicitly by `tests/e2e/ci-seed.sh` in CI),
- * so they are a DECLARED fixture of this app rather than ambient state a
- * previous spec happened to leave behind. The detail-page test asserts against
- * `REQ-2026-adm-demo-000001` BY NUMBER for exactly that reason: a bare
+ * The file creates ONE `draft` requisition in the active administration
+ * (`beforeAll`, removed in `afterAll`) and asserts against it BY NUMBER: a bare
  * "click the first row" would silently pass on any unrelated object that
- * happened to sort first.
+ * happened to sort first. The register-declared seeds in
+ * `lib/Settings/register.d/purchase-requisition.json` belong to the
+ * `adm-demo` administration, which the administration-scoped index never
+ * shows, so they cannot serve as this page's fixture (see
+ * `FIXTURE_REQUISITION_NUMBER`).
  *
  * ## Locator discipline
  *
@@ -59,15 +57,59 @@
  * @spec openspec/changes/archive/2026-07-14-purchase-requisition/specs/purchase-requisition/spec.md
  */
 
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
+import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/apps/shillinq'
 const REQUISITIONS_ROUTE = '/inkoop/requisitions'
+const OCS = { 'OCS-APIRequest': 'true' }
 
-/** The `draft` requisition declared by `register.d/purchase-requisition.json`. */
-const SEEDED_REQUISITION_NUMBER = 'REQ-2026-adm-demo-000001'
+/**
+ * The requisition this file creates in the ACTIVE administration.
+ *
+ * The index is scoped to the active administration
+ * (`src/views/AdministrationScopedIndex.vue` adds `administrationId` to the
+ * list filter), and the register-declared seeds (`REQ-2026-adm-demo-*`) carry
+ * `administrationId: adm-demo`, which no install makes active. So the seeds
+ * never appear on the page: the index showed its empty state, no table and no
+ * column headers, and the seeded row was never there to click (live run
+ * 30 Nov 2026). The file therefore creates its own `draft` requisition under
+ * the active administration and removes it afterwards.
+ */
+const FIXTURE_REQUISITION_NUMBER = `REQ-2026-${UNIQUE_PREFIX}`
+
+let api: APIRequestContext | undefined
+let fx: OrFixtures | undefined
+let fixtureId = ''
+
+test.beforeAll(async ({ baseURL }) => {
+	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	fx = new OrFixtures(api)
+	const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: OCS })
+	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
+	const administrationId = String((await context.json())?.activeAdministrationId ?? '')
+	expect(administrationId, 'an active administration exists (the setup wizard or ci-seed.sh creates one)').not.toEqual('')
+	const created = await fx.create('Requisition', {
+		administrationId,
+		requisitionNumber: FIXTURE_REQUISITION_NUMBER,
+		requester: 'admin',
+		programme: '5.1',
+		financialYear: 2026,
+		neededByDate: '2026-08-15',
+		justification: 'e2e fixture: the Requisitions index and detail page.',
+		kind: 'inkoop',
+		total_amount_excl_vat: 150000,
+		statusCode: 'draft',
+	})
+	fixtureId = created.id
+})
+
+test.afterAll(async () => {
+	await fx?.cleanup()
+	await api?.dispose()
+})
 
 async function dismissOverlays(page: Page): Promise<void> {
 	const wizard = page.locator('#firstrunwizard')
@@ -228,13 +270,13 @@ test.describe('purchase-requisition — the RequisitionDetail page (REQ-REQ-001)
 	 * @e2e purchase-requisition::requisition-row-opens-its-detail-page
 	 *
 	 * The index's `config.detailRoute` points at `RequisitionDetail`
-	 * (`/inkoop/requisitions/:id`). Clicking the seeded `draft` requisition's
+	 * (`/inkoop/requisitions/:id`). Clicking the fixture `draft` requisition's
 	 * row must land on that page with the object's own id in the URL and the
 	 * requisition number on screen — the click-through the manifest's own
 	 * `_note` describes ("Click through to RequisitionDetail for lines,
 	 * approve/reject and convert-to-PO actions").
 	 */
-	test('clicking the seeded requisition row opens RequisitionDetail for that object', async ({
+	test('clicking a requisition row opens RequisitionDetail for that object', async ({
 		page,
 	}) => {
 		await gotoRoute(page, REQUISITIONS_ROUTE)
@@ -244,19 +286,20 @@ test.describe('purchase-requisition — the RequisitionDetail page (REQ-REQ-001)
 
 		const row = page
 			.getByTestId('cn-object-row')
-			.filter({ hasText: SEEDED_REQUISITION_NUMBER })
+			.filter({ hasText: FIXTURE_REQUISITION_NUMBER })
 		await expect(
 			row,
-			`the register-declared seed requisition ${SEEDED_REQUISITION_NUMBER} is listed `
-				+ '(imported with lib/Settings/register.d/purchase-requisition.json)',
+			`the fixture requisition ${FIXTURE_REQUISITION_NUMBER} is listed in its administration`,
 		).toHaveCount(1)
 		await expect(row).toBeVisible({ timeout: 15_000 })
 
 		await row.click()
 
-		// `:id` is the object UUID, so match the shape rather than a literal.
+		// `:id` is the clicked object's UUID. The index appends a `_from` query
+		// (the detail page's way back to the list it came from), so the path is
+		// matched and the query left free.
 		await expect(page).toHaveURL(
-			/\/apps\/shillinq\/inkoop\/requisitions\/[0-9a-f-]{36}$/,
+			new RegExp(`/apps/shillinq/inkoop/requisitions/${fixtureId}(\\?.*)?$`),
 			{ timeout: 15_000 },
 		)
 		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
@@ -285,7 +328,7 @@ test.describe('purchase-requisition — the RequisitionDetail page (REQ-REQ-001)
 		await expect(
 			page
 				.getByTestId('cn-detail-page')
-				.getByText(SEEDED_REQUISITION_NUMBER)
+				.getByText(FIXTURE_REQUISITION_NUMBER)
 				.first(),
 			'the detail page shows the requisition that was clicked, not some other object',
 		).toBeVisible({ timeout: 15_000 })
