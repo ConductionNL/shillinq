@@ -36,7 +36,7 @@ class RawPayloadTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnArrayBecomesLines(): void {
-		$text = RawPayloadText::of(raw: ['amount' => 85, 'booked' => true, 'note' => null, 'party' => ['name' => 'Anna']]);
+		$text = RawPayloadText::fromSource(raw: ['amount' => 85, 'booked' => true, 'note' => null, 'party' => ['name' => 'Anna']]);
 
 		self::assertSame("amount: 85\nbooked: true\nnote: \nparty: {\"name\":\"Anna\"}", $text);
 		self::assertNull(json_decode($text, true));
@@ -49,10 +49,10 @@ class RawPayloadTextTest extends TestCase {
 	 * @return void
 	 */
 	public function testAStringIsKeptUnlessItReadsAsJson(): void {
-		self::assertSame('amount: 5', RawPayloadText::of(raw: ' {"amount":5}'));
-		self::assertSame('<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>', RawPayloadText::of(raw: '<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>'));
-		self::assertSame('{not json', RawPayloadText::of(raw: '{not json'));
-		self::assertSame('', RawPayloadText::of(raw: null));
+		self::assertSame('amount: 5', RawPayloadText::fromSource(raw: ' {"amount":5}'));
+		self::assertSame('<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>', RawPayloadText::fromSource(raw: '<Ntry><Amt Ccy="EUR">85.00</Amt></Ntry>'));
+		self::assertSame('{not json', RawPayloadText::fromSource(raw: '{not json'));
+		self::assertSame('', RawPayloadText::fromSource(raw: null));
 
 	}//end testAStringIsKeptUnlessItReadsAsJson()
 

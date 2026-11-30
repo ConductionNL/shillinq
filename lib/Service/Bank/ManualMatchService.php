@@ -723,7 +723,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 		$this->scoped(schema: 'BankStatementLine')->patchObject(
 			new ObjectPatch(
 				objectId: $lineUuid,
-				data: ['rawPayload' => RawPayloadText::of(raw: $line['rawPayload'])]
+				data: ['rawPayload' => RawPayloadText::fromSource(raw: $line['rawPayload'])]
 			)
 		);
 

@@ -49,7 +49,7 @@ final class RawPayloadText {
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-connectors/spec.md
 	 */
-	public static function of(mixed $raw): string {
+	public static function fromSource(mixed $raw): string {
 		if (is_string($raw) === true) {
 			$decoded = self::decodedStructure(text: $raw);
 			if ($decoded === null) {
@@ -59,8 +59,12 @@ final class RawPayloadText {
 			$raw = $decoded;
 		}
 
+		if ($raw === null) {
+			return '';
+		}
+
 		if (is_array($raw) === false) {
-			return ($raw === null) ? '' : (string)json_encode($raw);
+			return (string)json_encode($raw);
 		}
 
 		$lines = [];
@@ -70,7 +74,7 @@ final class RawPayloadText {
 
 		return implode("\n", $lines);
 
-	}//end of()
+	}//end fromSource()
 
 	/**
 	 * Whether a stored payload needs rewriting: OpenRegister handed it back as
@@ -106,7 +110,11 @@ final class RawPayloadText {
 		}
 
 		$decoded = json_decode($text, true);
-		return (is_array($decoded) === true) ? $decoded : null;
+		if (is_array($decoded) === false) {
+			return null;
+		}
+
+		return $decoded;
 
 	}//end decodedStructure()
 
@@ -122,8 +130,12 @@ final class RawPayloadText {
 			return $value;
 		}
 
-		if (is_bool($value) === true) {
-			return ($value === true) ? 'true' : 'false';
+		if ($value === true) {
+			return 'true';
+		}
+
+		if ($value === false) {
+			return 'false';
 		}
 
 		if ($value === null) {

@@ -184,7 +184,7 @@ class StatementIntakeService implements StatementIntakeServiceInterface {
 			'administrationId' => $administrationId,
 			'counterpartyName' => (string)($line['counterpartyName'] ?? ''),
 			'counterpartyIban' => (string)($line['counterpartyIban'] ?? ''),
-			'rawPayload' => RawPayloadText::of(raw: ($line['raw'] ?? $line)),
+			'rawPayload' => RawPayloadText::fromSource(raw: ($line['raw'] ?? $line)),
 		];
 		$optional = [
 			'endToEndRef' => $ref,
