@@ -29,6 +29,7 @@
  * an error. Pricing arithmetic is asserted in SubjectCostAggregatorTest.
  *
  * @spec openspec/specs/subject-cost-aggregation/spec.md#requirement-a-subject-cost-is-reachable-over-http
+ * @spec openspec/changes/hours-to-humaniq/specs/subject-cost-aggregation/spec.md
  * @e2e subject-cost-aggregation/requirement-a-subject-cost-is-reachable-over-http/the-endpoint-answers-for-a-subject-with-booked-hours
  * @e2e subject-cost-aggregation/requirement-a-subject-cost-is-reachable-over-http/a-request-without-a-subject-is-refused
  */
@@ -166,6 +167,19 @@ async function humaniqInstalled(request: APIRequestContext): Promise<boolean> {
 	return (await res.text()).includes('"humaniq"')
 }
 
+/**
+ * The answer when humaniq's register does not answer: the hours and the cost
+ * are unknown, and the app that would know them is named (REQ-H2H-002).
+ *
+ * @param body The decoded answer of the subject-cost endpoint.
+ */
+function expectHumaniqNamedMissing(body: Record<string, unknown>): void {
+	expect(body.hours, 'no hours store is unknown hours, never zero').toBeNull()
+	expect(body.costCents).toBeNull()
+	expect(body.complete).toBe(false)
+	expect(body.missingApp).toBe('Humaniq')
+}
+
 test.describe('subject cost endpoint', () => {
 	let humaniq = false
 	const created: string[] = []
@@ -207,16 +221,17 @@ test.describe('subject cost endpoint', () => {
 		if (humaniq === false) {
 			// Assert the DOCUMENTED degradation rather than skipping. shillinq
 			// does not declare humaniq as a dependency, so "no hours store" is
-			// a supported state and the endpoint must answer 200 with zero,
-			// never 500. A skip would report green while proving nothing about
-			// the branch this instance actually runs, and shillinq's own CI
-			// stack installs openregister only.
+			// a supported state: the endpoint answers 200, never 500, and names
+			// the missing app instead of claiming zero hours (REQ-H2H-002). A
+			// skip would report green while proving nothing about the branch
+			// this instance actually runs, and shillinq's own CI stack installs
+			// openregister only.
 			const degraded = await request.get(SUBJECT_COST, {
 				headers: HEADERS,
 				params: { subjectApp: SUBJECT_APP, subjectId: SUBJECT_ID },
 			})
 			expect(degraded.status()).toBe(200)
-			expect((await degraded.json()).hours).toBe(0)
+			expectHumaniqNamedMissing(await degraded.json())
 			return
 		}
 
@@ -295,8 +310,13 @@ test.describe('subject cost endpoint', () => {
 
 		expect(response.status()).toBe(200)
 		const body = await response.json()
-		expect(body.hours).toBe(0)
 		expect(body.unscopedRowsExcluded).toBe(0)
+		if (humaniq === false) {
+			// Without humaniq nobody knows the hours: unknown, not zero.
+			expectHumaniqNamedMissing(body)
+			return
+		}
+		expect(body.hours).toBe(0)
 	})
 
 	test('a request without a subject is refused', async ({ request }) => {
