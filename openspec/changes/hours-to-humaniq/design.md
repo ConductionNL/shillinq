@@ -66,3 +66,28 @@ when either is non-zero.
 | cloud sandbox (Nextcloud 34.0.6, OpenRegister main, seeded ADM-001 plus test data) | 0 of 3 | 0 of 3 | 2026-11-25 |
 
 Task 2.3 stays closed until every row of this table reads zero.
+
+## 4. Schema-prune runbook (tasks 5.1, 5.2)
+
+Retiring `UrenRegistratie.subjectApp` and `subjectId` drops a field from a live
+register, so it is an operator step, not a merged code change (decision 30 Nov
+2026, FINISH-ORDER DECISIONS 02:45Z). Run it once, on development, only when:
+
+1. every row of the table in section 3 reads zero (task 2.3), and
+2. the 4.4 and 4.5 cutovers have merged, so no guard and no intake path reads
+   or writes `UrenRegistratie` subject fields any more.
+
+Steps:
+
+1. On every install, `occ shillinq:hours:subject-audit` once more; stop if it
+   exits 1.
+2. In one PR: delete `lib/Settings/register.d/uren-domain-subject-link.json`
+   and `tests/Unit/Settings/UrenDomainSubjectLinkTest.php`, and update the
+   four specs named in task 5.3.
+3. After the release with that PR is installed, run `occ maintenance:repair`
+   (or upgrade the app) so the `InitializeSettings` repair step imports the
+   register fragments again and the schema loses the two properties.
+4. Undo: restore the two files from the PR's base and import again. No
+   recorded hour changes either way, because no writer ever set the fields
+   (`proposal.md`, Investigation).
+
