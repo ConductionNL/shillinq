@@ -148,7 +148,14 @@ test.describe('receivables-automatic-dunning: the Next run preview', () => {
 	test('the Dunning runs page opens the Next run preview @spec REQ-RAD-008', async ({ page }) => {
 		await page.goto(`/index.php${APP}/bookkeeping/dunning/runs`)
 		await dismissOverlays(page)
-		await page.getByRole('button', { name: 'Next run' }).first().click()
+		// A header action: inline when there is room, else in the page's Actions menu.
+		const inline = page.getByRole('button', { name: 'Next run' }).first()
+		if (await inline.isVisible().catch(() => false)) {
+			await inline.click()
+		} else {
+			await page.getByRole('main').getByRole('button', { name: 'Actions' }).first().click()
+			await page.getByRole('menuitem', { name: 'Next run' }).click()
+		}
 
 		const modal = page.getByTestId('dunning-next-run-modal')
 		await expect(modal).toBeVisible()
@@ -160,10 +167,18 @@ test.describe('receivables-automatic-dunning: the Next run preview', () => {
 	})
 
 	test('a ladder shows the subject and body of each stage @spec REQ-RAD-008', async ({ page, request }) => {
-		const list = await request.get(`${OBJECTS}/DunningLadder?_limit=1`, { headers: HEADERS })
+		// A ladder of an administration the caller holds: the stages of any other
+		// ladder are answered not found, by design.
+		const context = await request.get(`${API}/administrations/context`, { headers: HEADERS })
+		expect(context.ok(), await context.text()).toBe(true)
+		const held = new Set(((await context.json()) as { administrations?: Array<{ administrationId?: string, administrationCode?: string }> }).administrations
+			?.flatMap((administration) => [administration.administrationId, administration.administrationCode])
+			.filter((key): key is string => typeof key === 'string' && key !== '') ?? [])
+		const list = await request.get(`${OBJECTS}/DunningLadder?_limit=200`, { headers: HEADERS })
 		expect(list.ok(), await list.text()).toBe(true)
-		const ladder = (((await list.json()) as { results?: Array<{ id?: string, '@self'?: { id?: string } }> }).results ?? [])[0]
-		test.skip(ladder === undefined, 'the instance holds no dunning ladder')
+		const ladder = (((await list.json()) as { results?: Array<{ id?: string, administrationId?: string, '@self'?: { id?: string } }> }).results ?? [])
+			.find((candidate) => held.has(String(candidate.administrationId ?? '')))
+		test.skip(ladder === undefined, 'the instance holds no dunning ladder of an administration the caller holds')
 		const id = String(ladder?.id ?? ladder?.['@self']?.id ?? '')
 
 		const stages = await request.get(`${API}/dunning/ladders/${encodeURIComponent(id)}/stages`, { headers: HEADERS })
