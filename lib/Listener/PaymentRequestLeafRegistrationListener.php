@@ -88,6 +88,13 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	public const PANEL_SURFACES = ['detail-page', 'single-entity'];
 
 	/**
+	 * The catalogue group every shillinq leaf is listed under.
+	 *
+	 * @var string
+	 */
+	public const GROUP = 'Finance';
+
+	/**
 	 * Constructor.
 	 *
 	 * @param PaymentRequestLeafProviderInterface $provider The data-provider half.
@@ -125,6 +132,10 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	/**
 	 * Register the payment-request data provider and its panel.
 	 *
+	 * Every descriptor names its id as a constant inside its own
+	 * `new LeafIdentity(…)`, so the integration parity check (hydra gate 24)
+	 * can read it and pair it with the JS `registerIntegration` call.
+	 *
 	 * @param RegisterLeafProvidersEvent $event The registration event.
 	 *
 	 * @return void
@@ -134,7 +145,7 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	private function registerPaymentRequestLeaves(RegisterLeafProvidersEvent $event): void {
 		$event->registerLeaf(
 			new LeafDescriptor(
-				identity: $this->financeIdentity(id: PaymentRequestLeafProviderInterface::LEAF_ID, label: 'Payment requests', icon: 'CreditCardOutline'),
+				identity: new LeafIdentity(id: PaymentRequestLeafProviderInterface::LEAF_ID, label: 'Payment requests', icon: 'CreditCardOutline', group: self::GROUP),
 				kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
 				availability: new LeafAvailability(
 					requiredApp: 'shillinq',
@@ -144,7 +155,15 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 			$this->provider,
 		);
 
-		$event->registerLeaf($this->panelDescriptor(id: self::PANEL_ID, label: 'Payment requests', icon: 'CreditCardOutline'), null);
+		$event->registerLeaf(
+			new LeafDescriptor(
+				identity: new LeafIdentity(id: self::PANEL_ID, label: 'Payment requests', icon: 'CreditCardOutline', group: self::GROUP),
+				kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
+				availability: new LeafAvailability(requiredApp: 'shillinq'),
+				rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
+			),
+			null,
+		);
 	}//end registerPaymentRequestLeaves()
 
 	/**
@@ -164,12 +183,20 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 */
 	private function registerContractAndDocumentProviders(RegisterLeafProvidersEvent $event): void {
 		$event->registerLeaf(
-			$this->dataDescriptor(id: ContractLeafProviderInterface::LEAF_ID, label: 'Contract', icon: 'FileDocumentOutline'),
+			new LeafDescriptor(
+				identity: new LeafIdentity(id: ContractLeafProviderInterface::LEAF_ID, label: 'Contract', icon: 'FileDocumentOutline', group: self::GROUP),
+				kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
+				availability: new LeafAvailability(requiredApp: 'shillinq'),
+			),
 			$this->contracts,
 		);
 
 		$event->registerLeaf(
-			$this->dataDescriptor(id: FinancialDocumentLeafProviderInterface::LEAF_ID, label: 'Financial documents', icon: 'FileDocumentMultipleOutline'),
+			new LeafDescriptor(
+				identity: new LeafIdentity(id: FinancialDocumentLeafProviderInterface::LEAF_ID, label: 'Financial documents', icon: 'FileDocumentMultipleOutline', group: self::GROUP),
+				kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
+				availability: new LeafAvailability(requiredApp: 'shillinq'),
+			),
 			$this->documents,
 		);
 	}//end registerContractAndDocumentProviders()
@@ -185,72 +212,23 @@ final class PaymentRequestLeafRegistrationListener implements IEventListener {
 	 */
 	private function registerDocumentAndContractPanels(RegisterLeafProvidersEvent $event): void {
 		$event->registerLeaf(
-			$this->panelDescriptor(id: self::DOCUMENTS_PANEL_ID, label: 'Financial documents', icon: 'FileDocumentMultipleOutline'),
+			new LeafDescriptor(
+				identity: new LeafIdentity(id: self::DOCUMENTS_PANEL_ID, label: 'Financial documents', icon: 'FileDocumentMultipleOutline', group: self::GROUP),
+				kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
+				availability: new LeafAvailability(requiredApp: 'shillinq'),
+				rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
+			),
 			null,
 		);
 
-		$event->registerLeaf($this->panelDescriptor(id: self::CONTRACT_PANEL_ID, label: 'Contract', icon: 'FileDocumentOutline'), null);
-	}//end registerDocumentAndContractPanels()
-
-	/**
-	 * A leaf identity in the Finance group.
-	 *
-	 * @param string $id The leaf id.
-	 * @param string $label The leaf label.
-	 * @param string $icon The leaf icon.
-	 *
-	 * @return LeafIdentity
-	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
-	 */
-	private function financeIdentity(string $id, string $label, string $icon): LeafIdentity {
-		return new LeafIdentity(
-			id: $id,
-			label: $label,
-			icon: $icon,
-			group: 'Finance',
-		);
-	}//end financeIdentity()
-
-	/**
-	 * A data-provider leaf that needs only shillinq.
-	 *
-	 * @param string $id The leaf id.
-	 * @param string $label The leaf label.
-	 * @param string $icon The leaf icon.
-	 *
-	 * @return LeafDescriptor
-	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
-	 */
-	private function dataDescriptor(string $id, string $label, string $icon): LeafDescriptor {
-		return new LeafDescriptor(
-			identity: $this->financeIdentity(id: $id, label: $label, icon: $icon),
-			kinds: [LeafDescriptor::KIND_DATA_PROVIDER],
-			availability: new LeafAvailability(requiredApp: 'shillinq'),
-		);
-	}//end dataDescriptor()
-
-	/**
-	 * A render-surface panel leaf mounted on the panel surfaces.
-	 *
-	 * @param string $id The leaf id.
-	 * @param string $label The leaf label.
-	 * @param string $icon The leaf icon.
-	 *
-	 * @return LeafDescriptor
-	 *
-	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003, REQ-SOPR-004)
-	 */
-	private function panelDescriptor(string $id, string $label, string $icon): LeafDescriptor {
-		return new LeafDescriptor(
-			identity: $this->financeIdentity(id: $id, label: $label, icon: $icon),
-			kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
-			availability: new LeafAvailability(requiredApp: 'shillinq'),
-			rendering: new LeafRendering(
-				surfaces: self::PANEL_SURFACES,
-				renderMode: LeafDescriptor::RENDER_MODE_MOUNT,
+		$event->registerLeaf(
+			new LeafDescriptor(
+				identity: new LeafIdentity(id: self::CONTRACT_PANEL_ID, label: 'Contract', icon: 'FileDocumentOutline', group: self::GROUP),
+				kinds: [LeafDescriptor::KIND_RENDER_SURFACE],
+				availability: new LeafAvailability(requiredApp: 'shillinq'),
+				rendering: new LeafRendering(surfaces: self::PANEL_SURFACES, renderMode: LeafDescriptor::RENDER_MODE_MOUNT),
 			),
+			null,
 		);
-	}//end panelDescriptor()
+	}//end registerDocumentAndContractPanels()
 }//end class
