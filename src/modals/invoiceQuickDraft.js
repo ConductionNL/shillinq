@@ -137,6 +137,8 @@ export function buildQuickDraftRequest(input) {
 			unitPrice: Number(l.unitPrice) || 0,
 			vatRate: Number(l.vatRate) || 0,
 			...(l.glAccount ? { glAccount: String(l.glAccount) } : {}),
+			...(l.productId ? { productId: String(l.productId) } : {}),
+			...(l.sellersItemId ? { sellersItemId: String(l.sellersItemId) } : {}),
 		}))
 	return {
 		customerId: String(input.customerId),
@@ -285,4 +287,107 @@ export function startingCustomerOption(options, ref) {
 				.some((candidate) => candidate !== undefined && candidate !== null && String(candidate) === wanted)
 		}) || null
 	)
+}
+
+/** The VAT rates a quick-draft line offers. */
+const LINE_VAT_RATES = [21, 9, 0]
+
+/**
+ * The product options a line offers, from the catalogue envelope of
+ * `GET /api/inventory/products` (pipelinq's product master, read only).
+ * A product without an id or a name is left out; the code shows beside it.
+ *
+ * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+ * @param {object|null|undefined} envelope The catalogue response.
+ * @return {Array<{value: string, display: string, product: object}>} The options.
+ */
+export function productOptions(envelope) {
+	const products = Array.isArray(envelope?.products) ? envelope.products : []
+	return products
+		.filter((product) => product && product.productId && product.name)
+		.map((product) => ({
+			value: String(product.productId),
+			display: product.sku ? `${product.name} (${product.sku})` : String(product.name),
+			product,
+		}))
+}
+
+/**
+ * The variant options of a product: each listed variant by its name, its code
+ * as the value.
+ *
+ * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+ * @param {object|null|undefined} product A catalogue product.
+ * @return {Array<{value: string, display: string, variant: object}>} The options; empty without variants.
+ */
+export function variantOptions(product) {
+	const variants = Array.isArray(product?.variants) ? product.variants : []
+	return variants
+		.filter((variant) => variant && variant.sku)
+		.map((variant) => ({ value: String(variant.sku), display: String(variant.name || variant.sku), variant }))
+}
+
+/**
+ * Whether a value is set (not null and not undefined).
+ *
+ * @param {unknown} value The value.
+ * @return {boolean}
+ */
+function isSet(value) {
+	return value !== null && value !== undefined
+}
+
+/**
+ * Fill a line from a picked product: its name, price, VAT rate (when it is
+ * one the line offers) and code, and forget an earlier variant. Picking no
+ * product unlinks the line and keeps what was typed.
+ *
+ * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+ * @param {object} line The draft line; changed in place.
+ * @param {object|null} product The picked catalogue product, or null.
+ * @return {void}
+ */
+export function applyProductToLine(line, product) {
+	if (!product) {
+		line.productId = ''
+		line.sellersItemId = ''
+		return
+	}
+	line.productId = String(product.productId)
+	line.sellersItemId = product.sku ? String(product.sku) : ''
+	line.description = String(product.name || '')
+	if (isSet(product.unitPrice)) {
+		line.unitPrice = Number(product.unitPrice) || 0
+	}
+	if (isSet(product.taxRate) && LINE_VAT_RATES.includes(Number(product.taxRate))) {
+		line.vatRate = Number(product.taxRate)
+	}
+}
+
+/**
+ * Fill a line from a picked variant of its product: the variant's code and
+ * price (the product's when the variant has none) and a description naming
+ * the variant. Picking no variant goes back to the product itself.
+ *
+ * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+ * @param {object} line The draft line; changed in place.
+ * @param {object} product The line's catalogue product.
+ * @param {object|null} variant The picked variant, or null.
+ * @return {void}
+ */
+export function applyVariantToLine(line, product, variant) {
+	if (!variant) {
+		applyProductToLine(line, product)
+		return
+	}
+	const productName = String(product?.name || '')
+	const variantName = String(variant.name || variant.sku)
+	line.sellersItemId = String(variant.sku)
+	line.description = productName === '' || variantName.startsWith(productName)
+		? variantName
+		: `${productName}, ${variantName}`
+	const price = isSet(variant.unitPrice) ? variant.unitPrice : product?.unitPrice
+	if (isSet(price)) {
+		line.unitPrice = Number(price) || 0
+	}
 }

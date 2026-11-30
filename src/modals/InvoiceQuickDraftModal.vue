@@ -95,8 +95,33 @@
 				<div
 					v-for="(line, idx) in form.lines"
 					:key="idx"
-					class="iqd__line"
+					class="iqd__line-block"
 					data-testid="iqd-line">
+					<div v-if="productChoices.length > 0" class="iqd__line iqd__line--product">
+						<NcSelect
+							:modelValue="productOptionFor(line)"
+							:options="productChoices"
+							:inputLabel="t('shillinq', 'Product')"
+							:placeholder="t('shillinq', 'Pick a product (optional)')"
+							:filterable="true"
+							label="display"
+							trackBy="value"
+							class="iqd__input--product"
+							data-testid="iqd-line-product"
+							@update:modelValue="(o) => onProductSelected(line, o)" />
+						<NcSelect
+							v-if="variantChoicesFor(line).length > 0"
+							:modelValue="variantOptionFor(line)"
+							:options="variantChoicesFor(line)"
+							:inputLabel="t('shillinq', 'Variant')"
+							:placeholder="t('shillinq', 'Pick a variant')"
+							label="display"
+							trackBy="value"
+							class="iqd__input--variant"
+							data-testid="iqd-line-variant"
+							@update:modelValue="(o) => onVariantSelected(line, o)" />
+					</div>
+					<div class="iqd__line">
 					<input
 						v-model="line.description"
 						type="text"
@@ -141,6 +166,7 @@
 						@click="removeLine(idx)">
 						×
 					</button>
+					</div>
 				</div>
 				<button
 					type="button"
@@ -197,15 +223,19 @@ import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
 import GlAccountPicker from '../components/BudgetBBVMapping/GlAccountPicker.vue'
 import {
+	applyProductToLine,
 	applyQuickDraftPrefs,
+	applyVariantToLine,
 	buildQuickDraftRequest,
 	computeTotals,
 	customerTerms,
 	defaultDraftLine,
 	dueDateFromTerms,
 	loadQuickDraftPrefs,
+	productOptions,
 	saveQuickDraftPrefs,
 	startingCustomerOption,
+	variantOptions,
 } from './invoiceQuickDraft.js'
 
 const REGISTER_SLUG = 'shillinq'
@@ -244,6 +274,7 @@ export default {
 		return {
 			loadingCustomers: false,
 			customers: [],
+			productChoices: [],
 			selectedCustomer: null,
 			saving: false,
 			error: '',
@@ -311,6 +342,7 @@ export default {
 				if (next === true) {
 					this.reset()
 					this.fetchCustomers().then(() => this.selectStartingCustomer())
+					this.fetchProducts()
 				}
 			},
 		},
@@ -374,11 +406,80 @@ export default {
 					?? response.data
 					?? []
 				this.customers = Array.isArray(rows) ? rows : []
-			} catch (e) {
+			} catch {
 				this.customers = []
 			} finally {
 				this.loadingCustomers = false
 			}
+		},
+
+		/**
+		 * Load the products a line can be picked from (pipelinq's product
+		 * master through shillinq's catalogue). Without products, or when the
+		 * catalogue does not answer, lines are typed by hand as before.
+		 *
+		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		async fetchProducts() {
+			try {
+				const response = await axios.get(generateUrl('/apps/shillinq/api/inventory/products'))
+				this.productChoices = productOptions(response.data)
+			} catch {
+				this.productChoices = []
+			}
+		},
+
+		/**
+		 * The option of the product a line was picked from, or null.
+		 *
+		 * @param {object} line The draft line.
+		 * @return {object|null}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		productOptionFor(line) {
+			if (!line.productId) return null
+			return this.productChoices.find((o) => o.value === String(line.productId)) || null
+		},
+
+		/**
+		 * The variant options of a line's product.
+		 *
+		 * @param {object} line The draft line.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		variantChoicesFor(line) {
+			return variantOptions(this.productOptionFor(line)?.product)
+		},
+
+		/**
+		 * The option of the variant a line names by its code, or null.
+		 *
+		 * @param {object} line The draft line.
+		 * @return {object|null}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		variantOptionFor(line) {
+			return this.variantChoicesFor(line).find((o) => o.value === String(line.sellersItemId)) || null
+		},
+
+		/**
+		 * @param {object} line The draft line.
+		 * @param {object|null} option The picked product option.
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		onProductSelected(line, option) {
+			applyProductToLine(line, option?.product || null)
+		},
+
+		/**
+		 * @param {object} line The draft line.
+		 * @param {object|null} option The picked variant option.
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		onVariantSelected(line, option) {
+			applyVariantToLine(line, this.productOptionFor(line)?.product || null, option?.variant || null)
 		},
 
 		/**
@@ -569,6 +670,20 @@ export default {
 	display: flex;
 	gap: 6px;
 	align-items: center;
+}
+
+.iqd__line-block {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.iqd__input--product {
+	flex: 3;
+}
+
+.iqd__input--variant {
+	flex: 2;
 }
 
 .iqd__input--desc {

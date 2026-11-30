@@ -284,7 +284,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 
 		self::assertVatRate(rate: (float)$rate);
 
-		return [
+		return array_merge([
 			'lineId' => $lineId,
 			'itemName' => $description,
 			'quantity' => (float)$quantity,
@@ -294,8 +294,35 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 			'vatRate' => (float)$rate,
 			'vatCategory' => self::vatCategory(rate: (float)$rate),
 			'glAccount' => self::nullIfEmpty(value: self::lineGlAccount(line: $line, fallback: $glAccount)),
-		];
+		], self::lineProduct(line: $line));
 	}//end line()
+
+	/**
+	 * The product a line was picked from and its item code (BT-155), each
+	 * only when the browser sent one: a line typed by hand carries neither.
+	 *
+	 * @param array<string,mixed> $line The line the browser sent.
+	 *
+	 * @return array<string,string> `productId` and `sellersItemId`, where given.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+	 */
+	private static function lineProduct(array $line): array {
+		$product = [];
+		foreach (['productId', 'sellersItemId'] as $key) {
+			$value = $line[$key] ?? null;
+			if (is_scalar($value) === false) {
+				continue;
+			}
+
+			$value = trim((string)$value);
+			if ($value !== '') {
+				$product[$key] = mb_substr($value, 0, 100);
+			}
+		}
+
+		return $product;
+	}//end lineProduct()
 
 	/**
 	 * The line's quantity (1 by default), unit price and VAT rate (0 by

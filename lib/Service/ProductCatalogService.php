@@ -351,9 +351,54 @@ class ProductCatalogService implements ProductCatalogServiceInterface {
 			'quantityOnHand' => null,
 			'unitCost' => $this->numberOrNull(value: ($row['cost'] ?? null)),
 			'source' => self::SOURCE_MASTER,
+			'variants' => $this->saleVariants(
+				variants: ($row['variants'] ?? null),
+				productPrice: $this->numberOrNull(value: ($row['unitPrice'] ?? null))
+			),
 		];
 
 	}//end mapMasterProduct()
+
+	/**
+	 * The variants a line can sell: each active variant that has a code, with
+	 * its name, its attributes and its price. A variant without a price of its
+	 * own takes the product's (pipelinq's variant price fallback).
+	 *
+	 * @param mixed      $variants     The master's `variants[]` value.
+	 * @param float|null $productPrice The product's own price.
+	 *
+	 * @return list<array{sku:string,name:string,unitPrice:float|null,attributes:array<string,mixed>}>
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+	 */
+	private function saleVariants(mixed $variants, ?float $productPrice): array {
+		if (is_array($variants) === false) {
+			return [];
+		}
+
+		$sale = [];
+		foreach ($variants as $variant) {
+			$sku = $this->stringOrNull(value: (is_array($variant) === true ? ($variant['sku'] ?? null) : null));
+			if ($sku === null || ($variant['status'] ?? 'active') === 'inactive') {
+				continue;
+			}
+
+			$attributes = [];
+			if (is_array($variant['attributes'] ?? null) === true) {
+				$attributes = $variant['attributes'];
+			}
+
+			$sale[] = [
+				'sku' => $sku,
+				'name' => ($this->stringOrNull(value: ($variant['name'] ?? null)) ?? $sku),
+				'unitPrice' => ($this->numberOrNull(value: ($variant['unitPrice'] ?? null)) ?? $productPrice),
+				'attributes' => $attributes,
+			];
+		}
+
+		return $sale;
+
+	}//end saleVariants()
 
 	/**
 	 * Resolve pipelinq category uuids to their names.

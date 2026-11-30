@@ -203,6 +203,28 @@ final class ArInvoiceUblMapperTest extends TestCase {
 		self::assertStringNotContainsString('BuyerReference', $xml);
 	}//end testNoCustomerReferenceWritesNoBuyerReference()
 	/**
+	 * REQ-IQD-010: a line with an item code carries it as the seller's item
+	 * identifier right after the item name; a line without one writes none.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+	 */
+	public function testALineItemCodeIsTheSellersItemIdentification(): void {
+		$invoice = $this->issuedInvoice();
+		$invoice['invoiceLines'][0]['sellersItemId'] = ' WS-M ';
+
+		$xml = (new ArInvoiceUblMapper())->toNlciusXml(arInvoice: $invoice);
+
+		self::assertInstanceOf(SimpleXMLElement::class, new SimpleXMLElement($xml));
+		self::assertStringContainsString(
+			'<cbc:Name>Consultancy hours</cbc:Name><cac:SellersItemIdentification><cbc:ID>WS-M</cbc:ID></cac:SellersItemIdentification><cac:ClassifiedTaxCategory>',
+			$xml
+		);
+		self::assertSame(1, substr_count($xml, 'SellersItemIdentification>') / 2);
+	}//end testALineItemCodeIsTheSellersItemIdentification()
+
+	/**
 	 * REQ-SDP-006: a down-payment invoice carries invoice type code 386.
 	 *
 	 * @return void

@@ -372,6 +372,7 @@ final class ArInvoiceUblMapper {
 
 		$xml .= '<cac:Item>';
 		$xml .= $this->element(name: 'cbc:Name', value: $itemName);
+		$xml .= $this->sellersItemIdentification(line: $line);
 		$xml .= '<cac:ClassifiedTaxCategory>';
 		$xml .= $this->element(name: 'cbc:ID', value: $vatCat);
 		if ($vatRate !== null) {
@@ -387,6 +388,25 @@ final class ArInvoiceUblMapper {
 
 		return $xml;
 	}//end renderLine()
+
+	/**
+	 * The line's cac:SellersItemIdentification (BT-155), or nothing when the
+	 * line carries no item code. It sits after cbc:Name, as UBL 2.1 orders it.
+	 *
+	 * @param array<string,mixed> $line One `invoiceLines[]` entry.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+	 */
+	private function sellersItemIdentification(array $line): string {
+		$code = trim((string)($line['sellersItemId'] ?? ''));
+		if ($code === '') {
+			return '';
+		}
+
+		return '<cac:SellersItemIdentification>' . $this->element(name: 'cbc:ID', value: $code) . '</cac:SellersItemIdentification>';
+	}//end sellersItemIdentification()
 
 	/**
 	 * Render a currency-qualified monetary element.

@@ -1,0 +1,42 @@
+{
+    "_meta": {
+        "spdx-license": "EUPL-1.2",
+        "spdx-copyright": "2026 Conduction B.V.",
+        "change": "invoice-line-product-variant",
+        "adr": "ADR-037 modular register fragment",
+        "description": "An invoice line names the product it sells and the product's own code: the variant's code when a variant was chosen (EN 16931 BT-155, Item Seller's identifier). The quick draft writes both when a line is picked from pipelinq's product master (decision 392: pipelinq owns products and variants, shillinq reads them). ARInvoice's version moves in zz-sales-invoice-document.json, the last fragment that sets it."
+    },
+    "components": {
+        "schemas": {
+            "ARInvoice": {
+                "properties": {
+                    "invoiceLines": {
+                        "type": "array",
+                        "title": "Invoice Lines",
+                        "description": "A list of invoice lines entries.",
+                        "items": {
+                            "type": "object",
+                            "properties": {
+                                "productId": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "description": "The product this line sells, as its id in pipelinq's product master. Empty on a line typed by hand.",
+                                    "example": "00000000-0000-0000-0000-000000000000",
+                                    "title": "Product"
+                                },
+                                "sellersItemId": {
+                                    "type": "string",
+                                    "nullable": true,
+                                    "maxLength": 100,
+                                    "description": "The seller's code for the item (BT-155): the chosen variant's code, else the product's own code.",
+                                    "example": "WS-M",
+                                    "title": "Item code"
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
