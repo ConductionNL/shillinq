@@ -32,13 +32,14 @@ test.describe('reporting-segment-results', () => {
 	 */
 	test('a manager reads the September result of KP-300', async ({ page }) => {
 		const queries: string[] = []
-		await page.route('**/apps/shillinq/api/administrations/context', (route) =>
-			route.fulfill({ json: { activeAdministrationId: 'adm-voorbeeld' } }),
-		)
-		await page.route('**/api/objects/shillinq/FiscalPeriod**', (route) =>
-			route.fulfill({
+		// One server read gives the segment figures and the period choices; the
+		// server picks and checks the administration, so the browser sends none.
+		await page.route('**/apps/shillinq/api/v1/segment-results**', (route) => {
+			queries.push(route.request().url())
+			return route.fulfill({
 				json: {
-					results: [
+					...KP300,
+					periods: [
 						{
 							periodId: '2026-M09',
 							name: 'September 2026',
@@ -46,27 +47,19 @@ test.describe('reporting-segment-results', () => {
 						},
 					],
 				},
-			}),
-		)
-		await page.route(
-			'**/api/objects/aggregations/**/GLLine/byCostCenter**',
-			(route) => {
-				queries.push(route.request().url())
-				return route.fulfill({ json: KP300 })
-			},
-		)
+			})
+		})
 
 		await page.goto(
 			'/index.php/apps/shillinq/bookkeeping/dimensions/segment-pnl',
 		)
-		await page.getByLabel('Period').selectOption('2026-M09')
+		await page.getByLabel('Period', { exact: true }).selectOption('2026-M09')
 
 		const row = page.locator('tr', { hasText: 'KP-300' })
 		await expect(row).toContainText('Sociaal Domein')
 		await expect(row).toContainText('40,000')
 		await expect(row).toContainText('28,000')
 		await expect(row).toContainText('12,000')
-		expect(queries.some((url) => url.includes('adm-voorbeeld'))).toBe(true)
-		expect(queries.some((url) => url.includes('2026-M09'))).toBe(true)
+		await expect.poll(() => queries.some((url) => url.includes('periodId=2026-M09'))).toBe(true)
 	})
 })
