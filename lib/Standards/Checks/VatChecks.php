@@ -661,22 +661,22 @@ class VatChecks implements CheckProvider {
 	}//end ratedGroupsHaveRate()
 
 	/**
-	 * The distinct positive Standard-rated ('S') rates across the breakdown number at
-	 * most one (art. 96 — a single standard rate per supply on the invoice).
+	 * The distinct positive Standard-rated ('S') rates at or above the 15 % floor
+	 * number at most one (art. 96 — a single standard rate per supply on the
+	 * invoice). EN 16931 codes a reduced rate as 'S' too (BT-151 has no reduced
+	 * category), so an 'S' rate below the floor is a reduced rate, which art. 98
+	 * judges, not a second standard rate: 21 % and 9 % lines on one invoice pass.
 	 *
 	 * @param array<string, mixed> $o The object.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md
 	 */
 	private static function singleStandardRate(array $o): bool {
 		$rates = [];
-		foreach (self::breakdown($o) as $b) {
-			if ((string)($b['category'] ?? '') !== 'S') {
-				continue;
-			}
-
-			$rate = (float)($b['rate'] ?? 0);
-			if ($rate > 0) {
+		foreach (self::standardCategoryRates(o: $o) as $rate) {
+			if (($rate + 0.0005) >= 15.0) {
 				$rates[(string)round($rate, 2)] = true;
 			}
 		}
@@ -685,28 +685,60 @@ class VatChecks implements CheckProvider {
 	}//end singleStandardRate()
 
 	/**
-	 * Every positive Standard-rated ('S') rate is at least $min percent
-	 * (art. 97 — the standard rate shall not be lower than 15 %).
+	 * The standard rate is at least $min percent (art. 97 — the standard rate
+	 * shall not be lower than 15 %). The standard rate is the highest positive
+	 * 'S' rate once the invoice carries more than one distinct positive rate;
+	 * a lone rate may be a reduced one (EN 16931 codes both as 'S'), which
+	 * art. 98 judges instead.
 	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param float $min Minimum standard rate in percent.
+	 * @param array<string, mixed> $o   The object.
+	 * @param float                $min Minimum standard rate in percent.
 	 *
 	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md
 	 */
 	private static function standardRateAtLeast(array $o, float $min): bool {
-		foreach (self::breakdown($o) as $b) {
-			if ((string)($b['category'] ?? '') !== 'S') {
-				continue;
-			}
+		$standard = self::standardCategoryRates(o: $o);
+		if ($standard === []) {
+			return true;
+		}
 
+		$distinct = [];
+		foreach (self::breakdown($o) as $b) {
 			$rate = (float)($b['rate'] ?? 0);
-			if ($rate > 0 && ($rate + 0.0005) < $min) {
-				return false;
+			if ($rate > 0) {
+				$distinct[(string)round($rate, 2)] = true;
 			}
 		}
 
-		return true;
+		if (count($distinct) <= 1) {
+			return true;
+		}
+
+		return (max($standard) + 0.0005) >= $min;
 	}//end standardRateAtLeast()
+
+	/**
+	 * The positive rates of the Standard-rated ('S') breakdown groups.
+	 *
+	 * @param array<string, mixed> $o The object.
+	 *
+	 * @return list<float>
+	 *
+	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md
+	 */
+	private static function standardCategoryRates(array $o): array {
+		$rates = [];
+		foreach (self::breakdown($o) as $b) {
+			$rate = (float)($b['rate'] ?? 0);
+			if ((string)($b['category'] ?? '') === 'S' && $rate > 0) {
+				$rates[] = $rate;
+			}
+		}
+
+		return $rates;
+	}//end standardCategoryRates()
 
 	/**
 	 * Every positive rate that is below the 15 % standard floor (i.e. a reduced rate) is
