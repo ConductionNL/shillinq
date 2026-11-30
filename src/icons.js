@@ -105,6 +105,7 @@ import CashPlus from 'vue-material-design-icons/CashPlus.vue'
 import CashRefund from 'vue-material-design-icons/CashRefund.vue'
 import CashRegister from 'vue-material-design-icons/CashRegister.vue'
 import CashSync from 'vue-material-design-icons/CashSync.vue'
+import CellphoneNfc from 'vue-material-design-icons/CellphoneNfc.vue'
 import CertificateOutline from 'vue-material-design-icons/CertificateOutline.vue'
 import ChartBar from 'vue-material-design-icons/ChartBar.vue'
 import ChartBarStacked from 'vue-material-design-icons/ChartBarStacked.vue'
@@ -120,6 +121,7 @@ import ChartScatterPlot from 'vue-material-design-icons/ChartScatterPlot.vue'
 import ChartTimelineVariant from 'vue-material-design-icons/ChartTimelineVariant.vue'
 import ChartTimelineVariantShimmer from 'vue-material-design-icons/ChartTimelineVariantShimmer.vue'
 import ChartWaterfall from 'vue-material-design-icons/ChartWaterfall.vue'
+import ChatOutline from 'vue-material-design-icons/ChatOutline.vue'
 import CheckboxMarkedOutline from 'vue-material-design-icons/CheckboxMarkedOutline.vue'
 import CheckCircleOutline from 'vue-material-design-icons/CheckCircleOutline.vue'
 import CheckDecagramOutline from 'vue-material-design-icons/CheckDecagramOutline.vue'
@@ -144,6 +146,7 @@ import CogOutline from 'vue-material-design-icons/CogOutline.vue'
 import CommentOutline from 'vue-material-design-icons/CommentOutline.vue'
 import Compare from 'vue-material-design-icons/Compare.vue'
 import CompareHorizontal from 'vue-material-design-icons/CompareHorizontal.vue'
+import ContentCopy from 'vue-material-design-icons/ContentCopy.vue'
 import Counter from 'vue-material-design-icons/Counter.vue'
 import CreditCardOutline from 'vue-material-design-icons/CreditCardOutline.vue'
 import CubeOutline from 'vue-material-design-icons/CubeOutline.vue'
@@ -194,6 +197,7 @@ import FileImportOutline from 'vue-material-design-icons/FileImportOutline.vue'
 import FileLockOutline from 'vue-material-design-icons/FileLockOutline.vue'
 import FileRemoveOutline from 'vue-material-design-icons/FileRemoveOutline.vue'
 import FileReplaceOutline from 'vue-material-design-icons/FileReplaceOutline.vue'
+import FileSearchOutline from 'vue-material-design-icons/FileSearchOutline.vue'
 import FileSendOutline from 'vue-material-design-icons/FileSendOutline.vue'
 import FileSign from 'vue-material-design-icons/FileSign.vue'
 import FileTreeOutline from 'vue-material-design-icons/FileTreeOutline.vue'
@@ -223,6 +227,7 @@ import Gavel from 'vue-material-design-icons/Gavel.vue'
 import HandCoinOutline from 'vue-material-design-icons/HandCoinOutline.vue'
 import HandHeartOutline from 'vue-material-design-icons/HandHeartOutline.vue'
 import HandshakeOutline from 'vue-material-design-icons/HandshakeOutline.vue'
+import HelpCircleOutline from 'vue-material-design-icons/HelpCircleOutline.vue'
 import HelpRhombusOutline from 'vue-material-design-icons/HelpRhombusOutline.vue'
 import History from 'vue-material-design-icons/History.vue'
 import InboxArrowDown from 'vue-material-design-icons/InboxArrowDown.vue'
@@ -243,11 +248,13 @@ import MessageTextOutline from 'vue-material-design-icons/MessageTextOutline.vue
 import Molecule from 'vue-material-design-icons/Molecule.vue'
 import NotebookOutline from 'vue-material-design-icons/NotebookOutline.vue'
 import NoteTextOutline from 'vue-material-design-icons/NoteTextOutline.vue'
+import Numeric from 'vue-material-design-icons/Numeric.vue'
 import OfficeBuilding from 'vue-material-design-icons/OfficeBuilding.vue'
 import OfficeBuildingMarkerOutline from 'vue-material-design-icons/OfficeBuildingMarkerOutline.vue'
 import OfficeBuildingOutline from 'vue-material-design-icons/OfficeBuildingOutline.vue'
 import PackageVariant from 'vue-material-design-icons/PackageVariant.vue'
 import PackageVariantClosed from 'vue-material-design-icons/PackageVariantClosed.vue'
+import PackageVariantClosedCheck from 'vue-material-design-icons/PackageVariantClosedCheck.vue'
 import PauseCircleOutline from 'vue-material-design-icons/PauseCircleOutline.vue'
 import PencilOutline from 'vue-material-design-icons/PencilOutline.vue'
 import Percent from 'vue-material-design-icons/Percent.vue'
@@ -258,6 +265,7 @@ import Plus from 'vue-material-design-icons/Plus.vue'
 import PlusCircle from 'vue-material-design-icons/PlusCircle.vue'
 import Poll from 'vue-material-design-icons/Poll.vue'
 import Pulse from 'vue-material-design-icons/Pulse.vue'
+import Receipt from 'vue-material-design-icons/Receipt.vue'
 import ReceiptOutline from 'vue-material-design-icons/ReceiptOutline.vue'
 import ReceiptTextMinusOutline from 'vue-material-design-icons/ReceiptTextMinusOutline.vue'
 import ReceiptTextOutline from 'vue-material-design-icons/ReceiptTextOutline.vue'
@@ -270,6 +278,7 @@ import RunFast from 'vue-material-design-icons/RunFast.vue'
 import SaleOutline from 'vue-material-design-icons/SaleOutline.vue'
 import Scale from 'vue-material-design-icons/Scale.vue'
 import ScaleBalance from 'vue-material-design-icons/ScaleBalance.vue'
+import Send from 'vue-material-design-icons/Send.vue'
 import SendOutline from 'vue-material-design-icons/SendOutline.vue'
 import ShapeOutline from 'vue-material-design-icons/ShapeOutline.vue'
 import ShieldAccountOutline from 'vue-material-design-icons/ShieldAccountOutline.vue'
@@ -294,6 +303,7 @@ import SourceBranch from 'vue-material-design-icons/SourceBranch.vue'
 import SpeedometerSlow from 'vue-material-design-icons/SpeedometerSlow.vue'
 import StairsUp from 'vue-material-design-icons/StairsUp.vue'
 import StarOutline from 'vue-material-design-icons/StarOutline.vue'
+import Store from 'vue-material-design-icons/Store.vue'
 import Storefront from 'vue-material-design-icons/Storefront.vue'
 import StorefrontOutline from 'vue-material-design-icons/StorefrontOutline.vue'
 import StoreOutline from 'vue-material-design-icons/StoreOutline.vue'
@@ -303,6 +313,7 @@ import SwapVerticalBold from 'vue-material-design-icons/SwapVerticalBold.vue'
 import Sync from 'vue-material-design-icons/Sync.vue'
 import TableAccount from 'vue-material-design-icons/TableAccount.vue'
 import TableArrowRight from 'vue-material-design-icons/TableArrowRight.vue'
+import TableCheck from 'vue-material-design-icons/TableCheck.vue'
 import TableClock from 'vue-material-design-icons/TableClock.vue'
 import TableColumn from 'vue-material-design-icons/TableColumn.vue'
 import TableLarge from 'vue-material-design-icons/TableLarge.vue'
@@ -434,6 +445,7 @@ export default {
 	CashRefund,
 	CashRegister,
 	CashSync,
+	CellphoneNfc,
 	CertificateOutline,
 	ChartBar,
 	ChartBarStacked,
@@ -449,6 +461,7 @@ export default {
 	ChartTimelineVariant,
 	ChartTimelineVariantShimmer,
 	ChartWaterfall,
+	ChatOutline,
 	CheckCircleOutline,
 	CheckDecagramOutline,
 	CheckboxMarkedOutline,
@@ -473,6 +486,7 @@ export default {
 	CommentOutline,
 	Compare,
 	CompareHorizontal,
+	ContentCopy,
 	Counter,
 	CreditCardOutline,
 	CubeOutline,
@@ -523,6 +537,7 @@ export default {
 	FileLockOutline,
 	FileRemoveOutline,
 	FileReplaceOutline,
+	FileSearchOutline,
 	FileSendOutline,
 	FileSign,
 	FileTreeOutline,
@@ -552,6 +567,7 @@ export default {
 	HandCoinOutline,
 	HandHeartOutline,
 	HandshakeOutline,
+	HelpCircleOutline,
 	HelpRhombusOutline,
 	History,
 	InboxArrowDown,
@@ -572,11 +588,13 @@ export default {
 	Molecule,
 	NoteTextOutline,
 	NotebookOutline,
+	Numeric,
 	OfficeBuilding,
 	OfficeBuildingMarkerOutline,
 	OfficeBuildingOutline,
 	PackageVariant,
 	PackageVariantClosed,
+	PackageVariantClosedCheck,
 	PauseCircleOutline,
 	PencilOutline,
 	Percent,
@@ -587,6 +605,7 @@ export default {
 	PlusCircle,
 	Poll,
 	Pulse,
+	Receipt,
 	ReceiptOutline,
 	ReceiptTextMinusOutline,
 	ReceiptTextOutline,
@@ -599,6 +618,7 @@ export default {
 	SaleOutline,
 	Scale,
 	ScaleBalance,
+	Send,
 	SendOutline,
 	ShapeOutline,
 	ShieldAccountOutline,
@@ -623,6 +643,7 @@ export default {
 	SpeedometerSlow,
 	StairsUp,
 	StarOutline,
+	Store,
 	StoreOutline,
 	Storefront,
 	StorefrontOutline,
@@ -632,6 +653,7 @@ export default {
 	Sync,
 	TableAccount,
 	TableArrowRight,
+	TableCheck,
 	TableClock,
 	TableColumn,
 	TableLarge,
