@@ -127,6 +127,28 @@ async function open(page: Page, route = '/'): Promise<void> {
 	}
 }
 
+/**
+ * Run an action of the detail page's header: its own button when the header
+ * shows one, otherwise the entry in the header's More menu, where the page
+ * lists its lifecycle transitions and handler actions.
+ *
+ * @param page The page, on a detail route.
+ * @param name The action's label.
+ *
+ * @return Resolves once the action was clicked.
+ */
+async function headerAction(page: Page, name: string): Promise<void> {
+	const detail = page.getByTestId('cn-detail-page')
+	await expect(detail).toBeVisible({ timeout: 30_000 })
+	const button = detail.getByRole('button', { name, exact: true })
+	if (await button.isVisible().catch(() => false)) {
+		await button.click()
+		return
+	}
+	await detail.getByRole('button', { name: /^more$/i }).first().click()
+	await page.getByRole('menuitem', { name }).click()
+}
+
 test.describe('A direct debit batch from mandate to pain.008', () => {
 	test.describe.configure({ mode: 'serial' })
 	test.setTimeout(180_000)
@@ -197,9 +219,19 @@ test.describe('A direct debit batch from mandate to pain.008', () => {
 			administrationId,
 		})
 
+		// ARInvoice.customerId is the CustomerMaster's uuid (format: uuid), so
+		// the invoice names a real debtor of the administration.
+		const customerId = await seed(page, 'CustomerMaster', {
+			customerId: `DEB-DD-${STAMP}`,
+			legalName: 'J. de Vries',
+			email: 'j.devries@example.org',
+			administrationId,
+			lifecycleState: 'active',
+		})
+
 		await seed(page, 'ARInvoice', {
 			invoiceNumber: `INV-DD-${STAMP}`,
-			customerId: `cust-${STAMP}`,
+			customerId,
 			administrationId,
 			invoiceDate: '2026-11-01',
 			dueDate: '2026-11-30',
@@ -235,7 +267,7 @@ test.describe('A direct debit batch from mandate to pain.008', () => {
 		page,
 	}) => {
 		await open(page, `/bookkeeping/direct-debit-batches/${batchId}`)
-		await page.getByRole('button', { name: 'Generate pain.008' }).click()
+		await headerAction(page, 'Generate pain.008')
 		const confirm = page
 			.getByRole('dialog')
 			.getByRole('button', { name: /Generate pain\.008|Confirm/ })
@@ -258,7 +290,7 @@ test.describe('A direct debit batch from mandate to pain.008', () => {
 
 		await page.reload()
 		const download = page.waitForEvent('download')
-		await page.getByRole('button', { name: 'Download pain.008' }).click()
+		await headerAction(page, 'Download pain.008')
 		const file = await (await download).path()
 		const xml = await readFile(file, 'utf8')
 		expect(xml).toContain('pain.008.001.02')
