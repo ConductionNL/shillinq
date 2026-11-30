@@ -8446,7 +8446,14 @@ OC.L10N.register(
         "No interest rate risk norm computed yet.": "Nog geen renterisiconorm berekend.",
         "Headroom this year": "Ruimte dit jaar",
         "EUR parked at the treasury in the latest sweep": "EUR afgeroomd naar de schatkist bij de laatste afroming",
-        "cash limit years outside the norm": "jaren met de kasgeldlimiet buiten de norm"
+        "cash limit years outside the norm": "jaren met de kasgeldlimiet buiten de norm",
+        "No stock below its reorder point": "Geen voorraad onder het bestelpunt",
+        "Open reorder proposals per location: stock at or below its reorder point.": "Open bestelvoorstellen per locatie: voorraad op of onder het bestelpunt.",
+        "purchase orders awaiting approval": "inkooporders wachten op goedkeuring",
+        "returns this year": "aangiften dit jaar",
+        "No BTW returns yet.": "Nog geen btw-aangiften.",
+        "BTW balance per period": "Btw-saldo per periode",
+        "No BTW returns in the last two years": "Geen btw-aangiften in de afgelopen twee jaar"
     },
     "nplurals=2; plural=(n != 1);"
 )

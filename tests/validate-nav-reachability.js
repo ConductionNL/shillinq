@@ -122,6 +122,28 @@ const LINK_FIELDS = [
 ]
 
 /**
+ * The page ids a page links to through its declarative link LISTS, beside
+ * LINK_FIELDS: a report catalogue's `config.cards[].route` (each card opens
+ * its report by route name) and a header action of type `open-page`
+ * (`config.headerActions[].route`). Both are rendered by the shared page
+ * components as plain navigation to that route, so they are static edges.
+ *
+ * @param {object} cfg A page's config.
+ * @return {Array<string>} The route names it links to, possibly empty.
+ * @spec openspec/specs/nav-reachability/spec.md
+ */
+function linkListTargets(cfg) {
+	const targets = []
+	for (const card of Array.isArray(cfg.cards) ? cfg.cards : []) {
+		if (card && typeof card.route === 'string') targets.push(card.route)
+	}
+	for (const action of Array.isArray(cfg.headerActions) ? cfg.headerActions : []) {
+		if (action && action.type === 'open-page' && typeof action.route === 'string') targets.push(action.route)
+	}
+	return targets
+}
+
+/**
  * Compute the reachable-page-id set for an effective manifest shape
  * `{ pages, menu }`, per design.md §2: every page whose id is named by a
  * `route` on some menu[] node (at any depth) is reachable (the base case);
@@ -152,8 +174,7 @@ function computeReachable(manifest) {
 		for (const page of pages) {
 			if (!reachable.has(page.id)) continue
 			const cfg = page.config || {}
-			for (const field of LINK_FIELDS) {
-				const target = cfg[field]
+			for (const target of [...LINK_FIELDS.map((field) => cfg[field]), ...linkListTargets(cfg)]) {
 				if (target && pageIds.has(target) && !reachable.has(target)) {
 					reachable.add(target)
 					changed = true
@@ -470,6 +491,7 @@ async function main() {
 
 module.exports = {
 	LINK_FIELDS,
+	linkListTargets,
 	computeReachable,
 	replayStages,
 	attributeCause,
