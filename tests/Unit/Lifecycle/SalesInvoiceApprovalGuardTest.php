@@ -49,7 +49,9 @@ class SalesInvoiceApprovalGuardTest extends TestCase {
 	private function guard(?string $uid, float|string|null $threshold = 10000.0, array $invoice = []): SalesInvoiceApprovalGuard {
 		$store = new InMemoryObjectServiceStub(
 			data: [
-				'Administration' => [['id' => 'adm-vd', 'administrationCode' => 'ADM-VD', 'name' => 'Adviesbureau Van Dijk', 'salesInvoiceApprovalThreshold' => $threshold]],
+				'Administration' => [
+					['id' => 'adm-vd', 'administrationCode' => 'ADM-VD', 'name' => 'Adviesbureau Van Dijk', 'salesInvoiceApprovalThreshold' => $threshold],
+				],
 				'ARInvoice' => [
 					array_merge(['id' => 'inv-gv', 'administrationId' => 'adm-vd', 'grossAmount' => 24200.0, 'lifecycleState' => 'draft', 'owner' => 'j.devries'], $invoice),
 					['id' => 'inv-bj', 'administrationId' => 'adm-vd', 'grossAmount' => 1210.0, 'lifecycleState' => 'draft', 'owner' => 'j.devries'],
@@ -122,10 +124,11 @@ class SalesInvoiceApprovalGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnAdministrationNamedByItsCodeIsRead(): void {
-		$this->assertTrue($this->guard(uid: 'j.devries')->canIssue(invoice: ['id' => 'inv-bj', 'administrationId' => 'ADM-VD', 'grossAmount' => 1210.0]));
+		$small = ['id' => 'inv-bj', 'administrationId' => 'ADM-VD', 'grossAmount' => 1210.0];
+		$this->assertTrue(condition: $this->guard(uid: 'j.devries')->canIssue(invoice: $small));
 
-		$this->expectException(PostingRefusedException::class);
-		$this->expectExceptionMessage(SalesInvoiceApprovalGuard::MESSAGE_NEEDS_APPROVAL);
+		$this->expectException(exception: PostingRefusedException::class);
+		$this->expectExceptionMessage(message: SalesInvoiceApprovalGuard::MESSAGE_NEEDS_APPROVAL);
 		$this->guard(uid: 'j.devries')->canIssue(invoice: ['id' => 'inv-gv', 'administrationId' => 'ADM-VD', 'grossAmount' => 24200.0]);
 	}//end testAnAdministrationNamedByItsCodeIsRead()
 
