@@ -99,6 +99,31 @@ class SepaPain008GeneratorTest extends TestCase {
 	}//end xpath()
 
 	/**
+	 * Nextcloud blocks every external entity load (`libxml_set_external_entity_loader`
+	 * returning null in lib/base.php), which also blocks reading an XSD by its
+	 * path. A valid file stays valid there (live 30 Nov 2026: Generate pain.008
+	 * failed with "Invalid Schema" on every batch).
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-receivables-sepa-direct-debit/tasks.md#task-1.2
+	 *
+	 * @return void
+	 */
+	public function testAValidFileStaysValidWithNextcloudsEntityLoader(): void {
+		$collections = [self::collection(ref: 'MR-1', amount: 1000.0)];
+		$file = (new SepaPain008Generator())->render(batch: self::BATCH, collections: $collections, creditor: self::CREDITOR);
+
+		libxml_set_external_entity_loader(static fn () => null);
+		try {
+			$errors = (new SepaPain008Validator())->errors(xml: $file->content, collections: $collections, creditor: self::CREDITOR);
+		} finally {
+			libxml_set_external_entity_loader(null);
+		}
+
+		$this->assertSame(expected: [], actual: $errors);
+
+	}//end testAValidFileStaysValidWithNextcloudsEntityLoader()
+
+	/**
 	 * Two collections totalling 1,250.00 write a valid file with that control sum.
 	 *
 	 * @return void

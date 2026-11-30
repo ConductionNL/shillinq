@@ -113,28 +113,56 @@
 						"gridHeight": 6
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "employees",
-						"label": "Employees",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "Werknemer",
-							"filterField": "werkgeverId",
-							"columns": ["lastName", "initials", "contractType", "hourlyPay", "payrollTaxTable"]
-						}
+						"title": "Employees",
+						"register": "shillinq",
+						"schema": "Werknemer",
+						"filter": {
+							"employerId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "lastName"
+							},
+							{
+								"key": "initials"
+							},
+							{
+								"key": "contractType"
+							},
+							{
+								"key": "hourlyPay"
+							},
+							{
+								"key": "payrollTaxTable"
+							}
+						]
 					},
 					{
-						"id": "payperiods",
-						"label": "Pay periods",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "LoonPeriode",
-							"filterField": "werkgeverId",
-							"columns": ["year", "periodNr", "periodType", "status", "totalGrossPay"]
-						}
+						"title": "Pay periods",
+						"register": "shillinq",
+						"schema": "LoonPeriode",
+						"filter": {
+							"employerId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "year"
+							},
+							{
+								"key": "periodNr"
+							},
+							{
+								"key": "periodType"
+							},
+							{
+								"key": "status"
+							},
+							{
+								"key": "totalGrossPay"
+							}
+						]
 					}
 				],
 				"indexRoute": "Werkgevers",
@@ -287,17 +315,28 @@
 						"gridHeight": 9
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "payslips",
-						"label": "Payslips",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "LoonStrook",
-							"filterField": "employeeId",
-							"columns": ["periodId", "fiscalPay", "payrollTax", "netPaid"]
-						}
+						"title": "Payslips",
+						"register": "shillinq",
+						"schema": "LoonStrook",
+						"filter": {
+							"employeeId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "periodId"
+							},
+							{
+								"key": "fiscalPay"
+							},
+							{
+								"key": "payrollTax"
+							},
+							{
+								"key": "netPaid"
+							}
+						]
 					}
 				],
 				"indexRoute": "Werknemers",
@@ -430,39 +469,66 @@
 						"gridHeight": 7
 					}
 				],
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "payslips",
-						"label": "Payslips",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "LoonStrook",
-							"filterField": "periodId",
-							"columns": ["employeeId", "fiscalPay", "payrollTax", "netPaid"]
-						}
+						"title": "Payslips",
+						"register": "shillinq",
+						"schema": "LoonStrook",
+						"filter": {
+							"periodId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "employeeId"
+							},
+							{
+								"key": "fiscalPay"
+							},
+							{
+								"key": "payrollTax"
+							},
+							{
+								"key": "netPaid"
+							}
+						]
 					},
 					{
-						"id": "remittances",
-						"label": "LH remittances",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "LHAfdracht",
-							"filterField": "periodId",
-							"columns": ["totalPayrollTax", "totalSocialInsuranceContributions", "totalRemittance", "status"]
-						}
+						"title": "LH remittances",
+						"register": "shillinq",
+						"schema": "LHAfdracht",
+						"filter": {
+							"periodId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "totalPayrollTax"
+							},
+							{
+								"key": "totalSocialInsuranceContributions"
+							},
+							{
+								"key": "totalRemittance"
+							},
+							{
+								"key": "status"
+							}
+						]
 					},
 					{
-						"id": "journalentries",
-						"label": "Payroll journal entries",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "Loonjournaalpost",
-							"filterField": "periodId",
-							"columns": ["date", "balanced"]
-						}
+						"title": "Payroll journal entries",
+						"register": "shillinq",
+						"schema": "Loonjournaalpost",
+						"filter": {
+							"periodId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "date"
+							},
+							{
+								"key": "balanced"
+							}
+						]
 					}
 				],
 				"indexRoute": "Loonperiodes",
