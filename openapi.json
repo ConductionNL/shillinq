@@ -392,6 +392,10 @@
             "description": "The multi-year reserve overview endpoint."
         },
         {
+            "name": "treasury-position",
+            "description": "The daily treasury position (schatkistbankieren) against its threshold amount."
+        },
+        {
             "name": "retention-due",
             "description": "The records whose retention period has ended and are due for destruction."
         },
@@ -11035,6 +11039,40 @@
                                 "schema": {}
                             }
                         }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/public-sector/treasury-position": {
+            "get": {
+                "operationId": "treasury-position-position",
+                "summary": "GET /api/v1/public-sector/treasury-position?administrationId=&days= : the daily treasury position and its threshold amount of one administration.",
+                "description": "GET /api/v1/public-sector/treasury-position?administrationId=&days= : the daily treasury position (schatkistbankieren) of one administration the caller belongs to (the active one when the parameter is left out) over the last days (default 90, at most 366), oldest first, with the threshold amount as reference. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "treasury-position"
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
                     },
                     "401": {
                         "$ref": "#/components/responses/Problem401"
