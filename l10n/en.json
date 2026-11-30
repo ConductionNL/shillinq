@@ -6295,7 +6295,8 @@
         "On which days before a tax deadline the people who follow it get a reminder.": "On which days before a tax deadline the people who follow it get a reminder.",
         "Reminder days before a deadline": "Reminder days before a deadline",
         "Use whole numbers of days separated by commas, such as 7,1": "Use whole numbers of days separated by commas, such as 7,1",
-        "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.": "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before."
+        "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.": "Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.",
+        "Deadline reminders": "Deadline reminders"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

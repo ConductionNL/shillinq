@@ -45,6 +45,14 @@ vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnBuildiqEditButton/CnBuildiqEditButton.vue.js',
 	() => ({ default: {} }),
 )
+// CnPageRenderer imports NcEmptyContent (its no-page state) directly since
+// nextcloud-vue 2.259; the dispatch lookup never renders it, and its
+// stylesheet import cannot load outside a bundler.
+vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
+// CnLifecycleActions draws its buttons with NcButton and NcLoadingIcon; the button
+// list is read from its computed properties, never rendered.
+vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: {} }))
+vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',
 	() => ({ default: {} }),
