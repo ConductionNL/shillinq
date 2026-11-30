@@ -51,6 +51,7 @@ use OCA\Shillinq\Service\Accrual\AccrualBooking;
 use OCA\Shillinq\Service\Deferral\DeferralService;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -732,8 +733,9 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 			->findAll(['filters' => $filters]);
 
 		$ids = [];
-		foreach ($found as $relation) {
-			$relationId = (string)(((array)$relation)['relationId'] ?? '');
+		// OpenRegister hands back entity rows; a bare (array) cast reads none of their fields.
+		foreach (ObjectRows::all(rows: $found) as $relation) {
+			$relationId = (string)($relation['relationId'] ?? '');
 			if ($relationId !== '') {
 				$ids[$relationId] = true;
 			}
@@ -818,8 +820,9 @@ class SoftCloseExecutor implements SoftCloseExecutorInterface {
 				]
 			);
 
-		if ($found !== []) {
-			$record = (array)$found[0];
+		$rows = ObjectRows::all(rows: $found);
+		if ($rows !== []) {
+			$record = $rows[0];
 		} else {
 			$record = [
 				'administrationId' => $administrationId,
