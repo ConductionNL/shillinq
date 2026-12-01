@@ -98,12 +98,29 @@ final class CashflowHorizonRun {
 			return ($entity[$field] ?? null);
 		}
 
-		$getter = 'get' . ucfirst($field);
-		if (method_exists($entity, $getter) === true) {
-			return $entity->{$getter}();
+		if (is_object($entity) === false) {
+			return null;
 		}
 
-		return null;
+		// ObjectService::findAll() answers ObjectEntity rows: the schema's fields
+		// live in getObject(), and no getX() exists for them (Entity::__call throws).
+		if (method_exists($entity, 'getObject') === true) {
+			$data = $entity->getObject();
+			if (is_array($data) === true && array_key_exists($field, $data) === true) {
+				return $data[$field];
+			}
+		}
+
+		$getter = 'get' . ucfirst($field);
+		if (is_callable([$entity, $getter]) === false) {
+			return null;
+		}
+
+		try {
+			return $entity->{$getter}();
+		} catch (\BadFunctionCallException $e) {
+			return null;
+		}
 
 	}//end field()
 }//end class

@@ -377,10 +377,12 @@ test.describe('budget-core-schema — BudgetLine 12 monthly columns (REQ-BCS-007
 		await page.reload()
 		const detail = page.getByTestId('cn-detail-page')
 		await expect(detail).toBeVisible({ timeout: 15_000 })
+		// The detail page labels the months short, as BudgetLineDetail's
+		// overrides declare them (src/manifest.d/budget-core-schema.json).
 		for (const [i, month] of months.entries()) {
 			const shown = Number(amounts[i]).toLocaleString('en-US')
 			await expect(
-				detail.getByRole('button', { name: `${shown} Edit ${month} Amount` }),
+				detail.getByRole('button', { name: `${shown} Edit ${month.slice(0, 3)}`, exact: true }),
 				`the detail page shows ${month} as ${shown} after a reload`,
 			).toBeVisible({ timeout: 10_000 })
 		}

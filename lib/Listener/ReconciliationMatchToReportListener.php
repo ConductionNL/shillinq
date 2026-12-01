@@ -177,6 +177,8 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 	 * @param Event $event The dispatched event.
 	 *
 	 * @return string
+	 *
+	 * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md (REQ-REC-010)
 	 */
 	private function eventSchema(Event $event): string {
 		if (method_exists($event, 'getSchema') === false) {
@@ -188,7 +190,9 @@ final class ReconciliationMatchToReportListener implements IEventListener {
 			return $rawSchema;
 		}
 
-		if (is_object($rawSchema) === true && method_exists($rawSchema, 'getSlug') === true) {
+		// OpenRegister's Schema serves getSlug() through Entity::__call, so
+		// method_exists() is false for it: call the getter when it is callable.
+		if (is_object($rawSchema) === true && is_callable([$rawSchema, 'getSlug']) === true) {
 			return (string)$rawSchema->getSlug();
 		}
 

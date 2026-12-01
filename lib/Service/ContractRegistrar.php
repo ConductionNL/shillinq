@@ -95,7 +95,7 @@ use OCA\Shillinq\Kernel\Contracts\SisaAppendixInterface;
 use OCA\Shillinq\Kernel\Contracts\SmsReminderRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\SubscriptionCancellationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
-use OCA\Shillinq\Kernel\Contracts\CrossSubsidyScanInterface;
+use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCA\Shillinq\Kernel\Contracts\CustomerBridgeMetricsServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\DBAVbarMonitorServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\DebtorCreditServiceInterface;
@@ -317,7 +317,7 @@ use OCA\Shillinq\Service\Platform\ObjectApiRequest;
 use OCA\Shillinq\Service\Platform\SchemaDefinitions;
 use OCA\Shillinq\Service\Project\AssignmentHours;
 use OCA\Shillinq\Service\PublicSector\ActivityCostPriceCalculation;
-use OCA\Shillinq\Service\PublicSector\CrossSubsidyScan;
+use OCA\Shillinq\Service\PublicSector\CommercialActivityCostScan;
 use OCA\Shillinq\Service\PublicSector\EuDeclarationBuilder;
 use OCA\Shillinq\Service\PublicSector\FidoQuarter;
 use OCA\Shillinq\Service\PublicSector\GrantSettlement;
@@ -435,7 +435,7 @@ final class ContractRegistrar {
 		ContractCostRollupServiceInterface::class => ContractCostRollupService::class,
 		ContributionDeclineServiceInterface::class => ContributionDeclineService::class,
 		ContributionRaiseServiceInterface::class => ContributionRaiseService::class,
-		CrossSubsidyScanInterface::class => CrossSubsidyScan::class,
+		CommercialActivityCostScanInterface::class => CommercialActivityCostScan::class,
 		CustomerBridgeMetricsServiceInterface::class => CustomerBridgeMetricsService::class,
 		DBAVbarMonitorServiceInterface::class => DBAVbarMonitorService::class,
 		DebtorCreditServiceInterface::class => DebtorCreditService::class,

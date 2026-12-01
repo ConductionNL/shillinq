@@ -2232,7 +2232,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "segmentPnl",
                 "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
@@ -2330,7 +2329,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "segmentPnlByCostObject",
                 "indexRoute": "AnalyticalDimensions",
                 "sidebarProps": {
                     "tabs": [
@@ -2619,7 +2617,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "segmentPnl",
                 "indexRoute": "Projects",
                 "sidebarProps": {
                     "tabs": [
@@ -2912,7 +2909,6 @@
             "config": {
                 "register": "shillinq",
                 "schema": "Account",
-                "aggregation": "emuSaldoByQuarter",
                 "columns": [
                     {
                         "key": "period",
@@ -4307,145 +4303,179 @@
                 },
                 "widgets": [
                     {
-                        "id": "iv3-status-q1",
-                        "title": "Q1",
-                        "type": "stats-block",
-                        "iconClass": "icon-calendar",
-                        "props": {
-                            "countLabel": "status",
-                            "variant": "default"
-                        },
-                        "dataSource": {
-                            "register": "shillinq",
-                            "schema": "Iv3Export",
-                            "filters": {
-                                "reportingYear": "@currentFiscalYear",
-                                "reportingQuarter": "Q1"
-                            },
-                            "aggregate": "lastState"
+                        "id": "iv3-exports-year",
+                        "title": "Exports this year",
+                        "type": "stat",
+                        "content": {
+                            "label": "Exports this year",
+                            "icon": "FileDocumentOutline",
+                            "caption": "quarterly Iv3 files generated for this year",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "Iv3Export",
+                                "metric": "count",
+                                "filter": {
+                                    "reportingYear": "@currentFiscalYear"
+                                }
+                            }
                         }
                     },
                     {
-                        "id": "iv3-status-q2",
-                        "title": "Q2",
-                        "type": "stats-block",
-                        "iconClass": "icon-calendar",
-                        "props": {
-                            "countLabel": "status",
-                            "variant": "default"
-                        },
-                        "dataSource": {
-                            "register": "shillinq",
-                            "schema": "Iv3Export",
-                            "filters": {
-                                "reportingYear": "@currentFiscalYear",
-                                "reportingQuarter": "Q2"
-                            },
-                            "aggregate": "lastState"
+                        "id": "iv3-submitted-year",
+                        "title": "Submitted",
+                        "type": "stat",
+                        "content": {
+                            "label": "Submitted",
+                            "icon": "SendOutline",
+                            "caption": "sent to Statistics Netherlands (submitted or accepted)",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "Iv3Export",
+                                "metric": "count",
+                                "filter": {
+                                    "reportingYear": "@currentFiscalYear",
+                                    "state": [
+                                        "submitted",
+                                        "accepted"
+                                    ]
+                                }
+                            }
                         }
                     },
                     {
-                        "id": "iv3-status-q3",
-                        "title": "Q3",
-                        "type": "stats-block",
-                        "iconClass": "icon-calendar",
-                        "props": {
-                            "countLabel": "status",
-                            "variant": "default"
-                        },
-                        "dataSource": {
-                            "register": "shillinq",
-                            "schema": "Iv3Export",
-                            "filters": {
-                                "reportingYear": "@currentFiscalYear",
-                                "reportingQuarter": "Q3"
+                        "id": "iv3-accepted-year",
+                        "title": "Accepted",
+                        "type": "stat",
+                        "content": {
+                            "label": "Accepted",
+                            "icon": "CheckCircleOutline",
+                            "caption": "accepted by Statistics Netherlands",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "Iv3Export",
+                                "metric": "count",
+                                "filter": {
+                                    "reportingYear": "@currentFiscalYear",
+                                    "state": "accepted"
+                                }
                             },
-                            "aggregate": "lastState"
-                        }
-                    },
-                    {
-                        "id": "iv3-status-q4",
-                        "title": "Q4",
-                        "type": "stats-block",
-                        "iconClass": "icon-calendar",
-                        "props": {
-                            "countLabel": "status",
-                            "variant": "default"
-                        },
-                        "dataSource": {
-                            "register": "shillinq",
-                            "schema": "Iv3Export",
-                            "filters": {
-                                "reportingYear": "@currentFiscalYear",
-                                "reportingQuarter": "Q4"
-                            },
-                            "aggregate": "lastState"
-                        }
-                    },
-                    {
-                        "id": "iv3-status-year",
-                        "title": "Year",
-                        "type": "stats-block",
-                        "iconClass": "icon-checkmark",
-                        "props": {
-                            "countLabel": "status",
                             "variant": "success"
-                        },
-                        "dataSource": {
-                            "register": "shillinq",
-                            "schema": "Iv3Export",
-                            "filters": {
-                                "reportingYear": "@currentFiscalYear",
-                                "reportingQuarter": "YEAR"
+                        }
+                    },
+                    {
+                        "id": "iv3-rejected-year",
+                        "title": "Rejected",
+                        "type": "stat",
+                        "content": {
+                            "label": "Rejected",
+                            "icon": "AlertCircleOutline",
+                            "caption": "rejected and waiting for a correction",
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "Iv3Export",
+                                "metric": "count",
+                                "filter": {
+                                    "reportingYear": "@currentFiscalYear",
+                                    "state": "rejected"
+                                }
                             },
-                            "aggregate": "lastState"
+                            "variantWhen": [
+                                {
+                                    "op": "gt",
+                                    "value": 0,
+                                    "variant": "warning"
+                                }
+                            ]
                         }
                     },
                     {
                         "id": "iv3-recent-exports",
-                        "title": "Recente exports",
-                        "type": "table",
-                        "dataSource": {
-                            "register": "shillinq",
-                            "schema": "Iv3Export",
-                            "filters": {
-                                "reportingYear": "@currentFiscalYear"
+                        "title": "Recent exports",
+                        "type": "object-table",
+                        "iconClass": "icon-toggle-filelist",
+                        "content": {
+                            "source": {
+                                "register": "shillinq",
+                                "schema": "Iv3Export",
+                                "filter": {
+                                    "reportingYear": "@currentFiscalYear"
+                                },
+                                "order": {
+                                    "generatedAt": "desc"
+                                },
+                                "limit": 10
                             },
-                            "sort": "-generatedAt",
-                            "limit": 10
-                        },
-                        "columns": [
-                            {
-                                "key": "reportingQuarter",
-                                "label": "Period"
-                            },
-                            {
-                                "key": "state",
-                                "label": "Status"
-                            },
-                            {
-                                "key": "generatedAt",
-                                "label": "Generated"
-                            },
-                            {
-                                "key": "submittedAt",
-                                "label": "Submitted"
-                            },
-                            {
-                                "key": "iv3Version",
-                                "label": "Version"
-                            }
-                        ]
+                            "emptyText": "No Iv3 export generated this year yet.",
+                            "columns": [
+                                {
+                                    "key": "reportingQuarter",
+                                    "label": "Period"
+                                },
+                                {
+                                    "key": "state",
+                                    "label": "Status",
+                                    "widget": "badge"
+                                },
+                                {
+                                    "key": "generatedAt",
+                                    "label": "Generated",
+                                    "formatter": "date"
+                                },
+                                {
+                                    "key": "submittedAt",
+                                    "label": "Submitted",
+                                    "formatter": "date"
+                                },
+                                {
+                                    "key": "iv3Version",
+                                    "label": "Version"
+                                }
+                            ]
+                        }
                     }
                 ],
-                "_layout_note": "bookkeeping-bbv-compliance REQ-BBV-006: a dashboard draws only the widgets its layout places; without one the page showed No widgets configured. The four quarter tiles and the year tile sit on one row, the recent exports table under them.",
+                "_layout_note": "bookkeeping-bbv-compliance REQ-BBV-006: a dashboard draws only the widgets its layout places; without one the page showed No widgets configured. Four stat tiles (exports, submitted, accepted, rejected this year) sit on one row, the recent exports table under them; a stat tile counts, so the per-period status reads from the table.",
                 "layout": [
-                    {"id": "1", "widgetId": "iv3-status-q1", "gridX": 0, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
-                    {"id": "2", "widgetId": "iv3-status-q2", "gridX": 2, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
-                    {"id": "3", "widgetId": "iv3-status-q3", "gridX": 4, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
-                    {"id": "4", "widgetId": "iv3-status-q4", "gridX": 6, "gridY": 0, "gridWidth": 2, "gridHeight": 2},
-                    {"id": "5", "widgetId": "iv3-status-year", "gridX": 8, "gridY": 0, "gridWidth": 4, "gridHeight": 2},
-                    {"id": "6", "widgetId": "iv3-recent-exports", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 6}
+                    {
+                        "id": "1",
+                        "widgetId": "iv3-exports-year",
+                        "gridX": 0,
+                        "gridY": 0,
+                        "gridWidth": 3,
+                        "gridHeight": 2
+                    },
+                    {
+                        "id": "2",
+                        "widgetId": "iv3-submitted-year",
+                        "gridX": 3,
+                        "gridY": 0,
+                        "gridWidth": 3,
+                        "gridHeight": 2
+                    },
+                    {
+                        "id": "3",
+                        "widgetId": "iv3-accepted-year",
+                        "gridX": 6,
+                        "gridY": 0,
+                        "gridWidth": 3,
+                        "gridHeight": 2
+                    },
+                    {
+                        "id": "4",
+                        "widgetId": "iv3-rejected-year",
+                        "gridX": 9,
+                        "gridY": 0,
+                        "gridWidth": 3,
+                        "gridHeight": 2
+                    },
+                    {
+                        "id": "5",
+                        "widgetId": "iv3-recent-exports",
+                        "gridX": 0,
+                        "gridY": 2,
+                        "gridWidth": 12,
+                        "gridHeight": 6
+                    }
                 ],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -5184,7 +5214,6 @@
                     }
                 ],
                 "defaultSort": "accountNumber",
-                "aggregation": "consolidatedTrialBalance",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
         },
@@ -5228,7 +5257,6 @@
                         ]
                     }
                 ],
-                "aggregation": "accountBalance",
                 "auditTrail": true,
                 "schema": "Account",
                 "fields": [
@@ -5417,7 +5445,6 @@
                         ]
                     }
                 ],
-                "aggregation": "bookValueRollforward",
                 "auditTrail": true,
                 "schema": "FixedAsset",
                 "fields": [
@@ -6212,7 +6239,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Balance Sheet detail — the statement of financial position at the reporting date (Titel 9 rubrieken). Shows total assets/equity/liabilities and the balanced flag; aggregation reconciles activa=passiva. Audit trail evidences report generation and any manual overrides.",
-                "aggregation": "balanceSheetTotals",
                 "auditTrail": true,
                 "schema": "BalanceSheet",
                 "widgets": [
@@ -6356,7 +6382,6 @@
                         ]
                     }
                 ],
-                "aggregation": "trialBalanceTotals",
                 "auditTrail": true,
                 "schema": "TrialBalance",
                 "widgets": [
@@ -6663,7 +6688,6 @@
                         ]
                     }
                 ],
-                "aggregation": "consolidatedTotals",
                 "auditTrail": true,
                 "schema": "ConsolidatedReport",
                 "widgets": [
@@ -7007,7 +7031,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "SiSa report detail — the Single-information Single-audit accountability report (findings by severity, compliance status, management letter link). Audit trail evidences the report and its assurance.",
-                "aggregation": "sisaFindingTotals",
                 "auditTrail": true,
                 "schema": "SisaReport",
                 "widgets": [
@@ -9991,13 +10014,6 @@
                         "gridHeight": 6
                     }
                 ],
-                "aggregations": [
-                    {
-                        "id": "innovatieboxAdministratie",
-                        "title": "Innovation box administration",
-                        "description": "Berekende innovatiebox-impact voor dit boekjaar"
-                    }
-                ],
                 "relatedCollections": [
                     {
                         "title": "IP-activa (afpelmethode)",
@@ -10206,7 +10222,6 @@
                     }
                 ],
                 "lifecycleActions": true,
-                "aggregation": "voortgangsrapportage",
                 "relatedCollections": [
                     {
                         "title": "Cost items",
@@ -12071,7 +12086,6 @@
                 "description": "Lists all settlement periods for the active administration with VAT totals broken down by rate. Aggregation source: VATAuditRecord.vatByPeriod (declarative x-openregister-aggregations).",
                 "register": "shillinq",
                 "schema": "VATAuditRecord",
-                "aggregation": "vatByPeriod",
                 "groupBy": "settlementPeriod",
                 "columns": [
                     {
@@ -12138,7 +12152,6 @@
                 "register": "shillinq",
                 "_note": "VAT Reconciliation detail — per-settlement-period VAT reconciliation (REQ-VAT-010). vatByPeriod aggregation surfaces net/VAT-per-rate/gross totals; sidebar tabs list contributing VAT audit records, the four VATGLAccounts balances and a ready-for-filing checklist. Audit trail evidences the reconciliation before the BTW-aangifte is filed.",
                 "schema": "VATAuditRecord",
-                "aggregation": "vatByPeriod",
                 "groupBy": "settlementPeriod",
                 "filterParam": "settlementPeriod",
                 "widgets": [
@@ -13552,7 +13565,6 @@
             "config": {
                 "register": "shillinq",
                 "schema": "InventoryReorderRule",
-                "aggregation": "lowStockTrigger",
                 "columns": [
                     {
                         "key": "inventoryStockId",
@@ -14206,12 +14218,12 @@
                         "sortable": true
                     },
                     {
-                        "key": "alertVooralarm",
+                        "key": "alertPreAlert",
                         "label": "Pre-alert threshold",
                         "sortable": true
                     },
                     {
-                        "key": "alertOndergrens",
+                        "key": "alertLowerLimit",
                         "label": "Critical threshold",
                         "sortable": true
                     },
@@ -15314,7 +15326,6 @@
                         ]
                     }
                 ],
-                "aggregation": "committedVsReceived",
                 "auditTrail": true,
                 "schema": "PurchaseOrder",
                 "widgets": [
@@ -16467,7 +16478,6 @@
                         ]
                     }
                 ],
-                "aggregation": "deferredTaxPosition",
                 "auditTrail": true,
                 "schema": "TaxProvision",
                 "widgets": [
@@ -16944,7 +16954,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Effective-tax-rate reconciliation detail — reconciles statutory to effective tax expense (profit before tax, reconciling items, ETR). Aggregation surfaces the statutory-vs-effective bridge for the Titel-9 tax disclosure. Audit trail evidences the disclosure narrative.",
-                "aggregation": "etrBridge",
                 "auditTrail": true,
                 "schema": "TaxRateReconciliation",
                 "widgets": [
@@ -18881,7 +18890,6 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Reconciliation Report detail — the sign-off summary of a bank reconciliation (matched count, variance, unmatched bank/GL). Audit trail evidences preparer and verifier sign-off (segregation of duties).",
-                "aggregation": "reconciliationSummary",
                 "auditTrail": true,
                 "schema": "ReconciliationReport",
                 "widgets": [

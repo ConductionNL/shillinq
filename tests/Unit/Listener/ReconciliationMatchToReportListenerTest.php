@@ -142,4 +142,57 @@ final class ReconciliationMatchToReportListenerTest extends TestCase {
 		self::assertContains(['warning', 'ReconciliationMatchToReportListener: stamping failed (fail-soft)'], $this->records);
 		self::assertNotContains(['info', 'ReconciliationMatchToReportListener: T4 fields stamped'], $this->records);
 	}//end testAFailedStampIsLoggedNotThrown()
+
+	/**
+	 * An event that names its schema as a Schema entity is matched by the
+	 * entity's slug, which is a magic getter on OpenRegister's `Schema`
+	 * (Nextcloud's `Entity::__call`), so `method_exists()` cannot see it.
+	 *
+	 * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md (REQ-REC-010)
+	 *
+	 * @return void
+	 */
+	public function testASchemaEntityWithAMagicSlugIsMatched(): void {
+		$listener = $this->listener();
+		$this->objects->expects($this->once())->method('updateObject')
+			->willReturn($this->createStub(originalClassName: \OCA\OpenRegister\Contract\ObjectEntityInterface::class));
+
+		$event = new class extends Event {
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function getObject(): array {
+				return ['id' => 'm2', 'status' => 'confirmed', 'matchType' => 'ar-invoice', 'matchedObjectId' => 'obj-9', 'bankStatementLineId' => 'bsl-1'];
+			}
+
+			/**
+			 * The schema as an entity whose slug getter exists only through `__call`.
+			 *
+			 * @return object
+			 */
+			public function getSchema(): object {
+				return new class {
+					/**
+					 * Answer getSlug() the way Entity::__call does.
+					 *
+					 * @param string $name The method called.
+					 * @param array<mixed> $arguments Its arguments.
+					 *
+					 * @return string|null
+					 */
+					public function __call(string $name, array $arguments): ?string {
+						if ($name === 'getSlug') {
+							return 'ReconciliationMatch';
+						}
+
+						return null;
+					}
+				};
+			}
+		};
+
+		$listener->handle($event);
+
+		self::assertContains(needle: ['info', 'ReconciliationMatchToReportListener: T4 fields stamped'], haystack: $this->records);
+	}//end testASchemaEntityWithAMagicSlugIsMatched()
 }//end class

@@ -24,17 +24,22 @@
  *      duplicate numbers of the year's issued invoices, and opens from its
  *      Reports card (REQ-SIIC-004).
  *
- * Tests 1 and the small-invoice case of 5 issue real invoices in the
- * caller's active administration and leave them: removing an issued invoice
- * would itself break the series these tests protect. Their drafts are made
- * through the quick-draft endpoint for a customer of the administration, and
- * a draft the instance's other issue rules refuse is deleted and the test
+ * Tests 1, 3, 4 and 5 work in a seller administration of their own, made by
+ * beforeAll: a name, KvK and VAT number and a postal address (the seller part
+ * of EN 16931 and VAT Directive art. 226, which issue checks), an approval
+ * threshold of EUR 5,000, a customer with an address, and memberships for the
+ * administrator and a second user. So they run on a fresh install, whose
+ * default administration has none of these, and they never move the series or
+ * the threshold of the administration other specs issue in. Issued invoices
+ * stay: removing one would itself break the series these tests protect. A
+ * draft the instance's other issue rules refuse is deleted and the test
  * skipped. Tests 3 and 5 (above the threshold) remove what they make: the
  * approval request is rejected back to draft and the draft deleted. The
- * caller is the suite's administrator (globalSetup's storage state), the one
- * signed-in user, so a second person's approval is a fixme.
+ * second user (Nextcloud group admin, member of the seller administration)
+ * approves in "after another user approves it"; afterAll removes the user and
+ * both memberships. Tests 2 and 6 read the caller's active administration.
  *
- * Written, not run: it needs a live instance.
+ * Run live on NC 34 + PostgreSQL 16 with tests/e2e/ci-seed.sh.
  *
  * Seen while writing: quick-draft gives a draft a provisional DRAFT-...
  * number, so not every draft is without a number as REQ-SIIC-001 says; the
@@ -55,7 +60,8 @@
 
 import type { APIRequestContext, Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
+import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/apps/shillinq'
 const API = '/index.php/apps/shillinq/api'
@@ -64,6 +70,18 @@ const OBJECTS = `${OR}/shillinq`
 const HEADERS = { 'OCS-APIRequest': 'true' }
 const NUMBERED_STATES = ['issued', 'paid', 'overdue', 'disputed', 'written-off']
 const YEAR = new Date().getFullYear()
+const THRESHOLD = 5000
+const APPROVER = `siic-approver-${UNIQUE_PREFIX}`.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 60)
+const APPROVER_PASS = `Siic-${UNIQUE_PREFIX}-approve!`
+
+/** The seller administration beforeAll makes; '' when it could not. */
+let sellerId = ''
+let api: APIRequestContext
+let fx: OrFixtures
+let approver: APIRequestContext | undefined
+let approverCreated = false
+let token = ''
+const membershipIds: string[] = []
 
 /** The part of an ARInvoice this spec reads. */
 interface ARInvoice {
@@ -147,6 +165,107 @@ async function listAll<T>(request: APIRequestContext, schema: string, filters: R
 		}
 	}
 	return all
+}
+
+/**
+ * A CSRF token for the OCS provisioning API.
+ *
+ * @return The token.
+ */
+async function requestToken(): Promise<string> {
+	if (token === '') {
+		const html = await (await api.get(`/index.php${APP}/`)).text()
+		token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
+	}
+	return token
+}
+
+/**
+ * Make the seller administration, its customer, the second user and both
+ * memberships (see the header).
+ *
+ * @param baseURL The instance.
+ */
+async function makeSeller(baseURL: string | undefined): Promise<void> {
+	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	fx = new OrFixtures(api)
+	if (await fx.missingSchema(['Administration', 'AdministrationMembership', 'CustomerMaster', 'ARInvoice']) !== null) {
+		return
+	}
+	const context = await api.get(`${API}/administrations/context`, { headers: HEADERS })
+	const caller = String(((await context.json()) as AdministrationContext & { userId?: string }).userId ?? '')
+	const code = `E2E-SIIC-${UNIQUE_PREFIX}`
+	const { id } = await fx.create('Administration', {
+		administrationCode: code,
+		name: `Issue Controls Seller ${UNIQUE_PREFIX}`,
+		legalForm: 'bv',
+		kvkNumber: '87654321',
+		vatNumber: 'NL987654321B01',
+		address: { street: 'Lindelaan', houseNumber: '14', postcode: '3312 AB', city: 'Zuiddrecht', country: 'NL' },
+		fiscalYearStartMonth: 1,
+		fiscalYearStartDay: 1,
+		presentationCurrency: 'EUR',
+		functionalCurrency: 'EUR',
+		vatRegime: 'standard',
+		vatFilingFrequency: 'quarter',
+		status: 'actief',
+		salesInvoiceApprovalThreshold: THRESHOLD,
+	})
+	membershipIds.push((await fx.create('AdministrationMembership', { userId: caller, administrationId: id, role: 'eigenaar' })).id)
+	await fx.create('CustomerMaster', {
+		customerId: `${code}-C1`,
+		legalName: `Issue Controls Buyer ${UNIQUE_PREFIX}`,
+		email: 'buyer@example.test',
+		administrationId: id,
+		lifecycleState: 'active',
+		address: { street: 'Kerkstraat', houseNumber: '1', postcode: '1011 AA', city: 'Amsterdam', country: 'NL' },
+	})
+	sellerId = id
+
+	const ocs = { requesttoken: await requestToken(), 'OCS-APIRequest': 'true' }
+	const user = await api.post('/ocs/v2.php/cloud/users?format=json', { headers: ocs, data: { userid: APPROVER, password: APPROVER_PASS } })
+	if (!user.ok()) {
+		return
+	}
+	approverCreated = true
+	await api.post(`/ocs/v2.php/cloud/users/${APPROVER}/groups?format=json`, { headers: ocs, data: { groupid: 'admin' } })
+	membershipIds.push((await fx.create('AdministrationMembership', { userId: APPROVER, administrationId: id, role: 'eigenaar' })).id)
+	// An empty storage state: inside the runner a new context inherits the
+	// project's admin session, whose cookie would win over the Basic header.
+	approver = await pwRequest.newContext({
+		baseURL,
+		storageState: { cookies: [], origins: [] },
+		extraHTTPHeaders: {
+			Authorization: 'Basic ' + Buffer.from(`${APPROVER}:${APPROVER_PASS}`).toString('base64'),
+			'OCS-APIRequest': 'true',
+		},
+	})
+}
+
+/**
+ * Remove the second user and both memberships. The administration, its
+ * customer and its issued invoices stay (see the header).
+ */
+async function removeSeller(): Promise<void> {
+	for (const id of membershipIds) {
+		await fx?.remove('AdministrationMembership', id)
+	}
+	await approver?.dispose()
+	if (approverCreated) {
+		await api.delete(`/ocs/v2.php/cloud/users/${APPROVER}?format=json`, { headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true' } })
+			.catch(() => undefined)
+	}
+	await api?.dispose()
+}
+
+/**
+ * The seller administration, skipping the test when beforeAll could not make it.
+ *
+ * @return Its id.
+ */
+function seller(): string {
+	test.skip(sellerId === '', 'the seller administration could not be made (register incomplete)')
+	return sellerId
 }
 
 /**
@@ -310,10 +429,17 @@ async function open(page: Page, route: string): Promise<void> {
 	await dismissOverlays(page)
 }
 
+test.beforeAll(async ({ baseURL }) => {
+	await makeSeller(baseURL)
+})
+
+test.afterAll(async () => {
+	await removeSeller()
+})
+
 test.describe('sales-invoice-issue-controls: numbering', () => {
 	test('two drafts issued at once take two consecutive numbers @spec REQ-SIIC-001', async ({ request }) => {
-		const administrationId = await activeAdministration(request)
-		test.skip(administrationId === '', 'the caller has no active administration')
+		const administrationId = seller()
 		const limit = await threshold(request, administrationId)
 		const price = limit === null || limit >= 1210 ? 1000 : 1
 
@@ -364,8 +490,7 @@ test.describe('sales-invoice-issue-controls: numbering', () => {
 	})
 
 	test('deleting a draft leaves the series where it was @spec REQ-SIIC-001', async ({ request }) => {
-		const administrationId = await activeAdministration(request)
-		test.skip(administrationId === '', 'the caller has no active administration')
+		const administrationId = seller()
 		const before = await salesSequence(request, administrationId)
 
 		const id = await draft(request, administrationId, 1)
@@ -385,12 +510,16 @@ test.describe('sales-invoice-issue-controls: numbering', () => {
 	})
 
 	test('the number of an issued invoice cannot be changed @spec REQ-SIIC-002', async ({ page, request }) => {
-		const administrationId = await activeAdministration(request)
-		test.skip(administrationId === '', 'the caller has no active administration')
-		const issued = (await listAll<ARInvoice>(request, 'ARInvoice', { administrationId, lifecycleState: 'issued' }))
+		const administrationId = seller()
+		let issued = (await listAll<ARInvoice>(request, 'ARInvoice', { administrationId, lifecycleState: 'issued' }))
 			.find((candidate) => Boolean(candidate.invoiceNumber))
-		test.skip(issued === undefined, 'the administration has no issued invoice')
-		const id = idOf(issued!)
+		if (issued === undefined) {
+			const made = await draft(request, administrationId, 1000)
+			const answer = await transition(request, made, 'issue')
+			expect(answer.ok, answer.text).toBe(true)
+			issued = await invoice(request, made)
+		}
+		const id = idOf(issued)
 		const stored = await invoice(request, id)
 		const body: Partial<ARInvoice> = { ...stored }
 		delete body['@self']
@@ -417,8 +546,7 @@ test.describe('sales-invoice-issue-controls: numbering', () => {
 
 test.describe('sales-invoice-issue-controls: approval', () => {
 	test('a draft above the threshold is refused on issue and sent for approval @spec REQ-SIIC-003', async ({ page, request }) => {
-		const administrationId = await activeAdministration(request)
-		test.skip(administrationId === '', 'the caller has no active administration')
+		const administrationId = seller()
 		const limit = await threshold(request, administrationId)
 		test.skip(limit === null, 'the administration has no approval threshold')
 
@@ -430,8 +558,11 @@ test.describe('sales-invoice-issue-controls: approval', () => {
 			expect(refused.text).toMatch(/approval threshold|goedkeuringsdrempel/i)
 			expect((await invoice(request, id)).lifecycleState).toBe('draft')
 
+			// The page offers the invoice's lifecycle actions in its More menu.
 			await open(page, `/bookkeeping/accounts-receivable/${encodeURIComponent(id)}`)
-			await expect(page.getByRole('button', { name: /^(Request approval|Goedkeuring aanvragen)$/i })).toBeVisible({ timeout: 20_000 })
+			await page.getByRole('button', { name: /^(More|Meer)$/ }).first().click({ timeout: 20_000 })
+			await expect(page.getByRole('menuitem', { name: /^(Request approval|Goedkeuring aanvragen)$/i })).toBeVisible({ timeout: 20_000 })
+			await page.keyboard.press('Escape')
 
 			const sent = await transition(request, id, 'requestApproval')
 			expect(sent.ok, sent.text).toBe(true)
@@ -442,8 +573,7 @@ test.describe('sales-invoice-issue-controls: approval', () => {
 	})
 
 	test('the creator of an invoice cannot approve it @spec REQ-SIIC-003', async ({ request }) => {
-		const administrationId = await activeAdministration(request)
-		test.skip(administrationId === '', 'the caller has no active administration')
+		const administrationId = seller()
 		const limit = await threshold(request, administrationId)
 		test.skip(limit === null, 'the administration has no approval threshold')
 
@@ -462,13 +592,37 @@ test.describe('sales-invoice-issue-controls: approval', () => {
 		}
 	})
 
-	test.fixme('after another user approves it, Issue succeeds @spec REQ-SIIC-003', async () => {
-		// Missing: the suite signs in one administrator only (globalSetup); approving needs a second user of the administration.
+	test('after another user approves it, Issue succeeds @spec REQ-SIIC-003', async ({ request }) => {
+		const administrationId = seller()
+		test.skip(approver === undefined, 'the second user could not be made')
+		const limit = await threshold(request, administrationId)
+		expect(limit, 'the seller administration has its threshold').toBe(THRESHOLD)
+
+		const id = await draft(request, administrationId, THRESHOLD + 100)
+		let issuedOk = false
+		try {
+			const sent = await transition(request, id, 'requestApproval')
+			expect(sent.ok, sent.text).toBe(true)
+
+			const approved = await approver!.post(`${OR}/${encodeURIComponent(id)}/transition`, { data: { action: 'approve', data: {} } })
+			expect(approved.ok(), await approved.text()).toBe(true)
+			expect((await invoice(request, id)).lifecycleState).toBe('approved')
+
+			const issued = await transition(request, id, 'issue')
+			expect(issued.ok, issued.text).toBe(true)
+			issuedOk = true
+			const stored = await invoice(request, id)
+			expect(stored.lifecycleState).toBe('issued')
+			expect(stored.invoiceNumber, 'it took a number').toBeTruthy()
+		} finally {
+			if (!issuedOk) {
+				await removeDraft(request, id)
+			}
+		}
 	})
 
 	test('a draft at or below the threshold issues directly @spec REQ-SIIC-003', async ({ request }) => {
-		const administrationId = await activeAdministration(request)
-		test.skip(administrationId === '', 'the caller has no active administration')
+		const administrationId = seller()
 		const limit = await threshold(request, administrationId)
 		const price = limit === null || limit >= 1210 ? 1000 : 1
 

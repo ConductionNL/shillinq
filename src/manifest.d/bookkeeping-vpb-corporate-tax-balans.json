@@ -167,7 +167,6 @@
 				"register": "shillinq",
 				"schema": "VpbBalansLink",
 				"_note": "REPORT (not a single-object detail): a computed Vpb balance grouped by business activity that prepares the corporate-tax return. It intentionally keeps its aggregation (vpbBalansFiltered), groupBy, currency columns, balance-reconciliation warnings and the generate-return docudesk/SBR action — that report machinery IS the page, so it is preserved rather than replaced with a data/relatedObjects layout. No comms leaves.",
-				"aggregation": "vpbBalansFiltered",
 				"docudeskTemplate": "vpb-aangifte-voorbereiding",
 				"groupBy": "costCenterId",
 				"columns": [
