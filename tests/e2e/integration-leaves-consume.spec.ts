@@ -504,6 +504,10 @@ test.describe('integration-leaves-consume: files, calendar, contacts and talk on
 			receiptIds: [first.id, second.id],
 		})
 		await page.goto(`${APP}/inkoop/expense-claims/${claimId}`)
+		// The Receipt evidence card mounts when its grid cell scrolls into view.
+		const evidence = page.getByRole('group', { name: 'claim-receipt-files' })
+		await expect(evidence).toBeAttached({ timeout: 20_000 })
+		await evidence.scrollIntoViewIfNeeded()
 		await expect(page.getByText(first.name).first()).toBeVisible({ timeout: 20_000 })
 		await expect(page.getByText(second.name).first()).toBeVisible()
 		await expectServed(second.url, /^image\/png/)
