@@ -70,6 +70,7 @@ use OCA\Shillinq\Kernel\Contracts\ComplianceDeadlineCalendarServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\TokenConfirmationRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\ConflictDetectionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContactCustomerResolverInterface;
@@ -280,6 +281,7 @@ use OCA\Shillinq\Service\Bank\StatementIntakeService;
 use OCA\Shillinq\Service\Billing\BillableWorkService;
 use OCA\Shillinq\Service\Booking\CalendarRows;
 use OCA\Shillinq\Service\Booking\ConfirmationTokenService;
+use OCA\Shillinq\Service\Booking\TokenConfirmationRunner;
 use OCA\Shillinq\Service\Booking\TransactionalGuard;
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCA\Shillinq\Service\Commitment\CommitmentCarryOverService;
@@ -429,6 +431,7 @@ final class ContractRegistrar {
 		ComplianceExportServiceInterface::class => ComplianceExportService::class,
 		ComplianceServiceInterface::class => ComplianceService::class,
 		ConfirmationTokenServiceInterface::class => ConfirmationTokenService::class,
+		TokenConfirmationRunnerInterface::class => TokenConfirmationRunner::class,
 		ConflictDetectionServiceInterface::class => ConflictDetectionService::class,
 		ConnectionReportServiceInterface::class => ConnectionReportService::class,
 		ContactCustomerResolverInterface::class => ContactCustomerResolver::class,
