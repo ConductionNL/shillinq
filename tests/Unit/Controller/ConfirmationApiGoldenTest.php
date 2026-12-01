@@ -73,10 +73,10 @@ final class ConfirmationApiGoldenTest extends TestCase {
 	 *
 	 * @var array<string, mixed>
 	 */
-	private array $validation = ['ok' => true, 'token' => ['tokenId' => 't-1']];
+	private array $validation = ['ok' => true, 'token' => ['tokenId' => 't-1', 'createdBy' => 'scheduler']];
 
 	/**
-	 * What runAsSystem() answers, or a Throwable it throws.
+	 * What runOnBehalfOf() answers, or a Throwable it throws.
 	 *
 	 * @var mixed
 	 */
@@ -200,8 +200,8 @@ final class ConfirmationApiGoldenTest extends TestCase {
 		);
 
 		$transitions = $this->createMock(ObjectTransitionRunner::class);
-		$transitions->method('runAsSystem')->willReturnCallback(
-			function (string $objectId, string $action, array $data): mixed {
+		$transitions->method('runOnBehalfOf')->willReturnCallback(
+			function (\OCP\IUser $actor, string $objectId, string $action, array $data): mixed {
 				$this->calls[] = 'transition:' . $objectId . ':' . $action . ':' . json_encode($data);
 				if ($this->transition instanceof \Throwable) {
 					throw $this->transition;
@@ -220,7 +220,13 @@ final class ConfirmationApiGoldenTest extends TestCase {
 			);
 		}
 
-		return new ConfirmationApiController($request, $container, $settings, $context, $tokens, $time, $throttler, $transitions, $logger);
+		// Every token here was issued for the user `scheduler`; a token without
+		// an issuer is covered by ConfirmationApiControllerTest.
+		$users = $this->createMock(\OCP\IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(\OCP\IUser::class));
+		$jobs = $this->createMock(\OCP\BackgroundJob\IJobList::class);
+
+		return new ConfirmationApiController($request, $container, $settings, $context, $tokens, $time, $throttler, $transitions, $logger, $users, $jobs);
 	}//end controller()
 
 	/**
@@ -339,7 +345,7 @@ final class ConfirmationApiGoldenTest extends TestCase {
 		$this->transition = new \LogicException('db');
 		$this->assertSame([500, ['error' => 'Confirmation failed']], $this->answer('confirm', 'a-1'));
 		$this->assertSame('error:ConfirmationApiController: confirm failed{"appointmentId":"a-1","exception":"db"}', end($this->calls));
-		$this->assertNotContains('redeemed:{"tokenId":"t-1"}', $this->calls);
+		$this->assertNotContains('redeemed:{"tokenId":"t-1","createdBy":"scheduler"}', $this->calls);
 	}//end testConfirmFailures()
 
 	/**
@@ -359,7 +365,7 @@ final class ConfirmationApiGoldenTest extends TestCase {
 				'validate:a-1:tok',
 				'findAll:{"filters":{"appointmentId":"a-1"},"limit":1}:false',
 				'transition:uuid-1:confirmViaToken:{"confirmedAt":"2026-05-22T12:30:00Z","confirmationTokenId":"t-1"}',
-				'redeemed:{"tokenId":"t-1"}',
+				'redeemed:{"tokenId":"t-1","createdBy":"scheduler"}',
 				'info:ConfirmationApiController: appointment confirmed{"appointmentId":"a-1","tokenId":"t-1"}',
 			],
 			$this->calls
@@ -433,7 +439,7 @@ final class ConfirmationApiGoldenTest extends TestCase {
 		$this->assertSame([200, ['ok' => false, 'reason' => 'invalid']], $this->answer('lookup'));
 		$this->assertSame(['validate:a-1:tok'], $this->calls);
 
-		$this->validation = ['ok' => true, 'token' => ['tokenId' => 't-1']];
+		$this->validation = ['ok' => true, 'token' => ['tokenId' => 't-1', 'createdBy' => 'scheduler']];
 		$this->assertSame([404, ['ok' => false, 'reason' => 'not_found']], $this->answer('lookup'));
 		$this->records = [(object)['appointmentId' => 'a-1', 'status' => 'confirmed']];
 		$this->assertSame([200, ['ok' => true, 'appointment' => self::presented()]], $this->answer('lookup'));
