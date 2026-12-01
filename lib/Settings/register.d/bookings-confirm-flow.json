@@ -40,7 +40,7 @@
               "from": "pending_confirmation",
               "to": "confirmed",
               "label": "Confirm via token",
-              "description": "Customer redeemed a valid ConfirmationToken; status moves to confirmed and confirmedAt is set. Run by ConfirmationApiController:confirm as the system after the token check.",
+              "description": "Customer redeemed a valid ConfirmationToken; status moves to confirmed and confirmedAt is set. Run by ConfirmationApiController:confirm after the token check, on behalf of the user the token was issued for (createdBy); a token without one is confirmed by the queued ConfirmAppointmentByTokenJob.",
               "inputs": [
                 {"field": "confirmedAt", "required": true},
                 {"field": "confirmationTokenId", "required": true}
@@ -127,7 +127,7 @@
           },
           "createdBy": {
             "type": "string",
-            "description": "User ID that triggered token creation. 'system' for auto-generated on appointment creation; admin/customer ID for manual resend.",
+            "description": "User the token was issued for; the confirmation runs on that user's behalf. On appointment creation the appointment's owner, or for a widget booking the owner of the administration's live widget key; the user who asked for a resend. 'system' when nobody stands behind it.",
             "example": "system",
             "default": "system",
             "title": "Created By"

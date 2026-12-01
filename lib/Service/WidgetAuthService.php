@@ -430,6 +430,43 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	}//end revokeApiKey()
 
 	/**
+	 * The user who owns the administration's live widget key: the user who
+	 * published the widget, on whose behalf its guest bookings are confirmed.
+	 *
+	 * @param string $administrationId The administration the widget books into.
+	 *
+	 * @return string|null The owner's user id, or null without a live key or owner.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function activeKeyOwner(string $administrationId): ?string {
+		$objectService = $this->widgetObjectService();
+		if ($administrationId === '' || $objectService === null || $this->settings->isOpenRegisterAvailable() === false) {
+			return null;
+		}
+
+		try {
+			$records = $objectService
+				->setRegister($this->settings->getRegisterSlug())
+				->setSchema('WidgetAccessKey')
+				->findAll(
+					config: [
+						'filters' => ['administrationId' => $administrationId],
+						'limit' => 25,
+					],
+					// Read by the booking listener, which may run without a session user; only the owner leaves here.
+					_rbac: false,
+				);
+		} catch (\Throwable $e) {
+			$this->logger->error('Shillinq widget auth: key owner lookup failed', ['exception' => $e->getMessage()]);
+			return null;
+		}
+
+		$owner = $this->firstHonourableKey(records: $records)['@self']['owner'] ?? null;
+		return (is_string($owner) === true && $owner !== '') ? $owner : null;
+	}//end activeKeyOwner()
+
+	/**
 	 * Resolve the active WidgetAccessKey record for a businessId.
 	 *
 	 * Returns the row whose status is either 'active' or 'rotating' (the

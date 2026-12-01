@@ -30,7 +30,10 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserManager;
 use OCP\Security\Bruteforce\IThrottler;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -100,6 +103,20 @@ final class ConfirmationApiControllerTest extends TestCase {
 	private ObjectTransitionRunner&MockObject $transitions;
 
 	/**
+	 * Mock user manager: resolves the token's issuer.
+	 *
+	 * @var IUserManager&MockObject
+	 */
+	private IUserManager&MockObject $users;
+
+	/**
+	 * Mock job list: queues a confirmation without an issuer.
+	 *
+	 * @var IJobList&MockObject
+	 */
+	private IJobList&MockObject $jobs;
+
+	/**
 	 * The controller under test.
 	 *
 	 * @var ConfirmationApiController
@@ -121,6 +138,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->time = $this->createMock(ITimeFactory::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->transitions = $this->createMock(ObjectTransitionRunner::class);
+		$this->users = $this->createMock(IUserManager::class);
+		$this->jobs = $this->createMock(IJobList::class);
 
 		// OR is always available unless a specific test overrides it.
 		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
@@ -143,6 +162,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 			$this->createMock(IThrottler::class),
 			$this->transitions,
 			$this->logger,
+			$this->users,
+			$this->jobs,
 		);
 	}//end setUp()
 
@@ -261,8 +282,11 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->context->method('currentUserId')->willReturn(null);
 		$this->request->method('getParam')->willReturn('rawtoken');
 		$this->tokens->method('validate')->willReturn(
-			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1']]
+			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'scheduler']]
 		);
+		$issuer = $this->createMock(IUser::class);
+		$this->users->method('get')->with('scheduler')->willReturn($issuer);
+		$this->jobs->expects($this->never())->method('add');
 
 		$objectService = $this->makeObjectService(
 			[
@@ -275,9 +299,11 @@ final class ConfirmationApiControllerTest extends TestCase {
 		);
 		$this->container->method('get')->willReturn($objectService);
 
+		$this->transitions->expects($this->never())->method('runAsSystem');
 		$this->transitions->expects($this->once())
-			->method('runAsSystem')
+			->method('runOnBehalfOf')
 			->with(
+				$issuer,
 				'uuid-apt-1',
 				'confirmViaToken',
 				['confirmedAt' => '2026-05-22T12:30:00Z', 'confirmationTokenId' => 'tok-1']
@@ -319,15 +345,16 @@ final class ConfirmationApiControllerTest extends TestCase {
 	public function testConfirmRefusedTransitionKeepsTheTokenUnredeemed(): void {
 		$this->request->method('getParam')->willReturn('rawtoken');
 		$this->tokens->method('validate')->willReturn(
-			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1']]
+			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'scheduler']]
 		);
+		$this->users->method('get')->willReturn($this->createMock(IUser::class));
 
 		$objectService = $this->makeObjectService(
 			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'cancelled']]
 		);
 		$this->container->method('get')->willReturn($objectService);
 
-		$this->transitions->method('runAsSystem')
+		$this->transitions->method('runOnBehalfOf')
 			->willThrowException(new \RuntimeException('Transition "confirmViaToken" is not allowed from state "cancelled".'));
 		$this->tokens->expects($this->never())->method('markRedeemed');
 
@@ -335,6 +362,75 @@ final class ConfirmationApiControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 		self::assertArrayNotHasKey('appointment', $response->getData());
 	}//end testConfirmRefusedTransitionKeepsTheTokenUnredeemed()
+
+	/**
+	 * A token that names no issuer is never confirmed as the system on the
+	 * request path (ADR-099 rule 9): the confirmation is queued and the
+	 * caller gets 202 with the appointment as it stands; the token stays
+	 * active for the job to redeem.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function testATokenWithoutIssuerIsConfirmedByAQueuedJob(): void {
+		$this->request->method('getParam')->willReturn('rawtoken');
+		$this->tokens->method('validate')->willReturn(
+			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'system']]
+		);
+		$this->users->expects($this->never())->method('get');
+
+		$objectService = $this->makeObjectService(
+			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'pending_confirmation', 'customerEmail' => 'alice@example.nl']]
+		);
+		$this->container->method('get')->willReturn($objectService);
+
+		$this->transitions->expects($this->never())->method('runAsSystem');
+		$this->transitions->expects($this->never())->method('runOnBehalfOf');
+		$this->tokens->expects($this->never())->method('markRedeemed');
+		$this->jobs->expects($this->once())->method('add')->with(
+			\OCA\Shillinq\BackgroundJob\ConfirmAppointmentByTokenJob::class,
+			[
+				'appointmentUuid' => 'uuid-apt-1',
+				'appointmentId' => 'APT-1',
+				'tokenId' => 'tok-1',
+				'confirmedAt' => '2026-05-22T12:30:00Z',
+			]
+		);
+
+		$response = $this->controller->confirm('APT-1');
+		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		self::assertTrue($response->getData()['queued']);
+		self::assertSame('pending_confirmation', $response->getData()['appointment']['status']);
+		self::assertArrayNotHasKey('customerEmail', $response->getData()['appointment']);
+	}//end testATokenWithoutIssuerIsConfirmedByAQueuedJob()
+
+	/**
+	 * An issuer that no longer exists is no one to act for: the confirmation
+	 * is queued as for a token without an issuer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function testAnIssuerThatIsGoneQueuesTheConfirmation(): void {
+		$this->request->method('getParam')->willReturn('rawtoken');
+		$this->tokens->method('validate')->willReturn(
+			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'left-the-company']]
+		);
+		$this->users->method('get')->with('left-the-company')->willReturn(null);
+
+		$objectService = $this->makeObjectService(
+			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'pending_confirmation']]
+		);
+		$this->container->method('get')->willReturn($objectService);
+
+		$this->transitions->expects($this->never())->method('runOnBehalfOf');
+		$this->jobs->expects($this->once())->method('add');
+
+		$response = $this->controller->confirm('APT-1');
+		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+	}//end testAnIssuerThatIsGoneQueuesTheConfirmation()
 
 	/**
 	 * Confirming with an already-redeemed token maps to HTTP 403.

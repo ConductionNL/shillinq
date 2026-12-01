@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Controller;
 
 use DateTimeZone;
+use OCA\Shillinq\BackgroundJob\ConfirmAppointmentByTokenJob;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
@@ -57,7 +58,10 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\PublicPage;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
+use OCP\BackgroundJob\IJobList;
 use OCP\IRequest;
+use OCP\IUser;
+use OCP\IUserManager;
 use OCP\Security\Bruteforce\IThrottler;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -126,6 +130,8 @@ class ConfirmationApiController extends Controller {
 	 *                                            confirm transition.
 	 * @param LoggerInterface $logger Logger for fail-closed
 	 *                                diagnostics.
+	 * @param IUserManager $users Resolves the user a token was issued for.
+	 * @param IJobList $jobs Queues the confirmation of a token without an issuer.
 	 */
 	public function __construct(
 		IRequest $request,
@@ -137,6 +143,8 @@ class ConfirmationApiController extends Controller {
 		private readonly IThrottler $throttler,
 		private readonly ObjectTransitionRunnerInterface $transitions,
 		private readonly LoggerInterface $logger,
+		private readonly IUserManager $users,
+		private readonly IJobList $jobs,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
 
@@ -152,11 +160,14 @@ class ConfirmationApiController extends Controller {
 	 *
 	 * @param string $appointmentId Appointment id (path parameter).
 	 *
-	 * The move runs as the declared `confirmViaToken` transition, as the
-	 * system: the anonymous caller holds no right on the object, the redeemed
-	 * token is the check. The answer is the portal view only.
+	 * The move runs as the declared `confirmViaToken` transition on behalf of
+	 * the user the token was issued for (ADR-099 rule 9: never as the system
+	 * on the request path): the anonymous caller holds no right on the
+	 * object, the redeemed token is the check. A token without an issuer is
+	 * confirmed by a queued job (202). The answer is the portal view only.
 	 *
 	 * @return JSONResponse 200 with the portal view of the appointment;
+	 *                      202 when the confirmation is queued;
 	 *                      401 / 403 / 404 on token failures; 409 when the
 	 *                      appointment cannot be confirmed from its state.
 	 *
@@ -219,7 +230,12 @@ class ConfirmationApiController extends Controller {
 			return $this->errorResponse(error: 'Appointment not found', status: Http::STATUS_NOT_FOUND);
 		}
 
-		$saved = $this->confirmTransition(confirmation: $confirmation, appointment: $appointment);
+		$issuer = $this->issuerOf(confirmation: $confirmation);
+		if ($issuer === null) {
+			return $this->queuedConfirmation(confirmation: $confirmation, appointment: $appointment);
+		}
+
+		$saved = $this->confirmTransition(confirmation: $confirmation, appointment: $appointment, issuer: $issuer);
 		$this->tokens->markRedeemed($confirmation->token);
 		$this->logConfirmed(confirmation: $confirmation);
 
@@ -247,15 +263,72 @@ class ConfirmationApiController extends Controller {
 	}//end logConfirmed()
 
 	/**
-	 * Run the confirmViaToken transition as system, stamped with the time and the token.
+	 * The user the token was issued for, or null when it names none or that
+	 * user no longer exists.
+	 *
+	 * @param TokenConfirmation $confirmation The validated confirmation.
+	 *
+	 * @return IUser|null The issuing user.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	private function issuerOf(TokenConfirmation $confirmation): ?IUser {
+		$issuer = trim((string)($confirmation->token['createdBy'] ?? ''));
+		if ($issuer === '' || $issuer === 'system') {
+			return null;
+		}
+
+		return $this->users->get($issuer);
+	}//end issuerOf()
+
+	/**
+	 * Queue the confirmation of a token without an issuer and answer 202 with
+	 * the appointment as it stands; the job confirms it as the system, off
+	 * the request path, and redeems the token.
 	 *
 	 * @param TokenConfirmation    $confirmation The validated confirmation.
 	 * @param array<string, mixed> $appointment  The appointment.
 	 *
-	 * @return mixed The saved appointment.
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
-	private function confirmTransition(TokenConfirmation $confirmation, array $appointment): mixed {
-		return $this->transitions->runAsSystem(
+	private function queuedConfirmation(TokenConfirmation $confirmation, array $appointment): JSONResponse {
+		$this->jobs->add(
+			ConfirmAppointmentByTokenJob::class,
+			[
+				'appointmentUuid' => $this->objectUuid(appointment: $appointment),
+				'appointmentId' => $confirmation->appointmentId,
+				'tokenId' => $confirmation->tokenId(),
+				'confirmedAt' => $this->nowIso(),
+			]
+		);
+		$this->logger->info(
+			'ConfirmationApiController: appointment confirmation queued',
+			['appointmentId' => $confirmation->appointmentId, 'tokenId' => $confirmation->tokenId()]
+		);
+
+		return new JSONResponse(
+			['queued' => true, 'appointment' => $this->presentAppointment(appointment: $appointment)],
+			Http::STATUS_ACCEPTED,
+		);
+	}//end queuedConfirmation()
+
+	/**
+	 * Run the confirmViaToken transition on behalf of the token's issuer,
+	 * stamped with the time and the token.
+	 *
+	 * @param TokenConfirmation    $confirmation The validated confirmation.
+	 * @param array<string, mixed> $appointment  The appointment.
+	 * @param IUser                $issuer       The user the token was issued for.
+	 *
+	 * @return mixed The saved appointment.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	private function confirmTransition(TokenConfirmation $confirmation, array $appointment, IUser $issuer): mixed {
+		return $this->transitions->runOnBehalfOf(
+			actor: $issuer,
 			objectId: $this->objectUuid(appointment: $appointment),
 			action: 'confirmViaToken',
 			data: [

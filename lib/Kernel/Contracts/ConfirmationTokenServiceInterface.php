@@ -49,6 +49,9 @@ interface ConfirmationTokenServiceInterface {
 	 * @param array<string, mixed> $customer Customer descriptor — at
 	 *                                       minimum `id` and `email`.
 	 *                                       Optional `userId`, `name`.
+	 * @param string $issuedBy The user the token is issued for: the
+	 *                         confirmation runs on that user's behalf.
+	 *                         'system' when nobody stands behind it.
 	 *
 	 * @return array{tokenId:string,sent:bool} Outcome — `sent` is FALSE
 	 *                                         when openconnector is unavailable (email is logged for
@@ -56,7 +59,7 @@ interface ConfirmationTokenServiceInterface {
 	 *
 	 * @spec exclude Structural contract, no functional requirement.
 	 */
-	public function issueAndSend(array $appointment, array $customer): array;
+	public function issueAndSend(array $appointment, array $customer, string $issuedBy = 'system'): array;
 
 	/**
 	 * Mark the given token as redeemed.
@@ -100,4 +103,15 @@ interface ConfirmationTokenServiceInterface {
 	 * @spec exclude Structural contract, no functional requirement.
 	 */
 	public function validate(string $appointmentId, string $plaintext): array;
+
+	/**
+	 * The appointment's active ConfirmationToken record, or null.
+	 *
+	 * @param string $appointmentId Appointment id.
+	 *
+	 * @return array<string, mixed>|null The token record, or null.
+	 *
+	 * @spec exclude Structural contract, no functional requirement.
+	 */
+	public function findActiveTokenForAppointment(string $appointmentId): ?array;
 }//end interface
