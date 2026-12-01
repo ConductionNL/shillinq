@@ -155,6 +155,8 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 * @return array{tokenId:string,sent:bool} Outcome — `sent` is FALSE
 	 *                                         when openconnector is unavailable (email is logged for
 	 *                                         operator review).
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function issueAndSend(array $appointment, array $customer, string $issuedBy = 'system'): array {
 		$appointmentId = (string)($appointment['appointmentId'] ?? '');

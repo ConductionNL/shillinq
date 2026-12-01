@@ -222,11 +222,23 @@ final class ConfirmationApiGoldenTest extends TestCase {
 
 		// Every token here was issued for the user `scheduler`; a token without
 		// an issuer is covered by ConfirmationApiControllerTest.
-		$users = $this->createMock(\OCP\IUserManager::class);
-		$users->method('get')->willReturn($this->createMock(\OCP\IUser::class));
-		$jobs = $this->createMock(\OCP\BackgroundJob\IJobList::class);
+		$users = $this->createMock(originalClassName: \OCP\IUserManager::class);
+		$users->method('get')->willReturn($this->createMock(originalClassName: \OCP\IUser::class));
+		$jobs = $this->createMock(originalClassName: \OCP\BackgroundJob\IJobList::class);
 
-		return new ConfirmationApiController($request, $container, $settings, $context, $tokens, $time, $throttler, $transitions, $logger, $users, $jobs);
+		$confirmations = new \OCA\Shillinq\Service\Booking\TokenConfirmationRunner(transitions: $transitions, users: $users, jobs: $jobs);
+
+		return new ConfirmationApiController(
+			request: $request,
+			container: $container,
+			registerLocation: $settings,
+			context: $context,
+			tokens: $tokens,
+			time: $time,
+			throttler: $throttler,
+			confirmations: $confirmations,
+			logger: $logger,
+		);
 	}//end controller()
 
 	/**
@@ -345,7 +357,7 @@ final class ConfirmationApiGoldenTest extends TestCase {
 		$this->transition = new \LogicException('db');
 		$this->assertSame([500, ['error' => 'Confirmation failed']], $this->answer('confirm', 'a-1'));
 		$this->assertSame('error:ConfirmationApiController: confirm failed{"appointmentId":"a-1","exception":"db"}', end($this->calls));
-		$this->assertNotContains('redeemed:{"tokenId":"t-1","createdBy":"scheduler"}', $this->calls);
+		$this->assertNotContains(needle: 'redeemed:{"tokenId":"t-1","createdBy":"scheduler"}', haystack: $this->calls);
 	}//end testConfirmFailures()
 
 	/**

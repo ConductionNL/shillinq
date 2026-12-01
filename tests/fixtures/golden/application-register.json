@@ -1192,6 +1192,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\TokenConfirmationRunnerInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\Booking\\\\TokenConfirmationRunner'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\ConflictDetectionServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\ConflictDetectionService'"
         ]

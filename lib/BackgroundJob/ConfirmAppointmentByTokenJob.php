@@ -72,7 +72,11 @@ class ConfirmAppointmentByTokenJob extends QueuedJob {
 	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
 	protected function run($argument): void {
-		$job = is_array($argument) === true ? $argument : [];
+		$job = [];
+		if (is_array($argument) === true) {
+			$job = $argument;
+		}
+
 		$appointmentId = (string)($job['appointmentId'] ?? '');
 		$token = $this->tokens->findActiveTokenForAppointment($appointmentId);
 		if ($token === null || (string)($token['tokenId'] ?? '') !== (string)($job['tokenId'] ?? '')) {

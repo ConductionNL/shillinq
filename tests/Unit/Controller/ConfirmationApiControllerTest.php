@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\ConfirmationApiController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Booking\ConfirmationTokenService;
+use OCA\Shillinq\Service\Booking\TokenConfirmationRunner;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Http;
@@ -138,8 +139,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->time = $this->createMock(ITimeFactory::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->transitions = $this->createMock(ObjectTransitionRunner::class);
-		$this->users = $this->createMock(IUserManager::class);
-		$this->jobs = $this->createMock(IJobList::class);
+		$this->users = $this->createMock(originalClassName: IUserManager::class);
+		$this->jobs = $this->createMock(originalClassName: IJobList::class);
 
 		// OR is always available unless a specific test overrides it.
 		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
@@ -160,10 +161,8 @@ final class ConfirmationApiControllerTest extends TestCase {
 			$this->tokens,
 			$this->time,
 			$this->createMock(IThrottler::class),
-			$this->transitions,
+			new TokenConfirmationRunner(transitions: $this->transitions, users: $this->users, jobs: $this->jobs),
 			$this->logger,
-			$this->users,
-			$this->jobs,
 		);
 	}//end setUp()
 
@@ -284,7 +283,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->tokens->method('validate')->willReturn(
 			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'scheduler']]
 		);
-		$issuer = $this->createMock(IUser::class);
+		$issuer = $this->createMock(originalClassName: IUser::class);
 		$this->users->method('get')->with('scheduler')->willReturn($issuer);
 		$this->jobs->expects($this->never())->method('add');
 
@@ -347,7 +346,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->tokens->method('validate')->willReturn(
 			['ok' => true, 'reason' => 'ok', 'token' => ['tokenId' => 'tok-1', 'createdBy' => 'scheduler']]
 		);
-		$this->users->method('get')->willReturn($this->createMock(IUser::class));
+		$this->users->method('get')->willReturn($this->createMock(originalClassName: IUser::class));
 
 		$objectService = $this->makeObjectService(
 			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'cancelled']]
@@ -381,7 +380,9 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->users->expects($this->never())->method('get');
 
 		$objectService = $this->makeObjectService(
-			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'pending_confirmation', 'customerEmail' => 'alice@example.nl']]
+			records: [
+				['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'pending_confirmation', 'customerEmail' => 'alice@example.nl'],
+			]
 		);
 		$this->container->method('get')->willReturn($objectService);
 
@@ -399,10 +400,10 @@ final class ConfirmationApiControllerTest extends TestCase {
 		);
 
 		$response = $this->controller->confirm('APT-1');
-		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
-		self::assertTrue($response->getData()['queued']);
-		self::assertSame('pending_confirmation', $response->getData()['appointment']['status']);
-		self::assertArrayNotHasKey('customerEmail', $response->getData()['appointment']);
+		self::assertSame(expected: Http::STATUS_ACCEPTED, actual: $response->getStatus());
+		self::assertTrue(condition: $response->getData()['queued']);
+		self::assertSame(expected: 'pending_confirmation', actual: $response->getData()['appointment']['status']);
+		self::assertArrayNotHasKey(key: 'customerEmail', array: $response->getData()['appointment']);
 	}//end testATokenWithoutIssuerIsConfirmedByAQueuedJob()
 
 	/**
@@ -421,7 +422,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->users->method('get')->with('left-the-company')->willReturn(null);
 
 		$objectService = $this->makeObjectService(
-			[['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'pending_confirmation']]
+			records: [['@self' => ['id' => 'uuid-apt-1'], 'appointmentId' => 'APT-1', 'status' => 'pending_confirmation']]
 		);
 		$this->container->method('get')->willReturn($objectService);
 
@@ -429,7 +430,7 @@ final class ConfirmationApiControllerTest extends TestCase {
 		$this->jobs->expects($this->once())->method('add');
 
 		$response = $this->controller->confirm('APT-1');
-		self::assertSame(Http::STATUS_ACCEPTED, $response->getStatus());
+		self::assertSame(expected: Http::STATUS_ACCEPTED, actual: $response->getStatus());
 	}//end testAnIssuerThatIsGoneQueuesTheConfirmation()
 
 	/**

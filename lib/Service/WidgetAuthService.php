@@ -463,7 +463,11 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$owner = $this->firstHonourableKey(records: $records)['@self']['owner'] ?? null;
-		return (is_string($owner) === true && $owner !== '') ? $owner : null;
+		if (is_string($owner) === false || $owner === '') {
+			return null;
+		}
+
+		return $owner;
 	}//end activeKeyOwner()
 
 	/**

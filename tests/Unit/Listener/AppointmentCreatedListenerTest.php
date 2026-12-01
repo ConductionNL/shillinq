@@ -138,7 +138,15 @@ final class AppointmentCreatedListenerTest extends TestCase {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function dispatched(string $kind, string|null $schemaId, string $slug, array $appointment, ?string $uuid=null, ?string $owner=null, ?string $keyOwner=null): array {
+	private function dispatched(
+		string $kind,
+		string|null $schemaId,
+		string $slug,
+		array $appointment,
+		?string $uuid=null,
+		?string $owner=null,
+		?string $keyOwner=null
+	): array {
 		$issued = [];
 		$issuers = [];
 		$keyLookups = [];

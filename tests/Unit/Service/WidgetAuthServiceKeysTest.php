@@ -166,18 +166,18 @@ final class WidgetAuthServiceKeysTest extends TestCase {
 	 */
 	public function testTheActiveKeyOwnerIsThePublisher(): void {
 		$this->store(
-			[
+			keys: [
 				['administrationId' => 'adm-1', 'status' => 'revoked', '@self' => ['owner' => 'former']],
 				['administrationId' => 'adm-1', 'status' => 'active', '@self' => ['owner' => 'publisher']],
 				['administrationId' => 'adm-2', 'status' => 'active', '@self' => []],
 			],
-			false
+			entities: false
 		);
 
-		$this->assertSame('publisher', $this->service->activeKeyOwner('adm-1'));
-		$this->assertNull($this->service->activeKeyOwner('adm-2'));
-		$this->assertNull($this->service->activeKeyOwner('adm-3'));
-		$this->assertNull($this->service->activeKeyOwner(''));
+		$this->assertSame(expected: 'publisher', actual: $this->service->activeKeyOwner(administrationId: 'adm-1'));
+		$this->assertNull(actual: $this->service->activeKeyOwner(administrationId: 'adm-2'));
+		$this->assertNull(actual: $this->service->activeKeyOwner(administrationId: 'adm-3'));
+		$this->assertNull(actual: $this->service->activeKeyOwner(administrationId: ''));
 	}//end testTheActiveKeyOwnerIsThePublisher()
 
 	/**

@@ -530,8 +530,8 @@ class ConfirmationTokenServiceTest extends TestCase {
 		$this->service()->issueAndSend($appointment, ['email' => 'jan@example.org'], 'scheduler');
 		$this->service()->issueAndSend($appointment, ['email' => 'jan@example.org']);
 
-		$this->assertSame('scheduler', $this->saves[0][0]['createdBy']);
-		$this->assertSame('system', $this->saves[1][0]['createdBy']);
+		$this->assertSame(expected: 'scheduler', actual: $this->saves[0][0]['createdBy']);
+		$this->assertSame(expected: 'system', actual: $this->saves[1][0]['createdBy']);
 	}//end testTheTokenRecordsItsIssuer()
 
 	/**

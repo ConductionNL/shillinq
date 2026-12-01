@@ -59,7 +59,7 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 	 */
 	private function runJob(?array $activeToken, ?\Throwable $refusal = null): array {
 		$calls = ['transitions' => [], 'redeemed' => []];
-		$tokens = $this->createMock(ConfirmationTokenServiceInterface::class);
+		$tokens = $this->createMock(originalClassName: ConfirmationTokenServiceInterface::class);
 		$tokens->method('findActiveTokenForAppointment')->with('APT-1')->willReturn($activeToken);
 		$tokens->method('markRedeemed')->willReturnCallback(
 			function (array $token) use (&$calls): array {
@@ -67,7 +67,7 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 				return $token;
 			}
 		);
-		$transitions = $this->createMock(ObjectTransitionRunnerInterface::class);
+		$transitions = $this->createMock(originalClassName: ObjectTransitionRunnerInterface::class);
 		$transitions->expects($this->never())->method('runOnBehalfOf');
 		$transitions->method('runAsSystem')->willReturnCallback(
 			function (string $objectId, string $action, array $data) use (&$calls, $refusal): mixed {
@@ -80,9 +80,14 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 			}
 		);
 
-		$job = new ConfirmAppointmentByTokenJob($this->createMock(ITimeFactory::class), $tokens, $transitions, new NullLogger());
-		$run = new \ReflectionMethod($job, 'run');
-		$run->invoke($job, self::ARGUMENT);
+		$job = new ConfirmAppointmentByTokenJob(
+			time: $this->createMock(originalClassName: ITimeFactory::class),
+			tokens: $tokens,
+			transitions: $transitions,
+			logger: new NullLogger(),
+		);
+		$run = new \ReflectionMethod(objectOrMethod: $job, method: 'run');
+		$run->invokeArgs(object: $job, args: [self::ARGUMENT]);
 
 		return $calls;
 	}//end runJob()
@@ -95,13 +100,13 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 	public function testTheActiveTokenConfirmsAndIsRedeemed(): void {
 		$token = ['tokenId' => 'tok-1', 'status' => 'active'];
 
-		$calls = $this->runJob($token);
+		$calls = $this->runJob(activeToken: $token);
 
 		$this->assertSame(
-			[['uuid-apt-1', 'confirmViaToken', ['confirmedAt' => '2026-05-22T12:30:00Z', 'confirmationTokenId' => 'tok-1']]],
-			$calls['transitions']
+			expected: [['uuid-apt-1', 'confirmViaToken', ['confirmedAt' => '2026-05-22T12:30:00Z', 'confirmationTokenId' => 'tok-1']]],
+			actual: $calls['transitions']
 		);
-		$this->assertSame([$token], $calls['redeemed']);
+		$this->assertSame(expected: [$token], actual: $calls['redeemed']);
 	}//end testTheActiveTokenConfirmsAndIsRedeemed()
 
 	/**
@@ -111,8 +116,9 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testATokenNoLongerActiveConfirmsNothing(): void {
-		$this->assertSame(['transitions' => [], 'redeemed' => []], $this->runJob(null));
-		$this->assertSame(['transitions' => [], 'redeemed' => []], $this->runJob(['tokenId' => 'tok-2', 'status' => 'active']));
+		$nothing = ['transitions' => [], 'redeemed' => []];
+		$this->assertSame(expected: $nothing, actual: $this->runJob(activeToken: null));
+		$this->assertSame(expected: $nothing, actual: $this->runJob(activeToken: ['tokenId' => 'tok-2', 'status' => 'active']));
 	}//end testATokenNoLongerActiveConfirmsNothing()
 
 	/**
@@ -121,9 +127,9 @@ class ConfirmAppointmentByTokenJobTest extends TestCase {
 	 * @return void
 	 */
 	public function testARefusedTransitionKeepsTheTokenActive(): void {
-		$calls = $this->runJob(['tokenId' => 'tok-1'], new \RuntimeException('not allowed from cancelled'));
+		$calls = $this->runJob(activeToken: ['tokenId' => 'tok-1'], refusal: new \RuntimeException(message: 'not allowed from cancelled'));
 
-		$this->assertCount(1, $calls['transitions']);
-		$this->assertSame([], $calls['redeemed']);
+		$this->assertCount(expectedCount: 1, haystack: $calls['transitions']);
+		$this->assertSame(expected: [], actual: $calls['redeemed']);
 	}//end testARefusedTransitionKeepsTheTokenActive()
 }//end class

@@ -73,6 +73,8 @@ class AppointmentCreatedListener implements IEventListener {
 	 * @param Event $event Event from OpenRegister.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {

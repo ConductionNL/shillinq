@@ -24,9 +24,11 @@ namespace OCA\Shillinq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
+use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+
 
 /**
  * @covers \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
@@ -72,11 +74,11 @@ class ObjectTransitionRunnerTest extends TestCase {
 			 * @param string $id     Object id.
 			 * @param string $action Action.
 			 * @param array  $data   Data.
-			 * @param ?\OCP\IUser $actor The user acted for.
+			 * @param IUser|null $actor The user acted for.
 			 *
 			 * @return mixed
 			 */
-			public function transition(string $id, string $action, array $data, ?\OCP\IUser $actor=null): mixed {
+			public function transition(string $id, string $action, array $data, ?IUser $actor=null): mixed {
 				if ($actor === null) {
 					$this->calls[] = ['transition', $id, $action, $data];
 					return null;
@@ -126,7 +128,7 @@ class ObjectTransitionRunnerTest extends TestCase {
 	 */
 	public function testRunOnBehalfOfHandsTheEngineTheActor(): void {
 		$engine = self::engine();
-		$actor = $this->createMock(\OCP\IUser::class);
+		$actor = $this->createMock(originalClassName: IUser::class);
 
 		$saved = (new ObjectTransitionRunner($this->container($engine)))->runOnBehalfOf($actor, 'apt-1', 'confirmViaToken', ['confirmedAt' => 'now']);
 
@@ -141,7 +143,7 @@ class ObjectTransitionRunnerTest extends TestCase {
 	 */
 	public function testRunOnBehalfOfWithoutTheEngineIsRefused(): void {
 		$this->expectException(\RuntimeException::class);
-		(new ObjectTransitionRunner($this->container(null)))->runOnBehalfOf($this->createMock(\OCP\IUser::class), 'apt-1', 'confirmViaToken');
+		(new ObjectTransitionRunner($this->container(null)))->runOnBehalfOf($this->createMock(originalClassName: IUser::class), 'apt-1', 'confirmViaToken');
 	}//end testRunOnBehalfOfWithoutTheEngineIsRefused()
 
 	/**
@@ -191,9 +193,8 @@ class ObjectTransitionRunnerTest extends TestCase {
 			 * @param string $id     Object id.
 			 * @param string $action Action.
 			 * @param array  $data   Data.
-			 * @param ?\OCP\IUser $actor The user acted for.
 			 *
-			 * @return mixed
+			 * @return void
 			 */
 			public function transition(string $id, string $action, array $data): void {
 			}
