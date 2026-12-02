@@ -1,6 +1,32 @@
 {
 	"set": "zuidwaard",
-	"$comment": "shillinq's part of the Zuidwaard example set: the finance of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region, in the shipped default administration ADM-001, kept by Femke Stam. Sales: four customers (Woonstichting De Waard, Garage Van Rijn and two households) and five invoices: the 30% down payment for the Havenkwartier heat pumps (sent), the down payment for Garage Van Rijn's solar panels (draft, ready to send), two paid maintenance invoices and one overdue at the first reminder. Purchasing: the suppliers Warmtebron Groothandel and Zonnehandel Delta, three purchase orders with their lines (block A received, the solar panels ordered, block B waiting for Marloes Verbrugge's approval), Warmtebron's invoice for block A matched and approved, and the payment run of this week that pays it, waiting for approval. Amounts on purchase orders and supplier invoices are in cents, as their schemas declare. Days are offsets; IBANs are demo values.",
+	"$comment": "shillinq's part of the Zuidwaard example set: the finance of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region, in the shipped default administration ADM-001, kept by Femke Stam. Sales: four customers (Woonstichting De Waard, Garage Van Rijn and two households) and five invoices: the 30% down payment for the Havenkwartier heat pumps (sent), the down payment for Garage Van Rijn's solar panels (draft, ready to send), two paid maintenance invoices and one overdue at the first reminder. Purchasing: the suppliers Warmtebron Groothandel and Zonnehandel Delta, three purchase orders with their lines (block A received, the solar panels ordered, block B waiting for Marloes Verbrugge's approval), Warmtebron's invoice for block A matched and approved, and the payment run of this week that pays it, waiting for approval. Amounts on purchase orders and supplier invoices are in cents, as their schemas declare. Days are offsets; IBANs are demo values. Access follows shillinq's own role groups: Femke keeps the books (shillinq_bookkeeper), Marloes approves and reads along (shillinq_approver, shillinq_auditor), office manager Ellen handles purchasing (shillinq_procurement_officer).",
+	"groups": [
+		{
+			"group": "shillinq_bookkeeper",
+			"members": [
+				"femke"
+			]
+		},
+		{
+			"group": "shillinq_approver",
+			"members": [
+				"marloes"
+			]
+		},
+		{
+			"group": "shillinq_auditor",
+			"members": [
+				"marloes"
+			]
+		},
+		{
+			"group": "shillinq_procurement_officer",
+			"members": [
+				"ellen"
+			]
+		}
+	],
 	"objects": [
 		{
 			"key": "zw-debiteur-dewaard",
