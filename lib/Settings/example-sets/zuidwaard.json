@@ -1,6 +1,6 @@
 {
 	"set": "zuidwaard",
-	"$comment": "shillinq's part of the Zuidwaard example set: the finance of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region, in the shipped default administration ADM-001, kept by Femke Stam. Sales: four customers (Woonstichting De Waard, Garage Van Rijn and two households) and five invoices: the 30% down payment for the Havenkwartier heat pumps (sent), the down payment for Garage Van Rijn's solar panels (draft, ready to send), two paid maintenance invoices and one overdue at the first reminder. Purchasing: the suppliers Warmtebron Groothandel and Zonnehandel Delta, three purchase orders with their lines (block A received, the solar panels ordered, block B waiting for Marloes Verbrugge's approval), Warmtebron's invoice for block A matched and approved, and the payment run of this week that pays it, waiting for approval. Amounts on purchase orders and supplier invoices are in cents, as their schemas declare. Days are offsets; IBANs are demo values. Access follows shillinq's own role groups: Femke keeps the books (shillinq_bookkeeper), Marloes approves and reads along (shillinq_approver, shillinq_auditor), office manager Ellen handles purchasing (shillinq_procurement_officer).",
+	"$comment": "shillinq's part of the Zuidwaard example set: the finance of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region, in the shipped default administration ADM-001, kept by Femke Stam. Sales: five customers (Woonstichting De Waard, Garage Van Rijn and three households) and seven invoices: the 30% down payment for the Havenkwartier heat pumps (sent), the down payment for Garage Van Rijn's solar panels (draft, ready to send), two paid maintenance invoices, one overdue at the first reminder, and Wilma Brands' paid 40% down payment for her heat pump with the open invoice for an extra thermostat zone (the boards zuidwaard/PtOverview and PtProject). Purchasing: the suppliers Warmtebron Groothandel and Zonnehandel Delta, three purchase orders with their lines (block A received, the solar panels ordered, block B waiting for Marloes Verbrugge's approval), Warmtebron's invoice for block A matched and approved, and the payment run of this week that pays it, waiting for approval. Amounts on purchase orders and supplier invoices are in cents, as their schemas declare. Days are offsets; IBANs are demo values. Access follows shillinq's own role groups: Femke keeps the books (shillinq_bookkeeper), Marloes approves and reads along (shillinq_approver, shillinq_auditor), office manager Ellen handles purchasing (shillinq_procurement_officer).",
 	"groups": [
 		{
 			"group": "shillinq_bookkeeper",
@@ -132,6 +132,29 @@
 				"deliveryMethod": "email",
 				"language": "nl",
 				"externalReference": "{{cast:hennie.contactsUid}}"
+			}
+		},
+		{
+			"key": "zw-debiteur-wilma",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2017",
+				"legalName": "{{cast:wilma.displayName}}",
+				"email": "{{cast:wilma.email}}",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "{{cast:wilma.address.street}}",
+					"houseNumber": "14",
+					"postcode": "{{cast:wilma.address.postcode}}",
+					"city": "{{cast:wilma.address.city}}",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl",
+				"externalReference": "{{cast:wilma.contactsUid}}"
 			}
 		},
 		{
@@ -319,6 +342,74 @@
 						"unitCode": "C62",
 						"netPrice": 125.0,
 						"netAmount": 125.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-wilma-aanbetaling",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0288",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-wilma.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-28}}",
+				"dueDate": "{{date:-14}}",
+				"netAmount": 5421.49,
+				"vatAmount": 1138.51,
+				"grossAmount": 6560.0,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "paid",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Aanbetaling 40% warmtepomp Dijkweg 14, offerte OFF-2026-0146",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 5421.49,
+						"netAmount": 5421.49,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-wilma-thermostaat",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0318",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-wilma.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-4}}",
+				"dueDate": "{{date:10}}",
+				"netAmount": 152.89,
+				"vatAmount": 32.11,
+				"grossAmount": 185.0,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 152.89,
+						"netAmount": 152.89,
 						"vatCategory": "S",
 						"vatRate": 21
 					}
