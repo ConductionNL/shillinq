@@ -100,6 +100,14 @@
 		"lib/Service/Sales/InvoiceDocument/InvoiceDocumentLanguage.php::labels::$source": {
 			"source": "tree",
 			"from": "the class constant LABELS"
+		},
+		"lib/Portal/PortalManifestWords.php::translate::$value": {
+			"source": "tree",
+			"from": "the label and group literals of PortalContributionProvider's manifests"
+		},
+		"lib/Portal/PortalManifestWords.php::translateValues::$name": {
+			"source": "tree",
+			"from": "the valueLabels literals of PortalContributionProvider (INVOICE_STATE_LABELS)"
 		}
 	}
 }

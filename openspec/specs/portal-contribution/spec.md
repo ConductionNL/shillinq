@@ -408,3 +408,16 @@ Shillinq's portal contribution SHALL declare the audience `employer`. For a subj
 - WHEN pay is chosen for an invoice of the company with KVK `12345678`
 - THEN the payment is refused and nothing is written
 - AND the invoices of `12345678` are not listed
+
+### Requirement: A customer reads her latest invoices on the portal's overview (REQ-SPC-024)
+
+The `customer` manifest MUST carry one page with `homeSection: true` and `menu: false` (portaliq's contract: its blocks join the overview another app opens /mijn with). It MUST hold a `salesInvoices` block with `display: rows`, the label "Facturen", at most three rows newest first, titled by its first line's item name (`titleTemplate: '{invoiceLines.0.itemName}'`, the invoice number when it has no lines), `amountField: grossAmount` and `statusField: lifecycleState`, a sub line "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" (`subtitleTemplate`) and, for `paid`, `written-off`, `cancelled` and `declined`, "factuur {invoiceNumber} · {invoiceDate}" (`subtitleTemplates`), followed by a cta "Alle facturen" to the salesInvoices page. The salesInvoices collection MUST name each lifecycle state in the customer's words (`issued` "Open", `paid` "Betaald", `overdue` "Te laat", ...). No other audience gets such a page.
+
+#### Scenario: Wilma's Facturen card on Mijn Zuidwaard
+
+- GIVEN Wilma Brands (audience `customer`, claim `customerMasterId` her debtor) with a paid deposit invoice of € 6.560 and an open thermostat invoice of € 185
+- WHEN she opens /mijn on Mijn Zuidwaard
+- THEN under her project and appointments she reads "Facturen" with VF-2026-0318 "€ 185,00" "Open" and VF-2026-0288 "€ 6.560,00" "Betaald", and "Alle facturen", as board zuidwaard/PtOverview draws it
+- AND the open invoice is titled "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14"
+- AND the open invoice's sub line reads "factuur VF-2026-0318 · 29 november · betalen voor 13 december" and the paid one's "factuur VF-2026-0288 · 5 november"
+- AND a supplier, accountant, parent or employer manifest holds no such page
