@@ -8916,7 +8916,9 @@ OC.L10N.register(
         "Late": "Te laat",
         "Being handled": "In behandeling",
         "No longer due": "Vervallen",
-        "Turned down": "Afgewezen"
+        "Turned down": "Afgewezen",
+        "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+        "invoice {invoiceNumber} · {invoiceDate}": "factuur {invoiceNumber} · {invoiceDate}"
     },
     "nplurals=2; plural=(n != 1);"
 )

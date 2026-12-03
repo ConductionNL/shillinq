@@ -108,6 +108,8 @@ final class PortalManifestWordsTest extends TestCase {
 				'pages' => [['id' => 'steps', 'group' => 'My project', 'blocks' => [['type' => 'cta', 'page' => 'steps', 'label' => 'Go']]]],
 				'fieldConfigs' => ['status' => ['valueLabels' => ['open' => 'Planned', 'n' => 3]]],
 				'statusTones' => ['open' => 'neutral'],
+				'subtitleTemplate' => 'invoice {n}',
+				'subtitleTemplates' => ['paid' => 'paid {n}'],
 			]
 		);
 
@@ -117,6 +119,8 @@ final class PortalManifestWordsTest extends TestCase {
 				'pages' => [['id' => 'steps', 'group' => 'MY PROJECT', 'blocks' => [['type' => 'cta', 'page' => 'steps', 'label' => 'GO']]]],
 				'fieldConfigs' => ['status' => ['valueLabels' => ['open' => 'PLANNED', 'n' => 3]]],
 				'statusTones' => ['open' => 'neutral'],
+				'subtitleTemplate' => 'INVOICE {N}',
+				'subtitleTemplates' => ['paid' => 'PAID {N}'],
 			],
 			$manifest
 		);
@@ -167,12 +171,12 @@ final class PortalManifestWordsTest extends TestCase {
 		}
 
 		foreach ($node as $key => $value) {
-			if ($key === 'valueLabels' && is_array($value) === true) {
+			if (($key === 'valueLabels' || $key === 'subtitleTemplates') && is_array($value) === true) {
 				array_push($words, ...array_values($value));
 				continue;
 			}
 
-			if (($key === 'label' || $key === 'group') && is_string($value) === true) {
+			if (($key === 'label' || $key === 'group' || $key === 'subtitleTemplate') && is_string($value) === true) {
 				$words[] = $value;
 				continue;
 			}

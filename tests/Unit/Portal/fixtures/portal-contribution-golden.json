@@ -547,6 +547,13 @@
                             "disputed": "warning",
                             "paid": "success"
                         },
+                        "subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+                        "subtitleTemplates": {
+                            "paid": "factuur {invoiceNumber} · {invoiceDate}",
+                            "written-off": "factuur {invoiceNumber} · {invoiceDate}",
+                            "cancelled": "factuur {invoiceNumber} · {invoiceDate}",
+                            "declined": "factuur {invoiceNumber} · {invoiceDate}"
+                        },
                         "hideWhenEmpty": true
                     },
                     {

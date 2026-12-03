@@ -6761,7 +6761,9 @@
         "Being handled": "Being handled",
         "Written off": "Written off",
         "No longer due": "No longer due",
-        "Turned down": "Turned down"
+        "Turned down": "Turned down",
+        "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}": "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}",
+        "invoice {invoiceNumber} · {invoiceDate}": "invoice {invoiceNumber} · {invoiceDate}"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

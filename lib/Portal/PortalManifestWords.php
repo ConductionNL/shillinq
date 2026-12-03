@@ -45,7 +45,7 @@ final class PortalManifestWords {
 	 *
 	 * @var array<int, string>
 	 */
-	private const TEXT_KEYS = ['label', 'group'];
+	private const TEXT_KEYS = ['label', 'group', 'subtitleTemplate'];
 
 	/**
 	 * Constructor.
@@ -68,7 +68,7 @@ final class PortalManifestWords {
 	 */
 	public function translate(array $manifest): array {
 		foreach ($manifest as $key => $value) {
-			if ($key === 'valueLabels' && is_array($value) === true) {
+			if (in_array($key, ['valueLabels', 'subtitleTemplates'], true) === true && is_array($value) === true) {
 				$manifest[$key] = $this->translateValues(values: $value);
 				continue;
 			}
