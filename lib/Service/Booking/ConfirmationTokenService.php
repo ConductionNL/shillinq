@@ -148,12 +148,17 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 	 * @param array<string, mixed> $customer Customer descriptor — at
 	 *                                       minimum `id` and `email`.
 	 *                                       Optional `userId`, `name`.
+	 * @param string $issuedBy The user the token is issued for: the
+	 *                         confirmation runs on that user's behalf.
+	 *                         'system' when nobody stands behind it.
 	 *
 	 * @return array{tokenId:string,sent:bool} Outcome — `sent` is FALSE
 	 *                                         when openconnector is unavailable (email is logged for
 	 *                                         operator review).
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
-	public function issueAndSend(array $appointment, array $customer): array {
+	public function issueAndSend(array $appointment, array $customer, string $issuedBy = 'system'): array {
 		$appointmentId = (string)($appointment['appointmentId'] ?? '');
 		if ($appointmentId === '') {
 			return [
@@ -162,7 +167,7 @@ class ConfirmationTokenService implements ConfirmationTokenServiceInterface {
 			];
 		}
 
-		$issued = $this->issueToken(appointmentId: $appointmentId);
+		$issued = $this->issueToken(appointmentId: $appointmentId, createdBy: $issuedBy);
 		$confirmUrl = $this->buildConfirmUrl(appointmentId: $appointmentId, plaintext: $issued['plaintext']);
 		$context = [
 			'serviceName' => (string)($appointment['serviceName'] ?? 'Appointment'),

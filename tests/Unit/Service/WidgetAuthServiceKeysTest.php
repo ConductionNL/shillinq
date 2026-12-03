@@ -156,6 +156,31 @@ final class WidgetAuthServiceKeysTest extends TestCase {
 	}//end savedFor()
 
 	/**
+	 * The owner of the administration's live key is the user a guest
+	 * booking's confirmation runs on behalf of; a revoked key, another
+	 * administration's key or a key without owner names nobody.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function testTheActiveKeyOwnerIsThePublisher(): void {
+		$this->store(
+			keys: [
+				['administrationId' => 'adm-1', 'status' => 'revoked', '@self' => ['owner' => 'former']],
+				['administrationId' => 'adm-1', 'status' => 'active', '@self' => ['owner' => 'publisher']],
+				['administrationId' => 'adm-2', 'status' => 'active', '@self' => []],
+			],
+			entities: false
+		);
+
+		$this->assertSame(expected: 'publisher', actual: $this->service->activeKeyOwner(administrationId: 'adm-1'));
+		$this->assertNull(actual: $this->service->activeKeyOwner(administrationId: 'adm-2'));
+		$this->assertNull(actual: $this->service->activeKeyOwner(administrationId: 'adm-3'));
+		$this->assertNull(actual: $this->service->activeKeyOwner(administrationId: ''));
+	}//end testTheActiveKeyOwnerIsThePublisher()
+
+	/**
 	 * createApiKey() rejects empty identifiers before touching anything.
 	 *
 	 * @return void

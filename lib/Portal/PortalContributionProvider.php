@@ -71,6 +71,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Portal;
 
+use OCP\L10N\IFactory;
+use Throwable;
+
 /**
  * Declares what an external portal subject may see in Shillinq's books.
  *
@@ -102,6 +105,17 @@ namespace OCA\Shillinq\Portal;
  *     #506): deferred pending a dedicated refactor.
  */
 class PortalContributionProvider {
+	/**
+	 * Constructor. Every dependency is optional, so `new PortalContributionProvider()`
+	 * stays plain data (in English) for every caller that only asks for the manifest.
+	 *
+	 * @param IFactory|null $l10nFactory For shillinq's translator in the reader's language.
+	 */
+	public function __construct(
+		private readonly ?IFactory $l10nFactory=null,
+	) {
+	}//end __construct()
+
 	/**
 	 * The collections a parent sees: their own school contribution invoices
 	 * and the payment requests on them (extracurricular-fee-to-shillinq).
@@ -157,7 +171,7 @@ class PortalContributionProvider {
 		'id' => 'decline',
 		// The name the Dutch reminder tells the parent to choose
 		// (docudesk-templates.json, the voluntary reminder).
-		'label' => 'Ik betaal niet',
+		'label' => 'I will not pay',
 		'type' => 'endpoint-forward',
 		'endpoint' => '/apps/shillinq/api/portal/contributions/decline',
 		'method' => 'POST',
@@ -197,6 +211,57 @@ class PortalContributionProvider {
 		'sourceDocumentUri',
 		'ublRef',
 		'dunning',
+	];
+
+	/**
+	 * An invoice's lifecycle state in the customer's words.
+	 *
+	 * @var array<string, string>
+	 */
+	private const INVOICE_STATE_LABELS = [
+		'draft' => 'Draft',
+		'awaiting-approval' => 'Draft',
+		'approved' => 'Draft',
+		'issued' => 'Unpaid',
+		'overdue' => 'Late',
+		'disputed' => 'Being handled',
+		'paid' => 'Paid',
+		'written-off' => 'Written off',
+		'cancelled' => 'No longer due',
+		'declined' => 'Turned down',
+	];
+
+	/**
+	 * An invoice row's sub line on the overview (portaliq's rows `subtitleTemplate`).
+	 *
+	 * @var string
+	 */
+	private const INVOICE_ROW_LINE = 'invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}';
+
+	/**
+	 * The sub line of an invoice nobody has to pay any more: no due date.
+	 *
+	 * @var string
+	 */
+	private const INVOICE_ROW_LINE_SETTLED = 'invoice {invoiceNumber} · {invoiceDate}';
+
+	/**
+	 * The lifecycle states of an invoice that asks for no payment.
+	 *
+	 * @var array<int, string>
+	 */
+	private const INVOICE_SETTLED_STATES = ['paid', 'written-off', 'cancelled', 'declined'];
+
+	/**
+	 * How much weight each state's pill carries: open asks for her, paid is done.
+	 *
+	 * @var array<string, string>
+	 */
+	private const INVOICE_STATE_TONES = [
+		'issued' => 'warning',
+		'overdue' => 'error',
+		'disputed' => 'warning',
+		'paid' => 'success',
 	];
 
 	/**
@@ -243,7 +308,7 @@ class PortalContributionProvider {
 	 */
 	private const AMOUNT_COLUMN = [
 		'field' => 'amount',
-		'label' => 'Bedrag',
+		'label' => 'Amount',
 		'render' => 'currency',
 	];
 
@@ -264,7 +329,7 @@ class PortalContributionProvider {
 	 * @var array<string, mixed>
 	 */
 	private const CUSTOMER_MANIFEST = [
-		'label' => 'Bestellingen en facturen',
+		'label' => 'Orders and invoices',
 		'collections' => [
 			[
 				'id' => 'invoices',
@@ -272,7 +337,7 @@ class PortalContributionProvider {
 				'schema' => 'Invoice',
 				'scopeField' => 'customerReference',
 				'scopeClaim' => 'customerId',
-				'label' => 'Mijn facturen',
+				'label' => 'My invoices',
 				'listable' => true,
 			],
 			[
@@ -281,7 +346,7 @@ class PortalContributionProvider {
 				'schema' => 'BillableInvoice',
 				'scopeField' => 'customerId',
 				'scopeClaim' => 'customerId',
-				'label' => 'Mijn projectfacturen',
+				'label' => 'My project invoices',
 				'listable' => true,
 			],
 			[
@@ -290,7 +355,7 @@ class PortalContributionProvider {
 				'schema' => 'Quote',
 				'scopeField' => 'customerReference',
 				'scopeClaim' => 'customerId',
-				'label' => 'Mijn offertes',
+				'label' => 'My quotes',
 				'listable' => true,
 			],
 			[
@@ -299,7 +364,7 @@ class PortalContributionProvider {
 				'schema' => 'SalesOrder',
 				'scopeField' => 'customerReference',
 				'scopeClaim' => 'customerId',
-				'label' => 'Mijn bestellingen',
+				'label' => 'My orders',
 				'listable' => true,
 			],
 			[
@@ -308,7 +373,7 @@ class PortalContributionProvider {
 				'schema' => 'RevenueContract',
 				'scopeField' => 'customerId',
 				'scopeClaim' => 'customerId',
-				'label' => 'Mijn contracten',
+				'label' => 'My contracts',
 				'listable' => true,
 			],
 			[
@@ -317,7 +382,7 @@ class PortalContributionProvider {
 				'schema' => 'ARInvoice',
 				'scopeField' => 'customerId',
 				'scopeClaim' => 'customerMasterId',
-				'label' => 'Mijn rekeningen',
+				'label' => 'My bills',
 				'listable' => true,
 				'rowAction' => 'pay',
 				// ARInvoice's declared names: the amounts, lines, status and UBL
@@ -327,22 +392,22 @@ class PortalContributionProvider {
 				'columns' => [
 					[
 						'field' => 'invoiceNumber',
-						'label' => 'Factuur',
+						'label' => 'Invoice',
 						'render' => 'text',
 					],
 					[
 						'field' => 'invoiceDate',
-						'label' => 'Datum',
+						'label' => 'Date',
 						'render' => 'date',
 					],
 					[
 						'field' => 'dueDate',
-						'label' => 'Vervaldatum',
+						'label' => 'Due date',
 						'render' => 'date',
 					],
 					[
 						'field' => 'grossAmount',
-						'label' => 'Bedrag',
+						'label' => 'Amount',
 						'render' => 'currency',
 					],
 					[
@@ -354,6 +419,9 @@ class PortalContributionProvider {
 				'detail' => [
 					'layout' => 'card',
 					'fields' => self::SALES_INVOICE_FIELDS,
+				],
+				'fieldConfigs' => [
+					'lifecycleState' => ['valueLabels' => self::INVOICE_STATE_LABELS],
 				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',
@@ -373,7 +441,7 @@ class PortalContributionProvider {
 					'targetField' => 'id',
 					'match' => 'scopeField',
 				],
-				'label' => 'Mijn facturen betalen',
+				'label' => 'Pay my invoices',
 				'listable' => true,
 				// No row action: pay forwards the row id as invoiceId, and a
 				// row here is a payment request. Its invoice is paid from
@@ -382,14 +450,14 @@ class PortalContributionProvider {
 				'columns' => [
 					[
 						'field' => 'invoiceReference',
-						'label' => 'Factuur',
+						'label' => 'Invoice',
 						'render' => 'text',
 					],
 					self::AMOUNT_COLUMN,
 					self::STATE_COLUMN,
 					[
 						'field' => 'paymentLink',
-						'label' => 'Nu betalen',
+						'label' => 'Pay now',
 						'render' => 'link',
 					],
 				],
@@ -413,20 +481,20 @@ class PortalContributionProvider {
 				'schema' => 'PaymentRequest',
 				'scopeField' => 'customerId',
 				'scopeClaim' => 'customerMasterId',
-				'label' => 'Mijn betaalverzoeken',
+				'label' => 'My payment requests',
 				'listable' => true,
 				'rowAction' => 'pay-request',
 				'fields' => self::REQUEST_PAYMENT_FIELDS,
 				'columns' => [
 					[
 						'field' => 'description',
-						'label' => 'Waarvoor',
+						'label' => 'What for',
 						'render' => 'text',
 					],
 					self::AMOUNT_COLUMN,
 					[
 						'field' => 'dueAt',
-						'label' => 'Vervaldatum',
+						'label' => 'Due date',
 						'render' => 'date',
 					],
 					self::STATE_COLUMN,
@@ -449,19 +517,19 @@ class PortalContributionProvider {
 				'schema' => 'RecurringInvoiceProfile',
 				'scopeField' => 'customerMasterId',
 				'scopeClaim' => 'customerMasterId',
-				'label' => 'Mijn abonnementen',
+				'label' => 'My subscriptions',
 				'listable' => true,
 				'rowAction' => 'cancel-subscription',
 				'fields' => self::SUBSCRIPTION_FIELDS,
 				'columns' => [
 					[
 						'field' => 'name',
-						'label' => 'Abonnement',
+						'label' => 'Subscription',
 						'render' => 'text',
 					],
 					[
 						'field' => 'nextRunDate',
-						'label' => 'Volgende factuur',
+						'label' => 'Next invoice',
 						'render' => 'date',
 					],
 					[
@@ -492,7 +560,7 @@ class PortalContributionProvider {
 			// ARInvoice row has no `state` (REQ-SPPI-009).
 			[
 				'id' => 'pay',
-				'label' => 'Nu betalen',
+				'label' => 'Pay now',
 				'type' => 'endpoint-forward',
 				'endpoint' => '/apps/shillinq/api/portal/payments/initiate',
 				'method' => 'POST',
@@ -508,7 +576,7 @@ class PortalContributionProvider {
 			// pending (REQ-SPPI-008).
 			[
 				'id' => 'pay-request',
-				'label' => 'Nu betalen',
+				'label' => 'Pay now',
 				'type' => 'endpoint-forward',
 				'endpoint' => '/apps/shillinq/api/portal/payments/initiate',
 				'method' => 'POST',
@@ -524,7 +592,7 @@ class PortalContributionProvider {
 			// profile runs, with the reason the customer may give.
 			[
 				'id' => 'cancel-subscription',
-				'label' => 'Abonnement opzeggen',
+				'label' => 'Cancel subscription',
 				'type' => 'endpoint-forward',
 				'endpoint' => '/apps/shillinq/api/portal/subscriptions/cancel',
 				'method' => 'POST',
@@ -543,7 +611,7 @@ class PortalContributionProvider {
 			// still withdrawable and answers the reason when it is not.
 			[
 				'id' => 'withdraw',
-				'label' => 'Herroep de overeenkomst hier',
+				'label' => 'Withdraw from the contract here',
 				'type' => 'endpoint-forward',
 				'endpoint' => '/apps/shillinq/api/portal/withdrawals',
 				'method' => 'POST',
@@ -561,7 +629,7 @@ class PortalContributionProvider {
 	 * @var array<string, mixed>
 	 */
 	private const SUPPLIER_MANIFEST = [
-		'label' => 'Opdrachten en facturen',
+		'label' => 'Assignments and invoices',
 		'collections' => [
 			[
 				'id' => 'purchaseOrders',
@@ -569,7 +637,7 @@ class PortalContributionProvider {
 				'schema' => 'PurchaseOrder',
 				'scopeField' => 'supplierId',
 				'scopeClaim' => 'supplierId',
-				'label' => 'Inkooporders',
+				'label' => 'Purchase orders',
 				'listable' => true,
 			],
 			[
@@ -578,7 +646,7 @@ class PortalContributionProvider {
 				'schema' => 'SupplierInvoice',
 				'scopeField' => 'supplierId',
 				'scopeClaim' => 'supplierId',
-				'label' => 'Mijn facturen',
+				'label' => 'My invoices',
 				'listable' => true,
 			],
 		],
@@ -592,7 +660,7 @@ class PortalContributionProvider {
 	 * @var array<string, mixed>
 	 */
 	private const ACCOUNTANT_MANIFEST = [
-		'label' => 'Administratie',
+		'label' => 'Administration',
 		'collections' => [
 			[
 				'id' => 'salesInvoices',
@@ -600,7 +668,7 @@ class PortalContributionProvider {
 				'schema' => 'ARInvoice',
 				'scopeField' => 'administrationId',
 				'scopeClaim' => 'accountantAdministrationId',
-				'label' => 'Verkoopfacturen',
+				'label' => 'Sales invoices',
 				'listable' => true,
 			],
 			[
@@ -609,7 +677,7 @@ class PortalContributionProvider {
 				'schema' => 'SupplierInvoice',
 				'scopeField' => 'administrationId',
 				'scopeClaim' => 'accountantAdministrationId',
-				'label' => 'Inkoopfacturen',
+				'label' => 'Purchase invoices',
 				'listable' => true,
 			],
 			[
@@ -618,7 +686,7 @@ class PortalContributionProvider {
 				'schema' => 'JournalEntry',
 				'scopeField' => 'administrationId',
 				'scopeClaim' => 'accountantAdministrationId',
-				'label' => 'Journaalposten',
+				'label' => 'Journal entries',
 				'listable' => true,
 			],
 			[
@@ -627,7 +695,7 @@ class PortalContributionProvider {
 				'schema' => 'GLTransaction',
 				'scopeField' => 'administrationId',
 				'scopeClaim' => 'accountantAdministrationId',
-				'label' => 'Grootboek',
+				'label' => 'General ledger',
 				'listable' => true,
 			],
 			[
@@ -636,7 +704,7 @@ class PortalContributionProvider {
 				'schema' => 'TrialBalance',
 				'scopeField' => 'administrationId',
 				'scopeClaim' => 'accountantAdministrationId',
-				'label' => 'Proefbalans',
+				'label' => 'Trial balance',
 				'listable' => true,
 			],
 			[
@@ -645,7 +713,7 @@ class PortalContributionProvider {
 				'schema' => 'VatReturn',
 				'scopeField' => 'administrationId',
 				'scopeClaim' => 'accountantAdministrationId',
-				'label' => 'Btw-aangiften',
+				'label' => 'VAT returns',
 				'listable' => true,
 			],
 		],
@@ -723,9 +791,94 @@ class PortalContributionProvider {
 		}
 
 		$manifest['pages'] = $this->pagesFor(collections: $manifest['collections'], group: (string)$manifest['label']);
+		if ($audience === 'customer') {
+			$manifest['pages'][] = $this->invoicesOnOverview(group: (string)$manifest['label']);
+		}
 
-		return $manifest;
+		return $this->inReadersLanguage(manifest: $manifest);
 	}//end getContribution()
+
+	/**
+	 * The manifest with its words in the reader's language.
+	 *
+	 * The words are written in English, the catalogue's source language.
+	 * portaliq forces the portal's language for the provider call, so the
+	 * translator is resolved here, per call, and never in the constructor.
+	 * Without a factory, or when it fails, the manifest stays in English.
+	 *
+	 * @param array<string, mixed> $manifest The manifest, words in English.
+	 *
+	 * @return array<string, mixed> The manifest in the reader's language.
+	 *
+	 * @spec openspec/changes/portal-words-in-the-readers-language/specs/portal-contribution/spec.md
+	 */
+	private function inReadersLanguage(array $manifest): array {
+		if ($this->l10nFactory === null) {
+			return $manifest;
+		}
+
+		try {
+			$l10n = $this->l10nFactory->get('shillinq');
+		} catch (Throwable) {
+			return $manifest;
+		}
+
+		return (new PortalManifestWords(l10n: $l10n))->translate(manifest: $manifest);
+	}//end inReadersLanguage()
+
+	/**
+	 * The customer's latest invoices as a card on the portal's overview.
+	 *
+	 * A `homeSection` page (portaliq's contract): its blocks follow the home
+	 * page another app opens /mijn with, so a customer reads her invoices
+	 * under her project without a second overview. Out of the menu; the full
+	 * list stays on the salesInvoices page the card links to.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-her-latest-invoices-on-the-portals-overview-req-spc-024
+	 */
+	private function invoicesOnOverview(string $group): array {
+		return [
+			'id' => 'invoicesOnOverview',
+			'label' => 'Invoices on the overview',
+			'group' => $group,
+			'homeSection' => true,
+			'menu' => false,
+			'blocks' => [
+				[
+					'type' => 'collection',
+					'collection' => 'salesInvoices',
+					'label' => 'Invoices',
+					'limit' => 3,
+					'sort' => [
+						'field' => 'invoiceDate',
+						'direction' => 'desc',
+					],
+					'display' => 'rows',
+					'titleFields' => ['invoiceNumber'],
+					// Titled by what it is for, as the board draws it; an invoice
+					// without lines keeps its number.
+					'titleTemplate' => '{invoiceLines.0.itemName}',
+					'amountField' => 'grossAmount',
+					'statusField' => 'lifecycleState',
+					'statusTones' => self::INVOICE_STATE_TONES,
+					// The sub line as board zuidwaard/PtOverview draws it: an open
+					// invoice says when to pay, a settled one only its date.
+					'subtitleTemplate' => self::INVOICE_ROW_LINE,
+					'subtitleTemplates' => array_fill_keys(self::INVOICE_SETTLED_STATES, self::INVOICE_ROW_LINE_SETTLED),
+					'hideWhenEmpty' => true,
+				],
+				[
+					'type' => 'cta',
+					'page' => 'salesInvoices',
+					'label' => 'All invoices',
+				],
+			],
+		];
+	}//end invoicesOnOverview()
 
 	/**
 	 * One page per collection, under the audience's menu group.
@@ -834,7 +987,7 @@ class PortalContributionProvider {
 	private function parentManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;
 
-		$manifest['label'] = 'Schoolbijdragen';
+		$manifest['label'] = 'School contributions';
 		$manifest['collections'] = $this->parentCollections(collections: $manifest['collections']);
 		$manifest['actions'] = $this->parentActions(actions: $manifest['actions']);
 
@@ -859,7 +1012,7 @@ class PortalContributionProvider {
 	private function employerManifest(): array {
 		$manifest = self::CUSTOMER_MANIFEST;
 
-		$manifest['label'] = 'Facturen';
+		$manifest['label'] = 'Invoices';
 		$manifest['collections'] = array_map(
 			[$this, 'companyScoped'],
 			array_values(
@@ -959,10 +1112,10 @@ class PortalContributionProvider {
 	 */
 	private function forParents(array $collection): array {
 		$extra = 'description';
-		$collection['label'] = 'Mijn bijdragen betalen';
+		$collection['label'] = 'Pay my contributions';
 		if ($collection['id'] === 'salesInvoices') {
 			$extra = 'invoiceNote';
-			$collection['label'] = 'Mijn bijdragen';
+			$collection['label'] = 'My contributions';
 			// Portaliq shows this field as a notice on the card and in the
 			// confirm step: the voluntary sentence (portaliq #805, REQ-SPPI-009).
 			$collection['noticeField'] = 'invoiceNote';

@@ -517,6 +517,24 @@ class ConfirmationTokenServiceTest extends TestCase {
 	}//end testTheRequestIsMailed()
 
 	/**
+	 * The token records the user it is issued for, on whose behalf the
+	 * customer's confirmation runs; without one it is 'system'.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function testTheTokenRecordsItsIssuer(): void {
+		$appointment = ['appointmentId' => 'a-1', 'serviceName' => 'Paspoort'];
+
+		$this->service()->issueAndSend($appointment, ['email' => 'jan@example.org'], 'scheduler');
+		$this->service()->issueAndSend($appointment, ['email' => 'jan@example.org']);
+
+		$this->assertSame(expected: 'scheduler', actual: $this->saves[0][0]['createdBy']);
+		$this->assertSame(expected: 'system', actual: $this->saves[1][0]['createdBy']);
+	}//end testTheTokenRecordsItsIssuer()
+
+	/**
 	 * A stored appointment records the request as sent, or as failed when the
 	 * mail server refused it (REQ-BCF-013).
 	 *

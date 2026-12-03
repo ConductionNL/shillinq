@@ -47,8 +47,8 @@ use DateTimeZone;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
-use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Kernel\Contracts\TokenConfirmationRunnerInterface;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AnonRateLimit;
@@ -122,8 +122,8 @@ class ConfirmationApiController extends Controller {
 	 * @param ITimeFactory $time Server clock.
 	 * @param IThrottler $throttler Brute-force throttler for
 	 *                              failed token attempts.
-	 * @param ObjectTransitionRunnerInterface $transitions Runs the declared
-	 *                                            confirm transition.
+	 * @param TokenConfirmationRunnerInterface $confirmations Confirms on behalf of
+	 *                                                      the token's issuer, or queues it.
 	 * @param LoggerInterface $logger Logger for fail-closed
 	 *                                diagnostics.
 	 */
@@ -135,7 +135,7 @@ class ConfirmationApiController extends Controller {
 		private readonly ConfirmationTokenServiceInterface $tokens,
 		private readonly ITimeFactory $time,
 		private readonly IThrottler $throttler,
-		private readonly ObjectTransitionRunnerInterface $transitions,
+		private readonly TokenConfirmationRunnerInterface $confirmations,
 		private readonly LoggerInterface $logger,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -152,11 +152,14 @@ class ConfirmationApiController extends Controller {
 	 *
 	 * @param string $appointmentId Appointment id (path parameter).
 	 *
-	 * The move runs as the declared `confirmViaToken` transition, as the
-	 * system: the anonymous caller holds no right on the object, the redeemed
-	 * token is the check. The answer is the portal view only.
+	 * The move runs as the declared `confirmViaToken` transition on behalf of
+	 * the user the token was issued for (ADR-099 rule 9: never as the system
+	 * on the request path): the anonymous caller holds no right on the
+	 * object, the redeemed token is the check. A token without an issuer is
+	 * confirmed by a queued job (202). The answer is the portal view only.
 	 *
 	 * @return JSONResponse 200 with the portal view of the appointment;
+	 *                      202 when the confirmation is queued;
 	 *                      401 / 403 / 404 on token failures; 409 when the
 	 *                      appointment cannot be confirmed from its state.
 	 *
@@ -219,7 +222,17 @@ class ConfirmationApiController extends Controller {
 			return $this->errorResponse(error: 'Appointment not found', status: Http::STATUS_NOT_FOUND);
 		}
 
-		$saved = $this->confirmTransition(confirmation: $confirmation, appointment: $appointment);
+		$outcome = $this->confirmations->confirm(
+			token: $confirmation->token,
+			appointmentId: $confirmation->appointmentId,
+			appointmentUuid: $this->objectUuid(appointment: $appointment),
+			confirmedAt: $this->nowIso(),
+		);
+		if ($outcome['queued'] === true) {
+			return $this->queuedConfirmation(confirmation: $confirmation, appointment: $appointment);
+		}
+
+		$saved = $outcome['saved'];
 		$this->tokens->markRedeemed($confirmation->token);
 		$this->logConfirmed(confirmation: $confirmation);
 
@@ -247,23 +260,28 @@ class ConfirmationApiController extends Controller {
 	}//end logConfirmed()
 
 	/**
-	 * Run the confirmViaToken transition as system, stamped with the time and the token.
+	 * Answer 202 with the appointment as it stands for a queued confirmation;
+	 * the job confirms it as the system, off the request path, and redeems
+	 * the token.
 	 *
 	 * @param TokenConfirmation    $confirmation The validated confirmation.
 	 * @param array<string, mixed> $appointment  The appointment.
 	 *
-	 * @return mixed The saved appointment.
+	 * @return JSONResponse
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
-	private function confirmTransition(TokenConfirmation $confirmation, array $appointment): mixed {
-		return $this->transitions->runAsSystem(
-			objectId: $this->objectUuid(appointment: $appointment),
-			action: 'confirmViaToken',
-			data: [
-				'confirmedAt' => $this->nowIso(),
-				'confirmationTokenId' => $confirmation->tokenId(),
-			],
+	private function queuedConfirmation(TokenConfirmation $confirmation, array $appointment): JSONResponse {
+		$this->logger->info(
+			'ConfirmationApiController: appointment confirmation queued',
+			['appointmentId' => $confirmation->appointmentId, 'tokenId' => $confirmation->tokenId()]
 		);
-	}//end confirmTransition()
+
+		return new JSONResponse(
+			['queued' => true, 'appointment' => $this->presentAppointment(appointment: $appointment)],
+			Http::STATUS_ACCEPTED,
+		);
+	}//end queuedConfirmation()
 
 	/**
 	 * Log a refused confirmation and answer 409.
