@@ -539,6 +539,7 @@
                         "titleFields": [
                             "invoiceNumber"
                         ],
+                        "titleTemplate": "{invoiceLines.0.itemName}",
                         "amountField": "grossAmount",
                         "statusField": "lifecycleState",
                         "statusTones": {
