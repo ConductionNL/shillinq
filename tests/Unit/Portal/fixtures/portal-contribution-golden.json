@@ -114,6 +114,22 @@
                         "dunning"
                     ]
                 },
+                "fieldConfigs": {
+                    "lifecycleState": {
+                        "valueLabels": {
+                            "draft": "Concept",
+                            "awaiting-approval": "Concept",
+                            "approved": "Concept",
+                            "issued": "Open",
+                            "overdue": "Te laat",
+                            "disputed": "In behandeling",
+                            "paid": "Betaald",
+                            "written-off": "Afgeboekt",
+                            "cancelled": "Vervallen",
+                            "declined": "Afgewezen"
+                        }
+                    }
+                },
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -502,6 +518,43 @@
                         "collection": "subscriptions"
                     }
                 ]
+            },
+            {
+                "id": "invoicesOnOverview",
+                "label": "Facturen op het overzicht",
+                "group": "Bestellingen en facturen",
+                "homeSection": true,
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesInvoices",
+                        "label": "Facturen",
+                        "limit": 3,
+                        "sort": {
+                            "field": "invoiceDate",
+                            "direction": "desc"
+                        },
+                        "display": "rows",
+                        "titleFields": [
+                            "invoiceNumber"
+                        ],
+                        "amountField": "grossAmount",
+                        "statusField": "lifecycleState",
+                        "statusTones": {
+                            "issued": "warning",
+                            "overdue": "error",
+                            "disputed": "warning",
+                            "paid": "success"
+                        },
+                        "hideWhenEmpty": true
+                    },
+                    {
+                        "type": "cta",
+                        "page": "salesInvoices",
+                        "label": "Alle facturen"
+                    }
+                ]
             }
         ]
     },
@@ -787,6 +840,22 @@
                         "invoiceNote"
                     ]
                 },
+                "fieldConfigs": {
+                    "lifecycleState": {
+                        "valueLabels": {
+                            "draft": "Concept",
+                            "awaiting-approval": "Concept",
+                            "approved": "Concept",
+                            "issued": "Open",
+                            "overdue": "Te laat",
+                            "disputed": "In behandeling",
+                            "paid": "Betaald",
+                            "written-off": "Afgeboekt",
+                            "cancelled": "Vervallen",
+                            "declined": "Afgewezen"
+                        }
+                    }
+                },
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -1000,6 +1069,22 @@
                         "ublRef",
                         "dunning"
                     ]
+                },
+                "fieldConfigs": {
+                    "lifecycleState": {
+                        "valueLabels": {
+                            "draft": "Concept",
+                            "awaiting-approval": "Concept",
+                            "approved": "Concept",
+                            "issued": "Open",
+                            "overdue": "Te laat",
+                            "disputed": "In behandeling",
+                            "paid": "Betaald",
+                            "written-off": "Afgeboekt",
+                            "cancelled": "Vervallen",
+                            "declined": "Afgewezen"
+                        }
+                    }
                 },
                 "defaultSort": {
                     "field": "invoiceDate",
