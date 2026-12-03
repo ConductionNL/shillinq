@@ -1,0 +1,772 @@
+{
+	"set": "zuidwaard",
+	"$comment": "shillinq's part of the Zuidwaard example set: the finance of Zuidwaard Installatietechniek, a fictitious installer of heat pumps and solar panels in the Zuiddrecht region, in the shipped default administration ADM-001, kept by Femke Stam. Sales: five customers (Woonstichting De Waard, Garage Van Rijn and three households) and seven invoices: the 30% down payment for the Havenkwartier heat pumps (sent), the down payment for Garage Van Rijn's solar panels (draft, ready to send), two paid maintenance invoices, one overdue at the first reminder, and Wilma Brands' paid 40% down payment for her heat pump with the open invoice for an extra thermostat zone (the boards zuidwaard/PtOverview and PtProject). Purchasing: the suppliers Warmtebron Groothandel and Zonnehandel Delta, three purchase orders with their lines (block A received, the solar panels ordered, block B waiting for Marloes Verbrugge's approval), Warmtebron's invoice for block A matched and approved, and the payment run of this week that pays it, waiting for approval. Amounts on purchase orders and supplier invoices are in cents, as their schemas declare. Days are offsets; IBANs are demo values. Access follows shillinq's own role groups: Femke keeps the books (shillinq_bookkeeper), Marloes approves and reads along (shillinq_approver, shillinq_auditor), office manager Ellen handles purchasing (shillinq_procurement_officer) and reads along with the receivables and payment runs that her start page, Financiën, shows (shillinq_auditor, read only).",
+	"groups": [
+		{
+			"group": "shillinq_bookkeeper",
+			"members": [
+				"femke"
+			]
+		},
+		{
+			"group": "shillinq_approver",
+			"members": [
+				"marloes"
+			]
+		},
+		{
+			"group": "shillinq_auditor",
+			"members": [
+				"marloes",
+				"ellen"
+			]
+		},
+		{
+			"group": "shillinq_procurement_officer",
+			"members": [
+				"ellen"
+			]
+		}
+	],
+	"objects": [
+		{
+			"key": "zw-debiteur-dewaard",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-1001",
+				"legalName": "{{cast:dewaard.officialName}}",
+				"email": "{{cast:dewaard.email}}",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "{{cast:dewaard.address.street}}",
+					"houseNumber": "2",
+					"postcode": "{{cast:dewaard.address.postcode}}",
+					"city": "{{cast:dewaard.address.city}}",
+					"country": "NL"
+				},
+				"paymentTermDays": 30,
+				"deliveryMethod": "email",
+				"language": "nl",
+				"externalReference": "{{cast:dewaard.contactsUid}}",
+				"tradeName": "{{cast:dewaard.name}}",
+				"legalForm": "Stichting",
+				"contactPerson": {
+					"name": "{{cast:saskia.displayName}}",
+					"role": "Projectleider verduurzaming",
+					"email": "{{cast:saskia.email}}"
+				}
+			}
+		},
+		{
+			"key": "zw-debiteur-garagevanrijn",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-1003",
+				"legalName": "{{cast:garagevanrijn.officialName}}",
+				"email": "{{cast:garagevanrijn.email}}",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "{{cast:garagevanrijn.address.street}}",
+					"houseNumber": "30",
+					"postcode": "{{cast:garagevanrijn.address.postcode}}",
+					"city": "{{cast:garagevanrijn.address.city}}",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl",
+				"externalReference": "{{cast:garagevanrijn.contactsUid}}",
+				"tradeName": "{{cast:garagevanrijn.name}}",
+				"legalForm": "Vennootschap onder firma",
+				"contactPerson": {
+					"name": "{{cast:dennis.displayName}}",
+					"role": "Eigenaar",
+					"email": "{{cast:dennis.email}}"
+				}
+			}
+		},
+		{
+			"key": "zw-debiteur-anneke",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2011",
+				"legalName": "{{cast:anneke.displayName}}",
+				"email": "{{cast:anneke.email}}",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "{{cast:anneke.address.street}}",
+					"houseNumber": "21",
+					"postcode": "{{cast:anneke.address.postcode}}",
+					"city": "{{cast:anneke.address.city}}",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl",
+				"externalReference": "{{cast:anneke.contactsUid}}"
+			}
+		},
+		{
+			"key": "zw-debiteur-hennie",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2014",
+				"legalName": "{{cast:hennie.displayName}}",
+				"email": "{{cast:hennie.email}}",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "{{cast:hennie.address.street}}",
+					"houseNumber": "9",
+					"postcode": "{{cast:hennie.address.postcode}}",
+					"city": "{{cast:hennie.address.city}}",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl",
+				"externalReference": "{{cast:hennie.contactsUid}}"
+			}
+		},
+		{
+			"key": "zw-debiteur-wilma",
+			"register": "shillinq",
+			"schema": "CustomerMaster",
+			"data": {
+				"customerId": "DEB-2017",
+				"legalName": "{{cast:wilma.displayName}}",
+				"email": "{{cast:wilma.email}}",
+				"administrationId": "ADM-001",
+				"lifecycleState": "active",
+				"address": {
+					"street": "{{cast:wilma.address.street}}",
+					"houseNumber": "14",
+					"postcode": "{{cast:wilma.address.postcode}}",
+					"city": "{{cast:wilma.address.city}}",
+					"country": "NL"
+				},
+				"paymentTermDays": 14,
+				"deliveryMethod": "email",
+				"language": "nl",
+				"externalReference": "{{cast:wilma.contactsUid}}"
+			}
+		},
+		{
+			"key": "zw-factuur-dewaard-aanbetaling",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0311",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-dewaard.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-12}}",
+				"dueDate": "{{date:18}}",
+				"netAmount": 70920.0,
+				"vatAmount": 14893.2,
+				"grossAmount": 85813.2,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 30 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Aanbetaling 30% warmtepompen Havenkwartier, offerte OFF-2026-0129",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 70920.0,
+						"netAmount": 70920.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-vanrijn-aanbetaling",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-garagevanrijn.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:0}}",
+				"dueDate": "{{date:14}}",
+				"netAmount": 3210.0,
+				"vatAmount": 674.1,
+				"grossAmount": 3884.1,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "draft",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Aanbetaling 30% zonnepanelen werkplaatsdak, offerte OFF-2026-0139",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 3210.0,
+						"netAmount": 3210.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-anneke-onderhoud",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0296",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-anneke.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-20}}",
+				"dueDate": "{{date:-6}}",
+				"netAmount": 185.0,
+				"vatAmount": 38.85,
+				"grossAmount": 223.85,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "paid",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Onderhoudscontract hybride warmtepomp 2027",
+						"quantity": 1,
+						"unitCode": "ANN",
+						"netPrice": 185.0,
+						"netAmount": 185.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-vanlaar-onderhoud",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0262",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-hennie.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-40}}",
+				"dueDate": "{{date:-26}}",
+				"netAmount": 183.5,
+				"vatAmount": 38.54,
+				"grossAmount": 222.04,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "overdue",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Jaarlijkse onderhoudsbeurt warmtepomp",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 145.0,
+						"netAmount": 145.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					},
+					{
+						"lineId": "2",
+						"itemName": "Vervangen filterset",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 38.5,
+						"netAmount": 38.5,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL",
+				"dunning": {
+					"currentStage": 1,
+					"nextDunningDate": "{{date:2}}"
+				}
+			}
+		},
+		{
+			"key": "zw-factuur-vanrijn-onderhoud",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0279",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-garagevanrijn.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-30}}",
+				"dueDate": "{{date:-16}}",
+				"netAmount": 310.0,
+				"vatAmount": 65.1,
+				"grossAmount": 375.1,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "paid",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Onderhoud warmtepomp werkplaats",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 185.0,
+						"netAmount": 185.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					},
+					{
+						"lineId": "2",
+						"itemName": "Storingsbezoek 14 oktober",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 125.0,
+						"netAmount": 125.0,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-wilma-aanbetaling",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0288",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-wilma.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-28}}",
+				"dueDate": "{{date:-14}}",
+				"netAmount": 5421.49,
+				"vatAmount": 1138.51,
+				"grossAmount": 6560.0,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "paid",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Aanbetaling 40% warmtepomp Dijkweg 14, offerte OFF-2026-0146",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 5421.49,
+						"netAmount": 5421.49,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-factuur-wilma-thermostaat",
+			"register": "shillinq",
+			"schema": "ARInvoice",
+			"data": {
+				"invoiceNumber": "VF-2026-0318",
+				"invoiceType": "standard",
+				"customerId": "{{object:zw-debiteur-wilma.id}}",
+				"administrationId": "ADM-001",
+				"invoiceDate": "{{date:-4}}",
+				"dueDate": "{{date:10}}",
+				"netAmount": 152.89,
+				"vatAmount": 32.11,
+				"grossAmount": 185.0,
+				"currency": "EUR",
+				"periodId": "2026-12",
+				"lifecycleState": "issued",
+				"paymentTerms": "Betalen binnen 14 dagen",
+				"invoiceLines": [
+					{
+						"lineId": "1",
+						"itemName": "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14",
+						"quantity": 1,
+						"unitCode": "C62",
+						"netPrice": 152.89,
+						"netAmount": 152.89,
+						"vatCategory": "S",
+						"vatRate": 21
+					}
+				],
+				"sellerName": "{{cast:zuidwaard.officialName}}",
+				"sellerCountryCode": "NL"
+			}
+		},
+		{
+			"key": "zw-leverancier-warmtebron",
+			"register": "shillinq",
+			"schema": "Payee",
+			"data": {
+				"vendorNumber": "CRED-3001",
+				"name": "{{cast:warmtebron.officialName}}",
+				"tradingName": "{{cast:warmtebron.name}}",
+				"payeeType": "supplier",
+				"paymentTermDays": 30,
+				"bankAccount": {
+					"iban": "NL00DEMO0000003001",
+					"accountHolderName": "{{cast:warmtebron.officialName}}"
+				},
+				"email": "{{cast:warmtebron.email}}",
+				"address": {
+					"street": "{{cast:warmtebron.address.street}}",
+					"houseNumber": "101",
+					"postcode": "{{cast:warmtebron.address.postcode}}",
+					"city": "{{cast:warmtebron.address.city}}",
+					"country": "NL"
+				},
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "zw-leverancier-zonnehandel",
+			"register": "shillinq",
+			"schema": "Payee",
+			"data": {
+				"vendorNumber": "CRED-3002",
+				"name": "{{cast:zonnehandel.officialName}}",
+				"tradingName": "{{cast:zonnehandel.name}}",
+				"payeeType": "supplier",
+				"paymentTermDays": 14,
+				"bankAccount": {
+					"iban": "NL00DEMO0000003002",
+					"accountHolderName": "{{cast:zonnehandel.officialName}}"
+				},
+				"email": "{{cast:zonnehandel.email}}",
+				"address": {
+					"street": "{{cast:zonnehandel.address.street}}",
+					"houseNumber": "7",
+					"postcode": "{{cast:zonnehandel.address.postcode}}",
+					"city": "{{cast:zonnehandel.address.city}}",
+					"country": "NL"
+				},
+				"administrationId": "ADM-001",
+				"lifecycleState": "active"
+			}
+		},
+		{
+			"key": "zw-inkooporder-hvk-blok-a",
+			"register": "shillinq",
+			"schema": "PurchaseOrder",
+			"data": {
+				"poNumber": "IO-2026-0058",
+				"supplierId": "{{object:zw-leverancier-warmtebron.id}}",
+				"requester": "{{cast:ilse.uid}}",
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"currency": "EUR",
+				"paymentTerms": "30 dagen",
+				"expectedDeliveryDate": "{{date:-9}}",
+				"deliveryAddress": "Ambachtsweg 8, 2999 CK Zuiddrecht",
+				"totalExclVat": 8418000,
+				"totalVat": 1767780,
+				"totalInclVat": 10185780,
+				"statusCode": "fully_received",
+				"administrationId": "ADM-001",
+				"approvalChain": [
+					{
+						"userId": "{{cast:marloes.uid}}",
+						"decision": "approved",
+						"decidedAt": "{{datetime:-19 10:30}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "zw-inkoopregel-hvk-blok-a-1",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-hvk-blok-a.id}}",
+				"lineNumber": 1,
+				"productOrServiceCode": "WP-LW8",
+				"description": "Lucht-water warmtepomp 8 kW",
+				"quantityOrdered": 12,
+				"unitOfMeasure": "EA",
+				"unitPrice": 612000,
+				"currency": "EUR",
+				"lineTotal": 7344000,
+				"vatRate": 2100,
+				"vatAmount": 1542240,
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkoopregel-hvk-blok-a-2",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-hvk-blok-a.id}}",
+				"lineNumber": 2,
+				"productOrServiceCode": "BV-200",
+				"description": "Boilervat 200 liter",
+				"quantityOrdered": 12,
+				"unitOfMeasure": "EA",
+				"unitPrice": 89500,
+				"currency": "EUR",
+				"lineTotal": 1074000,
+				"vatRate": 2100,
+				"vatAmount": 225540,
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkooporder-gvr-panelen",
+			"register": "shillinq",
+			"schema": "PurchaseOrder",
+			"data": {
+				"poNumber": "IO-2026-0061",
+				"supplierId": "{{object:zw-leverancier-zonnehandel.id}}",
+				"requester": "{{cast:ilse.uid}}",
+				"costCenter": "CC-310",
+				"projectCode": "GVR",
+				"currency": "EUR",
+				"paymentTerms": "14 dagen",
+				"expectedDeliveryDate": "{{date:4}}",
+				"deliveryAddress": "Ambachtsweg 8, 2999 CK Zuiddrecht",
+				"totalExclVat": 555400,
+				"totalVat": 116634,
+				"totalInclVat": 672034,
+				"statusCode": "sent",
+				"administrationId": "ADM-001",
+				"approvalChain": [
+					{
+						"userId": "{{cast:marloes.uid}}",
+						"decision": "approved",
+						"decidedAt": "{{datetime:-6 10:30}}"
+					}
+				]
+			}
+		},
+		{
+			"key": "zw-inkoopregel-gvr-panelen-1",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-gvr-panelen.id}}",
+				"lineNumber": 1,
+				"productOrServiceCode": "ZP-430",
+				"description": "Zonnepaneel 430 Wp, zwart",
+				"quantityOrdered": 28,
+				"unitOfMeasure": "EA",
+				"unitPrice": 12400,
+				"currency": "EUR",
+				"lineTotal": 347200,
+				"vatRate": 2100,
+				"vatAmount": 72912,
+				"costCenter": "CC-310",
+				"projectCode": "GVR",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkoopregel-gvr-panelen-2",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-gvr-panelen.id}}",
+				"lineNumber": 2,
+				"productOrServiceCode": "OV-5K",
+				"description": "Omvormer 5 kW",
+				"quantityOrdered": 2,
+				"unitOfMeasure": "EA",
+				"unitPrice": 74000,
+				"currency": "EUR",
+				"lineTotal": 148000,
+				"vatRate": 2100,
+				"vatAmount": 31080,
+				"costCenter": "CC-310",
+				"projectCode": "GVR",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkoopregel-gvr-panelen-3",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-gvr-panelen.id}}",
+				"lineNumber": 3,
+				"productOrServiceCode": "MS-PLAT",
+				"description": "Montagesysteem plat dak, per paneel",
+				"quantityOrdered": 28,
+				"unitOfMeasure": "EA",
+				"unitPrice": 2150,
+				"currency": "EUR",
+				"lineTotal": 60200,
+				"vatRate": 2100,
+				"vatAmount": 12642,
+				"costCenter": "CC-310",
+				"projectCode": "GVR",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkooporder-hvk-blok-b",
+			"register": "shillinq",
+			"schema": "PurchaseOrder",
+			"data": {
+				"poNumber": "IO-2026-0063",
+				"supplierId": "{{object:zw-leverancier-warmtebron.id}}",
+				"requester": "{{cast:ilse.uid}}",
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"currency": "EUR",
+				"paymentTerms": "30 dagen",
+				"expectedDeliveryDate": "{{date:12}}",
+				"deliveryAddress": "Ambachtsweg 8, 2999 CK Zuiddrecht",
+				"totalExclVat": 8418000,
+				"totalVat": 1767780,
+				"totalInclVat": 10185780,
+				"statusCode": "draft",
+				"administrationId": "ADM-001",
+				"approvalChain": [
+					{
+						"userId": "{{cast:marloes.uid}}",
+						"decision": "pending"
+					}
+				]
+			}
+		},
+		{
+			"key": "zw-inkoopregel-hvk-blok-b-1",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-hvk-blok-b.id}}",
+				"lineNumber": 1,
+				"productOrServiceCode": "WP-LW8",
+				"description": "Lucht-water warmtepomp 8 kW",
+				"quantityOrdered": 12,
+				"unitOfMeasure": "EA",
+				"unitPrice": 612000,
+				"currency": "EUR",
+				"lineTotal": 7344000,
+				"vatRate": 2100,
+				"vatAmount": 1542240,
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkoopregel-hvk-blok-b-2",
+			"register": "shillinq",
+			"schema": "PurchaseOrderLine",
+			"data": {
+				"poId": "{{object:zw-inkooporder-hvk-blok-b.id}}",
+				"lineNumber": 2,
+				"productOrServiceCode": "BV-200",
+				"description": "Boilervat 200 liter",
+				"quantityOrdered": 12,
+				"unitOfMeasure": "EA",
+				"unitPrice": 89500,
+				"currency": "EUR",
+				"lineTotal": 1074000,
+				"vatRate": 2100,
+				"vatAmount": 225540,
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"administrationId": "ADM-001"
+			}
+		},
+		{
+			"key": "zw-inkoopfactuur-warmtebron-blok-a",
+			"register": "shillinq",
+			"schema": "SupplierInvoice",
+			"data": {
+				"invoiceNumber": "WB-2026-11873",
+				"supplierId": "{{object:zw-leverancier-warmtebron.id}}",
+				"invoiceDate": "{{date:-8}}",
+				"dueDate": "{{date:22}}",
+				"totalExclVat": 8418000,
+				"totalVat": 1767780,
+				"totalInclVat": 10185780,
+				"currency": "EUR",
+				"costCenter": "CC-310",
+				"projectCode": "HVK",
+				"statusCode": "approved",
+				"administrationId": "ADM-001",
+				"payeeIban": "NL00DEMO0000003001",
+				"matchedPoIds": [
+					"{{object:zw-inkooporder-hvk-blok-a.id}}"
+				],
+				"lines": [
+					{
+						"lineNumber": 1,
+						"productCode": "WP-LW8",
+						"description": "Lucht-water warmtepomp 8 kW",
+						"quantity": 12,
+						"unitPrice": 612000,
+						"lineExtension": 7344000,
+						"vatRate": 21.0
+					},
+					{
+						"lineNumber": 2,
+						"productCode": "BV-200",
+						"description": "Boilervat 200 liter",
+						"quantity": 12,
+						"unitPrice": 89500,
+						"lineExtension": 1074000,
+						"vatRate": 21.0
+					}
+				]
+			}
+		},
+		{
+			"key": "zw-betaalrun-2026-49",
+			"register": "shillinq",
+			"schema": "PaymentRun",
+			"data": {
+				"runNumber": "2026-49",
+				"executionDate": "{{date:3}}",
+				"debtorAccountIban": "NL00DEMO0000001200",
+				"status": "draft",
+				"lifecycleState": "draft",
+				"totalAmount": 101857.8,
+				"currency": "EUR",
+				"administrationId": "ADM-001",
+				"paymentLines": [
+					{
+						"payeeId": "{{object:zw-leverancier-warmtebron.id}}",
+						"payeeName": "{{cast:warmtebron.officialName}}",
+						"creditorIban": "NL00DEMO0000003001",
+						"amount": 101857.8,
+						"apTransactionRef": "WB-2026-11873"
+					}
+				]
+			}
+		}
+	]
+}
