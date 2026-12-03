@@ -859,6 +859,9 @@ class PortalContributionProvider {
 					],
 					'display' => 'rows',
 					'titleFields' => ['invoiceNumber'],
+					// Titled by what it is for, as the board draws it; an invoice
+					// without lines keeps its number.
+					'titleTemplate' => '{invoiceLines.0.itemName}',
 					'amountField' => 'grossAmount',
 					'statusField' => 'lifecycleState',
 					'statusTones' => self::INVOICE_STATE_TONES,
