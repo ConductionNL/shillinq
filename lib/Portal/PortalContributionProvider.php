@@ -232,6 +232,27 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * An invoice row's sub line on the overview (portaliq's rows `subtitleTemplate`).
+	 *
+	 * @var string
+	 */
+	private const INVOICE_ROW_LINE = 'invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}';
+
+	/**
+	 * The sub line of an invoice nobody has to pay any more: no due date.
+	 *
+	 * @var string
+	 */
+	private const INVOICE_ROW_LINE_SETTLED = 'invoice {invoiceNumber} · {invoiceDate}';
+
+	/**
+	 * The lifecycle states of an invoice that asks for no payment.
+	 *
+	 * @var array<int, string>
+	 */
+	private const INVOICE_SETTLED_STATES = ['paid', 'written-off', 'cancelled', 'declined'];
+
+	/**
 	 * How much weight each state's pill carries: open asks for her, paid is done.
 	 *
 	 * @var array<string, string>
@@ -841,6 +862,10 @@ class PortalContributionProvider {
 					'amountField' => 'grossAmount',
 					'statusField' => 'lifecycleState',
 					'statusTones' => self::INVOICE_STATE_TONES,
+					// The sub line as board zuidwaard/PtOverview draws it: an open
+					// invoice says when to pay, a settled one only its date.
+					'subtitleTemplate' => self::INVOICE_ROW_LINE,
+					'subtitleTemplates' => array_fill_keys(self::INVOICE_SETTLED_STATES, self::INVOICE_ROW_LINE_SETTLED),
 					'hideWhenEmpty' => true,
 				],
 				[
