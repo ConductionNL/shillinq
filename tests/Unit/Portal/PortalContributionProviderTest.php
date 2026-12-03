@@ -215,7 +215,9 @@ class PortalContributionProviderTest extends TestCase {
 		foreach ($groups as $audience => $group) {
 			$manifest = $this->provider->getContribution(['audience' => $audience]);
 			$this->assertSame($group, $manifest['label'], $audience);
-			$this->assertSame(array_column($manifest['collections'], 'id'), array_column($manifest['pages'], 'id'), $audience);
+			// The pages beside the per-collection ones: the customer's invoices on the overview.
+			$listPages = array_values(array_filter($manifest['pages'], static fn (array $page): bool => ($page['homeSection'] ?? false) !== true));
+			$this->assertSame(array_column($manifest['collections'], 'id'), array_column($listPages, 'id'), $audience);
 			foreach ($manifest['collections'] as $collection) {
 				// A page per collection holds only while every collection is listable.
 				$this->assertTrue($collection['listable'], $collection['id']);
@@ -223,7 +225,7 @@ class PortalContributionProviderTest extends TestCase {
 
 
 			$labels = [];
-			foreach ($manifest['pages'] as $page) {
+			foreach ($listPages as $page) {
 				$this->assertSame($group, $page['group'], $page['id']);
 				$this->assertSame(
 					[['type' => 'collection', 'collection' => $page['id']], ['type' => 'detail', 'collection' => $page['id']]],
@@ -245,6 +247,37 @@ class PortalContributionProviderTest extends TestCase {
 			}
 		}//end foreach
 	}//end testEveryPageHasAGroupAndEveryLabelIsDutch()
+
+	/**
+	 * Only the customer reads her latest invoices on the overview: a
+	 * homeSection page over salesInvoices, out of the menu, with the amount
+	 * and the state in words (board zuidwaard/PtOverview, Facturen).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-her-latest-invoices-on-the-portals-overview-req-spc-024
+	 */
+	public function testTheCustomerReadsHerInvoicesOnTheOverview(): void {
+		$manifest = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
+		$sections = array_values(array_filter($manifest['pages'], static fn (array $page): bool => ($page['homeSection'] ?? false) === true));
+		$this->assertCount(1, $sections);
+		$this->assertFalse($sections[0]['menu']);
+		$this->assertArrayNotHasKey('home', $sections[0], 'the planner opens the overview; shillinq only adds to it');
+
+		[$rows, $cta] = $sections[0]['blocks'];
+		$this->assertSame(['salesInvoices', 'rows', 'grossAmount', 'lifecycleState', 'Facturen'], [$rows['collection'], $rows['display'], $rows['amountField'], $rows['statusField'], $rows['label']]);
+		$this->assertSame(['cta', 'salesInvoices', 'Alle facturen'], [$cta['type'], $cta['page'], $cta['label']]);
+
+		$byId = array_column($manifest['collections'], null, 'id');
+		$this->assertContains('grossAmount', $byId['salesInvoices']['fields'], 'the amount is projected');
+		$labels = $byId['salesInvoices']['fieldConfigs']['lifecycleState']['valueLabels'];
+		$this->assertSame(['Open', 'Betaald', 'Te laat'], [$labels['issued'], $labels['paid'], $labels['overdue']]);
+
+		foreach (['supplier', 'accountant', 'parent', 'employer'] as $audience) {
+			$pages = $this->provider->getContribution(['audience' => $audience])['pages'];
+			$this->assertSame([], array_filter($pages, static fn (array $page): bool => ($page['homeSection'] ?? false) === true), $audience);
+		}
+	}//end testTheCustomerReadsHerInvoicesOnTheOverview()
 
 	/**
 	 * The customer manifest carries the five Wave-1 collections plus the two

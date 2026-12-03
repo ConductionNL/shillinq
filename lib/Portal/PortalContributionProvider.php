@@ -200,6 +200,36 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * An invoice's lifecycle state in the customer's words.
+	 *
+	 * @var array<string, string>
+	 */
+	private const INVOICE_STATE_LABELS = [
+		'draft' => 'Concept',
+		'awaiting-approval' => 'Concept',
+		'approved' => 'Concept',
+		'issued' => 'Open',
+		'overdue' => 'Te laat',
+		'disputed' => 'In behandeling',
+		'paid' => 'Betaald',
+		'written-off' => 'Afgeboekt',
+		'cancelled' => 'Vervallen',
+		'declined' => 'Afgewezen',
+	];
+
+	/**
+	 * How much weight each state's pill carries: open asks for her, paid is done.
+	 *
+	 * @var array<string, string>
+	 */
+	private const INVOICE_STATE_TONES = [
+		'issued' => 'warning',
+		'overdue' => 'error',
+		'disputed' => 'warning',
+		'paid' => 'success',
+	];
+
+	/**
 	 * The PaymentRequest fields a customer reads on an invoice's payment request, in the list and on the detail card.
 	 *
 	 * @var array<int, string>
@@ -354,6 +384,9 @@ class PortalContributionProvider {
 				'detail' => [
 					'layout' => 'card',
 					'fields' => self::SALES_INVOICE_FIELDS,
+				],
+				'fieldConfigs' => [
+					'lifecycleState' => ['valueLabels' => self::INVOICE_STATE_LABELS],
 				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',
@@ -723,9 +756,59 @@ class PortalContributionProvider {
 		}
 
 		$manifest['pages'] = $this->pagesFor(collections: $manifest['collections'], group: (string)$manifest['label']);
+		if ($audience === 'customer') {
+			$manifest['pages'][] = $this->invoicesOnOverview(group: (string)$manifest['label']);
+		}
 
 		return $manifest;
 	}//end getContribution()
+
+	/**
+	 * The customer's latest invoices as a card on the portal's overview.
+	 *
+	 * A `homeSection` page (portaliq's contract): its blocks follow the home
+	 * page another app opens /mijn with, so a customer reads her invoices
+	 * under her project without a second overview. Out of the menu; the full
+	 * list stays on the salesInvoices page the card links to.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-her-latest-invoices-on-the-portals-overview-req-spc-024
+	 */
+	private function invoicesOnOverview(string $group): array {
+		return [
+			'id' => 'invoicesOnOverview',
+			'label' => 'Facturen op het overzicht',
+			'group' => $group,
+			'homeSection' => true,
+			'menu' => false,
+			'blocks' => [
+				[
+					'type' => 'collection',
+					'collection' => 'salesInvoices',
+					'label' => 'Facturen',
+					'limit' => 3,
+					'sort' => [
+						'field' => 'invoiceDate',
+						'direction' => 'desc',
+					],
+					'display' => 'rows',
+					'titleFields' => ['invoiceNumber'],
+					'amountField' => 'grossAmount',
+					'statusField' => 'lifecycleState',
+					'statusTones' => self::INVOICE_STATE_TONES,
+					'hideWhenEmpty' => true,
+				],
+				[
+					'type' => 'cta',
+					'page' => 'salesInvoices',
+					'label' => 'Alle facturen',
+				],
+			],
+		];
+	}//end invoicesOnOverview()
 
 	/**
 	 * One page per collection, under the audience's menu group.
