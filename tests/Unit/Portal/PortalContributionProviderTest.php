@@ -53,12 +53,15 @@ namespace OCA\Shillinq\Tests\Unit\Portal;
 use OCA\Shillinq\Portal\PortalContributionProvider;
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/CatalogueFactory.php';
+
 /**
  * Tests for PortalContributionProvider.
  *
  * @spec openspec/changes/portal-contribution/tasks.md#task-3
  */
 class PortalContributionProviderTest extends TestCase {
+	use CatalogueFactory;
 
 	/**
 	 * The provider under test.
@@ -127,12 +130,13 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->provider = new PortalContributionProvider();
+		// As a Dutch portal reads it: shillinq's nl catalogue translates the words.
+		$this->provider = new PortalContributionProvider(l10nFactory: $this->catalogueFactory(language: 'nl'));
 
 	}//end setUp()
 
 	/**
-	 * The class is plain: no interfaces, no parent, no constructor deps.
+	 * The class is plain: no interfaces, no parent, no required constructor deps.
 	 *
 	 * @return void
 	 */
@@ -141,7 +145,9 @@ class PortalContributionProviderTest extends TestCase {
 
 		$this->assertSame([], $reflection->getInterfaceNames());
 		$this->assertFalse($reflection->getParentClass());
-		$this->assertNull($reflection->getConstructor());
+		foreach (($reflection->getConstructor()?->getParameters() ?? []) as $parameter) {
+			$this->assertTrue($parameter->isOptional(), 'no required constructor dependencies');
+		}
 
 	}//end testClassIsPlainAndDependencyFree()
 
