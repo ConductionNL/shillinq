@@ -8918,7 +8918,8 @@ OC.L10N.register(
         "No longer due": "Vervallen",
         "Turned down": "Afgewezen",
         "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
-        "invoice {invoiceNumber} · {invoiceDate}": "factuur {invoiceNumber} · {invoiceDate}"
+        "invoice {invoiceNumber} · {invoiceDate}": "factuur {invoiceNumber} · {invoiceDate}",
+        "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.": "Wat de meterstand kost exclusief btw in euro, gezet bij het waarderen tegen het tariefplan. Negatief voor een creditregel, zoals een terugbetaling op een gefactureerde maand."
     },
     "nplurals=2; plural=(n != 1);"
 )

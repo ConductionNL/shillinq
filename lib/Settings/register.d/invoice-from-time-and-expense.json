@@ -323,7 +323,7 @@
         },
         "slug": "BillableInvoiceLine",
         "icon": "FormatListBulletedSquare",
-        "version": "0.2.0",
+        "version": "0.3.0",
         "title": "Billable Invoice Line",
         "description": "Single line item on a BillableInvoice. sourceType identifies the originating record (time_entry, expense, retainer_charge, fixed_fee, manual). rateApplied snapshots the applicable RateCard rate so historical invoices preserve their original rates if the rate card is later amended (D2). modelSpecificFields carries milestone/retainer-month metadata when applicable.",
         "x-schema-org": "schema:Service",
@@ -417,8 +417,7 @@
           "costAmount": {
             "type": "number",
             "multipleOf": 0.01,
-            "minimum": 0,
-            "description": "Final line cost in euros after rate × units × (1 + markup/100). Persisted as integer cents in services for exact arithmetic.",
+            "description": "Final line cost in euros after rate × units × (1 + markup/100). Persisted as integer cents in services for exact arithmetic. Negative on a credit line, such as a refund; the invoice total stays at or above zero.",
             "example": 6000.0,
             "title": "Cost Amount"
           },
@@ -442,8 +441,7 @@
           "vatAmount": {
             "type": "number",
             "multipleOf": 0.01,
-            "minimum": 0,
-            "description": "VAT amount in euros (= costAmount × vatRate / 100, rounded to €0.01 with bankers' rounding).",
+            "description": "VAT amount in euros (= costAmount × vatRate / 100, rounded to €0.01 with bankers' rounding). Negative on a credit line.",
             "example": 1260.0,
             "title": "VAT Amount"
           },

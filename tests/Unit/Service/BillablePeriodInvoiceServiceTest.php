@@ -258,6 +258,53 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 	}//end testAnUnpricedLineRefusesTheWholeMonth()
 
 	/**
+	 * A refund arrives as a line with a negative unit price and lands as a
+	 * credit line on the same month's invoice, on its own flat plan.
+	 *
+	 * @return void
+	 */
+	public function testARefundLineIsACreditLineOnTheMonth(): void {
+		$store = $this->storeWithCustomer();
+		$event = $this->event(
+			lines: [
+				['description' => 'case.created', 'quantity' => 12, 'unitPrice' => 0.5],
+				['description' => 'case_refund', 'quantity' => 1, 'unitPrice' => -1.20],
+			]
+		);
+
+		$this->service(store: $store)->invoicePeriod(event: $event);
+
+		$this->assertTrue($event->isHandled(), (string)$event->getError());
+		$this->assertCount(2, $this->drafted[0]->meterReadingIds);
+		$plans = $store->setSchema('UsageRatePlan')->findAll();
+		$this->assertSame([50, -120], array_column($plans, 'unitPriceCents'));
+		$readings = $store->setSchema('MeterReading')->findAll();
+		$this->assertSame([6.0, -1.2], array_column($readings, 'ratedAmount'));
+	}//end testARefundLineIsACreditLineOnTheMonth()
+
+	/**
+	 * A month whose lines add up below zero is refused before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testAMonthBelowZeroIsRefused(): void {
+		$store = $this->storeWithCustomer();
+		$event = $this->event(
+			lines: [
+				['description' => 'case.created', 'quantity' => 1, 'unitPrice' => 0.5],
+				['description' => 'case_refund', 'quantity' => 1, 'unitPrice' => -1.20],
+			]
+		);
+
+		$this->service(store: $store)->invoicePeriod(event: $event);
+
+		$this->assertFalse($event->isHandled());
+		$this->assertSame('The lines add up to -0.70 EUR, below zero; shillinq drafts no negative invoice for a month.', $event->getError());
+		$this->assertSame([], $store->setSchema('UsageRatePlan')->findAll());
+		$this->assertSame([], $this->drafted);
+	}//end testAMonthBelowZeroIsRefused()
+
+	/**
 	 * A period that is not a month, and a request without lines, are refused.
 	 *
 	 * @return void

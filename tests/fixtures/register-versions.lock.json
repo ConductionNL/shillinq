@@ -264,6 +264,10 @@
         {
             "appVersion": "0.5.29-unstable.20261130150800",
             "versionsSha256": "73dad768ba5d72f0546774a0c869d819ff44a7718d3660c79f30d09e45599bb4"
+        },
+        {
+            "appVersion": "0.5.31-unstable.20261204034930",
+            "versionsSha256": "39afa373f86d976d4d9050c7e115fba81e2a6d4345d783fca07f979ec4e70713"
         }
     ],
     "versions": {
@@ -327,7 +331,7 @@
         "schema:Bevinding": "0.1.0",
         "schema:BezwaarBeroep": "0.1.0",
         "schema:BillableInvoice": "0.2.0",
-        "schema:BillableInvoiceLine": "0.2.0",
+        "schema:BillableInvoiceLine": "0.3.0",
         "schema:BlanketOrder": "0.1.0",
         "schema:Booking": "0.1.0",
         "schema:BookingCancellation": "0.1.0",
@@ -596,7 +600,7 @@
         "schema:MaterieleVasteActiva": "0.1.0",
         "schema:MeerjarenBudget": "0.1.0",
         "schema:Meerjarenraming": "0.1.0",
-        "schema:MeterReading": "0.3.0",
+        "schema:MeterReading": "0.4.0",
         "schema:MileageEntry": "0.1.2",
         "schema:MileageRate": "0.1.0",
         "schema:MilieulijstCode": "0.1.0",
@@ -770,7 +774,7 @@
         "schema:UrenPrognose": "0.1.0",
         "schema:UrenRegistratie": "0.1.0",
         "schema:UrencriteriumYear": "0.1.0",
-        "schema:UsageRatePlan": "0.1.0",
+        "schema:UsageRatePlan": "0.2.0",
         "schema:VATAuditRecord": "0.1.0",
         "schema:VATDeclaration": "0.2.0",
         "schema:VATGLAccounts": "0.1.0",
