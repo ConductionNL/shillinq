@@ -22,8 +22,8 @@
  *
  * Every refusal is written on the event, never thrown, so the asking app can
  * record why no invoice exists. Nothing is written before every check passed.
- * A line with a negative unit price is a credit line (a refund) on the same
- * invoice; a month whose lines add up below zero is refused.
+ * A line with a negative unit price or quantity is a credit line (a refund)
+ * on the same invoice; a month whose lines add up below zero is refused.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -234,17 +234,26 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 			$description = 'usage';
 		}
 
+		// A credit may arrive as a negative quantity or as a negative price; it
+		// is stored one way: a positive quantity at a negative unit price.
+		$quantity  = (float)$line['quantity'];
+		$unitPrice = (float)$line['unitPrice'];
+		if ($quantity < 0.0) {
+			$quantity  = -$quantity;
+			$unitPrice = -$unitPrice;
+		}
+
 		return [
 			'description'    => $description,
-			'quantity'       => (float)$line['quantity'],
-			'unitPriceCents' => (int)round(((float)$line['unitPrice']) * 100),
+			'quantity'       => $quantity,
+			'unitPriceCents' => (int)round($unitPrice * 100),
 		];
 	}//end normaliseLine()
 
 	/**
-	 * Refuse a line without a readable positive quantity and a readable unit
-	 * price, or in another currency than EUR. A negative unit price is a credit
-	 * line and is read like any other.
+	 * Refuse a line without a readable, non-zero quantity and a readable unit
+	 * price, or in another currency than EUR. A negative quantity or a negative
+	 * unit price is a credit line and is read like any other.
 	 *
 	 * @param int                  $index The line's position (0-based).
 	 * @param array<string, mixed> $line  The event's line.
@@ -257,7 +266,7 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 		$quantity  = ($line['quantity'] ?? null);
 		$unitPrice = ($line['unitPrice'] ?? null);
 		$currency  = strtoupper((string)($line['currency'] ?? self::CURRENCY));
-		if (is_numeric($quantity) === false || is_numeric($unitPrice) === false || (float)$quantity <= 0.0) {
+		if (is_numeric($quantity) === false || is_numeric($unitPrice) === false || (float)$quantity === 0.0) {
 			throw new InvalidArgumentException(sprintf('Line %d has no readable quantity or unit price.', ($index + 1)));
 		}
 

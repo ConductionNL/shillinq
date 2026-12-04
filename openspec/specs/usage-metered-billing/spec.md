@@ -142,8 +142,8 @@ customer's administration. Each line SHALL become a `MeterReading` rated by a fl
 reference and period with the same lines SHALL answer with the invoice already drafted; with
 different lines it SHALL be refused. When no customer or more than one customer carries the
 reference, or a line has no readable quantity or unit price, shillinq SHALL refuse on the event
-with a reason and write nothing. A line with a negative unit price (a refund) SHALL become a
-credit line on the same invoice, rated by a flat `UsageRatePlan` at that negative price; when the
+with a reason and write nothing. A line with a negative unit price or a negative quantity (a refund) SHALL become a
+credit line on the same invoice, stored as a positive quantity on a flat `UsageRatePlan` at a negative price; when the
 month's lines add up below zero, shillinq SHALL refuse on the event with a reason and write
 nothing.
 
