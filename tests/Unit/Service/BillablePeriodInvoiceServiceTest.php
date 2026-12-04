@@ -283,6 +283,33 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 	}//end testARefundLineIsACreditLineOnTheMonth()
 
 	/**
+	 * A refund sent as a negative quantity at a positive price is stored the
+	 * same way: a positive quantity on a negative plan; a zero quantity is refused.
+	 *
+	 * @return void
+	 */
+	public function testANegativeQuantityIsACreditLineToo(): void {
+		$store = $this->storeWithCustomer();
+		$event = $this->event(
+			lines: [
+				['description' => 'case.created', 'quantity' => 12, 'unitPrice' => 0.5],
+				['description' => 'case_refund', 'quantity' => -1, 'unitPrice' => 1.20],
+			]
+		);
+		$zero  = $this->event(lines: [['description' => 'case.created', 'quantity' => 0, 'unitPrice' => 0.5]]);
+
+		$this->service(store: $store)->invoicePeriod(event: $event);
+		$this->service(store: $this->storeWithCustomer())->invoicePeriod(event: $zero);
+
+		$this->assertTrue($event->isHandled(), (string)$event->getError());
+		$this->assertSame([50, -120], array_column($store->setSchema('UsageRatePlan')->findAll(), 'unitPriceCents'));
+		$readings = $store->setSchema('MeterReading')->findAll();
+		$this->assertSame([12.0, 1.0], array_column($readings, 'quantity'));
+		$this->assertSame([6.0, -1.2], array_column($readings, 'ratedAmount'));
+		$this->assertSame('Line 1 has no readable quantity or unit price.', $zero->getError());
+	}//end testANegativeQuantityIsACreditLineToo()
+
+	/**
 	 * A month whose lines add up below zero is refused before anything is written.
 	 *
 	 * @return void
