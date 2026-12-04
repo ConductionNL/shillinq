@@ -22,6 +22,8 @@
  *
  * Every refusal is written on the event, never thrown, so the asking app can
  * record why no invoice exists. Nothing is written before every check passed.
+ * A line with a negative unit price is a credit line (a refund) on the same
+ * invoice; a month whose lines add up below zero is refused.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -188,7 +190,7 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 	 *
 	 * @return array<int, array{description:string, quantity:float, unitPriceCents:int}>
 	 *
-	 * @throws InvalidArgumentException When there is no line or a line cannot be priced.
+	 * @throws InvalidArgumentException When there is no line, a line cannot be priced or the lines add up below zero.
 	 */
 	private function normaliseLines(array $lines): array {
 		if ($lines === []) {
@@ -196,8 +198,19 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 		}
 
 		$normalised = [];
+		$totalCents = 0.0;
 		foreach ($lines as $index => $line) {
-			$normalised[] = $this->normaliseLine(index: $index, line: $line);
+			$read        = $this->normaliseLine(index: $index, line: $line);
+			$totalCents += ($read['quantity'] * $read['unitPriceCents']);
+			$normalised[] = $read;
+		}
+
+		// A line with a negative unit price is a credit line (a refund) on the
+		// same invoice; the month as a whole may not fall below zero.
+		if ($totalCents < 0.0) {
+			throw new InvalidArgumentException(
+				sprintf('The lines add up to %.2f EUR, below zero; shillinq drafts no negative invoice for a month.', ($totalCents / 100))
+			);
 		}
 
 		return $normalised;
@@ -229,8 +242,9 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 	}//end normaliseLine()
 
 	/**
-	 * Refuse a line without a readable positive quantity and unit price, or
-	 * in another currency than EUR.
+	 * Refuse a line without a readable positive quantity and a readable unit
+	 * price, or in another currency than EUR. A negative unit price is a credit
+	 * line and is read like any other.
 	 *
 	 * @param int                  $index The line's position (0-based).
 	 * @param array<string, mixed> $line  The event's line.

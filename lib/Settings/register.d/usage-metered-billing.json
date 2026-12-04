@@ -36,7 +36,7 @@
                 },
                 "slug": "UsageRatePlan",
                 "icon": "Gauge",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "title": "Usage Rate Plan",
                 "description": "Price book for consumption-based billing. A plan rates a metered resource either `flat` (quantity x unitPriceCents) or `graduated` (the quantity is split across ascending tiers, each slice priced at its tier unitPriceCents; the final tier's upTo is null and catches all remaining volume). Declares the VAT rate and revenue account so a rated line flows straight into the existing invoice pipeline.",
                 "x-schema-org": "schema:PriceSpecification",
@@ -87,9 +87,8 @@
                     },
                     "unitPriceCents": {
                         "type": "integer",
-                        "minimum": 0,
                         "nullable": true,
-                        "description": "Flat price per unit in integer cents. Required when ratingMethod=flat; ignored for graduated.",
+                        "description": "Flat price per unit in integer cents. Required when ratingMethod=flat; ignored for graduated. A negative price prices a credit line, such as a refund on a billed month.",
                         "example": 5,
                         "title": "Unit Price Cents"
                     },
@@ -178,7 +177,7 @@
                 },
                 "slug": "MeterReading",
                 "icon": "Counter",
-                "version": "0.3.0",
+                "version": "0.4.0",
                 "title": "Meter Reading",
                 "description": "A metered quantity of a resource consumed by a customer over a billing period. Rated by UsageRatingCalculator against its UsageRatePlan into a BillableInvoiceLine through the existing invoice pipeline. Lifecycle: unrated -> rated -> invoiced so a reading is never double-billed.",
                 "x-schema-org": "schema:QuantitativeValue",
@@ -241,9 +240,8 @@
                     },
                     "ratedAmount": {
                         "type": "number",
-                        "minimum": 0,
                         "nullable": true,
-                        "description": "What the reading costs before VAT in euros, set when it is rated against its rate plan.",
+                        "description": "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.",
                         "example": 30.0,
                         "title": "Rated amount"
                     },

@@ -142,7 +142,10 @@ customer's administration. Each line SHALL become a `MeterReading` rated by a fl
 reference and period with the same lines SHALL answer with the invoice already drafted; with
 different lines it SHALL be refused. When no customer or more than one customer carries the
 reference, or a line has no readable quantity or unit price, shillinq SHALL refuse on the event
-with a reason and write nothing.
+with a reason and write nothing. A line with a negative unit price (a refund) SHALL become a
+credit line on the same invoice, rated by a flat `UsageRatePlan` at that negative price; when the
+month's lines add up below zero, shillinq SHALL refuse on the event with a reason and write
+nothing.
 
 #### Scenario: A tenant month becomes a draft invoice
 
@@ -152,6 +155,23 @@ with a reason and write nothing.
 - **AND** the event SHALL be accepted with that invoice's id and number
 
 @e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.
+
+#### Scenario: A refund is a credit line on the month
+
+- **GIVEN** customer `cust-9001` in administration `adm-1` carries `externalReference` `t-42`
+- **WHEN** dossiq raises the event for `t-42` with a line of 12 at EUR 0.50 and a `case_refund` line of 1 at EUR -1.20
+- **THEN** shillinq SHALL draft one usage invoice with two lines, the refund as a line of EUR -1.20 and its VAT
+- **AND** the invoice net SHALL be EUR 4.80
+
+@e2e exclude A same-process event between two apps has no browser surface; covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and tests/Unit/Service/MeteredInvoiceGenerationTest.php.
+
+#### Scenario: A month below zero
+
+- **WHEN** dossiq raises an event whose lines add up below zero
+- **THEN** the event SHALL be refused naming the total
+- **AND** nothing SHALL be written
+
+@e2e exclude A same-process event between two apps has no browser surface; covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php.
 
 #### Scenario: The same month twice
 
