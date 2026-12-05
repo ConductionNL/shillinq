@@ -143,6 +143,7 @@
 				"customerId": "DEB-2017",
 				"legalName": "{{cast:wilma.displayName}}",
 				"email": "{{cast:wilma.email}}",
+				"telephone": "06 1234 5678",
 				"administrationId": "ADM-001",
 				"lifecycleState": "active",
 				"address": {

@@ -407,6 +407,46 @@
                 }
             },
             {
+                "id": "myContact",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Contactgegevens",
+                "listable": false,
+                "fields": [
+                    "legalName",
+                    "email",
+                    "telephone",
+                    "address",
+                    "language"
+                ],
+                "fieldConfigs": {
+                    "legalName": {
+                        "label": "Naam"
+                    },
+                    "email": {
+                        "label": "E-mailadres"
+                    },
+                    "telephone": {
+                        "label": "Telefoon"
+                    },
+                    "address": {
+                        "label": "Adres",
+                        "format": "address"
+                    },
+                    "language": {
+                        "label": "Taal",
+                        "valueLabels": {
+                            "nl": "Nederlands",
+                            "en": "Engels",
+                            "de": "Duits",
+                            "fr": "Frans"
+                        }
+                    }
+                }
+            },
+            {
                 "id": "myBilling",
                 "register": "shillinq",
                 "schema": "CustomerMaster",
@@ -684,6 +724,23 @@
                         "type": "cta",
                         "page": "salesInvoices",
                         "label": "Alle facturen"
+                    }
+                ]
+            },
+            {
+                "id": "contactOnDetails",
+                "label": "Contactgegevens",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "record": {
+                    "collection": "myContact"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myContact",
+                        "label": "Contactgegevens"
                     }
                 ]
             },

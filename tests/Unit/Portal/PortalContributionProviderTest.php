@@ -227,7 +227,7 @@ class PortalContributionProviderTest extends TestCase {
 			$listable = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['listable'] === true));
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page.
-			$this->assertSame($audience === 'customer' ? ['myBilling'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
+			$this->assertSame($audience === 'customer' ? ['myContact', 'myBilling'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
 			$labels = [];
@@ -313,6 +313,7 @@ class PortalContributionProviderTest extends TestCase {
 			'paymentRequests' => ['PaymentRequest', 'invoiceReference', 'customerMasterId'],
 			'requestPayments' => ['PaymentRequest', 'customerId', 'customerMasterId'],
 			'subscriptions' => ['RecurringInvoiceProfile', 'customerMasterId', 'customerMasterId'],
+			'myContact' => ['CustomerMaster', 'id', 'customerMasterId'],
 			'myBilling' => ['CustomerMaster', 'id', 'customerMasterId'],
 		];
 
@@ -325,7 +326,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame($scopeField, $collection['scopeField'], $collection['id']);
 			$this->assertSame($scopeClaim, $collection['scopeClaim'], $collection['id']);
 			// The debtor record itself is read on Mijn gegevens, never as a list.
-			$this->assertSame($collection['id'] !== 'myBilling', $collection['listable'], $collection['id']);
+			$this->assertSame(in_array($collection['id'], ['myContact', 'myBilling'], true) === false, $collection['listable'], $collection['id']);
 			$this->assertNotSame('', $collection['label'], $collection['id']);
 		}
 
@@ -335,6 +336,12 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertTrue($page['detailsSection']);
 		$this->assertFalse($page['menu']);
 		$this->assertSame(['collection' => 'myBilling'], $page['record']);
+		$contact = array_column($manifest['collections'], null, 'id')['myContact'];
+		$this->assertSame(['legalName', 'email', 'telephone', 'address', 'language'], $contact['fields'], 'only what Contact shows');
+		$this->assertSame('address', $contact['fieldConfigs']['address']['format']);
+		$page = array_column($manifest['pages'], null, 'id')['contactOnDetails'];
+		$this->assertTrue($page['detailsSection']);
+		$this->assertSame(['collection' => 'myContact'], $page['record']);
 
 	}//end testCustomerManifestShape()
 
@@ -665,7 +672,7 @@ class PortalContributionProviderTest extends TestCase {
 		// Wave-1 customer collections stay first and in order; the two Wave-2
 		// AR surfaces are appended after them, then the subscriptions (REQ-SCX-003).
 		$this->assertSame(
-			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myBilling'],
+			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myContact', 'myBilling'],
 			array_column($customer['collections'], 'id')
 		);
 
