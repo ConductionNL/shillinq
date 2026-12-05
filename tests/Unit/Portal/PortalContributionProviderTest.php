@@ -333,11 +333,11 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$billing = array_column($manifest['collections'], null, 'id')['myBilling'];
-		$this->assertSame(['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'], $billing['fields'], 'only what Betalen en facturen shows');
+		$this->assertSame(expected: ['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'], actual: $billing['fields'], message: 'only what Betalen en facturen shows');
 		// The holder fills the account's line (board zuidwaard/PtAccount), no row of its own.
-		$this->assertSame(['deliveryMethod', 'iban', 'paymentTermDays'], $billing['detail']['fields']);
-		$this->assertSame('iban', $billing['fieldConfigs']['iban']['format']);
-		$this->assertSame('{value} · {ibanHolder}', $billing['fieldConfigs']['iban']['template']);
+		$this->assertSame(expected: ['deliveryMethod', 'iban', 'paymentTermDays'], actual: $billing['detail']['fields']);
+		$this->assertSame(expected: 'iban', actual: $billing['fieldConfigs']['iban']['format']);
+		$this->assertSame(expected: '{value} · {ibanHolder}', actual: $billing['fieldConfigs']['iban']['template']);
 		$page = array_column($manifest['pages'], null, 'id')['billingOnDetails'];
 		$this->assertTrue($page['detailsSection']);
 		$this->assertFalse($page['menu']);
