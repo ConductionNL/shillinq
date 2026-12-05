@@ -180,6 +180,14 @@ class InvoiceDocumentsTest extends TestCase {
 				['type' => 'collection', 'collection' => 'salesInvoices'],
 				['type' => 'detail', 'collection' => 'salesInvoices'],
 				['type' => 'documents', 'collection' => 'salesInvoices', 'label' => 'Documents'],
+				[
+					'type' => 'documents',
+					'collection' => 'salesInvoices',
+					'label' => 'Proofs of payment',
+					'eachRecord' => true,
+					'together' => true,
+					'rowWhen' => ['field' => 'lifecycleState', 'in' => ['paid']],
+				],
 			],
 			$pages['salesInvoices']['blocks']
 		);

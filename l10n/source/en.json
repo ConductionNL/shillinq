@@ -6769,6 +6769,7 @@
         "Paid so far": "Paid so far",
         "Still to pay": "Still to pay",
         "Rather transfer it yourself?": "Rather transfer it yourself?",
+        "Proofs of payment": "Proofs of payment",
         "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.",
         "Accounting standard": "Accounting standard",
         "Payment and invoices": "Payment and invoices",

@@ -236,7 +236,18 @@ class PortalContributionProviderTest extends TestCase {
 				// A collection with papers lists them under its detail.
 				$papers = [];
 				if ($page['id'] === 'salesInvoices' && in_array($audience, ['customer', 'parent', 'employer'], true) === true) {
-					$papers = [['type' => 'documents', 'collection' => $page['id'], 'label' => 'Documenten']];
+					// And the papers of the paid invoices in one card (board zuidwaard/PtInvoices).
+					$papers = [
+						['type' => 'documents', 'collection' => $page['id'], 'label' => 'Documenten'],
+						[
+							'type' => 'documents',
+							'collection' => $page['id'],
+							'label' => 'Betaalbewijzen',
+							'eachRecord' => true,
+							'together' => true,
+							'rowWhen' => ['field' => 'lifecycleState', 'in' => ['paid']],
+						],
+					];
 				}
 
 				$this->assertSame(
