@@ -407,6 +407,19 @@
                 }
             },
             {
+                "id": "myCustomerLine",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Klantnummer",
+                "listable": false,
+                "fields": [
+                    "customerSince",
+                    "customerNumber"
+                ]
+            },
+            {
                 "id": "myContact",
                 "register": "shillinq",
                 "schema": "CustomerMaster",
@@ -418,6 +431,7 @@
                     "legalName",
                     "email",
                     "telephone",
+                    "contactPreference",
                     "address",
                     "language"
                 ],
@@ -430,6 +444,9 @@
                     },
                     "telephone": {
                         "label": "Telefoon"
+                    },
+                    "contactPreference": {
+                        "label": "Liefst bereikbaar"
                     },
                     "address": {
                         "label": "Adres",
@@ -797,6 +814,26 @@
                         "type": "cta",
                         "page": "salesInvoices",
                         "label": "Alle facturen"
+                    }
+                ]
+            },
+            {
+                "id": "customerLineOnDetails",
+                "label": "Klantnummer",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "detailsLead": true,
+                "menu": false,
+                "record": {
+                    "collection": "myCustomerLine"
+                },
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "template": "Klant sinds {customerSince} · klantnummer {customerNumber}",
+                        "months": [
+                            "customerSince"
+                        ]
                     }
                 ]
             },

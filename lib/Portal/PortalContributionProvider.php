@@ -421,7 +421,7 @@ class PortalContributionProvider {
 	 */
 	/**
 	 * How Zuidwaard reaches the customer: the name, e-mail address, phone,
-	 * address and language on her own debtor record, read by its id from the
+	 * how she is best reached, address and language on her own debtor record, read by its id from the
 	 * customerMasterId claim (board zuidwaard/PtAccount 'Contact').
 	 *
 	 * @var array<string, mixed>
@@ -434,11 +434,12 @@ class PortalContributionProvider {
 		'scopeClaim' => 'customerMasterId',
 		'label' => 'Contact details',
 		'listable' => false,
-		'fields' => ['legalName', 'email', 'telephone', 'address', 'language'],
+		'fields' => ['legalName', 'email', 'telephone', 'contactPreference', 'address', 'language'],
 		'fieldConfigs' => [
 			'legalName' => ['label' => 'Name'],
 			'email' => ['label' => 'Email address'],
 			'telephone' => ['label' => 'Telephone'],
+			'contactPreference' => ['label' => 'Best reached'],
 			'address' => [
 				'label' => 'Address',
 				'format' => 'address',
@@ -453,6 +454,24 @@ class PortalContributionProvider {
 				],
 			],
 		],
+	];
+
+	/**
+	 * Since when she is a customer and her customer number: her own debtor
+	 * record, read by its id from the customerMasterId claim, and only those
+	 * two fields (board zuidwaard/PtAccount, the line under Mijn gegevens).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CUSTOMER_LINE_COLLECTION = [
+		'id' => 'myCustomerLine',
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'id',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Customer number',
+		'listable' => false,
+		'fields' => ['customerSince', 'customerNumber'],
 	];
 
 	/**
@@ -1035,6 +1054,8 @@ class PortalContributionProvider {
 		$manifest['pages'] = $this->pagesFor(collections: $manifest['collections'], group: (string)$manifest['label']);
 		if ($audience === 'customer') {
 			$manifest['pages'][] = $this->invoicesOnOverview(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::CUSTOMER_LINE_COLLECTION;
+			$manifest['pages'][] = $this->customerLineOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::CONTACT_COLLECTION;
 			$manifest['pages'][] = $this->contactOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::BILLING_COLLECTION;
@@ -1128,6 +1149,38 @@ class PortalContributionProvider {
 			],
 		];
 	}//end invoicesOnOverview()
+
+	/**
+	 * The line that opens the portal's details page: since when she is a
+	 * customer and her customer number. A `detailsSection` page that leads
+	 * (`detailsLead`), the record page of `myCustomerLine`; a sentence whose
+	 * field is empty is left out by portaliq, so a debtor without either
+	 * reads no line.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-since-when-she-is-a-customer-and-her-customer-number
+	 */
+	private function customerLineOnDetails(string $group): array {
+		return [
+			'id' => 'customerLineOnDetails',
+			'label' => 'Customer number',
+			'group' => $group,
+			'detailsSection' => true,
+			'detailsLead' => true,
+			'menu' => false,
+			'record' => ['collection' => 'myCustomerLine'],
+			'blocks' => [
+				[
+					'type' => 'richText',
+					'template' => 'Customer since {customerSince} · customer number {customerNumber}',
+					'months' => ['customerSince'],
+				],
+			],
+		];
+	}//end customerLineOnDetails()
 
 	/**
 	 * How Zuidwaard reaches the customer, on the portal's details page: a

@@ -6783,6 +6783,8 @@
         "Contact details": "Contact details",
         "German": "German",
         "French": "French",
+        "Customer since {customerSince} · customer number {customerNumber}": "Customer since {customerSince} · customer number {customerNumber}",
+        "Best reached": "Best reached",
         "Permissions and consents": "Permissions and consents",
         "Off": "Off",
         "Turn on": "Turn on",
