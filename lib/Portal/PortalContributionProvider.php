@@ -256,6 +256,19 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The sentence above the customer's invoice list: what is open, from the
+	 * one open invoice or with their count, board zuidwaard/PtInvoices
+	 * (portaliq's collection `lead`). Nothing is said with nothing open.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const INVOICE_LEAD = [
+		'one' => 'One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.',
+		'many' => '{count} invoices are open.',
+		'where' => ['field' => 'lifecycleState', 'values' => ['issued', 'overdue', 'disputed']],
+	];
+
+	/**
 	 * The note under an open invoice's card: how to pay it by bank transfer
 	 * yourself, from the invoice's own payment account (BT-84 / BT-85), board
 	 * zuidwaard/PtInvoices (portaliq's `detailNotes`). portaliq leaves it out
@@ -682,6 +695,8 @@ class PortalContributionProvider {
 				// What is paid and what is still to pay, under the list (board
 				// zuidwaard/PtInvoices; portaliq's collection `sums`).
 				'sums' => self::INVOICE_SUMS,
+				// What is open, above the list.
+				'lead' => self::INVOICE_LEAD,
 				// How to transfer an open invoice yourself, under its card.
 				'detailNotes' => self::INVOICE_TRANSFER_NOTE,
 				'defaultSort' => [

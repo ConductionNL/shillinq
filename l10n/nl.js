@@ -8943,7 +8943,9 @@ OC.L10N.register(
         "Permissions and consents": "Machtigingen en toestemmingen",
         "Off": "Uit",
         "Turn on": "Aanzetten",
-        "Turn off": "Uitzetten"
+        "Turn off": "Uitzetten",
+        "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+        "{count} invoices are open.": "{count} facturen staan open."
     },
     "nplurals=2; plural=(n != 1);"
 )

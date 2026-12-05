@@ -208,6 +208,18 @@
                         }
                     }
                 ],
+                "lead": {
+                    "one": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+                    "many": "{count} facturen staan open.",
+                    "where": {
+                        "field": "lifecycleState",
+                        "values": [
+                            "issued",
+                            "overdue",
+                            "disputed"
+                        ]
+                    }
+                },
                 "detailNotes": [
                     {
                         "label": "Liever zelf overmaken?",
@@ -1280,6 +1292,18 @@
                         }
                     }
                 ],
+                "lead": {
+                    "one": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+                    "many": "{count} facturen staan open.",
+                    "where": {
+                        "field": "lifecycleState",
+                        "values": [
+                            "issued",
+                            "overdue",
+                            "disputed"
+                        ]
+                    }
+                },
                 "detailNotes": [
                     {
                         "label": "Liever zelf overmaken?",
@@ -1601,6 +1625,18 @@
                         }
                     }
                 ],
+                "lead": {
+                    "one": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+                    "many": "{count} facturen staan open.",
+                    "where": {
+                        "field": "lifecycleState",
+                        "values": [
+                            "issued",
+                            "overdue",
+                            "disputed"
+                        ]
+                    }
+                },
                 "detailNotes": [
                     {
                         "label": "Liever zelf overmaken?",

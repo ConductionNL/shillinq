@@ -6788,7 +6788,9 @@
         "Permissions and consents": "Permissions and consents",
         "Off": "Off",
         "Turn on": "Turn on",
-        "Turn off": "Turn off"
+        "Turn off": "Turn off",
+        "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.",
+        "{count} invoices are open.": "{count} invoices are open."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
