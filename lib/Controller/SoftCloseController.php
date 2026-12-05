@@ -308,7 +308,10 @@ class SoftCloseController extends Controller {
 	private function renderedNarrative(string $format, array $narrative): DataResponse|JSONResponse {
 		return match ($format) {
 			'json' => new JSONResponse(['data' => $narrative], Http::STATUS_OK),
-			'markdown' => self::document(body: $this->fluxService->renderNarrativeMarkdown(narrative: $narrative), contentType: 'text/markdown; charset=utf-8'),
+			'markdown' => self::document(
+				body: $this->fluxService->renderNarrativeMarkdown(narrative: $narrative),
+				contentType: 'text/markdown; charset=utf-8'
+			),
 			'pdf' => self::document(body: $this->fluxService->renderNarrativePdfBody(narrative: $narrative), contentType: 'application/pdf'),
 			default => $this->error(message: 'format must be json, markdown or pdf', status: Http::STATUS_BAD_REQUEST),
 		};

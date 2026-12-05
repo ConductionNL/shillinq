@@ -144,7 +144,12 @@ class AuditSampleController extends Controller {
 			return null;
 		}
 
-		return ['size' => (int)$size, 'seed' => ($seed === '' ? null : (int)$seed)];
+		$seedValue = null;
+		if ($seed !== '') {
+			$seedValue = (int)$seed;
+		}
+
+		return ['size' => (int)$size, 'seed' => $seedValue];
 	}//end drawRequest()
 
 	/**
