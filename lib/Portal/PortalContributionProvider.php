@@ -205,12 +205,57 @@ class PortalContributionProvider {
 		'dueDate',
 		'currency',
 		'grossAmount',
+		'netAmount',
 		'vatAmount',
 		'invoiceLines',
 		'lifecycleState',
 		'sourceDocumentUri',
 		'ublRef',
 		'dunning',
+	];
+
+	/**
+	 * The ARInvoice fields on the detail card, as board zuidwaard/PtInvoices
+	 * reads them: the projection without the net and VAT amounts, which read
+	 * under the lines as their totals, and without the invoice type and the
+	 * currency, which read as raw codes ("standard", "EUR").
+	 *
+	 * @var array<int, string>
+	 */
+	private const SALES_INVOICE_DETAIL_FIELDS = [
+		'invoiceNumber',
+		'invoiceDate',
+		'dueDate',
+		'grossAmount',
+		'invoiceLines',
+		'lifecycleState',
+		'sourceDocumentUri',
+		'ublRef',
+		'dunning',
+	];
+
+	/**
+	 * An invoice's lines as a table with its totals on the detail card, board
+	 * zuidwaard/PtInvoices (portaliq's `lines` field format); without it the
+	 * lines read as one run of their raw parts.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const INVOICE_LINES_CONFIG = [
+		// No heading over the table, as on the board.
+		'label' => '',
+		'format' => 'lines',
+		'columns' => [
+			['field' => 'itemName', 'label' => 'Description'],
+			['field' => 'quantity', 'label' => 'Quantity', 'render' => 'number'],
+			['field' => 'netPrice', 'label' => 'Price', 'render' => 'currency'],
+			['field' => 'netAmount', 'label' => 'Amount', 'render' => 'currency'],
+		],
+		'totals' => [
+			['field' => 'netAmount', 'label' => 'Subtotal', 'render' => 'currency'],
+			['field' => 'vatAmount', 'label' => 'VAT', 'render' => 'currency'],
+			['field' => 'grossAmount', 'label' => 'Total', 'render' => 'currency', 'emphasis' => true],
+		],
 	];
 
 	/**
@@ -416,12 +461,14 @@ class PortalContributionProvider {
 						'render' => 'badge',
 					],
 				],
+				// The amounts under the lines read as the lines table's totals.
 				'detail' => [
 					'layout' => 'card',
-					'fields' => self::SALES_INVOICE_FIELDS,
+					'fields' => self::SALES_INVOICE_DETAIL_FIELDS,
 				],
 				'fieldConfigs' => [
 					'lifecycleState' => ['valueLabels' => self::INVOICE_STATE_LABELS],
+					'invoiceLines' => self::INVOICE_LINES_CONFIG,
 				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',

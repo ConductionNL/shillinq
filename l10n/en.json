@@ -6764,7 +6764,8 @@
         "Turned down": "Turned down",
         "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}": "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}",
         "invoice {invoiceNumber} · {invoiceDate}": "invoice {invoiceNumber} · {invoiceDate}",
-        "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.": "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month."
+        "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.": "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.",
+        "Subtotal": "Subtotal"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

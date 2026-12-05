@@ -63,6 +63,7 @@
                     "dueDate",
                     "currency",
                     "grossAmount",
+                    "netAmount",
                     "vatAmount",
                     "invoiceLines",
                     "lifecycleState",
@@ -101,12 +102,9 @@
                     "layout": "card",
                     "fields": [
                         "invoiceNumber",
-                        "invoiceType",
                         "invoiceDate",
                         "dueDate",
-                        "currency",
                         "grossAmount",
-                        "vatAmount",
                         "invoiceLines",
                         "lifecycleState",
                         "sourceDocumentUri",
@@ -128,6 +126,49 @@
                             "cancelled": "Vervallen",
                             "declined": "Afgewezen"
                         }
+                    },
+                    "invoiceLines": {
+                        "label": "",
+                        "format": "lines",
+                        "columns": [
+                            {
+                                "field": "itemName",
+                                "label": "Omschrijving"
+                            },
+                            {
+                                "field": "quantity",
+                                "label": "Aantal",
+                                "render": "number"
+                            },
+                            {
+                                "field": "netPrice",
+                                "label": "Prijs",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "netAmount",
+                                "label": "Bedrag",
+                                "render": "currency"
+                            }
+                        ],
+                        "totals": [
+                            {
+                                "field": "netAmount",
+                                "label": "Subtotaal",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "vatAmount",
+                                "label": "BTW",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "grossAmount",
+                                "label": "Totaal",
+                                "render": "currency",
+                                "emphasis": true
+                            }
+                        ]
                     }
                 },
                 "defaultSort": {
@@ -795,6 +836,7 @@
                     "dueDate",
                     "currency",
                     "grossAmount",
+                    "netAmount",
                     "vatAmount",
                     "invoiceLines",
                     "lifecycleState",
@@ -834,12 +876,9 @@
                     "layout": "card",
                     "fields": [
                         "invoiceNumber",
-                        "invoiceType",
                         "invoiceDate",
                         "dueDate",
-                        "currency",
                         "grossAmount",
-                        "vatAmount",
                         "invoiceLines",
                         "lifecycleState",
                         "sourceDocumentUri",
@@ -862,6 +901,49 @@
                             "cancelled": "Vervallen",
                             "declined": "Afgewezen"
                         }
+                    },
+                    "invoiceLines": {
+                        "label": "",
+                        "format": "lines",
+                        "columns": [
+                            {
+                                "field": "itemName",
+                                "label": "Omschrijving"
+                            },
+                            {
+                                "field": "quantity",
+                                "label": "Aantal",
+                                "render": "number"
+                            },
+                            {
+                                "field": "netPrice",
+                                "label": "Prijs",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "netAmount",
+                                "label": "Bedrag",
+                                "render": "currency"
+                            }
+                        ],
+                        "totals": [
+                            {
+                                "field": "netAmount",
+                                "label": "Subtotaal",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "vatAmount",
+                                "label": "BTW",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "grossAmount",
+                                "label": "Totaal",
+                                "render": "currency",
+                                "emphasis": true
+                            }
+                        ]
                     }
                 },
                 "defaultSort": {
@@ -1027,6 +1109,7 @@
                     "dueDate",
                     "currency",
                     "grossAmount",
+                    "netAmount",
                     "vatAmount",
                     "invoiceLines",
                     "lifecycleState",
@@ -1065,12 +1148,9 @@
                     "layout": "card",
                     "fields": [
                         "invoiceNumber",
-                        "invoiceType",
                         "invoiceDate",
                         "dueDate",
-                        "currency",
                         "grossAmount",
-                        "vatAmount",
                         "invoiceLines",
                         "lifecycleState",
                         "sourceDocumentUri",
@@ -1092,6 +1172,49 @@
                             "cancelled": "Vervallen",
                             "declined": "Afgewezen"
                         }
+                    },
+                    "invoiceLines": {
+                        "label": "",
+                        "format": "lines",
+                        "columns": [
+                            {
+                                "field": "itemName",
+                                "label": "Omschrijving"
+                            },
+                            {
+                                "field": "quantity",
+                                "label": "Aantal",
+                                "render": "number"
+                            },
+                            {
+                                "field": "netPrice",
+                                "label": "Prijs",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "netAmount",
+                                "label": "Bedrag",
+                                "render": "currency"
+                            }
+                        ],
+                        "totals": [
+                            {
+                                "field": "netAmount",
+                                "label": "Subtotaal",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "vatAmount",
+                                "label": "BTW",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "grossAmount",
+                                "label": "Totaal",
+                                "render": "currency",
+                                "emphasis": true
+                            }
+                        ]
                     }
                 },
                 "defaultSort": {
