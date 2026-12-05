@@ -171,6 +171,30 @@
                         ]
                     }
                 },
+                "sums": [
+                    {
+                        "label": "Betaald tot nu toe",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "paid"
+                            ]
+                        }
+                    },
+                    {
+                        "label": "Nog te betalen",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue",
+                                "disputed"
+                            ]
+                        }
+                    }
+                ],
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -946,6 +970,30 @@
                         ]
                     }
                 },
+                "sums": [
+                    {
+                        "label": "Betaald tot nu toe",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "paid"
+                            ]
+                        }
+                    },
+                    {
+                        "label": "Nog te betalen",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue",
+                                "disputed"
+                            ]
+                        }
+                    }
+                ],
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -1217,6 +1265,30 @@
                         ]
                     }
                 },
+                "sums": [
+                    {
+                        "label": "Betaald tot nu toe",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "paid"
+                            ]
+                        }
+                    },
+                    {
+                        "label": "Nog te betalen",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue",
+                                "disputed"
+                            ]
+                        }
+                    }
+                ],
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"

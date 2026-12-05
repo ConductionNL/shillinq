@@ -235,6 +235,25 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The sums under the customer's invoice list: what she paid and what is
+	 * still open, by the invoice's lifecycle state.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const INVOICE_SUMS = [
+		[
+			'label' => 'Paid so far',
+			'field' => 'grossAmount',
+			'where' => ['field' => 'lifecycleState', 'values' => ['paid']],
+		],
+		[
+			'label' => 'Still to pay',
+			'field' => 'grossAmount',
+			'where' => ['field' => 'lifecycleState', 'values' => ['issued', 'overdue', 'disputed']],
+		],
+	];
+
+	/**
 	 * An invoice's lines as a table with its totals on the detail card, board
 	 * zuidwaard/PtInvoices (portaliq's `lines` field format); without it the
 	 * lines read as one run of their raw parts.
@@ -470,6 +489,9 @@ class PortalContributionProvider {
 					'lifecycleState' => ['valueLabels' => self::INVOICE_STATE_LABELS],
 					'invoiceLines' => self::INVOICE_LINES_CONFIG,
 				],
+				// What is paid and what is still to pay, under the list (board
+				// zuidwaard/PtInvoices; portaliq's collection `sums`).
+				'sums' => self::INVOICE_SUMS,
 				'defaultSort' => [
 					'field' => 'invoiceDate',
 					'direction' => 'desc',
