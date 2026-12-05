@@ -28,9 +28,10 @@ use DOMDocument;
  * The document is built from records only: the return, the ultimate parent,
  * the group's entities in the minimum tax, the safe harbour records and the
  * jurisdiction computations (design D5). Before rendering, missingElements()
- * lists every mandatory element those records cannot fill: the records hold
- * a computed jurisdiction's GloBE income and covered taxes per jurisdiction,
- * while the schema asks for them per constituent entity. The generator renders
+ * lists every mandatory element those records cannot fill: a computed
+ * jurisdiction is reported at jurisdiction level (OverallComputation, task 4.4);
+ * its figures per constituent entity are not recorded, so where the GIR asks for
+ * them (needsEntityComputations()) they are listed. The generator renders
  * nothing while that list is not empty.
  *
  * The namespace is the one the bundled main schema declares; until task 2.1
@@ -67,15 +68,42 @@ final class GirXmlDocument {
 	public const DUTCH_TIN_TYPE = 'GIR3001';
 
 	/**
-	 * The per-entity elements of a computed jurisdiction the records do not hold.
+	 * The per-entity elements of a computed jurisdiction the records do not hold
+	 * (CEComputation of GLOBEXML_v1.0): asked for wherever the transitional simplified
+	 * jurisdictional reporting does not apply.
 	 *
 	 * @var array<int,string>
 	 */
 	public const ENTITY_ELEMENTS = [
-		'JurisdictionSection/GLoBETax/ETR/ETRComputation/CEComputation/GLoBEIncome',
-		'JurisdictionSection/GLoBETax/ETR/ETRComputation/CEComputation/GLoBEIncomeAdjustments',
-		'JurisdictionSection/GLoBETax/ETR/ETRComputation/CEComputation/AdjustedCoveredTaxes',
+		'JurisdictionSection/GLoBETax/ETR/ETRStatus/ETRComputation/CEComputation/AdjustedFANIL',
+		'JurisdictionSection/GLoBETax/ETR/ETRStatus/ETRComputation/CEComputation/NetGlobeIncome',
+		'JurisdictionSection/GLoBETax/ETR/ETRStatus/ETRComputation/CEComputation/AdjustedCoveredTax',
 	];
+
+	/**
+	 * The jurisdiction's OverallComputation elements and the computation field each is read from.
+	 *
+	 * @var array<string,string>
+	 */
+	public const OVERALL_ELEMENTS = [
+		'commercialProfitBeforeTax' => 'FANIL',
+		'globeIncome' => 'NetGlobeIncome/Total',
+		'incomeTaxExpense' => 'IncomeTaxExpense',
+		'etrJurisdiction' => 'ETRRate',
+		'topUpTaxRate' => 'TopUpTaxPercentage',
+		'excessProfit' => 'ExcessProfits',
+		'topUpTaxAmount' => 'TopUpTax',
+	];
+
+	/**
+	 * The path of the OverallComputation block.
+	 */
+	public const OVERALL_PATH = 'JurisdictionSection/GLoBETax/ETR/ETRStatus/ETRComputation/OverallComputation/';
+
+	/**
+	 * The last fiscal year that may start under the transitional simplified jurisdictional reporting.
+	 */
+	public const SIMPLIFIED_REPORTING_LAST_YEAR = 2028;
 
 	/**
 	 * The schema set the file is validated against.
@@ -120,8 +148,9 @@ final class GirXmlDocument {
 	 * Every mandatory element the records cannot fill, per jurisdiction and entity.
 	 *
 	 * A jurisdiction under a passed safe harbour test needs its election only.
-	 * A computed jurisdiction needs its computation and, per constituent entity
-	 * resident there, the entity's GloBE income, adjustments and covered taxes.
+	 * A computed jurisdiction needs its computation with the figures of its
+	 * OverallComputation and, where the GIR asks for them, per constituent entity
+	 * resident there, the entity's FANIL, GloBE income and covered taxes.
 	 * Every entity needs a tax identification number.
 	 *
 	 * @param array<string,mixed> $records The records of CbcrCheckRunner::girRecords().
@@ -253,7 +282,39 @@ final class GirXmlDocument {
 	}//end docRefKeys()
 
 	/**
-	 * What a jurisdiction without a passed test lacks: its computation, its entities, their per-entity figures.
+	 * Whether the GIR asks for a computed jurisdiction's figures per constituent entity.
+	 *
+	 * The GIR's transitional simplified jurisdictional reporting framework lets a
+	 * filing report a jurisdiction at jurisdiction level for fiscal years starting
+	 * on or before 31 December 2028, unless top-up tax is allocated to constituent
+	 * entities under the IIR or UTPR. Read conservatively: per-entity figures are
+	 * needed when the year is later or unknown, when any top-up tax is left after
+	 * the jurisdiction's QDMTT, or when an IIR or UTPR amount is recorded.
+	 *
+	 * @param array<string,mixed> $records     The records (with `year` or `return.period`).
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	public static function needsEntityComputations(array $records, array $computation): bool {
+		$year = (int)preg_replace('/\D/', '', (string)($records['year'] ?? (((array)($records['return'] ?? []))['period'] ?? '')));
+		if ($year === 0 || $year > self::SIMPLIFIED_REPORTING_LAST_YEAR) {
+			return true;
+		}
+
+		if (GirXmlBuilder::jurisdictionalTopUpTax(computation: $computation) > 0.0) {
+			return true;
+		}
+
+		return (float)($computation['iirAmount'] ?? 0) > 0.0 || (float)($computation['utprAmount'] ?? 0) > 0.0;
+	}//end needsEntityComputations()
+
+	/**
+	 * What a jurisdiction without a passed test lacks: its computation, its entities,
+	 * the figures of its OverallComputation and, where the GIR asks for them, the
+	 * per-entity figures.
 	 *
 	 * @param array<string,mixed> $records The records.
 	 * @param string              $code    The jurisdiction.
@@ -261,22 +322,68 @@ final class GirXmlDocument {
 	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
 	 */
 	private function computedJurisdictionGaps(array $records, string $code): array {
-		$gaps = [];
-		if ($this->lookup->computationOf(records: $records, code: $code) === null) {
+		$gaps        = [];
+		$computation = $this->lookup->computationOf(records: $records, code: $code);
+		if ($computation === null) {
 			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => 'JurisdictionSection/GLoBETax/ETR'];
 		}
 
 		$residents = $this->lookup->residentsOf(entities: (array)($records['entities'] ?? []), code: $code);
 		if ($residents === []) {
-			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => 'JurisdictionSection/GLoBETax/ETR/ETRComputation/CEComputation'];
+			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => 'JurisdictionSection/GLoBETax/ETR/ETRStatus/ETRComputation/CEComputation'];
 		}
 
-		foreach ($residents as $entity) {
-			foreach (self::ENTITY_ELEMENTS as $element) {
-				$gaps[] = ['jurisdiction' => $code, 'entity' => $this->lookup->nameOf(entity: $entity), 'element' => $element];
+		if ($computation === null) {
+			return $gaps;
+		}
+
+		$gaps = array_merge($gaps, self::overallGaps(computation: $computation, code: $code));
+
+		if (self::needsEntityComputations(records: $records, computation: $computation) === true) {
+			foreach ($residents as $entity) {
+				foreach (self::ENTITY_ELEMENTS as $element) {
+					$gaps[] = ['jurisdiction' => $code, 'entity' => $this->lookup->nameOf(entity: $entity), 'element' => $element];
+				}
 			}
 		}
 
 		return $gaps;
 	}//end computedJurisdictionGaps()
+
+	/**
+	 * The OverallComputation figures a computation does not hold: an unrecorded figure,
+	 * an adjustment type without a GIR code, the QDMTT amount of an NL QDMTT, and the
+	 * excess negative tax expense when the adjusted covered taxes are negative.
+	 *
+	 * @param array<string,mixed> $computation The computation.
+	 * @param string              $code        The jurisdiction.
+	 *
+	 * @return array<int,array{jurisdiction:string,entity:string,element:string}>
+	 */
+	private static function overallGaps(array $computation, string $code): array {
+		$gaps = [];
+		foreach (self::OVERALL_ELEMENTS as $field => $element) {
+			if (is_numeric($computation[$field] ?? null) === false) {
+				$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . $element];
+			}
+		}
+
+		foreach ((array)($computation['globeIncomeAdjustments'] ?? []) as $adjustment) {
+			if (array_key_exists((string)(((array)$adjustment)['type'] ?? ''), GirXmlBuilder::ADJUSTMENT_CODES) === false) {
+				$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . 'NetGlobeIncome/Adjustments/AdjustmentItem'];
+			}
+		}
+
+		$qdmtt = ($code === 'NL' && ($computation['qdmttApplicable'] ?? false) === true);
+		if ($qdmtt === true && is_numeric($computation['qdmttAmount'] ?? null) === false) {
+			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . 'QDMTT/Amount'];
+		}
+
+		$negative = ((float)($computation['adjustedCoveredTaxes'] ?? 0) < 0.0);
+		if ($negative === true && is_array($computation['excessNegativeTaxExpense'] ?? null) === false) {
+			$gaps[] = ['jurisdiction' => $code, 'entity' => '', 'element' => self::OVERALL_PATH . 'ExcessNegTaxExpense'];
+		}
+
+		return $gaps;
+	}//end overallGaps()
 }//end class

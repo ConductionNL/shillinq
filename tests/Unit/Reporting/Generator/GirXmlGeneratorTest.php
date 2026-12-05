@@ -194,14 +194,15 @@ final class GirXmlGeneratorTest extends TestCase {
 	}//end testEveryJurisdictionUnderSafeHarbourGivesAStoredFile()
 
 	/**
-	 * A computed jurisdiction: the per-entity gaps are written on the return and no file is made.
+	 * A computed jurisdiction whose top-up tax goes to the IIR: the per-entity gaps are written on the return and no file is made.
 	 *
 	 * @return void
 	 */
 	public function testAComputedJurisdictionWritesItsGapsAndStoresNothing(): void {
 		$records                  = GirXmlDocumentTest::safeHarbourRecords();
 		$records['entities'][]    = GirXmlDocumentTest::IRELAND;
-		$records['computations']  = [['jurisdiction' => 'IE', 'state' => 'approved']];
+		$toTheIir                 = ['jurisdiction' => 'IE', 'qdmttApplicable' => false, 'qdmttAmount' => 0, 'iirAmount' => 165000, 'state' => 'approved'];
+		$records['computations']  = [$toTheIir + GirXmlDocumentTest::computedDutchComputation()];
 		$records['jurisdictions'] = ['DE', 'IE', 'NL'];
 
 		try {
