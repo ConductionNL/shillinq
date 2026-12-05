@@ -469,6 +469,13 @@ function scan(root = REPO_ROOT) {
 		const registers = (entry.schemaTitles || []).flatMap((r) => jsonFilesAt(root, r))
 		schemaTitleLiterals(root, registers).forEach((l) => literals.add(l))
 	}
+	// Nextcloud runs every translation through vsprintf(), so a literal percent
+	// sign read from a file is translated under its doubled form ("1%%").
+	for (const literal of [...literals]) {
+		if (literal.includes('%')) {
+			literals.add(literal.replace(/%/g, '%%'))
+		}
+	}
 	const keys = backendKeys(Object.keys(catalogue), literals)
 	return {
 		keys,
