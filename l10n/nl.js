@@ -8927,6 +8927,7 @@ OC.L10N.register(
         "safely through iDEAL, you see the payment in this portal straight away": "veilig via iDEAL, je ziet de betaling meteen terug in dit portaal",
         "Pay {grossAmount:currency} with iDEAL": "Betaal {grossAmount:currency} met iDEAL",
         "Rather transfer it yourself?": "Liever zelf overmaken?",
+        "Proofs of payment": "Betaalbewijzen",
         "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
         "Accounting standard": "Verslaggevingsstandaard",
         "Payment and invoices": "Betalen en facturen",

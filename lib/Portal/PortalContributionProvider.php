@@ -353,6 +353,21 @@ class PortalContributionProvider {
 	private const ISSUED_INVOICE_STATES = ['issued', 'overdue', 'disputed', 'paid', 'written-off', 'cancelled', 'declined'];
 
 	/**
+	 * One card with the papers of the paid invoices beside the list: the
+	 * proof of payment and the invoice as a pdf (board zuidwaard/PtInvoices).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const PAID_INVOICE_PAPERS = [
+		'type' => 'documents',
+		'collection' => 'salesInvoices',
+		'label' => 'Proofs of payment',
+		'eachRecord' => true,
+		'together' => true,
+		'rowWhen' => ['field' => 'lifecycleState', 'in' => ['paid']],
+	];
+
+	/**
 	 * An invoice's lifecycle state in the customer's words.
 	 *
 	 * @var array<string, string>
@@ -1416,6 +1431,13 @@ class PortalContributionProvider {
 					'collection' => $id,
 					'label' => (string)($collection['documents']['label'] ?? ''),
 				];
+			}
+
+			// The papers of every paid invoice in one card, whichever invoice the
+			// detail shows (board zuidwaard/PtInvoices 'Betaalbewijzen'; portaliq
+			// documents-of-some-records-in-one-card).
+			if ($id === 'salesInvoices' && isset($collection['documents']) === true) {
+				$blocks[] = self::PAID_INVOICE_PAPERS;
 			}
 
 			$pages[] = [

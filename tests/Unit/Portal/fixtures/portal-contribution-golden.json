@@ -786,6 +786,19 @@
                         "type": "documents",
                         "collection": "salesInvoices",
                         "label": "Documenten"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Betaalbewijzen",
+                        "eachRecord": true,
+                        "together": true,
+                        "rowWhen": {
+                            "field": "lifecycleState",
+                            "in": [
+                                "paid"
+                            ]
+                        }
                     }
                 ]
             },
@@ -1504,6 +1517,19 @@
                         "type": "documents",
                         "collection": "salesInvoices",
                         "label": "Documenten"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Betaalbewijzen",
+                        "eachRecord": true,
+                        "together": true,
+                        "rowWhen": {
+                            "field": "lifecycleState",
+                            "in": [
+                                "paid"
+                            ]
+                        }
                     }
                 ]
             },
@@ -1846,6 +1872,19 @@
                         "type": "documents",
                         "collection": "salesInvoices",
                         "label": "Documenten"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Betaalbewijzen",
+                        "eachRecord": true,
+                        "together": true,
+                        "rowWhen": {
+                            "field": "lifecycleState",
+                            "in": [
+                                "paid"
+                            ]
+                        }
                     }
                 ]
             },
