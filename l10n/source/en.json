@@ -6782,7 +6782,11 @@
         "{value} days · iDEAL or bank transfer": "{value} days · iDEAL or bank transfer",
         "Contact details": "Contact details",
         "German": "German",
-        "French": "French"
+        "French": "French",
+        "Permissions and consents": "Permissions and consents",
+        "Off": "Off",
+        "Turn on": "Turn on",
+        "Turn off": "Turn off"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

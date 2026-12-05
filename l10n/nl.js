@@ -8937,7 +8937,11 @@ OC.L10N.register(
         "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken",
         "Contact details": "Contactgegevens",
         "German": "Duits",
-        "French": "Frans"
+        "French": "Frans",
+        "Permissions and consents": "Machtigingen en toestemmingen",
+        "Off": "Uit",
+        "Turn on": "Aanzetten",
+        "Turn off": "Uitzetten"
     },
     "nplurals=2; plural=(n != 1);"
 )
