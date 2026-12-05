@@ -305,7 +305,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertIsArray($manifest);
 		$this->assertNotSame('Shillinq', $manifest['label']);
 		// pay for invoices, pay-request for requests without one (REQ-SPPI-006, REQ-SPPI-008).
-		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'consentOn', 'consentOff'], actual: array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'contactEdit', 'consentOn', 'consentOff'], actual: array_column($manifest['actions'], 'id'));
 		$this->assertSame([], $manifest['notifications']);
 
 		// [schema, scopeField, scopeClaim] per collection id.
@@ -367,6 +367,28 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['customerSince'], $page['blocks'][0]['months']);
 
 	}//end testCustomerManifestShape()
+
+	/**
+	 * A customer changes her phone number and how she is best reached from
+	 * Contact on Mijn gegevens; name, e-mail address, address and language
+	 * are not hers to write there.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-changes-how-she-is-reached-on-her-details-page
+	 */
+	public function testCustomerChangesHowSheIsReached(): void {
+		$manifest = $this->provider->getContribution(['audience' => 'customer']);
+		$contact  = array_column($manifest['collections'], null, 'id')['myContact'];
+		$this->assertSame(['contactEdit'], $contact['rowActions']);
+
+		$action = array_column($manifest['actions'], null, 'id')['contactEdit'];
+		$this->assertSame('update', $action['type']);
+		$this->assertSame(['CustomerMaster', 'id', 'customerMasterId'], [$action['schema'], $action['scopeField'], $action['scopeClaim']]);
+		$this->assertSame(['telephone', 'contactPreference'], $action['fields'], 'never the e-mail address her sign-in link goes to');
+		$this->assertArrayNotHasKey('set', $action, 'she types the values');
+
+	}//end testCustomerChangesHowSheIsReached()
 
 	/**
 	 * A customer reads her consents on Mijn gegevens and switches one herself:
@@ -481,7 +503,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// pay-request (REQ-SPPI-008) sits next to pay for requests without an invoice;
 		// cancel-subscription (REQ-SCX-003) ends a subscription.
-		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'consentOn', 'consentOff'], actual: array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'contactEdit', 'consentOn', 'consentOff'], actual: array_column($manifest['actions'], 'id'));
 		$action = $manifest['actions'][0];
 		$this->assertSame('pay', $action['id']);
 		$this->assertSame('endpoint-forward', $action['type']);
@@ -1092,7 +1114,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame('low', $decline['minTrust']);
 
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
-		self::assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'consentOn', 'consentOff'], actual: array_column($customer['actions'], 'id'));
+		self::assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'contactEdit', 'consentOn', 'consentOff'], actual: array_column($customer['actions'], 'id'));
 	}//end testOnlyTheParentManifestCarriesTheDeclineAction()
 
 	/**

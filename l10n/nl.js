@@ -8945,7 +8945,8 @@ OC.L10N.register(
         "Turn on": "Aanzetten",
         "Turn off": "Uitzetten",
         "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
-        "{count} invoices are open.": "{count} facturen staan open."
+        "{count} invoices are open.": "{count} facturen staan open.",
+        "Change contact details": "Contactgegevens wijzigen"
     },
     "nplurals=2; plural=(n != 1);"
 )

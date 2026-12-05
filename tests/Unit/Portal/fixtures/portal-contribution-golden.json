@@ -451,6 +451,9 @@
                     "address",
                     "language"
                 ],
+                "rowActions": [
+                    "contactEdit"
+                ],
                 "fieldConfigs": {
                     "legalName": {
                         "label": "Naam"
@@ -615,6 +618,28 @@
                 "fields": [
                     "token"
                 ]
+            },
+            {
+                "id": "contactEdit",
+                "type": "update",
+                "label": "Contactgegevens wijzigen",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "telephone",
+                    "contactPreference"
+                ],
+                "fieldConfigs": {
+                    "telephone": {
+                        "label": "Telefoon"
+                    },
+                    "contactPreference": {
+                        "label": "Liefst bereikbaar"
+                    }
+                }
             },
             {
                 "id": "consentOn",

@@ -467,6 +467,7 @@ class PortalContributionProvider {
 		'label' => 'Contact details',
 		'listable' => false,
 		'fields' => ['legalName', 'email', 'telephone', 'contactPreference', 'address', 'language'],
+		'rowActions' => ['contactEdit'],
 		'fieldConfigs' => [
 			'legalName' => ['label' => 'Name'],
 			'email' => ['label' => 'Email address'],
@@ -484,6 +485,33 @@ class PortalContributionProvider {
 					'de' => 'German',
 					'fr' => 'French',
 				],
+			],
+		],
+	];
+
+	/**
+	 * 'Wijzigen' on Contact (board zuidwaard/PtAccount): the customer changes
+	 * her phone number and how she is best reached on her own debtor record.
+	 * Name, e-mail address, address and language stay with Zuidwaard: the
+	 * e-mail address is where her sign-in link goes, which only staff or a
+	 * substantial session may change (portaliq security review H2).
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const CONTACT_ACTIONS = [
+		[
+			'id' => 'contactEdit',
+			'type' => 'update',
+			'label' => 'Change contact details',
+			'register' => 'shillinq',
+			'schema' => 'CustomerMaster',
+			'scopeField' => 'id',
+			'scopeClaim' => 'customerMasterId',
+			'minTrust' => 'low',
+			'fields' => ['telephone', 'contactPreference'],
+			'fieldConfigs' => [
+				'telephone' => ['label' => 'Telephone'],
+				'contactPreference' => ['label' => 'Best reached'],
 			],
 		],
 	];
@@ -1106,6 +1134,7 @@ class PortalContributionProvider {
 			$manifest['collections'][] = self::CUSTOMER_LINE_COLLECTION;
 			$manifest['pages'][] = $this->customerLineOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::CONTACT_COLLECTION;
+			$manifest['actions'] = array_merge($manifest['actions'], self::CONTACT_ACTIONS);
 			$manifest['pages'][] = $this->contactOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::BILLING_COLLECTION;
 			$manifest['pages'][] = $this->billingOnDetails(group: (string)$manifest['label']);
