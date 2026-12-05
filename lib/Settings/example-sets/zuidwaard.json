@@ -152,6 +152,7 @@
 					"city": "{{cast:wilma.address.city}}",
 					"country": "NL"
 				},
+				"iban": "NL00DEMO0000000388",
 				"paymentTermDays": 14,
 				"deliveryMethod": "email",
 				"language": "nl",

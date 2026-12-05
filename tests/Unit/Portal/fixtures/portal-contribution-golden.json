@@ -405,6 +405,38 @@
                         "currency"
                     ]
                 }
+            },
+            {
+                "id": "myBilling",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Betalen en facturen",
+                "listable": false,
+                "fields": [
+                    "deliveryMethod",
+                    "iban",
+                    "paymentTermDays"
+                ],
+                "fieldConfigs": {
+                    "deliveryMethod": {
+                        "label": "Facturen ontvang je",
+                        "valueLabels": {
+                            "email": "in dit portaal en per e-mail, als pdf",
+                            "peppol": "in dit portaal en via Peppol",
+                            "post": "in dit portaal en per post",
+                            "none": "in dit portaal"
+                        }
+                    },
+                    "iban": {
+                        "label": "Rekening voor terugbetalingen"
+                    },
+                    "paymentTermDays": {
+                        "label": "Betaaltermijn",
+                        "template": "{value} dagen · iDEAL of overmaken"
+                    }
+                }
             }
         ],
         "actions": [
@@ -652,6 +684,23 @@
                         "type": "cta",
                         "page": "salesInvoices",
                         "label": "Alle facturen"
+                    }
+                ]
+            },
+            {
+                "id": "billingOnDetails",
+                "label": "Betalen en facturen",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "record": {
+                    "collection": "myBilling"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myBilling",
+                        "label": "Betalen en facturen"
                     }
                 ]
             }

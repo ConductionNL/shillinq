@@ -46,7 +46,7 @@ final class PortalManifestWords {
 	 *
 	 * @var array<int, string>
 	 */
-	private const TEXT_KEYS = ['label', 'group', 'subtitleTemplate', 'textTemplate'];
+	private const TEXT_KEYS = ['label', 'group', 'subtitleTemplate', 'textTemplate', 'template'];
 
 	/**
 	 * Constructor.
