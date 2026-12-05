@@ -93,7 +93,7 @@ describe('Send payment link on the payment request page (REQ-RPL-002)', () => {
 	it('has its words in English and Dutch', () => {
 		const action = sendAction()
 		for (const lang of ['en', 'nl']) {
-			const strings = JSON.parse(fs.readFileSync(path.join(root, `l10n/${lang}.json`), 'utf8')).translations
+			const strings = JSON.parse(fs.readFileSync(path.join(root, `l10n/source/${lang}.json`), 'utf8')).translations
 			for (const text of [action.label, action.disabledReason, action.successMessage, action.errorMessage]) {
 				expect(strings[text], `${lang}: ${text}`).toBeTruthy()
 			}

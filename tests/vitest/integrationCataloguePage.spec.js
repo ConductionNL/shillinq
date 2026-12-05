@@ -30,8 +30,8 @@ const fragment = readJson('src', 'manifest.d', 'platform-integration-catalogue.j
 const menuLayout = readJson('src', 'menu-layout.json')
 const iconsSource = read('src', 'icons.js')
 const mainSource = read('src', 'main.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = fragment.pages.find((p) => p.id === 'IntegrationCatalogue')
 const menuEntry = fragment.menu.find((m) => m.id === 'Integrations')

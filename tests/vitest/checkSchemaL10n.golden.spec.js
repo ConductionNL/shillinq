@@ -74,7 +74,7 @@ const FILES = {
 	'lib/Settings/register.d/payment.json': JSON.stringify(SECOND),
 	'lib/Settings/register.d/deeper/broken.json': '{ not json',
 	'lib/Settings/register.d/deeper/readme.txt': JSON.stringify(SECOND),
-	'l10n/en.json': JSON.stringify({
+	'l10n/source/en.json': JSON.stringify({
 		translations: { Invoice: 'Invoice', Number: 'Number', Paid: 'Paid' },
 	}),
 }
@@ -117,15 +117,15 @@ const SCENARIOS = {
 	'list and check': { files: { [BASELINE]: baseline(18) }, args: ['--list'] },
 	'list and update': { files: {}, args: ['--list', '--update'] },
 	'no catalogue': {
-		files: { 'l10n/en.json': null, [BASELINE]: baseline(18) },
+		files: { 'l10n/source/en.json': null, [BASELINE]: baseline(18) },
 		args: [],
 	},
 	'catalogue without translations': {
-		files: { 'l10n/en.json': '{"plurals": ""}', [BASELINE]: baseline(18) },
+		files: { 'l10n/source/en.json': '{"plurals": ""}', [BASELINE]: baseline(18) },
 		args: [],
 	},
 	'catalogue that is not JSON': {
-		files: { 'l10n/en.json': '{', [BASELINE]: baseline(18) },
+		files: { 'l10n/source/en.json': '{', [BASELINE]: baseline(18) },
 		args: ['--list'],
 	},
 	'no lib/Settings': {

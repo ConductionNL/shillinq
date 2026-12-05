@@ -287,6 +287,6 @@ for (const f of findings) {
 	console.error(`  • ${f.where} = ${JSON.stringify(f.value)}  tokens=${JSON.stringify(f.hits)}`)
 }
 console.error('\nEnglish is the source language (ADR-007). Rewrite the flagged string(s) to English '
-	+ 'source text and add the identity mapping to l10n/en.json, preserving the original Dutch value as '
-	+ 'the l10n/nl.json translation under the same key (ADR-057 D3).')
+	+ 'source text and add the identity mapping to l10n/source/en.json, preserving the original Dutch value as '
+	+ 'the l10n/source/nl.json translation under the same key (ADR-057 D3).')
 process.exit(1)

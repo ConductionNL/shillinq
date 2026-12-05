@@ -47,8 +47,8 @@ const iconsSource = read('src', 'icons.js')
 const mainSource = read('src', 'main.js')
 const appSource = read('src', 'App.vue')
 const registrySource = read('src', 'registry.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = fragment.pages.find((p) => p.id === 'ExternalAdaptersStatus')
 const menuEntry = fragment.menu.find((m) => m.id === 'ExternalConnections')
