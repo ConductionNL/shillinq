@@ -278,6 +278,14 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The lifecycle states of an invoice that was sent to the customer; the
+	 * drafts and the invoices waiting for approval stay inside.
+	 *
+	 * @var array<int, string>
+	 */
+	private const ISSUED_INVOICE_STATES = ['issued', 'overdue', 'disputed', 'paid', 'written-off', 'cancelled', 'declined'];
+
+	/**
 	 * An invoice's lifecycle state in the customer's words.
 	 *
 	 * @var array<string, string>
@@ -446,6 +454,9 @@ class PortalContributionProvider {
 				'schema' => 'ARInvoice',
 				'scopeField' => 'customerId',
 				'scopeClaim' => 'customerMasterId',
+				// Only an invoice that was sent: never a draft or one waiting for
+				// approval (portaliq reads a list filter as one of its values).
+				'filter' => ['lifecycleState' => self::ISSUED_INVOICE_STATES],
 				'label' => 'My bills',
 				'listable' => true,
 				'rowAction' => 'pay',

@@ -53,6 +53,17 @@
                 "schema": "ARInvoice",
                 "scopeField": "customerId",
                 "scopeClaim": "customerMasterId",
+                "filter": {
+                    "lifecycleState": [
+                        "issued",
+                        "overdue",
+                        "disputed",
+                        "paid",
+                        "written-off",
+                        "cancelled",
+                        "declined"
+                    ]
+                },
                 "label": "Mijn rekeningen",
                 "listable": true,
                 "rowAction": "pay",
@@ -850,6 +861,17 @@
                 "schema": "ARInvoice",
                 "scopeField": "customerId",
                 "scopeClaim": "customerMasterId",
+                "filter": {
+                    "lifecycleState": [
+                        "issued",
+                        "overdue",
+                        "disputed",
+                        "paid",
+                        "written-off",
+                        "cancelled",
+                        "declined"
+                    ]
+                },
                 "label": "Mijn bijdragen",
                 "listable": true,
                 "rowAction": "pay",
@@ -1147,6 +1169,17 @@
                 "schema": "ARInvoice",
                 "scopeField": "customerId",
                 "scopeClaim": "session.kvk",
+                "filter": {
+                    "lifecycleState": [
+                        "issued",
+                        "overdue",
+                        "disputed",
+                        "paid",
+                        "written-off",
+                        "cancelled",
+                        "declined"
+                    ]
+                },
                 "label": "Mijn rekeningen",
                 "listable": true,
                 "rowAction": "pay",

@@ -439,3 +439,13 @@ tones MUST NOT be translated.
 - GIVEN the same portal
 - WHEN the overview is read in Dutch
 - THEN the card reads "Facturen" and "Alle facturen", and an unpaid invoice reads "Open"
+
+### Requirement: Only an invoice that was sent reaches the portal
+
+The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that lists only the states of an invoice sent to the customer (issued, overdue, disputed, paid, written-off, cancelled, declined), for every audience that reads it, so a draft invoice or one waiting for approval never shows in the portal, in the list or by id.
+
+#### Scenario: Wilma does not see a draft invoice
+- GIVEN Wilma Brands has her open thermostat invoice and a draft invoice
+- WHEN she opens Facturen in Mijn Zuidwaard
+- THEN she sees the open invoice and her paid down payment, not the draft
+- @e2e exclude pinned by `PortalContributionProviderTest::testOnlySentInvoicesReachThePortal`; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq reads a list filter as one of its values, portaliq#3586)
