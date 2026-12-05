@@ -34,12 +34,12 @@ class McpProviderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testTheProviderIsRegisteredOnTheEvent(): void {
-		$provider = $this->createMock(ShillinqToolProvider::class);
+		$provider = $this->createMock(originalClassName: ShillinqToolProvider::class);
 		$event    = new RegisterMcpToolProvidersEvent();
 
-		(new McpProviderListener($provider))->handle($event);
+		(new McpProviderListener(provider: $provider))->handle($event);
 
-		$this->assertSame([$provider], $event->getProviders());
+		$this->assertSame(expected: [$provider], actual: $event->getProviders());
 	}//end testTheProviderIsRegisteredOnTheEvent()
 
 	/**
@@ -48,10 +48,10 @@ class McpProviderListenerTest extends TestCase {
 	 * @return void
 	 */
 	public function testAnotherEventIsIgnored(): void {
-		$provider = $this->createMock(ShillinqToolProvider::class);
+		$provider = $this->createMock(originalClassName: ShillinqToolProvider::class);
 
-		(new McpProviderListener($provider))->handle(new Event());
+		(new McpProviderListener(provider: $provider))->handle(new Event());
 
-		$this->addToAssertionCount(1);
+		$this->addToAssertionCount(count: 1);
 	}//end testAnotherEventIsIgnored()
 }//end class
