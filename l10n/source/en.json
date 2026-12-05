@@ -6779,7 +6779,10 @@
         "in this portal": "in this portal",
         "Account for refunds": "Account for refunds",
         "Payment term": "Payment term",
-        "{value} days · iDEAL or bank transfer": "{value} days · iDEAL or bank transfer"
+        "{value} days · iDEAL or bank transfer": "{value} days · iDEAL or bank transfer",
+        "Contact details": "Contact details",
+        "German": "German",
+        "French": "French"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

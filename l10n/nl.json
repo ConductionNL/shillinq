@@ -231,6 +231,7 @@
         "Elimination Rules": "Eliminatieregels",
         "Elimination Status": "Eliminatiestatus",
         "Email": "E-mail",
+        "Email address": "E-mailadres",
         "Employee": "Werknemer",
         "Employee Bank Account Mapping": "Werknemer bankrekening-mapping",
         "Employees": "Werknemers",
@@ -1032,6 +1033,8 @@
         "From request": "Uit verzoek",
         "Refunds": "Terugbetalingen",
         "Bank reference": "Bankreferentie",
+        "Dutch": "Nederlands",
+        "English": "Engels",
         "Automatic payment reminders": "Automatische betalingsherinneringen",
         "Email and registered post": "E-mail en aangetekende post",
         "Collection agency": "Incassobureau",
@@ -1888,7 +1891,10 @@
         "in this portal": "in dit portaal",
         "Account for refunds": "Rekening voor terugbetalingen",
         "Payment term": "Betaaltermijn",
-        "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken"
+        "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken",
+        "Contact details": "Contactgegevens",
+        "German": "Duits",
+        "French": "Frans"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

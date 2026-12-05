@@ -460,3 +460,13 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` 
 - THEN she reads "Betalen en facturen" with "Facturen ontvang je: in dit portaal en per e-mail, als pdf", "Rekening voor terugbetalingen: NL00DEMO0000000388" and "Betaaltermijn: 14 dagen · iDEAL of overmaken", as board zuidwaard/PtAccount
 - AND a customer without a shillinq debtor reads no such card
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma and Ahmed
+
+### Requirement: A customer reads how she is reached on her details page
+
+Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
+
+#### Scenario: Wilma reads her contact details under Mijn gegevens
+- GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, Dijkweg 14 in Zuiddrecht and language nl
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)

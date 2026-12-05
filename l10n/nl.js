@@ -8934,7 +8934,10 @@ OC.L10N.register(
         "in this portal": "in dit portaal",
         "Account for refunds": "Rekening voor terugbetalingen",
         "Payment term": "Betaaltermijn",
-        "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken"
+        "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken",
+        "Contact details": "Contactgegevens",
+        "German": "Duits",
+        "French": "Frans"
     },
     "nplurals=2; plural=(n != 1);"
 )

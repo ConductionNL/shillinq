@@ -420,6 +420,42 @@ class PortalContributionProvider {
 	 * @var array<string, mixed>
 	 */
 	/**
+	 * How Zuidwaard reaches the customer: the name, e-mail address, phone,
+	 * address and language on her own debtor record, read by its id from the
+	 * customerMasterId claim (board zuidwaard/PtAccount 'Contact').
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CONTACT_COLLECTION = [
+		'id' => 'myContact',
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'id',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Contact details',
+		'listable' => false,
+		'fields' => ['legalName', 'email', 'telephone', 'address', 'language'],
+		'fieldConfigs' => [
+			'legalName' => ['label' => 'Name'],
+			'email' => ['label' => 'Email address'],
+			'telephone' => ['label' => 'Telephone'],
+			'address' => [
+				'label' => 'Address',
+				'format' => 'address',
+			],
+			'language' => [
+				'label' => 'Language',
+				'valueLabels' => [
+					'nl' => 'Dutch',
+					'en' => 'English',
+					'de' => 'German',
+					'fr' => 'French',
+				],
+			],
+		],
+	];
+
+	/**
 	 * How the customer pays and gets invoices: her own debtor record, read by
 	 * its id from the customerMasterId claim, and only the three fields the
 	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen').
@@ -928,6 +964,8 @@ class PortalContributionProvider {
 		$manifest['pages'] = $this->pagesFor(collections: $manifest['collections'], group: (string)$manifest['label']);
 		if ($audience === 'customer') {
 			$manifest['pages'][] = $this->invoicesOnOverview(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::CONTACT_COLLECTION;
+			$manifest['pages'][] = $this->contactOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::BILLING_COLLECTION;
 			$manifest['pages'][] = $this->billingOnDetails(group: (string)$manifest['label']);
 		}
@@ -1016,6 +1054,34 @@ class PortalContributionProvider {
 			],
 		];
 	}//end invoicesOnOverview()
+
+	/**
+	 * How Zuidwaard reaches the customer, on the portal's details page: a
+	 * `detailsSection` page, the record page of `myContact`.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-how-she-is-reached-on-her-details-page
+	 */
+	private function contactOnDetails(string $group): array {
+		return [
+			'id' => 'contactOnDetails',
+			'label' => 'Contact details',
+			'group' => $group,
+			'detailsSection' => true,
+			'menu' => false,
+			'record' => ['collection' => 'myContact'],
+			'blocks' => [
+				[
+					'type' => 'detail',
+					'collection' => 'myContact',
+					'label' => 'Contact details',
+				],
+			],
+		];
+	}//end contactOnDetails()
 
 	/**
 	 * How the customer pays and gets invoices, on the portal's details page.
