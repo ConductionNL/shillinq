@@ -8920,7 +8920,9 @@ OC.L10N.register(
         "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
         "invoice {invoiceNumber} · {invoiceDate}": "factuur {invoiceNumber} · {invoiceDate}",
         "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.": "Wat de meterstand kost exclusief btw in euro, gezet bij het waarderen tegen het tariefplan. Negatief voor een creditregel, zoals een terugbetaling op een gefactureerde maand.",
-        "Subtotal": "Subtotaal"
+        "Subtotal": "Subtotaal",
+        "Paid so far": "Betaald tot nu toe",
+        "Still to pay": "Nog te betalen"
     },
     "nplurals=2; plural=(n != 1);"
 )
