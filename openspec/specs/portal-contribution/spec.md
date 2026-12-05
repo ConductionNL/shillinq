@@ -471,6 +471,16 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 - THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
 
+### Requirement: A customer changes how she is reached on her details page
+
+`myContact` MUST declare one row action, `contactEdit`: a `type: update` action on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, `minTrust: low`) whose `fields` are only `telephone` and `contactPreference`, with no `set`, so portaliq shows it as "Wijzigen" in the head of the Contact card and asks the two values. Name, e-mail address, address and language MUST NOT be in its fields: the e-mail address is where her portal sign-in link goes, which only staff or a substantial session may change (portaliq security review H2).
+
+#### Scenario: Wilma changes when she is best reached
+- GIVEN Wilma Brands' debtor DEB-2017 holds "overdag per sms, na 18.00 uur bellen"
+- WHEN she presses "Wijzigen" beside Contactgegevens on Mijn gegevens, writes "liefst na 17.00 uur bellen" and saves
+- THEN her debtor holds the new text, Contactgegevens reads it, and her e-mail address is unchanged
+- @e2e exclude pinned by PortalContributionProviderTest; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detail card edit link
+
 ### Requirement: A customer reads since when she is a customer and her customer number
 
 `CustomerMaster` MUST carry `customerNumber` (the number the customer quotes, not the debtor number `customerId`) and `customerSince` (a date). Shillinq MUST contribute, for the `customer` audience, a collection `myCustomerLine` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `customerSince` and `customerNumber`, and a page `customerLineOnDetails` with `detailsSection: true`, `detailsLead: true`, `menu: false` and `record: {collection: myCustomerLine}` whose one text block reads "Customer since {customerSince} · customer number {customerNumber}" with `customerSince` written as month and year (portaliq's `months`). A debtor without either field reads no line.

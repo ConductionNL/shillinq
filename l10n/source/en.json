@@ -6790,7 +6790,8 @@
         "Turn on": "Turn on",
         "Turn off": "Turn off",
         "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.",
-        "{count} invoices are open.": "{count} invoices are open."
+        "{count} invoices are open.": "{count} invoices are open.",
+        "Change contact details": "Change contact details"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
