@@ -149,16 +149,17 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 	 */
 	private function identity(string $administrationId, string $filingType): array {
 		$administration = $this->administration(administrationId: $administrationId);
+		$identity       = ['number' => trim((string) ($administration['rsin'] ?? '')), 'type' => 'Fi'];
 		if ($filingType === 'kvk-deponering') {
 			$identity = ['number' => trim((string) ($administration['kvkNumber'] ?? '')), 'type' => 'KvK'];
-		} else {
-			$identity = ['number' => trim((string) ($administration['rsin'] ?? '')), 'type' => 'Fi'];
+		}
+
+		if ($identity['number'] === '' && $identity['type'] === 'KvK') {
+			throw new RuntimeException(self::NO_KVK_NUMBER);
 		}
 
 		if ($identity['number'] === '') {
-			throw new RuntimeException(
-				$identity['type'] === 'KvK' ? self::NO_KVK_NUMBER : self::NO_RSIN
-			);
+			throw new RuntimeException(self::NO_RSIN);
 		}
 
 		return $identity;

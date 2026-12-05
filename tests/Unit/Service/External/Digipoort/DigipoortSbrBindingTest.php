@@ -26,7 +26,7 @@ use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrBinding;
 use OCA\Shillinq\Service\External\Digipoort\IntegriqSbrHandoffAdapter;
 use OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter;
 use OCP\App\IAppManager;
-use OCP\EventDispatcher\IEventDispatcher;
+use OCA\Shillinq\Service\IntegriqCloudEventPublisher;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -43,7 +43,7 @@ final class DigipoortSbrBindingTest extends TestCase {
 		$apps->expects($this->once())->method('isEnabledForAnyone')->with('integriq')->willReturn($integriq);
 		$adapters = [
 			IAppManager::class => $apps,
-			IntegriqSbrHandoffAdapter::class => new IntegriqSbrHandoffAdapter($this->createMock(IEventDispatcher::class)),
+			IntegriqSbrHandoffAdapter::class => new IntegriqSbrHandoffAdapter($this->createMock(IntegriqCloudEventPublisher::class)),
 			LogDigipoortSbrAdapter::class => new LogDigipoortSbrAdapter($this->createMock(LoggerInterface::class)),
 		];
 		$container = $this->createMock(ContainerInterface::class);

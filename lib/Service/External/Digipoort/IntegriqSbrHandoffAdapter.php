@@ -82,7 +82,8 @@ class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 	/**
 	 * Save the filing request for integriq.
 	 *
-	 * @param array<string,mixed> $payload {objectUri, filingType, recipient, payloadFileUri, identityNumber, identityType, administrationId?, correlationId?}.
+	 * @param array<string,mixed> $payload {objectUri, filingType, recipient, payloadFileUri, identityNumber,
+	 *                                     identityType, administrationId?, correlationId?}.
 	 *
 	 * @return DigipoortSubmissionResult Pending, with the correlation id as reference.
 	 *
