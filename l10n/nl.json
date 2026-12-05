@@ -1083,6 +1083,7 @@
         "SiSa Regeling Indicator": "SiSa-regelingindicator",
         "Sales invoices": "Verkoopfacturen",
         "Purchase invoices": "Inkoopfacturen",
+        "Customer number": "Klantnummer",
         "Payment": "Betaling",
         "Cash": "Contant",
         "Accounts": "Rekeningen",
@@ -1894,7 +1895,8 @@
         "{value} days · iDEAL or bank transfer": "{value} dagen · iDEAL of overmaken",
         "Contact details": "Contactgegevens",
         "German": "Duits",
-        "French": "Frans"
+        "French": "Frans",
+        "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
