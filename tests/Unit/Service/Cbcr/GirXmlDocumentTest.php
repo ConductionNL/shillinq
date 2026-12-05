@@ -209,7 +209,27 @@ XSD;
 	}//end testEveryJurisdictionUnderSafeHarbourLacksNothing()
 
 	/**
-	 * A computed jurisdiction lists the per-entity elements of each resident entity.
+	 * A computed NL jurisdiction for 2026 whose top-up tax its QDMTT covers in full.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public static function computedDutchComputation(): array {
+		return [
+			'jurisdiction' => 'NL', 'commercialProfitBeforeTax' => 5400000, 'globeIncome' => 5500000.4,
+			'globeIncomeAdjustments' => [
+				['type' => 'policy-disallowed-expenses', 'amount' => 150000],
+				['type' => 'excluded-dividends', 'amount' => -49999.6],
+			],
+			'incomeTaxExpense' => 700000, 'adjustedCoveredTaxes' => 660000, 'etrJurisdiction' => 0.12, 'minimumRate' => 0.15,
+			'topUpTaxRate' => 0.03, 'payroll' => 0, 'tangibleAssetsNbv' => 0, 'substanceBasedIncomeExclusion' => 0,
+			'excessProfit' => 5500000, 'topUpTaxAmount' => 165000, 'qdmttApplicable' => true, 'qdmttAmount' => 165000,
+			'iirAmount' => 0, 'utprAmount' => 0, 'state' => 'draft',
+		];
+	}//end computedDutchComputation()
+
+	/**
+	 * A computed jurisdiction without figures lists each OverallComputation figure and,
+	 * the year being unknown, the per-entity elements of each resident entity.
 	 *
 	 * @return void
 	 */
@@ -221,11 +241,74 @@ XSD;
 
 		$missing = (new GirXmlDocument($this->folder))->missingElements($records);
 
-		self::assertCount(3, $missing);
+		$overall = array_map(static fn (string $element): string => GirXmlDocument::OVERALL_PATH . $element, array_values(GirXmlDocument::OVERALL_ELEMENTS));
+		self::assertSame(array_merge($overall, GirXmlDocument::ENTITY_ELEMENTS), array_column($missing, 'element'));
 		self::assertSame(['IE'], array_values(array_unique(array_column($missing, 'jurisdiction'))));
-		self::assertSame(['Voorbeeld Ireland Ltd'], array_values(array_unique(array_column($missing, 'entity'))));
-		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_column($missing, 'element'));
+		self::assertSame(['', 'Voorbeeld Ireland Ltd'], array_values(array_unique(array_column($missing, 'entity'))));
 	}//end testAComputedJurisdictionListsItsEntityElements()
+
+	/**
+	 * Under the transitional simplified jurisdictional reporting a fully recorded NL 2026
+	 * computation lacks nothing; a later year, top-up tax left after the QDMTT or an IIR
+	 * amount asks for the per-entity figures again.
+	 *
+	 * @return void
+	 */
+	public function testSimplifiedReportingNeedsNoEntityFigures(): void {
+		$records                  = self::safeHarbourRecords();
+		$records['safeHarbours']  = [];
+		$records['computations']  = [self::computedDutchComputation()];
+		$records['jurisdictions'] = ['NL'];
+		$records['year']          = '2026';
+		$document                 = new GirXmlDocument($this->folder);
+
+		self::assertSame([], $document->missingElements($records));
+
+		$later         = $records;
+		$later['year'] = '2029';
+		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_column($document->missingElements($later), 'element'));
+
+		$left = $records;
+		$left['computations'][0]['qdmttAmount'] = 100000;
+		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_column($document->missingElements($left), 'element'));
+
+		$iir = $records;
+		$iir['computations'][0]['iirAmount'] = 5000;
+		self::assertSame('Voorbeeld Groep Holding B.V.', $document->missingElements($iir)[0]['entity']);
+
+		unset($records['year']);
+		$records['return'] = ['id' => 'g-2026', 'period' => 'FY2027'];
+		self::assertFalse(GirXmlDocument::needsEntityComputations($records, self::computedDutchComputation()));
+	}//end testSimplifiedReportingNeedsNoEntityFigures()
+
+	/**
+	 * An adjustment type without a GIR code, a missing QDMTT amount and negative covered
+	 * taxes without the excess negative tax expense are gaps.
+	 *
+	 * @return void
+	 */
+	public function testTheOverallComputationGapsAreNamed(): void {
+		$computation = self::computedDutchComputation();
+		$computation['globeIncomeAdjustments'][] = ['type' => 'goodwill-impairment-reversal', 'amount' => 1000];
+		unset($computation['qdmttAmount'], $computation['incomeTaxExpense']);
+		$computation['adjustedCoveredTaxes'] = -20000;
+
+		$records = self::safeHarbourRecords();
+		$records['safeHarbours']  = [];
+		$records['computations']  = [$computation];
+		$records['jurisdictions'] = ['NL'];
+		$records['year']          = '2026';
+
+		$path = GirXmlDocument::OVERALL_PATH;
+		self::assertSame(
+			[$path . 'IncomeTaxExpense', $path . 'NetGlobeIncome/Adjustments/AdjustmentItem', $path . 'QDMTT/Amount', $path . 'ExcessNegTaxExpense'],
+			array_column((new GirXmlDocument($this->folder))->missingElements($records), 'element')
+		);
+
+		$computation['excessNegativeTaxExpense'] = ['priorYearBalance' => 0, 'generatedInYear' => 20000, 'utilizedInYear' => 0];
+		$records['computations'] = [$computation];
+		self::assertNotContains($path . 'ExcessNegTaxExpense', array_column((new GirXmlDocument($this->folder))->missingElements($records), 'element'));
+	}//end testTheOverallComputationGapsAreNamed()
 
 	/**
 	 * A return without its accounting standard, and an excluded entity the schema has no code for, are gaps.
@@ -323,23 +406,30 @@ XSD;
 		$records                  = self::safeHarbourRecords();
 		$records['entities'][]    = ['excludedEntityType' => 'governmental'] + self::IRELAND;
 		$records['safeHarbours']  = [];
-		$records['computations']  = [
-			[
-				'jurisdiction' => 'NL', 'etrJurisdiction' => 0.12, 'globeIncome' => 5500000.4, 'adjustedCoveredTaxes' => 660000,
-				'substanceBasedIncomeExclusion' => 0, 'topUpTaxAmount' => 165000, 'qdmttApplicable' => true, 'qdmttAmount' => 165000,
-			],
-		];
+		$records['computations']  = [['payroll' => 2000000, 'tangibleAssetsNbv' => 1000000, 'carveOutRatePayroll' => 0.096, 'carveOutRateTangible' => 0.074, 'substanceBasedIncomeExclusion' => 266000] + self::computedDutchComputation()];
 		$records['jurisdictions'] = ['NL'];
 
-		$xpath = self::xpath((new GirXmlDocument($this->folder))->render(self::file($records)));
+		$xpath   = self::xpath((new GirXmlDocument($this->folder))->render(self::file($records)));
+		$overall = '//gir:JurisdictionSection/gir:GLoBETax/gir:ETR/gir:ETRStatus/gir:ETRComputation/gir:OverallComputation';
 
 		self::assertSame('GIR1305', $xpath->query('//gir:Summary/gir:ETRRange')->item(0)?->textContent);
 		self::assertSame('GIR1402', $xpath->query('//gir:Summary/gir:QDMTTut')->item(0)?->textContent);
-		self::assertSame('GIR1502', $xpath->query('//gir:Summary/gir:GLoBETut')->item(0)?->textContent);
-		self::assertSame('5500000', $xpath->query('//gir:GLoBETax/gir:ETR/gir:GLoBEIncome')->item(0)?->textContent);
-		self::assertSame('EUR', $xpath->query('//gir:GLoBETax/gir:ETR/gir:GLoBEIncome/@currCode')->item(0)?->textContent);
-		self::assertSame('165000', $xpath->query('//gir:GLoBETax/gir:QDMTT/gir:Amount')->item(0)?->textContent);
-		self::assertSame('EUR', $xpath->query('//gir:GLoBETax/gir:QDMTT/gir:Currency')->item(0)?->textContent);
+		self::assertSame('GIR1501', $xpath->query('//gir:Summary/gir:GLoBETut')->item(0)?->textContent);
+		self::assertSame('5400000', $xpath->query($overall . '/gir:FANIL')->item(0)?->textContent);
+		self::assertSame('5500000', $xpath->query($overall . '/gir:NetGlobeIncome/gir:Total')->item(0)?->textContent);
+		self::assertSame(['GIR2008', 'GIR2003'], self::texts($xpath, $overall . '/gir:NetGlobeIncome/gir:Adjustments/gir:AdjustmentItem'));
+		self::assertSame(['150000', '-50000'], self::texts($xpath, $overall . '/gir:NetGlobeIncome/gir:Adjustments/gir:Amount'));
+		self::assertSame('700000', $xpath->query($overall . '/gir:IncomeTaxExpense')->item(0)?->textContent);
+		self::assertSame('0.1200', $xpath->query($overall . '/gir:ETRRate')->item(0)?->textContent);
+		self::assertSame('0.0300', $xpath->query($overall . '/gir:TopUpTaxPercentage')->item(0)?->textContent);
+		self::assertSame('266000', $xpath->query($overall . '/gir:SubstanceExclusion/gir:Total')->item(0)?->textContent);
+		self::assertSame('0.0960', $xpath->query($overall . '/gir:SubstanceExclusion/gir:PayrollMarkUp')->item(0)?->textContent);
+		self::assertSame('IFRS', $xpath->query($overall . '/gir:QDMTT/gir:FAS')->item(0)?->textContent);
+		self::assertSame('165000', $xpath->query($overall . '/gir:QDMTT/gir:Amount')->item(0)?->textContent);
+		self::assertSame('EUR', $xpath->query($overall . '/gir:QDMTT/gir:Currency')->item(0)?->textContent);
+		self::assertSame('0', $xpath->query($overall . '/gir:TopUpTax')->item(0)?->textContent);
+		self::assertSame('0', $xpath->query($overall . '/gir:ExcessNegTaxExpense/gir:Remaining')->item(0)?->textContent);
+		self::assertSame('D-3', $xpath->query('//gir:JurisdictionSection/gir:DocSpec/stf:DocRefId')->item(0)?->textContent);
 		self::assertSame('GIR1001', $xpath->query('//gir:CorporateStructure/gir:ExcludedEntity/gir:Type')->item(0)?->textContent);
 		self::assertSame(1, $xpath->query('//gir:CorporateStructure/gir:CE')->length);
 	}//end testAComputedDutchJurisdictionCarriesTheQdmtt()

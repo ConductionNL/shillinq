@@ -180,6 +180,51 @@ final class OecdRealXsdTest extends TestCase {
 		$records['entities'][]    = GirXmlDocumentTest::IRELAND;
 		$records['computations']  = [['jurisdiction' => 'IE', 'state' => 'draft']];
 		$records['jurisdictions'] = ['DE', 'IE', 'NL'];
-		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_column($document->missingElements($records), 'element'));
+		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_slice(array_column($document->missingElements($records), 'element'), -3));
 	}//end testASafeHarbourGroupIsAValidGirFile()
+
+	/**
+	 * A computed NL jurisdiction under the simplified jurisdictional reporting, with its
+	 * QDMTT and substance exclusion, is a valid file; per-entity figures are not needed.
+	 *
+	 * @return void
+	 */
+	public function testAComputedDutchJurisdictionIsAValidGirFile(): void {
+		$folder = $this->folders()->girFolder();
+		$set    = new CbcXsdSet($folder, CbcXsdSet::GIR_MAIN_XSD, CbcXsdSet::GIR_FOLDER, GirXmlDocument::VERSION);
+		if ($set->isBundled() === false) {
+			self::markTestSkipped('The folder holds no ' . CbcXsdSet::GIR_MAIN_XSD . '.');
+		}
+
+		$document = new GirXmlDocument($folder);
+		$records  = GirXmlDocumentTest::safeHarbourRecords();
+		$records['safeHarbours']  = [['jurisdiction' => 'DE', 'testApplied' => 'simplified-etr', 'testResult' => 'pass']];
+		$records['computations']  = [
+			['payroll' => 2000000, 'tangibleAssetsNbv' => 1000000, 'carveOutRatePayroll' => 0.096, 'carveOutRateTangible' => 0.074, 'substanceBasedIncomeExclusion' => 266000, 'excessProfit' => 5234000, 'topUpTaxAmount' => 157020, 'qdmttAmount' => 157020]
+			+ GirXmlDocumentTest::computedDutchComputation(),
+		];
+		$file = $records + [
+			'return' => ['id' => 'g-2026', 'period' => 'FY2026', 'accountingStandard' => 'IFRS'],
+			'year' => '2026',
+			'messageRefId' => 'NL2026GIR001234567-abd',
+			'timestamp' => '2027-03-01T10:00:00',
+			'docRefIds' => [
+				'filing-info:g-2026' => 'NL2026GIR-11',
+				'general-section:g-2026' => 'NL2026GIR-12',
+				'summary:DE' => 'NL2026GIR-13',
+				'summary:NL' => 'NL2026GIR-14',
+				'jurisdiction:NL' => 'NL2026GIR-15',
+			],
+			'currency' => 'EUR',
+		];
+
+		self::assertSame([], $document->missingElements($file));
+		$result = $document->validate($document->render($file));
+		self::assertTrue($result['valid'], self::errors($result));
+
+		$file['computations'][0]['adjustedCoveredTaxes']     = -20000;
+		$file['computations'][0]['excessNegativeTaxExpense'] = ['priorYearBalance' => 5000, 'generatedInYear' => 20000, 'utilizedInYear' => 0];
+		$result = $document->validate($document->render($file));
+		self::assertTrue($result['valid'], self::errors($result));
+	}//end testAComputedDutchJurisdictionIsAValidGirFile()
 }//end class
