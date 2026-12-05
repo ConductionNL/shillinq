@@ -333,7 +333,11 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$billing = array_column($manifest['collections'], null, 'id')['myBilling'];
-		$this->assertSame(expected: ['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'], actual: $billing['fields'], message: 'only what Betalen en facturen shows');
+		$this->assertSame(
+			expected: ['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'],
+			actual: $billing['fields'],
+			message: 'only what Betalen en facturen shows'
+		);
 		// The holder fills the account's line (board zuidwaard/PtAccount), no row of its own.
 		$this->assertSame(expected: ['deliveryMethod', 'iban', 'paymentTermDays'], actual: $billing['detail']['fields']);
 		$this->assertSame(expected: 'iban', actual: $billing['fieldConfigs']['iban']['format']);
