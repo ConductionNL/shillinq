@@ -21,20 +21,22 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\External\Digipoort;
 
 use InvalidArgumentException;
-use OCP\EventDispatcher\GenericEvent;
-use OCP\EventDispatcher\IEventDispatcher;
+use OCA\Shillinq\Service\IntegriqCloudEventPublisher;
+use RuntimeException;
 
 /**
  * The Digipoort port bound when integriq is installed: hands the filing to
- * integriq's Digipoort connector (source slug `digipoort-sbr`) by emitting
- * `nl.conduction.sbr.filing.requested`, and contacts nothing itself.
+ * integriq's Digipoort connector (source slug `digipoort-sbr`) by saving a
+ * `nl.conduction.sbr.filing.requested` CloudEvent in integriq's `event`
+ * register, which is what integriq's SbrFilingConsumer reads, and contacts
+ * nothing itself. The request carries the filer's identity (number and
+ * type) and integriq's filing type names (`ob-aangifte`, `kvk-deponering`),
+ * per integriq's REQ-DPS-002.
  *
  * The answer is always pending: the filing counts as submitted only when
  * integriq reports the delivery (`nl.conduction.sbr.filing.status`, read by
- * SbrFilingStatusListener). A dispatch that fails is thrown to the caller,
- * so nothing is marked handed off that integriq never heard of. The event
- * names are the contract proposed to integriq in tax-digipoort-filing; they
- * live in the two constants here and on the listener.
+ * SbrFilingStatusListener). A request that cannot be saved is thrown to the
+ * caller, so nothing is marked handed off that integriq never heard of.
  *
  * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
  */
@@ -56,51 +58,73 @@ class IntegriqSbrHandoffAdapter implements DigipoortSbrAdapterInterface {
 	public const PENDING = 'PENDING';
 
 	/**
+	 * Shillinq's filing types under the names integriq maps to a berichtsoort.
+	 * A type not listed here is sent unchanged.
+	 *
+	 * @var array<string,string>
+	 */
+	public const INTEGRIQ_FILING_TYPES = [
+		'vat-return' => 'ob-aangifte',
+	];
+
+	/**
 	 * Constructor.
 	 *
-	 * @param IEventDispatcher $eventDispatcher Carries the event to integriq.
+	 * @param IntegriqCloudEventPublisher $publisher Saves the request in integriq's event register.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.1
 	 */
 	public function __construct(
-		private readonly IEventDispatcher $eventDispatcher,
+		private readonly IntegriqCloudEventPublisher $publisher,
 	) {
 	}//end __construct()
 
 	/**
-	 * Emit the filing request for integriq.
+	 * Save the filing request for integriq.
 	 *
-	 * @param array<string,mixed> $payload {objectUri, filingType, recipient, payloadFileUri, administrationId?, correlationId?}.
+	 * @param array<string,mixed> $payload {objectUri, filingType, recipient, payloadFileUri, identityNumber, identityType, administrationId?, correlationId?}.
 	 *
 	 * @return DigipoortSubmissionResult Pending, with the correlation id as reference.
 	 *
-	 * @throws InvalidArgumentException When the object, filing type, recipient or file is missing.
+	 * @throws InvalidArgumentException When the object, filing type, recipient, file or identity is missing.
+	 * @throws RuntimeException         When the request could not be saved for integriq.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.1
 	 */
 	public function submit(array $payload): DigipoortSubmissionResult {
-		$event = [
+		$filingType = trim((string) ($payload['filingType'] ?? ''));
+		$data       = [
 			'sourceApp'      => 'shillinq',
 			'objectType'     => 'xbrl-instance',
 			'objectUri'      => trim((string) ($payload['objectUri'] ?? '')),
-			'filingType'     => trim((string) ($payload['filingType'] ?? '')),
+			'filingType'     => (self::INTEGRIQ_FILING_TYPES[$filingType] ?? $filingType),
 			'recipient'      => trim((string) ($payload['recipient'] ?? '')),
 			'payloadFileUri' => trim((string) ($payload['payloadFileUri'] ?? '')),
+			'identityNumber' => trim((string) ($payload['identityNumber'] ?? '')),
+			'identityType'   => trim((string) ($payload['identityType'] ?? '')),
 		];
-		foreach ($event as $key => $value) {
+		foreach ($data as $key => $value) {
 			if ($value === '') {
 				throw new InvalidArgumentException(sprintf('The SBR filing cannot be handed off without %s.', $key));
 			}
 		}
 
-		$event['administrationId'] = trim((string) ($payload['administrationId'] ?? ''));
-		$event['sourceSlug']       = self::SOURCE_SLUG;
+		$data['administrationId'] = trim((string) ($payload['administrationId'] ?? ''));
+		$data['sourceSlug']       = self::SOURCE_SLUG;
 
-		$this->eventDispatcher->dispatch(self::EVENT_FILING_REQUESTED, new GenericEvent(null, $event));
+		$saved = $this->publisher->publish(
+			type: self::EVENT_FILING_REQUESTED,
+			source: 'shillinq',
+			subject: $data['objectUri'],
+			data: $data
+		);
+		if ($saved === false) {
+			throw new RuntimeException('The SBR filing could not be handed to integriq.');
+		}
 
 		$reference = trim((string) ($payload['correlationId'] ?? ''));
 		if ($reference === '') {
-			$reference = $event['objectUri'];
+			$reference = $data['objectUri'];
 		}
 
 		return new DigipoortSubmissionResult(
