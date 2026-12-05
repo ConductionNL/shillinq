@@ -37,34 +37,81 @@
  * @e2e budget-core-schema::ledger-group-seeded-on-import
  * @e2e budget-core-schema::budget-line-monthly-columns-editable
  *
- * Authored defensively for dev-container topologies (per this file's own
- * `provincies-bbv-variant.spec.ts`/`invoice-quick-draft.spec.ts` precedent):
- * the LedgerGroup scenario reads seeded reference data that ships with every
- * import (design.md §3c — NOT operator-created, so it is asserted directly,
- * not behind a defensive skip). The BudgetLine create-and-persist scenario
- * IS behind a defensive skip: `AnnualBudget` carries no seed data by design
- * (design.md §10/§11 — this change ships no scenario/default-budget seed),
- * so a fresh install has zero `AnnualBudget`s to select when creating a
- * `BudgetLine`, and the test skips honestly rather than asserting against a
- * form that cannot be completed. NOT EXECUTED as part of this change's own
- * implementation pass (per the implementer's brief) — written against the
- * confirmed generic-renderer testid/`gotoRoute` conventions this file's own
- * precedents establish, but the exact form-field association for the 12
- * `monthNNAmount` inputs is asserted via accessible label text
- * (`page.getByLabel`), not a guessed app-invented testid, and should be
- * spot-checked against a live run before this change ships.
+ * Fixtures (30 Nov 2026 live pass): every index here is scoped to the
+ * active administration (`AdministrationScopedIndex.vue`, REQ-LMA-002), and
+ * REQ-BCS-004 makes `LedgerGroup` per-administration. The seeded P&L rows of
+ * REQ-BCS-005 ship in the `template` administration, which no install makes
+ * active, so they never show on the index. The seed is therefore asserted
+ * through the objects API, and the UI scenarios run on an `AnnualBudget`, a
+ * parent `LedgerGroup` and two children this file creates in the active
+ * administration (removed again in `afterAll`), the same approach as
+ * `purchase-requisitions.spec.ts`. Buttons are looked up inside the index
+ * page: a page-wide `/create|add|new/i` also matches the navigation's
+ * "New Booking", which opens the journal-entry dialog.
  *
  * @spec openspec/changes/budget-core-schema/specs/budget-core-schema/spec.md
  */
 
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
+import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/apps/shillinq'
 const ANNUAL_BUDGETS_ROUTE = '/begroting/annual-budgets'
 const LEDGER_GROUPS_ROUTE = '/begroting/ledger-groups'
 const BUDGET_LINES_ROUTE = '/begroting/budget-lines'
+const OCS = { 'OCS-APIRequest': 'true' }
+
+/** The administration the seeded P&L rows ship in (register.d/budget-core-schema.json). */
+const SEED_ADMINISTRATION = 'template'
+
+const FIXTURE_BUDGET_NAME = `${UNIQUE_PREFIX} begroting`
+const FIXTURE_PARENT = { code: `${UNIQUE_PREFIX}-PERS`, name: `${UNIQUE_PREFIX} Personeel` }
+const FIXTURE_CHILDREN = [
+	{ code: `${UNIQUE_PREFIX}-LONE`, name: `${UNIQUE_PREFIX} Lonen en salarissen` },
+	{ code: `${UNIQUE_PREFIX}-SOCL`, name: `${UNIQUE_PREFIX} Sociale lasten en pensioenlasten` },
+]
+
+let api: APIRequestContext | undefined
+let fx: OrFixtures | undefined
+let administrationId = ''
+/** BudgetLines the create test made through the form, removed in afterAll. */
+const createdLines: string[] = []
+
+test.beforeAll(async ({ baseURL }) => {
+	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	fx = new OrFixtures(api)
+	const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: OCS })
+	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
+	administrationId = String((await context.json())?.activeAdministrationId ?? '')
+	expect(administrationId, 'an active administration exists (the setup wizard or ci-seed.sh creates one)').not.toEqual('')
+
+	await fx.create('AnnualBudget', {
+		administrationId,
+		fiscalYear: 2099,
+		name: FIXTURE_BUDGET_NAME,
+		isDefault: false,
+		state: 'draft',
+	})
+	await fx.create('LedgerGroup', { administrationId, ...FIXTURE_PARENT, order: 1 })
+	for (const [index, child] of FIXTURE_CHILDREN.entries()) {
+		await fx.create('LedgerGroup', {
+			administrationId,
+			...child,
+			order: index + 2,
+			parentLedgerGroupId: FIXTURE_PARENT.code,
+		})
+	}
+})
+
+test.afterAll(async () => {
+	for (const id of createdLines) {
+		await fx?.remove('BudgetLine', id)
+	}
+	await fx?.cleanup()
+	await api?.dispose()
+})
 
 async function dismissOverlays(page: Page): Promise<void> {
 	const wizard = page.locator('#firstrunwizard')
@@ -97,6 +144,22 @@ async function gotoRoute(page: Page, route: string): Promise<void> {
 		normalisePath(page.url()),
 		`route ${route} must be declared by the manifest and resolve to itself`,
 	).toBe(normalisePath(target))
+}
+
+/**
+ * The names of one administration's LedgerGroups, read through the objects API.
+ *
+ * @param administration The administration to read.
+ */
+async function ledgerGroupNames(administration: string): Promise<string[]> {
+	const res = await api!.get(
+		`/index.php/apps/openregister/api/objects/shillinq/LedgerGroup?administrationId=${encodeURIComponent(administration)}&_limit=200`,
+		{ headers: OCS },
+	)
+	expect(res.ok(), `LedgerGroup list: HTTP ${res.status()}`).toBeTruthy()
+	const body = await res.json()
+	const rows: Array<Record<string, unknown>> = body.results ?? body ?? []
+	return rows.map((row) => String(row.name ?? ''))
 }
 
 test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-009)', () => {
@@ -151,22 +214,19 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	/**
 	 * @e2e budget-core-schema::budgets-nav-group-reachable
 	 */
-	test('AnnualBudgets index resolves and each row navigates to a working detail page', async ({
+	test('AnnualBudgets index resolves and its row navigates to a working detail page', async ({
 		page,
 	}) => {
 		await gotoRoute(page, ANNUAL_BUDGETS_ROUTE)
-		await expect(page.getByTestId('cn-index-page')).toBeVisible({
+		const index = page.getByTestId('cn-index-page')
+		await expect(index).toBeVisible({ timeout: 15_000 })
+
+		const row = index.locator('table tbody tr').filter({ hasText: FIXTURE_BUDGET_NAME })
+		await expect(row, 'the fixture AnnualBudget of the active administration is listed').toBeVisible({
 			timeout: 15_000,
 		})
 
-		const row = page.locator('table tbody tr').first()
-		const hasRows = await row.isVisible().catch(() => false)
-		test.skip(
-			!hasRows,
-			'no AnnualBudget seeded — this schema carries no seed data by design (design.md §10)',
-		)
-
-		await row.click()
+		await row.getByRole('link').first().click()
 		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
 			timeout: 15_000,
 		})
@@ -175,23 +235,19 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	/**
 	 * @e2e budget-core-schema::budgets-nav-group-reachable
 	 */
-	test('LedgerGroups index resolves and each row navigates to a working detail page', async ({
+	test('LedgerGroups index resolves and its row navigates to a working detail page', async ({
 		page,
 	}) => {
 		await gotoRoute(page, LEDGER_GROUPS_ROUTE)
-		await expect(page.getByTestId('cn-index-page')).toBeVisible({
+		const index = page.getByTestId('cn-index-page')
+		await expect(index).toBeVisible({ timeout: 15_000 })
+
+		const row = index.locator('table tbody tr').filter({ hasText: FIXTURE_PARENT.name })
+		await expect(row, 'the fixture LedgerGroup of the active administration is listed').toBeVisible({
 			timeout: 15_000,
 		})
 
-		const row = page.locator('table tbody tr').first()
-		await expect(
-			row,
-			'the 19 seeded LedgerGroup rows must render (design.md §3c)',
-		).toBeVisible({
-			timeout: 15_000,
-		})
-
-		await row.click()
+		await row.getByRole('link').first().click()
 		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
 			timeout: 15_000,
 		})
@@ -216,100 +272,53 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	/**
 	 * @e2e budget-core-schema::ledger-group-seeded-on-import
 	 *
-	 * design.md §3c: 19 rows total, seeded from `rj270-pl.json` (P&L-shaped),
-	 * NOT `rj270-balance-sheet.json`. Asserted directly (not behind a
-	 * defensive skip) because this is anchor reference data every import
-	 * ships, not operator-entered data.
+	 * design.md §3c: the seed is P&L-shaped (sourced from `rj270-pl.json`),
+	 * shipped in the `template` administration. Read through the objects API,
+	 * because the index shows the active administration only.
 	 */
-	test('P&L-shaped LedgerGroup rows are present, and no balance-sheet row is', async ({
-		page,
-	}) => {
-		await gotoRoute(page, LEDGER_GROUPS_ROUTE)
-		await expect(page.getByTestId('cn-index-page')).toBeVisible({
-			timeout: 15_000,
-		})
-
-		const body = page.locator('#app-content-vue, main').first()
-		for (const label of ['Omzet', 'Personeel', 'Huisvestingskosten']) {
-			await expect(
-				body.getByText(label, { exact: false }).first(),
-				`seeded LedgerGroup "${label}" must be visible on a fresh import`,
-			).toBeVisible({ timeout: 15_000 })
+	test('P&L-shaped LedgerGroup rows are seeded, and no balance-sheet row is', async () => {
+		const names = await ledgerGroupNames(SEED_ADMINISTRATION)
+		for (const label of ['Omzet', 'Personeel', 'Huisvestingskosten', 'Lonen en salarissen', 'Sociale lasten en pensioenlasten']) {
+			expect(names, `seeded LedgerGroup "${label}" ships with the import`).toContain(label)
 		}
 
-		// design.md §3c: THIS capability's 19-row seed is P&L-shaped (sourced
-		// from `rj270-pl.json`), so it contributes no balance-sheet section.
-		//
-		// "Liquide middelen" (cash) is deliberately NOT asserted here any more.
+		// "Liquide middelen" (cash) is deliberately NOT asserted absent:
 		// budget-scenarios legitimately seeds a cash LedgerGroup of that name
 		// (REQ-BSC-009, `register.d/budget-scenarios.json`) so its
-		// LEDGER_AMOUNT_DELTA modifier has an account to target — the product
-		// requires scenarios that move money to the bank on a given date, which
-		// is inherently a balance-sheet effect.
-		//
-		// The original assertion claimed "no balance-sheet row may exist
-		// ANYWHERE in the register", which is a stronger proposition than
-		// design.md §3c actually makes. Once another capability legitimately
-		// seeds one, that assertion tests the wrong thing and fails on a
-		// correct system. "Voorraden" (stock) stays asserted: nothing seeds it,
-		// so it still witnesses that this capability's own seed is P&L-shaped.
-		await expect(
-			body.getByText('Voorraden', { exact: true }),
+		// LEDGER_AMOUNT_DELTA modifier has an account to target. "Voorraden"
+		// (stock) stays asserted: nothing seeds it, so it still witnesses that
+		// this capability's own seed is P&L-shaped.
+		expect(
+			names,
 			'balance-sheet row "Voorraden" must NOT be seeded by budget-core-schema (design.md §3c)',
-		).toHaveCount(0)
+		).not.toContain('Voorraden')
 	})
 
 	/**
 	 * @e2e budget-core-schema::ledger-group-seeded-on-import
 	 *
 	 * REQ-BCS-004 scenario: a nested LedgerGroup is reachable from its
-	 * parent's detail page — `Personeel` (parent) lists `Lonen en
-	 * salarissen`/`Sociale lasten en pensioenlasten` (children) via the
-	 * `children` relatedCollection (`parentLedgerGroupId`). The manifest key
-	 * is `relatedCollections` — `relatedLists` is not a prop on any Cn page
-	 * component, so it lands in `$attrs` and renders nothing while every
-	 * gate stays green.
+	 * parent's detail page through the `children` relatedCollection
+	 * (`parentLedgerGroupId` holds the parent's code). Run on the fixture
+	 * parent and children of the active administration.
 	 */
-	test("Personeel's detail page lists its two seeded children", async ({
+	test("a parent ledger group's detail page lists its two children", async ({
 		page,
 	}) => {
 		await gotoRoute(page, LEDGER_GROUPS_ROUTE)
-		await expect(page.getByTestId('cn-index-page')).toBeVisible({
-			timeout: 15_000,
-		})
+		const index = page.getByTestId('cn-index-page')
+		await expect(index).toBeVisible({ timeout: 15_000 })
 
-		const body = page.locator('#app-content-vue, main').first()
-		const personeelRow = body.getByText('Personeel', { exact: true }).first()
-		// `isVisible()` is a POINT-IN-TIME probe with no auto-wait, and
-		// `cn-index-page` mounts BEFORE its rows arrive. Probing straight
-		// after the mount therefore races the row load, and the defensive
-		// skip below fires on a page that would have rendered the row a
-		// moment later — observed self-skipping 3 of 4 runs. A skip and a
-		// pass are indistinguishable in the summary line, so this raced
-		// itself into looking green. Wait for the row explicitly first; the
-		// skip then means what it says (genuinely absent seed data).
-		await personeelRow
-			.waitFor({ state: 'visible', timeout: 15_000 })
-			.catch(() => {})
-		const found = await personeelRow.isVisible().catch(() => false)
-		test.skip(
-			!found,
-			'seeded "Personeel" LedgerGroup row not found on this index',
-		)
+		const parentRow = index.locator('table tbody tr').filter({ hasText: FIXTURE_PARENT.name })
+		await expect(parentRow).toBeVisible({ timeout: 15_000 })
+		await parentRow.getByRole('link').first().click()
 
-		await personeelRow.click()
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
-			timeout: 15_000,
-		})
-
-		const detailBody = page.locator('#app-content-vue, main').first()
-		for (const child of [
-			'Lonen en salarissen',
-			'Sociale lasten en pensioenlasten',
-		]) {
+		const detail = page.getByTestId('cn-detail-page')
+		await expect(detail).toBeVisible({ timeout: 15_000 })
+		for (const child of FIXTURE_CHILDREN) {
 			await expect(
-				detailBody.getByText(child, { exact: false }).first(),
-				`child LedgerGroup "${child}" must be listed on Personeel's detail page`,
+				detail.getByText(child.name, { exact: false }).first(),
+				`child LedgerGroup "${child.name}" must be listed on its parent's detail page`,
 			).toBeVisible({ timeout: 15_000 })
 		}
 	})
@@ -323,87 +332,67 @@ test.describe('budget-core-schema — BudgetLine 12 monthly columns (REQ-BCS-007
 	/**
 	 * @e2e budget-core-schema::budget-line-monthly-columns-editable
 	 *
-	 * REQ-BCS-007 scenario: an operator creates a BudgetLine, enters values
-	 * for each of the 12 monthly fields, saves, and the detail page renders
-	 * all 12 values unchanged on reload, with `source: "manual"`.
-	 *
-	 * Data-defensive: `AnnualBudget` ships with no seed data (design.md §10),
-	 * so a fresh install has none to select — the test skips honestly rather
-	 * than asserting against a create form it cannot complete.
+	 * REQ-BCS-007 scenario: an operator creates a BudgetLine on the fixture
+	 * budget and ledger group, enters a value for each of the 12 monthly
+	 * fields, saves, and the line keeps all 12 values on reload, with
+	 * `source: "manual"`.
 	 */
 	test('a manually entered BudgetLine persists its 12 monthly amounts on reload', async ({
 		page,
 	}) => {
 		await gotoRoute(page, BUDGET_LINES_ROUTE)
-		await expect(page.getByTestId('cn-index-page')).toBeVisible({
-			timeout: 15_000,
-		})
+		const index = page.getByTestId('cn-index-page')
+		await expect(index).toBeVisible({ timeout: 15_000 })
 
-		const createBtn = page.getByRole('button', { name: /create|add|new/i })
-		const hasCreate = await createBtn
-			.first()
-			.isVisible()
-			.catch(() => false)
-		test.skip(!hasCreate, 'no create affordance found on the BudgetLines index')
-		await createBtn.first().click()
+		await index.getByRole('button', { name: /add budget line/i }).click()
+		const dialog = page.getByRole('dialog', { name: /create budget line/i })
+		await expect(dialog).toBeVisible({ timeout: 10_000 })
 
-		const annualBudgetField = page.getByLabel(/annual budget/i)
-		const ledgerGroupField = page.getByLabel(/ledger group/i)
+		await dialog.getByLabel('Administration ID').fill(administrationId)
+		await dialog.getByRole('combobox', { name: /annual budget/i }).click()
+		await page.getByRole('option', { name: FIXTURE_BUDGET_NAME }).first().click()
+		const ledgerGroup = dialog.getByRole('combobox', { name: /ledger group/i })
+		await ledgerGroup.click()
+		await ledgerGroup.fill(FIXTURE_PARENT.name)
+		await page.getByRole('option', { name: FIXTURE_PARENT.name }).first().click()
 
-		// A visible field only means the form renders — it says nothing about
-		// whether the field has any selectable options. AnnualBudget ships
-		// with no seed data (design.md §10), so the field is present but its
-		// option list is empty on a fresh install; open it and check for an
-		// actual option before deciding whether to skip.
-		await annualBudgetField.click()
-		const hasAnnualBudgetOption = await page
-			.getByRole('option')
-			.first()
-			.isVisible({ timeout: 3_000 })
-			.catch(() => false)
-		test.skip(
-			!hasAnnualBudgetOption,
-			'no AnnualBudget option available — this schema ships with no seed data by design (design.md §10)',
+		const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+		const amounts = months.map((_, i) => String((i + 1) * 10000 + 7))
+		for (const [i, month] of months.entries()) {
+			await dialog.getByLabel(new RegExp(`^${month} Amount`)).fill(amounts[i])
+		}
+
+		const created = page.waitForResponse(
+			(response) => response.request().method() === 'POST' && /\/api\/(v1\/)?objects\//.test(response.url()),
 		)
+		await dialog.getByRole('button', { name: /^create$/i }).click()
+		const response = await created
+		expect(response.ok(), `BudgetLine create: HTTP ${response.status()}`).toBeTruthy()
+		const body = await response.json()
+		const id = String(body?.['@self']?.id ?? body?.id ?? '')
+		expect(id, 'the create answer names the new BudgetLine').not.toEqual('')
+		createdLines.push(id)
 
-		await page.getByRole('option').first().click()
-		await ledgerGroupField.click()
-		await page.getByRole('option').first().click()
-
-		const monthValues: Record<string, string> = {
-			Jan: '10000',
-			Feb: '20000',
-			Mar: '30000',
-			Apr: '40000',
-			May: '50000',
-			Jun: '60000',
-			Jul: '70000',
-			Aug: '80000',
-			Sep: '90000',
-			Oct: '100000',
-			Nov: '110000',
-			Dec: '120000',
-		}
-		for (const [label, value] of Object.entries(monthValues)) {
-			await page.getByLabel(label, { exact: true }).fill(value)
-		}
-
-		await page.getByRole('button', { name: /save/i }).click()
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
-			timeout: 15_000,
-		})
-
+		await page.goto(`${APP}${BUDGET_LINES_ROUTE}/${id}`, { waitUntil: 'domcontentloaded' })
 		await page.reload()
-		await page.waitForLoadState('domcontentloaded')
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
-			timeout: 15_000,
-		})
-
-		for (const [label, value] of Object.entries(monthValues)) {
+		const detail = page.getByTestId('cn-detail-page')
+		await expect(detail).toBeVisible({ timeout: 15_000 })
+		// The detail page labels the months short, as BudgetLineDetail's
+		// overrides declare them (src/manifest.d/budget-core-schema.json).
+		for (const [i, month] of months.entries()) {
+			const shown = Number(amounts[i]).toLocaleString('en-US')
 			await expect(
-				page.getByText(value, { exact: false }).first(),
-				`monthly amount for ${label} (${value}) must persist unchanged on reload`,
+				detail.getByRole('button', { name: `${shown} Edit ${month.slice(0, 3)}`, exact: true }),
+				`the detail page shows ${month} as ${shown} after a reload`,
 			).toBeVisible({ timeout: 10_000 })
+		}
+		await expect(detail.getByRole('button', { name: 'manual Edit Source' })).toBeVisible()
+
+		const stored = await fx!.get('BudgetLine', id)
+		expect(stored.source, 'a line typed in by hand is marked manual').toBe('manual')
+		for (const [i, month] of months.entries()) {
+			const key = `month${String(i + 1).padStart(2, '0')}Amount`
+			expect(Number(stored[key]), `${month} keeps ${amounts[i]}`).toBe(Number(amounts[i]))
 		}
 	})
 })

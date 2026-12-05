@@ -34,16 +34,18 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\AppInfo\Application;
-use OCP\IAppConfig;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\InnovatieboxAggregationServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
+use OCP\IAppConfig;
 
 /**
  * Computes the per-asset innovatiebox Vpb roll-up (REQ-IBA-006).
  *
  * @spec openspec/specs/bookkeeping-innovatiebox-administratie/spec.md#req-iba-006
  */
-class InnovatieboxAggregationService {
+class InnovatieboxAggregationService implements InnovatieboxAggregationServiceInterface {
 	/**
 	 * Construct the aggregation service.
 	 *
@@ -208,10 +210,10 @@ class InnovatieboxAggregationService {
 	 * @return array<int,array<string,mixed>> Valid assets.
 	 */
 	private function fetchValidAssets(string $administrationId): array {
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('QualifyingAsset')
-			->findAll(['filters' => ['administrationId' => $administrationId, 'status' => 'valid']]);
+			->findAll(['filters' => ['administrationId' => $administrationId, 'status' => 'valid']]));
 
 		// Re-run the toegangsticket validator at compute time so an asset whose
 		// persisted status='valid' is now stale (e.g. S&O cert expired since the
@@ -270,11 +272,6 @@ class InnovatieboxAggregationService {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
 }//end class

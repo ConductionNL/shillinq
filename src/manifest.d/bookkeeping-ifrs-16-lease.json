@@ -93,19 +93,89 @@
 						}
 					]
 				},
-				"fields": [
-					{ "key": "leaseNumber", "label": "Lease Number", "type": "string" },
-					{ "key": "counterparty", "label": "Lessor", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "assetClass", "label": "Asset Class", "type": "string" },
-					{ "key": "commencementDate", "label": "Lease Commencement", "type": "string" },
-					{ "key": "endDate", "label": "End Date", "type": "string" },
-					{ "key": "nonCancellableTermMonths", "label": "Lease Term", "type": "number" },
-					{ "key": "paymentFrequency", "label": "Payment Schedule", "type": "string" },
-					{ "key": "basePaymentAmount", "label": "Payment Amount", "type": "number" },
-					{ "key": "ibrPercent", "label": "Incremental Borrowing Rate", "type": "number" },
-					{ "key": "classification", "label": "Classification", "type": "string" },
-					{ "key": "status", "label": "State", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"leaseNumber",
+								"counterparty",
+								"description",
+								"assetClass",
+								"commencementDate",
+								"endDate",
+								"nonCancellableTermMonths",
+								"paymentFrequency",
+								"basePaymentAmount",
+								"ibrPercent",
+								"classification",
+								"status"
+							],
+							"overrides": {
+								"leaseNumber": {
+									"order": 1,
+									"label": "Lease Number"
+								},
+								"counterparty": {
+									"order": 2,
+									"label": "Lessor"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"assetClass": {
+									"order": 4,
+									"label": "Asset Class"
+								},
+								"commencementDate": {
+									"order": 5,
+									"label": "Lease Commencement"
+								},
+								"endDate": {
+									"order": 6,
+									"label": "End Date"
+								},
+								"nonCancellableTermMonths": {
+									"order": 7,
+									"label": "Lease Term"
+								},
+								"paymentFrequency": {
+									"order": 8,
+									"label": "Payment Schedule"
+								},
+								"basePaymentAmount": {
+									"order": 9,
+									"label": "Payment Amount"
+								},
+								"ibrPercent": {
+									"order": 10,
+									"label": "Incremental Borrowing Rate"
+								},
+								"classification": {
+									"order": 11,
+									"label": "Classification"
+								},
+								"status": {
+									"order": 12,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				]
 			}
 		},

@@ -53,7 +53,8 @@
 					{ "key": "lifecycleState", "label": "Status" },
 					{ "key": "dataType", "label": "Data type" }
 				],
-				"detailRoute": "AnalyticalDimensionDetail"
+				"detailRoute": "AnalyticalDimensionDetail",
+				"rowRoute": "AnalyticalDimensionDetail"
 			}
 		},
 		{
@@ -65,20 +66,85 @@
 				"_note": "An analytical dimension is a MASTER reference record — a bookkeeping axis (cost centre / cost object / custom) that GL transaction lines are tagged against for segment reporting. Body leads with the definition (code, data type, hierarchy, optional reference register/schema for open-list values); the segment-P&L aggregation rolls up the postings that carry this dimension so the accountant sees its financial weight without a fragile per-line filter. No comms — a chart-of-accounts master; audit trail in a sidebar tab to evidence dimension changes.",
 				"register": "shillinq",
 				"schema": "AnalyticalDimension",
-				"fields": [
-					{ "key": "code", "label": "Code", "type": "string" },
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "text" },
-					{ "key": "dimensionType", "label": "Type", "type": "string" },
-					{ "key": "dataType", "label": "Data type", "type": "string" },
-					{ "key": "isHierarchical", "label": "Hierarchical", "type": "boolean" },
-					{ "key": "referenceRegister", "label": "Reference register", "type": "string" },
-					{ "key": "referenceSchema", "label": "Reference schema", "type": "string" },
-					{ "key": "sortOrder", "label": "Sort order", "type": "integer" },
-					{ "key": "lifecycleState", "label": "Status", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"code",
+								"name",
+								"description",
+								"dimensionType",
+								"dataType",
+								"isHierarchical",
+								"referenceRegister",
+								"referenceSchema",
+								"sortOrder",
+								"lifecycleState",
+								"administrationId"
+							],
+							"overrides": {
+								"code": {
+									"order": 1,
+									"label": "Code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"dimensionType": {
+									"order": 4,
+									"label": "Type"
+								},
+								"dataType": {
+									"order": 5,
+									"label": "Data type"
+								},
+								"isHierarchical": {
+									"order": 6,
+									"label": "Hierarchical"
+								},
+								"referenceRegister": {
+									"order": 7,
+									"label": "Reference register"
+								},
+								"referenceSchema": {
+									"order": 8,
+									"label": "Reference schema"
+								},
+								"sortOrder": {
+									"order": 9,
+									"label": "Sort order"
+								},
+								"lifecycleState": {
+									"order": 10,
+									"label": "Status"
+								},
+								"administrationId": {
+									"order": 11,
+									"label": "Administration"
+								}
+							}
+						}
+					}
 				],
-				"aggregation": "segmentPnl",
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
+				],
 				"auditTrail": true,
 				"indexRoute": "AnalyticalDimensions",
 				"sidebarProps": {

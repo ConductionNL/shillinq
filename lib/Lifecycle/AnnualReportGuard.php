@@ -3,6 +3,9 @@
 /**
  * Annual Report Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ADR-031 exception-path lifecycle guards for the AnnualReport register
  * (bookkeeping-titel-9-jaarrekening, T3). Two preconditions are referenced
  * from the AnnualReport schema's x-openregister-lifecycle transitions because
@@ -35,16 +38,14 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bookkeeping-titel-9-jaarrekening/spec.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -101,19 +102,7 @@ class AnnualReportGuard {
 				return false;
 			}
 
-			$balanceSheet = $this->resolveBalanceSheet(reportId: $reportId);
-			if ($balanceSheet === null) {
-				return false;
-			}
-
-			$totals = $this->balanceTotalsInCents(balanceSheet: $balanceSheet);
-			if ($totals === null) {
-				return false;
-			}
-
-			[$activaCents, $passivaCents] = $totals;
-
-			return $activaCents > 0 && $activaCents === $passivaCents;
+			return $this->isBalanced(reportId: $reportId);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'AnnualReportGuard: opmaak balans check failed — denying opmaken transition (fail-closed)',
@@ -122,6 +111,31 @@ class AnnualReportGuard {
 			return false;
 		}//end try
 	}//end canOpmaken()
+
+	/**
+	 * Whether the report's BalanceSheet has activa above zero equal to passiva, in integer cents.
+	 *
+	 * @param string $reportId The AnnualReport id.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-titel-9-jaarrekening/spec.md
+	 */
+	private function isBalanced(string $reportId): bool {
+		$balanceSheet = $this->resolveBalanceSheet(reportId: $reportId);
+		if ($balanceSheet === null) {
+			return false;
+		}
+
+		$totals = $this->balanceTotalsInCents(balanceSheet: $balanceSheet);
+		if ($totals === null) {
+			return false;
+		}
+
+		[$activaCents, $passivaCents] = $totals;
+
+		return $activaCents > 0 && $activaCents === $passivaCents;
+	}//end isBalanced()
 
 	/**
 	 * Returns true iff an accountantsverklaring is attached when it is verplicht.
@@ -143,24 +157,12 @@ class AnnualReportGuard {
 	 */
 	public function canVaststellen(string $annualReportId, ?array $object = null): bool {
 		try {
-			$report = $object;
-			if ($report === null || isset($report['auditorsStatementRequired']) === false) {
-				$report = $this->resolveAnnualReport(annualReportId: $annualReportId);
-			}
-
+			$report = $this->reportForVaststelling(annualReportId: $annualReportId, object: $object);
 			if ($report === null) {
 				return false;
 			}
 
-			$required = ($report['auditorsStatementRequired'] ?? false) === true;
-			if ($required === false) {
-				return true;
-			}
-
-			$status = (string)($report['auditorsStatementStatus'] ?? 'niet-vereist');
-			$valid = ['goedkeurend', 'met-beperking', 'samenstelling', 'beoordeling'];
-
-			return in_array($status, $valid, true);
+			return $this->hasRequiredAuditorsStatement(report: $report);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'AnnualReportGuard: vaststelling verklaring check failed — denying vaststellen transition (fail-closed)',
@@ -169,6 +171,46 @@ class AnnualReportGuard {
 			return false;
 		}//end try
 	}//end canVaststellen()
+
+	/**
+	 * Whether the report needs no auditor's statement, or carries a valid one.
+	 *
+	 * @param array<string,mixed> $report The AnnualReport.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/specs/bookkeeping-titel-9-jaarrekening/spec.md
+	 */
+	private function hasRequiredAuditorsStatement(array $report): bool {
+		$required = ($report['auditorsStatementRequired'] ?? false) === true;
+		if ($required === false) {
+			return true;
+		}
+
+		$status = (string)($report['auditorsStatementStatus'] ?? 'niet-vereist');
+		$valid = ['goedkeurend', 'met-beperking', 'samenstelling', 'beoordeling'];
+
+		return in_array($status, $valid, true);
+	}//end hasRequiredAuditorsStatement()
+
+	/**
+	 * The in-flight report when it carries the auditor's-statement flag, else the stored one.
+	 *
+	 * @param string $annualReportId The AnnualReport.id being transitioned.
+	 * @param array<string,mixed>|null $object The AnnualReport object being transitioned.
+	 *
+	 * @return array<string,mixed>|null The report, or null when it cannot be resolved.
+	 *
+	 * @spec openspec/specs/bookkeeping-titel-9-jaarrekening/spec.md
+	 */
+	private function reportForVaststelling(string $annualReportId, array|null $object): array|null {
+		$report = $object;
+		if ($report === null || isset($report['auditorsStatementRequired']) === false) {
+			$report = $this->resolveAnnualReport(annualReportId: $annualReportId);
+		}
+
+		return $report;
+	}//end reportForVaststelling()
 
 	/**
 	 * Compute the balans activa/passiva totals in integer cents.
@@ -253,10 +295,10 @@ class AnnualReportGuard {
 
 		$register = $this->resolveRegister();
 
-		$reports = $this->objectService
+		$reports = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('AnnualReport')
-			->findAll(['filters' => ['id' => $annualReportId]]);
+			->findAll(['filters' => ['id' => $annualReportId]]));
 
 		foreach ($reports as $report) {
 			if (is_array($report) === true) {
@@ -277,10 +319,10 @@ class AnnualReportGuard {
 	private function resolveBalanceSheet(string $reportId): ?array {
 		$register = $this->resolveRegister();
 
-		$sheets = $this->objectService
+		$sheets = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('BalanceSheet')
-			->findAll(['filters' => ['reportId' => $reportId]]);
+			->findAll(['filters' => ['reportId' => $reportId]]));
 
 		foreach ($sheets as $sheet) {
 			if (is_array($sheet) === true) {
@@ -297,11 +339,6 @@ class AnnualReportGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

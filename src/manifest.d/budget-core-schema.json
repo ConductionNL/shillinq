@@ -42,12 +42,54 @@
 				"register": "shillinq",
 				"schema": "AnnualBudget",
 				"auditTrail": true,
-				"fields": [
-					{"key": "fiscalYear", "label": "Fiscal year", "type": "number"},
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "isDefault", "label": "Default", "type": "boolean"},
-					{"key": "state", "label": "State", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"fiscalYear",
+								"name",
+								"isDefault",
+								"state",
+								"administrationId"
+							],
+							"overrides": {
+								"fiscalYear": {
+									"order": 1,
+									"label": "Fiscal year"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"isDefault": {
+									"order": 3,
+									"label": "Default"
+								},
+								"state": {
+									"order": 4,
+									"label": "State"
+								},
+								"administrationId": {
+									"order": 5,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"relatedCollections": [
 					{"title": "Budget lines", "register": "shillinq", "schema": "BudgetLine", "filter": {"annualBudgetId": "@objectId"}, "columns": [
@@ -94,17 +136,79 @@
 				"register": "shillinq",
 				"schema": "LedgerGroup",
 				"auditTrail": true,
-				"fields": [
-					{"key": "code", "label": "Code", "type": "string"},
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "order", "label": "Order", "type": "number"},
-					{"key": "parentLedgerGroupId", "label": "Parent ledger group", "type": "string"},
-					{"key": "accountRanges", "label": "Account ranges", "type": "string"},
-					{"key": "includedAccountNumbers", "label": "Included accounts", "type": "string"},
-					{"key": "excludedAccountNumbers", "label": "Excluded accounts", "type": "string"},
-					{"key": "effectiveFrom", "label": "Effective from", "type": "string"},
-					{"key": "effectiveTo", "label": "Effective to", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"code",
+								"name",
+								"order",
+								"parentLedgerGroupId",
+								"accountRanges",
+								"includedAccountNumbers",
+								"excludedAccountNumbers",
+								"effectiveFrom",
+								"effectiveTo",
+								"administrationId"
+							],
+							"overrides": {
+								"code": {
+									"order": 1,
+									"label": "Code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"order": {
+									"order": 3,
+									"label": "Order"
+								},
+								"parentLedgerGroupId": {
+									"order": 4,
+									"label": "Parent ledger group"
+								},
+								"accountRanges": {
+									"order": 5,
+									"label": "Account ranges"
+								},
+								"includedAccountNumbers": {
+									"order": 6,
+									"label": "Included accounts"
+								},
+								"excludedAccountNumbers": {
+									"order": 7,
+									"label": "Excluded accounts"
+								},
+								"effectiveFrom": {
+									"order": 8,
+									"label": "Effective from"
+								},
+								"effectiveTo": {
+									"order": 9,
+									"label": "Effective to"
+								},
+								"administrationId": {
+									"order": 10,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"relatedCollections": [
 					{"title": "Child ledger groups", "register": "shillinq", "schema": "LedgerGroup", "filter": {"parentLedgerGroupId": "@object.code"}, "columns": [
@@ -151,24 +255,114 @@
 				"register": "shillinq",
 				"schema": "BudgetLine",
 				"auditTrail": true,
-				"fields": [
-					{"key": "annualBudgetId", "label": "Annual budget", "type": "string"},
-					{"key": "ledgerGroupId", "label": "Ledger group", "type": "string"},
-					{"key": "source", "label": "Source", "type": "string"},
-					{"key": "month01Amount", "label": "Jan", "type": "number"},
-					{"key": "month02Amount", "label": "Feb", "type": "number"},
-					{"key": "month03Amount", "label": "Mar", "type": "number"},
-					{"key": "month04Amount", "label": "Apr", "type": "number"},
-					{"key": "month05Amount", "label": "May", "type": "number"},
-					{"key": "month06Amount", "label": "Jun", "type": "number"},
-					{"key": "month07Amount", "label": "Jul", "type": "number"},
-					{"key": "month08Amount", "label": "Aug", "type": "number"},
-					{"key": "month09Amount", "label": "Sep", "type": "number"},
-					{"key": "month10Amount", "label": "Oct", "type": "number"},
-					{"key": "month11Amount", "label": "Nov", "type": "number"},
-					{"key": "month12Amount", "label": "Dec", "type": "number"},
-					{"key": "notes", "label": "Notes", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"annualBudgetId",
+								"ledgerGroupId",
+								"source",
+								"month01Amount",
+								"month02Amount",
+								"month03Amount",
+								"month04Amount",
+								"month05Amount",
+								"month06Amount",
+								"month07Amount",
+								"month08Amount",
+								"month09Amount",
+								"month10Amount",
+								"month11Amount",
+								"month12Amount",
+								"notes",
+								"administrationId"
+							],
+							"overrides": {
+								"annualBudgetId": {
+									"order": 1,
+									"label": "Annual budget"
+								},
+								"ledgerGroupId": {
+									"order": 2,
+									"label": "Ledger group"
+								},
+								"source": {
+									"order": 3,
+									"label": "Source"
+								},
+								"month01Amount": {
+									"order": 4,
+									"label": "Jan"
+								},
+								"month02Amount": {
+									"order": 5,
+									"label": "Feb"
+								},
+								"month03Amount": {
+									"order": 6,
+									"label": "Mar"
+								},
+								"month04Amount": {
+									"order": 7,
+									"label": "Apr"
+								},
+								"month05Amount": {
+									"order": 8,
+									"label": "May"
+								},
+								"month06Amount": {
+									"order": 9,
+									"label": "Jun"
+								},
+								"month07Amount": {
+									"order": 10,
+									"label": "Jul"
+								},
+								"month08Amount": {
+									"order": 11,
+									"label": "Aug"
+								},
+								"month09Amount": {
+									"order": 12,
+									"label": "Sep"
+								},
+								"month10Amount": {
+									"order": 13,
+									"label": "Oct"
+								},
+								"month11Amount": {
+									"order": 14,
+									"label": "Nov"
+								},
+								"month12Amount": {
+									"order": 15,
+									"label": "Dec"
+								},
+								"notes": {
+									"order": 16,
+									"label": "Notes"
+								},
+								"administrationId": {
+									"order": 17,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10
+					}
 				],
 				"indexRoute": "BudgetLines",
 				"sidebarProps": {

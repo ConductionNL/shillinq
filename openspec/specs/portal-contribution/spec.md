@@ -11,6 +11,7 @@ built_by: openspec/changes/portal-contribution
 **OpenSpec changes**:
 - [portal-contribution](../../changes/portal-contribution/) _(active)_ — Wave-1 ADR-046 provider class (customer + supplier audiences) + unit tests (kind: code)
 - [customer-invoice-portal-wave2](../../changes/archive/2026-07-14-customer-invoice-portal-wave2/) _(done)_ — Wave-2: lifts the customer-side ARInvoice/PaymentRequest exclusion (REQ-SPC-020…022); debtors see + pay their own AR invoices, UUID-scoped by the CustomerMaster object UUID (kind: code)
+- [portal-employer-invoices](../../changes/archive/2026-11-29-portal-employer-invoices/) _(done)_: the `employer` audience; an employer sees and pays the invoices of the company its eHerkenning session signs in for, scoped by KvK number (REQ-SPC-023) (kind: code)
 
 ## Purpose
 
@@ -23,6 +24,7 @@ without portaliq) declaring read-only OpenRegister collections scoped by
 verified UUID domain references and matched against per-app claims
 (`claims.shillinq.customerId` / `claims.shillinq.supplierId`). Wave 1 of the
 ADR-046 fleet rollout (tracking: Conduction/shillinq#365).
+
 ## Requirements
 
 Detailed requirements (REQ-SPC-001 … REQ-SPC-005) are defined in the active
@@ -305,3 +307,200 @@ filtering.
 - THEN every call returns `null`
 - @e2e exclude backend-only filter logic with no shillinq UI surface — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
+### Requirement: Every portal page names its menu group in Dutch
+The contribution MUST declare one page per listable collection for every audience, each with a `group`:
+"Bestellingen en facturen" (customer), "Schoolbijdragen" (parent), "Opdrachten en facturen" (supplier),
+"Administratie" (accountant). The contribution label MUST be that group, not the app name. Every collection,
+column and action label MUST be Dutch, and no two pages of one audience MAY share a name.
+
+#### Scenario: A supplier's menu
+- **GIVEN** a supplier signed in on the site
+- **WHEN** the site builds the menu
+- **THEN** "Inkooporders" and "Mijn facturen" MUST sit under "Opdrachten en facturen"
+
+#### Scenario: A parent declines a voluntary contribution
+- **GIVEN** a parent with a voluntary contribution invoice
+- **WHEN** they open "Mijn bijdragen"
+- **THEN** the action MUST read "Ik betaal niet", the name the reminder gives
+
+### Requirement: A portal assertion is verified with portaliq's dedicated secret only (REQ-PVS-001)
+
+The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
+
+#### Scenario: Portaliq's secret is missing
+- GIVEN portaliq has no dedicated signing secret
+- WHEN a request arrives with an assertion signed with the Nextcloud instance secret
+- THEN the app refuses it as if it carried no assertion
+- @e2e exclude pinned by `PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret`
+
+### Requirement: A customer sees and cancels their own subscriptions in the portal (REQ-SCX-003)
+
+For audience `customer`, the portal contribution SHALL declare a
+`subscriptions` collection of the customer's own active and paused recurring
+profiles, scoped on the `customerMasterId` claim, and a `cancel-subscription`
+action forwarded to shillinq. The action SHALL ask for a reason from the fixed
+list without requiring one, and shillinq SHALL end the profile per REQ-SCX-001
+with `cancelledBy = customer`. A profile of another customer MUST be
+unreachable.
+
+#### Scenario: A member cancels and says why
+
+- GIVEN the portal user of Fysio Linde B.V. with an active Maandabonnement Kracht Basis
+- WHEN they open Subscriptions in the portal, choose Cancel subscription and pick Switched provider with a short text
+- THEN the portal confirms the cancellation with its effective date
+- AND staff see the profile ended by the customer with that reason
+
+#### Scenario: A member cancels without a reason
+
+- GIVEN the same portal user
+- WHEN they cancel and skip the reason question
+- THEN the subscription is cancelled with reason not given
+
+### Requirement: The withdrawal function is offered where a consumer booked online (REQ-SCX-004)
+
+For every appointment a consumer booked through the booking widget that is
+still withdrawable, the portal contribution SHALL offer a `withdraw` action
+labelled "Withdraw from contract here" (Dutch "Herroep de overeenkomst hier"),
+and the booking confirmation mail and the widget's confirmation step SHALL
+carry a link signed for that appointment that opens the same action for a
+consumer without a portal account. The signed link MUST expire when the
+withdrawal period ends and MUST NOT open any other appointment.
+
+#### Scenario: A guest finds the withdrawal button from the confirmation mail
+
+- GIVEN M. Visser booked Knippen en kleuren through the widget of Kapsalon Knip on 2026-09-20 for 2026-10-15
+- WHEN she opens the withdrawal link in her confirmation mail on 2026-09-24
+- THEN the page shows her appointment and the button Withdraw from contract here, followed by a confirmation step
+
+#### Scenario: A tampered link opens nothing
+
+- GIVEN a withdrawal link whose appointment id was changed
+- WHEN it is opened
+- THEN no appointment is shown and nothing changes
+
+### Requirement: An employer sees and pays the invoices billed to their organisation (REQ-SPC-023)
+
+Shillinq's portal contribution SHALL declare the audience `employer`. For a subject with that audience it SHALL answer a manifest labelled "Facturen" holding only the `salesInvoices` and `paymentRequests` collections, with the customer's fields, and only the `pay` action. Both collections and the action SHALL be scoped by the company the session signs in for (portaliq `scopeClaim: "session.kvk"`): a row is the employer's when the customer it names (`customerId` on an invoice, `debtor.customerMasterId` on a payment request) is a `CustomerMaster` whose `kvkNumber` is the session's KVK number, through a one-hop join on `CustomerMaster`. The pay receiver SHALL accept the `employer` audience and SHALL treat as the owner only the customers registered under the assertion's `kvk` claim; without that claim, or with another company's number, nothing is payable, and a stored portal-account claim does not make an employer the owner (decision 29 Nov 2026, b-shillinq 04:24:23Z option (a)). So that a raised invoice reaches that scope, the contribution raise SHALL accept an optional `kvkNumber` (eight digits) on a recipient's debtor: the debtor resolver SHALL first take the customer with that `kvkNumber` in the administration, before the email lookup, and a customer it creates SHALL carry that `kvkNumber`; a malformed number SHALL be ignored.
+
+#### Scenario: An employer lists and pays an academy invoice
+
+- GIVEN learniq raised a course booking with the employer's company (KVK `12345678`) as the debtor's customer
+- WHEN the employer signs in to the portal with eHerkenning for KVK `12345678` and audience `employer`
+- THEN the menu group "Facturen" lists the invoice and its payment request
+- AND choosing pay opens a checkout for the invoice's gross
+
+#### Scenario: The raise registers the company by its KVK number
+
+- GIVEN no customer with KVK `12345678` exists in the academy's administration
+- WHEN learniq raises a course booking whose debtor names Jansen Installatietechniek, `linda@jansen.nl` and `kvkNumber` `12345678`
+- THEN the customer created carries `kvkNumber` `12345678`
+- AND a later booking of the same company, made by another contact person, is billed to that same customer
+
+#### Scenario: Nothing else of the customer's surface
+
+- GIVEN a subject with audience `employer`
+- WHEN its manifest is built
+- THEN it holds no quotes, orders or contracts, no voluntary notice and no decline action
+
+#### Scenario: Another company does not pay
+
+- GIVEN an employer session for KVK `87654321`, or a session without a KVK number
+- WHEN pay is chosen for an invoice of the company with KVK `12345678`
+- THEN the payment is refused and nothing is written
+- AND the invoices of `12345678` are not listed
+
+### Requirement: A customer reads her latest invoices on the portal's overview (REQ-SPC-024)
+
+The `customer` manifest MUST carry one page with `homeSection: true` and `menu: false` (portaliq's contract: its blocks join the overview another app opens /mijn with). It MUST hold a `salesInvoices` block with `display: rows`, the label "Facturen", at most three rows newest first, titled by its first line's item name (`titleTemplate: '{invoiceLines.0.itemName}'`, the invoice number when it has no lines), `amountField: grossAmount` and `statusField: lifecycleState`, a sub line "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}" (`subtitleTemplate`) and, for `paid`, `written-off`, `cancelled` and `declined`, "factuur {invoiceNumber} · {invoiceDate}" (`subtitleTemplates`), followed by a cta "Alle facturen" to the salesInvoices page. The salesInvoices collection MUST name each lifecycle state in the customer's words (`issued` "Open", `paid` "Betaald", `overdue` "Te laat", ...). No other audience gets such a page.
+
+#### Scenario: Wilma's Facturen card on Mijn Zuidwaard
+
+- GIVEN Wilma Brands (audience `customer`, claim `customerMasterId` her debtor) with a paid deposit invoice of € 6.560 and an open thermostat invoice of € 185
+- WHEN she opens /mijn on Mijn Zuidwaard
+- THEN under her project and appointments she reads "Facturen" with VF-2026-0318 "€ 185,00" "Open" and VF-2026-0288 "€ 6.560,00" "Betaald", and "Alle facturen", as board zuidwaard/PtOverview draws it
+- AND the open invoice is titled "Thermostaat extra zone slaapkamer, meerwerk bij de warmtepomp Dijkweg 14"
+- AND the open invoice's sub line reads "factuur VF-2026-0318 · 29 november · betalen voor 13 december" and the paid one's "factuur VF-2026-0288 · 5 november"
+- AND a supplier, accountant, parent or employer manifest holds no such page
+
+### Requirement: The portal pages read in the reader's language
+
+The words of every portal manifest that a visitor reads (page, block, column and action labels, the
+page group and the invoice state names) MUST be English catalogue keys translated through
+shillinq's own IL10N for the language of the request, which portaliq sets to the portal's language.
+A Dutch portal MUST read them in Dutch and an English one in English. Identifiers, field names and
+tones MUST NOT be translated.
+
+#### Scenario: Wilma Brands reads her invoices in English
+- GIVEN a portal with locales nl and en
+- WHEN the overview is read with `?lang=en`
+- THEN the invoice card reads "Invoices" and "All invoices", and an unpaid invoice reads "Unpaid"
+
+#### Scenario: The same card in Dutch
+- GIVEN the same portal
+- WHEN the overview is read in Dutch
+- THEN the card reads "Facturen" and "Alle facturen", and an unpaid invoice reads "Open"
+
+### Requirement: Only an invoice that was sent reaches the portal
+
+The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that lists only the states of an invoice sent to the customer (issued, overdue, disputed, paid, written-off, cancelled, declined), for every audience that reads it, so a draft invoice or one waiting for approval never shows in the portal, in the list or by id.
+
+#### Scenario: Wilma does not see a draft invoice
+- GIVEN Wilma Brands has her open thermostat invoice and a draft invoice
+- WHEN she opens Facturen in Mijn Zuidwaard
+- THEN she sees the open invoice and her paid down payment, not the draft
+- @e2e exclude pinned by `PortalContributionProviderTest::testOnlySentInvoicesReachThePortal`; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq reads a list filter as one of its values, portaliq#3586)
+
+### Requirement: A customer reads how she pays and gets invoices on her details page
+
+Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `deliveryMethod`, `iban`, `ibanHolder` and `paymentTermDays`, with `detail.fields` naming `deliveryMethod`, `iban` and `paymentTermDays`, and a page `billingOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myBilling}` that shows it as a detail card "Payment and invoices": how invoices reach her, the account for refunds in groups of four with the name on the account behind it ("{value} · {ibanHolder}", the bare account when no name is kept), and the payment term as "{value} days · iDEAL or bank transfer".
+
+#### Scenario: Wilma reads Betalen en facturen under Mijn gegevens
+- GIVEN Wilma Brands' debtor DEB-2017 sends invoices by e-mail, holds IBAN NL98BANK0000123456 in the name of W. Brands and a payment term of 14 days
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Betalen en facturen" with "Facturen ontvang je: in dit portaal en per e-mail, als pdf", "Rekening voor terugbetalingen: NL98 BANK 0000 1234 56 · W. Brands" and "Betaaltermijn: 14 dagen · iDEAL of overmaken", as board zuidwaard/PtAccount
+- AND a customer without a shillinq debtor reads no such card
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
+
+### Requirement: A customer reads how she is reached on her details page
+
+Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `contactPreference` ("Best reached", how she prefers to be reached in her own words), `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
+
+#### Scenario: Wilma reads her contact details under Mijn gegevens
+- GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, "overdag per sms, na 18.00 uur bellen", Dijkweg 14 in Zuiddrecht and language nl
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
+
+### Requirement: A customer reads since when she is a customer and her customer number
+
+`CustomerMaster` MUST carry `customerNumber` (the number the customer quotes, not the debtor number `customerId`) and `customerSince` (a date). Shillinq MUST contribute, for the `customer` audience, a collection `myCustomerLine` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `customerSince` and `customerNumber`, and a page `customerLineOnDetails` with `detailsSection: true`, `detailsLead: true`, `menu: false` and `record: {collection: myCustomerLine}` whose one text block reads "Customer since {customerSince} · customer number {customerNumber}" with `customerSince` written as month and year (portaliq's `months`). A debtor without either field reads no line.
+
+#### Scenario: Wilma reads the line under Mijn gegevens
+- GIVEN Wilma Brands' debtor DEB-2017 holds customer number K-2024-0388 and customer since 12 June 2024
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" right under the heading, as board zuidwaard/PtAccount
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detailsLead
+
+### Requirement: A customer switches her consents on her details page
+
+Shillinq MUST contribute, for the `customer` audience, a collection `myConsents` on her own `CustomerConsent` objects (scope field `customerId`, claim `customerMasterId`, not listable) projecting `title`, `description`, `kind` and `state`, a page `consentsOnDetails` with `detailsSection: true` and `menu: false` that shows them as rows with the state as a pill, and two `type: update` row actions, `consentOn` and `consentOff`, that write only `state`, take its value from the server (`set`) and are offered only on a consent in the other state (`rowWhen` `off` resp. `on`). A signed mandate (state `signed`) offers no switch.
+
+#### Scenario: Wilma turns on the photo of her installation
+- GIVEN Wilma Brands has the signed ISDE mandate, looking along with her heat pump switched on and the photo of her installation on the website switched off
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Machtigingen en toestemmingen" with the three, "Getekend"/"Ondertekend" on the mandate without a button, "Aan" with "Uitzetten" on looking along and "Uit" with "Aanzetten" on the photo, as board zuidwaard/PtAccount
+- AND after "Aanzetten" the photo row reads "Aan" with "Uitzetten", and the change is stored on her CustomerConsent
+- AND another customer's consent cannot be switched (the update re-checks the scope)
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
+
+### Requirement: A customer opens the papers of her invoice on the portal
+
+Shillinq MUST declare on its `salesInvoices` collection a `documents` provider `invoiceDocuments` with the label "Documents", and its page `salesInvoices` MUST carry a `documents` block on that collection after its detail block, so portaliq lists the papers of the invoice the detail shows. The provider MUST answer, for one invoice portaliq proved to be the customer's, only the files on that invoice that OpenRegister holds a share for (what publishing a file creates), each titled by its file name without the extension, dated by its last change, with its type and size; an internal file in the same folder MUST NOT be listed. Without OpenRegister, or when the read fails, it MUST answer nothing.
+
+#### Scenario: Wilma opens the proof of payment of her down payment
+- GIVEN the zuidwaard example set filed "Factuur VF-2026-0288" and "Betaalbewijs aanbetaling VF-2026-0288" as shared pdfs on Wilma Brands' paid down payment, and "Factuur VF-2026-0318" on her open thermostat invoice
+- WHEN she opens the down payment on Facturen in Mijn Zuidwaard
+- THEN she reads "Documenten" under the invoice with both papers, each with its day, "PDF" and its size, as board zuidwaard/PtInvoices's "Factuur als pdf" and "Betaalbewijzen"
+- AND choosing one downloads that pdf
+- AND the thermostat invoice lists only its own invoice pdf
+- @e2e exclude pinned by InvoiceDocumentsTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma

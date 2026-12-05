@@ -62,12 +62,54 @@
 						}
 					}
 				],
-				"fields": [
-					{"key": "name", "label": "Name", "type": "string"},
-					{"key": "description", "label": "Description", "type": "string"},
-					{"key": "isDefault", "label": "Default", "type": "boolean"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"description",
+								"isDefault",
+								"status",
+								"administrationId"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"description": {
+									"order": 2,
+									"label": "Description"
+								},
+								"isDefault": {
+									"order": 3,
+									"label": "Default"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								},
+								"administrationId": {
+									"order": 5,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
 				],
 				"_relatedCollectionsNote": "THE KEY IS `relatedCollections`, NOT `relatedLists`. CnDetailPage's prop is `relatedCollections`; CnPageRenderer spreads config onto props, so a `relatedLists` block lands in $attrs and renders NOTHING while every gate stays green. THE FILTER TOKEN IS `@objectId`: BudgetScenarioModifier.scenarioId is `format: uuid` with `$ref: BudgetScenario`, so the child stores the parent's UUID, and BudgetScenario exposes no flat business key (administrationId/description/isDefault/name/status) for `@object.<field>` to read.",
 				"relatedCollections": [
@@ -115,15 +157,69 @@
 				"register": "shillinq",
 				"schema": "BudgetScenarioModifier",
 				"auditTrail": true,
-				"fields": [
-					{"key": "scenarioId", "label": "Scenario", "type": "string"},
-					{"key": "modifierType", "label": "Modifier type", "type": "string"},
-					{"key": "effectiveDate", "label": "Effective date", "type": "string"},
-					{"key": "targetRecurId", "label": "Target recurring cost", "type": "string"},
-					{"key": "newStandardAmount", "label": "New standard amount", "type": "number"},
-					{"key": "targetLedgerGroupId", "label": "Target ledger group", "type": "string"},
-					{"key": "amountDeltaCents", "label": "Amount delta (cents)", "type": "number"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"scenarioId",
+								"modifierType",
+								"effectiveDate",
+								"targetRecurId",
+								"newStandardAmount",
+								"targetLedgerGroupId",
+								"amountDeltaCents",
+								"administrationId"
+							],
+							"overrides": {
+								"scenarioId": {
+									"order": 1,
+									"label": "Scenario"
+								},
+								"modifierType": {
+									"order": 2,
+									"label": "Modifier type"
+								},
+								"effectiveDate": {
+									"order": 3,
+									"label": "Effective date"
+								},
+								"targetRecurId": {
+									"order": 4,
+									"label": "Target recurring cost"
+								},
+								"newStandardAmount": {
+									"order": 5,
+									"label": "New standard amount"
+								},
+								"targetLedgerGroupId": {
+									"order": 6,
+									"label": "Target ledger group"
+								},
+								"amountDeltaCents": {
+									"order": 7,
+									"label": "Amount delta (cents)"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "BudgetScenarioModifiers",
 				"sidebarProps": {

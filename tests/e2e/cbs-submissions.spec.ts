@@ -74,11 +74,7 @@ function draftPayload(administrationId = 'adm-e2e-cbs') {
 		reportingPeriodEndDate: '2026-03-31',
 		organizationLegalName: 'Shillinq E2E Test BV',
 		kvkNumber: '12345678',
-		// Schema pattern (lib/Settings/register.d/bookkeeping-cbs-bestanden-
-		// extended.json) is `^NL[0-9]{10}B[0-9]{2}$` — 10 digits, not the 9 a
-		// real Dutch BTW-nummer carries. Matching the DEPLOYED pattern here
-		// (not the real-world format) so seeding actually validates.
-		taxIdentificationNumber: 'NL1234567890B01',
+		taxIdentificationNumber: 'NL123456789B01',
 		administrationId,
 		currency: 'EUR',
 	}
@@ -105,6 +101,22 @@ async function seedDraft(
 	const id = body?.id
 	expect(id, 'the seeded submission must come back with an id').toBeTruthy()
 	return { id, submissionNumber: payload.submissionNumber }
+}
+
+/**
+ * The administration the signed-in user works in. The list page shows the
+ * submissions of the active administration only, like every
+ * administration-scoped index, so a row seeded anywhere else never appears
+ * there.
+ */
+async function activeAdministration(request: APIRequestContext): Promise<string> {
+	const context = await request.get('/index.php/apps/shillinq/api/administrations/context', {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	const administrationId = String((await context.json())?.activeAdministrationId ?? '')
+	test.skip(administrationId === '', 'The e2e user works in no administration on this stack.')
+
+	return administrationId
 }
 
 async function cleanupViaOpenRegister(
@@ -191,7 +203,7 @@ test.describe('CBS Submissions — list view', () => {
 		page,
 		request,
 	}) => {
-		const seeded = await seedDraft(request)
+		const seeded = await seedDraft(request, await activeAdministration(request))
 		try {
 			await page.reload()
 			await page.waitForLoadState('domcontentloaded')
@@ -222,7 +234,7 @@ test.describe('CBS Submissions — delete-own-draft flow', () => {
 		page,
 		request,
 	}) => {
-		const seeded = await seedDraft(request)
+		const seeded = await seedDraft(request, await activeAdministration(request))
 		let cleanedUp = false
 
 		try {

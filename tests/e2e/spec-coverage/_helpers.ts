@@ -372,7 +372,26 @@ export async function assertIndexSurface(
 	//    silently disabling this check.
 	const matcher =
 		opts.titleRe ?? new RegExp(title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'i')
-	const titleNode = host.getByText(matcher).first()
+	//
+	//    ⚠️ THE BOARD LOOK HIDES THE INDEX HEADER VISUALLY
+	//    (`cn-page-header--visually-hidden`): its h1 still names the page for a
+	//    screen reader but paints 0 px wide, so `toBeVisible()` on it failed on
+	//    every page. When that hidden header carries the title it counts as
+	//    present, not painted. The check stays soft as before: a header that
+	//    names the page differently (an English page title where this list
+	//    holds the Dutch menu label) is not a failure, and any other title
+	//    text in the page must still be visible.
+	const header = host
+		.locator('.cn-page-header--visually-hidden .cn-page-header__title')
+		.filter({ hasText: matcher })
+	if (await header.count().catch(() => 0)) {
+		await expect(header.first()).toBeAttached()
+		return
+	}
+	const titleNode = host
+		.getByText(matcher)
+		.and(host.locator(':not(.cn-page-header--visually-hidden *)'))
+		.first()
 	if (await titleNode.count().catch(() => 0)) {
 		await expect(
 			titleNode,

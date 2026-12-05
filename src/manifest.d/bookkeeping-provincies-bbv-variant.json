@@ -376,50 +376,63 @@
 				"register": "shillinq",
 				"schema": "GLLine",
 				"_note": "GL LINE in its programme-assignment role (the BBV-province view of a single general-ledger line being mapped to a budget programme). The body shows the line's ledger data — account, description, amount, side, period — alongside the editable programma assignment and when it was assigned, which is the one action this screen exists for. A ledger posting is not a correspondence: no comms leaves. The audit trail sidebar is the mapping-change record, since re-assigning a line shifts spend between BBV programmes.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "accountNumber",
-						"label": "Account number",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"accountNumber",
+								"description",
+								"amount",
+								"side",
+								"periodId",
+								"programmeStructure",
+								"programmeAssignedAt"
+							],
+							"overrides": {
+								"accountNumber": {
+									"order": 1,
+									"label": "Account number"
+								},
+								"description": {
+									"order": 2,
+									"label": "Description"
+								},
+								"amount": {
+									"order": 3,
+									"label": "Amount"
+								},
+								"side": {
+									"order": 4,
+									"label": "Side"
+								},
+								"periodId": {
+									"order": 5,
+									"label": "Period"
+								},
+								"programmeStructure": {
+									"order": 6,
+									"label": "Programme"
+								},
+								"programmeAssignedAt": {
+									"order": 7,
+									"label": "Assigned at"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "description",
-						"label": "Description",
-						"type": "string"
-					},
-					{
-						"key": "amount",
-						"label": "Amount",
-						"type": "number"
-					},
-					{
-						"key": "side",
-						"label": "Side",
-						"type": "string"
-					},
-					{
-						"key": "periodId",
-						"label": "Period",
-						"type": "string"
-					},
-					{
-						"key": "programmeStructure",
-						"label": "Programme",
-						"type": "enum",
-						"options": [
-							"ruimte",
-							"mobiliteit",
-							"water",
-							"milieu",
-							"cultuur",
-							"economie",
-							"bestuur"
-						]
-					},
-					{
-						"key": "programmeAssignedAt",
-						"label": "Assigned at",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
 					}
 				],
 				"indexRoute": "BudgetToProgrammeLinker",

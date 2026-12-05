@@ -59,39 +59,145 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "DepreciationSchedule",
-				"fields": [
-					{ "key": "scheduleNumber", "label": "Schedule Number", "type": "string" },
-					{ "key": "assetRef", "label": "Asset", "type": "string" },
-					{ "key": "depreciationMethod", "label": "Method", "type": "string" },
-					{ "key": "annualRate", "label": "Annual Rate", "type": "number" },
-					{ "key": "rateType", "label": "Rate Type", "type": "string" },
-					{ "key": "periodStartDate", "label": "Period Start", "type": "string" },
-					{ "key": "periodEndDate", "label": "Period End", "type": "string" },
-					{ "key": "depreciationAmount", "label": "Depreciation Amount", "type": "number" },
-					{ "key": "accumulatedDepreciation", "label": "Accumulated Depreciation", "type": "number" },
-					{ "key": "bookValue", "label": "Book Value", "type": "number" },
-					{ "key": "fiscalYear", "label": "Fiscal Year", "type": "number" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "costCenterCode", "label": "Cost Centre", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "glTransactionRef", "label": "GL Transaction", "type": "string" },
-					{ "key": "calculationFloatPrecision", "label": "Float Precision", "type": "number" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"scheduleNumber",
+								"assetRef",
+								"depreciationMethod",
+								"annualRate",
+								"rateType",
+								"periodStartDate",
+								"periodEndDate",
+								"depreciationAmount",
+								"accumulatedDepreciation",
+								"bookValue",
+								"fiscalYear",
+								"status",
+								"costCenterCode",
+								"administrationId",
+								"glTransactionRef",
+								"calculationFloatPrecision"
+							],
+							"overrides": {
+								"scheduleNumber": {
+									"order": 1,
+									"label": "Schedule Number"
+								},
+								"assetRef": {
+									"order": 2,
+									"label": "Asset"
+								},
+								"depreciationMethod": {
+									"order": 3,
+									"label": "Method"
+								},
+								"annualRate": {
+									"order": 4,
+									"label": "Annual Rate"
+								},
+								"rateType": {
+									"order": 5,
+									"label": "Rate Type"
+								},
+								"periodStartDate": {
+									"order": 6,
+									"label": "Period Start"
+								},
+								"periodEndDate": {
+									"order": 7,
+									"label": "Period End"
+								},
+								"depreciationAmount": {
+									"order": 8,
+									"label": "Depreciation Amount"
+								},
+								"accumulatedDepreciation": {
+									"order": 9,
+									"label": "Accumulated Depreciation"
+								},
+								"bookValue": {
+									"order": 10,
+									"label": "Book Value"
+								},
+								"fiscalYear": {
+									"order": 11,
+									"label": "Fiscal Year"
+								},
+								"status": {
+									"order": 12,
+									"label": "Status"
+								},
+								"costCenterCode": {
+									"order": 13,
+									"label": "Cost Centre"
+								},
+								"administrationId": {
+									"order": 14,
+									"label": "Administration"
+								},
+								"glTransactionRef": {
+									"order": 15,
+									"label": "GL Transaction"
+								},
+								"calculationFloatPrecision": {
+									"order": 16,
+									"label": "Float Precision"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 9
+					}
 				],
 				"_note": "FINANCIAL LEDGER row — one period's depreciation for a fixed asset. Body shows the method/rate, the period depreciation vs accumulated depreciation and running book value, plus the GL transaction that posts it. The full depreciation history for the same asset is listed on the body so the roll-forward is legible; the audit trail sits in the sidebar. A ledger posting has no correspondence — no comms leaves.",
 				"indexRoute": "DepreciationSchedules",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "asset-schedule",
-						"label": "Depreciation history (same asset)",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "DepreciationSchedule",
-							"filterField": "assetRef",
-							"columns": ["fiscalYear", "periodStartDate", "periodEndDate", "depreciationAmount", "accumulatedDepreciation", "bookValue"],
-							"detailRoute": "DepreciationScheduleDetail",
-							"defaultSort": "periodStartDate"
-						}
+						"title": "Depreciation history (same asset)",
+						"register": "shillinq",
+						"schema": "DepreciationSchedule",
+						"filter": {
+							"assetRef": "@object.assetRef"
+						},
+						"sort": {
+							"field": "periodStartDate",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "fiscalYear"
+							},
+							{
+								"key": "periodStartDate"
+							},
+							{
+								"key": "periodEndDate"
+							},
+							{
+								"key": "depreciationAmount"
+							},
+							{
+								"key": "accumulatedDepreciation"
+							},
+							{
+								"key": "bookValue"
+							}
+						],
+						"rowRoute": "DepreciationScheduleDetail"
 					}
 				],
 				"sidebarProps": {

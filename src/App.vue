@@ -19,12 +19,18 @@
 		:registry="registry"
 		appId="shillinq"
 		:translate="translateForApp"
+		:notificationLabels="notificationLabels"
+		:userSettingsSections="userSettingsSections"
 		:permissions="permissions">
 		<!--
 		 Per-object integration sidebar (Files / Contacts / Audit trail / …).
 		 CnDetailPage publishes the active object's coordinates into
 		 `objectSidebarState` when a detail page enables `config.sidebar`; this
 		 slot renders the tabs. Mirrors the decidesk / procest shell pattern.
+		 The loaded object and its schema object ride along (`object`,
+		 `schemaObject`), as CnAppRoot's own fallback sidebar forwards them:
+		 tab widgets such as InvoiceLayoutPreview read the record from
+		 `objectData` and drew the defaults while this slot dropped it.
 		-->
 		<template #sidebar="{ pageSidebarComponent }">
 			<CnObjectSidebar
@@ -33,6 +39,8 @@
 				:subtitle="objectSidebarState.subtitle"
 				:objectType="objectSidebarState.objectType"
 				:objectId="objectSidebarState.objectId"
+				:objectData="objectSidebarState.object || null"
+				:objectSchema="objectSidebarState.schemaObject || null"
 				:register="objectSidebarState.register"
 				:schema="objectSidebarState.schema"
 				:hiddenTabs="objectSidebarState.hiddenTabs"
@@ -52,10 +60,28 @@
 </template>
 
 <script>
-import { CnAppRoot, CnObjectSidebar } from '@conduction/nextcloud-vue'
+import { CnAppRoot } from '@conduction/nextcloud-vue'
 import { translate as ncT } from '@nextcloud/l10n'
-import { reactive } from 'vue'
+import { defineAsyncComponent, reactive } from 'vue'
+import notificationRuleWording from './notificationLabels.js'
 import { initializeStores } from './store/store.js'
+
+/**
+ * The object sidebar, loaded the first time a detail page opens it.
+ *
+ * A static import from the library's index put the sidebar and everything
+ * its tabs need (files browser with webdav, notes with the rich text box and
+ * the emoji data, audit trail, ...) in the first bundle of every page, though
+ * it only renders while `objectSidebarState.active`. CnAppRoot already loads
+ * this same module on demand for its own fallback sidebar, so both share one
+ * chunk.
+ *
+ * @spec openspec/changes/shillinq-manifest-tier4/tasks.md#2.2
+ */
+const CnObjectSidebar = defineAsyncComponent(
+	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
+		.then((m) => m.default),
+)
 
 export default {
 	name: 'App',
@@ -130,11 +156,21 @@ export default {
 		},
 	},
 
+	/**
+	 * The shared sidebar channel. `object` and `schemaObject` hold the loaded
+	 * record and its schema object that CnDetailPage publishes, for the
+	 * sidebar's tab widgets (`objectData` / `objectSchema`).
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sales-invoice-document/tasks.md#task-4.1
+	 * @return {object}
+	 */
 	data() {
 		return {
 			objectSidebarState: reactive({
 				active: false,
 				open: true,
+				object: null,
+				schemaObject: null,
 				schema: null,
 				visibleColumns: null,
 				searchValue: '',
@@ -148,6 +184,33 @@ export default {
 	},
 
 	computed: {
+		/**
+		 * The wording of every notification rule in the person's language, for
+		 * the Personal settings dialog.
+		 *
+		 * @spec exclude Shell glue: l10n wording only, no rule or default changes.
+		 * @return {object} Labels keyed `<schema>.<rule>`.
+		 */
+		notificationLabels() {
+			return Object.fromEntries(
+				Object.entries(notificationRuleWording).map(([key, text]) => [
+					key,
+					ncT('shillinq', text),
+				]),
+			)
+		},
+
+		/**
+		 * The sections of the Personal settings dialog, in the board's order
+		 * (ShPersonalSettings): notifications, credentials, integrations, then the walkthrough replay.
+		 *
+		 * @spec exclude Shell glue: section order of the library dialog.
+		 * @return {string[]} Section keys.
+		 */
+		userSettingsSections() {
+			return ['notifications', 'credentials', 'integrations', 'walkthrough']
+		},
+
 		/**
 		 * Current user's Nextcloud permissions, passed through to CnAppRoot.
 		 *

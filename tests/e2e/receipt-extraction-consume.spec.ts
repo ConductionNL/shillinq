@@ -26,9 +26,10 @@
  * @spec openspec/changes/receipt-extraction-consume/specs/receipt-extraction-consume/spec.md#req-rxc-006
  */
 
-import type { Page } from '@playwright/test'
+import type { APIRequestContext, Page } from '@playwright/test'
 
-import { expect, test } from '@playwright/test'
+import { expect, request as pwRequest, test } from '@playwright/test'
+import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/apps/shillinq'
 
@@ -171,6 +172,57 @@ test.describe('receipt-extraction-consume — BillImportModal extraction review 
 })
 
 test.describe('receipt-extraction-consume — ReceiptCapture prefill + correction (REQ-RXC-003 / REQ-RXC-004)', () => {
+	/** An active expense category of the active administration, for the picker. */
+	const CATEGORY_NAME = `${UNIQUE_PREFIX} Reiskosten`
+	const CODE = UNIQUE_PREFIX.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '')
+	let api: APIRequestContext | undefined
+	let fx: OrFixtures | undefined
+	/** A receipt of the active administration, filed under another category. */
+	let receiptId = ''
+
+	test.beforeAll(async ({ baseURL }) => {
+		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		fx = new OrFixtures(api)
+		const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: { 'OCS-APIRequest': 'true' } })
+		const administrationId = String((await context.json())?.activeAdministrationId ?? '')
+		expect(administrationId, 'an active administration exists (the setup wizard or ci-seed.sh creates one)').not.toEqual('')
+		// A category books to an expense account of its own administration (REQ-ECM-001).
+		const accounts = await api.get(
+			`/index.php/apps/openregister/api/objects/shillinq/Account?administrationId=${encodeURIComponent(administrationId)}&accountType=expenses&_limit=1`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		const expenseAccount = String((await accounts.json())?.results?.[0]?.accountNumber ?? '')
+		expect(expenseAccount, 'the active administration has an expense account').not.toEqual('')
+		const category = (code: string, name: string) => ({
+			code,
+			name: { nl: name, en: name },
+			expenseAccount,
+			vatDeductionRule: 'full',
+			active: true,
+			administrationId,
+		})
+		await fx.create('ExpenseCategory', category(`${CODE}-meals`, `${UNIQUE_PREFIX} Maaltijden`))
+		await fx.create('ExpenseCategory', category(`${CODE}-travel`, CATEGORY_NAME))
+		const today = new Date().toISOString().slice(0, 10)
+		const receipt = await fx.create('Receipt', {
+			receiptNumber: `${UNIQUE_PREFIX}-RC`,
+			photoUri: `Shillinq/Receipts/${CODE}.png`,
+			amount: 24.2,
+			currency: 'EUR',
+			amountInBaseCurrency: 24.2,
+			receiptDate: today,
+			category: `${CODE}-meals`,
+			description: `${UNIQUE_PREFIX} lunch`,
+			administrationId,
+		})
+		receiptId = receipt.id
+	})
+
+	test.afterAll(async () => {
+		await fx?.cleanup()
+		await api?.dispose()
+	})
+
 	test.beforeEach(async ({ page }) => {
 		page.setViewportSize({ width: 1600, height: 1200 })
 	})
@@ -216,26 +268,30 @@ test.describe('receipt-extraction-consume — ReceiptCapture prefill + correctio
 		page,
 	}) => {
 		// @e2e openspec/specs/receipt-extraction-consume/spec.md#operator-corrects-a-low-confidence-field
-		await page.goto(`${APP}/inkoop/receipts`)
+		// The fixture receipt of the active administration, filed under "Maaltijden".
+		await page.goto(`${APP}/inkoop/receipts/${receiptId}`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissWizard(page)
 
-		const row = page.locator('table tbody tr').first()
-		const hasRow = await becomesVisible(row, 15_000)
-		test.skip(!hasRow, 'no Receipt rows seeded in this administration')
-		await row.click()
-
-		const category = page.getByTestId('rc-category')
+		// REQ-ECM-002: the category is picked from the administration's active
+		// expense categories (ExpenseCategoryPicker, an NcSelect), never typed.
+		const category = page.getByRole('combobox', { name: 'Expense category' })
 		const visible = await becomesVisible(category, 15_000)
 		test.skip(!visible, 'ReceiptCapture did not render (draft failed to load)')
 
-		await category.fill('travel')
+		await category.click()
+		const option = page.getByRole('option', { name: new RegExp(CATEGORY_NAME) })
+		const hasOption = await becomesVisible(option, 10_000)
+		expect(hasOption, 'the active administration\'s categories are offered').toBe(true)
+		await option.click()
+
 		const saveButton = page.getByTestId('rc-save')
 		await expect(saveButton).toBeEnabled()
 		await saveButton.click()
 
-		await expect(page.getByTestId('rc-save-error'))
-			.toBeHidden({ timeout: 10_000 })
-			.catch(() => {})
+		await expect(page.getByTestId('rc-save-error')).toBeHidden({ timeout: 10_000 })
+		await expect
+			.poll(async () => String((await fx!.get('Receipt', receiptId)).category ?? ''), { timeout: 15_000 })
+			.toBe(`${CODE}-travel`)
 	})
 })

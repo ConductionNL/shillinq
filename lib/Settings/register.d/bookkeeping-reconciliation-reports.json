@@ -94,7 +94,9 @@
               "in-progress",
               "verified",
               "closed",
-              "cancelled"
+              "cancelled",
+              "reconciled",
+              "archived"
             ],
             "default": "draft",
             "example": "draft",
@@ -247,35 +249,10 @@
               "reconciliationStatus": "closed"
             }
           }
-        },
-        "x-openregister-rbac": {
-          "roles": {
-            "bookkeeper": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "verifier": {
-              "permissions": [
-                "read",
-                "update"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
-          }
         }
       },
       "ReconciliationMatch": {
         "description": "T4 extension of the T2 ReconciliationMatch schema declared in add-shillinq-bookkeeping-compliance. T4 adds reconId (FK to BankReconciliation session), matchAlgorithm (exact/fuzzy/manual: T4 supports exact + manual only per), matchedAt timestamp, manualOverride, resolutionStatus + resolutionReason (unmatched-item resolution), and the AR/AP shortcut FKs (arInvoiceId, apTransactionId). Pre-existing T2 fields (matchId, bankStatementLineId, matchType, matchedObjectId, status, confirmedBy, confirmedAt, rejectedReason) are preserved untouched. This fragment deep-merges per ADR-037.",
-        "required": [
-          "reconId"
-        ],
         "properties": {
           "reconId": {
             "type": "string",
@@ -343,6 +320,12 @@
             "nullable": true,
             "description": "Operator-supplied reason for the resolution classification (audit-trailed). Required when resolutionStatus is set.",
             "title": "Resolution Reason"
+          },
+          "resolvedBy": {
+            "type": "string",
+            "nullable": true,
+            "description": "User who set the resolution classification. Written by the resolve endpoints.",
+            "title": "Resolved by"
           },
           "arInvoiceId": {
             "type": "string",
@@ -476,24 +459,12 @@
             "groupBy": ["administrationId"]
           }
         },
-        "x-openregister-rbac": {
-          "roles": {
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "verifier": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
-          }
+        "authorization": {
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_verifier",
+            "shillinq_auditor"
+          ]
         }
       }
     }

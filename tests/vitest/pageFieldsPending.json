@@ -1,0 +1,257 @@
+{
+	"_note": "Field names pages show that their schema does not declare (pageFieldsExistOnSchema.spec.js). Each is a renamed field to point at its new name, a computed value to declare, or a name to drop. Self-retiring: remove a name once it resolves.",
+	"pages": {
+		"AcmReportDetail": [
+			"activiteiten"
+		],
+		"ActivityCostAllocationDetail": [
+			"verdeelsleutel"
+		],
+		"Bewaartermijnen": [
+			"selectielijstCode"
+		],
+		"BewaartermijnenDetail": [
+			"selectielijstCode"
+		],
+		"BudgetBBVMappingDetail": [
+			"accountNumber",
+			"taskField",
+			"budgetAmount",
+			"lifecycleState"
+		],
+		"CashflowScenarios": [
+			"resultaat.minBufferWeek",
+			"resultaat.minBufferBedrag",
+			"resultaat.onderschrijdingBuffer"
+		],
+		"CommercialActivities": [
+			"marktsegment"
+		],
+		"CommercialActivityDetail": [
+			"organisatieonderdeel",
+			"marktsegment"
+		],
+		"DBAEvidenceBrowser": [
+			"compleetheidScore"
+		],
+		"DBAEvidenceBrowserDetail": [
+			"stukken",
+			"compleetheidScore",
+			"ontbrekendeStukken"
+		],
+		"DBAIntakeDetail": [
+			"gezagSubtotaal",
+			"arbeidSubtotaal",
+			"financieelSubtotaal",
+			"deliverooSubtotaal",
+			"state"
+		],
+		"DBAIntakeWizardDetail": [
+			"modelOvereenkomstId",
+			"intermediairMode",
+			"perspectief"
+		],
+		"DBAIntakes": [
+			"gezagSubtotaal",
+			"arbeidSubtotaal",
+			"financieelSubtotaal"
+		],
+		"DBAPortfolioDashboardDetail": [
+			"concentratie"
+		],
+		"DBARisicoflagDetail": [
+			"ernst",
+			"detectieMoment",
+			"resolutieMemo"
+		],
+		"DBARisicoflags": [
+			"ernst",
+			"detectieMoment"
+		],
+		"DunningRunDetail": [
+			"ontvangerEmail"
+		],
+		"DunningTimeline": [
+			"invoiceRef",
+			"reminderLevel",
+			"dispatchedAt",
+			"channel",
+			"dispatchedBy",
+			"acknowledgedAt"
+		],
+		"DunningTimelineDetail": [
+			"invoiceRef",
+			"reminderLevel",
+			"escalationLevel",
+			"dispatchedAt",
+			"dispatchedBy",
+			"channel",
+			"templateRef",
+			"acknowledgedAt"
+		],
+		"ENSIACycleDetail": [
+			"organisatie.naam",
+			"organisatie.kvk"
+		],
+		"ENSIACycles": [
+			"organisatie.naam"
+		],
+		"ENSIAEvaluationDetail": [
+			"domein",
+			"onderwerp"
+		],
+		"ENSIAEvaluations": [
+			"domein",
+			"onderwerp"
+		],
+		"EmuRapportage": [
+			"period",
+			"sector",
+			"emuSaldo"
+		],
+		"EmuRapportageDetail": [
+			"period",
+			"sector",
+			"emuInclusionRule",
+			"emuSaldo",
+			"emuSchuld",
+			"contributingPeriods",
+			"classifierStateAtCompute",
+			"exclusionRulesApplied"
+		],
+		"GRDeelnemerDetail": [
+			"deelnemerType"
+		],
+		"GRDeelnemers": [
+			"deelnemerType"
+		],
+		"IB47RecordDetail": [
+			"ontvangerBSN",
+			"ontvangerAdres"
+		],
+		"IPAssetValuationDetail": [
+			"vpbBalansLinkId"
+		],
+		"IbAangifteZzpDetail": [
+			"teBetalenOfTeOntvangen"
+		],
+		"IbAangiftenZzp": [
+			"teBetalenOfTeOntvangen"
+		],
+		"IbBox3VermogenDetail": [
+			"overigeBezittingen"
+		],
+		"InnovatieboxElectionDetail": [
+			"forfaitairPercentage"
+		],
+		"IntegralCostPriceDetail": [
+			"definitiefSignedBy",
+			"definitiefSignedAt"
+		],
+		"InventoryValuationDetail": [
+			"name"
+		],
+		"JaarrekeningDetail": [
+			"accountantsverklaringStatus"
+		],
+		"KorDrempelMonitor": [
+			"uitgeslotenPosten"
+		],
+		"KostenpostDetail": [
+			"kostencategorie"
+		],
+		"LeningDetail": [
+			"limietBreach"
+		],
+		"MandateDetail": [
+			"houder",
+			"houder_type"
+		],
+		"OpdrachtgeversVerklaringDetail": [
+			"modelOvereenkomst"
+		],
+		"PublicInterestDecisionDetail": [
+			"betreftActiviteiten"
+		],
+		"QuartaalrapportageFidoDetail": [
+			"signOffConcerncontroller",
+			"toezichthouderName",
+			"submittedToToezichthouder"
+		],
+		"QuartaalrapportagesFido": [
+			"toezichthouderName"
+		],
+		"RDSubsidieDetail": [
+			"horizonIndirect25Warning",
+			"horizonIndirect25UsagePercent"
+		],
+		"RechtmatigheidAuditExport": [
+			"uitkomst",
+			"toetser"
+		],
+		"RechtmatigheidstoetsDetail": [
+			"uitkomst",
+			"toetser"
+		],
+		"Rechtmatigheidstoetsing": [
+			"uitkomst"
+		],
+		"StockLedger": [
+			"sku",
+			"locationId",
+			"quantity",
+			"reservedQuantity",
+			"available",
+			"lastMovementDate"
+		],
+		"TolerantieDetail": [
+			"fout_percentage"
+		],
+		"Toleranties": [
+			"fout_percentage"
+		],
+		"Urenregistratie": [
+			"workDate",
+			"category"
+		],
+		"VATByPeriod": [
+			"totalNetAmount",
+			"totalVAT21",
+			"totalVAT9",
+			"totalVAT6",
+			"totalVAT0",
+			"totalGrossAmount",
+			"invoiceCount"
+		],
+		"VATReconciliation": [
+			"totalNetAmount",
+			"totalVAT21",
+			"totalVAT9",
+			"totalVAT6",
+			"totalVAT0",
+			"totalGrossAmount",
+			"invoiceCount",
+			"recordCount"
+		],
+		"VpbBalansAangifte": [
+			"activaTotal",
+			"passivaTotal",
+			"resultaatTotal",
+			"balansSluit"
+		],
+		"Waterschapsbelastingen": [
+			"heffingType"
+		],
+		"WaterschapsbelastingenDetail": [
+			"heffingType"
+		],
+		"WerknemerDetail": [
+			"inDienstSinds",
+			"vakantiegeldPct"
+		],
+		"ZzpAftrekDetail": [
+			"zelfstandigenaftrek",
+			"startersaftrek"
+		]
+	}
+}

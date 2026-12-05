@@ -1,0 +1,1826 @@
+{
+    "{\"audience\":\"customer\"}": {
+        "label": "Bestellingen en facturen",
+        "collections": [
+            {
+                "id": "invoices",
+                "register": "shillinq",
+                "schema": "Invoice",
+                "scopeField": "customerReference",
+                "scopeClaim": "customerId",
+                "label": "Mijn facturen",
+                "listable": true
+            },
+            {
+                "id": "projectInvoices",
+                "register": "shillinq",
+                "schema": "BillableInvoice",
+                "scopeField": "customerId",
+                "scopeClaim": "customerId",
+                "label": "Mijn projectfacturen",
+                "listable": true
+            },
+            {
+                "id": "quotes",
+                "register": "shillinq",
+                "schema": "Quote",
+                "scopeField": "customerReference",
+                "scopeClaim": "customerId",
+                "label": "Mijn offertes",
+                "listable": true
+            },
+            {
+                "id": "salesOrders",
+                "register": "shillinq",
+                "schema": "SalesOrder",
+                "scopeField": "customerReference",
+                "scopeClaim": "customerId",
+                "label": "Mijn bestellingen",
+                "listable": true
+            },
+            {
+                "id": "contracts",
+                "register": "shillinq",
+                "schema": "RevenueContract",
+                "scopeField": "customerId",
+                "scopeClaim": "customerId",
+                "label": "Mijn contracten",
+                "listable": true
+            },
+            {
+                "id": "salesInvoices",
+                "register": "shillinq",
+                "schema": "ARInvoice",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "filter": {
+                    "lifecycleState": [
+                        "issued",
+                        "overdue",
+                        "disputed",
+                        "paid",
+                        "written-off",
+                        "cancelled",
+                        "declined"
+                    ]
+                },
+                "label": "Mijn rekeningen",
+                "listable": true,
+                "rowAction": "pay",
+                "fields": [
+                    "invoiceNumber",
+                    "invoiceType",
+                    "invoiceDate",
+                    "dueDate",
+                    "currency",
+                    "grossAmount",
+                    "netAmount",
+                    "vatAmount",
+                    "invoiceLines",
+                    "lifecycleState",
+                    "sourceDocumentUri",
+                    "ublRef",
+                    "dunning",
+                    "paymentAccountId",
+                    "paymentAccountName"
+                ],
+                "columns": [
+                    {
+                        "field": "invoiceNumber",
+                        "label": "Factuur",
+                        "render": "text"
+                    },
+                    {
+                        "field": "invoiceDate",
+                        "label": "Datum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "dueDate",
+                        "label": "Vervaldatum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "grossAmount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "lifecycleState",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "invoiceNumber",
+                        "invoiceDate",
+                        "dueDate",
+                        "grossAmount",
+                        "invoiceLines",
+                        "lifecycleState",
+                        "sourceDocumentUri",
+                        "ublRef",
+                        "dunning"
+                    ]
+                },
+                "fieldConfigs": {
+                    "lifecycleState": {
+                        "valueLabels": {
+                            "draft": "Concept",
+                            "awaiting-approval": "Concept",
+                            "approved": "Concept",
+                            "issued": "Open",
+                            "overdue": "Te laat",
+                            "disputed": "In behandeling",
+                            "paid": "Betaald",
+                            "written-off": "Afgeboekt",
+                            "cancelled": "Vervallen",
+                            "declined": "Afgewezen"
+                        }
+                    },
+                    "invoiceLines": {
+                        "label": "",
+                        "format": "lines",
+                        "columns": [
+                            {
+                                "field": "itemName",
+                                "label": "Omschrijving"
+                            },
+                            {
+                                "field": "quantity",
+                                "label": "Aantal",
+                                "render": "number"
+                            },
+                            {
+                                "field": "netPrice",
+                                "label": "Prijs",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "netAmount",
+                                "label": "Bedrag",
+                                "render": "currency"
+                            }
+                        ],
+                        "totals": [
+                            {
+                                "field": "netAmount",
+                                "label": "Subtotaal",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "vatAmount",
+                                "label": "BTW",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "grossAmount",
+                                "label": "Totaal",
+                                "render": "currency",
+                                "emphasis": true
+                            }
+                        ]
+                    }
+                },
+                "sums": [
+                    {
+                        "label": "Betaald tot nu toe",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "paid"
+                            ]
+                        }
+                    },
+                    {
+                        "label": "Nog te betalen",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue",
+                                "disputed"
+                            ]
+                        }
+                    }
+                ],
+                "lead": {
+                    "one": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+                    "many": "{count} facturen staan open.",
+                    "where": {
+                        "field": "lifecycleState",
+                        "values": [
+                            "issued",
+                            "overdue",
+                            "disputed"
+                        ]
+                    }
+                },
+                "detailNotes": [
+                    {
+                        "label": "Liever zelf overmaken?",
+                        "textTemplate": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue"
+                            ]
+                        }
+                    }
+                ],
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "invoiceDocuments"
+                },
+                "defaultSort": {
+                    "field": "invoiceDate",
+                    "direction": "desc"
+                }
+            },
+            {
+                "id": "paymentRequests",
+                "register": "shillinq",
+                "schema": "PaymentRequest",
+                "scopeField": "invoiceReference",
+                "scopeClaim": "customerMasterId",
+                "via": {
+                    "register": "shillinq",
+                    "schema": "ARInvoice",
+                    "scopeField": "customerId",
+                    "targetField": "id",
+                    "match": "scopeField"
+                },
+                "label": "Mijn facturen betalen",
+                "listable": true,
+                "fields": [
+                    "invoiceReference",
+                    "amount",
+                    "currency",
+                    "paymentGateway",
+                    "state",
+                    "paymentLink",
+                    "expiresAt",
+                    "capturedAt",
+                    "failureReason",
+                    "confirmationSummary"
+                ],
+                "columns": [
+                    {
+                        "field": "invoiceReference",
+                        "label": "Factuur",
+                        "render": "text"
+                    },
+                    {
+                        "field": "amount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "state",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "paymentLink",
+                        "label": "Nu betalen",
+                        "render": "link"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "invoiceReference",
+                        "amount",
+                        "currency",
+                        "paymentGateway",
+                        "state",
+                        "paymentLink",
+                        "expiresAt",
+                        "capturedAt",
+                        "failureReason",
+                        "confirmationSummary"
+                    ]
+                },
+                "defaultSort": {
+                    "field": "expiresAt",
+                    "direction": "desc"
+                }
+            },
+            {
+                "id": "requestPayments",
+                "register": "shillinq",
+                "schema": "PaymentRequest",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "label": "Mijn betaalverzoeken",
+                "listable": true,
+                "rowAction": "pay-request",
+                "fields": [
+                    "description",
+                    "requestType",
+                    "amount",
+                    "currency",
+                    "state",
+                    "dueAt",
+                    "legalBasis",
+                    "paymentLink",
+                    "capturedAt",
+                    "failureReason",
+                    "confirmationSummary"
+                ],
+                "columns": [
+                    {
+                        "field": "description",
+                        "label": "Waarvoor",
+                        "render": "text"
+                    },
+                    {
+                        "field": "amount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "dueAt",
+                        "label": "Vervaldatum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "state",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "description",
+                        "requestType",
+                        "amount",
+                        "currency",
+                        "state",
+                        "dueAt",
+                        "legalBasis",
+                        "paymentLink",
+                        "capturedAt",
+                        "failureReason",
+                        "confirmationSummary"
+                    ]
+                },
+                "defaultSort": {
+                    "field": "dueAt",
+                    "direction": "desc"
+                }
+            },
+            {
+                "id": "subscriptions",
+                "register": "shillinq",
+                "schema": "RecurringInvoiceProfile",
+                "scopeField": "customerMasterId",
+                "scopeClaim": "customerMasterId",
+                "label": "Mijn abonnementen",
+                "listable": true,
+                "rowAction": "cancel-subscription",
+                "fields": [
+                    "name",
+                    "status",
+                    "frequency",
+                    "startDate",
+                    "nextRunDate",
+                    "currency"
+                ],
+                "columns": [
+                    {
+                        "field": "name",
+                        "label": "Abonnement",
+                        "render": "text"
+                    },
+                    {
+                        "field": "nextRunDate",
+                        "label": "Volgende factuur",
+                        "render": "date"
+                    },
+                    {
+                        "field": "status",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "name",
+                        "status",
+                        "frequency",
+                        "startDate",
+                        "nextRunDate",
+                        "currency"
+                    ]
+                }
+            },
+            {
+                "id": "myCustomerLine",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Klantnummer",
+                "listable": false,
+                "fields": [
+                    "customerSince",
+                    "customerNumber"
+                ]
+            },
+            {
+                "id": "myContact",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Contactgegevens",
+                "listable": false,
+                "fields": [
+                    "legalName",
+                    "email",
+                    "telephone",
+                    "contactPreference",
+                    "address",
+                    "language"
+                ],
+                "fieldConfigs": {
+                    "legalName": {
+                        "label": "Naam"
+                    },
+                    "email": {
+                        "label": "E-mailadres"
+                    },
+                    "telephone": {
+                        "label": "Telefoon"
+                    },
+                    "contactPreference": {
+                        "label": "Liefst bereikbaar"
+                    },
+                    "address": {
+                        "label": "Adres",
+                        "format": "address"
+                    },
+                    "language": {
+                        "label": "Taal",
+                        "valueLabels": {
+                            "nl": "Nederlands",
+                            "en": "Engels",
+                            "de": "Duits",
+                            "fr": "Frans"
+                        }
+                    }
+                }
+            },
+            {
+                "id": "myBilling",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Betalen en facturen",
+                "listable": false,
+                "fields": [
+                    "deliveryMethod",
+                    "iban",
+                    "ibanHolder",
+                    "paymentTermDays"
+                ],
+                "detail": {
+                    "fields": [
+                        "deliveryMethod",
+                        "iban",
+                        "paymentTermDays"
+                    ]
+                },
+                "fieldConfigs": {
+                    "deliveryMethod": {
+                        "label": "Facturen ontvang je",
+                        "valueLabels": {
+                            "email": "in dit portaal en per e-mail, als pdf",
+                            "peppol": "in dit portaal en via Peppol",
+                            "post": "in dit portaal en per post",
+                            "none": "in dit portaal"
+                        }
+                    },
+                    "iban": {
+                        "label": "Rekening voor terugbetalingen",
+                        "format": "iban",
+                        "template": "{value} · {ibanHolder}"
+                    },
+                    "paymentTermDays": {
+                        "label": "Betaaltermijn",
+                        "template": "{value} dagen · iDEAL of overmaken"
+                    }
+                }
+            },
+            {
+                "id": "myConsents",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "label": "Machtigingen en toestemmingen",
+                "listable": false,
+                "fields": [
+                    "title",
+                    "description",
+                    "kind",
+                    "state"
+                ],
+                "rowActions": [
+                    "consentOn",
+                    "consentOff"
+                ],
+                "fieldConfigs": {
+                    "state": {
+                        "valueLabels": {
+                            "on": "Aan",
+                            "off": "Uit",
+                            "signed": "Ondertekend",
+                            "withdrawn": "Ingetrokken"
+                        }
+                    }
+                }
+            }
+        ],
+        "actions": [
+            {
+                "id": "pay",
+                "label": "Nu betalen",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/payments/initiate",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "invoiceId",
+                "rowWhen": {
+                    "field": "lifecycleState",
+                    "in": [
+                        "issued",
+                        "partially-paid",
+                        "overdue"
+                    ]
+                }
+            },
+            {
+                "id": "pay-request",
+                "label": "Nu betalen",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/payments/initiate",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "paymentRequestId",
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "pending"
+                    ]
+                }
+            },
+            {
+                "id": "cancel-subscription",
+                "label": "Abonnement opzeggen",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/subscriptions/cancel",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "profileId",
+                "rowWhen": {
+                    "field": "status",
+                    "in": [
+                        "active",
+                        "paused"
+                    ]
+                },
+                "fields": [
+                    "reasonCode",
+                    "reasonText"
+                ]
+            },
+            {
+                "id": "withdraw",
+                "label": "Herroep de overeenkomst hier",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/withdrawals",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "appointmentId",
+                "fields": [
+                    "token"
+                ]
+            },
+            {
+                "id": "consentOn",
+                "type": "update",
+                "label": "Aanzetten",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "state"
+                ],
+                "set": {
+                    "state": "on"
+                },
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "off"
+                    ]
+                }
+            },
+            {
+                "id": "consentOff",
+                "type": "update",
+                "label": "Uitzetten",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "state"
+                ],
+                "set": {
+                    "state": "off"
+                },
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "on"
+                    ]
+                }
+            }
+        ],
+        "notifications": [],
+        "pages": [
+            {
+                "id": "invoices",
+                "label": "Mijn facturen",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "invoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "invoices"
+                    }
+                ]
+            },
+            {
+                "id": "projectInvoices",
+                "label": "Mijn projectfacturen",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "projectInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "projectInvoices"
+                    }
+                ]
+            },
+            {
+                "id": "quotes",
+                "label": "Mijn offertes",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "quotes"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "quotes"
+                    }
+                ]
+            },
+            {
+                "id": "salesOrders",
+                "label": "Mijn bestellingen",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesOrders"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "salesOrders"
+                    }
+                ]
+            },
+            {
+                "id": "contracts",
+                "label": "Mijn contracten",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "contracts"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "contracts"
+                    }
+                ]
+            },
+            {
+                "id": "salesInvoices",
+                "label": "Mijn rekeningen",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Documenten"
+                    }
+                ]
+            },
+            {
+                "id": "paymentRequests",
+                "label": "Mijn facturen betalen",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "paymentRequests"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "paymentRequests"
+                    }
+                ]
+            },
+            {
+                "id": "requestPayments",
+                "label": "Mijn betaalverzoeken",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "requestPayments"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "requestPayments"
+                    }
+                ]
+            },
+            {
+                "id": "subscriptions",
+                "label": "Mijn abonnementen",
+                "group": "Bestellingen en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "subscriptions"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "subscriptions"
+                    }
+                ]
+            },
+            {
+                "id": "invoicesOnOverview",
+                "label": "Facturen op het overzicht",
+                "group": "Bestellingen en facturen",
+                "homeSection": true,
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesInvoices",
+                        "label": "Facturen",
+                        "limit": 3,
+                        "sort": {
+                            "field": "invoiceDate",
+                            "direction": "desc"
+                        },
+                        "display": "rows",
+                        "titleFields": [
+                            "invoiceNumber"
+                        ],
+                        "titleTemplate": "{invoiceLines.0.itemName}",
+                        "amountField": "grossAmount",
+                        "statusField": "lifecycleState",
+                        "statusTones": {
+                            "issued": "warning",
+                            "overdue": "error",
+                            "disputed": "warning",
+                            "paid": "success"
+                        },
+                        "subtitleTemplate": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
+                        "subtitleTemplates": {
+                            "paid": "factuur {invoiceNumber} · {invoiceDate}",
+                            "written-off": "factuur {invoiceNumber} · {invoiceDate}",
+                            "cancelled": "factuur {invoiceNumber} · {invoiceDate}",
+                            "declined": "factuur {invoiceNumber} · {invoiceDate}"
+                        },
+                        "hideWhenEmpty": true
+                    },
+                    {
+                        "type": "cta",
+                        "page": "salesInvoices",
+                        "label": "Alle facturen"
+                    }
+                ]
+            },
+            {
+                "id": "customerLineOnDetails",
+                "label": "Klantnummer",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "detailsLead": true,
+                "menu": false,
+                "record": {
+                    "collection": "myCustomerLine"
+                },
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "template": "Klant sinds {customerSince} · klantnummer {customerNumber}",
+                        "months": [
+                            "customerSince"
+                        ]
+                    }
+                ]
+            },
+            {
+                "id": "contactOnDetails",
+                "label": "Contactgegevens",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "record": {
+                    "collection": "myContact"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myContact",
+                        "label": "Contactgegevens"
+                    }
+                ]
+            },
+            {
+                "id": "billingOnDetails",
+                "label": "Betalen en facturen",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "record": {
+                    "collection": "myBilling"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myBilling",
+                        "label": "Betalen en facturen"
+                    }
+                ]
+            },
+            {
+                "id": "consentsOnDetails",
+                "label": "Machtigingen en toestemmingen",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myConsents",
+                        "label": "Machtigingen en toestemmingen",
+                        "display": "rows",
+                        "titleFields": [
+                            "title"
+                        ],
+                        "subtitleField": "description",
+                        "statusField": "state",
+                        "switchValues": {
+                            "on": "on",
+                            "off": "off"
+                        },
+                        "statusTones": {
+                            "on": "success",
+                            "signed": "success",
+                            "off": "neutral",
+                            "withdrawn": "neutral"
+                        },
+                        "hideWhenEmpty": true
+                    }
+                ]
+            }
+        ]
+    },
+    "{\"audience\":\"supplier\"}": {
+        "label": "Opdrachten en facturen",
+        "collections": [
+            {
+                "id": "purchaseOrders",
+                "register": "shillinq",
+                "schema": "PurchaseOrder",
+                "scopeField": "supplierId",
+                "scopeClaim": "supplierId",
+                "label": "Inkooporders",
+                "listable": true
+            },
+            {
+                "id": "supplierInvoices",
+                "register": "shillinq",
+                "schema": "SupplierInvoice",
+                "scopeField": "supplierId",
+                "scopeClaim": "supplierId",
+                "label": "Mijn facturen",
+                "listable": true
+            }
+        ],
+        "actions": [],
+        "notifications": [],
+        "pages": [
+            {
+                "id": "purchaseOrders",
+                "label": "Inkooporders",
+                "group": "Opdrachten en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "purchaseOrders"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "purchaseOrders"
+                    }
+                ]
+            },
+            {
+                "id": "supplierInvoices",
+                "label": "Mijn facturen",
+                "group": "Opdrachten en facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "supplierInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "supplierInvoices"
+                    }
+                ]
+            }
+        ]
+    },
+    "{\"audience\":\"accountant\"}": {
+        "label": "Administratie",
+        "collections": [
+            {
+                "id": "salesInvoices",
+                "register": "shillinq",
+                "schema": "ARInvoice",
+                "scopeField": "administrationId",
+                "scopeClaim": "accountantAdministrationId",
+                "label": "Verkoopfacturen",
+                "listable": true
+            },
+            {
+                "id": "purchaseInvoices",
+                "register": "shillinq",
+                "schema": "SupplierInvoice",
+                "scopeField": "administrationId",
+                "scopeClaim": "accountantAdministrationId",
+                "label": "Inkoopfacturen",
+                "listable": true
+            },
+            {
+                "id": "journalEntries",
+                "register": "shillinq",
+                "schema": "JournalEntry",
+                "scopeField": "administrationId",
+                "scopeClaim": "accountantAdministrationId",
+                "label": "Journaalposten",
+                "listable": true
+            },
+            {
+                "id": "generalLedger",
+                "register": "shillinq",
+                "schema": "GLTransaction",
+                "scopeField": "administrationId",
+                "scopeClaim": "accountantAdministrationId",
+                "label": "Grootboek",
+                "listable": true
+            },
+            {
+                "id": "trialBalance",
+                "register": "shillinq",
+                "schema": "TrialBalance",
+                "scopeField": "administrationId",
+                "scopeClaim": "accountantAdministrationId",
+                "label": "Proefbalans",
+                "listable": true
+            },
+            {
+                "id": "vatReturns",
+                "register": "shillinq",
+                "schema": "VatReturn",
+                "scopeField": "administrationId",
+                "scopeClaim": "accountantAdministrationId",
+                "label": "Btw-aangiften",
+                "listable": true
+            }
+        ],
+        "actions": [],
+        "notifications": [],
+        "pages": [
+            {
+                "id": "salesInvoices",
+                "label": "Verkoopfacturen",
+                "group": "Administratie",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "salesInvoices"
+                    }
+                ]
+            },
+            {
+                "id": "purchaseInvoices",
+                "label": "Inkoopfacturen",
+                "group": "Administratie",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "purchaseInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "purchaseInvoices"
+                    }
+                ]
+            },
+            {
+                "id": "journalEntries",
+                "label": "Journaalposten",
+                "group": "Administratie",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "journalEntries"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "journalEntries"
+                    }
+                ]
+            },
+            {
+                "id": "generalLedger",
+                "label": "Grootboek",
+                "group": "Administratie",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "generalLedger"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "generalLedger"
+                    }
+                ]
+            },
+            {
+                "id": "trialBalance",
+                "label": "Proefbalans",
+                "group": "Administratie",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "trialBalance"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "trialBalance"
+                    }
+                ]
+            },
+            {
+                "id": "vatReturns",
+                "label": "Btw-aangiften",
+                "group": "Administratie",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "vatReturns"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "vatReturns"
+                    }
+                ]
+            }
+        ]
+    },
+    "{\"audience\":\"parent\"}": {
+        "label": "Schoolbijdragen",
+        "collections": [
+            {
+                "id": "salesInvoices",
+                "register": "shillinq",
+                "schema": "ARInvoice",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "filter": {
+                    "lifecycleState": [
+                        "issued",
+                        "overdue",
+                        "disputed",
+                        "paid",
+                        "written-off",
+                        "cancelled",
+                        "declined"
+                    ]
+                },
+                "label": "Mijn bijdragen",
+                "listable": true,
+                "rowAction": "pay",
+                "fields": [
+                    "invoiceNumber",
+                    "invoiceType",
+                    "invoiceDate",
+                    "dueDate",
+                    "currency",
+                    "grossAmount",
+                    "netAmount",
+                    "vatAmount",
+                    "invoiceLines",
+                    "lifecycleState",
+                    "sourceDocumentUri",
+                    "ublRef",
+                    "dunning",
+                    "paymentAccountId",
+                    "paymentAccountName",
+                    "invoiceNote"
+                ],
+                "columns": [
+                    {
+                        "field": "invoiceNumber",
+                        "label": "Factuur",
+                        "render": "text"
+                    },
+                    {
+                        "field": "invoiceDate",
+                        "label": "Datum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "dueDate",
+                        "label": "Vervaldatum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "grossAmount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "lifecycleState",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "invoiceNumber",
+                        "invoiceDate",
+                        "dueDate",
+                        "grossAmount",
+                        "invoiceLines",
+                        "lifecycleState",
+                        "sourceDocumentUri",
+                        "ublRef",
+                        "dunning",
+                        "invoiceNote"
+                    ]
+                },
+                "fieldConfigs": {
+                    "lifecycleState": {
+                        "valueLabels": {
+                            "draft": "Concept",
+                            "awaiting-approval": "Concept",
+                            "approved": "Concept",
+                            "issued": "Open",
+                            "overdue": "Te laat",
+                            "disputed": "In behandeling",
+                            "paid": "Betaald",
+                            "written-off": "Afgeboekt",
+                            "cancelled": "Vervallen",
+                            "declined": "Afgewezen"
+                        }
+                    },
+                    "invoiceLines": {
+                        "label": "",
+                        "format": "lines",
+                        "columns": [
+                            {
+                                "field": "itemName",
+                                "label": "Omschrijving"
+                            },
+                            {
+                                "field": "quantity",
+                                "label": "Aantal",
+                                "render": "number"
+                            },
+                            {
+                                "field": "netPrice",
+                                "label": "Prijs",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "netAmount",
+                                "label": "Bedrag",
+                                "render": "currency"
+                            }
+                        ],
+                        "totals": [
+                            {
+                                "field": "netAmount",
+                                "label": "Subtotaal",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "vatAmount",
+                                "label": "BTW",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "grossAmount",
+                                "label": "Totaal",
+                                "render": "currency",
+                                "emphasis": true
+                            }
+                        ]
+                    }
+                },
+                "sums": [
+                    {
+                        "label": "Betaald tot nu toe",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "paid"
+                            ]
+                        }
+                    },
+                    {
+                        "label": "Nog te betalen",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue",
+                                "disputed"
+                            ]
+                        }
+                    }
+                ],
+                "lead": {
+                    "one": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+                    "many": "{count} facturen staan open.",
+                    "where": {
+                        "field": "lifecycleState",
+                        "values": [
+                            "issued",
+                            "overdue",
+                            "disputed"
+                        ]
+                    }
+                },
+                "detailNotes": [
+                    {
+                        "label": "Liever zelf overmaken?",
+                        "textTemplate": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue"
+                            ]
+                        }
+                    }
+                ],
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "invoiceDocuments"
+                },
+                "defaultSort": {
+                    "field": "invoiceDate",
+                    "direction": "desc"
+                },
+                "noticeField": "invoiceNote"
+            },
+            {
+                "id": "paymentRequests",
+                "register": "shillinq",
+                "schema": "PaymentRequest",
+                "scopeField": "invoiceReference",
+                "scopeClaim": "customerMasterId",
+                "via": {
+                    "register": "shillinq",
+                    "schema": "ARInvoice",
+                    "scopeField": "customerId",
+                    "targetField": "id",
+                    "match": "scopeField"
+                },
+                "label": "Mijn bijdragen betalen",
+                "listable": true,
+                "fields": [
+                    "invoiceReference",
+                    "amount",
+                    "currency",
+                    "paymentGateway",
+                    "state",
+                    "paymentLink",
+                    "expiresAt",
+                    "capturedAt",
+                    "failureReason",
+                    "confirmationSummary",
+                    "description"
+                ],
+                "columns": [
+                    {
+                        "field": "invoiceReference",
+                        "label": "Factuur",
+                        "render": "text"
+                    },
+                    {
+                        "field": "amount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "state",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "paymentLink",
+                        "label": "Nu betalen",
+                        "render": "link"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "invoiceReference",
+                        "amount",
+                        "currency",
+                        "paymentGateway",
+                        "state",
+                        "paymentLink",
+                        "expiresAt",
+                        "capturedAt",
+                        "failureReason",
+                        "confirmationSummary",
+                        "description"
+                    ]
+                },
+                "defaultSort": {
+                    "field": "expiresAt",
+                    "direction": "desc"
+                }
+            }
+        ],
+        "actions": [
+            {
+                "id": "pay",
+                "label": "Nu betalen",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/payments/initiate",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "invoiceId",
+                "rowWhen": {
+                    "field": "lifecycleState",
+                    "in": [
+                        "issued",
+                        "partially-paid",
+                        "overdue"
+                    ]
+                }
+            },
+            {
+                "id": "decline",
+                "label": "Ik betaal niet",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/contributions/decline",
+                "method": "POST",
+                "fields": [
+                    "invoiceId"
+                ],
+                "minTrust": "low"
+            }
+        ],
+        "notifications": [],
+        "pages": [
+            {
+                "id": "salesInvoices",
+                "label": "Mijn bijdragen",
+                "group": "Schoolbijdragen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Documenten"
+                    }
+                ]
+            },
+            {
+                "id": "paymentRequests",
+                "label": "Mijn bijdragen betalen",
+                "group": "Schoolbijdragen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "paymentRequests"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "paymentRequests"
+                    }
+                ]
+            }
+        ]
+    },
+    "{\"audience\":\"employee\"}": null,
+    "[]": null,
+    "{\"audience\":\"employer\"}": {
+        "label": "Facturen",
+        "collections": [
+            {
+                "id": "salesInvoices",
+                "register": "shillinq",
+                "schema": "ARInvoice",
+                "scopeField": "customerId",
+                "scopeClaim": "session.kvk",
+                "filter": {
+                    "lifecycleState": [
+                        "issued",
+                        "overdue",
+                        "disputed",
+                        "paid",
+                        "written-off",
+                        "cancelled",
+                        "declined"
+                    ]
+                },
+                "label": "Mijn rekeningen",
+                "listable": true,
+                "rowAction": "pay",
+                "fields": [
+                    "invoiceNumber",
+                    "invoiceType",
+                    "invoiceDate",
+                    "dueDate",
+                    "currency",
+                    "grossAmount",
+                    "netAmount",
+                    "vatAmount",
+                    "invoiceLines",
+                    "lifecycleState",
+                    "sourceDocumentUri",
+                    "ublRef",
+                    "dunning",
+                    "paymentAccountId",
+                    "paymentAccountName"
+                ],
+                "columns": [
+                    {
+                        "field": "invoiceNumber",
+                        "label": "Factuur",
+                        "render": "text"
+                    },
+                    {
+                        "field": "invoiceDate",
+                        "label": "Datum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "dueDate",
+                        "label": "Vervaldatum",
+                        "render": "date"
+                    },
+                    {
+                        "field": "grossAmount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "lifecycleState",
+                        "label": "Status",
+                        "render": "badge"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "invoiceNumber",
+                        "invoiceDate",
+                        "dueDate",
+                        "grossAmount",
+                        "invoiceLines",
+                        "lifecycleState",
+                        "sourceDocumentUri",
+                        "ublRef",
+                        "dunning"
+                    ]
+                },
+                "fieldConfigs": {
+                    "lifecycleState": {
+                        "valueLabels": {
+                            "draft": "Concept",
+                            "awaiting-approval": "Concept",
+                            "approved": "Concept",
+                            "issued": "Open",
+                            "overdue": "Te laat",
+                            "disputed": "In behandeling",
+                            "paid": "Betaald",
+                            "written-off": "Afgeboekt",
+                            "cancelled": "Vervallen",
+                            "declined": "Afgewezen"
+                        }
+                    },
+                    "invoiceLines": {
+                        "label": "",
+                        "format": "lines",
+                        "columns": [
+                            {
+                                "field": "itemName",
+                                "label": "Omschrijving"
+                            },
+                            {
+                                "field": "quantity",
+                                "label": "Aantal",
+                                "render": "number"
+                            },
+                            {
+                                "field": "netPrice",
+                                "label": "Prijs",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "netAmount",
+                                "label": "Bedrag",
+                                "render": "currency"
+                            }
+                        ],
+                        "totals": [
+                            {
+                                "field": "netAmount",
+                                "label": "Subtotaal",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "vatAmount",
+                                "label": "BTW",
+                                "render": "currency"
+                            },
+                            {
+                                "field": "grossAmount",
+                                "label": "Totaal",
+                                "render": "currency",
+                                "emphasis": true
+                            }
+                        ]
+                    }
+                },
+                "sums": [
+                    {
+                        "label": "Betaald tot nu toe",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "paid"
+                            ]
+                        }
+                    },
+                    {
+                        "label": "Nog te betalen",
+                        "field": "grossAmount",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue",
+                                "disputed"
+                            ]
+                        }
+                    }
+                ],
+                "lead": {
+                    "one": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
+                    "many": "{count} facturen staan open.",
+                    "where": {
+                        "field": "lifecycleState",
+                        "values": [
+                            "issued",
+                            "overdue",
+                            "disputed"
+                        ]
+                    }
+                },
+                "detailNotes": [
+                    {
+                        "label": "Liever zelf overmaken?",
+                        "textTemplate": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue"
+                            ]
+                        }
+                    }
+                ],
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "invoiceDocuments"
+                },
+                "defaultSort": {
+                    "field": "invoiceDate",
+                    "direction": "desc"
+                },
+                "via": {
+                    "register": "shillinq",
+                    "schema": "CustomerMaster",
+                    "scopeField": "kvkNumber",
+                    "targetField": "id",
+                    "match": "scopeField"
+                }
+            },
+            {
+                "id": "paymentRequests",
+                "register": "shillinq",
+                "schema": "PaymentRequest",
+                "scopeField": "debtor.customerMasterId",
+                "scopeClaim": "session.kvk",
+                "via": {
+                    "register": "shillinq",
+                    "schema": "CustomerMaster",
+                    "scopeField": "kvkNumber",
+                    "targetField": "id",
+                    "match": "scopeField"
+                },
+                "label": "Mijn facturen betalen",
+                "listable": true,
+                "fields": [
+                    "invoiceReference",
+                    "amount",
+                    "currency",
+                    "paymentGateway",
+                    "state",
+                    "paymentLink",
+                    "expiresAt",
+                    "capturedAt",
+                    "failureReason",
+                    "confirmationSummary"
+                ],
+                "columns": [
+                    {
+                        "field": "invoiceReference",
+                        "label": "Factuur",
+                        "render": "text"
+                    },
+                    {
+                        "field": "amount",
+                        "label": "Bedrag",
+                        "render": "currency"
+                    },
+                    {
+                        "field": "state",
+                        "label": "Status",
+                        "render": "badge"
+                    },
+                    {
+                        "field": "paymentLink",
+                        "label": "Nu betalen",
+                        "render": "link"
+                    }
+                ],
+                "detail": {
+                    "layout": "card",
+                    "fields": [
+                        "invoiceReference",
+                        "amount",
+                        "currency",
+                        "paymentGateway",
+                        "state",
+                        "paymentLink",
+                        "expiresAt",
+                        "capturedAt",
+                        "failureReason",
+                        "confirmationSummary"
+                    ]
+                },
+                "defaultSort": {
+                    "field": "expiresAt",
+                    "direction": "desc"
+                }
+            }
+        ],
+        "actions": [
+            {
+                "scopeClaim": "session.kvk",
+                "id": "pay",
+                "label": "Nu betalen",
+                "type": "endpoint-forward",
+                "endpoint": "/apps/shillinq/api/portal/payments/initiate",
+                "method": "POST",
+                "minTrust": "low",
+                "rowField": "invoiceId",
+                "rowWhen": {
+                    "field": "lifecycleState",
+                    "in": [
+                        "issued",
+                        "partially-paid",
+                        "overdue"
+                    ]
+                }
+            }
+        ],
+        "notifications": [],
+        "pages": [
+            {
+                "id": "salesInvoices",
+                "label": "Mijn rekeningen",
+                "group": "Facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Documenten"
+                    }
+                ]
+            },
+            {
+                "id": "paymentRequests",
+                "label": "Mijn facturen betalen",
+                "group": "Facturen",
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "paymentRequests"
+                    },
+                    {
+                        "type": "detail",
+                        "collection": "paymentRequests"
+                    }
+                ]
+            }
+        ]
+    }
+}

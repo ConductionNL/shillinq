@@ -9,13 +9,34 @@
     "components": {
         "schemas": {
             "UsageRatePlan": {
+                "authorization": {
+                    "create": [
+                        "shillinq_bookkeeper",
+                        "shillinq_ar_controller",
+                        "shillinq_controller"
+                    ],
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_ar_controller",
+                        "shillinq_controller",
+                        "shillinq_auditor"
+                    ],
+                    "update": [
+                        "shillinq_bookkeeper",
+                        "shillinq_ar_controller",
+                        "shillinq_controller"
+                    ],
+                    "delete": [
+                        "shillinq_controller"
+                    ]
+                },
                 "x-openregister-audit-trail": {
                     "enabled": true,
                     "description": "Every create, update and delete of a Usage Rate Plan is written to OpenRegister's immutable audit trail with actor and timestamp."
                 },
                 "slug": "UsageRatePlan",
                 "icon": "Gauge",
-                "version": "0.1.0",
+                "version": "0.2.0",
                 "title": "Usage Rate Plan",
                 "description": "Price book for consumption-based billing. A plan rates a metered resource either `flat` (quantity x unitPriceCents) or `graduated` (the quantity is split across ascending tiers, each slice priced at its tier unitPriceCents; the final tier's upTo is null and catches all remaining volume). Declares the VAT rate and revenue account so a rated line flows straight into the existing invoice pipeline.",
                 "x-schema-org": "schema:PriceSpecification",
@@ -66,9 +87,8 @@
                     },
                     "unitPriceCents": {
                         "type": "integer",
-                        "minimum": 0,
                         "nullable": true,
-                        "description": "Flat price per unit in integer cents. Required when ratingMethod=flat; ignored for graduated.",
+                        "description": "Flat price per unit in integer cents. Required when ratingMethod=flat; ignored for graduated. A negative price prices a credit line, such as a refund on a billed month.",
                         "example": 5,
                         "title": "Unit Price Cents"
                     },
@@ -130,13 +150,34 @@
                 }
             },
             "MeterReading": {
+                "authorization": {
+                    "create": [
+                        "shillinq_bookkeeper",
+                        "shillinq_ar_controller",
+                        "shillinq_controller"
+                    ],
+                    "read": [
+                        "shillinq_bookkeeper",
+                        "shillinq_ar_controller",
+                        "shillinq_controller",
+                        "shillinq_auditor"
+                    ],
+                    "update": [
+                        "shillinq_bookkeeper",
+                        "shillinq_ar_controller",
+                        "shillinq_controller"
+                    ],
+                    "delete": [
+                        "shillinq_controller"
+                    ]
+                },
                 "x-openregister-audit-trail": {
                     "enabled": true,
                     "description": "Every create, update and delete of a Meter Reading is written to OpenRegister's immutable audit trail with actor and timestamp."
                 },
                 "slug": "MeterReading",
                 "icon": "Counter",
-                "version": "0.2.0",
+                "version": "0.4.0",
                 "title": "Meter Reading",
                 "description": "A metered quantity of a resource consumed by a customer over a billing period. Rated by UsageRatingCalculator against its UsageRatePlan into a BillableInvoiceLine through the existing invoice pipeline. Lifecycle: unrated -> rated -> invoiced so a reading is never double-billed.",
                 "x-schema-org": "schema:QuantitativeValue",
@@ -196,6 +237,13 @@
                         "description": "FK to the UsageRatePlan this reading is rated against; falls back to the request default.",
                         "example": "urp-api-standard",
                         "title": "Rate Plan ID"
+                    },
+                    "ratedAmount": {
+                        "type": "number",
+                        "nullable": true,
+                        "description": "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.",
+                        "example": 30.0,
+                        "title": "Rated amount"
                     },
                     "periodStart": {
                         "type": "string",
@@ -260,7 +308,14 @@
                             "from": "unrated",
                             "to": "rated",
                             "label": "Rate reading",
-                            "description": "Price the reading against its UsageRatePlan."
+                            "description": "Price the reading against its UsageRatePlan.",
+                            "actions": [
+                                {
+                                    "trigger": "x-openregister-lifecycle-action",
+                                    "action": "OCA\\Shillinq\\Lifecycle\\Action\\RateMeterReadingAction",
+                                    "description": "Price the reading against its rate plan and keep the amount on it (RateMeterReadingAction)."
+                                }
+                            ]
                         },
                         "invoice": {
                             "from": "rated",
@@ -321,6 +376,23 @@
             "periodEnd": "2026-03-31",
             "description": "API calls: March 2026",
             "status": "unrated"
+        },
+        {
+            "@self": {
+                "register": "shillinq",
+                "schema": "UsageRatePlan",
+                "slug": "urp-storage-gb"
+            },
+            "administrationId": "adm-holding-nl",
+            "name": "Opslag per GB",
+            "resourceType": "storage_gb",
+            "unit": "GB",
+            "ratingMethod": "flat",
+            "unitPriceCents": 12,
+            "vatRate": 21,
+            "glRevenueAccount": "4500",
+            "currency": "EUR",
+            "effectiveFrom": "2026-01-01"
         }
     ]
 }

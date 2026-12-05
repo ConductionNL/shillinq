@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\SettingsService;
 use OCA\Shillinq\Service\TaxNotificationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -132,6 +133,36 @@ final class TaxNotificationServiceTest extends TestCase {
 		self::assertNull($this->service->reminderWindow(['deadlineDate' => '2025-04-20'], $today));
 
 	}//end testReminderWindowMatchesSevenAndOneDay()
+
+	/**
+	 * The reminder days an administrator set replace 7 and 1.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+	 */
+	public function testReminderWindowFollowsTheDaysSetOnTheAdminPage(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static function (string $app, string $key, string $default = ''): string {
+				if ($key === SettingsService::REMINDER_DAYS_KEY) {
+					return '14,3';
+				}
+
+				return 'shillinq';
+			}
+		);
+		$service = new TaxNotificationService(
+			appConfig: $appConfig,
+			notificationMgr: $this->notificationMgr,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($this->buildObjectServiceStub([])),
+		);
+
+		self::assertSame(14, $service->reminderWindow(['deadlineDate' => '2025-04-20'], new \DateTimeImmutable('2025-04-06')));
+		self::assertSame(3, $service->reminderWindow(['deadlineDate' => '2025-04-20'], new \DateTimeImmutable('2025-04-17')));
+		self::assertNull($service->reminderWindow(['deadlineDate' => '2025-04-20'], new \DateTimeImmutable('2025-04-13')));
+	}//end testReminderWindowFollowsTheDaysSetOnTheAdminPage()
 
 	/**
 	 * A deadline in a reminder window dispatches exactly one notification (REQ-VPB-013).
