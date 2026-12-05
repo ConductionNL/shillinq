@@ -1873,7 +1873,9 @@
         "Turned down": "Afgewezen",
         "invoice {invoiceNumber} · {invoiceDate} · pay before {dueDate}": "factuur {invoiceNumber} · {invoiceDate} · betalen voor {dueDate}",
         "invoice {invoiceNumber} · {invoiceDate}": "factuur {invoiceNumber} · {invoiceDate}",
-        "Subtotal": "Subtotaal"
+        "Subtotal": "Subtotaal",
+        "Paid so far": "Betaald tot nu toe",
+        "Still to pay": "Nog te betalen"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
