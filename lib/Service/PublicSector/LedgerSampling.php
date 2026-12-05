@@ -77,12 +77,17 @@ class LedgerSampling {
 			$description .= sprintf(' on accounts %s…', $prefix);
 		}
 
-		$seed = $request['seed'] ?? null;
+		$seed      = $request['seed'] ?? null;
+		$seedValue = null;
+		if (is_int($seed) === true) {
+			$seedValue = $seed;
+		}
+
 		$drawn = $this->drawer->draw(
 			protocolId: $protocolId,
 			population: $population,
 			size: (int)($request['size'] ?? 0),
-			seed: (is_int($seed) === true ? $seed : null),
+			seed: $seedValue,
 			description: $description
 		);
 
@@ -105,7 +110,8 @@ class LedgerSampling {
 		}
 
 		$posted = [];
-		foreach ($this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']) as $transaction) {
+		$filters = ['administrationId' => $administrationId, 'state' => 'posted'];
+		foreach ($this->records->records(schema: 'GLTransaction', filters: $filters) as $transaction) {
 			if ((string)($transaction['administrationId'] ?? '') === $administrationId
 				&& ($transaction['state'] ?? '') === 'posted'
 				&& substr((string)($transaction['postingDate'] ?? ''), 0, 4) === $year
