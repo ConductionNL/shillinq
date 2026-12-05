@@ -33,7 +33,7 @@ use Throwable;
  * OpenRegister does (a share). The invoice as a pdf and a proof of payment
  * are such files; an internal note in the same folder is never listed.
  *
- * portaliq calls this only after it proved the invoice is the customer's,
+ * Portaliq calls this only after it proved the invoice is the customer's,
  * never sends the `file` reference to the browser, and streams only an entry
  * this returned.
  *
@@ -115,9 +115,13 @@ final class InvoiceDocuments {
 			$fileId = (string) $file->getId();
 			$name   = (string) $file->getName();
 			$title  = pathinfo($name, PATHINFO_FILENAME);
-			$entry  = [
+			if ($title === '') {
+				$title = $name;
+			}
+
+			$entry = [
 				'id' => $fileId,
-				'title' => ($title !== '' ? $title : $name),
+				'title' => $title,
 				'kind' => 'document',
 				'date' => date('Y-m-d', (int) $file->getMTime()),
 				'file' => [
