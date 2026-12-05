@@ -53,7 +53,7 @@ use RuntimeException;
 #[UsesClass(SbrRecords::class)]
 final class GirXmlGeneratorTest extends TestCase {
 
-	private const RETURN = ['id' => 'gir-2026', 'period' => 'FY2026', 'ultimateParent' => 'ge-holding', 'state' => 'draft'];
+	private const RETURN = ['id' => 'gir-2026', 'period' => 'FY2026', 'ultimateParent' => 'ge-holding', 'state' => 'draft', 'accountingStandard' => 'IFRS'];
 
 	/**
 	 * The fixture schema folder.
@@ -179,17 +179,17 @@ final class GirXmlGeneratorTest extends TestCase {
 
 		self::assertSame('application/xml', $file->mimeType);
 		self::assertMatchesRegularExpression('/^globe-information-return-2026-NL2026GIR001234567-[0-9a-f]{12}\.xml$/', $file->fileName);
-		self::assertStringContainsString('<gir:SafeHarbour>simplified-etr</gir:SafeHarbour>', $file->content);
+		self::assertStringContainsString('<gir:SafeHarbour>GIR1204</gir:SafeHarbour>', $file->content);
 
 		$stored = $this->stored();
 		self::assertSame([], $stored['missingElements']);
 		self::assertTrue($stored['lastValidation']['valid']);
 		self::assertSame('fp-gir', $stored['lastValidation']['fingerprint']);
 		self::assertSame(
-			['filing-info:gir-2026', 'general-section:gir-2026', 'jurisdiction:DE', 'jurisdiction:NL'],
+			['filing-info:gir-2026', 'general-section:gir-2026', 'summary:DE', 'jurisdiction:DE', 'summary:NL', 'jurisdiction:NL'],
 			array_keys($stored['docRefIds'])
 		);
-		self::assertStringEndsWith('-4', $stored['docRefIds']['jurisdiction:NL']);
+		self::assertStringEndsWith('-6', $stored['docRefIds']['jurisdiction:NL']);
 		self::assertSame([], $this->checked['missingElements']);
 	}//end testEveryJurisdictionUnderSafeHarbourGivesAStoredFile()
 

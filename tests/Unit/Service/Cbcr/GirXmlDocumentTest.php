@@ -58,7 +58,7 @@ final class GirXmlDocumentTest extends TestCase {
 
 	public const IRELAND = [
 		'id' => 'ge-ie', 'entityName' => 'Voorbeeld Ireland Ltd', 'taxResidency' => 'IE', 'tin' => 'IE9', 'ultimateParentEntity' => 'ge-holding',
-		'excludedEntityType' => 'GIR701',
+		'excludedEntityType' => 'none',
 	];
 
 	/**
@@ -157,7 +157,7 @@ XSD;
 	 */
 	private static function file(array $records): array {
 		return $records + [
-			'return' => ['id' => 'g-2026', 'period' => 'FY2026'],
+			'return' => ['id' => 'g-2026', 'period' => 'FY2026', 'accountingStandard' => 'IFRS'],
 			'year' => '2026',
 			'messageRefId' => 'NL2026GIR001234567-abc',
 			'timestamp' => '2027-03-01T10:00:00',
@@ -180,6 +180,7 @@ XSD;
 		self::assertTrue($doc->loadXML($xml));
 		$xpath = new DOMXPath($doc);
 		$xpath->registerNamespace('gir', $namespace);
+		$xpath->registerNamespace('stf', GirXmlDocument::NS_STF);
 
 		return $xpath;
 	}//end xpath()
@@ -227,6 +228,29 @@ XSD;
 	}//end testAComputedJurisdictionListsItsEntityElements()
 
 	/**
+	 * A return without its accounting standard, and an excluded entity the schema has no code for, are gaps.
+	 *
+	 * @return void
+	 */
+	public function testTheAccountingStandardAndAnUncodedExclusionAreGaps(): void {
+		$records             = self::safeHarbourRecords();
+		$records['entities'][] = ['excludedEntityType' => 'other'] + self::IRELAND;
+		$records['return']   = ['id' => 'g-2026'];
+
+		$missing = (new GirXmlDocument($this->folder))->missingElements($records);
+
+		self::assertSame(
+			['FilingInfo/AccountingInfo/FAS', 'GeneralSection/CorporateStructure/ExcludedEntity/Type'],
+			array_column($missing, 'element')
+		);
+		self::assertSame('Voorbeeld Ireland Ltd', $missing[1]['entity']);
+
+		$records['return']['accountingStandard'] = 'Dutch GAAP';
+		$records['entities'][2]['excludedEntityType'] = 'pension-fund';
+		self::assertSame([], (new GirXmlDocument($this->folder))->missingElements($records));
+	}//end testTheAccountingStandardAndAnUncodedExclusionAreGaps()
+
+	/**
 	 * Without a computation, a resident entity, a parent or a TIN, each gap is named.
 	 *
 	 * @return void
@@ -262,7 +286,7 @@ XSD;
 
 		self::assertSame('1.0', $xpath->query('/gir:GLOBE_OECD/@version')->item(0)?->textContent);
 		self::assertSame('GIR', $xpath->query('//gir:MessageSpec/gir:MessageType')->item(0)?->textContent);
-		self::assertSame('GIR401', $xpath->query('//gir:MessageSpec/gir:MessageTypeIndic')->item(0)?->textContent);
+		self::assertSame('GIR101', $xpath->query('//gir:MessageSpec/gir:MessageTypeIndic')->item(0)?->textContent);
 		self::assertSame('2026-12-31', $xpath->query('//gir:MessageSpec/gir:ReportingPeriod')->item(0)?->textContent);
 		self::assertSame('001234567', $xpath->query('//gir:MessageSpec/gir:SendingEntityIN')->item(0)?->textContent);
 
@@ -271,16 +295,20 @@ XSD;
 		self::assertSame('NL', $tin?->attributes?->getNamedItem('issuedBy')?->nodeValue);
 		self::assertSame('GIR3001', $tin?->attributes?->getNamedItem('TypeOfTIN')?->nodeValue);
 		self::assertSame('2026-01-01', $xpath->query('//gir:FilingInfo/gir:Period/gir:Start')->item(0)?->textContent);
-		self::assertSame('D-1', $xpath->query('//gir:FilingInfo/gir:DocSpec/gir:DocRefId')->item(0)?->textContent);
+		self::assertSame('D-1', $xpath->query('//gir:FilingInfo/gir:DocSpec/stf:DocRefId')->item(0)?->textContent);
+		self::assertSame('GIR401', $xpath->query('//gir:FilingInfo/gir:FilingCE/gir:Role')->item(0)?->textContent);
+		self::assertSame('IFRS', $xpath->query('//gir:FilingInfo/gir:AccountingInfo/gir:FAS')->item(0)?->textContent);
 
-		self::assertSame('Voorbeeld Groep Holding B.V.', $xpath->query('//gir:CorporateStructure/gir:UPE/gir:Name')->item(0)?->textContent);
+		$upe = '//gir:CorporateStructure/gir:UPE/gir:OtherUPE/gir:ID';
+		self::assertSame('Voorbeeld Groep Holding B.V.', $xpath->query($upe . '/gir:Name')->item(0)?->textContent);
 		self::assertSame(1, $xpath->query('//gir:CorporateStructure/gir:CE')->length);
-		self::assertSame('001234567', $xpath->query('//gir:CE/gir:Ownership/gir:OwnerTIN')->item(0)?->textContent);
+		self::assertSame('001234567', $xpath->query('//gir:CE/gir:Ownership/gir:TIN')->item(0)?->textContent);
+		self::assertSame('GIR801', $xpath->query('//gir:CE/gir:Ownership/gir:OwnershipType')->item(0)?->textContent);
 		self::assertSame('0.8000', $xpath->query('//gir:CE/gir:Ownership/gir:OwnershipPercentage')->item(0)?->textContent);
 
-		self::assertSame(['DE', 'NL'], self::texts($xpath, '//gir:Summary/gir:Jurisdiction'));
-		self::assertSame(['simplified-etr', 'simplified-etr'], self::texts($xpath, '//gir:Summary/gir:SafeHarbour'));
-		self::assertSame(2, $xpath->query('//gir:JurisdictionSection/gir:SafeHarbourElection')->length);
+		self::assertSame(['DE', 'NL'], self::texts($xpath, '//gir:Summary/gir:Jurisdiction/gir:JurisdictionName'));
+		self::assertSame(['GIR1204', 'GIR1204'], self::texts($xpath, '//gir:Summary/gir:SafeHarbour'));
+		self::assertSame(0, $xpath->query('//gir:JurisdictionSection')->length);
 		self::assertSame(0, $xpath->query('//gir:GLoBETax')->length);
 
 		self::assertTrue($document->validate($xml)['valid']);
@@ -293,7 +321,7 @@ XSD;
 	 */
 	public function testAComputedDutchJurisdictionCarriesTheQdmtt(): void {
 		$records                  = self::safeHarbourRecords();
-		$records['entities'][]    = self::IRELAND;
+		$records['entities'][]    = ['excludedEntityType' => 'governmental'] + self::IRELAND;
 		$records['safeHarbours']  = [];
 		$records['computations']  = [
 			[
@@ -305,14 +333,15 @@ XSD;
 
 		$xpath = self::xpath((new GirXmlDocument($this->folder))->render(self::file($records)));
 
-		self::assertSame('0.1200', $xpath->query('//gir:Summary/gir:ETRRate')->item(0)?->textContent);
-		self::assertSame('false', $xpath->query('//gir:Summary/gir:SBIE')->item(0)?->textContent);
+		self::assertSame('GIR1305', $xpath->query('//gir:Summary/gir:ETRRange')->item(0)?->textContent);
+		self::assertSame('GIR1402', $xpath->query('//gir:Summary/gir:QDMTTut')->item(0)?->textContent);
+		self::assertSame('GIR1502', $xpath->query('//gir:Summary/gir:GLoBETut')->item(0)?->textContent);
 		self::assertSame('5500000', $xpath->query('//gir:GLoBETax/gir:ETR/gir:GLoBEIncome')->item(0)?->textContent);
 		self::assertSame('EUR', $xpath->query('//gir:GLoBETax/gir:ETR/gir:GLoBEIncome/@currCode')->item(0)?->textContent);
 		self::assertSame('165000', $xpath->query('//gir:GLoBETax/gir:QDMTT/gir:Amount')->item(0)?->textContent);
 		self::assertSame('EUR', $xpath->query('//gir:GLoBETax/gir:QDMTT/gir:Currency')->item(0)?->textContent);
-		self::assertSame('GIR701', $xpath->query('//gir:CE/gir:ExcludedEntity')->item(0)?->textContent);
-		self::assertSame(0, $xpath->query('//gir:SafeHarbourElection')->length);
+		self::assertSame('GIR1001', $xpath->query('//gir:CorporateStructure/gir:ExcludedEntity/gir:Type')->item(0)?->textContent);
+		self::assertSame(1, $xpath->query('//gir:CorporateStructure/gir:CE')->length);
 	}//end testAComputedDutchJurisdictionCarriesTheQdmtt()
 
 	/**
@@ -332,13 +361,13 @@ XSD;
 	}//end testWithoutTheSetTheFileIsNotValid()
 
 	/**
-	 * The DocSpec keys: the filing info, the general section and each jurisdiction.
+	 * The DocSpec keys: the filing info, the general section and each jurisdiction's summary and section.
 	 *
 	 * @return void
 	 */
 	public function testTheDocRefKeys(): void {
 		self::assertSame(
-			['filing-info:g-1', 'general-section:g-1', 'jurisdiction:DE', 'jurisdiction:NL'],
+			['filing-info:g-1', 'general-section:g-1', 'summary:DE', 'jurisdiction:DE', 'summary:NL', 'jurisdiction:NL'],
 			(new GirXmlDocument($this->folder))->docRefKeys('g-1', ['de', 'NL'])
 		);
 	}//end testTheDocRefKeys()

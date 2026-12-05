@@ -503,7 +503,14 @@
         }
       },
       "GlobeInformationReturn": {
+        "version": "0.3.0",
         "properties": {
+          "accountingStandard": {
+            "type": "string",
+            "title": "Accounting standard",
+            "description": "The financial accounting standard of the group's consolidated statements, as the GloBE information return names it (FilingInfo/AccountingInfo/FAS), such as IFRS or Dutch GAAP. The file is not made without it.",
+            "example": "IFRS"
+          },
           "docRefIds": {
             "type": "object",
             "title": "Document references",

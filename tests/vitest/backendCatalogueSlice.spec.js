@@ -8,8 +8,8 @@
 // translate, without the entries equal to their key.
 
 import fs from 'fs'
-import path from 'path'
 import os from 'os'
+import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')

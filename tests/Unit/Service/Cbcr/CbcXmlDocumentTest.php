@@ -44,7 +44,7 @@ final class CbcXmlDocumentTest extends TestCase {
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function file(): array {
+	public static function file(): array {
 		$holding = [
 			'id' => 'ge-holding', 'entityName' => 'Voorbeeld Groep Holding B.V.', 'taxResidency' => 'NL', 'tin' => '001234567', 'tinIssuedBy' => 'NL',
 			'address' => ['street' => 'Kade 1', 'postalCode' => '1011 AA', 'city' => 'Amsterdam', 'country' => 'NL'],
@@ -164,8 +164,8 @@ final class CbcXmlDocumentTest extends TestCase {
 		self::assertSame('Voorbeeld Groep Holding B.V.', self::text($xpath, $base . '/cbc:NameMNEGroup'));
 		self::assertSame('CBC701', self::text($xpath, $base . '/cbc:ReportingRole'));
 		self::assertSame('2026-01-01', self::text($xpath, $base . '/cbc:ReportingPeriod/cbc:StartDate'));
-		self::assertSame('OECD1', self::text($xpath, $base . '/stf:DocSpec/stf:DocTypeIndic'));
-		self::assertSame('NL2026001234567-abc-1', self::text($xpath, $base . '/stf:DocSpec/stf:DocRefId'));
+		self::assertSame('OECD1', self::text($xpath, $base . '/cbc:DocSpec/stf:DocTypeIndic'));
+		self::assertSame('NL2026001234567-abc-1', self::text($xpath, $base . '/cbc:DocSpec/stf:DocRefId'));
 	}//end testTheReportingEntityBlock()
 
 	/**
@@ -187,7 +187,7 @@ final class CbcXmlDocumentTest extends TestCase {
 		self::assertSame('EUR', self::text($xpath, $nl . '/cbc:Summary/cbc:Revenues/cbc:Unrelated/@currCode'));
 		self::assertSame('-1251', self::text($xpath, $nl . '/cbc:Summary/cbc:ProfitOrLoss'));
 		self::assertSame('412', self::text($xpath, $nl . '/cbc:Summary/cbc:NbEmployees'));
-		self::assertSame('NL2026001234567-abc-2', self::text($xpath, $nl . '/stf:DocSpec/stf:DocRefId'));
+		self::assertSame('NL2026001234567-abc-2', self::text($xpath, $nl . '/cbc:DocSpec/stf:DocRefId'));
 		self::assertSame(2, $xpath->query($nl . '/cbc:ConstEntities')->length);
 		self::assertSame('Voorbeeld Groep Holding B.V.', self::text($xpath, $nl . '/cbc:ConstEntities[1]/cbc:ConstEntity/cbc:Name'));
 		self::assertSame('CBC803', self::text($xpath, $nl . '/cbc:ConstEntities[1]/cbc:Role'));
@@ -211,7 +211,7 @@ final class CbcXmlDocumentTest extends TestCase {
 
 		self::assertSame('Employees are full-time equivalents at year end.', self::text($xpath, '//cbc:AdditionalInfo/cbc:OtherInfo'));
 		self::assertSame('EN', self::text($xpath, '//cbc:AdditionalInfo/cbc:OtherInfo/@language'));
-		self::assertSame('NL2026001234567-abc-4', self::text($xpath, '//cbc:AdditionalInfo/stf:DocSpec/stf:DocRefId'));
+		self::assertSame('NL2026001234567-abc-4', self::text($xpath, '//cbc:AdditionalInfo/cbc:DocSpec/stf:DocRefId'));
 	}//end testTheNoteIsAdditionalInfo()
 
 	/**
@@ -231,13 +231,13 @@ final class CbcXmlDocumentTest extends TestCase {
 		$xpath = self::xpath((new CbcXmlDocument())->render($file));
 
 		self::assertSame('CBC402', self::text($xpath, '//cbc:MessageSpec/cbc:MessageTypeIndic'));
-		self::assertSame('OECD0', self::text($xpath, '//cbc:ReportingEntity/stf:DocSpec/stf:DocTypeIndic'));
-		self::assertSame('OLD-1', self::text($xpath, '//cbc:ReportingEntity/stf:DocSpec/stf:CorrDocRefId'));
+		self::assertSame('OECD0', self::text($xpath, '//cbc:ReportingEntity/cbc:DocSpec/stf:DocTypeIndic'));
+		self::assertSame('OLD-1', self::text($xpath, '//cbc:ReportingEntity/cbc:DocSpec/stf:CorrDocRefId'));
 		self::assertSame(1, $xpath->query('//cbc:CbcReports')->length);
 		self::assertSame('DE', self::text($xpath, '//cbc:CbcReports/cbc:ResCountryCode'));
-		self::assertSame('OECD2', self::text($xpath, '//cbc:CbcReports/stf:DocSpec/stf:DocTypeIndic'));
-		self::assertSame('OLD-3', self::text($xpath, '//cbc:CbcReports/stf:DocSpec/stf:CorrDocRefId'));
-		self::assertSame('NL2026001234567-abc-3', self::text($xpath, '//cbc:CbcReports/stf:DocSpec/stf:DocRefId'));
+		self::assertSame('OECD2', self::text($xpath, '//cbc:CbcReports/cbc:DocSpec/stf:DocTypeIndic'));
+		self::assertSame('OLD-3', self::text($xpath, '//cbc:CbcReports/cbc:DocSpec/stf:CorrDocRefId'));
+		self::assertSame('NL2026001234567-abc-3', self::text($xpath, '//cbc:CbcReports/cbc:DocSpec/stf:DocRefId'));
 		self::assertSame(0, $xpath->query('//cbc:AdditionalInfo')->length);
 	}//end testACorrectionSendsTheChangedJurisdictionOnly()
 
@@ -256,10 +256,10 @@ final class CbcXmlDocumentTest extends TestCase {
 		];
 		$xpath = self::xpath((new CbcXmlDocument())->render($file));
 
-		self::assertSame('OECD2', self::text($xpath, '//cbc:ReportingEntity/stf:DocSpec/stf:DocTypeIndic'));
+		self::assertSame('OECD2', self::text($xpath, '//cbc:ReportingEntity/cbc:DocSpec/stf:DocTypeIndic'));
 		self::assertSame(1, $xpath->query('//cbc:CbcReports')->length);
-		self::assertSame('OECD1', self::text($xpath, '//cbc:CbcReports/stf:DocSpec/stf:DocTypeIndic'));
-		self::assertSame(0, $xpath->query('//cbc:CbcReports/stf:DocSpec/stf:CorrDocRefId')->length);
+		self::assertSame('OECD1', self::text($xpath, '//cbc:CbcReports/cbc:DocSpec/stf:DocTypeIndic'));
+		self::assertSame(0, $xpath->query('//cbc:CbcReports/cbc:DocSpec/stf:CorrDocRefId')->length);
 	}//end testANewJurisdictionInACorrectionIsNewData()
 
 	/**
