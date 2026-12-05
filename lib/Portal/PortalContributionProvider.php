@@ -72,6 +72,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Portal;
 
 use OCP\L10N\IFactory;
+use Psr\Container\ContainerInterface;
 use Throwable;
 
 /**
@@ -109,12 +110,30 @@ class PortalContributionProvider {
 	 * Constructor. Every dependency is optional, so `new PortalContributionProvider()`
 	 * stays plain data (in English) for every caller that only asks for the manifest.
 	 *
-	 * @param IFactory|null $l10nFactory For shillinq's translator in the reader's language.
+	 * @param IFactory|null           $l10nFactory For shillinq's translator in the reader's language.
+	 * @param ContainerInterface|null $container   Hands out OpenRegister's file service for an invoice's papers.
 	 */
 	public function __construct(
 		private readonly ?IFactory $l10nFactory=null,
+		private readonly ?ContainerInterface $container=null,
 	) {
 	}//end __construct()
+
+	/**
+	 * The papers a customer may open on one of her invoices (the `documents`
+	 * provider of salesInvoices): the invoice's released files, such as the
+	 * invoice as a pdf and a proof of payment. portaliq calls this only after
+	 * it proved the invoice is hers.
+	 *
+	 * @param string $invoiceId The invoice.
+	 *
+	 * @return array<int, array<string, mixed>> `{id, title, kind, date, file, mimeType, size}` per paper.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-opens-the-papers-of-her-invoice-on-the-portal
+	 */
+	public function invoiceDocuments(string $invoiceId): array {
+		return (new InvoiceDocuments(container: $this->container))->forInvoice(invoiceId: $invoiceId);
+	}//end invoiceDocuments()
 
 	/**
 	 * The collections a parent sees: their own school contribution invoices
@@ -490,7 +509,10 @@ class PortalContributionProvider {
 	/**
 	 * How the customer pays and gets invoices: her own debtor record, read by
 	 * its id from the customerMasterId claim, and only the three fields the
-	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen').
+	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen'). The
+	 * refund account reads in groups of four with the name on it.
+	 *
+	 * @spec openspec/changes/archive/2026-12-05-refund-account-reads-as-the-board/tasks.md#task-1
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -502,7 +524,9 @@ class PortalContributionProvider {
 		'scopeClaim' => 'customerMasterId',
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['deliveryMethod', 'iban', 'paymentTermDays'],
+		'fields' => ['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'],
+		// The holder only fills the account's line; it is no row of its own.
+		'detail' => ['fields' => ['deliveryMethod', 'iban', 'paymentTermDays']],
 		'fieldConfigs' => [
 			'deliveryMethod' => [
 				'label' => 'You receive invoices',
@@ -513,7 +537,11 @@ class PortalContributionProvider {
 					'none' => 'in this portal',
 				],
 			],
-			'iban' => ['label' => 'Account for refunds'],
+			'iban' => [
+				'label' => 'Account for refunds',
+				'format' => 'iban',
+				'template' => '{value} · {ibanHolder}',
+			],
 			'paymentTermDays' => [
 				'label' => 'Payment term',
 				'template' => '{value} days · iDEAL or bank transfer',
@@ -699,6 +727,12 @@ class PortalContributionProvider {
 				'lead' => self::INVOICE_LEAD,
 				// How to transfer an open invoice yourself, under its card.
 				'detailNotes' => self::INVOICE_TRANSFER_NOTE,
+				// The invoice's released papers (the pdf, a proof of payment),
+				// under its card on the invoices page.
+				'documents' => [
+					'label' => 'Documents',
+					'provider' => 'invoiceDocuments',
+				],
 				'defaultSort' => [
 					'field' => 'invoiceDate',
 					'direction' => 'desc',
@@ -1322,15 +1356,26 @@ class PortalContributionProvider {
 		$pages = [];
 		// Every shillinq collection is listable, so every one gets a page.
 		foreach ($collections as $collection) {
-			$id = (string)$collection['id'];
+			$id     = (string)$collection['id'];
+			$blocks = [
+				['type' => 'collection', 'collection' => $id],
+				['type' => 'detail', 'collection' => $id],
+			];
+			// A collection with papers lists those of the row its detail
+			// shows, under the detail (portaliq documents-follow-the-detail-row).
+			if (isset($collection['documents']) === true) {
+				$blocks[] = [
+					'type' => 'documents',
+					'collection' => $id,
+					'label' => (string)($collection['documents']['label'] ?? ''),
+				];
+			}
+
 			$pages[] = [
 				'id' => $id,
 				'label' => (string)($collection['label'] ?? $id),
 				'group' => $group,
-				'blocks' => [
-					['type' => 'collection', 'collection' => $id],
-					['type' => 'detail', 'collection' => $id],
-				],
+				'blocks' => $blocks,
 			];
 		}
 

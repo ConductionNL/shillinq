@@ -452,14 +452,14 @@ The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that 
 
 ### Requirement: A customer reads how she pays and gets invoices on her details page
 
-Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `deliveryMethod`, `iban` and `paymentTermDays`, and a page `billingOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myBilling}` that shows it as a detail card "Payment and invoices": how invoices reach her, the account for refunds and the payment term as "{value} days · iDEAL or bank transfer".
+Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `deliveryMethod`, `iban`, `ibanHolder` and `paymentTermDays`, with `detail.fields` naming `deliveryMethod`, `iban` and `paymentTermDays`, and a page `billingOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myBilling}` that shows it as a detail card "Payment and invoices": how invoices reach her, the account for refunds in groups of four with the name on the account behind it ("{value} · {ibanHolder}", the bare account when no name is kept), and the payment term as "{value} days · iDEAL or bank transfer".
 
 #### Scenario: Wilma reads Betalen en facturen under Mijn gegevens
-- GIVEN Wilma Brands' debtor DEB-2017 sends invoices by e-mail, holds IBAN NL00DEMO0000000388 and a payment term of 14 days
+- GIVEN Wilma Brands' debtor DEB-2017 sends invoices by e-mail, holds IBAN NL98BANK0000123456 in the name of W. Brands and a payment term of 14 days
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
-- THEN she reads "Betalen en facturen" with "Facturen ontvang je: in dit portaal en per e-mail, als pdf", "Rekening voor terugbetalingen: NL00DEMO0000000388" and "Betaaltermijn: 14 dagen · iDEAL of overmaken", as board zuidwaard/PtAccount
+- THEN she reads "Betalen en facturen" with "Facturen ontvang je: in dit portaal en per e-mail, als pdf", "Rekening voor terugbetalingen: NL98 BANK 0000 1234 56 · W. Brands" and "Betaaltermijn: 14 dagen · iDEAL of overmaken", as board zuidwaard/PtAccount
 - AND a customer without a shillinq debtor reads no such card
-- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma and Ahmed
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
 
 ### Requirement: A customer reads how she is reached on her details page
 
@@ -492,3 +492,15 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myConsents`
 - AND after "Aanzetten" the photo row reads "Aan" with "Uitzetten", and the change is stored on her CustomerConsent
 - AND another customer's consent cannot be switched (the update re-checks the scope)
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
+
+### Requirement: A customer opens the papers of her invoice on the portal
+
+Shillinq MUST declare on its `salesInvoices` collection a `documents` provider `invoiceDocuments` with the label "Documents", and its page `salesInvoices` MUST carry a `documents` block on that collection after its detail block, so portaliq lists the papers of the invoice the detail shows. The provider MUST answer, for one invoice portaliq proved to be the customer's, only the files on that invoice that OpenRegister holds a share for (what publishing a file creates), each titled by its file name without the extension, dated by its last change, with its type and size; an internal file in the same folder MUST NOT be listed. Without OpenRegister, or when the read fails, it MUST answer nothing.
+
+#### Scenario: Wilma opens the proof of payment of her down payment
+- GIVEN the zuidwaard example set filed "Factuur VF-2026-0288" and "Betaalbewijs aanbetaling VF-2026-0288" as shared pdfs on Wilma Brands' paid down payment, and "Factuur VF-2026-0318" on her open thermostat invoice
+- WHEN she opens the down payment on Facturen in Mijn Zuidwaard
+- THEN she reads "Documenten" under the invoice with both papers, each with its day, "PDF" and its size, as board zuidwaard/PtInvoices's "Factuur als pdf" and "Betaalbewijzen"
+- AND choosing one downloads that pdf
+- AND the thermostat invoice lists only its own invoice pdf
+- @e2e exclude pinned by InvoiceDocumentsTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma

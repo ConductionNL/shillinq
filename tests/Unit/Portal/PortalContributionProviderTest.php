@@ -233,8 +233,14 @@ class PortalContributionProviderTest extends TestCase {
 			$labels = [];
 			foreach ($listPages as $page) {
 				$this->assertSame($group, $page['group'], $page['id']);
+				// A collection with papers lists them under its detail.
+				$papers = [];
+				if ($page['id'] === 'salesInvoices' && in_array($audience, ['customer', 'parent', 'employer'], true) === true) {
+					$papers = [['type' => 'documents', 'collection' => $page['id'], 'label' => 'Documenten']];
+				}
+
 				$this->assertSame(
-					[['type' => 'collection', 'collection' => $page['id']], ['type' => 'detail', 'collection' => $page['id']]],
+					array_merge([['type' => 'collection', 'collection' => $page['id']], ['type' => 'detail', 'collection' => $page['id']]], $papers),
 					$page['blocks']
 				);
 				$labels[] = $page['label'];
@@ -333,7 +339,15 @@ class PortalContributionProviderTest extends TestCase {
 		}
 
 		$billing = array_column($manifest['collections'], null, 'id')['myBilling'];
-		$this->assertSame(['deliveryMethod', 'iban', 'paymentTermDays'], $billing['fields'], 'only what Betalen en facturen shows');
+		$this->assertSame(
+			expected: ['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'],
+			actual: $billing['fields'],
+			message: 'only what Betalen en facturen shows'
+		);
+		// The holder fills the account's line (board zuidwaard/PtAccount), no row of its own.
+		$this->assertSame(expected: ['deliveryMethod', 'iban', 'paymentTermDays'], actual: $billing['detail']['fields']);
+		$this->assertSame(expected: 'iban', actual: $billing['fieldConfigs']['iban']['format']);
+		$this->assertSame(expected: '{value} · {ibanHolder}', actual: $billing['fieldConfigs']['iban']['template']);
 		$page = array_column($manifest['pages'], null, 'id')['billingOnDetails'];
 		$this->assertTrue($page['detailsSection']);
 		$this->assertFalse($page['menu']);
