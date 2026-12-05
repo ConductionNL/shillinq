@@ -1269,6 +1269,12 @@ class PortalContributionProvider {
 					'titleFields' => ['title'],
 					'subtitleField' => 'description',
 					'statusField' => 'state',
+					// A consent she switches herself reads as a switch; the
+					// signed mandate keeps its pill (portaliq rows-switch).
+					'switchValues' => [
+						'on' => 'on',
+						'off' => 'off',
+					],
 					'statusTones' => [
 						'on' => 'success',
 						'signed' => 'success',
