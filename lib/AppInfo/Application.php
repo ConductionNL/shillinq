@@ -62,6 +62,8 @@ use OCA\Shillinq\Budget\BudgetContractRegistrar;
 use OCA\Shillinq\Portal\PortalContractRegistrar;
 use OCA\Shillinq\Dashboard\DashboardContractRegistrar;
 use OCA\Shillinq\Receivables\ReceivablesContractRegistrar;
+use OCA\Shillinq\Listener\McpToolProvidersListener;
+use OCA\OpenRegister\Mcp\RegisterMcpToolProvidersEvent;
 
 /**
  * Main application class for the Shillinq Nextcloud app.
@@ -177,13 +179,12 @@ class Application extends App implements IBootstrap {
 	}//end registerDomainContracts()
 
 	/**
-	 * Register the action-tool provider under OpenRegister's per-app discovery key.
+	 * Announce this app's MCP tool provider to OpenRegister.
 	 *
-	 * OpenRegister looks providers up as `IMcpToolProvider::<appId>`, so the
-	 * suffix must be this app's id or the tools silently never appear. Both
-	 * names are strings, so nothing is autoloaded on an instance without
-	 * OpenRegister (ADR-083): the provider class is only built when
-	 * OpenRegister itself asks for it.
+	 * OpenRegister dispatches RegisterMcpToolProvidersEvent when it builds its
+	 * tool catalogue; the listener registers the provider on it. The event class
+	 * is only named, never autoloaded, so an instance without OpenRegister boots
+	 * as before and the listener never runs.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
@@ -192,9 +193,9 @@ class Application extends App implements IBootstrap {
 	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
 	 */
 	private function registerMcpToolProvider(IRegistrationContext $context): void {
-		$context->registerServiceAlias(
-			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . AppIdentity::APP_ID,
-			'OCA\\Shillinq\\Mcp\\ShillinqToolProvider'
+		$context->registerEventListener(
+			event: RegisterMcpToolProvidersEvent::class,
+			listener: McpToolProvidersListener::class
 		);
 	}//end registerMcpToolProvider()
 

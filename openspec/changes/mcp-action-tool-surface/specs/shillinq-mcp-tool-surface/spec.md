@@ -13,9 +13,9 @@ the helper agent — no CRUD-shaped tool may be hand-written. Non-CRUD **action 
 (verbs that traverse a shillinq service rather than reading/writing one
 object) MUST live in a single hand-written provider
 `OCA\Shillinq\Mcp\ShillinqToolProvider` implementing
-`OCA\OpenRegister\Mcp\IMcpToolProvider`, registered under the container alias
-`OCA\OpenRegister\Mcp\IMcpToolProvider::shillinq` (OpenRegister's per-app
-discovery convention), with every tool id prefixed `shillinq.`. The provider
+`OCA\OpenRegister\Mcp\IMcpToolProvider`, announced on OpenRegister's
+`RegisterMcpToolProvidersEvent` by `OCA\Shillinq\Listener\McpToolProvidersListener`
+(the earlier `IMcpToolProvider::shillinq` alias scan is retired), with every tool id prefixed `shillinq.`. The provider
 MUST follow the decidesk reference shape (`decidesk/lib/Mcp/`): a dispatcher
 owning the catalogue, a per-object authorisation gate
 (`McpAdministrationGate`, mirroring `McpMeetingGate`'s validate → load →
