@@ -6782,7 +6782,9 @@
         "{value} days · iDEAL or bank transfer": "{value} days · iDEAL or bank transfer",
         "Contact details": "Contact details",
         "German": "German",
-        "French": "French"
+        "French": "French",
+        "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.",
+        "{count} invoices are open.": "{count} invoices are open."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
