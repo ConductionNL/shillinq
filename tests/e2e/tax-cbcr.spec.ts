@@ -126,14 +126,15 @@ async function dismissOverlays(page: Page): Promise<void> {
 	}
 }
 
-/** Run a detail page's header action: a button when it stands alone, else an entry of its Actions menu. */
+/** Run a detail page's header action: a button when it stands alone, else an entry of its overflow menu. */
 async function runHeaderAction(page: Page, name: RegExp): Promise<void> {
 	const button = page.getByRole('button', { name }).first()
 	if (await button.isVisible().catch(() => false)) {
 		await button.click()
 		return
 	}
-	await page.getByTestId('cn-detail-page').getByRole('button', { name: /^(Actions|Acties)$/i }).first().click()
+	// The header's overflow menu is "More"; a widget's own menu further down is "Actions".
+	await page.getByTestId('cn-detail-page').getByRole('button', { name: /^(More|Meer|Actions|Acties)$/i }).first().click()
 	await page.getByRole('menuitem', { name }).first().click()
 }
 
@@ -161,7 +162,10 @@ async function runFiscalYearAction(page: Page, entityId: string, action: RegExp)
 	await runHeaderAction(page, action)
 	const dialog = page.getByTestId('fiscal-year-action-modal')
 	await expect(dialog).toBeVisible({ timeout: 10_000 })
-	await dialog.getByTestId('fiscal-year-action-year').locator('input').fill(String(YEAR))
+	// NcTextField puts the test id on the input itself in this @nextcloud/vue; older ones on its wrapper.
+	const year = dialog.getByTestId('fiscal-year-action-year')
+	const isInput = await year.evaluate((element) => element.tagName === 'INPUT')
+	await (isInput ? year : year.locator('input')).fill(String(YEAR))
 	await dialog.getByTestId('fiscal-year-action-submit').click()
 	await expect(dialog.getByTestId('fiscal-year-action-error'), 'the action is not refused').toBeHidden({ timeout: 30_000 })
 	await expect(dialog.getByTestId('fiscal-year-action-done')).toBeVisible({ timeout: 30_000 })
@@ -201,7 +205,8 @@ async function download(request: APIRequestContext, reportId: string): Promise<s
 
 /** Run a lifecycle transition through OpenRegister with its inputs. */
 async function transition(request: APIRequestContext, id: string, action: string, data: Record<string, string> = {}): Promise<{ ok: boolean, status: number, text: string }> {
-	const res = await request.post(`${OBJECTS}/CbcrReturn/${encodeURIComponent(id)}/transition`, { headers: HEADERS, data: { action, data } })
+	// OpenRegister serves lifecycle transitions on the object id alone.
+	const res = await request.post(`/index.php/apps/openregister/api/objects/${encodeURIComponent(id)}/transition`, { headers: HEADERS, data: { action, data } })
 	return { ok: res.ok(), status: res.status(), text: await res.text() }
 }
 
