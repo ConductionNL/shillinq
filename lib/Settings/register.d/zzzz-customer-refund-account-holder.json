@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "refund-account-reads-as-the-board",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives CustomerMaster the name on the customer's bank account, so Mijn gegevens reads 'Rekening voor terugbetalingen: NL98 BANK 0000 1234 56 · W. Brands' (board zuidwaard/PtAccount). Moves CustomerMaster to 0.8.0; named zzzz- so it sorts after zzz-customer-reached-best, which set 0.7.0.",
+    "spec": "openspec/changes/refund-account-reads-as-the-board/specs/portal-contribution/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "CustomerMaster": {
+        "version": "0.8.0",
+        "properties": {
+          "ibanHolder": {
+            "type": "string",
+            "maxLength": 140,
+            "nullable": true,
+            "title": "Account holder",
+            "description": "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal.",
+            "example": "W. Brands"
+          }
+        }
+      }
+    }
+  }
+}
