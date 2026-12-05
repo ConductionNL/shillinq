@@ -93,7 +93,11 @@ backend integration points that are shaped but not implemented yet.
 - **Data lives in OpenRegister.** The register and its schemas ship as JSON in
   `lib/Settings/shillinq_register.json`.
 - **Every user-visible string is translated** with `t('shillinq', ...)` and checked by
-  `npm run test:l10n`.
+  `npm run test:l10n`. Add and translate strings in `l10n/source/<lang>.json` only
+  (`en` and `nl` at least), then run `npm run l10n:build`: it writes the browser
+  catalogue `l10n/<lang>.js` and the server catalogue `l10n/<lang>.json`, which holds
+  only the keys PHP translates (`scripts/backend-l10n-keys.js`). Never edit
+  `l10n/<lang>.json` by hand; `npm run check:l10n-js` fails when it is stale.
 
 ## Commits
 
