@@ -20,6 +20,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle\Action;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
@@ -27,6 +28,7 @@ use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
 use OCA\Shillinq\Service\External\Digipoort\IntegriqSbrHandoffAdapter;
 use OCA\Shillinq\Kernel\Contracts\SbrFilingFileStoreInterface;
 use RuntimeException;
+use Throwable;
 
 /**
  * The action of XbrlInstance `submit` (hand-to-digipoort): stores the
@@ -43,6 +45,16 @@ use RuntimeException;
 class HandToDigipoortAction implements LifecycleActionInterface {
 
 	/**
+	 * The refusal when a tax filing has no RSIN.
+	 */
+	public const NO_RSIN = 'The administration has no RSIN, which Digipoort needs to file this return.';
+
+	/**
+	 * The refusal when a KvK deposit has no KvK number.
+	 */
+	public const NO_KVK_NUMBER = 'The administration has no KvK number, which Digipoort needs to file these accounts.';
+
+	/**
 	 * The refusal when no filing connection is configured.
 	 */
 	public const NOT_CONFIGURED = 'SBR filing is not configured: integriq and its Digipoort connector file with the Belastingdienst and the KvK.';
@@ -53,6 +65,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 	 * @param DigipoortSbrAdapterInterface $adapter  The Digipoort port.
 	 * @param SbrFilingFileStoreInterface  $files    Stores the XML.
 	 * @param RegisterLocationInterface    $location The register, for the object URI.
+	 * @param ObjectServiceInterface       $objects  Reads the administration, for the filer's identity.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
 	 */
@@ -60,6 +73,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 		private readonly DigipoortSbrAdapterInterface $adapter,
 		private readonly SbrFilingFileStoreInterface $files,
 		private readonly RegisterLocationInterface $location,
+		private readonly ObjectServiceInterface $objects,
 	) {
 	}//end __construct()
 
@@ -88,6 +102,8 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 		}
 
 		$administrationId = trim((string) ($objectData['administrationId'] ?? ''));
+		$filingType       = (string) ($objectData['filingType'] ?? '');
+		$identity         = $this->identity(administrationId: $administrationId, filingType: $filingType);
 		$number           = trim((string) ($objectData['instanceNumber'] ?? ''));
 		if ($number === '') {
 			$number = $id;
@@ -98,9 +114,11 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 		$result    = $this->adapter->submit(
 			[
 				'objectUri'        => $objectUri,
-				'filingType'       => (string) ($objectData['filingType'] ?? ''),
+				'filingType'       => $filingType,
 				'recipient'        => self::recipient(entryPoint: (string) ($objectData['entryPoint'] ?? '')),
 				'payloadFileUri'   => $fileUri,
+				'identityNumber'   => $identity['number'],
+				'identityType'     => $identity['type'],
 				'administrationId' => $administrationId,
 				'correlationId'    => $objectUri,
 				'xbrlChecksum'     => (string) ($objectData['instanceHash'] ?? hash('sha256', $xml)),
@@ -115,6 +133,82 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 
 		return $objectData;
 	}//end execute()
+
+	/**
+	 * The filer's identity for Digipoort: the KvK number for a KvK deposit,
+	 * else the administration's RSIN as fiscal number (`Fi`).
+	 *
+	 * @param string $administrationId The administration id, slug or code.
+	 * @param string $filingType       The filing type.
+	 *
+	 * @return array{number: string, type: string} The identity.
+	 *
+	 * @throws RuntimeException When the administration has no number for this filing.
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/tasks.md#task-3.2
+	 */
+	private function identity(string $administrationId, string $filingType): array {
+		$administration = $this->administration(administrationId: $administrationId);
+		$identity       = ['number' => trim((string) ($administration['rsin'] ?? '')), 'type' => 'Fi'];
+		if ($filingType === 'kvk-deponering') {
+			$identity = ['number' => trim((string) ($administration['kvkNumber'] ?? '')), 'type' => 'KvK'];
+		}
+
+		if ($identity['number'] === '' && $identity['type'] === 'KvK') {
+			throw new RuntimeException(self::NO_KVK_NUMBER);
+		}
+
+		if ($identity['number'] === '') {
+			throw new RuntimeException(self::NO_RSIN);
+		}
+
+		return $identity;
+	}//end identity()
+
+	/**
+	 * The administration record with this id, slug or code, or an empty array.
+	 *
+	 * @param string $administrationId The administration id, slug or code.
+	 *
+	 * @return array<string,mixed> The record.
+	 */
+	private function administration(string $administrationId): array {
+		if ($administrationId === '') {
+			return [];
+		}
+
+		try {
+			$rows = $this->objects
+				->setRegister($this->location->getRegisterSlug())
+				->setSchema('Administration')
+				->findAll(['filters' => []]);
+		} catch (Throwable) {
+			return [];
+		}
+
+		foreach ($rows as $row) {
+			$record = $row;
+			if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+				$record = $row->jsonSerialize();
+			}
+
+			if (is_array($record) === false) {
+				continue;
+			}
+
+			$keys = [
+				(string) ($record['@self']['id'] ?? ''),
+				(string) ($record['@self']['slug'] ?? ''),
+				(string) ($record['id'] ?? ''),
+				(string) ($record['administrationCode'] ?? ''),
+			];
+			if (in_array($administrationId, $keys, true) === true) {
+				return $record;
+			}
+		}
+
+		return [];
+	}//end administration()
 
 	/**
 	 * Who receives a filing on this entry point.
