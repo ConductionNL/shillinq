@@ -21,10 +21,11 @@
         ]
     ],
     [
-        "registerServiceAlias",
+        "registerEventListener",
         [
-            "'OCA\\\\OpenRegister\\\\Mcp\\\\IMcpToolProvider::shillinq'",
-            "'OCA\\\\Shillinq\\\\Mcp\\\\ShillinqToolProvider'"
+            "'OCA\\\\OpenRegister\\\\Mcp\\\\RegisterMcpToolProvidersEvent'",
+            "'OCA\\\\Shillinq\\\\Mcp\\\\McpProviderListener'",
+            "0"
         ]
     ],
     [

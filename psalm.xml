@@ -71,6 +71,12 @@
             reason as above: psalm then checks the createAuditTrailEntry() call.
         -->
         <file name="tests/stubs/OpenRegister/Db/AuditTrailMapper.php" />
+        <!--
+            OpenRegister's tool-provider registration event, which the MCP
+            provider listener answers. A stub so psalm checks the
+            registerProvider() call.
+        -->
+        <file name="tests/stubs/OpenRegister/Mcp/RegisterMcpToolProvidersEvent.php" />
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>
