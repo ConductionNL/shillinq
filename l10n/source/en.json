@@ -6770,7 +6770,16 @@
         "Still to pay": "Still to pay",
         "Rather transfer it yourself?": "Rather transfer it yourself?",
         "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.",
-        "Accounting standard": "Accounting standard"
+        "Accounting standard": "Accounting standard",
+        "Payment and invoices": "Payment and invoices",
+        "You receive invoices": "You receive invoices",
+        "in this portal and by e-mail, as a PDF": "in this portal and by e-mail, as a PDF",
+        "in this portal and through Peppol": "in this portal and through Peppol",
+        "in this portal and by post": "in this portal and by post",
+        "in this portal": "in this portal",
+        "Account for refunds": "Account for refunds",
+        "Payment term": "Payment term",
+        "{value} days · iDEAL or bank transfer": "{value} days · iDEAL or bank transfer"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -221,13 +221,13 @@ class PortalContributionProviderTest extends TestCase {
 		foreach ($groups as $audience => $group) {
 			$manifest = $this->provider->getContribution(['audience' => $audience]);
 			$this->assertSame($group, $manifest['label'], $audience);
-			// The pages beside the per-collection ones: the customer's invoices on the overview.
-			$listPages = array_values(array_filter($manifest['pages'], static fn (array $page): bool => ($page['homeSection'] ?? false) !== true));
-			$this->assertSame(array_column($manifest['collections'], 'id'), array_column($listPages, 'id'), $audience);
-			foreach ($manifest['collections'] as $collection) {
-				// A page per collection holds only while every collection is listable.
-				$this->assertTrue($collection['listable'], $collection['id']);
-			}
+			// The pages beside the per-collection ones: the customer's invoices on
+			// the overview and how she pays on her details page.
+			$listPages = array_values(array_filter($manifest['pages'], static fn (array $page): bool => ($page['homeSection'] ?? false) !== true && ($page['detailsSection'] ?? false) !== true));
+			$listable = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['listable'] === true));
+			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
+			// A collection that is not listable only stands on the details page.
+			$this->assertSame($audience === 'customer' ? ['myBilling'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
 			$labels = [];
@@ -313,6 +313,7 @@ class PortalContributionProviderTest extends TestCase {
 			'paymentRequests' => ['PaymentRequest', 'invoiceReference', 'customerMasterId'],
 			'requestPayments' => ['PaymentRequest', 'customerId', 'customerMasterId'],
 			'subscriptions' => ['RecurringInvoiceProfile', 'customerMasterId', 'customerMasterId'],
+			'myBilling' => ['CustomerMaster', 'id', 'customerMasterId'],
 		];
 
 		$this->assertSame(array_keys($expected), array_column($manifest['collections'], 'id'));
@@ -323,9 +324,17 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame($schema, $collection['schema'], $collection['id']);
 			$this->assertSame($scopeField, $collection['scopeField'], $collection['id']);
 			$this->assertSame($scopeClaim, $collection['scopeClaim'], $collection['id']);
-			$this->assertTrue($collection['listable'], $collection['id']);
+			// The debtor record itself is read on Mijn gegevens, never as a list.
+			$this->assertSame($collection['id'] !== 'myBilling', $collection['listable'], $collection['id']);
 			$this->assertNotSame('', $collection['label'], $collection['id']);
 		}
+
+		$billing = array_column($manifest['collections'], null, 'id')['myBilling'];
+		$this->assertSame(['deliveryMethod', 'iban', 'paymentTermDays'], $billing['fields'], 'only what Betalen en facturen shows');
+		$page = array_column($manifest['pages'], null, 'id')['billingOnDetails'];
+		$this->assertTrue($page['detailsSection']);
+		$this->assertFalse($page['menu']);
+		$this->assertSame(['collection' => 'myBilling'], $page['record']);
 
 	}//end testCustomerManifestShape()
 
@@ -656,7 +665,7 @@ class PortalContributionProviderTest extends TestCase {
 		// Wave-1 customer collections stay first and in order; the two Wave-2
 		// AR surfaces are appended after them, then the subscriptions (REQ-SCX-003).
 		$this->assertSame(
-			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions'],
+			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myBilling'],
 			array_column($customer['collections'], 'id')
 		);
 
@@ -769,6 +778,11 @@ class PortalContributionProviderTest extends TestCase {
 
 			foreach ($targets as [$schemaName, $scopeField]) {
 				$this->assertArrayHasKey($schemaName, $schemas, 'Manifest names an undeclared schema: ' . $schemaName);
+				if ($scopeField === 'id' && $schemaName === 'CustomerMaster') {
+					// The debtor record read by its own id: the claim IS that id.
+					$checked++;
+					continue;
+				}
 				$properties = ($schemas[$schemaName]['properties'] ?? []);
 
 				// A scopeField that is not a property at all cannot be

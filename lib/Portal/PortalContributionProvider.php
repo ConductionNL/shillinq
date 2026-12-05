@@ -419,6 +419,40 @@ class PortalContributionProvider {
 	 *
 	 * @var array<string, mixed>
 	 */
+	/**
+	 * How the customer pays and gets invoices: her own debtor record, read by
+	 * its id from the customerMasterId claim, and only the three fields the
+	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen').
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const BILLING_COLLECTION = [
+		'id' => 'myBilling',
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'id',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Payment and invoices',
+		'listable' => false,
+		'fields' => ['deliveryMethod', 'iban', 'paymentTermDays'],
+		'fieldConfigs' => [
+			'deliveryMethod' => [
+				'label' => 'You receive invoices',
+				'valueLabels' => [
+					'email' => 'in this portal and by e-mail, as a PDF',
+					'peppol' => 'in this portal and through Peppol',
+					'post' => 'in this portal and by post',
+					'none' => 'in this portal',
+				],
+			],
+			'iban' => ['label' => 'Account for refunds'],
+			'paymentTermDays' => [
+				'label' => 'Payment term',
+				'template' => '{value} days · iDEAL or bank transfer',
+			],
+		],
+	];
+
 	private const CUSTOMER_MANIFEST = [
 		'label' => 'Orders and invoices',
 		'collections' => [
@@ -894,6 +928,8 @@ class PortalContributionProvider {
 		$manifest['pages'] = $this->pagesFor(collections: $manifest['collections'], group: (string)$manifest['label']);
 		if ($audience === 'customer') {
 			$manifest['pages'][] = $this->invoicesOnOverview(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::BILLING_COLLECTION;
+			$manifest['pages'][] = $this->billingOnDetails(group: (string)$manifest['label']);
 		}
 
 		return $this->inReadersLanguage(manifest: $manifest);
@@ -980,6 +1016,37 @@ class PortalContributionProvider {
 			],
 		];
 	}//end invoicesOnOverview()
+
+	/**
+	 * How the customer pays and gets invoices, on the portal's details page.
+	 *
+	 * A `detailsSection` page (portaliq's contract): out of the menu, its block
+	 * joins Mijn gegevens. The page is the record page of `myBilling`, so its
+	 * one row opens in the detail card without a list above it.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-how-she-pays-and-gets-invoices-on-her-details-page
+	 */
+	private function billingOnDetails(string $group): array {
+		return [
+			'id' => 'billingOnDetails',
+			'label' => 'Payment and invoices',
+			'group' => $group,
+			'detailsSection' => true,
+			'menu' => false,
+			'record' => ['collection' => 'myBilling'],
+			'blocks' => [
+				[
+					'type' => 'detail',
+					'collection' => 'myBilling',
+					'label' => 'Payment and invoices',
+				],
+			],
+		];
+	}//end billingOnDetails()
 
 	/**
 	 * One page per collection, under the audience's menu group.
