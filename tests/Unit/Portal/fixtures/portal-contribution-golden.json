@@ -233,6 +233,12 @@
                         }
                     }
                 ],
+                "detailAction": {
+                    "action": "pay",
+                    "label": "Betalen",
+                    "textTemplate": "veilig via iDEAL, je ziet de betaling meteen terug in dit portaal",
+                    "buttonTemplate": "Betaal {grossAmount:currency} met iDEAL"
+                },
                 "documents": {
                     "label": "Documenten",
                     "provider": "invoiceDocuments"
@@ -1361,6 +1367,12 @@
                         }
                     }
                 ],
+                "detailAction": {
+                    "action": "pay",
+                    "label": "Betalen",
+                    "textTemplate": "veilig via iDEAL, je ziet de betaling meteen terug in dit portaal",
+                    "buttonTemplate": "Betaal {grossAmount:currency} met iDEAL"
+                },
                 "documents": {
                     "label": "Documenten",
                     "provider": "invoiceDocuments"
@@ -1703,6 +1715,12 @@
                         }
                     }
                 ],
+                "detailAction": {
+                    "action": "pay",
+                    "label": "Betalen",
+                    "textTemplate": "veilig via iDEAL, je ziet de betaling meteen terug in dit portaal",
+                    "buttonTemplate": "Betaal {grossAmount:currency} met iDEAL"
+                },
                 "documents": {
                     "label": "Documenten",
                     "provider": "invoiceDocuments"

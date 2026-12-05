@@ -305,6 +305,22 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The card under an open invoice's card that pays it: a heading, a line
+	 * and one button carrying the amount, on the `pay` row action, board
+	 * zuidwaard/PtInvoices 'Betalen' (portaliq's `detailAction`). No bank list:
+	 * since iDEAL 2.0 the payer chooses the bank on the iDEAL page itself.
+	 * portaliq shows it only where `pay` is offered (its rowWhen).
+	 *
+	 * @var array<string, string>
+	 */
+	private const INVOICE_PAY_CARD = [
+		'action'         => 'pay',
+		'label'          => 'Pay',
+		'textTemplate'   => 'safely through iDEAL, you see the payment in this portal straight away',
+		'buttonTemplate' => 'Pay {grossAmount:currency} with iDEAL',
+	];
+
+	/**
 	 * An invoice's lines as a table with its totals on the detail card, board
 	 * zuidwaard/PtInvoices (portaliq's `lines` field format); without it the
 	 * lines read as one run of their raw parts.
@@ -755,6 +771,8 @@ class PortalContributionProvider {
 				'lead' => self::INVOICE_LEAD,
 				// How to transfer an open invoice yourself, under its card.
 				'detailNotes' => self::INVOICE_TRANSFER_NOTE,
+				// Pay it through iDEAL, as a card of its own under its card.
+				'detailAction' => self::INVOICE_PAY_CARD,
 				// The invoice's released papers (the pdf, a proof of payment),
 				// under its card on the invoices page.
 				'documents' => [

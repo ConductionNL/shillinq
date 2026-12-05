@@ -31,7 +31,7 @@ use OCP\IL10N;
  *
  * A manifest is data: the words a visitor reads are its page and block
  * `label`s, a page's `group` (the menu heading), a note's `textTemplate`,
- * a lead's `one` and `many`
+ * a detail action's `buttonTemplate`, a lead's `one` and `many`
  * and the `valueLabels` that name a field's values. They are written in
  * English, the catalogue's source language, and translated here through
  * shillinq's own IL10N. portaliq asks for a contribution with the portal's
@@ -47,7 +47,7 @@ final class PortalManifestWords {
 	 *
 	 * @var array<int, string>
 	 */
-	private const TEXT_KEYS = ['label', 'group', 'subtitleTemplate', 'textTemplate', 'template', 'one', 'many'];
+	private const TEXT_KEYS = ['label', 'group', 'subtitleTemplate', 'textTemplate', 'template', 'buttonTemplate', 'one', 'many'];
 
 	/**
 	 * Constructor.
