@@ -268,6 +268,10 @@
         {
             "appVersion": "0.5.31-unstable.20261204034930",
             "versionsSha256": "39afa373f86d976d4d9050c7e115fba81e2a6d4345d783fca07f979ec4e70713"
+        },
+        {
+            "appVersion": "0.5.32-unstable.20261205090004",
+            "versionsSha256": "43ab3280410cbdd5f2b8990af6a0ba14a3fffc3761359b95cd4494473db4c1f4"
         }
     ],
     "versions": {
@@ -494,7 +498,7 @@
         "schema:GarantievoorzieningDetail": "0.1.0",
         "schema:GeneratedReport": "0.1.1",
         "schema:GhgInventory": "0.1.0",
-        "schema:GlobeInformationReturn": "0.2.0",
+        "schema:GlobeInformationReturn": "0.3.0",
         "schema:GoodsReceipt": "0.1.0",
         "schema:GoodsReceiptLine": "0.1.0",
         "schema:GoodsReceiptNote": "0.1.0",

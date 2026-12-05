@@ -8924,7 +8924,8 @@ OC.L10N.register(
         "Paid so far": "Betaald tot nu toe",
         "Still to pay": "Nog te betalen",
         "Rather transfer it yourself?": "Liever zelf overmaken?",
-        "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald."
+        "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+        "Accounting standard": "Verslaggevingsstandaard"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -144,4 +144,42 @@ final class OecdRealXsdTest extends TestCase {
 		self::assertStringContainsString('CBC402', $xml);
 		self::assertStringContainsString('NL2025001234567-old-3', $xml);
 	}//end testAOneJurisdictionCorrectionIsAValidCbcFile()
+	/**
+	 * A group whose every jurisdiction passes a safe harbour test is a valid GIR file;
+	 * a computed IE jurisdiction lists the elements its entity lacks.
+	 *
+	 * @return void
+	 */
+	public function testASafeHarbourGroupIsAValidGirFile(): void {
+		$folder = $this->folders()->girFolder();
+		$set    = new CbcXsdSet($folder, CbcXsdSet::GIR_MAIN_XSD, CbcXsdSet::GIR_FOLDER, GirXmlDocument::VERSION);
+		if ($set->isBundled() === false) {
+			self::markTestSkipped('The folder holds no ' . CbcXsdSet::GIR_MAIN_XSD . '.');
+		}
+
+		$document = new GirXmlDocument($folder);
+		$file     = GirXmlDocumentTest::safeHarbourRecords() + [
+			'return' => ['id' => 'g-2026', 'period' => 'FY2026', 'accountingStandard' => 'IFRS'],
+			'year' => '2026',
+			'messageRefId' => 'NL2026GIR001234567-abc',
+			'timestamp' => '2027-03-01T10:00:00',
+			'docRefIds' => [
+				'filing-info:g-2026' => 'NL2026GIR-1',
+				'general-section:g-2026' => 'NL2026GIR-2',
+				'summary:DE' => 'NL2026GIR-3',
+				'summary:NL' => 'NL2026GIR-5',
+			],
+			'currency' => 'EUR',
+		];
+		$result = $document->validate($document->render($file));
+
+		self::assertTrue($result['valid'], self::errors($result));
+		self::assertSame([], $document->missingElements($file));
+
+		$records                  = $file;
+		$records['entities'][]    = GirXmlDocumentTest::IRELAND;
+		$records['computations']  = [['jurisdiction' => 'IE', 'state' => 'draft']];
+		$records['jurisdictions'] = ['DE', 'IE', 'NL'];
+		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_column($document->missingElements($records), 'element'));
+	}//end testASafeHarbourGroupIsAValidGirFile()
 }//end class
