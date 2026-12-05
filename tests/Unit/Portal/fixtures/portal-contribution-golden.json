@@ -233,6 +233,10 @@
                         }
                     }
                 ],
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "invoiceDocuments"
+                },
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -736,6 +740,11 @@
                     {
                         "type": "detail",
                         "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Documenten"
                     }
                 ]
             },
@@ -1317,6 +1326,10 @@
                         }
                     }
                 ],
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "invoiceDocuments"
+                },
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -1439,6 +1452,11 @@
                     {
                         "type": "detail",
                         "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Documenten"
                     }
                 ]
             },
@@ -1650,6 +1668,10 @@
                         }
                     }
                 ],
+                "documents": {
+                    "label": "Documenten",
+                    "provider": "invoiceDocuments"
+                },
                 "defaultSort": {
                     "field": "invoiceDate",
                     "direction": "desc"
@@ -1766,6 +1788,11 @@
                     {
                         "type": "detail",
                         "collection": "salesInvoices"
+                    },
+                    {
+                        "type": "documents",
+                        "collection": "salesInvoices",
+                        "label": "Documenten"
                     }
                 ]
             },
