@@ -68,6 +68,8 @@ final class LogPeppolTransmissionAdapter implements PeppolTransmissionAdapterInt
 	 */
 	private const PARTY_SCHEMAS = [
 		['schema' => 'Vendor', 'idField' => 'id'],
+		// ARInvoice.customerId holds the CustomerMaster's object uuid; older records carry its customer code.
+		['schema' => 'CustomerMaster', 'idField' => 'uuid'],
 		['schema' => 'CustomerMaster', 'idField' => 'customerId'],
 	];
 

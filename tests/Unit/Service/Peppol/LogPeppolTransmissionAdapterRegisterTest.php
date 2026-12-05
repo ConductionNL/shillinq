@@ -76,7 +76,7 @@ final class LogPeppolTransmissionAdapterRegisterTest extends TestCase {
 	public function testTheConfiguredRegisterIsRead(): void {
 		$this->adapter(configured: 'books', rows: [])->lookupParticipant('adm-1', 'DEB-1');
 
-		self::assertSame(['books', 'books'], $this->registers);
+		self::assertSame(['books', 'books', 'books'], $this->registers);
 
 	}//end testTheConfiguredRegisterIsRead()
 
@@ -88,7 +88,7 @@ final class LogPeppolTransmissionAdapterRegisterTest extends TestCase {
 	public function testAnEmptyRegisterFallsBackToShillinq(): void {
 		$this->adapter(configured: '', rows: [])->lookupParticipant('adm-1', 'DEB-1');
 
-		self::assertSame(['shillinq', 'shillinq'], $this->registers);
+		self::assertSame(['shillinq', 'shillinq', 'shillinq'], $this->registers);
 
 	}//end testAnEmptyRegisterFallsBackToShillinq()
 

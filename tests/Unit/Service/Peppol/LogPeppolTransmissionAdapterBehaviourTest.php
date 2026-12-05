@@ -89,7 +89,9 @@ final class LogPeppolTransmissionAdapterBehaviourTest extends TestCase {
 		$objectService->method('findAll')->willReturnCallback(
 			function (array $config = []) use (&$register, &$schema, $rows): array {
 				$this->queries[] = [$register, $schema, $config];
-				return ($rows[$schema] ?? []);
+				// Rows keyed `<schema>#<id field>` answer only the query on that field.
+				$field = (string)array_key_last(array: ($config['filters'] ?? []));
+				return ($rows[$schema.'#'.$field] ?? $rows[$schema] ?? []);
 			}
 		);
 
@@ -177,7 +179,8 @@ final class LogPeppolTransmissionAdapterBehaviourTest extends TestCase {
 	}//end testVendorMatchWinsWithExactQuery()
 
 	/**
-	 * Without a usable Vendor id the CustomerMaster is queried on customerId.
+	 * Without a usable Vendor id the CustomerMaster is queried on its object uuid,
+	 * which is what ARInvoice.customerId holds.
 	 *
 	 * @return void
 	 */
@@ -193,12 +196,38 @@ final class LogPeppolTransmissionAdapterBehaviourTest extends TestCase {
 		$this->assertSame(
 			[
 				['books', 'Vendor', ['filters' => ['administrationId' => 'adm-1', 'id' => 'DEB-1']]],
-				['books', 'CustomerMaster', ['filters' => ['administrationId' => 'adm-1', 'customerId' => 'DEB-1']]],
+				['books', 'CustomerMaster', ['filters' => ['administrationId' => 'adm-1', 'uuid' => 'DEB-1']]],
 			],
 			$this->queries
 		);
 
 	}//end testFallsThroughToCustomerMaster()
+
+	/**
+	 * A party id that is no CustomerMaster uuid is still matched on the customer code.
+	 *
+	 * @return void
+	 */
+	public function testFallsBackToTheCustomerCode(): void {
+		$adapter = $this->adapter(rows:
+			[
+				'Vendor' => [],
+				'CustomerMaster#uuid' => [],
+				'CustomerMaster#customerId' => [['peppolParticipantId' => '0106:333']],
+			]
+		);
+
+		$this->assertSame(expected: '0106:333', actual: $adapter->lookupParticipant(administrationId: 'adm-1', partyId: 'klant-acme-bv'));
+		$this->assertSame(
+			expected: [
+				['books', 'Vendor', ['filters' => ['administrationId' => 'adm-1', 'id' => 'klant-acme-bv']]],
+				['books', 'CustomerMaster', ['filters' => ['administrationId' => 'adm-1', 'uuid' => 'klant-acme-bv']]],
+				['books', 'CustomerMaster', ['filters' => ['administrationId' => 'adm-1', 'customerId' => 'klant-acme-bv']]],
+			],
+			actual: $this->queries
+		);
+
+	}//end testFallsBackToTheCustomerCode()
 
 	/**
 	 * Empty inputs query nothing.

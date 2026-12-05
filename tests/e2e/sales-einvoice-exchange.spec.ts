@@ -209,7 +209,7 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 			validFrom: '2024-01-01',
 			validUntil: null,
 		})
-		await fx.create('CustomerMaster', {
+		const { id: customerUuid } = await fx.create('CustomerMaster', {
 			customerId: CUSTOMER,
 			legalName: 'Gemeente Voorbeeld',
 			email: 'facturen@gemeente-voorbeeld.example',
@@ -221,7 +221,8 @@ test.describe('sales-einvoice-exchange: Send e-invoice reaches integriq (task 1.
 		})
 		const { id: invoiceId } = await fx.create('ARInvoice', {
 			invoiceNumber: INVOICE_NUMBER,
-			customerId: CUSTOMER,
+			// ARInvoice.customerId holds the CustomerMaster's object uuid, not its customer code.
+			customerId: customerUuid,
 			administrationId: ADMINISTRATION,
 			invoiceDate: '2026-11-02',
 			dueDate: '2026-12-02',
