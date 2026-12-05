@@ -27,7 +27,7 @@ const manifest = JSON.parse(read('src/manifest.json'))
 const routes = read('appinfo/routes.php')
 const calculator = read('lib/Reporting/StatementCalculator.php')
 const comparison = read('lib/Reporting/ProfitLossComparison.php')
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 const page = (id) => fragment.pages.find((candidate) => candidate.id === id)
 const widget = (pageId, id) => page(pageId).config.widgets.find((candidate) => candidate.id === id)
 

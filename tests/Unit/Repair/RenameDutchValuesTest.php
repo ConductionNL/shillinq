@@ -306,7 +306,7 @@ final class RenameDutchValuesTest extends TestCase
      */
     public function testDutchTermsSurviveInL10n(): void
     {
-        $nl = json_decode((string) file_get_contents(__DIR__.'/../../../l10n/nl.json'), true);
+        $nl = json_decode((string) file_get_contents(__DIR__.'/../../../l10n/source/nl.json'), true);
         self::assertIsArray($nl, 'l10n/nl.json must parse');
 
         $translations = ($nl['translations'] ?? []);

@@ -21,7 +21,7 @@ const fragment = JSON.parse(read('src/manifest.d/tax-cbcr-and-pillar2-returns.js
 const vatFragment = JSON.parse(read('src/manifest.d/tax-vat-rates-and-deductibility.json'))
 const register = JSON.parse(read('lib/Settings/register.d/tax-cbcr-and-pillar2-returns.json'))
 const figures = read('lib/Service/Cbcr/CbcrFiguresService.php')
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 
 describe('the account mapping of a group entity (REQ-CBC-002)', () => {
 	const entity = fragment.pages.find((page) => page.id === 'GroupEntityDetail')

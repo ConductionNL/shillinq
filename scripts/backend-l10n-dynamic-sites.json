@@ -1,5 +1,5 @@
 {
-	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone.",
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone. JSON a site reads counts only when it is named on the site: 'json' (every string of those files or folders) or 'schemaTitles' (the schema and property names, slugs and titles of those register files or folders); scripts/build-l10n-js.js writes l10n/<lang>.json from the keys found.",
 	"_meta": {
 		"spdx-license": "EUPL-1.2",
 		"spdx-copyright": "2026 Conduction B.V."
@@ -15,7 +15,10 @@
 		},
 		"lib/Controller/CbcrController.php::checksResponse::$result['statement']": {
 			"source": "tree",
-			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine"
+			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine",
+			"json": [
+				"lib/Standards/rules"
+			]
 		},
 		"lib/Controller/CommitmentYearEndController.php::message::$text": {
 			"source": "tree",
@@ -75,7 +78,10 @@
 		},
 		"lib/Reporting/CostSource/SubjectCostReport.php::message::$read['source'][$key]": {
 			"source": "tree",
-			"from": "missingPerTaskField and missingPerType of lib/Settings/subject-cost-sources.json"
+			"from": "missingPerTaskField and missingPerType of lib/Settings/subject-cost-sources.json",
+			"json": [
+				"lib/Settings/subject-cost-sources.json"
+			]
 		},
 		"lib/Service/ArInvoiceIcpPdfRenderer.php::reverseChargeNotice::ReverseChargeNotice::NOTICE": {
 			"source": "tree",
@@ -83,7 +89,10 @@
 		},
 		"lib/Service/Cbcr/OecdFileGeneratorSupport.php::failingBlockingChecks::$result['statement']": {
 			"source": "tree",
-			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine"
+			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine",
+			"json": [
+				"lib/Standards/rules"
+			]
 		},
 		"lib/Service/InvoiceBatchSendService.php::skipped::$reason": {
 			"source": "tree",
@@ -91,11 +100,19 @@
 		},
 		"lib/Service/Platform/FieldRequirements.php::requirementTitle::$this->title(definition: $definition, field: $field)": {
 			"source": "tree",
-			"from": "the schema and property titles of shillinq's own register in lib/Settings, which OpenRegister stores; another app's schema title is no key here and comes back unchanged, as it does today"
+			"from": "the schema and property titles of shillinq's own register in lib/Settings, which OpenRegister stores; another app's schema title is no key here and comes back unchanged, as it does today",
+			"schemaTitles": [
+				"lib/Settings/shillinq_register.json",
+				"lib/Settings/register.d"
+			]
 		},
 		"lib/Service/Platform/FieldRequirements.php::requirementTitle::$definition['title']": {
 			"source": "tree",
-			"from": "the schema and property titles of shillinq's own register in lib/Settings, which OpenRegister stores; another app's schema title is no key here and comes back unchanged, as it does today"
+			"from": "the schema and property titles of shillinq's own register in lib/Settings, which OpenRegister stores; another app's schema title is no key here and comes back unchanged, as it does today",
+			"schemaTitles": [
+				"lib/Settings/shillinq_register.json",
+				"lib/Settings/register.d"
+			]
 		},
 		"lib/Service/Sales/InvoiceDocument/InvoiceDocumentLanguage.php::labels::$source": {
 			"source": "tree",

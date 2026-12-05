@@ -15,7 +15,7 @@ import { describe, expect, it } from 'vitest'
 const fs = await import('node:fs')
 const manifest = (await import('../../src/manifest.d/bookkeeping-accounts-payable-core.json')).default
 const routes = fs.readFileSync(new URL('../../appinfo/routes.php', import.meta.url), 'utf8')
-const nl = JSON.parse(fs.readFileSync(new URL('../../l10n/nl.json', import.meta.url), 'utf8')).translations
+const nl = JSON.parse(fs.readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8')).translations
 const page = manifest.pages.find((p) => p.id === 'PaymentRunDetail')
 const action = (id) => page.config.headerActions.find((a) => a.id === id)
 

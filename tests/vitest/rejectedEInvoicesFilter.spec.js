@@ -21,8 +21,8 @@ const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...par
 const manifest = readJson('src', 'manifest.json')
 const page = manifest.pages.find((p) => p.id === 'AccountsReceivable')
 const filter = (page.config.quickFilters || []).find((f) => f.label === 'Rejected e-invoices')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * The ARInvoice schema's declared deliveryStatus property, wherever a

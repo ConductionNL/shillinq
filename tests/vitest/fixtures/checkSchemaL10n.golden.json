@@ -34,7 +34,7 @@
 			"15 schema string(s) added with no catalogue key — they will render",
 			"in English inside an otherwise translated form.",
 			"",
-			"Add them to l10n/en.json (identity) and l10n/nl.json (translated), then",
+			"Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then",
 			"run `npm run l10n:build`. See what is uncovered with:",
 			"  node scripts/check-schema-l10n.js --list",
 			""
@@ -52,7 +52,7 @@
 			"1 schema string(s) added with no catalogue key — they will render",
 			"in English inside an otherwise translated form.",
 			"",
-			"Add them to l10n/en.json (identity) and l10n/nl.json (translated), then",
+			"Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then",
 			"run `npm run l10n:build`. See what is uncovered with:",
 			"  node scripts/check-schema-l10n.js --list",
 			""
@@ -197,7 +197,7 @@
 			"3 schema string(s) added with no catalogue key — they will render",
 			"in English inside an otherwise translated form.",
 			"",
-			"Add them to l10n/en.json (identity) and l10n/nl.json (translated), then",
+			"Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then",
 			"run `npm run l10n:build`. See what is uncovered with:",
 			"  node scripts/check-schema-l10n.js --list",
 			""
@@ -215,7 +215,7 @@
 			"3 schema string(s) added with no catalogue key — they will render",
 			"in English inside an otherwise translated form.",
 			"",
-			"Add them to l10n/en.json (identity) and l10n/nl.json (translated), then",
+			"Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then",
 			"run `npm run l10n:build`. See what is uncovered with:",
 			"  node scripts/check-schema-l10n.js --list",
 			""
@@ -275,7 +275,7 @@
 			"3 schema string(s) added with no catalogue key — they will render",
 			"in English inside an otherwise translated form.",
 			"",
-			"Add them to l10n/en.json (identity) and l10n/nl.json (translated), then",
+			"Add them to l10n/source/en.json (identity) and l10n/source/nl.json (translated), then",
 			"run `npm run l10n:build`. See what is uncovered with:",
 			"  node scripts/check-schema-l10n.js --list",
 			""

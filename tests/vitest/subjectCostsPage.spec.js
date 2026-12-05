@@ -17,7 +17,7 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
 const fragment = JSON.parse(read('src/manifest.d/iv3-report-takes-case-costs-by-case-type.json'))
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 const page = fragment.pages.find((p) => p.id === 'SubjectCosts')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
 

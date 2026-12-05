@@ -80,7 +80,7 @@ final class VoluntaryReminderTemplateTest extends TestCase {
 			return $source;
 		}
 
-		$catalogue = json_decode((string)file_get_contents(__DIR__ . '/../../../../l10n/nl.json'), true);
+		$catalogue = json_decode((string)file_get_contents(__DIR__ . '/../../../../l10n/source/nl.json'), true);
 
 		return (string)$catalogue['translations'][$source];
 	}//end notice()

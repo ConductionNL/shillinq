@@ -18,8 +18,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const manifest = read('src/manifest.json')
 const einvoicing = read('src/manifest.d/add-shillinq-einvoicing-ubl-peppol.json')
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const registrySource = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 
 const pageOf = (doc, id) => doc.pages.find((p) => p.id === id)

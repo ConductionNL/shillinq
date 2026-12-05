@@ -39,7 +39,7 @@ function served(locale) {
  * @return {object} key -> translation
  */
 function catalogue(locale) {
-	return JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', `${locale}.json`), 'utf8')).translations
+	return JSON.parse(fs.readFileSync(path.join(ROOT, 'l10n', 'source', `${locale}.json`), 'utf8')).translations
 }
 
 describe('browserEntries', () => {
@@ -73,7 +73,7 @@ describe('browserEntries', () => {
 })
 
 describe('committed catalogues', () => {
-	it('l10n/en.js holds exactly the non-identity entries of l10n/en.json', () => {
+	it('l10n/en.js holds exactly the non-identity entries of l10n/source/en.json', () => {
 		const json = catalogue('en')
 		const expected = Object.fromEntries(Object.entries(json).filter(([key, value]) => key !== value))
 		expect(served('en')).toEqual(expected)
