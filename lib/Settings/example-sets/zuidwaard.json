@@ -156,7 +156,8 @@
 					"city": "{{cast:wilma.address.city}}",
 					"country": "NL"
 				},
-				"iban": "NL00DEMO0000000388",
+				"iban": "NL98BANK0000123456",
+				"ibanHolder": "W. Brands",
 				"paymentTermDays": 14,
 				"deliveryMethod": "email",
 				"language": "nl",

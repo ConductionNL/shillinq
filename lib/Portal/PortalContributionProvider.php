@@ -509,7 +509,10 @@ class PortalContributionProvider {
 	/**
 	 * How the customer pays and gets invoices: her own debtor record, read by
 	 * its id from the customerMasterId claim, and only the three fields the
-	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen').
+	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen'). The
+	 * refund account reads in groups of four with the name on it.
+	 *
+	 * @spec openspec/changes/refund-account-reads-as-the-board/tasks.md#task-1
 	 *
 	 * @var array<string, mixed>
 	 */
@@ -521,7 +524,9 @@ class PortalContributionProvider {
 		'scopeClaim' => 'customerMasterId',
 		'label' => 'Payment and invoices',
 		'listable' => false,
-		'fields' => ['deliveryMethod', 'iban', 'paymentTermDays'],
+		'fields' => ['deliveryMethod', 'iban', 'ibanHolder', 'paymentTermDays'],
+		// The holder only fills the account's line; it is no row of its own.
+		'detail' => ['fields' => ['deliveryMethod', 'iban', 'paymentTermDays']],
 		'fieldConfigs' => [
 			'deliveryMethod' => [
 				'label' => 'You receive invoices',
@@ -532,7 +537,11 @@ class PortalContributionProvider {
 					'none' => 'in this portal',
 				],
 			],
-			'iban' => ['label' => 'Account for refunds'],
+			'iban' => [
+				'label' => 'Account for refunds',
+				'format' => 'iban',
+				'template' => '{value} · {ibanHolder}',
+			],
 			'paymentTermDays' => [
 				'label' => 'Payment term',
 				'template' => '{value} days · iDEAL or bank transfer',

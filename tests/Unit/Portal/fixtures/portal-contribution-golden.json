@@ -490,8 +490,16 @@
                 "fields": [
                     "deliveryMethod",
                     "iban",
+                    "ibanHolder",
                     "paymentTermDays"
                 ],
+                "detail": {
+                    "fields": [
+                        "deliveryMethod",
+                        "iban",
+                        "paymentTermDays"
+                    ]
+                },
                 "fieldConfigs": {
                     "deliveryMethod": {
                         "label": "Facturen ontvang je",
@@ -503,7 +511,9 @@
                         }
                     },
                     "iban": {
-                        "label": "Rekening voor terugbetalingen"
+                        "label": "Rekening voor terugbetalingen",
+                        "format": "iban",
+                        "template": "{value} · {ibanHolder}"
                     },
                     "paymentTermDays": {
                         "label": "Betaaltermijn",
