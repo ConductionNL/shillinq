@@ -422,7 +422,7 @@ final class CbcXmlDocument {
 	 * @return DOMElement
 	 */
 	private static function docSpec(DOMDocument $doc, array $file, string $recordId, bool $resend): DOMElement {
-		$spec       = $doc->createElementNS(self::NS_STF, 'stf:DocSpec');
+		$spec       = self::cbc(doc: $doc, name: 'DocSpec');
 		$correction = $file['correction'] ?? null;
 		$indic      = 'OECD1';
 		$corrects   = '';

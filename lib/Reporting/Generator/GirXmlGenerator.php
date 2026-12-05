@@ -112,7 +112,7 @@ final class GirXmlGenerator implements ReportGeneratorInterface {
 		}
 
 		$records = $this->checks->girRecords(return: $return);
-		$missing = $this->document->missingElements(records: $records);
+		$missing = $this->document->missingElements(records: $records + ['return' => $return]);
 		$return  = $this->update(return: $return, fields: ['missingElements' => $missing]);
 
 		$failing = $this->failingBlockingChecks(results: $this->checks->runGir(return: $return));

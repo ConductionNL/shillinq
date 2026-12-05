@@ -224,7 +224,7 @@ final class CbcXmlGeneratorTest extends TestCase {
 		self::assertSame(['reporting-entity:cbc-2026', 'sum-nl', 'sum-de', 'additional-info:cbc-2026'], array_keys($stored['docRefIds']));
 		$messageRefId = $validation['messageRefId'];
 		self::assertSame($messageRefId . '-2', $stored['docRefIds']['sum-nl']);
-		self::assertSame($messageRefId . '-2', $xpath->query('//cbc:CbcReports[cbc:ResCountryCode="NL"]/stf:DocSpec/stf:DocRefId')->item(0)?->textContent);
+		self::assertSame($messageRefId . '-2', $xpath->query('//cbc:CbcReports[cbc:ResCountryCode="NL"]/cbc:DocSpec/stf:DocRefId')->item(0)?->textContent);
 		self::assertSame('reconciled', $stored['state'], 'the state is the lifecycle\'s, not the file\'s');
 	}//end testAValidFileIsReturnedAndRecorded()
 
@@ -363,19 +363,19 @@ final class CbcXmlGeneratorTest extends TestCase {
 
 		$xpath = self::xpath($file->content);
 		self::assertSame('CBC402', $xpath->query('//cbc:MessageTypeIndic')->item(0)?->textContent);
-		self::assertSame('OECD0', $xpath->query('//cbc:ReportingEntity/stf:DocSpec/stf:DocTypeIndic')->item(0)?->textContent);
-		$corrects = $xpath->query('//cbc:ReportingEntity/stf:DocSpec/stf:CorrDocRefId')->item(0)?->textContent;
+		self::assertSame('OECD0', $xpath->query('//cbc:ReportingEntity/cbc:DocSpec/stf:DocTypeIndic')->item(0)?->textContent);
+		$corrects = $xpath->query('//cbc:ReportingEntity/cbc:DocSpec/stf:CorrDocRefId')->item(0)?->textContent;
 		self::assertSame($filed['docRefIds']['reporting-entity:cbc-2026'], $corrects);
 		self::assertSame(1, $xpath->query('//cbc:CbcReports')->length);
 		self::assertSame('DE', $xpath->query('//cbc:CbcReports/cbc:ResCountryCode')->item(0)?->textContent);
-		self::assertSame('OECD2', $xpath->query('//cbc:CbcReports/stf:DocSpec/stf:DocTypeIndic')->item(0)?->textContent);
-		self::assertSame($filed['docRefIds']['sum-de'], $xpath->query('//cbc:CbcReports/stf:DocSpec/stf:CorrDocRefId')->item(0)?->textContent);
+		self::assertSame('OECD2', $xpath->query('//cbc:CbcReports/cbc:DocSpec/stf:DocTypeIndic')->item(0)?->textContent);
+		self::assertSame($filed['docRefIds']['sum-de'], $xpath->query('//cbc:CbcReports/cbc:DocSpec/stf:CorrDocRefId')->item(0)?->textContent);
 		self::assertSame(0, $xpath->query('//cbc:AdditionalInfo')->length);
 
 		$kept = $this->stored('cbc-2026-c1')['docRefIds'];
 		self::assertSame($filed['docRefIds']['sum-nl'], $kept['sum-nl'], 'the unchanged jurisdiction keeps its DocRefId');
 		self::assertNotSame($filed['docRefIds']['sum-de'], $kept['sum-de']);
-		self::assertSame($xpath->query('//cbc:CbcReports/stf:DocSpec/stf:DocRefId')->item(0)?->textContent, $kept['sum-de']);
+		self::assertSame($xpath->query('//cbc:CbcReports/cbc:DocSpec/stf:DocRefId')->item(0)?->textContent, $kept['sum-de']);
 		self::assertArrayHasKey('reporting-entity:cbc-2026-c1', $kept);
 	}//end testACorrectionSendsOnlyWhatChanged()
 

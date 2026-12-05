@@ -52,6 +52,11 @@ final class GirXmlDocument {
 	public const VERSION = '1.0';
 
 	/**
+	 * The namespace of the DocSpec's children (oecdglobetypes_v5.0.xsd).
+	 */
+	public const NS_STF = 'urn:oecd:ties:globestf:v5';
+
+	/**
 	 * The TIN value of an entity without a tax identification number.
 	 */
 	public const NO_TIN = 'NOTIN';
@@ -131,8 +136,21 @@ final class GirXmlDocument {
 			$missing[] = ['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/FilingCE'];
 		}
 
+		if (array_key_exists('return', $records) === true && GirXmlBuilder::accountingStandard(file: $records) === '') {
+			$missing[] = ['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/AccountingInfo/FAS'];
+		}
+
 		$entities = (array)($records['entities'] ?? []);
 		foreach ($entities as $entity) {
+			$excluded = GirXmlBuilder::excludedCode(entity: (array)$entity);
+			if ($excluded !== '' && in_array($excluded, GirXmlBuilder::EXCLUDED_ENTITY_CODES, true) === false) {
+				$missing[] = [
+					'jurisdiction' => $this->lookup->jurisdictionOf(entity: (array)$entity),
+					'entity' => $this->lookup->nameOf(entity: (array)$entity),
+					'element' => 'GeneralSection/CorporateStructure/ExcludedEntity/Type',
+				];
+			}
+
 			if ($this->lookup->tinOf(entity: (array)$entity)['value'] === self::NO_TIN) {
 				$missing[] = [
 					'jurisdiction' => $this->lookup->jurisdictionOf(entity: (array)$entity),
@@ -193,7 +211,9 @@ final class GirXmlDocument {
 		}
 
 		foreach ((array)($file['jurisdictions'] ?? []) as $code) {
-			$body->appendChild($builder->jurisdictionSection(file: $file, code: (string)$code));
+			if ($this->lookup->passedTest(records: $file, code: (string)$code) === null) {
+				$body->appendChild($builder->jurisdictionSection(file: $file, code: (string)$code));
+			}
 		}
 
 		return (string)$doc->saveXML();
@@ -225,6 +245,7 @@ final class GirXmlDocument {
 	public function docRefKeys(string $returnId, array $jurisdictions): array {
 		$keys = ['filing-info:' . $returnId, 'general-section:' . $returnId];
 		foreach ($jurisdictions as $code) {
+			$keys[] = 'summary:' . strtoupper((string)$code);
 			$keys[] = 'jurisdiction:' . strtoupper((string)$code);
 		}
 
