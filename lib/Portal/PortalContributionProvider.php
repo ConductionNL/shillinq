@@ -512,7 +512,7 @@ class PortalContributionProvider {
 	 * portal shows (board zuidwaard/PtAccount 'Betalen en facturen'). The
 	 * refund account reads in groups of four with the name on it.
 	 *
-	 * @spec openspec/changes/refund-account-reads-as-the-board/tasks.md#task-1
+	 * @spec openspec/changes/archive/2026-12-05-refund-account-reads-as-the-board/tasks.md#task-1
 	 *
 	 * @var array<string, mixed>
 	 */
