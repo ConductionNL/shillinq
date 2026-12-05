@@ -212,6 +212,8 @@ class PortalContributionProvider {
 		'sourceDocumentUri',
 		'ublRef',
 		'dunning',
+		'paymentAccountId',
+		'paymentAccountName',
 	];
 
 	/**
@@ -250,6 +252,23 @@ class PortalContributionProvider {
 			'label' => 'Still to pay',
 			'field' => 'grossAmount',
 			'where' => ['field' => 'lifecycleState', 'values' => ['issued', 'overdue', 'disputed']],
+		],
+	];
+
+	/**
+	 * The note under an open invoice's card: how to pay it by bank transfer
+	 * yourself, from the invoice's own payment account (BT-84 / BT-85), board
+	 * zuidwaard/PtInvoices (portaliq's `detailNotes`). portaliq leaves it out
+	 * of an invoice without an account.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const INVOICE_TRANSFER_NOTE = [
+		[
+			'label' => 'Rather transfer it yourself?',
+			'textTemplate' => 'Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, '
+				. 'quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.',
+			'where' => ['field' => 'lifecycleState', 'values' => ['issued', 'overdue']],
 		],
 	];
 
@@ -503,6 +522,8 @@ class PortalContributionProvider {
 				// What is paid and what is still to pay, under the list (board
 				// zuidwaard/PtInvoices; portaliq's collection `sums`).
 				'sums' => self::INVOICE_SUMS,
+				// How to transfer an open invoice yourself, under its card.
+				'detailNotes' => self::INVOICE_TRANSFER_NOTE,
 				'defaultSort' => [
 					'field' => 'invoiceDate',
 					'direction' => 'desc',

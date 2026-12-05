@@ -8922,7 +8922,9 @@ OC.L10N.register(
         "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.": "Wat de meterstand kost exclusief btw in euro, gezet bij het waarderen tegen het tariefplan. Negatief voor een creditregel, zoals een terugbetaling op een gefactureerde maand.",
         "Subtotal": "Subtotaal",
         "Paid so far": "Betaald tot nu toe",
-        "Still to pay": "Nog te betalen"
+        "Still to pay": "Nog te betalen",
+        "Rather transfer it yourself?": "Liever zelf overmaken?",
+        "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -6767,7 +6767,9 @@
         "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.": "What the reading costs before VAT in euros, set when it is rated against its rate plan. Negative for a credit line, such as a refund on a billed month.",
         "Subtotal": "Subtotal",
         "Paid so far": "Paid so far",
-        "Still to pay": "Still to pay"
+        "Still to pay": "Still to pay",
+        "Rather transfer it yourself?": "Rather transfer it yourself?",
+        "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days.": "Transfer {grossAmount:currency} to {paymentAccountId:iban} in the name of {paymentAccountName}, quoting {invoiceNumber}. A transfer shows as paid in this portal within two working days."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
