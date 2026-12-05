@@ -386,6 +386,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame('myConsents', $page['blocks'][0]['collection']);
 		$this->assertSame('rows', $page['blocks'][0]['display']);
 		$this->assertSame('state', $page['blocks'][0]['statusField']);
+		$this->assertSame(['on' => 'on', 'off' => 'off'], $page['blocks'][0]['switchValues'], 'a switch, not a button');
 
 		foreach (['supplier', 'accountant', 'parent', 'employer'] as $audience) {
 			$other = $this->provider->getContribution(['audience' => $audience]);

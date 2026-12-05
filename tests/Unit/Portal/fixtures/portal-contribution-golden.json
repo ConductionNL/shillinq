@@ -888,6 +888,10 @@
                         ],
                         "subtitleField": "description",
                         "statusField": "state",
+                        "switchValues": {
+                            "on": "on",
+                            "off": "off"
+                        },
                         "statusTones": {
                             "on": "success",
                             "signed": "success",
