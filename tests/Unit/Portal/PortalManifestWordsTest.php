@@ -110,6 +110,7 @@ final class PortalManifestWordsTest extends TestCase {
 				'statusTones' => ['open' => 'neutral'],
 				'subtitleTemplate' => 'invoice {n}',
 				'subtitleTemplates' => ['paid' => 'paid {n}'],
+				'detailNotes' => [['label' => 'Note', 'textTemplate' => 'pay {n}', 'where' => ['field' => 'state', 'values' => ['open']]]],
 			]
 		);
 
@@ -121,6 +122,7 @@ final class PortalManifestWordsTest extends TestCase {
 				'statusTones' => ['open' => 'neutral'],
 				'subtitleTemplate' => 'INVOICE {N}',
 				'subtitleTemplates' => ['paid' => 'PAID {N}'],
+				'detailNotes' => [['label' => 'NOTE', 'textTemplate' => 'PAY {N}', 'where' => ['field' => 'state', 'values' => ['open']]]],
 			],
 			$manifest
 		);
@@ -176,7 +178,7 @@ final class PortalManifestWordsTest extends TestCase {
 				continue;
 			}
 
-			if (($key === 'label' || $key === 'group' || $key === 'subtitleTemplate') && is_string($value) === true) {
+			if (in_array($key, ['label', 'group', 'subtitleTemplate', 'textTemplate'], true) === true && is_string($value) === true) {
 				// An empty label is the choice of no label, not a word.
 				if ($value !== '') {
 					$words[] = $value;

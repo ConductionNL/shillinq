@@ -69,7 +69,9 @@
                     "lifecycleState",
                     "sourceDocumentUri",
                     "ublRef",
-                    "dunning"
+                    "dunning",
+                    "paymentAccountId",
+                    "paymentAccountName"
                 ],
                 "columns": [
                     {
@@ -191,6 +193,19 @@
                                 "issued",
                                 "overdue",
                                 "disputed"
+                            ]
+                        }
+                    }
+                ],
+                "detailNotes": [
+                    {
+                        "label": "Liever zelf overmaken?",
+                        "textTemplate": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue"
                             ]
                         }
                     }
@@ -867,6 +882,8 @@
                     "sourceDocumentUri",
                     "ublRef",
                     "dunning",
+                    "paymentAccountId",
+                    "paymentAccountName",
                     "invoiceNote"
                 ],
                 "columns": [
@@ -990,6 +1007,19 @@
                                 "issued",
                                 "overdue",
                                 "disputed"
+                            ]
+                        }
+                    }
+                ],
+                "detailNotes": [
+                    {
+                        "label": "Liever zelf overmaken?",
+                        "textTemplate": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue"
                             ]
                         }
                     }
@@ -1163,7 +1193,9 @@
                     "lifecycleState",
                     "sourceDocumentUri",
                     "ublRef",
-                    "dunning"
+                    "dunning",
+                    "paymentAccountId",
+                    "paymentAccountName"
                 ],
                 "columns": [
                     {
@@ -1285,6 +1317,19 @@
                                 "issued",
                                 "overdue",
                                 "disputed"
+                            ]
+                        }
+                    }
+                ],
+                "detailNotes": [
+                    {
+                        "label": "Liever zelf overmaken?",
+                        "textTemplate": "Maak {grossAmount:currency} over naar {paymentAccountId:iban} op naam van {paymentAccountName}, onder vermelding van {invoiceNumber}. Een overboeking staat binnen twee werkdagen in dit portaal als betaald.",
+                        "where": {
+                            "field": "lifecycleState",
+                            "values": [
+                                "issued",
+                                "overdue"
                             ]
                         }
                     }
