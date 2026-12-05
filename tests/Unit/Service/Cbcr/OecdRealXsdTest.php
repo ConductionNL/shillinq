@@ -180,7 +180,7 @@ final class OecdRealXsdTest extends TestCase {
 		$records['entities'][]    = GirXmlDocumentTest::IRELAND;
 		$records['computations']  = [['jurisdiction' => 'IE', 'state' => 'draft']];
 		$records['jurisdictions'] = ['DE', 'IE', 'NL'];
-		self::assertSame(GirXmlDocument::ENTITY_ELEMENTS, array_slice(array_column($document->missingElements($records), 'element'), -3));
+		self::assertContains(GirXmlDocument::OVERALL_PATH . 'FANIL', array_column($document->missingElements($records), 'element'));
 	}//end testASafeHarbourGroupIsAValidGirFile()
 
 	/**
@@ -200,8 +200,10 @@ final class OecdRealXsdTest extends TestCase {
 		$records  = GirXmlDocumentTest::safeHarbourRecords();
 		$records['safeHarbours']  = [['jurisdiction' => 'DE', 'testApplied' => 'simplified-etr', 'testResult' => 'pass']];
 		$records['computations']  = [
-			['payroll' => 2000000, 'tangibleAssetsNbv' => 1000000, 'carveOutRatePayroll' => 0.096, 'carveOutRateTangible' => 0.074, 'substanceBasedIncomeExclusion' => 266000, 'excessProfit' => 5234000, 'topUpTaxAmount' => 157020, 'qdmttAmount' => 157020]
-			+ GirXmlDocumentTest::computedDutchComputation(),
+			[
+				'payroll' => 2000000, 'tangibleAssetsNbv' => 1000000, 'carveOutRatePayroll' => 0.096, 'carveOutRateTangible' => 0.074,
+				'substanceBasedIncomeExclusion' => 266000, 'excessProfit' => 5234000, 'topUpTaxAmount' => 157020, 'qdmttAmount' => 157020,
+			] + GirXmlDocumentTest::computedDutchComputation(),
 		];
 		$file = $records + [
 			'return' => ['id' => 'g-2026', 'period' => 'FY2026', 'accountingStandard' => 'IFRS'],

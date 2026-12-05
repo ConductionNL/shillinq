@@ -288,6 +288,10 @@
         {
             "appVersion": "0.5.36-unstable.20261205150624",
             "versionsSha256": "b8f76306dcfbc216e5937199698f262842b9f85777385e2e99b1b33c462ae3a9"
+        },
+        {
+            "appVersion": "0.5.37-unstable.20261205154704",
+            "versionsSha256": "d62bb8258e2020ef8d120b1e314d58b8a6f1065fd7df9609439bc2741f6ce3b3"
         }
     ],
     "versions": {
@@ -662,7 +666,7 @@
         "schema:PerformanceObligation": "0.1.0",
         "schema:PeriodStatus": "0.1.0",
         "schema:PeriodicitySwitch": "0.1.0",
-        "schema:Pillar2JurisdictionComputation": "0.2.0",
+        "schema:Pillar2JurisdictionComputation": "0.3.0",
         "schema:Pillar2SafeHarbour": "0.1.0",
         "schema:PostingRestriction": "0.1.0",
         "schema:PreNotification": "0.1.0",

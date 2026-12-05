@@ -241,7 +241,10 @@ XSD;
 
 		$missing = (new GirXmlDocument($this->folder))->missingElements($records);
 
-		$overall = array_map(static fn (string $element): string => GirXmlDocument::OVERALL_PATH . $element, array_values(GirXmlDocument::OVERALL_ELEMENTS));
+		$overall = array_map(
+			static fn (string $element): string => GirXmlDocument::OVERALL_PATH . $element,
+			array_values(GirXmlDocument::OVERALL_ELEMENTS)
+		);
 		self::assertSame(array_merge($overall, GirXmlDocument::ENTITY_ELEMENTS), array_column($missing, 'element'));
 		self::assertSame(['IE'], array_values(array_unique(array_column($missing, 'jurisdiction'))));
 		self::assertSame(['', 'Voorbeeld Ireland Ltd'], array_values(array_unique(array_column($missing, 'entity'))));
@@ -302,7 +305,8 @@ XSD;
 		$path = GirXmlDocument::OVERALL_PATH;
 		self::assertSame(
 			[$path . 'IncomeTaxExpense', $path . 'NetGlobeIncome/Adjustments/AdjustmentItem', $path . 'QDMTT/Amount', $path . 'ExcessNegTaxExpense'],
-			array_column((new GirXmlDocument($this->folder))->missingElements($records), 'element')
+			array_slice(array_column((new GirXmlDocument($this->folder))->missingElements($records), 'element'), 0, 4),
+			'without its amount the QDMTT covers nothing, so the per-entity figures follow'
 		);
 
 		$computation['excessNegativeTaxExpense'] = ['priorYearBalance' => 0, 'generatedInYear' => 20000, 'utilizedInYear' => 0];
@@ -352,7 +356,7 @@ XSD;
 		self::assertContains(['jurisdiction' => '', 'entity' => '', 'element' => 'FilingInfo/FilingCE'], $missing);
 		self::assertContains(['jurisdiction' => 'BE', 'entity' => 'ge-x', 'element' => 'TIN'], $missing);
 		self::assertContains(['jurisdiction' => 'FR', 'entity' => '', 'element' => 'JurisdictionSection/GLoBETax/ETR'], $missing);
-		$noResident = ['jurisdiction' => 'FR', 'entity' => '', 'element' => 'JurisdictionSection/GLoBETax/ETR/ETRComputation/CEComputation'];
+		$noResident = ['jurisdiction' => 'FR', 'entity' => '', 'element' => 'JurisdictionSection/GLoBETax/ETR/ETRStatus/ETRComputation/CEComputation'];
 		self::assertContains($noResident, $missing);
 		self::assertCount(4, $missing);
 	}//end testEveryOtherGapIsNamed()
@@ -406,7 +410,11 @@ XSD;
 		$records                  = self::safeHarbourRecords();
 		$records['entities'][]    = ['excludedEntityType' => 'governmental'] + self::IRELAND;
 		$records['safeHarbours']  = [];
-		$records['computations']  = [['payroll' => 2000000, 'tangibleAssetsNbv' => 1000000, 'carveOutRatePayroll' => 0.096, 'carveOutRateTangible' => 0.074, 'substanceBasedIncomeExclusion' => 266000] + self::computedDutchComputation()];
+		$substance                = [
+			'payroll' => 2000000, 'tangibleAssetsNbv' => 1000000, 'carveOutRatePayroll' => 0.096,
+			'carveOutRateTangible' => 0.074, 'substanceBasedIncomeExclusion' => 266000,
+		];
+		$records['computations']  = [$substance + self::computedDutchComputation()];
 		$records['jurisdictions'] = ['NL'];
 
 		$xpath   = self::xpath((new GirXmlDocument($this->folder))->render(self::file($records)));

@@ -83,12 +83,23 @@ GloBE adjustments are entered on that computation, not derived. For the
 Netherlands, a computation below 15% gives the Dutch QDMTT amount and its
 return, due on the top-up tax return deadline.
 
+The file reports a computed jurisdiction as a whole: its profit before tax,
+GloBE income with each adjustment, income tax expense, effective tax rate,
+substance-based income exclusion, excess profit, the Dutch QDMTT and the
+top-up tax left after it. Fill in the income tax expense on the computation;
+without it the file is not made. When the adjusted covered taxes are
+negative, also fill in the excess negative tax expense. For years starting
+up to and including 2028 that is enough, as long as no top-up tax is left
+for another country to collect. Otherwise the file asks for the figures per
+entity, which Shillinq does not hold yet.
+
 **Approve** is refused until a valid file made from the current records
 exists and no blocking check fails.
 
 ## What is not covered yet
 
 - The XML files themselves: the OECD XSD packages are not bundled yet. An administrator can download them from the OECD and set **OECD schema folder** under **Administration settings > Shillinq > Configuration** to the server folder that holds them (`oecd-cbc-v2.0/` with `CbcXML_v2.0.xsd`, `oecd-gir-2025-01/` with `GLOBEXML_v1.0.xsd`, or one set's files directly). Until that folder holds a set, **Generate XML** refuses every file of that kind and nothing is stored.
-- The GloBE information return's figures per constituent entity: the records hold them per jurisdiction, so a computed jurisdiction lists what an adviser has to add.
+- The GloBE information return's figures per constituent entity: the records hold them per jurisdiction. That is enough for years starting up to and including 2028 where the top-up tax stays in the jurisdiction (through its QDMTT) or there is none. In every other case the return lists the per-entity figures as missing and no file is made.
+- GloBE adjustments of a type the GIR has no code for (goodwill impairment reversal, leasing depreciation, deferred tax effect, intercompany elimination, other): the return lists them as missing.
 - Transport through Digipoort, the notification of the reporting entity, and the top-up tax return file.
 - The comparison of tangible assets with the fixed asset register.

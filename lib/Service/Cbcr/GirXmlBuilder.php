@@ -271,7 +271,8 @@ final class GirXmlBuilder {
 				$summary->appendChild($this->element(name: 'QDMTTut', text: self::topUpRange(prefix: 'GIR14', value: $computation['qdmttAmount'] ?? 0)));
 			}
 
-			$summary->appendChild($this->element(name: 'GLoBETut', text: self::topUpRange(prefix: 'GIR15', value: self::jurisdictionalTopUpTax(computation: $computation))));
+			$topUp = self::jurisdictionalTopUpTax(computation: $computation);
+			$summary->appendChild($this->element(name: 'GLoBETut', text: self::topUpRange(prefix: 'GIR15', value: $topUp)));
 		}
 
 		$summary->appendChild($this->docSpec(file: $file, key: 'summary:' . $code));

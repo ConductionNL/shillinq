@@ -156,13 +156,22 @@ list every element the XSD requires that the stored records cannot fill,
 and MUST NOT render a file while that list is not empty. A Dutch TIN SHALL
 be the RSIN padded to nine digits with issuer NL and TIN type GIR3001. The
 file MUST be validated against the bundled XSD before it is stored.
+A computed jurisdiction SHALL be reported at jurisdiction level
+(OverallComputation: profit before tax, GloBE income with each adjustment
+under its GIR code, income tax expense, ETR, top-up percentage, substance
+exclusion, excess profits, for NL the QDMTT, top-up tax after the QDMTT and
+the excess negative tax expense). Its figures per constituent entity MUST be
+listed as missing unless the transitional simplified jurisdictional reporting
+applies: a fiscal year starting on or before 31 December 2028 in which no
+top-up tax is left after the jurisdiction's QDMTT and no IIR or UTPR amount
+is recorded.
 
 #### Scenario: GIR FY2026 voor groep van 23 jurisdicties
 
 - GIVEN a group in scope for Pillar Two in 2026 with 23 jurisdictions, of which 5 pass a transitional CbCR safe harbour test
 - WHEN the tax director presses Run safe harbour tests and then Generate XML
 - THEN the Safe harbour tab shows the passing test for each of the 5 and a draft computation exists for each of the other 18
-- AND no file is stored, and the checks tab lists for each of the 18 the per-entity elements the GIR XSD requires that the records do not hold
+- AND no file is stored while a computation lacks a figure, and the checks tab lists for each of those jurisdictions the elements the GIR XSD requires that the records do not hold
 
 #### Scenario: Every jurisdiction under safe harbour
 
@@ -173,10 +182,18 @@ file MUST be validated against the bundled XSD before it is stored.
 
 #### Scenario: A computed jurisdiction lacks entity figures
 
-- GIVEN a group in scope for Pillar Two in 2026 whose IE jurisdiction passes no safe harbour test
+- GIVEN a group in scope for Pillar Two in 2026 whose IE jurisdiction passes no safe harbour test and whose IE top-up tax goes to the IIR
 - WHEN the tax director presses Generate XML
 - THEN no file is stored
 - AND the checks tab lists, for IE, the per-entity elements the XSD requires that the records do not hold
+
+#### Scenario: A computed Dutch jurisdiction under its QDMTT
+
+- GIVEN a group in scope for Pillar Two in 2026 whose NL jurisdiction passes no safe harbour test, with an ETR of 12% and a QDMTT that covers the whole top-up tax
+- AND the NL computation holds its profit before tax, GloBE income, income tax expense and substance exclusion
+- WHEN the tax director presses Generate XML
+- THEN a GIR file is stored that validates against the GIR XSD
+- AND its NL jurisdiction section carries the overall computation with the QDMTT amount and no top-up tax left
 
 ## ADDED Requirements
 
