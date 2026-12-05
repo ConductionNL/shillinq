@@ -1090,4 +1090,22 @@ class PortalContributionProviderTest extends TestCase {
 		$customerInvoices = $this->collectionsById($this->provider->getContribution(self::CUSTOMER_SUBJECT))['salesInvoices'];
 		self::assertArrayNotHasKey('noticeField', $customerInvoices);
 	}//end testThePayActionNamesItsRowKeyAndItsPayableRows()
+	/**
+	 * A draft invoice, or one waiting for approval, never reaches the customer, the parent or the employer.
+	 *
+	 * @return void
+	 */
+	public function testOnlySentInvoicesReachThePortal(): void {
+		foreach (['customer', 'parent', 'employer'] as $audience) {
+			$manifest = (new PortalContributionProvider())->getContribution(['audience' => $audience]);
+			$sales    = array_values(array_filter($manifest['collections'], static fn (array $c): bool => $c['id'] === 'salesInvoices'))[0];
+			$states   = $sales['filter']['lifecycleState'];
+			foreach (['draft', 'awaiting-approval', 'approved'] as $inside) {
+				$this->assertNotContains(needle: $inside, haystack: $states, message: $audience.': '.$inside);
+			}
+
+			$this->assertContains(needle: 'issued', haystack: $states);
+			$this->assertContains(needle: 'paid', haystack: $states);
+		}
+	}//end testOnlySentInvoicesReachThePortal()
 }//end class
