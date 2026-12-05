@@ -141,6 +141,8 @@
 			"schema": "CustomerMaster",
 			"data": {
 				"customerId": "DEB-2017",
+				"customerNumber": "K-2024-0388",
+				"customerSince": "2024-06-12",
 				"legalName": "{{cast:wilma.displayName}}",
 				"email": "{{cast:wilma.email}}",
 				"telephone": "06 1234 5678",

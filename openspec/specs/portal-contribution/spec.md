@@ -470,3 +470,13 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
+
+### Requirement: A customer reads since when she is a customer and her customer number
+
+`CustomerMaster` MUST carry `customerNumber` (the number the customer quotes, not the debtor number `customerId`) and `customerSince` (a date). Shillinq MUST contribute, for the `customer` audience, a collection `myCustomerLine` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `customerSince` and `customerNumber`, and a page `customerLineOnDetails` with `detailsSection: true`, `detailsLead: true`, `menu: false` and `record: {collection: myCustomerLine}` whose one text block reads "Customer since {customerSince} · customer number {customerNumber}" with `customerSince` written as month and year (portaliq's `months`). A debtor without either field reads no line.
+
+#### Scenario: Wilma reads the line under Mijn gegevens
+- GIVEN Wilma Brands' debtor DEB-2017 holds customer number K-2024-0388 and customer since 12 June 2024
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" right under the heading, as board zuidwaard/PtAccount
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detailsLead
