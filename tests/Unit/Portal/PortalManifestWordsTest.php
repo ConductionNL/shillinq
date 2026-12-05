@@ -177,7 +177,11 @@ final class PortalManifestWordsTest extends TestCase {
 			}
 
 			if (($key === 'label' || $key === 'group' || $key === 'subtitleTemplate') && is_string($value) === true) {
-				$words[] = $value;
+				// An empty label is the choice of no label, not a word.
+				if ($value !== '') {
+					$words[] = $value;
+				}
+
 				continue;
 			}
 

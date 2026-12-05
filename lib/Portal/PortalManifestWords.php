@@ -78,7 +78,8 @@ final class PortalManifestWords {
 				continue;
 			}
 
-			if (is_string($value) === true && in_array($key, self::TEXT_KEYS, true) === true) {
+			// An empty label is the choice of no label: nothing to translate.
+			if (is_string($value) === true && $value !== '' && in_array($key, self::TEXT_KEYS, true) === true) {
 				$manifest[$key] = $this->l10n->t($value);
 			}
 		}
