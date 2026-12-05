@@ -227,7 +227,7 @@ class PortalContributionProviderTest extends TestCase {
 			$listable = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['listable'] === true));
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page.
-			$this->assertSame($audience === 'customer' ? ['myCustomerLine', 'myContact', 'myBilling'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
+			$this->assertSame($audience === 'customer' ? ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
 			$labels = [];
@@ -299,7 +299,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertIsArray($manifest);
 		$this->assertNotSame('Shillinq', $manifest['label']);
 		// pay for invoices, pay-request for requests without one (REQ-SPPI-006, REQ-SPPI-008).
-		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw'], actual: array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'remoteMonitoringOn', 'remoteMonitoringOff', 'websitePhotoOn', 'websitePhotoOff'], actual: array_column($manifest['actions'], 'id'));
 		$this->assertSame([], $manifest['notifications']);
 
 		// [schema, scopeField, scopeClaim] per collection id.
@@ -316,6 +316,7 @@ class PortalContributionProviderTest extends TestCase {
 			'myCustomerLine' => ['CustomerMaster', 'id', 'customerMasterId'],
 			'myContact' => ['CustomerMaster', 'id', 'customerMasterId'],
 			'myBilling' => ['CustomerMaster', 'id', 'customerMasterId'],
+			'myConsents' => ['CustomerMaster', 'id', 'customerMasterId'],
 		];
 
 		$this->assertSame(array_keys($expected), array_column($manifest['collections'], 'id'));
@@ -327,7 +328,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame($scopeField, $collection['scopeField'], $collection['id']);
 			$this->assertSame($scopeClaim, $collection['scopeClaim'], $collection['id']);
 			// The debtor record itself is read on Mijn gegevens, never as a list.
-			$this->assertSame(in_array($collection['id'], ['myCustomerLine', 'myContact', 'myBilling'], true) === false, $collection['listable'], $collection['id']);
+			$this->assertSame(in_array($collection['id'], ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], true) === false, $collection['listable'], $collection['id']);
 			$this->assertNotSame('', $collection['label'], $collection['id']);
 		}
 
@@ -350,6 +351,19 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertTrue($page['detailsLead'], 'the line opens Mijn gegevens');
 		$this->assertSame(['collection' => 'myCustomerLine'], $page['record']);
 		$this->assertSame(['customerSince'], $page['blocks'][0]['months']);
+		$consents = array_column($manifest['collections'], null, 'id')['myConsents'];
+		$this->assertSame(['remoteMonitoringConsent', 'websitePhotoConsent'], $consents['fields'], 'only the consents');
+		$actions = array_column($manifest['actions'], null, 'id');
+		foreach ($consents['rowActions'] as $id) {
+			$this->assertSame('update', $actions[$id]['type'], $id);
+			$this->assertSame('CustomerMaster', $actions[$id]['schema'], $id);
+			$this->assertSame($actions[$id]['fields'], array_keys($actions[$id]['set']), $id . ' writes only the value it sets');
+		}
+		$this->assertTrue($actions['websitePhotoOn']['set']['websitePhotoConsent']);
+		$this->assertFalse($actions['websitePhotoOff']['set']['websitePhotoConsent']);
+		$page = array_column($manifest['pages'], null, 'id')['consentsOnDetails'];
+		$this->assertTrue($page['detailsSection']);
+		$this->assertSame(['field' => 'remoteMonitoringConsent', 'on' => 'remoteMonitoringOn', 'off' => 'remoteMonitoringOff'], $page['blocks'][0]['switches'][0]);
 
 	}//end testCustomerManifestShape()
 
@@ -425,7 +439,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// pay-request (REQ-SPPI-008) sits next to pay for requests without an invoice;
 		// cancel-subscription (REQ-SCX-003) ends a subscription.
-		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw'], actual: array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'remoteMonitoringOn', 'remoteMonitoringOff', 'websitePhotoOn', 'websitePhotoOff'], actual: array_column($manifest['actions'], 'id'));
 		$action = $manifest['actions'][0];
 		$this->assertSame('pay', $action['id']);
 		$this->assertSame('endpoint-forward', $action['type']);
@@ -680,7 +694,7 @@ class PortalContributionProviderTest extends TestCase {
 		// Wave-1 customer collections stay first and in order; the two Wave-2
 		// AR surfaces are appended after them, then the subscriptions (REQ-SCX-003).
 		$this->assertSame(
-			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myCustomerLine', 'myContact', 'myBilling'],
+			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myCustomerLine', 'myContact', 'myBilling', 'myConsents'],
 			array_column($customer['collections'], 'id')
 		);
 
@@ -1036,7 +1050,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame('low', $decline['minTrust']);
 
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
-		self::assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw'], actual: array_column($customer['actions'], 'id'));
+		self::assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'remoteMonitoringOn', 'remoteMonitoringOff', 'websitePhotoOn', 'websitePhotoOff'], actual: array_column($customer['actions'], 'id'));
 	}//end testOnlyTheParentManifestCarriesTheDeclineAction()
 
 	/**

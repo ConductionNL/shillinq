@@ -494,6 +494,35 @@
                         "template": "{value} dagen · iDEAL of overmaken"
                     }
                 }
+            },
+            {
+                "id": "myConsents",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Machtigingen en toestemmingen",
+                "listable": false,
+                "fields": [
+                    "remoteMonitoringConsent",
+                    "websitePhotoConsent"
+                ],
+                "fieldConfigs": {
+                    "remoteMonitoringConsent": {
+                        "label": "Meekijken met je warmtepomp op afstand",
+                        "hint": "wij zien storingen en instellingen via de koppeling van de fabrikant, niet wanneer je thuis bent · nodig voor Zeker"
+                    },
+                    "websitePhotoConsent": {
+                        "label": "Foto van je installatie op onze website",
+                        "hint": "alleen de techniek, zonder adres of naam"
+                    }
+                },
+                "rowActions": [
+                    "remoteMonitoringOn",
+                    "remoteMonitoringOff",
+                    "websitePhotoOn",
+                    "websitePhotoOff"
+                ]
             }
         ],
         "actions": [
@@ -560,6 +589,70 @@
                 "fields": [
                     "token"
                 ]
+            },
+            {
+                "id": "remoteMonitoringOn",
+                "label": "Meekijken toestaan",
+                "type": "update",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "remoteMonitoringConsent"
+                ],
+                "set": {
+                    "remoteMonitoringConsent": true
+                }
+            },
+            {
+                "id": "remoteMonitoringOff",
+                "label": "Meekijken stoppen",
+                "type": "update",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "remoteMonitoringConsent"
+                ],
+                "set": {
+                    "remoteMonitoringConsent": false
+                }
+            },
+            {
+                "id": "websitePhotoOn",
+                "label": "Foto toestaan",
+                "type": "update",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "websitePhotoConsent"
+                ],
+                "set": {
+                    "websitePhotoConsent": true
+                }
+            },
+            {
+                "id": "websitePhotoOff",
+                "label": "Foto intrekken",
+                "type": "update",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "websitePhotoConsent"
+                ],
+                "set": {
+                    "websitePhotoConsent": false
+                }
             }
         ],
         "notifications": [],
@@ -795,6 +888,35 @@
                         "type": "detail",
                         "collection": "myBilling",
                         "label": "Betalen en facturen"
+                    }
+                ]
+            },
+            {
+                "id": "consentsOnDetails",
+                "label": "Machtigingen en toestemmingen",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "record": {
+                    "collection": "myConsents"
+                },
+                "blocks": [
+                    {
+                        "type": "detail",
+                        "collection": "myConsents",
+                        "label": "Machtigingen en toestemmingen",
+                        "switches": [
+                            {
+                                "field": "remoteMonitoringConsent",
+                                "on": "remoteMonitoringOn",
+                                "off": "remoteMonitoringOff"
+                            },
+                            {
+                                "field": "websitePhotoConsent",
+                                "on": "websitePhotoOn",
+                                "off": "websitePhotoOff"
+                            }
+                        ]
                     }
                 ]
             }

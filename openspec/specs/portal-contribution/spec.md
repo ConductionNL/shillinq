@@ -471,6 +471,17 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 - THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
 
+### Requirement: A customer turns her consents on or off on her details page
+
+`CustomerMaster` MUST carry `remoteMonitoringConsent` and `websitePhotoConsent`, each a boolean (default false). Shillinq MUST contribute, for the `customer` audience, a collection `myConsents` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only those two fields, each with a label and a `hint`, with the row actions `remoteMonitoringOn`, `remoteMonitoringOff`, `websitePhotoOn` and `websitePhotoOff`: `type: update` actions whose only field is the consent and whose `set` fixes it to true or false. A page `consentsOnDetails` (`detailsSection: true`, `menu: false`, `record: {collection: myConsents}`) MUST show it as a detail card "Permissions and consents" whose `switches` name, per field, the action for on and for off (portaliq draws each as a switch).
+
+#### Scenario: Wilma withdraws the photo consent and gives it again
+- GIVEN Wilma Brands' debtor DEB-2017 has remote monitoring on and the website photo off
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Machtigingen en toestemmingen" with "Meekijken met je warmtepomp op afstand" (aan) and "Foto van je installatie op onze website" (uit), each with its line under it, as board zuidwaard/PtAccount
+- AND turning the photo switch on stores `websitePhotoConsent: true` on her debtor, and turning it off again stores false
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detail switches
+
 ### Requirement: A customer reads since when she is a customer and her customer number
 
 `CustomerMaster` MUST carry `customerNumber` (the number the customer quotes, not the debtor number `customerId`) and `customerSince` (a date). Shillinq MUST contribute, for the `customer` audience, a collection `myCustomerLine` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `customerSince` and `customerNumber`, and a page `customerLineOnDetails` with `detailsSection: true`, `detailsLead: true`, `menu: false` and `record: {collection: myCustomerLine}` whose one text block reads "Customer since {customerSince} · customer number {customerNumber}" with `customerSince` written as month and year (portaliq's `months`). A debtor without either field reads no line.

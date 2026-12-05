@@ -1897,7 +1897,19 @@
         "German": "Duits",
         "French": "Frans",
         "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}",
-        "Best reached": "Liefst bereikbaar"
+        "Best reached": "Liefst bereikbaar",
+        "Permissions and consents": "Machtigingen en toestemmingen",
+        "Remote monitoring of your heat pump": "Meekijken met je warmtepomp op afstand",
+        "we see faults and settings through the manufacturer's link, not when you are at home · needed for Zeker": "wij zien storingen en instellingen via de koppeling van de fabrikant, niet wanneer je thuis bent · nodig voor Zeker",
+        "A photo of your installation on our website": "Foto van je installatie op onze website",
+        "only the technology, without address or name": "alleen de techniek, zonder adres of naam",
+        "Allow remote monitoring": "Meekijken toestaan",
+        "Stop remote monitoring": "Meekijken stoppen",
+        "Allow the photo": "Foto toestaan",
+        "Withdraw the photo": "Foto intrekken",
+        "Remote monitoring": "Meekijken op afstand",
+        "Photo on the website": "Foto op de website",
+        "Customer since": "Klant sinds"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

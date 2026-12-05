@@ -147,6 +147,8 @@
 				"email": "{{cast:wilma.email}}",
 				"telephone": "06 1234 5678",
 				"contactPreference": "overdag per sms, na 18.00 uur bellen",
+				"remoteMonitoringConsent": true,
+				"websitePhotoConsent": false,
 				"administrationId": "ADM-001",
 				"lifecycleState": "active",
 				"address": {

@@ -508,6 +508,69 @@ class PortalContributionProvider {
 		],
 	];
 
+	/**
+	 * The customer's consents, each on or off: her own debtor record, read by
+	 * its id from the customerMasterId claim, with only the two consent fields
+	 * and the four actions that turn them (board zuidwaard/PtAccount,
+	 * Machtigingen en toestemmingen).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CONSENTS_COLLECTION = [
+		'id' => 'myConsents',
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'id',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Permissions and consents',
+		'listable' => false,
+		'fields' => ['remoteMonitoringConsent', 'websitePhotoConsent'],
+		'fieldConfigs' => [
+			'remoteMonitoringConsent' => [
+				'label' => 'Remote monitoring of your heat pump',
+				'hint' => 'we see faults and settings through the manufacturer\'s link, not when you are at home · needed for Zeker',
+			],
+			'websitePhotoConsent' => [
+				'label' => 'A photo of your installation on our website',
+				'hint' => 'only the technology, without address or name',
+			],
+		],
+		'rowActions' => ['remoteMonitoringOn', 'remoteMonitoringOff', 'websitePhotoOn', 'websitePhotoOff'],
+	];
+
+	/**
+	 * The four actions that turn a consent on or off on her own debtor record:
+	 * each writes one field to a value the server fixes (`set`), so the portal
+	 * can change nothing else, on the record the customerMasterId claim names.
+	 *
+	 * @return array<int, array<string, mixed>> The actions.
+	 */
+	private function consentActions(): array {
+		$actions = [];
+		$turns   = [
+			'remoteMonitoring' => ['remoteMonitoringConsent', 'Allow remote monitoring', 'Stop remote monitoring'],
+			'websitePhoto' => ['websitePhotoConsent', 'Allow the photo', 'Withdraw the photo'],
+		];
+		foreach ($turns as $id => [$field, $onLabel, $offLabel]) {
+			foreach (['On' => [true, $onLabel], 'Off' => [false, $offLabel]] as $suffix => [$value, $label]) {
+				$actions[] = [
+					'id' => $id . $suffix,
+					'label' => $label,
+					'type' => 'update',
+					'register' => 'shillinq',
+					'schema' => 'CustomerMaster',
+					'scopeField' => 'id',
+					'scopeClaim' => 'customerMasterId',
+					'minTrust' => 'low',
+					'fields' => [$field],
+					'set' => [$field => $value],
+				];
+			}
+		}
+
+		return $actions;
+	}//end consentActions()
+
 	private const CUSTOMER_MANIFEST = [
 		'label' => 'Orders and invoices',
 		'collections' => [
@@ -989,6 +1052,9 @@ class PortalContributionProvider {
 			$manifest['pages'][] = $this->contactOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::BILLING_COLLECTION;
 			$manifest['pages'][] = $this->billingOnDetails(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::CONSENTS_COLLECTION;
+			$manifest['pages'][] = $this->consentsOnDetails(group: (string)$manifest['label']);
+			$manifest['actions'] = array_merge($manifest['actions'], $this->consentActions());
 		}
 
 		return $this->inReadersLanguage(manifest: $manifest);
@@ -1135,6 +1201,39 @@ class PortalContributionProvider {
 			],
 		];
 	}//end contactOnDetails()
+
+	/**
+	 * Her consents on the portal's details page, each a switch she turns: a
+	 * `detailsSection` page, the record page of `myConsents`, whose detail
+	 * block names the actions for on and off per field.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-turns-her-consents-on-or-off-on-her-details-page
+	 */
+	private function consentsOnDetails(string $group): array {
+		return [
+			'id' => 'consentsOnDetails',
+			'label' => 'Permissions and consents',
+			'group' => $group,
+			'detailsSection' => true,
+			'menu' => false,
+			'record' => ['collection' => 'myConsents'],
+			'blocks' => [
+				[
+					'type' => 'detail',
+					'collection' => 'myConsents',
+					'label' => 'Permissions and consents',
+					'switches' => [
+						['field' => 'remoteMonitoringConsent', 'on' => 'remoteMonitoringOn', 'off' => 'remoteMonitoringOff'],
+						['field' => 'websitePhotoConsent', 'on' => 'websitePhotoOn', 'off' => 'websitePhotoOff'],
+					],
+				],
+			],
+		];
+	}//end consentsOnDetails()
 
 	/**
 	 * How the customer pays and gets invoices, on the portal's details page.

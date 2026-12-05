@@ -8939,7 +8939,24 @@ OC.L10N.register(
         "German": "Duits",
         "French": "Frans",
         "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}",
-        "Best reached": "Liefst bereikbaar"
+        "Best reached": "Liefst bereikbaar",
+        "Permissions and consents": "Machtigingen en toestemmingen",
+        "Remote monitoring of your heat pump": "Meekijken met je warmtepomp op afstand",
+        "we see faults and settings through the manufacturer's link, not when you are at home · needed for Zeker": "wij zien storingen en instellingen via de koppeling van de fabrikant, niet wanneer je thuis bent · nodig voor Zeker",
+        "A photo of your installation on our website": "Foto van je installatie op onze website",
+        "only the technology, without address or name": "alleen de techniek, zonder adres of naam",
+        "Allow remote monitoring": "Meekijken toestaan",
+        "Stop remote monitoring": "Meekijken stoppen",
+        "Allow the photo": "Foto toestaan",
+        "Withdraw the photo": "Foto intrekken",
+        "Remote monitoring": "Meekijken op afstand",
+        "Photo on the website": "Foto op de website",
+        "Customer since": "Klant sinds",
+        "The number the customer quotes when she calls or writes; shown to her in the portal. Not the debtor number (customerId), which keys her invoices.": "Het nummer dat de klant noemt als ze belt of schrijft; ze ziet het in het portaal. Niet het debiteurnummer (customerId), waaronder haar facturen staan.",
+        "The day she became a customer; the portal shows its month and year.": "De dag waarop ze klant werd; het portaal toont de maand en het jaar.",
+        "How and when the customer prefers to be reached, as she put it; shown to her and to whoever calls her.": "Hoe en wanneer de klant het liefst bereikt wordt, in haar eigen woorden; zij ziet het, en wie haar belt ook.",
+        "Whether the customer lets the installer see faults and settings of her heat pump through the manufacturer's link; she turns it on or off in the portal.": "Of de klant de installateur storingen en instellingen van haar warmtepomp laat zien via de koppeling van de fabrikant; ze zet het aan of uit in het portaal.",
+        "Whether the installer may show a photo of her installation on its website, the technology only, without address or name; she turns it on or off in the portal.": "Of de installateur een foto van haar installatie op de website mag tonen, alleen de techniek, zonder adres of naam; ze zet het aan of uit in het portaal."
     },
     "nplurals=2; plural=(n != 1);"
 )
