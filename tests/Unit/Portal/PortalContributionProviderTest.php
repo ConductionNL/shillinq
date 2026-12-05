@@ -227,7 +227,7 @@ class PortalContributionProviderTest extends TestCase {
 			$listable = array_values(array_filter($manifest['collections'], static fn (array $collection): bool => $collection['listable'] === true));
 			$this->assertSame(array_column($listable, 'id'), array_column($listPages, 'id'), $audience);
 			// A collection that is not listable only stands on the details page.
-			$this->assertSame($audience === 'customer' ? ['myCustomerLine', 'myContact', 'myBilling'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
+			$this->assertSame($audience === 'customer' ? ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'] : [], array_values(array_diff(array_column($manifest['collections'], 'id'), array_column($listable, 'id'))), $audience);
 
 
 			$labels = [];
@@ -299,7 +299,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertIsArray($manifest);
 		$this->assertNotSame('Shillinq', $manifest['label']);
 		// pay for invoices, pay-request for requests without one (REQ-SPPI-006, REQ-SPPI-008).
-		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw'], actual: array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'consentOn', 'consentOff'], actual: array_column($manifest['actions'], 'id'));
 		$this->assertSame([], $manifest['notifications']);
 
 		// [schema, scopeField, scopeClaim] per collection id.
@@ -316,6 +316,7 @@ class PortalContributionProviderTest extends TestCase {
 			'myCustomerLine' => ['CustomerMaster', 'id', 'customerMasterId'],
 			'myContact' => ['CustomerMaster', 'id', 'customerMasterId'],
 			'myBilling' => ['CustomerMaster', 'id', 'customerMasterId'],
+			'myConsents' => ['CustomerConsent', 'customerId', 'customerMasterId'],
 		];
 
 		$this->assertSame(array_keys($expected), array_column($manifest['collections'], 'id'));
@@ -327,7 +328,7 @@ class PortalContributionProviderTest extends TestCase {
 			$this->assertSame($scopeField, $collection['scopeField'], $collection['id']);
 			$this->assertSame($scopeClaim, $collection['scopeClaim'], $collection['id']);
 			// The debtor record itself is read on Mijn gegevens, never as a list.
-			$this->assertSame(in_array($collection['id'], ['myCustomerLine', 'myContact', 'myBilling'], true) === false, $collection['listable'], $collection['id']);
+			$this->assertSame(in_array($collection['id'], ['myCustomerLine', 'myContact', 'myBilling', 'myConsents'], true) === false, $collection['listable'], $collection['id']);
 			$this->assertNotSame('', $collection['label'], $collection['id']);
 		}
 
@@ -352,6 +353,46 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertSame(['customerSince'], $page['blocks'][0]['months']);
 
 	}//end testCustomerManifestShape()
+
+	/**
+	 * A customer reads her consents on Mijn gegevens and switches one herself:
+	 * two update actions that write only `state`, the server's value, and only
+	 * on a switchable consent in the other state.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-switches-her-consents-on-her-details-page
+	 */
+	public function testCustomerSwitchesHerConsents(): void {
+		$manifest = $this->provider->getContribution(['audience' => 'customer']);
+		$consents = array_column($manifest['collections'], null, 'id')['myConsents'];
+		$this->assertSame(['title', 'description', 'kind', 'state'], $consents['fields']);
+		$this->assertSame(['consentOn', 'consentOff'], $consents['rowActions']);
+
+		$actions = array_column($manifest['actions'], null, 'id');
+		foreach (['consentOn' => ['on', 'off'], 'consentOff' => ['off', 'on']] as $id => [$to, $from]) {
+			$action = $actions[$id];
+			$this->assertSame('update', $action['type'], $id);
+			$this->assertSame(['CustomerConsent', 'customerId', 'customerMasterId'], [$action['schema'], $action['scopeField'], $action['scopeClaim']], $id);
+			$this->assertSame(['state'], $action['fields'], $id.' writes only the state');
+			$this->assertSame(['state' => $to], $action['set'], $id.' the server sets the value');
+			// A signed mandate (state signed or withdrawn) offers no switch.
+			$this->assertSame(['field' => 'state', 'in' => [$from]], $action['rowWhen'], $id);
+		}
+
+		$page = array_column($manifest['pages'], null, 'id')['consentsOnDetails'];
+		$this->assertTrue($page['detailsSection']);
+		$this->assertFalse($page['menu']);
+		$this->assertSame('myConsents', $page['blocks'][0]['collection']);
+		$this->assertSame('rows', $page['blocks'][0]['display']);
+		$this->assertSame('state', $page['blocks'][0]['statusField']);
+
+		foreach (['supplier', 'accountant', 'parent', 'employer'] as $audience) {
+			$other = $this->provider->getContribution(['audience' => $audience]);
+			$this->assertNotContains('myConsents', array_column($other['collections'], 'id'), $audience);
+		}
+
+	}//end testCustomerSwitchesHerConsents()
 
 	/**
 	 * Wave 2: the ARInvoice + PaymentRequest surfaces are UUID-scoped.
@@ -425,7 +466,7 @@ class PortalContributionProviderTest extends TestCase {
 
 		// pay-request (REQ-SPPI-008) sits next to pay for requests without an invoice;
 		// cancel-subscription (REQ-SCX-003) ends a subscription.
-		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw'], actual: array_column($manifest['actions'], 'id'));
+		$this->assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'consentOn', 'consentOff'], actual: array_column($manifest['actions'], 'id'));
 		$action = $manifest['actions'][0];
 		$this->assertSame('pay', $action['id']);
 		$this->assertSame('endpoint-forward', $action['type']);
@@ -680,7 +721,7 @@ class PortalContributionProviderTest extends TestCase {
 		// Wave-1 customer collections stay first and in order; the two Wave-2
 		// AR surfaces are appended after them, then the subscriptions (REQ-SCX-003).
 		$this->assertSame(
-			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myCustomerLine', 'myContact', 'myBilling'],
+			['invoices', 'projectInvoices', 'quotes', 'salesOrders', 'contracts', 'salesInvoices', 'paymentRequests', 'requestPayments', 'subscriptions', 'myCustomerLine', 'myContact', 'myBilling', 'myConsents'],
 			array_column($customer['collections'], 'id')
 		);
 
@@ -1036,7 +1077,7 @@ class PortalContributionProviderTest extends TestCase {
 		self::assertSame('low', $decline['minTrust']);
 
 		$customer = $this->provider->getContribution(self::CUSTOMER_SUBJECT);
-		self::assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw'], actual: array_column($customer['actions'], 'id'));
+		self::assertSame(expected: ['pay', 'pay-request', 'cancel-subscription', 'withdraw', 'consentOn', 'consentOff'], actual: array_column($customer['actions'], 'id'));
 	}//end testOnlyTheParentManifestCarriesTheDeclineAction()
 
 	/**

@@ -537,6 +537,7 @@
         "Settlement Mode": "Afhandelmodus",
         "Settlement reference": "Afwikkelingsreferentie",
         "Share": "Aandeel",
+        "Signed": "Ondertekend",
         "Skipped Count": "Aantal overgeslagen",
         "Source": "Bron",
         "Source Account": "Bronrekening",
@@ -1052,6 +1053,7 @@
         "Reason for rejecting": "Reden van afwijzen",
         "App told at": "App ingelicht op",
         "Callback problem": "Probleem met terugmelding",
+        "Withdrawn": "Ingetrokken",
         "Withdrawn at": "Ingetrokken op",
         "Reason for withdrawing": "Reden van intrekken",
         "Contact person": "Contactpersoon",
@@ -1897,7 +1899,11 @@
         "German": "Duits",
         "French": "Frans",
         "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}",
-        "Best reached": "Liefst bereikbaar"
+        "Best reached": "Liefst bereikbaar",
+        "Permissions and consents": "Machtigingen en toestemmingen",
+        "Off": "Uit",
+        "Turn on": "Aanzetten",
+        "Turn off": "Uitzetten"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

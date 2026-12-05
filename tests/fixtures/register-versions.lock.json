@@ -280,6 +280,10 @@
         {
             "appVersion": "0.5.34-unstable.20261205140326",
             "versionsSha256": "2f69380afc321304b85467b7a623d11df49801bcfa7ab5229a086edb9206f59f"
+        },
+        {
+            "appVersion": "0.5.35-unstable.20261205141218",
+            "versionsSha256": "d80558b91ec13500039678da8f0981fe23ce43e6a413e301c2219c38459295bf"
         }
     ],
     "versions": {
@@ -427,6 +431,7 @@
         "schema:CreditNote": "0.1.0",
         "schema:CreditScore": "0.1.0",
         "schema:CurrencyBalance": "0.1.0",
+        "schema:CustomerConsent": "0.1.0",
         "schema:CustomerMaster": "0.7.0",
         "schema:DBAEvidenceDossier": "0.1.0",
         "schema:DBAIntake": "0.1.0",

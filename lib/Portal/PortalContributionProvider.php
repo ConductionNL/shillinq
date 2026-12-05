@@ -508,6 +508,77 @@ class PortalContributionProvider {
 		],
 	];
 
+	/**
+	 * What the customer allowed Zuidwaard: her own CustomerConsent objects,
+	 * scoped by the customerMasterId claim, as rows with a state pill and the
+	 * switch for a consent she turns on and off herself (board
+	 * zuidwaard/PtAccount 'Machtigingen en toestemmingen').
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CONSENTS_COLLECTION = [
+		'id' => 'myConsents',
+		'register' => 'shillinq',
+		'schema' => 'CustomerConsent',
+		'scopeField' => 'customerId',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Permissions and consents',
+		'listable' => false,
+		'fields' => ['title', 'description', 'kind', 'state'],
+		'rowActions' => ['consentOn', 'consentOff'],
+		'fieldConfigs' => [
+			'state' => [
+				'valueLabels' => [
+					'on' => 'On',
+					'off' => 'Off',
+					'signed' => 'Signed',
+					'withdrawn' => 'Withdrawn',
+				],
+			],
+		],
+	];
+
+	/**
+	 * The two switches of a consent: each writes only `state`, to the value
+	 * the server sets, and only on a switchable consent in the other state.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const CONSENT_ACTIONS = [
+		[
+			'id' => 'consentOn',
+			'type' => 'update',
+			'label' => 'Turn on',
+			'register' => 'shillinq',
+			'schema' => 'CustomerConsent',
+			'scopeField' => 'customerId',
+			'scopeClaim' => 'customerMasterId',
+			'minTrust' => 'low',
+			'fields' => ['state'],
+			'set' => ['state' => 'on'],
+			'rowWhen' => [
+				'field' => 'state',
+				'in' => ['off'],
+			],
+		],
+		[
+			'id' => 'consentOff',
+			'type' => 'update',
+			'label' => 'Turn off',
+			'register' => 'shillinq',
+			'schema' => 'CustomerConsent',
+			'scopeField' => 'customerId',
+			'scopeClaim' => 'customerMasterId',
+			'minTrust' => 'low',
+			'fields' => ['state'],
+			'set' => ['state' => 'off'],
+			'rowWhen' => [
+				'field' => 'state',
+				'in' => ['on'],
+			],
+		],
+	];
+
 	private const CUSTOMER_MANIFEST = [
 		'label' => 'Orders and invoices',
 		'collections' => [
@@ -989,6 +1060,9 @@ class PortalContributionProvider {
 			$manifest['pages'][] = $this->contactOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::BILLING_COLLECTION;
 			$manifest['pages'][] = $this->billingOnDetails(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::CONSENTS_COLLECTION;
+			$manifest['actions'] = array_merge($manifest['actions'], self::CONSENT_ACTIONS);
+			$manifest['pages'][] = $this->consentsOnDetails(group: (string)$manifest['label']);
 		}
 
 		return $this->inReadersLanguage(manifest: $manifest);
@@ -1166,6 +1240,46 @@ class PortalContributionProvider {
 			],
 		];
 	}//end billingOnDetails()
+
+	/**
+	 * What the customer allowed, on the portal's details page.
+	 *
+	 * A `detailsSection` page: her consents as rows, each with its state and,
+	 * for one she switches herself, the switch to the other state.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-switches-her-consents-on-her-details-page
+	 */
+	private function consentsOnDetails(string $group): array {
+		return [
+			'id' => 'consentsOnDetails',
+			'label' => 'Permissions and consents',
+			'group' => $group,
+			'detailsSection' => true,
+			'menu' => false,
+			'blocks' => [
+				[
+					'type' => 'collection',
+					'collection' => 'myConsents',
+					'label' => 'Permissions and consents',
+					'display' => 'rows',
+					'titleFields' => ['title'],
+					'subtitleField' => 'description',
+					'statusField' => 'state',
+					'statusTones' => [
+						'on' => 'success',
+						'signed' => 'success',
+						'off' => 'neutral',
+						'withdrawn' => 'neutral',
+					],
+					'hideWhenEmpty' => true,
+				],
+			],
+		];
+	}//end consentsOnDetails()
 
 	/**
 	 * One page per collection, under the audience's menu group.

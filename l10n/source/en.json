@@ -6784,7 +6784,11 @@
         "German": "German",
         "French": "French",
         "Customer since {customerSince} · customer number {customerNumber}": "Customer since {customerSince} · customer number {customerNumber}",
-        "Best reached": "Best reached"
+        "Best reached": "Best reached",
+        "Permissions and consents": "Permissions and consents",
+        "Off": "Off",
+        "Turn on": "Turn on",
+        "Turn off": "Turn off"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

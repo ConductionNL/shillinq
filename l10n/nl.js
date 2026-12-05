@@ -8939,7 +8939,11 @@ OC.L10N.register(
         "German": "Duits",
         "French": "Frans",
         "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}",
-        "Best reached": "Liefst bereikbaar"
+        "Best reached": "Liefst bereikbaar",
+        "Permissions and consents": "Machtigingen en toestemmingen",
+        "Off": "Uit",
+        "Turn on": "Aanzetten",
+        "Turn off": "Uitzetten"
     },
     "nplurals=2; plural=(n != 1);"
 )

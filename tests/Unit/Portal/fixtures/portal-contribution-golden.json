@@ -494,6 +494,35 @@
                         "template": "{value} dagen · iDEAL of overmaken"
                     }
                 }
+            },
+            {
+                "id": "myConsents",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "label": "Machtigingen en toestemmingen",
+                "listable": false,
+                "fields": [
+                    "title",
+                    "description",
+                    "kind",
+                    "state"
+                ],
+                "rowActions": [
+                    "consentOn",
+                    "consentOff"
+                ],
+                "fieldConfigs": {
+                    "state": {
+                        "valueLabels": {
+                            "on": "Aan",
+                            "off": "Uit",
+                            "signed": "Ondertekend",
+                            "withdrawn": "Ingetrokken"
+                        }
+                    }
+                }
             }
         ],
         "actions": [
@@ -560,6 +589,50 @@
                 "fields": [
                     "token"
                 ]
+            },
+            {
+                "id": "consentOn",
+                "type": "update",
+                "label": "Aanzetten",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "state"
+                ],
+                "set": {
+                    "state": "on"
+                },
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "off"
+                    ]
+                }
+            },
+            {
+                "id": "consentOff",
+                "type": "update",
+                "label": "Uitzetten",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "state"
+                ],
+                "set": {
+                    "state": "off"
+                },
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "on"
+                    ]
+                }
             }
         ],
         "notifications": [],
@@ -795,6 +868,33 @@
                         "type": "detail",
                         "collection": "myBilling",
                         "label": "Betalen en facturen"
+                    }
+                ]
+            },
+            {
+                "id": "consentsOnDetails",
+                "label": "Machtigingen en toestemmingen",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myConsents",
+                        "label": "Machtigingen en toestemmingen",
+                        "display": "rows",
+                        "titleFields": [
+                            "title"
+                        ],
+                        "subtitleField": "description",
+                        "statusField": "state",
+                        "statusTones": {
+                            "on": "success",
+                            "signed": "success",
+                            "off": "neutral",
+                            "withdrawn": "neutral"
+                        },
+                        "hideWhenEmpty": true
                     }
                 ]
             }
