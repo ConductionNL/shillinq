@@ -126,9 +126,15 @@
       `tests/Unit/Settings/UrenDomainSubjectLinkTest.php` together with the
       fragment (`design.md` section 4), so the suite never asserts a field the
       register no longer has.
-- [ ] 5.3 Update the four affected specs: `invoice-from-time-and-expense`,
+- [x] 5.3 Update the four affected specs: `invoice-from-time-and-expense`,
       `time-expense-invoice-intake`, `wbso-uren-tagging-and-export`,
       `zzp-urencriterium-tracker`.
+  - Delta specs added (5 Dec 2026): invoicing of ticked humaniq hours as
+    built in 4.3 (REQ-H2H-IFT-001), the pipelinq intake staying on
+    `UrenRegistratie` until the 4.4/4.5 cutover (REQ-H2H-TII-001), and the
+    side-by-side proof that gates each statutory cutover (REQ-H2H-WBSO-001,
+    REQ-H2H-URC-001). When 4.4/4.5 cut over, those two requirements are
+    amended to name humaniq as the source.
 
 ## 6. Degrade honestly without humaniq
 
