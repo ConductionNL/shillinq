@@ -8961,6 +8961,12 @@
         "Contact details": "Contactgegevens",
         "German": "Duits",
         "French": "Frans",
+        "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}",
+        "Best reached": "Liefst bereikbaar",
+        "Permissions and consents": "Machtigingen en toestemmingen",
+        "Off": "Uit",
+        "Turn on": "Aanzetten",
+        "Turn off": "Uitzetten",
         "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
         "{count} invoices are open.": "{count} facturen staan open."
     },

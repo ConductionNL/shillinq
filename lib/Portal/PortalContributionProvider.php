@@ -434,7 +434,7 @@ class PortalContributionProvider {
 	 */
 	/**
 	 * How Zuidwaard reaches the customer: the name, e-mail address, phone,
-	 * address and language on her own debtor record, read by its id from the
+	 * how she is best reached, address and language on her own debtor record, read by its id from the
 	 * customerMasterId claim (board zuidwaard/PtAccount 'Contact').
 	 *
 	 * @var array<string, mixed>
@@ -447,11 +447,12 @@ class PortalContributionProvider {
 		'scopeClaim' => 'customerMasterId',
 		'label' => 'Contact details',
 		'listable' => false,
-		'fields' => ['legalName', 'email', 'telephone', 'address', 'language'],
+		'fields' => ['legalName', 'email', 'telephone', 'contactPreference', 'address', 'language'],
 		'fieldConfigs' => [
 			'legalName' => ['label' => 'Name'],
 			'email' => ['label' => 'Email address'],
 			'telephone' => ['label' => 'Telephone'],
+			'contactPreference' => ['label' => 'Best reached'],
 			'address' => [
 				'label' => 'Address',
 				'format' => 'address',
@@ -466,6 +467,24 @@ class PortalContributionProvider {
 				],
 			],
 		],
+	];
+
+	/**
+	 * Since when she is a customer and her customer number: her own debtor
+	 * record, read by its id from the customerMasterId claim, and only those
+	 * two fields (board zuidwaard/PtAccount, the line under Mijn gegevens).
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CUSTOMER_LINE_COLLECTION = [
+		'id' => 'myCustomerLine',
+		'register' => 'shillinq',
+		'schema' => 'CustomerMaster',
+		'scopeField' => 'id',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Customer number',
+		'listable' => false,
+		'fields' => ['customerSince', 'customerNumber'],
 	];
 
 	/**
@@ -498,6 +517,77 @@ class PortalContributionProvider {
 			'paymentTermDays' => [
 				'label' => 'Payment term',
 				'template' => '{value} days · iDEAL or bank transfer',
+			],
+		],
+	];
+
+	/**
+	 * What the customer allowed Zuidwaard: her own CustomerConsent objects,
+	 * scoped by the customerMasterId claim, as rows with a state pill and the
+	 * switch for a consent she turns on and off herself (board
+	 * zuidwaard/PtAccount 'Machtigingen en toestemmingen').
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const CONSENTS_COLLECTION = [
+		'id' => 'myConsents',
+		'register' => 'shillinq',
+		'schema' => 'CustomerConsent',
+		'scopeField' => 'customerId',
+		'scopeClaim' => 'customerMasterId',
+		'label' => 'Permissions and consents',
+		'listable' => false,
+		'fields' => ['title', 'description', 'kind', 'state'],
+		'rowActions' => ['consentOn', 'consentOff'],
+		'fieldConfigs' => [
+			'state' => [
+				'valueLabels' => [
+					'on' => 'On',
+					'off' => 'Off',
+					'signed' => 'Signed',
+					'withdrawn' => 'Withdrawn',
+				],
+			],
+		],
+	];
+
+	/**
+	 * The two switches of a consent: each writes only `state`, to the value
+	 * the server sets, and only on a switchable consent in the other state.
+	 *
+	 * @var array<int, array<string, mixed>>
+	 */
+	private const CONSENT_ACTIONS = [
+		[
+			'id' => 'consentOn',
+			'type' => 'update',
+			'label' => 'Turn on',
+			'register' => 'shillinq',
+			'schema' => 'CustomerConsent',
+			'scopeField' => 'customerId',
+			'scopeClaim' => 'customerMasterId',
+			'minTrust' => 'low',
+			'fields' => ['state'],
+			'set' => ['state' => 'on'],
+			'rowWhen' => [
+				'field' => 'state',
+				'in' => ['off'],
+			],
+		],
+		[
+			'id' => 'consentOff',
+			'type' => 'update',
+			'label' => 'Turn off',
+			'register' => 'shillinq',
+			'schema' => 'CustomerConsent',
+			'scopeField' => 'customerId',
+			'scopeClaim' => 'customerMasterId',
+			'minTrust' => 'low',
+			'fields' => ['state'],
+			'set' => ['state' => 'off'],
+			'rowWhen' => [
+				'field' => 'state',
+				'in' => ['on'],
 			],
 		],
 	];
@@ -979,10 +1069,15 @@ class PortalContributionProvider {
 		$manifest['pages'] = $this->pagesFor(collections: $manifest['collections'], group: (string)$manifest['label']);
 		if ($audience === 'customer') {
 			$manifest['pages'][] = $this->invoicesOnOverview(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::CUSTOMER_LINE_COLLECTION;
+			$manifest['pages'][] = $this->customerLineOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::CONTACT_COLLECTION;
 			$manifest['pages'][] = $this->contactOnDetails(group: (string)$manifest['label']);
 			$manifest['collections'][] = self::BILLING_COLLECTION;
 			$manifest['pages'][] = $this->billingOnDetails(group: (string)$manifest['label']);
+			$manifest['collections'][] = self::CONSENTS_COLLECTION;
+			$manifest['actions'] = array_merge($manifest['actions'], self::CONSENT_ACTIONS);
+			$manifest['pages'][] = $this->consentsOnDetails(group: (string)$manifest['label']);
 		}
 
 		return $this->inReadersLanguage(manifest: $manifest);
@@ -1071,6 +1166,38 @@ class PortalContributionProvider {
 	}//end invoicesOnOverview()
 
 	/**
+	 * The line that opens the portal's details page: since when she is a
+	 * customer and her customer number. A `detailsSection` page that leads
+	 * (`detailsLead`), the record page of `myCustomerLine`; a sentence whose
+	 * field is empty is left out by portaliq, so a debtor without either
+	 * reads no line.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-reads-since-when-she-is-a-customer-and-her-customer-number
+	 */
+	private function customerLineOnDetails(string $group): array {
+		return [
+			'id' => 'customerLineOnDetails',
+			'label' => 'Customer number',
+			'group' => $group,
+			'detailsSection' => true,
+			'detailsLead' => true,
+			'menu' => false,
+			'record' => ['collection' => 'myCustomerLine'],
+			'blocks' => [
+				[
+					'type' => 'richText',
+					'template' => 'Customer since {customerSince} · customer number {customerNumber}',
+					'months' => ['customerSince'],
+				],
+			],
+		];
+	}//end customerLineOnDetails()
+
+	/**
 	 * How Zuidwaard reaches the customer, on the portal's details page: a
 	 * `detailsSection` page, the record page of `myContact`.
 	 *
@@ -1128,6 +1255,52 @@ class PortalContributionProvider {
 			],
 		];
 	}//end billingOnDetails()
+
+	/**
+	 * What the customer allowed, on the portal's details page.
+	 *
+	 * A `detailsSection` page: her consents as rows, each with its state and,
+	 * for one she switches herself, the switch to the other state.
+	 *
+	 * @param string $group The menu heading of the customer's pages.
+	 *
+	 * @return array<string, mixed> The page.
+	 *
+	 * @spec openspec/specs/portal-contribution/spec.md#requirement-a-customer-switches-her-consents-on-her-details-page
+	 */
+	private function consentsOnDetails(string $group): array {
+		return [
+			'id' => 'consentsOnDetails',
+			'label' => 'Permissions and consents',
+			'group' => $group,
+			'detailsSection' => true,
+			'menu' => false,
+			'blocks' => [
+				[
+					'type' => 'collection',
+					'collection' => 'myConsents',
+					'label' => 'Permissions and consents',
+					'display' => 'rows',
+					'titleFields' => ['title'],
+					'subtitleField' => 'description',
+					'statusField' => 'state',
+					// A consent she switches herself reads as a switch; the
+					// signed mandate keeps its pill (portaliq rows-switch).
+					'switchValues' => [
+						'on' => 'on',
+						'off' => 'off',
+					],
+					'statusTones' => [
+						'on' => 'success',
+						'signed' => 'success',
+						'off' => 'neutral',
+						'withdrawn' => 'neutral',
+					],
+					'hideWhenEmpty' => true,
+				],
+			],
+		];
+	}//end consentsOnDetails()
 
 	/**
 	 * One page per collection, under the audience's menu group.

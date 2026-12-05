@@ -419,6 +419,19 @@
                 }
             },
             {
+                "id": "myCustomerLine",
+                "register": "shillinq",
+                "schema": "CustomerMaster",
+                "scopeField": "id",
+                "scopeClaim": "customerMasterId",
+                "label": "Klantnummer",
+                "listable": false,
+                "fields": [
+                    "customerSince",
+                    "customerNumber"
+                ]
+            },
+            {
                 "id": "myContact",
                 "register": "shillinq",
                 "schema": "CustomerMaster",
@@ -430,6 +443,7 @@
                     "legalName",
                     "email",
                     "telephone",
+                    "contactPreference",
                     "address",
                     "language"
                 ],
@@ -442,6 +456,9 @@
                     },
                     "telephone": {
                         "label": "Telefoon"
+                    },
+                    "contactPreference": {
+                        "label": "Liefst bereikbaar"
                     },
                     "address": {
                         "label": "Adres",
@@ -487,6 +504,35 @@
                     "paymentTermDays": {
                         "label": "Betaaltermijn",
                         "template": "{value} dagen · iDEAL of overmaken"
+                    }
+                }
+            },
+            {
+                "id": "myConsents",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "label": "Machtigingen en toestemmingen",
+                "listable": false,
+                "fields": [
+                    "title",
+                    "description",
+                    "kind",
+                    "state"
+                ],
+                "rowActions": [
+                    "consentOn",
+                    "consentOff"
+                ],
+                "fieldConfigs": {
+                    "state": {
+                        "valueLabels": {
+                            "on": "Aan",
+                            "off": "Uit",
+                            "signed": "Ondertekend",
+                            "withdrawn": "Ingetrokken"
+                        }
                     }
                 }
             }
@@ -555,6 +601,50 @@
                 "fields": [
                     "token"
                 ]
+            },
+            {
+                "id": "consentOn",
+                "type": "update",
+                "label": "Aanzetten",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "state"
+                ],
+                "set": {
+                    "state": "on"
+                },
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "off"
+                    ]
+                }
+            },
+            {
+                "id": "consentOff",
+                "type": "update",
+                "label": "Uitzetten",
+                "register": "shillinq",
+                "schema": "CustomerConsent",
+                "scopeField": "customerId",
+                "scopeClaim": "customerMasterId",
+                "minTrust": "low",
+                "fields": [
+                    "state"
+                ],
+                "set": {
+                    "state": "off"
+                },
+                "rowWhen": {
+                    "field": "state",
+                    "in": [
+                        "on"
+                    ]
+                }
             }
         ],
         "notifications": [],
@@ -740,6 +830,26 @@
                 ]
             },
             {
+                "id": "customerLineOnDetails",
+                "label": "Klantnummer",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "detailsLead": true,
+                "menu": false,
+                "record": {
+                    "collection": "myCustomerLine"
+                },
+                "blocks": [
+                    {
+                        "type": "richText",
+                        "template": "Klant sinds {customerSince} · klantnummer {customerNumber}",
+                        "months": [
+                            "customerSince"
+                        ]
+                    }
+                ]
+            },
+            {
                 "id": "contactOnDetails",
                 "label": "Contactgegevens",
                 "group": "Bestellingen en facturen",
@@ -770,6 +880,37 @@
                         "type": "detail",
                         "collection": "myBilling",
                         "label": "Betalen en facturen"
+                    }
+                ]
+            },
+            {
+                "id": "consentsOnDetails",
+                "label": "Machtigingen en toestemmingen",
+                "group": "Bestellingen en facturen",
+                "detailsSection": true,
+                "menu": false,
+                "blocks": [
+                    {
+                        "type": "collection",
+                        "collection": "myConsents",
+                        "label": "Machtigingen en toestemmingen",
+                        "display": "rows",
+                        "titleFields": [
+                            "title"
+                        ],
+                        "subtitleField": "description",
+                        "statusField": "state",
+                        "switchValues": {
+                            "on": "on",
+                            "off": "off"
+                        },
+                        "statusTones": {
+                            "on": "success",
+                            "signed": "success",
+                            "off": "neutral",
+                            "withdrawn": "neutral"
+                        },
+                        "hideWhenEmpty": true
                     }
                 ]
             }

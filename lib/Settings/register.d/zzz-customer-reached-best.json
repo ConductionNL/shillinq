@@ -1,0 +1,27 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "customer-reached-best",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives CustomerMaster how the customer prefers to be reached, in her own words, for the row 'Liefst bereikbaar' in Contact on Mijn gegevens (board zuidwaard/PtAccount). Moves CustomerMaster to 0.7.0; named so it sorts after zzz-customer-number-and-since, which set 0.6.0.",
+    "spec": "openspec/specs/portal-contribution/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "CustomerMaster": {
+        "version": "0.7.0",
+        "properties": {
+          "contactPreference": {
+            "type": "string",
+            "maxLength": 200,
+            "nullable": true,
+            "title": "Best reached",
+            "description": "How and when the customer prefers to be reached, as she put it; shown to her and to whoever calls her.",
+            "example": "overdag per sms, na 18.00 uur bellen"
+          }
+        }
+      }
+    }
+  }
+}

@@ -142,6 +142,7 @@
                     "CreditNote",
                     "CreditScore",
                     "CurrencyBalance",
+                    "CustomerConsent",
                     "CustomerMaster",
                     "DBAEvidenceDossier",
                     "DBAIntake",

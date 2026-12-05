@@ -463,10 +463,32 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` 
 
 ### Requirement: A customer reads how she is reached on her details page
 
-Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
+Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `contactPreference` ("Best reached", how she prefers to be reached in her own words), `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
 
 #### Scenario: Wilma reads her contact details under Mijn gegevens
-- GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, Dijkweg 14 in Zuiddrecht and language nl
+- GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, "overdag per sms, na 18.00 uur bellen", Dijkweg 14 in Zuiddrecht and language nl
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
-- THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
+- THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
+
+### Requirement: A customer reads since when she is a customer and her customer number
+
+`CustomerMaster` MUST carry `customerNumber` (the number the customer quotes, not the debtor number `customerId`) and `customerSince` (a date). Shillinq MUST contribute, for the `customer` audience, a collection `myCustomerLine` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `customerSince` and `customerNumber`, and a page `customerLineOnDetails` with `detailsSection: true`, `detailsLead: true`, `menu: false` and `record: {collection: myCustomerLine}` whose one text block reads "Customer since {customerSince} · customer number {customerNumber}" with `customerSince` written as month and year (portaliq's `months`). A debtor without either field reads no line.
+
+#### Scenario: Wilma reads the line under Mijn gegevens
+- GIVEN Wilma Brands' debtor DEB-2017 holds customer number K-2024-0388 and customer since 12 June 2024
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" right under the heading, as board zuidwaard/PtAccount
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detailsLead
+
+### Requirement: A customer switches her consents on her details page
+
+Shillinq MUST contribute, for the `customer` audience, a collection `myConsents` on her own `CustomerConsent` objects (scope field `customerId`, claim `customerMasterId`, not listable) projecting `title`, `description`, `kind` and `state`, a page `consentsOnDetails` with `detailsSection: true` and `menu: false` that shows them as rows with the state as a pill, and two `type: update` row actions, `consentOn` and `consentOff`, that write only `state`, take its value from the server (`set`) and are offered only on a consent in the other state (`rowWhen` `off` resp. `on`). A signed mandate (state `signed`) offers no switch.
+
+#### Scenario: Wilma turns on the photo of her installation
+- GIVEN Wilma Brands has the signed ISDE mandate, looking along with her heat pump switched on and the photo of her installation on the website switched off
+- WHEN she opens Mijn gegevens in Mijn Zuidwaard
+- THEN she reads "Machtigingen en toestemmingen" with the three, "Getekend"/"Ondertekend" on the mandate without a button, "Aan" with "Uitzetten" on looking along and "Uit" with "Aanzetten" on the photo, as board zuidwaard/PtAccount
+- AND after "Aanzetten" the photo row reads "Aan" with "Uitzetten", and the change is stored on her CustomerConsent
+- AND another customer's consent cannot be switched (the update re-checks the scope)
+- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
