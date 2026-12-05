@@ -1,0 +1,147 @@
+<?php
+
+/**
+ * Validation of rendered files against the real OECD schema sets.
+ *
+ * @category Tests
+ * @package  OCA\Shillinq\Tests\Unit\Service\Cbcr
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.1
+ * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.2
+ * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
+ */
+
+declare(strict_types=1);
+
+// phpcs:disable CustomSniffs.Functions.NamedParameters
+
+namespace OCA\Shillinq\Tests\Unit\Service\Cbcr;
+
+use OCA\Shillinq\Service\Cbcr\CbcXmlDocument;
+use OCA\Shillinq\Service\Cbcr\CbcXsdSet;
+use OCA\Shillinq\Service\Cbcr\GirRecordLookup;
+use OCA\Shillinq\Service\Cbcr\GirXmlBuilder;
+use OCA\Shillinq\Service\Cbcr\GirXmlDocument;
+use OCA\Shillinq\Service\Cbcr\OecdXsdFolders;
+use OCP\IAppConfig;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\UsesClass;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The OECD sets are not bundled (task 2.1), so these tests read them from the
+ * folder named by the environment variable SHILLINQ_OECD_XSD_FOLDER, laid out
+ * as the admin-set schema folder (oecd-cbc-v2.0/ and oecd-gir-2025-01/, or the
+ * files directly). Without it every test is skipped.
+ */
+#[CoversClass(CbcXmlDocument::class)]
+#[CoversClass(GirXmlDocument::class)]
+#[UsesClass(CbcXsdSet::class)]
+#[UsesClass(OecdXsdFolders::class)]
+#[UsesClass(GirXmlBuilder::class)]
+#[UsesClass(GirRecordLookup::class)]
+final class OecdRealXsdTest extends TestCase {
+
+	/**
+	 * The schema folders, through the same lookup the app uses.
+	 *
+	 * @return OecdXsdFolders
+	 */
+	private function folders(): OecdXsdFolders {
+		$folder = (string)getenv('SHILLINQ_OECD_XSD_FOLDER');
+		if ($folder === '') {
+			self::markTestSkipped('SHILLINQ_OECD_XSD_FOLDER does not name a folder holding the OECD schema sets.');
+		}
+
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn($folder);
+
+		return new OecdXsdFolders($config, sys_get_temp_dir() . '/no-bundled-oecd-sets');
+	}//end folders()
+
+	/**
+	 * The CbC set from the folder, skipped when it is not there.
+	 *
+	 * @return CbcXsdSet
+	 */
+	private function cbcSet(): CbcXsdSet {
+		$set = $this->folders()->cbc();
+		if ($set->isBundled() === false) {
+			self::markTestSkipped('The folder holds no ' . CbcXsdSet::MAIN_XSD . '.');
+		}
+
+		return $set;
+	}//end cbcSet()
+
+	/**
+	 * The validation errors as one readable string.
+	 *
+	 * @param array{errors:array<int,array{line:int,element:string,message:string}>} $result The validation.
+	 *
+	 * @return string
+	 */
+	private static function errors(array $result): string {
+		return implode("\n", array_map(static fn (array $e): string => $e['line'] . ' ' . $e['element'] . ' ' . trim($e['message']), $result['errors']));
+	}//end errors()
+
+	/**
+	 * The Voorbeeld 2026 report is a valid CbC v2.0 file.
+	 *
+	 * @return void
+	 */
+	public function testTheVoorbeeldReportIsAValidCbcFile(): void {
+		$set    = $this->cbcSet();
+		$result = (new CbcXmlDocument($set))->validate((new CbcXmlDocument($set))->render(CbcXmlDocumentTest::file()));
+
+		self::assertTrue($result['valid'], self::errors($result));
+		self::assertSame('urn:oecd:ties:cbc:v2', $set->targetNamespace());
+	}//end testTheVoorbeeldReportIsAValidCbcFile()
+
+	/**
+	 * An entity without an address country fails the real schema.
+	 *
+	 * @return void
+	 */
+	public function testAMissingAddressCountryFails(): void {
+		$set  = $this->cbcSet();
+		$file = CbcXmlDocumentTest::file();
+		$file['entities'][0]['address']['country'] = '';
+		$result = (new CbcXmlDocument($set))->validate((new CbcXmlDocument($set))->render($file));
+
+		self::assertFalse($result['valid']);
+		self::assertStringContainsString('CountryCode', self::errors($result));
+	}//end testAMissingAddressCountryFails()
+
+	/**
+	 * A one-jurisdiction correction (CBC402, OECD2 with CorrDocRefId) is a valid file.
+	 *
+	 * @return void
+	 */
+	public function testAOneJurisdictionCorrectionIsAValidCbcFile(): void {
+		$set  = $this->cbcSet();
+		$file = CbcXmlDocumentTest::file();
+		$file['correction'] = [
+			'previousDocRefIds' => [
+				'reporting-entity:cbc-2026' => 'NL2025001234567-old-1',
+				'sum-nl' => 'NL2025001234567-old-2',
+				'sum-de' => 'NL2025001234567-old-3',
+			],
+			'changed' => ['sum-de'],
+		];
+		$xml    = (new CbcXmlDocument($set))->render($file);
+		$result = (new CbcXmlDocument($set))->validate($xml);
+
+		self::assertTrue($result['valid'], self::errors($result));
+		self::assertStringContainsString('CBC402', $xml);
+		self::assertStringContainsString('NL2025001234567-old-3', $xml);
+	}//end testAOneJurisdictionCorrectionIsAValidCbcFile()
+}//end class
