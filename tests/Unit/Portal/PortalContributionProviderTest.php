@@ -233,8 +233,14 @@ class PortalContributionProviderTest extends TestCase {
 			$labels = [];
 			foreach ($listPages as $page) {
 				$this->assertSame($group, $page['group'], $page['id']);
+				// A collection with papers lists them under its detail.
+				$papers = [];
+				if ($page['id'] === 'salesInvoices' && in_array($audience, ['customer', 'parent', 'employer'], true) === true) {
+					$papers = [['type' => 'documents', 'collection' => $page['id'], 'label' => 'Documenten']];
+				}
+
 				$this->assertSame(
-					[['type' => 'collection', 'collection' => $page['id']], ['type' => 'detail', 'collection' => $page['id']]],
+					array_merge([['type' => 'collection', 'collection' => $page['id']], ['type' => 'detail', 'collection' => $page['id']]], $papers),
 					$page['blocks']
 				);
 				$labels[] = $page['label'];

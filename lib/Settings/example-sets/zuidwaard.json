@@ -411,6 +411,18 @@
 			"key": "zw-factuur-wilma-aanbetaling",
 			"register": "shillinq",
 			"schema": "ARInvoice",
+			"files": [
+				{
+					"path": "zuidwaard/Factuur VF-2026-0288.pdf",
+					"title": "Factuur VF-2026-0288",
+					"share": true
+				},
+				{
+					"path": "zuidwaard/Betaalbewijs aanbetaling VF-2026-0288.pdf",
+					"title": "Betaalbewijs aanbetaling VF-2026-0288",
+					"share": true
+				}
+			],
 			"data": {
 				"invoiceNumber": "VF-2026-0288",
 				"invoiceType": "standard",
@@ -448,6 +460,13 @@
 			"key": "zw-factuur-wilma-thermostaat",
 			"register": "shillinq",
 			"schema": "ARInvoice",
+			"files": [
+				{
+					"path": "zuidwaard/Factuur VF-2026-0318.pdf",
+					"title": "Factuur VF-2026-0318",
+					"share": true
+				}
+			],
 			"data": {
 				"invoiceNumber": "VF-2026-0318",
 				"invoiceType": "standard",
