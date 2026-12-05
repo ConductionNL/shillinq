@@ -6783,7 +6783,8 @@
         "Contact details": "Contact details",
         "German": "German",
         "French": "French",
-        "Customer since {customerSince} · customer number {customerNumber}": "Customer since {customerSince} · customer number {customerNumber}"
+        "Customer since {customerSince} · customer number {customerNumber}": "Customer since {customerSince} · customer number {customerNumber}",
+        "Best reached": "Best reached"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

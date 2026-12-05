@@ -8938,7 +8938,8 @@ OC.L10N.register(
         "Contact details": "Contactgegevens",
         "German": "Duits",
         "French": "Frans",
-        "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}"
+        "Customer since {customerSince} · customer number {customerNumber}": "Klant sinds {customerSince} · klantnummer {customerNumber}",
+        "Best reached": "Liefst bereikbaar"
     },
     "nplurals=2; plural=(n != 1);"
 )

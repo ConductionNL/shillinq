@@ -421,7 +421,7 @@ class PortalContributionProvider {
 	 */
 	/**
 	 * How Zuidwaard reaches the customer: the name, e-mail address, phone,
-	 * address and language on her own debtor record, read by its id from the
+	 * how she is best reached, address and language on her own debtor record, read by its id from the
 	 * customerMasterId claim (board zuidwaard/PtAccount 'Contact').
 	 *
 	 * @var array<string, mixed>
@@ -434,11 +434,12 @@ class PortalContributionProvider {
 		'scopeClaim' => 'customerMasterId',
 		'label' => 'Contact details',
 		'listable' => false,
-		'fields' => ['legalName', 'email', 'telephone', 'address', 'language'],
+		'fields' => ['legalName', 'email', 'telephone', 'contactPreference', 'address', 'language'],
 		'fieldConfigs' => [
 			'legalName' => ['label' => 'Name'],
 			'email' => ['label' => 'Email address'],
 			'telephone' => ['label' => 'Telephone'],
+			'contactPreference' => ['label' => 'Best reached'],
 			'address' => [
 				'label' => 'Address',
 				'format' => 'address',
