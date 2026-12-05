@@ -431,6 +431,7 @@
                     "legalName",
                     "email",
                     "telephone",
+                    "contactPreference",
                     "address",
                     "language"
                 ],
@@ -443,6 +444,9 @@
                     },
                     "telephone": {
                         "label": "Telefoon"
+                    },
+                    "contactPreference": {
+                        "label": "Liefst bereikbaar"
                     },
                     "address": {
                         "label": "Adres",

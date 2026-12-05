@@ -338,7 +338,7 @@ class PortalContributionProviderTest extends TestCase {
 		$this->assertFalse($page['menu']);
 		$this->assertSame(['collection' => 'myBilling'], $page['record']);
 		$contact = array_column($manifest['collections'], null, 'id')['myContact'];
-		$this->assertSame(['legalName', 'email', 'telephone', 'address', 'language'], $contact['fields'], 'only what Contact shows');
+		$this->assertSame(['legalName', 'email', 'telephone', 'contactPreference', 'address', 'language'], $contact['fields'], 'only what Contact shows');
 		$this->assertSame('address', $contact['fieldConfigs']['address']['format']);
 		$page = array_column($manifest['pages'], null, 'id')['contactOnDetails'];
 		$this->assertTrue($page['detailsSection']);

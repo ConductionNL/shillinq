@@ -463,12 +463,12 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` 
 
 ### Requirement: A customer reads how she is reached on her details page
 
-Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
+Shillinq MUST contribute, for the `customer` audience, a collection `myContact` on her own `CustomerMaster` (scope field `id`, claim `customerMasterId`, not listable) that projects only `legalName`, `email`, `telephone`, `contactPreference` ("Best reached", how she prefers to be reached in her own words), `address` (format `address`) and `language` (in words), and a page `contactOnDetails` with `detailsSection: true`, `menu: false` and `record: {collection: myContact}` that shows it as a detail card "Contact details".
 
 #### Scenario: Wilma reads her contact details under Mijn gegevens
-- GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, Dijkweg 14 in Zuiddrecht and language nl
+- GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, "overdag per sms, na 18.00 uur bellen", Dijkweg 14 in Zuiddrecht and language nl
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
-- THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
+- THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
 - @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
 
 ### Requirement: A customer reads since when she is a customer and her customer number
