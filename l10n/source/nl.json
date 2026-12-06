@@ -8097,7 +8097,17 @@
         "This customer has no pass-through expenses that are not on an invoice yet.": "Deze klant heeft geen door te belasten kosten die nog niet op een factuur staan.",
         "Disbursement, outside the VAT base": "Verschot, buiten de btw-grondslag",
         "The billable hours and expenses could not be loaded.": "De factureerbare uren en kosten konden niet worden geladen.",
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} uur",
+            "{date} {person}: {hours} uur"
+        ],
+        "{date} {person}: {hours} hour": "{date} {person}: {hours} uur",
         "{date} {person}: {hours} hours": "{date} {person}: {hours} uur",
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} uur à EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} uur à EUR {rate}, EUR {amount}"
+        ],
+        "{date} {person}: {hours} hour at EUR {rate}, EUR {amount}": "{date} {person}: {hours} uur à EUR {rate}, EUR {amount}",
         "{date} {person}: {hours} hours at EUR {rate}, EUR {amount}": "{date} {person}: {hours} uur à EUR {rate}, EUR {amount}",
         "{date} {description}: cost EUR {cost}, markup EUR {markup}, EUR {amount}": "{date} {description}: kosten EUR {cost}, opslag EUR {markup}, EUR {amount}",
         "Prepare last year's batch": "Batch van vorig jaar voorbereiden",

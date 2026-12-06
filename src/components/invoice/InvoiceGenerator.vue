@@ -229,7 +229,7 @@
 </template>
 
 <script>
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import invoiceApi from '../../api/invoiceApi.js'
 import { RATE_CARD_MODELS } from '../../utils/billableRate.js'
 import { loadBillableReadings } from '../../utils/usageBilling.js'
@@ -413,6 +413,7 @@ export default {
 	},
 
 	methods: {
+		n,
 		t,
 		/**
 		 * Load the customer's unbilled hours and pass-through expenses; nothing is ticked.
@@ -456,13 +457,13 @@ export default {
 		 */
 		hourLabel(hour) {
 			if (hour.amount === null || hour.amount === undefined) {
-				return t('shillinq', '{date} {person}: {hours} hours', {
+				return n('shillinq', '{date} {person}: {hours} hour', '{date} {person}: {hours} hours', Number(hour.hours), {
 					date: hour.date || '',
 					person: hour.person || '',
 					hours: hour.hours,
 				})
 			}
-			return t('shillinq', '{date} {person}: {hours} hours at EUR {rate}, EUR {amount}', {
+			return n('shillinq', '{date} {person}: {hours} hour at EUR {rate}, EUR {amount}', '{date} {person}: {hours} hours at EUR {rate}, EUR {amount}', Number(hour.hours), {
 				date: hour.date || '',
 				person: hour.person || '',
 				hours: hour.hours,
