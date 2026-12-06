@@ -82,6 +82,7 @@ OC.L10N.register(
         "IB-aangifte": "Income tax return",
         "ICP-opgaaf": "ICP statement",
         "IV3-rapportage": "IV3 report",
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Importing {count} transaction","Importing {count} transactions"],
         "In balans": "Balanced",
         "Indienen": "Submit",
         "Indienen via Digipoort": "Submit via Digipoort",
@@ -212,6 +213,12 @@ OC.L10N.register(
         "_%n invoice outstanding_::_%n invoices outstanding_": ["%n invoice outstanding","%n invoices outstanding"],
         "endTime must be strictly greater than startTime": "End time must be strictly greater than start time",
         "maxAdvanceNoticeDays must be >= minAdvanceNoticeDays": "Maximum advance notice must be >= minimum advance notice",
+        "_{count} item classified._::_{count} items classified._": ["{count} item classified.","{count} items classified."],
+        "_{count} item selected._::_{count} items selected._": ["{count} item selected.","{count} items selected."],
+        "_Post {count} month_::_Post {count} months_": ["Post {count} month","Post {count} months"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["Posted {count} month of depreciation.","Posted {count} months of depreciation."],
+        "_{count} reading rated._::_{count} readings rated._": ["{count} reading rated.","{count} readings rated."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} row to import.","{count} rows to import."],
         "Trade Name": "Trade name",
         "VAT ID Validation Status": "VAT check",
         "Default GL Account": "Default ledger account",
@@ -224,7 +231,11 @@ OC.L10N.register(
         "VAT ID": "VAT number",
         "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["%n line chosen, becomes one draft invoice","%n lines chosen, become one draft invoice"],
         "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} invoice · numbered without gaps","{total} invoices · numbered without gaps"],
-        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} purchase invoice","{total} purchase invoices"]
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} purchase invoice","{total} purchase invoices"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} release, EUR {total} in total","{count} releases, EUR {total} in total"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["The line is spread over {count} period. The nightly close releases each period after it ends.","The line is spread over {count} periods. The nightly close releases each period after it ends."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} invoice is being sent. You get a notification when the batch is done.","{count} invoices are being sent. You get a notification when the batch is done."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Draft statement {period}: {count} line, total EUR {total}.","Draft statement {period}: {count} lines, total EUR {total}."]
     },
     "nplurals=2; plural=(n != 1);"
 )

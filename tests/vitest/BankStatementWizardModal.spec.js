@@ -21,9 +21,10 @@ vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars) => text.replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? vars[key] : match)),
-}))
+vi.mock('@nextcloud/l10n', () => {
+	const translate = (app, text, vars) => text.replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? vars[key] : match))
+	return { translate, translatePlural: (app, one, many, count, vars) => translate(app, count === 1 ? one : many, vars) }
+})
 vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, tag = 'div') => ({

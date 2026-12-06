@@ -17,9 +17,10 @@ const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
-}))
+vi.mock('@nextcloud/l10n', () => {
+	const translate = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all))
+	return { translate, translatePlural: (app, one, many, count, vars) => translate(app, count === 1 ? one : many, vars) }
+})
 vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')

@@ -7,7 +7,7 @@
 
 import { dispatchObjectsChanged } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import MeterReadingImportModal from '../modals/MeterReadingImportModal.vue'
 import { rateReadings } from './usageBilling.js'
@@ -31,7 +31,7 @@ export async function rateMeterReadings(scope) {
 	if (outcome.rated > 0) {
 		dispatchObjectsChanged({ register: 'shillinq', schema: 'MeterReading' })
 		showSuccess(
-			t('shillinq', '{count} readings rated.', { count: outcome.rated }),
+			n('shillinq', '{count} reading rated.', '{count} readings rated.', outcome.rated, { count: outcome.rated }),
 		)
 	}
 	if (outcome.failed > 0) {
