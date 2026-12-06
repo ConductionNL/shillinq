@@ -235,7 +235,9 @@ OC.L10N.register(
         "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} release, EUR {total} in total","{count} releases, EUR {total} in total"],
         "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["The line is spread over {count} period. The nightly close releases each period after it ends.","The line is spread over {count} periods. The nightly close releases each period after it ends."],
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} invoice is being sent. You get a notification when the batch is done.","{count} invoices are being sent. You get a notification when the batch is done."],
-        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Draft statement {period}: {count} line, total EUR {total}.","Draft statement {period}: {count} lines, total EUR {total}."]
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Draft statement {period}: {count} line, total EUR {total}.","Draft statement {period}: {count} lines, total EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} hour","{date} {person}: {hours} hours"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hour at EUR {rate}, EUR {amount}","{date} {person}: {hours} hours at EUR {rate}, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )

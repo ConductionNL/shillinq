@@ -5943,7 +5943,17 @@
         "This customer has no pass-through expenses that are not on an invoice yet.": "This customer has no pass-through expenses that are not on an invoice yet.",
         "Disbursement, outside the VAT base": "Disbursement, outside the VAT base",
         "The billable hours and expenses could not be loaded.": "The billable hours and expenses could not be loaded.",
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} hour",
+            "{date} {person}: {hours} hours"
+        ],
+        "{date} {person}: {hours} hour": "{date} {person}: {hours} hour",
         "{date} {person}: {hours} hours": "{date} {person}: {hours} hours",
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} hour at EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} hours at EUR {rate}, EUR {amount}"
+        ],
+        "{date} {person}: {hours} hour at EUR {rate}, EUR {amount}": "{date} {person}: {hours} hour at EUR {rate}, EUR {amount}",
         "{date} {person}: {hours} hours at EUR {rate}, EUR {amount}": "{date} {person}: {hours} hours at EUR {rate}, EUR {amount}",
         "{date} {description}: cost EUR {cost}, markup EUR {markup}, EUR {amount}": "{date} {description}: cost EUR {cost}, markup EUR {markup}, EUR {amount}",
         "Prepare last year's batch": "Prepare last year's batch",
