@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * so an upgrade rewrites only the articles whose markdown changed
  * (REQ-PHA-001). Without the guide on disk it seeds nothing and says so.
  *
- * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
  */
 class SeedHelpArticles implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -77,7 +77,7 @@ class SeedHelpArticles implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function getName(): string {
 		return 'Seed the user guide as help articles (platform-help-agent)';
@@ -90,7 +90,7 @@ class SeedHelpArticles implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function run(IOutput $output): void {
 		if ($this->location->isOpenRegisterAvailable() === false) {

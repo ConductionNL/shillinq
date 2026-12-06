@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use SplFileInfo;
  * segment, `index` / `README` standing for their folder, and a front matter
  * `slug` replacing the route.
  *
- * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
  */
 class HelpArticleSource {
 
@@ -69,7 +69,7 @@ class HelpArticleSource {
 	 *
 	 * @return array<int, array<string, mixed>> The articles; none when the guide is not there.
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function articles(string $appRoot, array $pages): array {
 		$guide = rtrim($appRoot, '/') . '/docs/' . self::GUIDE;
@@ -95,7 +95,7 @@ class HelpArticleSource {
 	 *
 	 * @return array<string, mixed> The article.
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function article(string $relative, string $content, array $pageIds): array {
 		[$meta, $body] = self::frontMatter(content: $content);
@@ -125,7 +125,7 @@ class HelpArticleSource {
 	 *
 	 * @return array<string, array<int, string>> Page ids by URL, in manifest order.
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function pageIdsByUrl(array $pages): array {
 		$byUrl = [];

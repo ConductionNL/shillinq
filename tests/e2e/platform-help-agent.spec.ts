@@ -34,8 +34,8 @@
  *
  * Written 24 Nov 2026; step 2 and the test timeout from the live run of 6 Dec 2026.
  *
- * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
- * @spec openspec/changes/platform-help-agent/tasks.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md
  *
  * @e2e shillinq-mcp-tool-surface::an-administrator-adds-the-helper
  * @e2e shillinq-mcp-tool-surface::a-bookkeeper-asks-on-the-period-close-page

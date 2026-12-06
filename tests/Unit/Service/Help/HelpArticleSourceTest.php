@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -152,7 +152,7 @@ final class HelpArticleSourceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-3.2
 	 */
 	public function testTheShippedPeriodCloseGuideExplainsBothPeriodClosePages(): void {
 		$repo = dirname(__DIR__, 4);

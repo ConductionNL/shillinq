@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-help-agent/tasks.md#task-3.1
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-3.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use Psr\Log\LoggerInterface;
  * The event is matched by its `offer()` method rather than its class, so
  * shillinq has no compile-time dependency on hermiq.
  *
- * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
  *
  * @template-implements IEventListener<Event>
  */
@@ -67,7 +67,7 @@ class OfferHelperAgentTemplate implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-3.1
 	 */
 	public function handle(Event $event): void {
 		if (method_exists($event, 'offer') === false) {
@@ -85,7 +85,7 @@ class OfferHelperAgentTemplate implements IEventListener {
 	 *
 	 * @return string|null The package.
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-3.1
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-3.1
 	 */
 	public function package(): ?string {
 		$package = false;
