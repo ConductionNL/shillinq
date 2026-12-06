@@ -19,12 +19,13 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
 		NcCheckboxRadioSwitch: standIn('NcCheckboxRadioSwitch'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcTextField: standIn('NcTextField'),
 	}
 })
@@ -70,7 +71,7 @@ beforeEach(() => {
 describe('ProposePaymentRunModal before proposing', () => {
 	it('asks for the dates, the IBAN and the due-date switch', async () => {
 		const view = await renderWithStandIns(ProposePaymentRunModal, { data: READY })
-		expect(view.standIns('NcDialog')[0].name).toBe('Propose payment run')
+		expect(view.standIns('CnDialog')[0].name).toBe('Propose payment run')
 		expect(view.standIns('NcTextField').map((field) => field.label)).toEqual(['Due on or before', 'Execution date', 'Pay from IBAN'])
 		expect(view.byTestId('propose-iban').props.modelValue).toBe('nl91 abna 0417 1643 00')
 		expect(view.byTestId('propose-on-due-date').props.modelValue).toBe(false)
@@ -162,7 +163,7 @@ describe('ProposePaymentRunModal handlers', () => {
 		expect(view.vm.result).toEqual(RESULT)
 		expect(view.vm.submitting).toBe(false)
 
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledWith(RESULT)
 	})
 

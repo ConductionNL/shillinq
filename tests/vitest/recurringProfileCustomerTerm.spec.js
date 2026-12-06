@@ -17,7 +17,8 @@ const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('../../src/api/administrationApi.js', () => ({
 	fetchAdministrationContext: vi.fn(async () => ({ activeAdministrationId: 'adm-kade' })),

@@ -17,6 +17,7 @@ import { renderToString } from 'vue/server-renderer'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn() }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, tag = 'div') => ({
 		name,
@@ -26,7 +27,7 @@ vi.mock('@nextcloud/vue', () => {
 			return h(tag, { 'data-stub': name, 'data-name': this.name, 'data-label': this.inputLabel || this.label, 'data-testid': this.$attrs['data-testid'], disabled: this.disabled || undefined }, [this.$slots.default?.(), this.$slots.actions?.()])
 		},
 	})
-	return { NcDialog: slotted('NcDialog'), NcButton: slotted('NcButton', 'button'), NcTextField: slotted('NcTextField'), NcSelect: slotted('NcSelect') }
+	return { CnDialog: slotted('CnDialog'), NcButton: slotted('NcButton', 'button'), NcTextField: slotted('NcTextField'), NcSelect: slotted('NcSelect') }
 })
 
 const { default: RepeatAppointmentModal } = await import('../../src/modals/RepeatAppointmentModal.vue')

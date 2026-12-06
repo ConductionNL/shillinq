@@ -23,7 +23,8 @@ import { session, textOf } from './ssrCapture.js'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
 const EURO = (amount) => new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(amount)
@@ -40,11 +41,11 @@ async function render(props, state = {}) {
 	const view = session()
 	let vm = null
 	const dialog = {
-		name: 'NcDialog',
+		name: 'CnDialog',
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
-			view.stubs.push({ name: 'NcDialog', attrs: ctx.$attrs, text: '' })
-			push('<div data-stub="NcDialog">')
+			view.stubs.push({ name: 'CnDialog', attrs: ctx.$attrs, text: '' })
+			push('<div data-stub="CnDialog">')
 			for (const slot of Object.keys(ctx.$slots)) {
 				view.slots.push(ctx.$slots[slot]())
 				push(`<x-slot data-slot="${slot}">`)
@@ -57,7 +58,7 @@ async function render(props, state = {}) {
 	const app = createSSRApp(
 		{
 			...RecurringInvoiceProfileModal,
-			components: { NcDialog: dialog, NcButton: view.stub('NcButton', 'button'), NcSelect: view.stub('NcSelect') },
+			components: { CnDialog: dialog, NcButton: view.stub('NcButton', 'button'), NcSelect: view.stub('NcSelect') },
 			mixins: [{
 				created() {
 					vm = this
@@ -93,13 +94,13 @@ describe('RecurringInvoiceProfileModal rendering', () => {
 	it('renders nothing while closed', async () => {
 		const { html, view } = await render({ open: false })
 		expect(html).not.toContain('recurring-profile')
-		expect(view.attrsOf('NcDialog')).toEqual([])
+		expect(view.attrsOf('CnDialog')).toEqual([])
 	})
 
 	it('opens on a blank profile: defaults, one line that cannot be removed, a zero preview', async () => {
 		const { html, view } = await render({ open: true })
 
-		expect(view.attrsOf('NcDialog')[0]).toMatchObject({ name: 'Recurring invoice profile', size: 'large' })
+		expect(view.attrsOf('CnDialog')[0]).toMatchObject({ name: 'Recurring invoice profile', size: 'large' })
 		expect(html).toMatch(/<input id="rip-name" value="" type="text" class="rip__input" data-testid="rip-name" placeholder="e.g. Hosting Acme">/)
 		expect(html).toMatch(/<input id="rip-start-date" value="2026-03-15" type="date"/)
 		expect(html).toMatch(/<input id="rip-payment-terms" value="30" type="number"/)
@@ -226,7 +227,7 @@ describe('RecurringInvoiceProfileModal handlers', () => {
 		const onClose = vi.fn()
 		const { view } = await render({ open: true, onClose })
 		view.labelled('NcButton', 'Cancel').onClick()
-		view.attrsOf('NcDialog')[0].onClosing()
+		view.attrsOf('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledTimes(2)
 
 		const busy = vi.fn()

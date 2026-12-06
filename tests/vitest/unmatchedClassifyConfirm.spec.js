@@ -18,7 +18,8 @@ import { classifyUnmatchedItems } from '../../src/utils/bankMatchApi.js'
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => `${app}:` + text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
 vi.mock('../../src/utils/bankMatchApi.js', () => ({ classifyUnmatchedItems: vi.fn() }))
 
 /**

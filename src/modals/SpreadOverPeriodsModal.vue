@@ -16,7 +16,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Spread over periods')"
 		size="normal"
@@ -105,12 +105,13 @@
 				{{ t('shillinq', 'Spread the line') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	createSchedule,
 	euros,
@@ -124,7 +125,7 @@ import { errorMessage } from '../utils/downPaymentApi.js'
 export default {
 	name: 'SpreadOverPeriodsModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		open: {

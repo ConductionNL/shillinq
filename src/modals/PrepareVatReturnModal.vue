@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Prepare return')"
 		size="normal"
 		data-testid="prepare-vat-return-modal"
@@ -103,14 +103,15 @@
 				{{ t('shillinq', 'Prepare') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	lastFinishedPeriod,
 	prepareErrorText,
@@ -121,7 +122,7 @@ import {
 export default {
 	name: 'PrepareVatReturnModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	emits: ['close'],
 

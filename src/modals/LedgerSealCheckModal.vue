@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Check ledger seal')"
 		size="normal"
 		data-testid="ledger-seal-modal"
@@ -62,20 +62,21 @@
 				{{ t('shillinq', 'Check again') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { checkLedgerSeal, sealCheckError } from '../utils/ledgerSealApi.js'
 
 export default {
 	name: 'LedgerSealCheckModal',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	emits: ['close'],
 

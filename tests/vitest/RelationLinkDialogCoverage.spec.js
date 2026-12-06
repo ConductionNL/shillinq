@@ -26,11 +26,12 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, vars = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcNoteCard: standIn('NcNoteCard'),
 		NcSelect: standIn('NcSelect'),
 	}
@@ -73,7 +74,7 @@ beforeEach(() => {
 describe('RelationLinkDialog template', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(RelationLinkDialog, { props: { open: false } })
-		expect(view.standIns('NcDialog')).toEqual([])
+		expect(view.standIns('CnDialog')).toEqual([])
 		expect(view.html).not.toContain('relation-link')
 	})
 
@@ -158,9 +159,9 @@ describe('RelationLinkDialog template', () => {
 
 		expect(close).toHaveLength(1)
 		close[0].props.onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledTimes(2)
-		expect(view.standIns('NcDialog')[0].name).toBe('Link to a supplier')
+		expect(view.standIns('CnDialog')[0].name).toBe('Link to a supplier')
 	})
 
 	it('renders the same states the server way', async () => {

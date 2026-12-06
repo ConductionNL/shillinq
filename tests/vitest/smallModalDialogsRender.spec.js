@@ -13,6 +13,7 @@ import { renderToString } from 'vue/server-renderer'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, tag = 'div') => ({
 		name,
@@ -22,7 +23,7 @@ vi.mock('@nextcloud/vue', () => {
 			return h(tag, { 'data-stub': name, 'data-name': this.name, 'data-href': this.href, 'data-testid': this.$attrs['data-testid'], disabled: this.disabled || undefined }, [this.$slots.default?.(), this.$slots.actions?.()])
 		},
 	})
-	return { NcDialog: slotted('NcDialog'), NcButton: slotted('NcButton', 'button') }
+	return { CnDialog: slotted('CnDialog'), NcButton: slotted('NcButton', 'button') }
 })
 
 const { default: RelationsExportDialog } = await import('../../src/modals/RelationsExportDialog.vue')

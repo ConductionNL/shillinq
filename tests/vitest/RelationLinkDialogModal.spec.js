@@ -23,6 +23,7 @@ vi.mock('@nextcloud/router', () => ({
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => text.replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? vars[key] : match)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, tag = 'div') => ({
 		name,
@@ -32,7 +33,7 @@ vi.mock('@nextcloud/vue', () => {
 			return h(tag, { 'data-stub': name, 'data-name': this.name, 'data-type': this.type, 'data-testid': this.$attrs['data-testid'], disabled: this.disabled || undefined }, [this.$slots.default?.(), this.$slots.actions?.()])
 		},
 	})
-	return { NcDialog: slotted('NcDialog'), NcButton: slotted('NcButton', 'button'), NcNoteCard: slotted('NcNoteCard'), NcSelect: slotted('NcSelect') }
+	return { CnDialog: slotted('CnDialog'), NcButton: slotted('NcButton', 'button'), NcNoteCard: slotted('NcNoteCard'), NcSelect: slotted('NcSelect') }
 })
 
 const { default: RelationLinkDialog } = await import('../../src/modals/RelationLinkDialog.vue')

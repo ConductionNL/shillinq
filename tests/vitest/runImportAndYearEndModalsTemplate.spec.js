@@ -27,12 +27,13 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (all, key) => encodeURIComponent(params[key])),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
 		NcCheckboxRadioSwitch: standIn('NcCheckboxRadioSwitch'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcTextField: standIn('NcTextField'),
 	}
 })
@@ -141,7 +142,7 @@ describe('ProposePaymentRunModal template', () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(ProposePaymentRunModal, { props: { onClose } })
 		plainButton(view).onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose.mock.calls).toEqual([[null], [null]])
 	})
 })
@@ -230,7 +231,7 @@ describe('CarryOverCommitmentsModal template', () => {
 		http.post.mockRejectedValue(new Error('down'))
 		await view.vm.submit()
 		expect(vnodeText((await view.rerender()).byTestId('carry-over-error'))).toBe('The commitments could not be carried over.')
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledWith(false)
 	})
 })
@@ -305,7 +306,7 @@ describe('MeterReadingImportModal template', () => {
 
 describe('MissedDepreciationDialog template', () => {
 	it('renders nothing while closed and a loading line while reading', async () => {
-		expect((await renderWithStandIns(MissedDepreciationDialog, { props: { open: false, assetId: 'a1' } })).standIns('NcDialog')).toHaveLength(0)
+		expect((await renderWithStandIns(MissedDepreciationDialog, { props: { open: false, assetId: 'a1' } })).standIns('CnDialog')).toHaveLength(0)
 		const loading = await renderWithStandIns(MissedDepreciationDialog, { props: { open: true, assetId: 'a1' } })
 		expect(loading.html).toContain('Loading')
 		expect(loading.byTestId('missed-depreciation-post').props.disabled).toBe(true)
@@ -372,7 +373,7 @@ describe('MissedDepreciationDialog template', () => {
 		expect(onClose).not.toHaveBeenCalled()
 
 		plainButton(view).onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledTimes(2)
 	})
 })

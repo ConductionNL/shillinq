@@ -14,9 +14,10 @@ import { renderWithStandIns } from './helpers/standInRender.js'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), NcDialog: standIn('NcDialog') }
+	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog') }
 })
 
 const { default: RelationsExportDialog } = await import('../../src/modals/RelationsExportDialog.vue')
@@ -35,7 +36,7 @@ async function download(data) {
 describe('RelationsExportDialog', () => {
 	it('renders no dialog while closed', async () => {
 		const view = await renderWithStandIns(RelationsExportDialog)
-		expect(view.standIns('NcDialog')).toEqual([])
+		expect(view.standIns('CnDialog')).toEqual([])
 	})
 
 	it('links the CSV for the period typed into the fields', async () => {
@@ -67,7 +68,7 @@ describe('RelationsExportDialog', () => {
 	it('closes from the dialog, the cancel button and after the download', async () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(RelationsExportDialog, { props: { open: true, onClose } })
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		for (const button of view.standIns('NcButton')) {
 			button.onClick()
 		}

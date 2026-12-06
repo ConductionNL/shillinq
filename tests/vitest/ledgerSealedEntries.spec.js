@@ -25,10 +25,11 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 const spawnDialog = vi.fn()
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { h } = await import('vue')
 	return {
-		NcDialog: { name: 'NcDialog', setup: (props, { slots }) => () => h('div', { class: 'nc-dialog' }, [slots.default?.(), slots.actions?.()]) },
+		CnDialog: { name: 'CnDialog', setup: (props, { slots }) => () => h('div', { class: 'nc-dialog' }, [slots.default?.(), slots.actions?.()]) },
 		NcButton: { name: 'NcButton', setup: (props, { slots }) => () => h('button', slots.default?.()) },
 	}
 })

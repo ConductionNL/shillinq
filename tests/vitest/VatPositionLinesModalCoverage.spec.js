@@ -13,9 +13,10 @@ import { renderWithStandIns, vnodeText } from './helpers/standInRender.js'
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), NcDialog: standIn('NcDialog') }
+	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog') }
 })
 
 const { default: VatPositionLinesModal } = await import('../../src/modals/VatPositionLinesModal.vue')
@@ -43,7 +44,7 @@ function euro(value) {
 
 describe('VatPositionLinesModal', () => {
 	it('names the box it shows the lines of', async () => {
-		expect((await renderWithStandIns(VatPositionLinesModal, { props: { box: { returnBox: '1a', lines: [] } } })).standIns('NcDialog')[0].name).toBe('Lines behind box 1a')
+		expect((await renderWithStandIns(VatPositionLinesModal, { props: { box: { returnBox: '1a', lines: [] } } })).standIns('CnDialog')[0].name).toBe('Lines behind box 1a')
 	})
 
 	it('says no lines make up the box when there are none, and draws no table', async () => {
@@ -54,7 +55,7 @@ describe('VatPositionLinesModal', () => {
 
 	it('treats a box without a line list as empty', async () => {
 		const html = await render({ returnBox: '' })
-		expect((await renderWithStandIns(VatPositionLinesModal, { props: { box: {} } })).standIns('NcDialog')[0].name).toBe('Lines behind box ')
+		expect((await renderWithStandIns(VatPositionLinesModal, { props: { box: {} } })).standIns('CnDialog')[0].name).toBe('Lines behind box ')
 		expect(html).toContain('No posted lines make up this box yet.')
 	})
 
@@ -89,7 +90,7 @@ describe('VatPositionLinesModal', () => {
 		expect(vnodeText(view.byTestId('vat-position-lines'))).toContain('1500 Voorbelasting gl-9')
 		expect(vnodeText(view.byTestId('vat-position-lines'))).toContain(euro(2.1))
 
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		view.standIns('NcButton')[0].onClick()
 		expect(onClose).toHaveBeenCalledTimes(2)
 

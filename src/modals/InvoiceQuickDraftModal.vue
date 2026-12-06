@@ -23,7 +23,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Quick draft invoice')"
 		size="normal"
@@ -211,16 +211,17 @@
 				{{ saving ? t('shillinq', 'Saving…') : t('shillinq', 'Save draft') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import GlAccountPicker from '../components/BudgetBBVMapping/GlAccountPicker.vue'
 import {
 	applyProductToLine,
@@ -243,7 +244,7 @@ const CUSTOMER_SCHEMA = 'CustomerMaster'
 
 export default {
 	name: 'InvoiceQuickDraftModal',
-	components: { NcDialog, NcButton, NcSelect, GlAccountPicker },
+	components: { CnDialog, NcButton, NcSelect, GlAccountPicker },
 	props: {
 		open: {
 			type: Boolean,

@@ -19,7 +19,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		size="large"
 		data-testid="dunning-next-run-modal"
@@ -112,13 +112,14 @@
 				{{ t('shillinq', 'Switch on reminders') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import {
 	channelLabel,
 	dunningError,
@@ -130,7 +131,7 @@ import {
 export default {
 	name: 'DunningNextRunModal',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		// The administration to show, or '' for every one the caller may see.

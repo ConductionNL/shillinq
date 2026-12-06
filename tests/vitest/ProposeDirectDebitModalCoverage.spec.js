@@ -25,9 +25,10 @@ vi.mock('@nextcloud/l10n', () => {
 		translatePlural: (app, one, many, count, vars) => fill(count === 1 ? one : many, vars),
 	}
 })
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), NcDialog: standIn('NcDialog'), NcTextField: standIn('NcTextField') }
+	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog'), NcTextField: standIn('NcTextField') }
 })
 
 const { default: ProposeDirectDebitModal } = await import('../../src/modals/ProposeDirectDebitModal.vue')
@@ -82,7 +83,7 @@ beforeEach(() => {
 describe('ProposeDirectDebitModal before proposing', () => {
 	it('asks for the collection date and proposes only for a known administration', async () => {
 		const view = await renderWithStandIns(ProposeDirectDebitModal, { data: { collectionDate: '2026-12-01' } })
-		expect(view.standIns('NcDialog')[0].name).toBe('Propose direct debit')
+		expect(view.standIns('CnDialog')[0].name).toBe('Propose direct debit')
 		expect(view.byTestId('propose-dd-date').props.label).toBe('Collection date')
 		expect(view.byTestId('propose-dd-date').props.modelValue).toBe('2026-12-01')
 		expect(view.byTestId('propose-dd-submit').props.disabled).toBe(true)
@@ -171,7 +172,7 @@ describe('ProposeDirectDebitModal handlers', () => {
 		expect(view.vm.result).toEqual(RESULT)
 		expect(view.vm.submitting).toBe(false)
 
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledWith(RESULT)
 	})
 

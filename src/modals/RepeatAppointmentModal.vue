@@ -20,7 +20,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'New repeating appointment')"
 		size="normal"
 		data-testid="repeat-appointment-modal"
@@ -141,14 +141,15 @@
 				{{ submitting ? t('shillinq', 'Saving…') : t('shillinq', 'Book the series') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	createAppointmentSeries,
 	loadOptions,
@@ -161,7 +162,7 @@ import { errorMessage } from '../utils/downPaymentApi.js'
 export default {
 	name: 'RepeatAppointmentModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	emits: ['close'],
 

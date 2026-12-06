@@ -29,11 +29,12 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (all, key) => encodeURIComponent(params[key])),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcSelect: standIn('NcSelect'),
 		NcTextField: standIn('NcTextField'),
 	}
@@ -117,7 +118,7 @@ describe('PaymentPlanActionModal rendered by the server', () => {
 describe('PaymentRunReconcileModal rendered by the server', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(PaymentRunReconcileModal, { slots: 'ssr', props: { open: false } })
-		expect(view.standIns('NcDialog')).toHaveLength(0)
+		expect(view.standIns('CnDialog')).toHaveLength(0)
 	})
 
 	it('offers the file input and a reconcile button that waits for a file', async () => {
@@ -305,7 +306,7 @@ describe('MissedDepreciationDialog rendered by the server', () => {
 
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(MissedDepreciationDialog, { slots: 'ssr', props: { open: false, assetId: 'a1' } })
-		expect(view.standIns('NcDialog')).toHaveLength(0)
+		expect(view.standIns('CnDialog')).toHaveLength(0)
 	})
 })
 

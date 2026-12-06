@@ -25,12 +25,13 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
 		NcCheckboxRadioSwitch: standIn('NcCheckboxRadioSwitch'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcSelect: standIn('NcSelect'),
 		NcTextField: standIn('NcTextField'),
 	}
@@ -109,7 +110,7 @@ afterEach(() => {
 describe('AgreePaymentPlanModal step one', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(AgreePaymentPlanModal)
-		expect(view.standIns('NcDialog')).toEqual([])
+		expect(view.standIns('CnDialog')).toEqual([])
 	})
 
 	it('lists the invoices with their amounts and toggles them from their switches', async () => {
@@ -245,7 +246,7 @@ describe('AgreePaymentPlanModal step two', () => {
 		expect(slotText(cancel)).toBe('Cancel')
 
 		cancel.props.onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 
 		expect(onClose).toHaveBeenCalledTimes(2)
 		expect(http.post).not.toHaveBeenCalled()

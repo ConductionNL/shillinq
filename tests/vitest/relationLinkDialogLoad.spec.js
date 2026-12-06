@@ -16,7 +16,8 @@ import RelationLinkDialog from '../../src/modals/RelationLinkDialog.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcNoteCard: {}, NcSelect: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcNoteCard: {}, NcSelect: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url, params = {}) => '/index.php' + url.replace('{customerId}', params.customerId) }))
 
 /**

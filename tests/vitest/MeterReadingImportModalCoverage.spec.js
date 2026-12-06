@@ -19,9 +19,10 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), NcDialog: standIn('NcDialog') }
+	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog') }
 })
 
 const { default: MeterReadingImportModal } = await import('../../src/modals/MeterReadingImportModal.vue')
@@ -56,7 +57,7 @@ beforeEach(() => {
 describe('MeterReadingImportModal rendered', () => {
 	it('asks for a CSV file and imports nothing until it has rows', async () => {
 		const view = await renderWithStandIns(MeterReadingImportModal, { data: { administrationId: 'adm-1' } })
-		expect(view.standIns('NcDialog')[0].name).toBe('Import readings')
+		expect(view.standIns('CnDialog')[0].name).toBe('Import readings')
 		expect(view.byTestId('meter-reading-file').props.accept).toBe('.csv,text/csv')
 		expect(view.byTestId('meter-reading-count')).toBeUndefined()
 		expect(view.byTestId('meter-reading-submit').props.disabled).toBe(true)
@@ -148,7 +149,7 @@ describe('MeterReadingImportModal handlers', () => {
 		expect(view.vm.result).toEqual(result)
 		expect(view.vm.submitting).toBe(false)
 
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledWith(result)
 	})
 

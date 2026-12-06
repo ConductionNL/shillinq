@@ -20,7 +20,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Prepare ICP statement')"
 		size="normal"
 		data-testid="prepare-icp-modal"
@@ -121,14 +121,15 @@
 				{{ t('shillinq', 'Prepare') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	icpErrorText,
 	icpPeriod,
@@ -140,7 +141,7 @@ import {
 export default {
 	name: 'PrepareIcpStatementModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	emits: ['close'],
 

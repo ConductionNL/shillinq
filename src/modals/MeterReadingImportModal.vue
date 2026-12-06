@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Import readings')"
 		size="normal"
 		data-testid="meter-reading-import-modal"
@@ -95,21 +95,22 @@
 				{{ t('shillinq', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { errorMessage } from '../utils/downPaymentApi.js'
 import { importReadings, parseReadingsCsv } from '../utils/usageBilling.js'
 
 export default {
 	name: 'MeterReadingImportModal',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	emits: ['close'],
 

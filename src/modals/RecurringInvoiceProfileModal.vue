@@ -22,7 +22,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Recurring invoice profile')"
 		size="large"
@@ -246,15 +246,16 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import { fetchAdministrationContext } from '../api/administrationApi.js'
 import {
 	buildProfilePayload,
@@ -285,7 +286,7 @@ const MONTHS = [
 
 export default {
 	name: 'RecurringInvoiceProfileModal',
-	components: { NcDialog, NcButton, NcSelect },
+	components: { CnDialog, NcButton, NcSelect },
 	props: {
 		open: {
 			type: Boolean,
