@@ -14,9 +14,11 @@
  *      shillinq.conduction.nl, and the Help articles index lists it; design D1
  *      also gives it the period close pages as `pageIds`;
  *   2. an administrator instantiates "Shillinq helper" from hermiq's agent
- *      templates ("Use this template"). No route for that is named in this
- *      repo or in the nextcloud-vue chat client it ships, so the step is a
- *      test.fixme, and the next step looks the instantiated agent up instead;
+ *      templates: hermiq collects the apps' offers
+ *      (`POST /api/agent-templates/collect-from-apps`), the offer arrives
+ *      quarantined and is approved (`.../{id}/approve`), and "Use this
+ *      template" makes the agent (`.../{id}/instantiate`). Skipped when a
+ *      helper agent exists already, so a rerun does not make a second one;
  *   3. with the helper found in hermiq's agents (`GET /apps/hermiq/api/agents`,
  *      the list the companion's agent picker reads), the question "hoe sluit
  *      ik september af?" is sent through `POST /apps/hermiq/api/chat/send`, the
@@ -27,10 +29,10 @@
  * The answer and its link, which the task wants in the PR body, are recorded
  * as test annotations. The spec skips, and says why, when hermiq is not
  * installed, its chat engine does not answer, or no agent has been made from
- * the template yet. The conversation hermiq keeps is the administrator's and
- * is left; the spec writes nothing in shillinq's register.
+ * the template yet. The agent and the conversation hermiq keeps are the
+ * administrator's and are left; the spec writes nothing in shillinq's register.
  *
- * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
+ * Written 24 Nov 2026; step 2 and the test timeout from the live run of 6 Dec 2026.
  *
  * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
  * @spec openspec/changes/platform-help-agent/tasks.md
@@ -145,15 +147,40 @@ test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', (
 
 	test('an administrator instantiates the Shillinq helper from hermiq\'s agent templates @spec REQ-PHA-002', async () => {
 		test.skip(!hermiq, 'hermiq is not installed: the helper is offered to hermiq\'s template catalogue')
-		// OfferHelperAgentTemplate answers hermiq's CollectAgentTemplatesEvent;
-		// listing that catalogue and "Use this template" are hermiq routes this
-		// repo does not name, so instantiating is left to an administrator in
-		// hermiq's UI. The next test finds the agent it makes.
-		test.fixme(true, 'no route for hermiq\'s agent template catalogue or its "Use this template" is named in this repo or its chat client')
+		const html = await (await api.get(`${APP}/`)).text()
+		const token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
+		const post = { ...HEADERS, requesttoken: token, 'Content-Type': 'application/json' }
+
+		// Hermiq asks every installed app for its offers (CollectAgentTemplatesEvent);
+		// OfferHelperAgentTemplate answers with the packaged template.
+		const collected = await api.post(`${HERMIQ}/agent-templates/collect-from-apps`, { headers: post, data: {} })
+		expect(collected.ok(), `collect-from-apps: HTTP ${collected.status()}`).toBeTruthy()
+		const templates = rowsOf(await (await api.get(`${HERMIQ}/agent-templates`, { headers: HEADERS })).json())
+		const template = templates.find((row) => row.name === HELPER && row.offeredBy === 'shillinq')
+		expect(template, 'hermiq holds the template shillinq offered').toBeTruthy()
+		expect((template?.scanReport as Record<string, unknown> | undefined)?.safe, 'the offer scans clean').toBe(true)
+		const templateId = String(template?.uuid ?? template?.id ?? '')
+
+		const agents = rowsOf(await (await api.get(`${HERMIQ}/agents`, { headers: HEADERS })).json())
+		test.skip(agents.some((agent) => agent.name === HELPER), `a "${HELPER}" agent exists already; not making a second one`)
+
+		// An app's offer arrives quarantined: the administrator reviews and approves it,
+		// then uses the template ("Use this template").
+		if (template?.state === 'quarantined') {
+			const approved = await api.post(`${HERMIQ}/agent-templates/${templateId}/approve`, { headers: post, data: {} })
+			expect(approved.ok(), `approve: HTTP ${approved.status()}`).toBeTruthy()
+		}
+		const made = await api.post(`${HERMIQ}/agent-templates/${templateId}/instantiate`, { headers: post, data: {} })
+		expect(made.status(), `instantiate: ${(await made.text()).slice(0, 300)}`).toBe(201)
+		const agent = ((await made.json()) as Record<string, unknown>).agent as Record<string, unknown>
+		expect(agent?.name).toBe(HELPER)
+		expect(agent?.tools).toEqual(['shillinq.HelpArticle.search', 'shillinq.HelpArticle.get'])
 	})
 
 	test('asked "hoe sluit ik september af?" on the period close page, the helper answers with the guide\'s link @spec REQ-PHA-003', async () => {
 		test.skip(!hermiq, 'hermiq is not installed: the helper is a hermiq agent')
+		// A model turn with two tool rounds can take minutes; chat/send itself allows 180 s.
+		test.setTimeout(240_000)
 		const health = await api.get(`${HERMIQ}/chat/health`, { headers: HEADERS })
 		test.skip(!health.ok(), `hermiq's chat engine does not answer its health probe (HTTP ${health.status()}): enable it and give it a model`)
 
