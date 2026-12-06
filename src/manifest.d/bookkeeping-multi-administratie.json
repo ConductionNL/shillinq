@@ -85,7 +85,11 @@
 					{ "key": "backupSchedule", "label": "Backup", "sortable": true }
 				],
 				"defaultSort": "administrationCode",
-				"detailRoute": "AdministratieDetail"
+				"detailRoute": "AdministratieDetail",
+				"_boardNote": "Board ShAdministrations: title and the count line under it, as the other index pages.",
+				"showTitle": true,
+				"countSubtitle": "{total} administrations under one login, switch at the top of every page",
+				"showCount": false
 			}
 		},
 		{

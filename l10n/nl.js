@@ -6819,6 +6819,7 @@ OC.L10N.register(
         "From hours, costs, meter readings and retainers": "Uit uren, kosten, meterstanden en retainers",
         "{total} purchase invoices": "{total} inkoopfacturen",
         "Supplier and invoice": "Leverancier en factuur",
+        "{total} administrations under one login, switch at the top of every page": "{total} administraties onder één login, wissel bovenaan elke pagina",
         "{total} claims": "{total} declaraties",
         "Awaiting approval": "Ter goedkeuring",
         "Reimbursed": "Uitbetaald",
