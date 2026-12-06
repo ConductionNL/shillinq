@@ -82,9 +82,17 @@ describe('scopedProps', () => {
 			register: 'shillinq',
 			schema: SCOPED,
 			filter: { status: 'open', administrationId: 'adm-2' },
+			createDefaults: { administrationId: 'adm-2' },
 			columns: ['a'],
 		})
 		expect(attrs.filter).toEqual({ status: 'open' })
+	})
+
+	it('gives a new record the active administration, keeping the page\'s own defaults', () => {
+		const attrs = { schema: SCOPED, createDefaults: { status: 'draft', administrationId: 'adm-1' } }
+
+		expect(scopedProps(attrs, 'adm-2').createDefaults).toEqual({ status: 'draft', administrationId: 'adm-2' })
+		expect(attrs.createDefaults).toEqual({ status: 'draft', administrationId: 'adm-1' })
 	})
 
 	it('overrides an administrationId the page config names itself', () => {
