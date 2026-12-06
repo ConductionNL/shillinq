@@ -5581,6 +5581,11 @@
                 ],
                 "lifecycleActions": true,
                 "indexRoute": "FixedAssets",
+                "titleField": "name",
+                "breadcrumb": {
+                    "label": "Fixed Assets",
+                    "route": "FixedAssets"
+                },
                 "sidebarProps": {
                     "tabs": [
                         {
@@ -15370,6 +15375,11 @@
                 ],
                 "lifecycleActions": true,
                 "indexRoute": "PurchaseOrders",
+                "titleTemplate": "Purchase order {poNumber}",
+                "breadcrumb": {
+                    "label": "Purchase Orders",
+                    "route": "PurchaseOrders"
+                },
                 "sidebarProps": {
                     "tabs": [
                         {

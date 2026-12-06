@@ -2213,6 +2213,7 @@ OC.L10N.register(
         "Publish open AR invoice due dates (off by default — these can be high-volume).": "Publiceer vervaldatums van openstaande verkoopfacturen (standaard uit — dit kunnen er veel zijn).",
         "Publish scheduled payment-run execution dates.": "Publiceer geplande uitvoeringsdatums van betaalruns.",
         "Purchase Order": "Inkooporder",
+        "Purchase order {poNumber}": "Inkooporder {poNumber}",
         "Purchase Orders": "Inkooporders",
         "Purchase Orders & Matching": "Inkooporders & Matching",
         "Purchase order has already been transmitted.": "Inkooporder is al verzonden.",

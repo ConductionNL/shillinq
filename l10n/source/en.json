@@ -2238,6 +2238,7 @@
         "Publish open AR invoice due dates (off by default — these can be high-volume).": "Publish open AR invoice due dates (off by default — these can be high-volume).",
         "Publish scheduled payment-run execution dates.": "Publish scheduled payment-run execution dates.",
         "Purchase Order": "Purchase Order",
+        "Purchase order {poNumber}": "Purchase order {poNumber}",
         "Purchase Orders": "Purchase Orders",
         "Purchase Orders & Matching": "Purchase Orders & Matching",
         "Purchase order has already been transmitted.": "Purchase order has already been transmitted.",

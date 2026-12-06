@@ -302,6 +302,11 @@
 				],
 				"lifecycleActions": true,
 				"indexRoute": "FixedAssets",
+				"titleField": "name",
+				"breadcrumb": {
+					"label": "Fixed Assets",
+					"route": "FixedAssets"
+				},
 				"sidebarProps": {
 					"tabs": [
 						{
