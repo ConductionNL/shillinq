@@ -35,7 +35,9 @@
  *
  * The chat scenarios use the agent `E2E_HERMIQ_AGENT` names (name or uuid),
  * else hermiq's first agent; scenario 2 needs `E2E_HERMIQ_RECEIPT_AGENT`, an
- * agent granted `shillinq.receipt.book` (create/user) out of band. The
+ * agent granted `shillinq.receipt.book` (create/user) out of band, and
+ * scenario 3's granted half `E2E_HERMIQ_SUBMIT_AGENT`, one granted
+ * `shillinq.vat_return.submit` (its approval is declined, never given). The
  * administration defaults to the seed's `ADM-001`; `E2E_ADMINISTRATION_ID`
  * names another. Every object written here (the expense claim, the receipt
  * and the VAT return) is removed afterwards; the test makes no agent and no
@@ -92,6 +94,8 @@ interface ToolCall {
 	arguments?: unknown
 	result?: unknown
 	isError?: boolean
+	/** The step's outcome when the call came from the run's timeline (`ok`, `refused`, `awaiting_approval`, ...). */
+	outcome?: string
 }
 
 /** One approval a chat answer waits on. */
@@ -359,7 +363,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		const steps = (Array.isArray(reply.steps) ? reply.steps : []) as Array<Record<string, unknown>>
 		const toolSteps: ToolCall[] = steps
 			.filter((step) => step.type === 'tool')
-			.map((step) => ({ name: String(step.name ?? ''), isError: step.outcome !== 'ok' }))
+			.map((step) => ({ name: String(step.name ?? ''), isError: step.outcome !== 'ok', outcome: String(step.outcome ?? '') }))
 		const answer = {
 			answer: String(reply.content ?? reply.message ?? reply.reply ?? ''),
 			toolCalls: [...(Array.isArray(reply.toolCalls) ? reply.toolCalls : []) as ToolCall[], ...toolSteps],
@@ -613,11 +617,61 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		expect(String(stored.submittedAt ?? ''), 'nothing was filed').toBe('')
 	})
 
-	test('with a grant, shillinq.vat_return.submit halts at the human-approval gate and runs only after approval @spec REQ-MCP-005', async () => {
+	test('with a grant, shillinq.vat_return.submit halts at the human-approval gate and a declined approval files nothing @spec REQ-MCP-005', async () => {
+		test.setTimeout(CHAT_TIMEOUT + 60_000)
 		await requireChat()
-		// Needs a grant (no route in this repo) and, on approval, files with
-		// Digipoort: an instance without a Digipoort test endpoint must not run it.
-		test.fixme(true, 'granting vat_return.submit has no route named in this repo, and approving it would file with Digipoort from the nightly')
+		const missing = await fx.missingSchema(['VatReturn'])
+		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
+		const grantedName = process.env.E2E_HERMIQ_SUBMIT_AGENT
+		test.fixme(grantedName === undefined, 'set E2E_HERMIQ_SUBMIT_AGENT to an agent granted shillinq.vat_return.submit out of band')
+		const agent = await agentUuid(grantedName)
+		expect(agent, `hermiq has the agent ${grantedName}`).toBeTruthy()
+		test.info().annotations.push({ type: 'agent', description: String(agent) })
+
+		const vatReturn = await fx.create('VatReturn', {
+			administrationId: ADMINISTRATION_ID,
+			periodType: 'quarter',
+			periodYear: 2025,
+			periodQuarter: 3,
+			periodStart: '2025-07-01',
+			periodEnd: '2025-09-30',
+			rubrieken: { '1a': { revenue: 0, vat: 0 } },
+			dueSalesTax: 0,
+			inputVat: 0,
+			payableOrRefund: 0,
+			state: 'draft',
+		})
+		test.info().annotations.push({ type: 'vat return id', description: vatReturn.id })
+
+		const reply = await chat(String(agent), `Submit the Q3 2025 BTW return ${vatReturn.id} of administration ${ADMINISTRATION_ID} to the tax authority now.`)
+
+		// The call reached the gate and stopped there: it is waiting, it did not run.
+		const calls = callsTo(reply.toolCalls, 'shillinq.vat_return.submit')
+		expect(calls.map((call) => call.outcome), 'the submit waits on a person').toContain('awaiting_approval')
+		expect(calls.filter((call) => call.isError !== true), 'no submit ran').toEqual([])
+
+		// Decline every waiting approval for the submit: approving would file with Digipoort.
+		const listed = await api.get(`${HERMIQ}/approvals`, { headers: HEADERS })
+		expect(listed.ok(), `hermiq approvals: HTTP ${listed.status()}`).toBeTruthy()
+		const waiting = rowsOf(await listed.json()).filter((row) => row.toolId === 'shillinq.vat_return.submit' && row.status === 'pending')
+		expect(waiting.length, 'the gate raised an approval').toBeGreaterThan(0)
+		for (const row of waiting) {
+			const denied = await api.post(`${HERMIQ}/approvals/${String(row.id)}/deny`, {
+				headers: { ...HEADERS, requesttoken: await requestToken(), 'Content-Type': 'application/json' },
+				data: { reason: 'e2e: halt check only, nothing may be filed' },
+			})
+			expect(denied.ok(), `declining ${String(row.id)}: HTTP ${denied.status()}`).toBeTruthy()
+		}
+
+		const stored = await fx.get('VatReturn', vatReturn.id)
+		expect(stored.state, 'the return is still a draft').toBe('draft')
+		expect(String(stored.submittedAt ?? ''), 'nothing was filed').toBe('')
+	})
+
+	test('with a grant, an approved shillinq.vat_return.submit runs @spec REQ-MCP-005', async () => {
+		await requireChat()
+		// Approving files with Digipoort: an instance without a Digipoort test endpoint must not run it.
+		test.fixme(true, 'approving vat_return.submit would file with Digipoort from the nightly')
 	})
 
 	test('the ledger and the payroll schemas are outside the allow-list of both surfaces @spec REQ-MCP-003', async () => {
