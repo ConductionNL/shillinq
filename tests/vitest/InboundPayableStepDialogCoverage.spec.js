@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Conduction B.V.
  *
  * InboundPayableStepDialog rendered server-side with recording stand-ins
- * (tests/vitest/ssrCapture.js) and an NcDialog stand-in that streams both its
+ * (tests/vitest/ssrCapture.js) and an CnDialog stand-in that streams both its
  * body and its #actions slot: the title, summary, fields and confirm label
  * per step, and the confirm / cancel / closing handlers the template bound,
  * which refuse locally, post the step, or report the server's refusal.
@@ -28,12 +28,13 @@ vi.mock('@nextcloud/l10n', () => ({
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (_, key) => params[key]),
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
 
 const { default: InboundPayableStepDialog } = await import('../../src/modals/InboundPayableStepDialog.vue')
 
 /**
- * An NcDialog stand-in: records its attributes and its body as vnodes, and
+ * An CnDialog stand-in: records its attributes and its body as vnodes, and
  * streams the body and the #actions slot.
  *
  * @param {object} record Where the attributes go.
@@ -41,12 +42,12 @@ const { default: InboundPayableStepDialog } = await import('../../src/modals/Inb
  */
 function dialogStub(record) {
 	return {
-		name: 'NcDialog',
+		name: 'CnDialog',
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
 			record.dialog = ctx.$attrs
 			record.body = [].concat(ctx.$slots.default?.() || [])
-			push(`<section${ssrRenderAttrs({ 'data-stub': 'NcDialog', title: ctx.$attrs.name })}>`)
+			push(`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`)
 			ssrRenderSlot(ctx.$slots, 'default', {}, null, push, parent)
 			push('<footer>')
 			ssrRenderSlot(ctx.$slots, 'actions', {}, null, push, parent)
@@ -73,7 +74,7 @@ async function dialog(props, state = {}) {
 			]),
 		),
 	}
-	const html = await view.render(withProps, state, {}, ['NcButton', 'NcTextField', ['NcDialog', dialogStub(view)]])
+	const html = await view.render(withProps, state, {}, ['NcButton', 'NcTextField', ['CnDialog', dialogStub(view)]])
 	view.vm.$.emit = vi.fn()
 	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }
 }

@@ -21,9 +21,10 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), NcDialog: standIn('NcDialog') }
+	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog') }
 })
 
 const { default: DunningNextRunModal } = await import('../../src/modals/DunningNextRunModal.vue')
@@ -71,7 +72,7 @@ beforeEach(() => {
 describe('DunningNextRunModal rendered', () => {
 	it('says it is loading, under the plain title', async () => {
 		const view = await renderWithStandIns(DunningNextRunModal, { data: { loading: true } })
-		expect(view.standIns('NcDialog')[0].name).toBe('Next run')
+		expect(view.standIns('CnDialog')[0].name).toBe('Next run')
 		expect(vnodeText(view.byTestId('dunning-next-run-loading'))).toBe('Loading the next run…')
 		expect(view.html).not.toContain('You have no administration to show.')
 		expect(buttons(view)).toEqual(['Close'])
@@ -108,7 +109,7 @@ describe('DunningNextRunModal rendered', () => {
 
 	it('offers to switch reminders on only for an administration that has them off', async () => {
 		const view = await renderWithStandIns(DunningNextRunModal, { props: { switchOn: true }, data: { administrations: [OFF] } })
-		expect(view.standIns('NcDialog')[0].name).toBe('Check the next run, then switch reminders on')
+		expect(view.standIns('CnDialog')[0].name).toBe('Check the next run, then switch reminders on')
 		expect(buttons(view)).toEqual(['Cancel', 'Switch on reminders'])
 		expect(view.byTestId('dunning-switch-on-submit').props.disabled).toBe(false)
 
@@ -197,7 +198,7 @@ describe('DunningNextRunModal handlers', () => {
 	it('closes with false from the dialog and the close button', async () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(DunningNextRunModal, { props: { onClose } })
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		view.standIns('NcButton')[0].onClick()
 		expect(onClose).toHaveBeenNthCalledWith(1, false)
 		expect(onClose).toHaveBeenNthCalledWith(2, false)

@@ -15,7 +15,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Link to a supplier')"
 		size="normal"
@@ -90,15 +90,16 @@
 				{{ t('shillinq', 'Link') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcNoteCard, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcNoteCard, NcSelect } from '@nextcloud/vue'
 
 /**
  * The confirmed link of a both-sides relation, or null without a linked payee.
@@ -147,7 +148,7 @@ export default {
 	name: 'RelationLinkDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcNoteCard,
 		NcSelect,
 	},

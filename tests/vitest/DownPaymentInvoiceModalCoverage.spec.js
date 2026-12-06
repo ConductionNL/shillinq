@@ -26,12 +26,13 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
 		NcCheckboxRadioSwitch: standIn('NcCheckboxRadioSwitch'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcSelect: standIn('NcSelect'),
 		NcTextField: standIn('NcTextField'),
 	}
@@ -76,7 +77,7 @@ describe('DownPaymentInvoiceModal template', () => {
 		expect(standInById(view, 'NcSelect', 'down-payment-customer').inputLabel).toBe('Customer')
 		expect(view.byTestId('down-payment-submit').props.disabled).toBe(true)
 		expect(view.byTestId('down-payment-error')).toBeUndefined()
-		expect(view.standIns('NcDialog')[0].name).toBe('New down-payment invoice')
+		expect(view.standIns('CnDialog')[0].name).toBe('New down-payment invoice')
 	})
 
 	it('builds the whole form through the template and raises a percentage of a shillinq order', async () => {

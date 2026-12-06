@@ -19,7 +19,8 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
 vi.mock('../../src/utils/refundApi.js', () => ({
 	refundStepUrl: (id, step) => `/refund/${id}/${step}`,
 	refundError: (error, fallback) => `${error.message}|${fallback}`,

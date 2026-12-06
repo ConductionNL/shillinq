@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Conduction B.V.
  *
  * BillImportModal rendered server-side with recording stand-ins
- * (tests/vitest/ssrCapture.js) and an NcDialog stand-in that keeps its body
+ * (tests/vitest/ssrCapture.js) and an CnDialog stand-in that keeps its body
  * as vnodes and streams body and #actions: the upload step (dropzone, PDF
  * deferral, error, pending extraction drafts) and the review step (fields,
  * per-field confidence badges, GL suggestion, re-request, Save gating), and
@@ -28,14 +28,15 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
 
 const { default: BillImportModal } = await import('../../src/modals/BillImportModal.vue')
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq/SupplierInvoice'
 
 /**
- * An NcDialog stand-in: records its attributes and its body as vnodes (with
+ * An CnDialog stand-in: records its attributes and its body as vnodes (with
  * the default slots of the components inside expanded), and streams the
  * body and the #actions slot.
  *
@@ -54,12 +55,12 @@ function dialogStub(record) {
 		return list
 	}
 	return {
-		name: 'NcDialog',
+		name: 'CnDialog',
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
 			record.dialog = ctx.$attrs
 			record.body = expand([].concat(ctx.$slots.default?.() || []))
-			push(`<section${ssrRenderAttrs({ 'data-stub': 'NcDialog', title: ctx.$attrs.name })}>`)
+			push(`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`)
 			ssrRenderSlot(ctx.$slots, 'default', {}, null, push, parent)
 			push('<footer>')
 			ssrRenderSlot(ctx.$slots, 'actions', {}, null, push, parent)
@@ -110,7 +111,7 @@ async function modal(state = {}, open = true) {
 		'NcButton',
 		'GlAccountPicker',
 		'FieldConfidenceBadge',
-		['NcDialog', dialogStub(view)],
+		['CnDialog', dialogStub(view)],
 	])
 	view.vm.$.emit = vi.fn()
 	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }

@@ -19,9 +19,10 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
-	return { NcButton: standIn('NcButton'), NcDialog: standIn('NcDialog'), NcTextField: standIn('NcTextField') }
+	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog'), NcTextField: standIn('NcTextField') }
 })
 vi.mock('../../src/utils/commitmentYearEndApi.js', () => ({
 	previewCarryOver: api.previewCarryOver,
@@ -92,7 +93,7 @@ function instance(over = {}) {
 describe('CarryOverCommitmentsModal rendered', () => {
 	it('offers the current year and nothing to carry before a preview arrives', async () => {
 		const view = await render()
-		expect(view.standIns('NcDialog')[0].name).toBe('Carry open commitments to next year')
+		expect(view.standIns('CnDialog')[0].name).toBe('Carry open commitments to next year')
 		const year = view.byTestId('carry-over-year')
 		expect(year.props.label).toBe('Year that ends')
 		expect(year.props.modelValue).toBe(String(new Date().getFullYear()))
@@ -158,7 +159,7 @@ describe('CarryOverCommitmentsModal rendered', () => {
 		expect(api.carryOver).toHaveBeenCalledWith('7', 2024)
 		expect(view.vm.done).toBe(true)
 
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledWith(true)
 	})
 

@@ -29,7 +29,8 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
 	translatePlural: (app, one, many) => many,
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn(() => 'dialog') }))
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')

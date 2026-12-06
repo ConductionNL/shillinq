@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="title"
 		size="normal"
@@ -61,20 +61,21 @@
 				{{ submitLabel || t('shillinq', 'Run') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'FiscalYearActionModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		open: {

@@ -14,7 +14,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		size="large"
 		data-testid="vat-position-lines-modal"
@@ -77,17 +77,18 @@
 				{{ t('shillinq', 'Close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { positionLineTotals } from '../utils/vatPositionLines.js'
 
 export default {
 	name: 'VatPositionLinesModal',
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 	props: {
 		/** The position box: `returnBox`, `type`, `taxRate`, `base`, `vat` and its `lines`. */
 		box: {

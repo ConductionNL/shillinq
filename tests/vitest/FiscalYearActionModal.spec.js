@@ -22,11 +22,12 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcTextField: standIn('NcTextField'),
 	}
 })
@@ -51,13 +52,13 @@ beforeEach(() => {
 describe('FiscalYearActionModal', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(FiscalYearActionModal, { props: { ...assess, open: false } })
-		expect(view.standIns('NcDialog')).toEqual([])
+		expect(view.standIns('CnDialog')).toEqual([])
 	})
 
 	it('posts the year for the record, says it is done and refreshes the page', async () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(FiscalYearActionModal, { props: { ...assess, onClose } })
-		expect(view.standIns('NcDialog')[0].name).toBe('Assess scope')
+		expect(view.standIns('CnDialog')[0].name).toBe('Assess scope')
 		expect(view.html).toContain('Checks whether the group is in scope.')
 
 		view.standIns('NcTextField')[0]['onUpdate:modelValue']('2026')

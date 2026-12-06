@@ -18,7 +18,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Draw sample')"
 		size="small"
 		data-testid="audit-sample-draw-modal"
@@ -68,18 +68,19 @@
 				{{ t('shillinq', 'Draw') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { drawAuditSample, drawFields, sampleError } from '../utils/auditSampleApi.js'
 
 export default {
 	name: 'AuditSampleDrawModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		// The Controleprotocol id.

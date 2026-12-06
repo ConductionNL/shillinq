@@ -15,7 +15,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		size="normal"
 		data-testid="inbound-payable-step-dialog"
@@ -65,21 +65,22 @@
 				{{ confirmLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { stepBody, takePayableStep } from '../utils/inboundPayableApi.js'
 
 export default {
 	name: 'InboundPayableStepDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

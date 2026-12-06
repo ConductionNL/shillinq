@@ -18,7 +18,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Regenerate known costs')"
 		size="normal"
 		data-testid="regenerate-known-costs-modal"
@@ -61,12 +61,13 @@
 				{{ t('shillinq', 'Regenerate') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import {
 	regenerateErrorText,
 	regenerateKnownCosts,
@@ -76,7 +77,7 @@ import {
 export default {
 	name: 'RegenerateKnownCostsModal',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	emits: ['close'],
 

@@ -38,9 +38,10 @@ const showError = vi.fn()
 vi.mock('@nextcloud/dialogs', () => ({ showError }))
 const spawnDialog = vi.fn()
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const stub = (name) => ({ name, render() { return h('div', this.$slots.default?.()) } })
-	return { NcDialog: stub('NcDialog'), NcButton: stub('NcButton'), NcTextField: stub('NcTextField') }
+	return { CnDialog: stub('CnDialog'), NcButton: stub('NcButton'), NcTextField: stub('NcTextField') }
 })
 
 const { drawFields, drawAuditSample, sampleError, openAuditSampleDraw } = await import('../../src/utils/auditSampleApi.js')

@@ -29,11 +29,12 @@ vi.mock('@nextcloud/l10n', () => ({
 	translatePlural: (app, s) => s,
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcSelect: standIn('NcSelect'),
 	}
 })
@@ -142,7 +143,7 @@ afterEach(() => {
 describe('InvoiceQuickDraftModal template', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(InvoiceQuickDraftModal, { props: { open: false } })
-		expect(view.standIns('NcDialog')).toEqual([])
+		expect(view.standIns('CnDialog')).toEqual([])
 		expect(view.html).not.toContain('iqd')
 		expect(http.get).not.toHaveBeenCalledWith(CUSTOMERS, expect.anything())
 	})
@@ -153,7 +154,7 @@ describe('InvoiceQuickDraftModal template', () => {
 		await loaded(view)
 
 		expect(http.get).toHaveBeenCalledWith(CUSTOMERS, { params: { _limit: 500 } })
-		expect(view.standIns('NcDialog')[0].name).toBe('Quick draft invoice')
+		expect(view.standIns('CnDialog')[0].name).toBe('Quick draft invoice')
 		const again = await show(view)
 		const select = standInById(again, 'NcSelect', 'iqd-customer')
 		expect(select.options.map((o) => [o.value, o.display])).toEqual([['C-1', 'Acme BV'], ['C-2', 'Beta']])
@@ -246,7 +247,7 @@ describe('InvoiceQuickDraftModal template', () => {
 		const view = await render({ onClose })
 
 		fire(view.byTestId('iqd-cancel').props.onClick)
-		fire(view.standIns('NcDialog')[0].onClosing)
+		fire(view.standIns('CnDialog')[0].onClosing)
 		expect(onClose).toHaveBeenCalledTimes(2)
 
 		view.vm.saving = true

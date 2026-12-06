@@ -13,7 +13,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Mark as last invoice')"
 		size="small"
 		data-testid="last-invoice-modal"
@@ -60,12 +60,13 @@
 				{{ t('shillinq', 'Release and close') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import {
 	euro,
 	markLastInvoice,
@@ -76,7 +77,7 @@ import { errorMessage } from '../utils/downPaymentApi.js'
 export default {
 	name: 'LastInvoiceModal',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	props: {
 		invoiceId: {

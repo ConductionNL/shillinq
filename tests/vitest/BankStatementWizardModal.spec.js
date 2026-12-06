@@ -24,6 +24,7 @@ vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) => text.replace(/\{(\w+)\}/g, (match, key) => (vars && key in vars ? vars[key] : match)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, tag = 'div') => ({
 		name,
@@ -33,7 +34,7 @@ vi.mock('@nextcloud/vue', () => {
 			return h(tag, { 'data-stub': name, 'data-name': this.name, 'data-testid': this.$attrs['data-testid'], disabled: this.disabled || undefined }, [this.$slots.default?.(), this.$slots.actions?.()])
 		},
 	})
-	return { NcDialog: slotted('NcDialog'), NcButton: slotted('NcButton', 'button'), NcSelect: slotted('NcSelect') }
+	return { CnDialog: slotted('CnDialog'), NcButton: slotted('NcButton', 'button'), NcSelect: slotted('NcSelect') }
 })
 vi.mock('../../src/components/BudgetBBVMapping/GlAccountPicker.vue', () => ({
 	default: { name: 'GlAccountPicker', render: () => h('div', { 'data-stub': 'GlAccountPicker' }) },

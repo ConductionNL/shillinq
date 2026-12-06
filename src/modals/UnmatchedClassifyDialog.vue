@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		size="normal"
 		data-testid="unmatched-classify-dialog"
@@ -53,21 +53,22 @@
 				{{ t('shillinq', 'Classify') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { classifyUnmatchedItems } from '../utils/bankMatchApi.js'
 
 export default {
 	name: 'UnmatchedClassifyDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 

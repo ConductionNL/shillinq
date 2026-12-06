@@ -20,11 +20,12 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcSelect: standIn('NcSelect'),
 		NcTextField: standIn('NcTextField'),
 	}
@@ -107,7 +108,7 @@ describe('spreadableLines', () => {
 describe('SpreadOverPeriodsModal', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(SpreadOverPeriodsModal, { props: { invoice: SUPPLIER_INVOICE } })
-		expect(view.standIns('NcDialog')).toEqual([])
+		expect(view.standIns('CnDialog')).toEqual([])
 	})
 
 	it('preselects the AP line with its account and the default balance account', async () => {

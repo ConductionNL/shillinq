@@ -14,7 +14,8 @@ const dialog = vi.hoisted(() => ({ spawnDialog: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
 vi.mock('@nextcloud/vue/functions/dialog', () => dialog)
 
 const { default: SupplierInvoiceDetail } = await import('../../src/components/supplier-invoice/SupplierInvoiceDetail.vue')

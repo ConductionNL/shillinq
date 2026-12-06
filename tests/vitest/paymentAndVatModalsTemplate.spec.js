@@ -24,12 +24,13 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
 		NcCheckboxRadioSwitch: standIn('NcCheckboxRadioSwitch'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcSelect: standIn('NcSelect'),
 		NcTextField: standIn('NcTextField'),
 	}
@@ -84,7 +85,7 @@ beforeEach(() => {
 describe('PaymentPlanActionModal template', () => {
 	it('renders nothing while closed', async () => {
 		const view = await renderWithStandIns(PaymentPlanActionModal, { props: { open: false } })
-		expect(view.standIns('NcDialog')).toHaveLength(0)
+		expect(view.standIns('CnDialog')).toHaveLength(0)
 	})
 
 	it.each([
@@ -93,7 +94,7 @@ describe('PaymentPlanActionModal template', () => {
 		['cancel', 'Cancel plan', 'Reminders for the invoices on this plan resume.'],
 	])('titles the %s mode and shows its fields', async (mode, title, text) => {
 		const view = await renderWithStandIns(PaymentPlanActionModal, { props: { open: true, mode, objectId: 'p1' } })
-		expect(view.standIns('NcDialog')[0].name).toBe(title)
+		expect(view.standIns('CnDialog')[0].name).toBe(title)
 		const fields = view.standIns('NcTextField').map((attrs) => attrs['data-testid'])
 		if (mode === 'settle') {
 			expect(fields).toEqual(['payment-plan-amount', 'payment-plan-paid-date', undefined])
@@ -154,7 +155,7 @@ describe('PaymentPlanActionModal template', () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(PaymentPlanActionModal, { props: { open: true, mode: 'activate', onClose } })
 		plainButton(view).onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose.mock.calls).toEqual([[], []])
 		expect(http.post).not.toHaveBeenCalled()
 	})
@@ -213,7 +214,7 @@ describe('RefundPaidModal template', () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(RefundPaidModal, { props: { paymentRequest: request, onClose } })
 		plainButton(view).onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose.mock.calls).toEqual([[], []])
 	})
 })
@@ -323,7 +324,7 @@ describe('DownPaymentInvoiceModal template', () => {
 		expect(onClose).not.toHaveBeenCalled()
 
 		plainButton(view).onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose.mock.calls).toEqual([[null], [null]])
 	})
 })
@@ -397,7 +398,7 @@ describe('PrepareVatReturnModal template', () => {
 		expect(vnodeText(again.byTestId('prepare-error'))).toBe('That period has not ended yet. Prepare a return for a period that is over.')
 
 		plainButton(view).onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose.mock.calls).toEqual([[null], [null]])
 	})
 })

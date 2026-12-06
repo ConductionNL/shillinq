@@ -19,6 +19,7 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, key) => (key in vars ? String(vars[key]) : m)) }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => {
 	const stub = (name, tag = 'div') => ({
 		name,
@@ -29,7 +30,7 @@ vi.mock('@nextcloud/vue', () => {
 		},
 	})
 	return {
-		NcDialog: stub('NcDialog'),
+		CnDialog: stub('CnDialog'),
 		NcButton: stub('NcButton', 'button'),
 		NcCheckboxRadioSwitch: stub('NcCheckboxRadioSwitch', 'label'),
 		NcSelect: stub('NcSelect'),

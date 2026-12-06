@@ -26,10 +26,11 @@ vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
 		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
 }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {},
 	NcCheckboxRadioSwitch: {},
-	NcDialog: {},
+	CnDialog: {},
 	NcSelect: {},
 	NcTextField: {},
 }))

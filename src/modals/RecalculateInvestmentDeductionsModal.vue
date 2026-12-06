@@ -18,7 +18,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Recalculate investment deductions')"
 		size="normal"
 		data-testid="recalculate-investment-deductions-modal"
@@ -85,12 +85,13 @@
 				{{ t('shillinq', 'Recalculate') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import {
 	defaultYear,
 	recalculateErrorText,
@@ -101,7 +102,7 @@ import {
 export default {
 	name: 'RecalculateInvestmentDeductionsModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	emits: ['close'],
 

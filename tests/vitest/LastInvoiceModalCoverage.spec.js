@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Conduction B.V.
  *
  * LastInvoiceModal rendered server-side with recording stand-ins
- * (tests/vitest/ssrCapture.js) and an NcDialog stand-in that streams both its
+ * (tests/vitest/ssrCapture.js) and an CnDialog stand-in that streams both its
  * body and its #actions slot: the release sentence before confirming, the
  * closed sentence after, the error, and the Cancel / Close / Release and
  * close buttons with the handlers the template bound.
@@ -22,14 +22,15 @@ vi.mock('@nextcloud/l10n', () => ({
 		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
 
 const { default: LastInvoiceModal } = await import('../../src/modals/LastInvoiceModal.vue')
 
 const LAST_INVOICE = '/index.php/apps/shillinq/api/v1/supplier-invoices/si-1/last-invoice'
 
 /**
- * An NcDialog stand-in: records its attributes and streams the body and the
+ * An CnDialog stand-in: records its attributes and streams the body and the
  * #actions slot.
  *
  * @param {object} record Where the attributes go.
@@ -37,11 +38,11 @@ const LAST_INVOICE = '/index.php/apps/shillinq/api/v1/supplier-invoices/si-1/las
  */
 function dialogStub(record) {
 	return {
-		name: 'NcDialog',
+		name: 'CnDialog',
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
 			record.dialog = ctx.$attrs
-			push(`<section${ssrRenderAttrs({ 'data-stub': 'NcDialog', title: ctx.$attrs.name })}>`)
+			push(`<section${ssrRenderAttrs({ 'data-stub': 'CnDialog', title: ctx.$attrs.name })}>`)
 			ssrRenderSlot(ctx.$slots, 'default', {}, null, push, parent)
 			push('<footer>')
 			ssrRenderSlot(ctx.$slots, 'actions', {}, null, push, parent)
@@ -66,7 +67,7 @@ async function modal(state = {}) {
 			administrationId: { type: String, default: 'adm' },
 		},
 	}
-	const html = await view.render(withProps, state, {}, ['NcButton', ['NcDialog', dialogStub(view)]])
+	const html = await view.render(withProps, state, {}, ['NcButton', ['CnDialog', dialogStub(view)]])
 	view.vm.$.emit = vi.fn()
 	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }
 }

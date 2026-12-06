@@ -23,7 +23,8 @@ import { session } from './ssrCapture.js'
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
 vi.mock('../../src/utils/bankMatchApi.js', () => ({ classifyUnmatchedItems: vi.fn() }))
 
 /**
@@ -37,11 +38,11 @@ async function render(props, state = {}) {
 	const view = session()
 	let vm = null
 	const dialog = {
-		name: 'NcDialog',
+		name: 'CnDialog',
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
-			view.stubs.push({ name: 'NcDialog', attrs: ctx.$attrs, text: '' })
-			push('<div data-stub="NcDialog">')
+			view.stubs.push({ name: 'CnDialog', attrs: ctx.$attrs, text: '' })
+			push('<div data-stub="CnDialog">')
 			for (const slot of Object.keys(ctx.$slots)) {
 				// The vnode branch of the slot too, so its bound handlers can be reached.
 				view.slots.push(ctx.$slots[slot]())
@@ -55,7 +56,7 @@ async function render(props, state = {}) {
 	const app = createSSRApp(
 		{
 			...UnmatchedClassifyDialog,
-			components: { NcDialog: dialog, NcButton: view.stub('NcButton', 'button'), NcTextField: view.stub('NcTextField') },
+			components: { CnDialog: dialog, NcButton: view.stub('NcButton', 'button'), NcTextField: view.stub('NcTextField') },
 			mixins: [{ created() { vm = this; Object.assign(this.$data, state) } }],
 		},
 		props,
@@ -78,7 +79,7 @@ describe('UnmatchedClassifyDialog rendering', () => {
 		const titles = []
 		for (const status of ['timing', 'pending', 'adjustment', 'other']) {
 			const { view } = await render({ selectedIds: SELECTED, resolutionStatus: status })
-			titles.push(view.attrsOf('NcDialog')[0].name)
+			titles.push(view.attrsOf('CnDialog')[0].name)
 		}
 		expect(titles).toEqual(['Classify as timing', 'Classify as pending', 'Classify as adjustment', 'Classify'])
 	})
@@ -115,7 +116,7 @@ describe('UnmatchedClassifyDialog rendering', () => {
 		const { view } = await render({ selectedIds: SELECTED, resolutionStatus: 'timing', onClose })
 
 		view.labelled('NcButton', 'Cancel').onClick()
-		view.attrsOf('NcDialog')[0].onClosing()
+		view.attrsOf('CnDialog')[0].onClosing()
 
 		expect(onClose.mock.calls).toEqual([[null], [null]])
 		expect(classifyUnmatchedItems).not.toHaveBeenCalled()
