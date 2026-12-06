@@ -6232,7 +6232,7 @@
 				"owner": "ConductionNL/shillinq",
 				"readOn": "2026-09-27",
 				"change": "platform-help-agent",
-				"requirement": "openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface :: The helper answers for the page the user is on (REQ-PHA-003)"
+				"requirement": "openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface :: The helper answers for the page the user is on (REQ-PHA-003)"
 			},
 			"screen": {
 				"canvas": "design-system",
