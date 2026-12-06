@@ -174,10 +174,14 @@ class SeedHelpArticles implements IRepairStep {
 			$uuid = (string)($record['id'] ?? '');
 			if ($path !== '' && $uuid !== '') {
 				$pageIds = ($record['pageIds'] ?? []);
+				if (is_array($pageIds) === false) {
+					$pageIds = [];
+				}
+
 				$known[$path] = [
 					'uuid'    => $uuid,
 					'hash'    => (string)($record['sourceHash'] ?? ''),
-					'pageIds' => array_values(array_map('strval', (is_array($pageIds) === true ? $pageIds : []))),
+					'pageIds' => array_values(array_map(callback: 'strval', array: $pageIds)),
 				];
 			}
 		}
