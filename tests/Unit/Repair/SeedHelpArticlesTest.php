@@ -197,6 +197,65 @@ final class SeedHelpArticlesTest extends TestCase {
 	}//end testTheSavedArticleCarriesTheNewTextAndItsPages()
 
 	/**
+	 * Pages declared in a src/manifest.d fragment give their ids too (platform-help-agent 3.2:
+	 * the period close pages moved into a fragment and the article lost its pageIds).
+	 *
+	 * @return void
+	 */
+	public function testFragmentPagesGiveTheirIds(): void {
+		mkdir($this->root . '/src/manifest.d', 0777, true);
+		file_put_contents(
+			$this->root . '/src/manifest.d/bookkeeping-period-close.json',
+			json_encode(['menu' => [], 'pages' => [['id' => 'PeriodCloseDetail', 'config' => ['documentationUrl' => 'https://shillinq.conduction.nl/user-guide/bookkeeping/year-end/']]]])
+		);
+		file_put_contents($this->root . '/src/manifest.d/broken.json', '{not json');
+		$this->stored([]);
+		$saved = [];
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn([]);
+		$objects->method('runAsSystem')->willReturnCallback(static fn (callable $work): mixed => $work());
+		$objects->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved, $entity): ObjectEntityInterface {
+				$saved[$object['sourcePath']] = $object['pageIds'];
+				return $entity;
+			}
+		);
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('isOpenRegisterAvailable')->willReturn(true);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+
+		(new SeedHelpArticles($location, $objects, $this->createMock(LoggerInterface::class), new HelpArticleSource(), $this->root))->run($this->createMock(IOutput::class));
+
+		self::assertSame(['PeriodClose', 'PeriodCloseDetail'], $saved['docs/user-guide/bookkeeping/year-end.md']);
+	}//end testFragmentPagesGiveTheirIds()
+
+	/**
+	 * An unchanged text whose page ids changed is updated, so an install seeded
+	 * before the pages linked the article gets them.
+	 *
+	 * @return void
+	 */
+	public function testChangedPageIdsUpdateAnUnchangedText(): void {
+		$vat = (string)file_get_contents($this->root . '/docs/user-guide/bookkeeping/vat.md');
+		$invoices = (string)file_get_contents($this->root . '/docs/user-guide/bookkeeping/invoices.md');
+		$yearEnd = (string)file_get_contents($this->root . '/docs/user-guide/bookkeeping/year-end.md');
+		$this->stored([
+			['id' => 'uuid-year-end', 'sourcePath' => 'docs/user-guide/bookkeeping/year-end.md', 'sourceHash' => hash('sha256', $yearEnd), 'pageIds' => null],
+			['id' => 'uuid-vat', 'sourcePath' => 'docs/user-guide/bookkeeping/vat.md', 'sourceHash' => hash('sha256', $vat), 'pageIds' => []],
+			['id' => 'uuid-invoices', 'sourcePath' => 'docs/user-guide/bookkeeping/invoices.md', 'sourceHash' => hash('sha256', $invoices)],
+		]);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Help articles: 0 created, 1 updated, 2 unchanged, 0 failed.');
+
+		$this->step()->run($output);
+
+		self::assertSame(['docs/user-guide/bookkeeping/year-end.md' => 'uuid-year-end'], $this->saves);
+	}//end testChangedPageIdsUpdateAnUnchangedText()
+
+	/**
 	 * A failing save is counted and logged; the other articles still save.
 	 *
 	 * @return void
