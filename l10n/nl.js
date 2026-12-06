@@ -2038,6 +2038,7 @@ OC.L10N.register(
         "Payment History Paid Before Due": "Betalingshistorie Betaaldvoorverval",
         "Payment Method": "Betalingsmethode",
         "Payment Probability": "Kans Van Betaling",
+        "Payment run {runNumber}": "Betaalrun {runNumber}",
         "Payment Runs": "Betaalruns",
         "Payment Schedule": "Betalingsschema",
         "Payment Terms": "Betalingscondities",
