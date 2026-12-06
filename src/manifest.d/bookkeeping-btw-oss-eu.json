@@ -51,31 +51,102 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "OssRegistration",
-				"fields": [
-					{"key": "ossIdentifier", "label": "OSS-Identifier", "type": "string"},
-					{"key": "effectiveDate", "label": "Effective date", "type": "string"},
-					{"key": "homeMemberState", "label": "Home member state", "type": "string"},
-					{"key": "destinationCountries", "label": "EU Destination Country", "type": "array"},
-					{"key": "registrationStatus", "label": "Status", "type": "string"},
-					{"key": "voluntaryBelowThreshold", "label": "Voluntary below threshold", "type": "boolean"},
-					{"key": "lockInPeriodEndDate", "label": "Lock-in end date", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"ossIdentifier",
+								"effectiveDate",
+								"homeMemberState",
+								"destinationCountries",
+								"registrationStatus",
+								"voluntaryBelowThreshold",
+								"lockInPeriodEndDate",
+								"administrationId"
+							],
+							"overrides": {
+								"ossIdentifier": {
+									"order": 1,
+									"label": "OSS-Identifier"
+								},
+								"effectiveDate": {
+									"order": 2,
+									"label": "Effective date"
+								},
+								"homeMemberState": {
+									"order": 3,
+									"label": "Home member state"
+								},
+								"destinationCountries": {
+									"order": 4,
+									"label": "EU Destination Country"
+								},
+								"registrationStatus": {
+									"order": 5,
+									"label": "Status"
+								},
+								"voluntaryBelowThreshold": {
+									"order": 6,
+									"label": "Voluntary below threshold"
+								},
+								"lockInPeriodEndDate": {
+									"order": 7,
+									"label": "Lock-in end date"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"_note": "MASTER — the Union OSS registration (One-Stop-Shop for cross-border EU VAT). Body shows the OSS identifier, home member state, in-scope destination countries and the lock-in window; the primary related content is the list of quarterly OSS returns filed under it. Audit trail in the sidebar. A registration record does not correspond — no comms leaves.",
 				"indexRoute": "OssRegistration",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "returns",
-						"label": "OSS returns",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "OssReturn",
-							"filterField": "registrationId",
-							"columns": ["periodYear", "periodQuarter", "type", "totalVatAmount", "status"],
-							"detailRoute": "OssReturnDetail",
-							"defaultSort": "periodYear"
-						}
+						"title": "OSS returns",
+						"register": "shillinq",
+						"schema": "OssReturn",
+						"filter": {
+							"registrationId": "@objectId"
+						},
+						"sort": {
+							"field": "periodYear",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "periodYear"
+							},
+							{
+								"key": "periodQuarter"
+							},
+							{
+								"key": "type"
+							},
+							{
+								"key": "totalVatAmount"
+							},
+							{
+								"key": "status"
+							}
+						],
+						"rowRoute": "OssReturnDetail"
 					}
 				],
 				"sidebarProps": {
@@ -129,17 +200,79 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "OssReturn",
-				"fields": [
-					{"key": "periodYear", "label": "Year", "type": "number"},
-					{"key": "periodQuarter", "label": "Quarter", "type": "string"},
-					{"key": "registrationId", "label": "Registration", "type": "string"},
-					{"key": "type", "label": "Type", "type": "string"},
-					{"key": "correctsPeriod", "label": "Corrects period", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "totalTaxableBase", "label": "Taxable base", "type": "number"},
-					{"key": "totalVatAmount", "label": "VAT amount", "type": "number"},
-					{"key": "taxAuthorityReference", "label": "Kenmerk", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"periodYear",
+								"periodQuarter",
+								"registrationId",
+								"type",
+								"correctsPeriod",
+								"status",
+								"totalTaxableBase",
+								"totalVatAmount",
+								"taxAuthorityReference",
+								"administrationId"
+							],
+							"overrides": {
+								"periodYear": {
+									"order": 1,
+									"label": "Year"
+								},
+								"periodQuarter": {
+									"order": 2,
+									"label": "Quarter"
+								},
+								"registrationId": {
+									"order": 3,
+									"label": "Registration"
+								},
+								"type": {
+									"order": 4,
+									"label": "Type"
+								},
+								"correctsPeriod": {
+									"order": 5,
+									"label": "Corrects period"
+								},
+								"status": {
+									"order": 6,
+									"label": "Status"
+								},
+								"totalTaxableBase": {
+									"order": 7,
+									"label": "Taxable base"
+								},
+								"totalVatAmount": {
+									"order": 8,
+									"label": "VAT amount"
+								},
+								"taxAuthorityReference": {
+									"order": 9,
+									"label": "Kenmerk"
+								},
+								"administrationId": {
+									"order": 10,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "TAX RETURN — a quarterly Union-OSS VAT return. Body shows the period, correction linkage, taxable base and total VAT, plus the Belastingdienst kenmerk that confirms filing; the embedded per-country line items and distribution ride on the object. XML/CSV filing payloads download from the export links; audit trail in the sidebar. It is a filed return, not a mailbox — no comms leaves.",
 				"indexRoute": "OssReturns",

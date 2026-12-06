@@ -83,24 +83,114 @@
 						{ "id": "audit", "label": "Audit Trail", "icon": "History", "order": 90, "widgets": [ { "type": "data", "componentName": "openregister-audit-trail", "props": { "source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails", "collapsed": true } } ] }
 					]
 				},
-				"fields": [
-					{ "key": "countId", "label": "Count #", "type": "string" },
-					{ "key": "countDate", "label": "Date", "type": "date" },
-					{ "key": "countType", "label": "Type", "type": "string" },
-					{ "key": "locationFilter", "label": "Location Filter", "type": "string" },
-					{ "key": "categoryFilter", "label": "Category Filter", "type": "string" },
-					{ "key": "initiatedBy", "label": "Initiated By", "type": "string" },
-					{ "key": "expectedValue", "label": "Expected Value", "type": "money" },
-					{ "key": "countedValue", "label": "Counted Value", "type": "money" },
-					{ "key": "varianceValue", "label": "Variance", "type": "money" },
-					{ "key": "variancePercentage", "label": "Variance %", "type": "number" },
-					{ "key": "state", "label": "Status", "type": "string" },
-					{ "key": "notes", "label": "Notes", "type": "string" },
-					{ "key": "submittedAt", "label": "Submitted At", "type": "datetime" },
-					{ "key": "postedAt", "label": "Posted At", "type": "datetime" },
-					{ "key": "reconciledAt", "label": "Reconciled At", "type": "datetime" },
-					{ "key": "cancelledAt", "label": "Cancelled At", "type": "datetime" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"countId",
+								"countDate",
+								"countType",
+								"locationFilter",
+								"categoryFilter",
+								"initiatedBy",
+								"expectedValue",
+								"countedValue",
+								"varianceValue",
+								"variancePercentage",
+								"state",
+								"notes",
+								"submittedAt",
+								"postedAt",
+								"reconciledAt",
+								"cancelledAt",
+								"administrationId"
+							],
+							"overrides": {
+								"countId": {
+									"order": 1,
+									"label": "Count #"
+								},
+								"countDate": {
+									"order": 2,
+									"label": "Date"
+								},
+								"countType": {
+									"order": 3,
+									"label": "Type"
+								},
+								"locationFilter": {
+									"order": 4,
+									"label": "Location Filter"
+								},
+								"categoryFilter": {
+									"order": 5,
+									"label": "Category Filter"
+								},
+								"initiatedBy": {
+									"order": 6,
+									"label": "Initiated By"
+								},
+								"expectedValue": {
+									"order": 7,
+									"label": "Expected Value"
+								},
+								"countedValue": {
+									"order": 8,
+									"label": "Counted Value"
+								},
+								"varianceValue": {
+									"order": 9,
+									"label": "Variance"
+								},
+								"variancePercentage": {
+									"order": 10,
+									"label": "Variance %"
+								},
+								"state": {
+									"order": 11,
+									"label": "Status"
+								},
+								"notes": {
+									"order": 12,
+									"label": "Notes"
+								},
+								"submittedAt": {
+									"order": 13,
+									"label": "Submitted At"
+								},
+								"postedAt": {
+									"order": 14,
+									"label": "Posted At"
+								},
+								"reconciledAt": {
+									"order": 15,
+									"label": "Reconciled At"
+								},
+								"cancelledAt": {
+									"order": 16,
+									"label": "Cancelled At"
+								},
+								"administrationId": {
+									"order": 17,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 10
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "CycleCounts",

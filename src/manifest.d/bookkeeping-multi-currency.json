@@ -37,11 +37,22 @@
 					{"key": "iban", "label": "IBAN", "sortable": true},
 					{"key": "bankName", "label": "Bank", "sortable": true},
 					{"key": "primaryCurrency", "label": "Primary Currency", "sortable": true},
+					{"key": "ledgerAccountNumber", "label": "Ledger account", "sortable": true},
+					{"key": "lastSyncAt", "label": "Last sync", "sortable": true},
 					{"key": "lifecycleState", "label": "Status", "sortable": true}
 				],
 				"filters": [
 					{"key": "primaryCurrency", "label": "Currency", "type": "select", "options": ["EUR", "USD", "GBP"]},
 					{"key": "lifecycleState", "label": "Status", "type": "select", "options": ["active", "closed", "frozen"]}
+				],
+				"headerActions": [
+					{
+						"id": "connect-bank",
+						"label": "Connect a bank",
+						"icon": "BankTransfer",
+						"handler": "openIntegriqConnections",
+						"description": "Connect a bank account in integriq so its transactions arrive here on their own."
+					}
 				],
 				"defaultSort": "accountName",
 				"detailRoute": "BankAccountDetail"
@@ -56,15 +67,84 @@
 				"register": "shillinq",
 				"schema": "BankAccount",
 				"_note": "MASTER archetype (native CnDetailPage). A bank account is master data holding one or more per-currency balances (multi-currency accounts). The treasurer reviews the account fields (name, IBAN, BIC, primary currency, administration, status), then the related list of CurrencyBalance snapshots (FK accountId) to see each currency position. NO comms leaves — a bank account is configured, not conversed with. Lifecycle actions expose the active/closed/frozen transitions. Audit-trail sidebar tab records status + field changes per REQ-AT-001.",
-				"fields": [
-					{"key": "accountName", "label": "Account name", "type": "string"},
-					{"key": "iban", "label": "IBAN", "type": "string"},
-					{"key": "bic", "label": "BIC", "type": "string"},
-					{"key": "bankName", "label": "Bank", "type": "string"},
-					{"key": "primaryCurrency", "label": "Primary Currency", "type": "string"},
-					{"key": "administrationId", "label": "Administration", "type": "string"},
-					{"key": "lifecycleState", "label": "Status", "type": "string"},
-					{"key": "notes", "label": "Notes", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"accountName",
+								"iban",
+								"bic",
+								"bankName",
+								"primaryCurrency",
+								"administrationId",
+								"lifecycleState",
+								"ledgerAccountNumber",
+								"bankConnectionId",
+								"lastSyncAt",
+								"notes"
+							],
+							"overrides": {
+								"accountName": {
+									"order": 1,
+									"label": "Account name"
+								},
+								"iban": {
+									"order": 2,
+									"label": "IBAN"
+								},
+								"bic": {
+									"order": 3,
+									"label": "BIC"
+								},
+								"bankName": {
+									"order": 4,
+									"label": "Bank"
+								},
+								"primaryCurrency": {
+									"order": 5,
+									"label": "Primary Currency"
+								},
+								"administrationId": {
+									"order": 6,
+									"label": "Administration"
+								},
+								"lifecycleState": {
+									"order": 7,
+									"label": "Status"
+								},
+								"ledgerAccountNumber": {
+									"order": 8,
+									"label": "Ledger account"
+								},
+								"bankConnectionId": {
+									"order": 9,
+									"label": "Bank connection"
+								},
+								"lastSyncAt": {
+									"order": 10,
+									"label": "Last sync"
+								},
+								"notes": {
+									"order": 11,
+									"label": "Notes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"lifecycleActions": true,
 				"auditTrail": true,
@@ -139,14 +219,64 @@
 				"register": "shillinq",
 				"schema": "CurrencyBalance",
 				"_note": "CONFIG/REFERENCE archetype (native CnDetailPage). A currency balance is a point-in-time per-currency snapshot on a bank account (operator-entered or bank-connector synced, REQ-MC-003/004) — not a workflow object, so no lifecycle actions and no child relatedLists. NO comms leaves and no files — it is a running balance figure, not a document holder. Audit-trail sidebar tab records each balance update (who changed which (accountId, currency) snapshot, when, from/to which amount) per REQ-AT-001 / REQ-MC-005.",
-				"fields": [
-					{"key": "balanceId", "label": "Balance ID", "type": "string"},
-					{"key": "accountId", "label": "Account", "type": "string"},
-					{"key": "currency", "label": "Currency", "type": "string"},
-					{"key": "balance", "label": "Balance", "type": "number"},
-					{"key": "previousBalance", "label": "Previous Balance", "type": "number"},
-					{"key": "lastUpdated", "label": "Last Updated", "type": "string"},
-					{"key": "notes", "label": "Notes", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"balanceId",
+								"accountId",
+								"currency",
+								"balance",
+								"previousBalance",
+								"lastUpdated",
+								"notes"
+							],
+							"overrides": {
+								"balanceId": {
+									"order": 1,
+									"label": "Balance ID"
+								},
+								"accountId": {
+									"order": 2,
+									"label": "Account"
+								},
+								"currency": {
+									"order": 3,
+									"label": "Currency"
+								},
+								"balance": {
+									"order": 4,
+									"label": "Balance"
+								},
+								"previousBalance": {
+									"order": 5,
+									"label": "Previous Balance"
+								},
+								"lastUpdated": {
+									"order": 6,
+									"label": "Last Updated"
+								},
+								"notes": {
+									"order": 7,
+									"label": "Notes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {

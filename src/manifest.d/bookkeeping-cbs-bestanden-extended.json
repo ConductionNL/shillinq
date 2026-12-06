@@ -74,33 +74,131 @@
 				"register": "shillinq",
 				"schema": "CBSSubmission",
 				"_note": "STATISTICAL SUBMISSION (a periodic IV3 filing to the CBS). The body pairs the submission header — organisation identity, reporting period, status, submission date, IV3 file URI + checksum and any validation errors — with its CBS Lines (aggregated per classification/account-range, filtered on cbsSubmissionId), which are the substance of what is filed. lifecycleActions/actions drive validate → submit → accept/reject and the export generation. A regulatory filing, not correspondence, so no comms; the audit trail sidebar is the submission-status provenance.",
-				"fields": [
-					{ "key": "submissionNumber", "label": "Submission Number", "type": "string" },
-					{ "key": "reportingPeriodStartDate", "label": "Reporting Period Start", "type": "string" },
-					{ "key": "reportingPeriodEndDate", "label": "Reporting Period End", "type": "string" },
-					{ "key": "organizationLegalName", "label": "Organization Legal Name", "type": "string" },
-					{ "key": "kvkNumber", "label": "KvK Number", "type": "string" },
-					{ "key": "taxIdentificationNumber", "label": "Tax Identification Number", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "submissionDate", "label": "Submission Date", "type": "string" },
-					{ "key": "iv3FileUri", "label": "IV3 File", "type": "string" },
-					{ "key": "iv3Checksum", "label": "IV3 Checksum", "type": "string" },
-					{ "key": "validationErrors", "label": "Validation Errors", "type": "array" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "currency", "label": "Currency", "type": "string" }
-				],
-				"relatedObjects": [
+				"widgets": [
 					{
-						"id": "cbs-lines",
-						"label": "CBS Lines",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "CBSLine",
-							"filterField": "cbsSubmissionId",
-							"columns": ["cbsLineNumber", "cbsLineClassification", "accountRangeStart", "accountRangeEnd", "aggregatedAmount", "glLineCount", "currency"]
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"submissionNumber",
+								"reportingPeriodStartDate",
+								"reportingPeriodEndDate",
+								"organizationLegalName",
+								"kvkNumber",
+								"taxIdentificationNumber",
+								"administrationId",
+								"status",
+								"submissionDate",
+								"iv3FileUri",
+								"iv3Checksum",
+								"validationErrors",
+								"description",
+								"currency"
+							],
+							"overrides": {
+								"submissionNumber": {
+									"order": 1,
+									"label": "Submission Number"
+								},
+								"reportingPeriodStartDate": {
+									"order": 2,
+									"label": "Reporting Period Start"
+								},
+								"reportingPeriodEndDate": {
+									"order": 3,
+									"label": "Reporting Period End"
+								},
+								"organizationLegalName": {
+									"order": 4,
+									"label": "Organization Legal Name"
+								},
+								"kvkNumber": {
+									"order": 5,
+									"label": "KvK Number"
+								},
+								"taxIdentificationNumber": {
+									"order": 6,
+									"label": "Tax Identification Number"
+								},
+								"administrationId": {
+									"order": 7,
+									"label": "Administration"
+								},
+								"status": {
+									"order": 8,
+									"label": "Status"
+								},
+								"submissionDate": {
+									"order": 9,
+									"label": "Submission Date"
+								},
+								"iv3FileUri": {
+									"order": 10,
+									"label": "IV3 File"
+								},
+								"iv3Checksum": {
+									"order": 11,
+									"label": "IV3 Checksum"
+								},
+								"validationErrors": {
+									"order": 12,
+									"label": "Validation Errors"
+								},
+								"description": {
+									"order": 13,
+									"label": "Description"
+								},
+								"currency": {
+									"order": 14,
+									"label": "Currency"
+								}
+							}
 						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				],
+				"relatedCollections": [
+					{
+						"title": "CBS Lines",
+						"register": "shillinq",
+						"schema": "CBSLine",
+						"filter": {
+							"cbsSubmissionId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "cbsLineNumber"
+							},
+							{
+								"key": "cbsLineClassification"
+							},
+							{
+								"key": "accountRangeStart"
+							},
+							{
+								"key": "accountRangeEnd"
+							},
+							{
+								"key": "aggregatedAmount"
+							},
+							{
+								"key": "glLineCount"
+							},
+							{
+								"key": "currency"
+							}
+						]
 					}
 				],
 				"actions": [

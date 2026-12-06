@@ -62,69 +62,88 @@
 				"register": "shillinq",
 				"schema": "DepositPayment",
 				"_note": "FINANCIAL/PAYMENT archetype — a deposit is a captured/authorised payment against a booking, treated as a money record. Native shillinq detail contract: config.aggregations[] surface the deposit-amount currency KPI so the sum reads first; config.fields[] render the payment data (booking, booking type, currency, state, due date, gateway/method, linked AR invoice, refund policy, last error); the sidebar carries a file-references tab for the gateway receipt and an audit-trail tab for the immutable state transitions (authorized/captured/voided). NO calendar/email/talk — DepositPayment declares no comms linkedType; the booking's own calendar lives on the booking, not the payment.",
-				"aggregations": [
-					{ "id": "depositAmount", "title": "Deposit amount", "field": "amount", "metric": "value", "format": "currency" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"orderId",
+								"bookingTypeId",
+								"amount",
+								"currencyCode",
+								"state",
+								"dueDate",
+								"paymentGateway",
+								"paymentMethod",
+								"arInvoiceId",
+								"refundPolicy",
+								"lastErrorCode",
+								"lastErrorMessage"
+							],
+							"overrides": {
+								"orderId": {
+									"order": 1,
+									"label": "Booking"
+								},
+								"bookingTypeId": {
+									"order": 2,
+									"label": "Booking Type"
+								},
+								"amount": {
+									"order": 3,
+									"label": "Amount"
+								},
+								"currencyCode": {
+									"order": 4,
+									"label": "Currency"
+								},
+								"state": {
+									"order": 5,
+									"label": "State"
+								},
+								"dueDate": {
+									"order": 6,
+									"label": "Due Date"
+								},
+								"paymentGateway": {
+									"order": 7,
+									"label": "Gateway"
+								},
+								"paymentMethod": {
+									"order": 8,
+									"label": "Method"
+								},
+								"arInvoiceId": {
+									"order": 9,
+									"label": "Invoice"
+								},
+								"refundPolicy": {
+									"order": 10,
+									"label": "Refund Policy"
+								},
+								"lastErrorCode": {
+									"order": 11,
+									"label": "Error Code"
+								},
+								"lastErrorMessage": {
+									"order": 12,
+									"label": "Error Message"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
+				"layout": [
 					{
-						"key": "orderId",
-						"label": "Booking",
-						"type": "string"
-					},
-					{
-						"key": "bookingTypeId",
-						"label": "Booking Type",
-						"type": "string"
-					},
-					{
-						"key": "amount",
-						"label": "Amount",
-						"type": "number"
-					},
-					{
-						"key": "currencyCode",
-						"label": "Currency",
-						"type": "string"
-					},
-					{
-						"key": "state",
-						"label": "State",
-						"type": "string"
-					},
-					{
-						"key": "dueDate",
-						"label": "Due Date",
-						"type": "string"
-					},
-					{
-						"key": "paymentGateway",
-						"label": "Gateway",
-						"type": "string"
-					},
-					{
-						"key": "paymentMethod",
-						"label": "Method",
-						"type": "string"
-					},
-					{
-						"key": "arInvoiceId",
-						"label": "Invoice",
-						"type": "string"
-					},
-					{
-						"key": "refundPolicy",
-						"label": "Refund Policy",
-						"type": "string"
-					},
-					{
-						"key": "lastErrorCode",
-						"label": "Error Code",
-						"type": "string"
-					},
-					{
-						"key": "lastErrorMessage",
-						"label": "Error Message",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
 					}
 				],
 				"auditTrail": true,

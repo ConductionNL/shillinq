@@ -35,11 +35,14 @@ namespace OCA\Shillinq\Service;
 use DateTime;
 use DateTimeImmutable;
 use DateTimeInterface;
-use OCA\Shillinq\AppInfo\Application;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Kernel\Contracts\TaxNotificationServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use OCP\Notification\IManager;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
 /**
  * Dispatches Vpb deadline reminders (REQ-VPB-013).
@@ -51,14 +54,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  *
  * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
  */
-class TaxNotificationService {
-	/**
-	 * Reminder windows in days before the deadline (REQ-VPB-013).
-	 *
-	 * @var array<int,int>
-	 */
-	private const REMINDER_DAYS = [7, 1];
-
+class TaxNotificationService implements TaxNotificationServiceInterface {
 	/**
 	 * Construct the service.
 	 *
@@ -103,7 +99,7 @@ class TaxNotificationService {
 	}//end dispatchDueReminders()
 
 	/**
-	 * Determine the reminder window (7 or 1) a deadline falls into today, or null.
+	 * Determine the reminder window (one of the reminder days) a deadline falls into today, or null.
 	 *
 	 * @param array<string,mixed> $deadline The TaxDeadline record.
 	 * @param DateTimeInterface $today Reference date.
@@ -127,12 +123,26 @@ class TaxNotificationService {
 		$todayDay = DateTimeImmutable::createFromInterface($today)->setTime(0, 0);
 		$diffDays = (int)$todayDay->diff($dueDay)->format('%r%a');
 
-		if (in_array($diffDays, self::REMINDER_DAYS, true) === true) {
+		if (in_array($diffDays, $this->reminderDays(), true) === true) {
 			return $diffDays;
 		}
 
 		return null;
 	}//end reminderWindow()
+
+	/**
+	 * The days before a deadline a reminder goes out: what the administrator
+	 * set on the admin page, else 7 and 1 (REQ-VPB-013).
+	 *
+	 * @return array<int,int>
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-admin-settings-tabs/specs/app-administration/spec.md#requirement-the-admin-page-is-one-shell-with-tabs
+	 */
+	private function reminderDays(): array {
+		return (new ReminderDays())->fromStored(
+			value: $this->appConfig->getValueString(AppIdentity::APP_ID, SettingsService::REMINDER_DAYS_KEY, '')
+		);
+	}//end reminderDays()
 
 	/**
 	 * Emit a notification for one deadline + window via the NC notification manager.
@@ -150,7 +160,7 @@ class TaxNotificationService {
 
 		try {
 			$notification = $this->notificationMgr->createNotification();
-			$notification->setApp(Application::APP_ID)
+			$notification->setApp(AppIdentity::APP_ID)
 				->setObject('tax-deadline', $objectId)
 				->setSubject(
 					'vpb_deadline_reminder',
@@ -177,10 +187,10 @@ class TaxNotificationService {
 	 * @return array<int,array<string,mixed>> Open TaxDeadline records.
 	 */
 	private function fetchPendingDeadlines(): array {
-		$deadlines = $this->objectService
+		$deadlines = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('TaxDeadline')
-			->findAll([]);
+			->findAll([]));
 
 		$open = [];
 		foreach ($deadlines as $deadline) {
@@ -199,11 +209,6 @@ class TaxNotificationService {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
 }//end class

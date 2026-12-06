@@ -4,10 +4,12 @@
 
 ### Requirement: REQ-MCP-001 — Derived CRUD tools MUST stay declarative on the schema; action tools MUST live in exactly one hand-written provider
 
-The 24 coarse-CRUD read tools MUST remain derived by OpenRegister's
-`SchemaDerivedToolProvider` from the `x-openregister-mcp` blocks in
-`lib/Settings/register.d/zzz-mcp-tool-surface.json` (ADR-037 key-union merge,
-ADR-063) — no CRUD-shaped tool may be hand-written. Non-CRUD **action tools**
+The 26 coarse-CRUD read tools MUST remain derived by OpenRegister's
+`SchemaDerivedToolProvider` from the `x-openregister-mcp` blocks in the
+register fragments (ADR-037 key-union merge, ADR-063): the 24 of the 12
+curated schemas in `lib/Settings/register.d/zzz-mcp-tool-surface.json`, and
+the `HelpArticle` search and get that `platform-help-agent.json` declares for
+the helper agent — no CRUD-shaped tool may be hand-written. Non-CRUD **action tools**
 (verbs that traverse a shillinq service rather than reading/writing one
 object) MUST live in a single hand-written provider
 `OCA\Shillinq\Mcp\ShillinqToolProvider` implementing
@@ -26,7 +28,7 @@ a catalogue entry produce no tool.
 
 - **GIVEN** this change is deployed
 - **WHEN** the MCP tool list is enumerated
-- **THEN** the 24 `shillinq.{Schema}.{search|get}` derived tools still exist, all `scope: "read"` / `readOnlyHint: true`
+- **THEN** the 26 `shillinq.{Schema}.{search|get}` derived tools still exist, all `scope: "read"` / `readOnlyHint: true`
 - **AND** no CRUD-shaped duplicate of them exists in `ShillinqToolProvider`
 
 #### Scenario: a CRUD-expressible tool is rejected from the provider
@@ -46,13 +48,18 @@ a catalogue entry produce no tool.
 The blanket refusal of write verbs is lifted **only because** the two platform
 capabilities it named as prerequisites now exist in hermiq: agent-principal
 attribution with a per-invocation audit record, and a human-in-the-loop
-approval gate, fronted by a **default-deny** grant matrix
-(`ActionAuthService`) keyed on each tool's declared `scope`
-(`read`/`create`/`update`/`delete`) and `reach`
+approval gate, fronted by a **default-deny** grant matrix (OpenRegister's
+`ToolGrantResolver::requiresGrant()` over the agent's grants; hermiq's
+`ActionAuthService` is its controller action RBAC, not this matrix) keyed on
+each tool's declared `scope` (`read`/`create`/`update`/`delete`) and `reach`
 (`ToolReachResolver::REACH_SELF/USER/INSTANCE/EXTERNAL`). Accordingly:
 
 - Every write tool MUST declare `scope` and `reach`; a write tool without both
   annotations MUST NOT be published.
+- Every read tool MUST declare reach `user`. OpenRegister infers a reach only
+  for a derived `search`/`get` id and resolves any other undeclared reach to
+  `external`, which would make a read such as `period_close.status` need a
+  grant.
 - Writes remain **default-deny**: absent an explicit per-agent grant, every
   write tool invocation fails.
 - Tools with `reach: external` (Digipoort, Peppol, SEPA, dunning dispatch) and
@@ -82,6 +89,7 @@ approval gate, fronted by a **default-deny** grant matrix
 #### Scenario: an external-reach write requires human approval
 
 - **GIVEN** an agent granted `shillinq.vat_return.submit` (`scope: update`, `reach: external`)
+- **AND** the organisation's hermiq guardrail policy classifies that tool `confirm` (a granted call is otherwise dispatched; the gate is the policy's to switch on)
 - **WHEN** it invokes the tool
 - **THEN** the invocation MUST pass hermiq's human-approval gate before `VATReturnController::submit()`'s service path runs
 - **AND** without approval nothing reaches Digipoort

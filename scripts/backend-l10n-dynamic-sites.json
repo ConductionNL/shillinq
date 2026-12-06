@@ -1,0 +1,130 @@
+{
+	"_note": "Every call of t() or n() in the server tree whose first argument is not a string literal, with where its keys come from. 'tree': the keys are string literals somewhere in lib/, templates/ or appinfo/, so scripts/backend-l10n-keys.js already counts them as backend keys. 'external': the keys are not literals in that tree and are listed under 'keys'. npm run check:backend-l10n fails on a site missing here or listed here and gone. JSON a site reads counts only when it is named on the site: 'json' (every string of those files or folders) or 'schemaTitles' (the schema and property names, slugs and titles of those register files or folders); scripts/build-l10n-js.js writes l10n/<lang>.json from the keys found.",
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V."
+	},
+	"sites": {
+		"lib/Controller/BudgetEditingController.php::run::$e->getTemplate()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/BudgetEditingController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Controller/CbcrController.php::checksResponse::$result['statement']": {
+			"source": "tree",
+			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine",
+			"json": [
+				"lib/Standards/rules"
+			]
+		},
+		"lib/Controller/CommitmentYearEndController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Controller/DeferralScheduleController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Controller/DownPaymentController.php::answer::$e->getTemplate()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/GrantAccountabilityController.php::report::$e->getMessage()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/GrantAccountabilityController.php::proposeEuDeclaration::$e->getMessage()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/GrantAccountabilityController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Controller/ManualMatchController.php::refused::$e->getTemplate()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/OpenItemClearingController.php::refused::$e->getTemplate()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/PaymentPlanController.php::run::$e->getTemplate()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/PaymentPlanController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Controller/QuickDraftInvoiceController.php::drafted::$e->getMessage()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Controller/ReserveOverviewController.php::message::$text": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Controller/SalesOrderController.php::answer::$e->getTemplate()": {
+			"source": "tree",
+			"from": "the refusal templates of the exception, written in lib/ where it is thrown; a sentence built at runtime is no catalogue key and comes back unchanged, as it does today"
+		},
+		"lib/Reporting/CostSource/SubjectCostReport.php::groupLabel::$none": {
+			"source": "tree",
+			"from": "the two literals assigned to $none in the same method"
+		},
+		"lib/Reporting/CostSource/SubjectCostReport.php::message::$read['source'][$key]": {
+			"source": "tree",
+			"from": "missingPerTaskField and missingPerType of lib/Settings/subject-cost-sources.json",
+			"json": [
+				"lib/Settings/subject-cost-sources.json"
+			]
+		},
+		"lib/Service/ArInvoiceIcpPdfRenderer.php::reverseChargeNotice::ReverseChargeNotice::NOTICE": {
+			"source": "tree",
+			"from": "the constant ReverseChargeNotice::NOTICE"
+		},
+		"lib/Service/Cbcr/OecdFileGeneratorSupport.php::failingBlockingChecks::$result['statement']": {
+			"source": "tree",
+			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine",
+			"json": [
+				"lib/Standards/rules"
+			]
+		},
+		"lib/Service/InvoiceBatchSendService.php::skipped::$reason": {
+			"source": "tree",
+			"from": "the literal sentences its callers in the same class pass"
+		},
+		"lib/Service/Platform/FieldRequirements.php::requirementTitle::$this->title(definition: $definition, field: $field)": {
+			"source": "tree",
+			"from": "the schema and property titles of shillinq's own register in lib/Settings, which OpenRegister stores; another app's schema title is no key here and comes back unchanged, as it does today",
+			"schemaTitles": [
+				"lib/Settings/shillinq_register.json",
+				"lib/Settings/register.d"
+			]
+		},
+		"lib/Service/Platform/FieldRequirements.php::requirementTitle::$definition['title']": {
+			"source": "tree",
+			"from": "the schema and property titles of shillinq's own register in lib/Settings, which OpenRegister stores; another app's schema title is no key here and comes back unchanged, as it does today",
+			"schemaTitles": [
+				"lib/Settings/shillinq_register.json",
+				"lib/Settings/register.d"
+			]
+		},
+		"lib/Service/Sales/InvoiceDocument/InvoiceDocumentLanguage.php::labels::$source": {
+			"source": "tree",
+			"from": "the class constant LABELS"
+		},
+		"lib/Portal/PortalManifestWords.php::translate::$value": {
+			"source": "tree",
+			"from": "the label and group literals of PortalContributionProvider's manifests"
+		},
+		"lib/Portal/PortalManifestWords.php::translateValues::$name": {
+			"source": "tree",
+			"from": "the valueLabels literals of PortalContributionProvider (INVOICE_STATE_LABELS)"
+		}
+	}
+}

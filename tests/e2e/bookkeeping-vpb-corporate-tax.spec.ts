@@ -119,7 +119,6 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax deadline + payment SPA
 					'a[href*="/bookkeeping/vpb/deadlines"]',
 					'a[href*="/bookkeeping/vpb/payments"]',
 					'a[href*="/bookkeeping/vpb/reports"]',
-					'a[href*="/bookkeeping/vpb/settings"]',
 					'a:has-text("Corporate tax")',
 					'a:has-text("Vpb")',
 					'a:has-text("Tax deadlines")',

@@ -49,7 +49,16 @@
 					}
 				],
 				"defaultSort": "lastGeneratedAt",
-				"detailRoute": "BudgetLineDerivationDetail"
+				"detailRoute": "BudgetLineDerivationDetail",
+				"headerActions": [
+					{
+						"id": "regenerate-known-costs",
+						"label": "Regenerate known costs",
+						"icon": "Refresh",
+						"handler": "openRegenerateKnownCosts",
+						"description": "Write the recurring and contract costs into the default budget of every year they touch. Lines changed by hand are left alone."
+					}
+				]
 			}
 		},
 		{
@@ -62,51 +71,73 @@
 				"register": "shillinq",
 				"schema": "BudgetLineDerivation",
 				"auditTrail": true,
-				"fields": [
+				"widgets": [
 					{
-						"key": "sourceType",
-						"label": "Source type",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"sourceType",
+								"annualBudgetId",
+								"ledgerGroupId",
+								"budgetLineId",
+								"contributingRecurIds",
+								"lastGeneratedMonthlyAmounts",
+								"lastGeneratedAt",
+								"overridden",
+								"administrationId"
+							],
+							"overrides": {
+								"sourceType": {
+									"order": 1,
+									"label": "Source type"
+								},
+								"annualBudgetId": {
+									"order": 2,
+									"label": "Annual budget"
+								},
+								"ledgerGroupId": {
+									"order": 3,
+									"label": "Ledger group"
+								},
+								"budgetLineId": {
+									"order": 4,
+									"label": "Budget line"
+								},
+								"contributingRecurIds": {
+									"order": 5,
+									"label": "Contributing recurring costs"
+								},
+								"lastGeneratedMonthlyAmounts": {
+									"order": 6,
+									"label": "Last generated monthly amounts"
+								},
+								"lastGeneratedAt": {
+									"order": 7,
+									"label": "Last generated at"
+								},
+								"overridden": {
+									"order": 8,
+									"label": "Overridden"
+								},
+								"administrationId": {
+									"order": 9,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "annualBudgetId",
-						"label": "Annual budget",
-						"type": "string"
-					},
-					{
-						"key": "ledgerGroupId",
-						"label": "Ledger group",
-						"type": "string"
-					},
-					{
-						"key": "budgetLineId",
-						"label": "Budget line",
-						"type": "string"
-					},
-					{
-						"key": "contributingRecurIds",
-						"label": "Contributing recurring costs",
-						"type": "array"
-					},
-					{
-						"key": "lastGeneratedMonthlyAmounts",
-						"label": "Last generated monthly amounts",
-						"type": "array"
-					},
-					{
-						"key": "lastGeneratedAt",
-						"label": "Last generated at",
-						"type": "string"
-					},
-					{
-						"key": "overridden",
-						"label": "Overridden",
-						"type": "boolean"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
 					}
 				],
 				"indexRoute": "BudgetLineDerivations",

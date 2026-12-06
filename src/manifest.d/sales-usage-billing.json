@@ -1,0 +1,264 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "sales-usage-billing",
+		"adr": "ADR-037 modular manifest fragment",
+		"description": "Usage billing (REQ-USB-001): rate plans and meter readings get their pages under Sales, with Import readings and Rate on the readings list."
+	},
+	"menu": [
+		{
+			"id": "MeterReadings",
+			"label": "Meter readings",
+			"icon": "Counter",
+			"route": "MeterReadings",
+			"order": 40
+		},
+		{
+			"id": "UsageRatePlans",
+			"label": "Rate plans",
+			"icon": "TagOutline",
+			"route": "UsageRatePlans",
+			"order": 41
+		}
+	],
+	"pages": [
+		{
+			"id": "MeterReadings",
+			"route": "/sales/meter-readings",
+			"type": "index",
+			"title": "Meter readings",
+			"config": {
+				"register": "shillinq",
+				"schema": "MeterReading",
+				"description": "What each customer used per period. Import readings from a file, rate them against their rate plan, then bill them from the invoice generator.",
+				"columns": [
+					{"key": "customerId", "label": "Customer", "sortable": true},
+					{"key": "resourceType", "label": "Resource", "sortable": true},
+					{"key": "quantity", "label": "Quantity", "sortable": true},
+					{"key": "unit", "label": "Unit"},
+					{"key": "periodStart", "label": "From", "sortable": true},
+					{"key": "periodEnd", "label": "To", "sortable": true},
+					{"key": "ratedAmount", "label": "Amount", "formatter": "currency", "formatterOptions": {"currency": "EUR", "decimals": 2}},
+					{"key": "status", "label": "Status", "sortable": true},
+					{"key": "invoiceId", "label": "Invoice"}
+				],
+				"filters": [
+					{"key": "status", "label": "Status", "type": "enum", "options": ["unrated", "rated", "invoiced"]},
+					{"key": "customerId", "label": "Customer", "type": "string"},
+					{"key": "periodEnd", "label": "Period", "type": "dateRange"}
+				],
+				"defaultSort": "-periodEnd",
+				"detailRoute": "MeterReadingDetail",
+				"headerActions": [
+					{
+						"id": "import-meter-readings",
+						"label": "Import readings",
+						"icon": "Upload",
+						"handler": "openMeterReadingImport",
+						"description": "Add a file of readings. Each refused row is named with its row number and the reason."
+					}
+				],
+				"bulkActions": [
+					{
+						"id": "rate-meter-readings",
+						"label": "Rate readings",
+						"icon": "Calculator",
+						"handler": "rateMeterReadings",
+						"description": "Price the selected unrated readings against their rate plan."
+					}
+				],
+				"documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/usage-billing"
+			}
+		},
+		{
+			"id": "MeterReadingDetail",
+			"route": "/sales/meter-readings/:id",
+			"type": "detail",
+			"title": "Meter reading",
+			"config": {
+				"register": "shillinq",
+				"schema": "MeterReading",
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"customerId",
+								"meterId",
+								"resourceType",
+								"quantity",
+								"unit",
+								"ratePlanId",
+								"periodStart",
+								"periodEnd",
+								"ratedAmount",
+								"status",
+								"invoiceId"
+							],
+							"overrides": {
+								"customerId": {
+									"order": 1,
+									"label": "Customer"
+								},
+								"meterId": {
+									"order": 2,
+									"label": "Meter"
+								},
+								"resourceType": {
+									"order": 3,
+									"label": "Resource"
+								},
+								"quantity": {
+									"order": 4,
+									"label": "Quantity"
+								},
+								"unit": {
+									"order": 5,
+									"label": "Unit"
+								},
+								"ratePlanId": {
+									"order": 6,
+									"label": "Rate plan"
+								},
+								"periodStart": {
+									"order": 7,
+									"label": "From"
+								},
+								"periodEnd": {
+									"order": 8,
+									"label": "To"
+								},
+								"ratedAmount": {
+									"order": 9,
+									"label": "Amount"
+								},
+								"status": {
+									"order": 10,
+									"label": "Status"
+								},
+								"invoiceId": {
+									"order": 11,
+									"label": "Invoice"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
+				],
+				"lifecycleActions": true,
+				"indexRoute": "MeterReadings"
+			}
+		},
+		{
+			"id": "UsageRatePlans",
+			"route": "/sales/rate-plans",
+			"type": "index",
+			"title": "Rate plans",
+			"config": {
+				"register": "shillinq",
+				"schema": "UsageRatePlan",
+				"description": "The price per unit of a metered resource, flat or in tiers. A reading is rated against the plan of its resource.",
+				"columns": [
+					{"key": "name", "label": "Name", "sortable": true},
+					{"key": "resourceType", "label": "Resource", "sortable": true},
+					{"key": "unit", "label": "Unit"},
+					{"key": "ratingMethod", "label": "Rating", "sortable": true},
+					{"key": "unitPriceCents", "label": "Price per unit (cents)"},
+					{"key": "vatRate", "label": "VAT %"},
+					{"key": "effectiveFrom", "label": "From", "sortable": true}
+				],
+				"defaultSort": "name",
+				"detailRoute": "UsageRatePlanDetail",
+				"documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/usage-billing"
+			}
+		},
+		{
+			"id": "UsageRatePlanDetail",
+			"route": "/sales/rate-plans/:id",
+			"type": "detail",
+			"title": "Rate plan",
+			"config": {
+				"register": "shillinq",
+				"schema": "UsageRatePlan",
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"resourceType",
+								"unit",
+								"ratingMethod",
+								"unitPriceCents",
+								"vatRate",
+								"glRevenueAccount",
+								"effectiveFrom"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"resourceType": {
+									"order": 2,
+									"label": "Resource"
+								},
+								"unit": {
+									"order": 3,
+									"label": "Unit"
+								},
+								"ratingMethod": {
+									"order": 4,
+									"label": "Rating"
+								},
+								"unitPriceCents": {
+									"order": 5,
+									"label": "Price per unit (cents)"
+								},
+								"vatRate": {
+									"order": 6,
+									"label": "VAT %"
+								},
+								"glRevenueAccount": {
+									"order": 7,
+									"label": "Revenue account"
+								},
+								"effectiveFrom": {
+									"order": 8,
+									"label": "From"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
+				],
+				"indexRoute": "UsageRatePlans"
+			}
+		}
+	]
+}

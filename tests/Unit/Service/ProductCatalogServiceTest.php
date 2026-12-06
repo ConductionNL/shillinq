@@ -4,6 +4,9 @@
  * Unit tests for ProductCatalogService — the read side of the inventory
  * product catalog (#860).
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ## What these tests are pointed at
  *
  * The failure mode this class exists to prevent is a catalog page that renders
@@ -36,9 +39,6 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/inventory-product-catalog/spec.md#req-ipc-008
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -218,6 +218,43 @@ final class ProductCatalogServiceTest extends TestCase {
 		$this->assertSame('Toner Cartridge HP LaserJet Pro M404', $names['prod-def']);
 
 	}//end testMasterProductsAreServedAsAuthoritative()
+
+	/**
+	 * A master product lists the variants a line can sell: active ones with a
+	 * code, named, priced, and a variant without a price takes the product's.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+	 */
+	public function testMasterProductsListTheirSaleableVariants(): void {
+		$seed = $this->masterSeed();
+		$seed['product'][] = [
+			'id' => 'prod-shirt',
+			'sku' => 'WS',
+			'name' => 'Werkshirt',
+			'unitPrice' => 20.0,
+			'variants' => [
+				['sku' => 'WS-S', 'name' => 'Werkshirt S', 'attributes' => ['Maat' => 'S']],
+				['sku' => 'WS-XL', 'name' => 'Werkshirt XL', 'unitPrice' => 24.5, 'attributes' => ['Maat' => 'XL']],
+				['sku' => 'WS-OLD', 'status' => 'inactive'],
+				['name' => 'No code'],
+				'not a variant',
+			],
+		];
+
+		$variants = array_column($this->subject($seed)->listProducts()['products'], 'variants', 'productId');
+
+		$this->assertSame(
+			[
+				['sku' => 'WS-S', 'name' => 'Werkshirt S', 'unitPrice' => 20.0, 'attributes' => ['Maat' => 'S']],
+				['sku' => 'WS-XL', 'name' => 'Werkshirt XL', 'unitPrice' => 24.5, 'attributes' => ['Maat' => 'XL']],
+			],
+			$variants['prod-shirt']
+		);
+		$this->assertSame([], $variants['prod-def']);
+
+	}//end testMasterProductsListTheirSaleableVariants()
 
 	/**
 	 * The master's uuid `category` FK is resolved to the category NAME.

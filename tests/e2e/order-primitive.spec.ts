@@ -23,7 +23,7 @@
  * Every object created here carries the run-unique prefix and is deleted in
  * afterAll — the shared instance is left exactly as found.
  *
- * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+ * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  *
  * Gate-19 scenario traceability (order-primitive spec):
  * @e2e order-primitive::a-subsidy-is-an-order-of-type-subsidy

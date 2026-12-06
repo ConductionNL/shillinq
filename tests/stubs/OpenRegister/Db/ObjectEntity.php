@@ -36,6 +36,22 @@ class ObjectEntity implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
 		}
 
 		/**
+		 * The owner, as OpenRegister stamps it on save.
+		 *
+		 * @var string|null
+		 */
+		private ?string $owner = null;
+
+		/**
+		 * @param ?string $owner The owner's user id.
+		 *
+		 * @return void
+		 */
+		public function setOwner(?string $owner): void {
+			$this->owner = $owner;
+		}
+
+		/**
 		 * @return array<string,mixed>
 		 */
 		public function jsonSerialize(): array {

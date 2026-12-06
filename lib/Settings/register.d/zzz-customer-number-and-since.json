@@ -1,0 +1,35 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "customer-number-and-since",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives CustomerMaster the customer number the customer reads (not the debtor number, which keys her invoices) and the date she became a customer, for the line 'Klant sinds juni 2024 · klantnummer K-2024-0388' on Mijn gegevens (board zuidwaard/PtAccount). Moves CustomerMaster to 0.6.0; named zzz- so it sorts after zz-sales-invoice-document, which set 0.5.0.",
+    "spec": "openspec/specs/portal-contribution/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "CustomerMaster": {
+        "version": "0.6.0",
+        "properties": {
+          "customerNumber": {
+            "type": "string",
+            "maxLength": 40,
+            "nullable": true,
+            "title": "Customer number",
+            "description": "The number the customer quotes when she calls or writes; shown to her in the portal. Not the debtor number (customerId), which keys her invoices.",
+            "example": "K-2024-0388"
+          },
+          "customerSince": {
+            "type": "string",
+            "format": "date",
+            "nullable": true,
+            "title": "Customer since",
+            "description": "The day she became a customer; the portal shows its month and year.",
+            "example": "2024-06-12"
+          }
+        }
+      }
+    }
+  }
+}

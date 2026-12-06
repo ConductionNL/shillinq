@@ -75,76 +75,98 @@
 				"register": "shillinq",
 				"schema": "Service",
 				"_note": "MASTER/reference archetype (native CnDetailPage). A Service is a bookable catalogue definition (base price, duration, buffers, dynamic-pricing flag) with a three-state lifecycle (draft -> active -> archived) enforced via x-openregister-lifecycle in the register schema, so lifecycleActions is enabled to let the seller activate/archive a service directly from the detail page. No child schema exists yet (service options/variants/price-tiers are not modelled as a separate schema with a FK to Service — resourceTypeRef is a forward FK pointing OUT to future resource-type specs, not a child pointing in), so no relatedLists. No file/document tab — a catalogue price definition is master data, not a document-bearing record. Audit trail tab retained so category/price/status changes over time are traceable.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "code",
-						"label": "Service Code",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"code",
+								"name",
+								"description",
+								"serviceCategory",
+								"resourceTypeRef",
+								"duration",
+								"prepareTime",
+								"bufferBefore",
+								"bufferAfter",
+								"basePrice",
+								"currency",
+								"dynamicPricing",
+								"status",
+								"administrationId"
+							],
+							"overrides": {
+								"code": {
+									"order": 1,
+									"label": "Service Code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Service Name"
+								},
+								"description": {
+									"order": 3,
+									"label": "Service Description"
+								},
+								"serviceCategory": {
+									"order": 4,
+									"label": "Service Category"
+								},
+								"resourceTypeRef": {
+									"order": 5,
+									"label": "Resource Type"
+								},
+								"duration": {
+									"order": 6,
+									"label": "Duration"
+								},
+								"prepareTime": {
+									"order": 7,
+									"label": "Preparation Time"
+								},
+								"bufferBefore": {
+									"order": 8,
+									"label": "Buffer Before"
+								},
+								"bufferAfter": {
+									"order": 9,
+									"label": "Buffer After"
+								},
+								"basePrice": {
+									"order": 10,
+									"label": "Base Price"
+								},
+								"currency": {
+									"order": 11,
+									"label": "Currency"
+								},
+								"dynamicPricing": {
+									"order": 12,
+									"label": "Dynamic Pricing"
+								},
+								"status": {
+									"order": 13,
+									"label": "Status"
+								},
+								"administrationId": {
+									"order": 14,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "name",
-						"label": "Service Name",
-						"type": "string"
-					},
-					{
-						"key": "description",
-						"label": "Service Description",
-						"type": "string"
-					},
-					{
-						"key": "serviceCategory",
-						"label": "Service Category",
-						"type": "string"
-					},
-					{
-						"key": "resourceTypeRef",
-						"label": "Resource Type",
-						"type": "string"
-					},
-					{
-						"key": "duration",
-						"label": "Duration",
-						"type": "integer"
-					},
-					{
-						"key": "prepareTime",
-						"label": "Preparation Time",
-						"type": "integer"
-					},
-					{
-						"key": "bufferBefore",
-						"label": "Buffer Before",
-						"type": "integer"
-					},
-					{
-						"key": "bufferAfter",
-						"label": "Buffer After",
-						"type": "integer"
-					},
-					{
-						"key": "basePrice",
-						"label": "Base Price",
-						"type": "number"
-					},
-					{
-						"key": "currency",
-						"label": "Currency",
-						"type": "string"
-					},
-					{
-						"key": "dynamicPricing",
-						"label": "Dynamic Pricing",
-						"type": "boolean"
-					},
-					{
-						"key": "status",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
 					}
 				],
 				"indexRoute": "Diensten",

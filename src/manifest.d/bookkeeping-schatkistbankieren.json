@@ -67,37 +67,132 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "TreasuryAccount",
-				"fields": [
-					{ "key": "accountNumber", "label": "Account #", "type": "string" },
-					{ "key": "iban", "label": "IBAN", "type": "string" },
-					{ "key": "bic", "label": "BIC", "type": "string" },
-					{ "key": "bankName", "label": "Bank", "type": "string" },
-					{ "key": "accountName", "label": "Account name", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "complianceClassification", "label": "Classification", "type": "string" },
-					{ "key": "masterListStatus", "label": "Master list", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "linkedAccountNumber", "label": "GL account", "type": "string" },
-					{ "key": "requiresApproval", "label": "Requires approval", "type": "boolean" },
-					{ "key": "approvalStatus", "label": "Approval status", "type": "string" },
-					{ "key": "lifecycleState", "label": "Lifecycle state", "type": "string" },
-					{ "key": "lastCompliantDate", "label": "Last compliant", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"accountNumber",
+								"iban",
+								"bic",
+								"bankName",
+								"accountName",
+								"description",
+								"complianceClassification",
+								"masterListStatus",
+								"administrationId",
+								"linkedAccountNumber",
+								"requiresApproval",
+								"approvalStatus",
+								"lifecycleState",
+								"lastCompliantDate"
+							],
+							"overrides": {
+								"accountNumber": {
+									"order": 1,
+									"label": "Account #"
+								},
+								"iban": {
+									"order": 2,
+									"label": "IBAN"
+								},
+								"bic": {
+									"order": 3,
+									"label": "BIC"
+								},
+								"bankName": {
+									"order": 4,
+									"label": "Bank"
+								},
+								"accountName": {
+									"order": 5,
+									"label": "Account name"
+								},
+								"description": {
+									"order": 6,
+									"label": "Description"
+								},
+								"complianceClassification": {
+									"order": 7,
+									"label": "Classification"
+								},
+								"masterListStatus": {
+									"order": 8,
+									"label": "Master list"
+								},
+								"administrationId": {
+									"order": 9,
+									"label": "Administration"
+								},
+								"linkedAccountNumber": {
+									"order": 10,
+									"label": "GL account"
+								},
+								"requiresApproval": {
+									"order": 11,
+									"label": "Requires approval"
+								},
+								"approvalStatus": {
+									"order": 12,
+									"label": "Approval status"
+								},
+								"lifecycleState": {
+									"order": 13,
+									"label": "Lifecycle state"
+								},
+								"lastCompliantDate": {
+									"order": 14,
+									"label": "Last compliant"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"_note": "MASTER — a treasury (schatkistbankieren) bank account. Body pairs the account identity (IBAN/BIC/bank) with the compliance state: classification, master-list status, approval workflow and last-compliant date. Its compliance reports are the primary related content on the body; the audit trail sits in the sidebar. A treasury master record does not correspond — no comms leaves.",
 				"indexRoute": "TreasuryAccounts",
-				"relatedObjects": [
+				"relatedCollections": [
 					{
-						"id": "compliance-reports",
-						"label": "Compliance reports",
-						"componentName": "openregister-related-list",
-						"componentProps": {
-							"register": "shillinq",
-							"schema": "ComplianceReport",
-							"filterField": "treasuryAccountId",
-							"columns": ["reportNumber", "reportPeriod", "complianceScore", "status", "generatedAt"],
-							"detailRoute": "ComplianceReportDetail",
-							"defaultSort": "generatedAt"
-						}
+						"title": "Compliance reports",
+						"register": "shillinq",
+						"schema": "ComplianceReport",
+						"filter": {
+							"treasuryAccountId": "@objectId"
+						},
+						"sort": {
+							"field": "generatedAt",
+							"dir": "asc"
+						},
+						"columns": [
+							{
+								"key": "reportNumber"
+							},
+							{
+								"key": "reportPeriod"
+							},
+							{
+								"key": "complianceScore"
+							},
+							{
+								"key": "status"
+							},
+							{
+								"key": "generatedAt"
+							}
+						],
+						"rowRoute": "ComplianceReportDetail"
 					}
 				],
 				"sidebarProps": {
@@ -150,15 +245,69 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "BankingRule",
-				"fields": [
-					{ "key": "ruleNumber", "label": "Rule #", "type": "string" },
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "ruleType", "label": "Type", "type": "string" },
-					{ "key": "evaluationCriteria", "label": "Evaluation criteria", "type": "object" },
-					{ "key": "severity", "label": "Severity", "type": "string" },
-					{ "key": "isActive", "label": "Active", "type": "boolean" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"ruleNumber",
+								"name",
+								"description",
+								"ruleType",
+								"evaluationCriteria",
+								"severity",
+								"isActive",
+								"administrationId"
+							],
+							"overrides": {
+								"ruleNumber": {
+									"order": 1,
+									"label": "Rule #"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"ruleType": {
+									"order": 4,
+									"label": "Type"
+								},
+								"evaluationCriteria": {
+									"order": 5,
+									"label": "Evaluation criteria"
+								},
+								"severity": {
+									"order": 6,
+									"label": "Severity"
+								},
+								"isActive": {
+									"order": 7,
+									"label": "Active"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"_note": "CONFIG — a compliance rule evaluated against treasury accounts. Body shows the rule type, its structured evaluation criteria, severity and active flag; the audit trail (who edited the rule and when) is the sidebar tab. A rule definition has no documents or correspondence — only data + audit.",
 				"indexRoute": "BankingRules",
@@ -212,17 +361,79 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "ComplianceReport",
-				"fields": [
-					{ "key": "reportNumber", "label": "Report #", "type": "string" },
-					{ "key": "reportPeriod", "label": "Period", "type": "string" },
-					{ "key": "generatedAt", "label": "Generated", "type": "string" },
-					{ "key": "treasuryAccountId", "label": "Treasury account", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "complianceScore", "label": "Compliance score", "type": "number" },
-					{ "key": "criteriaResults", "label": "Per-rule results", "type": "array" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "regulatoryExportFormat", "label": "Export format", "type": "string" },
-					{ "key": "regulatoryExportUri", "label": "Export URI", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"reportNumber",
+								"reportPeriod",
+								"generatedAt",
+								"treasuryAccountId",
+								"administrationId",
+								"complianceScore",
+								"criteriaResults",
+								"status",
+								"regulatoryExportFormat",
+								"regulatoryExportUri"
+							],
+							"overrides": {
+								"reportNumber": {
+									"order": 1,
+									"label": "Report #"
+								},
+								"reportPeriod": {
+									"order": 2,
+									"label": "Period"
+								},
+								"generatedAt": {
+									"order": 3,
+									"label": "Generated"
+								},
+								"treasuryAccountId": {
+									"order": 4,
+									"label": "Treasury account"
+								},
+								"administrationId": {
+									"order": 5,
+									"label": "Administration"
+								},
+								"complianceScore": {
+									"order": 6,
+									"label": "Compliance score"
+								},
+								"criteriaResults": {
+									"order": 7,
+									"label": "Per-rule results"
+								},
+								"status": {
+									"order": 8,
+									"label": "Status"
+								},
+								"regulatoryExportFormat": {
+									"order": 9,
+									"label": "Export format"
+								},
+								"regulatoryExportUri": {
+									"order": 10,
+									"label": "Export URI"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "REPORT — a periodic schatkistbankieren compliance report for one treasury account. Body shows the overall compliance score, the per-rule criteria results and the regulatory export format; the generated regulatory export file and the audit trail sit in the sidebar. It is a generated statement, not correspondence — no comms leaves.",
 				"indexRoute": "ComplianceReports",

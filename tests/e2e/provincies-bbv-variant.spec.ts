@@ -248,7 +248,8 @@ test.describe('Provincies BBV — Budget-to-Programme Linker index', () => {
 	}) => {
 		const query = page.waitForResponse(
 			(r) =>
-				/\/apps\/openregister\/api\/objects\/shillinq\/GLLine/i.test(
+				// The list reads the v1 objects path (`/api/v1/objects/...`); the older path stays accepted.
+				/\/apps\/openregister\/api\/(v1\/)?objects\/shillinq\/GLLine/i.test(
 					r.url(),
 				),
 			{ timeout: 25_000 },
@@ -279,9 +280,12 @@ test.describe('Provincies BBV — Budget-to-Programme Linker index', () => {
 			})
 
 			const host = page.locator('#app-content-vue, main').first()
+			// The board look hides the index header visually (cn-page-header--visually-hidden):
+			// its title names the page for a screen reader but paints 0 px wide, so it is
+			// checked as present in the page, not as visible.
 			await expect(
-				host.getByText('Budget Links', { exact: false }).first(),
-			).toBeVisible({ timeout: 15_000 })
+				host.locator('.cn-page-header__title').filter({ hasText: 'Budget Links' }).first(),
+			).toBeAttached({ timeout: 15_000 })
 
 			const tables = await host.locator('table:visible').count()
 			const empty = await host

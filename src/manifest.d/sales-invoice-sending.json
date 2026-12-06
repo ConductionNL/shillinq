@@ -1,0 +1,146 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "sales-invoice-sending",
+		"description": "Invoice batches (REQ-SIS-003, REQ-SIS-004): the list of create and send batches with their outcome per customer or invoice, reached from Sales invoices and from the menu. New invoice batch bills one set of lines to every selected customer."
+	},
+	"menu": [
+		{
+			"id": "InvoiceBatches",
+			"label": "Invoice batches",
+			"icon": "EmailFastOutline",
+			"route": "InvoiceBatches",
+			"order": 47
+		}
+	],
+	"pages": [
+		{
+			"id": "InvoiceBatches",
+			"route": "/bookkeeping/invoice-batches",
+			"type": "index",
+			"title": "Invoice batches",
+			"config": {
+				"register": "shillinq",
+				"schema": "InvoiceBatch",
+				"columns": [
+					{ "key": "batchId", "label": "Batch", "sortable": true },
+					{ "key": "kind", "label": "Kind", "sortable": true },
+					{ "key": "state", "label": "State", "sortable": true },
+					{ "key": "requestedBy", "label": "Requested by", "sortable": true }
+				],
+				"defaultSort": "batchId",
+				"detailRoute": "InvoiceBatchDetail",
+				"showAdd": false,
+				"description": "One invoice per customer from one set of lines, or a send of selected invoices; each batch lists how every invoice went.",
+				"headerActions": [
+					{
+						"id": "new-invoice-batch",
+						"label": "New invoice batch",
+						"icon": "FileDocumentMultipleOutline",
+						"handler": "openInvoiceBatchCreate",
+						"description": "Bill the same lines to several customers at once, each due by their own payment term."
+					}
+				],
+				"documentationUrl": "https://shillinq.conduction.nl/guides/send-invoices"
+			}
+		},
+		{
+			"id": "InvoiceBatchDetail",
+			"route": "/bookkeeping/invoice-batches/:id",
+			"type": "detail",
+			"title": "Invoice batch",
+			"config": {
+				"register": "shillinq",
+				"schema": "InvoiceBatch",
+				"indexRoute": "InvoiceBatches",
+				"auditTrail": true,
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"batchId",
+								"kind",
+								"state",
+								"requestedBy",
+								"issue",
+								"send",
+								"resend",
+								"sendBatchId",
+								"charge",
+								"customerIds",
+								"invoiceIds",
+								"outcomes"
+							],
+							"overrides": {
+								"batchId": {
+									"order": 1,
+									"label": "Batch"
+								},
+								"kind": {
+									"order": 2,
+									"label": "Kind"
+								},
+								"state": {
+									"order": 3,
+									"label": "State"
+								},
+								"requestedBy": {
+									"order": 4,
+									"label": "Requested by"
+								},
+								"issue": {
+									"order": 5,
+									"label": "Issue"
+								},
+								"send": {
+									"order": 6,
+									"label": "Send"
+								},
+								"resend": {
+									"order": 7,
+									"label": "Resend"
+								},
+								"sendBatchId": {
+									"order": 8,
+									"label": "Send batch"
+								},
+								"charge": {
+									"order": 9,
+									"label": "Charge"
+								},
+								"customerIds": {
+									"order": 10,
+									"label": "Customers"
+								},
+								"invoiceIds": {
+									"order": 11,
+									"label": "Invoices"
+								},
+								"outcomes": {
+									"order": 12,
+									"label": "Outcomes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
+				],
+				"documentationUrl": "https://shillinq.conduction.nl/guides/send-invoices"
+			}
+		}
+	]
+}

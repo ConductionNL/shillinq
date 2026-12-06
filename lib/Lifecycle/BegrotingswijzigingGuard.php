@@ -34,7 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -111,15 +112,15 @@ class BegrotingswijzigingGuard {
 			return null;
 		}
 
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
+		$register = $this->appConfig->getValueString(AppIdentity::APP_ID, 'register', 'shillinq');
 		if ($register === '') {
 			$register = 'shillinq';
 		}
 
-		$rows = $this->objectService
+		$rows = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('Begrotingswijziging')
-			->findAll(['filters' => ['id' => $wijzigingId]]);
+			->findAll(['filters' => ['id' => $wijzigingId]]));
 
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {

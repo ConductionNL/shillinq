@@ -33,7 +33,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\ListenerSlugContract;
-use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Service\RegisterLocation;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -73,7 +73,7 @@ class ListenerSchemaResolverTest extends TestCase {
 			}
 		);
 
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn($ownSlug);
 
 		$contract = $this->createMock(ListenerSlugContract::class);
@@ -81,7 +81,7 @@ class ListenerSchemaResolverTest extends TestCase {
 
 		return new ListenerSchemaResolver(
 			container: $container,
-			settingsService: $settings,
+			registerLocation: $settings,
 			contract: $contract,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -108,15 +108,25 @@ class ListenerSchemaResolverTest extends TestCase {
 			}
 
 			/**
+			 * Every lookup's RBAC and organisation flags, in order.
+			 *
+			 * @var list<array{0: bool, 1: bool}>
+			 */
+			public array $flags = [];
+
+			/**
 			 * Resolve an id to a slug-bearing entity.
 			 *
-			 * @param string $id The id to resolve.
+			 * @param string $id            The id to resolve.
+			 * @param bool   $_rbac         Whether RBAC applies.
+			 * @param bool   $_multitenancy Whether the organisation filter applies.
 			 *
 			 * @return object
 			 *
 			 * @throws \RuntimeException When the id is unknown.
 			 */
-			public function find(string $id): object {
+			public function find(string $id, bool $_rbac = true, bool $_multitenancy = true): object {
+				$this->flags[] = [$_rbac, $_multitenancy];
 				if (array_key_exists($id, $this->map) === false) {
 					throw new \RuntimeException('not found');
 				}
@@ -332,4 +342,96 @@ class ListenerSchemaResolverTest extends TestCase {
 		);
 
 	}//end testRegisterSlugIsAcceptedDirectly()
+	/**
+	 * POSITIVE CONTROL for a foreign register: integriq saves its CloudEvents
+	 * in register `integriq`, schema `event`, stamped as ids. The match holds
+	 * with the slug contract OFF, the default, so a listener built on it fires.
+	 *
+	 * @return void
+	 */
+	public function testMatchesAForeignRegisterAndSchemaFromIds(): void {
+		$resolver = $this->resolver(
+			schemas: ['4101' => 'event', '4102' => 'source'],
+			registers: ['7' => 'integriq', '264' => 'shillinq'],
+			enabled: false,
+		);
+
+		$this->assertTrue(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: '7', schemaId: '4101'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+
+	}//end testMatchesAForeignRegisterAndSchemaFromIds()
+
+	/**
+	 * The guard reads the register and schema without RBAC and without the
+	 * organisation filter, so an event raised without a session (a sandbox
+	 * checkout, a provider webhook) still matches its register.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-3
+	 */
+	public function testTheGuardLooksUpWithoutTheOrganisationFilter(): void {
+		$schemaMapper   = $this->mapperReturning(map: ['4101' => 'event']);
+		$registerMapper = $this->mapperReturning(map: ['7' => 'integriq']);
+		$container      = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $service): object => (str_contains($service, 'SchemaMapper') === true ? $schemaMapper : $registerMapper)
+		);
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$resolver = new ListenerSchemaResolver(
+			container: $container,
+			registerLocation: $settings,
+			contract: $this->createMock(ListenerSlugContract::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		$this->assertTrue(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: '7', schemaId: '4101'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+		$this->assertSame([[false, false]], $registerMapper->flags);
+		$this->assertSame([[false, false]], $schemaMapper->flags);
+	}//end testTheGuardLooksUpWithoutTheOrganisationFilter()
+
+	/**
+	 * Both halves must match: the right schema in another register, the right
+	 * register with another schema, and an unresolvable id are all refused.
+	 *
+	 * @return void
+	 */
+	public function testForeignMatchNeedsBothTheRegisterAndTheSchema(): void {
+		$resolver = $this->resolver(
+			schemas: ['4101' => 'event', '4102' => 'source'],
+			registers: ['7' => 'integriq', '264' => 'shillinq'],
+		);
+
+		$this->assertFalse(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: '264', schemaId: '4101'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+		$this->assertFalse(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: '7', schemaId: '4102'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+		$this->assertFalse(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: '99', schemaId: '4101'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+		$this->assertFalse(
+			$resolver->matchesRegisterAndSchema(entity: null, registerSlug: 'integriq', schemaSlug: 'event')
+		);
+
+	}//end testForeignMatchNeedsBothTheRegisterAndTheSchema()
+
+	/**
+	 * An entity that already carries the slugs matches without a mapper.
+	 *
+	 * @return void
+	 */
+	public function testForeignMatchAcceptsSlugShapedValues(): void {
+		$resolver = $this->resolver(schemas: [], registers: []);
+
+		$this->assertTrue(
+			$resolver->matchesRegisterAndSchema(entity: $this->entity(registerId: 'integriq', schemaId: 'event'), registerSlug: 'integriq', schemaSlug: 'event')
+		);
+
+	}//end testForeignMatchAcceptsSlugShapedValues()
 }//end class
