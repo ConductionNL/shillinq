@@ -137,4 +137,21 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 		$this->assertSame(expected: 'ADM-001', actual: $membership['data']['administrationId']);
 		$this->assertNull(actual: $membership['data']['validUntil']);
 	}//end testPieterIsAMemberOfTheDefaultAdministration()
+
+	/**
+	 * Pieter is in the shillinq groups the records' schemas grant read to:
+	 * the administration membership alone does not let him read them.
+	 *
+	 * @return void
+	 */
+	public function testPieterIsInTheGroupsThatReadTheRecords(): void {
+		$fragment = json_decode((string)file_get_contents(self::FRAGMENT), true);
+		$members  = [];
+		foreach (($fragment['groups'] ?? []) as $group) {
+			$members[$group['group']] = $group['members'];
+		}
+
+		$this->assertSame(expected: ['pieter'], actual: $members['shillinq_bookkeeper'] ?? null);
+		$this->assertSame(expected: ['pieter'], actual: $members['shillinq_controller'] ?? null);
+	}//end testPieterIsInTheGroupsThatReadTheRecords()
 }//end class

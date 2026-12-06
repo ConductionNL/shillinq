@@ -1,6 +1,18 @@
 {
 	"set": "zuiddrecht",
 	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings.",
+	"groups": [
+		{
+			"group": "shillinq_bookkeeper",
+			"members": ["pieter"],
+			"$comment": "Pieter books and reads the set's records: the fixed asset, the VAT return, the payment run and the purchase order grant read to shillinq_bookkeeper, not to the municipality's groups."
+		},
+		{
+			"group": "shillinq_controller",
+			"members": ["pieter"],
+			"$comment": "The payment run waits for a controller's second approval (ShPaymentRun); Pieter's ADM-001 membership has the controller role."
+		}
+	],
 	"appConfig": [
 		{
 			"key": "paymentActionApps",
