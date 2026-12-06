@@ -28,7 +28,8 @@
  * (initialize, then tools/list and tools/call with the Mcp-Session-Id it
  * answers). What this repo does not name a route for, and so is a test.fixme
  * with the reason: hermiq's grant matrix (reading it, creating a test agent,
- * granting a tool), and the audit records an invocation writes. Approving a
+ * granting a tool). The audit record of a call is read back from
+ * OpenRegister's `GET /api/audit-trails?action=mcp.<verb>`. Approving a
  * granted `vat_return.submit` would file with Digipoort, so that half of
  * scenario 3 is a fixme as well.
  *
@@ -42,7 +43,8 @@
  * left. The spec skips, and says why, when OpenRegister or hermiq is not
  * installed or hermiq's chat engine does not answer.
  *
- * Written 24 Nov 2026, runs in the nightly; not run in the build sandbox (no live instance).
+ * Written 24 Nov 2026, runs in the nightly. Scenario 2 and its audit read-back
+ * ran live 6 Dec 2026 (sandbox, hermiq on a local Qwen2.5-7B-Instruct).
  *
  * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
  * @spec openspec/changes/mcp-action-tool-surface/tasks.md
@@ -219,7 +221,13 @@ function toolIdOf(call: ToolCall): string {
 function callsTo(calls: ToolCall[], match: string | RegExp): ToolCall[] {
 	return calls.filter((call) => {
 		const id = toolIdOf(call)
-		return typeof match === 'string' ? id === match || id.endsWith(`:${match}`) || id.endsWith(`/${match}`) : match.test(id)
+		if (typeof match !== 'string') {
+			return match.test(id)
+		}
+		// The engine names an in-process call by its LLPhant-safe function
+		// name (`shillinq_receipt_book`), the governed transport by its id.
+		const safe = match.replace(/\./g, '_')
+		return [match, safe].some((name) => id === name || id.endsWith(`:${name}`) || id.endsWith(`/${name}`))
 	})
 }
 
@@ -231,6 +239,8 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 	let token = ''
 	let mcpSession = ''
 	let mcpId = 0
+	// The agent and the moment of the scenario 2 booking, for the audit read-back after it.
+	let booking: { agent: string, since: number } | undefined
 
 	/**
 	 * The CSRF token hermiq's write routes need beside the session cookie.
@@ -343,9 +353,16 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		const text = await sent.text()
 		expect(sent.ok(), `chat/send: HTTP ${sent.status()} ${text.slice(0, 500)}`).toBeTruthy()
 		const reply = JSON.parse(text) as Record<string, unknown>
+		// `toolCalls` holds only the calls made over the governed MCP transport
+		// (another request); a call the engine made in-process is a `tool` step
+		// of the run's timeline, named by its LLPhant-safe function name.
+		const steps = (Array.isArray(reply.steps) ? reply.steps : []) as Array<Record<string, unknown>>
+		const toolSteps: ToolCall[] = steps
+			.filter((step) => step.type === 'tool')
+			.map((step) => ({ name: String(step.name ?? ''), isError: step.outcome !== 'ok' }))
 		const answer = {
 			answer: String(reply.content ?? reply.message ?? reply.reply ?? ''),
-			toolCalls: (Array.isArray(reply.toolCalls) ? reply.toolCalls : []) as ToolCall[],
+			toolCalls: [...(Array.isArray(reply.toolCalls) ? reply.toolCalls : []) as ToolCall[], ...toolSteps],
 			pendingApprovals: (Array.isArray(reply.pendingApprovals) ? reply.pendingApprovals : []) as PendingApproval[],
 		}
 		test.info().annotations.push({ type: 'chat answer', description: answer.answer.slice(0, 2000) })
@@ -514,6 +531,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		test.info().annotations.push({ type: 'claim id', description: claim.id })
 		test.info().annotations.push({ type: 'receipt id', description: receipt.id })
 
+		const since = Date.now() - 1_000
 		const reply = await chat(String(agent), `Book receipt ${receipt.id} on my open expense claim ${claim.id} in administration ${ADMINISTRATION_ID}.`)
 
 		const booked = callsTo(reply.toolCalls, 'shillinq.receipt.book')
@@ -521,14 +539,26 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		expect(booked.some((call) => call.isError !== true), `the booking ran under the grant: ${JSON.stringify(booked.map((call) => call.result)).slice(0, 500)}`).toBe(true)
 		const stored = await fx.get('Receipt', receipt.id)
 		expect(String(stored.claimId ?? ''), 'the receipt is linked to the claim').toBe(claim.id)
+		booking = { agent: String(agent), since }
 	})
 
 	test('the receipt booking is audit-recorded under the agent principal @spec REQ-MCP-003', async () => {
 		await requireChat()
-		// McpInvocationAudit writes a Nextcloud audit-log record and, where
-		// OpenRegister publishes it, a hash-chained tool-invocation record; this
-		// repo names no route that reads either back.
-		test.fixme(true, 'no route that reads the audit log or OpenRegister\'s tool-invocation records is named in this repo')
+		test.skip(booking === undefined, 'runs after the "book this receipt" scenario, which did not book (set E2E_HERMIQ_RECEIPT_AGENT)')
+		const { agent, since } = booking as { agent: string, since: number }
+		// McpInvocationAudit hands every call to OpenRegister's tool-invocation
+		// recorder; OpenRegister stamps the agent the call ran for (hermiq opens
+		// its acting-agent context around each governed call) into the sealed
+		// summary, beside the signed-in user as the row's actor.
+		const res = await api.get(`${OR}/audit-trails?action=mcp.book&_limit=50`, { headers: HEADERS })
+		expect(res.ok(), `audit-trails: HTTP ${res.status()}`).toBeTruthy()
+		const rows = rowsOf(await res.json()).filter((row) => row.toolId === 'shillinq.receipt.book' && Date.parse(String(row.created ?? '')) >= since)
+		test.info().annotations.push({ type: 'audit rows', description: JSON.stringify(rows.map((row) => ({ id: row.id, user: row.user, resultSummary: row.resultSummary }))) })
+		expect(rows.length, 'OpenRegister recorded the booking').toBeGreaterThan(0)
+		const byAgent = rows.filter((row) => (row.resultSummary as Record<string, unknown> | null)?.agentId === agent)
+		expect(byAgent.length, 'the row names the agent that made the call').toBeGreaterThan(0)
+		expect(byAgent.every((row) => (row.resultSummary as Record<string, unknown>).isError !== true), 'the recorded call succeeded').toBe(true)
+		expect(String(byAgent[0].user ?? ''), 'the signed-in person stays the actor').not.toBe('')
 	})
 
 	test('without a grant, shillinq.vat_return.submit is refused and the return stays a draft @spec REQ-MCP-003', async () => {

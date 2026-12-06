@@ -26,6 +26,7 @@ namespace OCA\Shillinq\Mcp;
 
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\Log\Audit\CriticalActionPerformedEvent;
+use Psr\Container\ContainerExceptionInterface;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
@@ -107,12 +108,25 @@ class McpInvocationAudit {
 	 * @return void
 	 */
 	private function recordInOpenRegister(string $toolId, array $arguments, array $result): void {
-		if ($this->container === null || $this->container->has(self::RECORDER) === false) {
+		if ($this->container === null) {
+			return;
+		}
+
+		// Ask get(), never has(): shillinq's own app container answers has()
+		// false for a service another app registers, while get() resolves it
+		// through the server container. Asking has() first meant the recorder
+		// was never reached on a live instance (mcp-action-tool-surface chat
+		// scenario 2, 6 Dec 2026: no `mcp.*` row for a booked receipt).
+		try {
+			$recorder = $this->container->get(self::RECORDER);
+		} catch (ContainerExceptionInterface $e) {
+			// An OpenRegister that does not publish the recorder: the audit-log record stands alone.
+			$this->logger?->debug('Shillinq MCP: OpenRegister publishes no tool-invocation recorder', ['toolId' => $toolId, 'exception' => $e->getMessage()]);
 			return;
 		}
 
 		try {
-			$this->container->get(self::RECORDER)->record($toolId, $arguments, $result);
+			$recorder->record($toolId, $arguments, $result);
 		} catch (Throwable $e) {
 			$this->logger?->error('Shillinq MCP: OpenRegister tool-invocation recorder failed', ['toolId' => $toolId, 'exception' => $e->getMessage()]);
 		}

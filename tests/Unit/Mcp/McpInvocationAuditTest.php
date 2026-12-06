@@ -31,6 +31,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
+use Psr\Container\NotFoundExceptionInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -67,20 +68,49 @@ class McpInvocationAuditTest extends TestCase {
 	}//end testTheCallReachesBothAuditTrails()
 
 	/**
-	 * Without OpenRegister's recorder only the Nextcloud audit log is written.
+	 * Without OpenRegister's recorder only the Nextcloud audit log is written, and nothing is logged as an error.
 	 *
 	 * @return void
 	 */
 	public function testWithoutTheRecorderOnlyTheAuditLogIsWritten(): void {
 		$events = [];
-		$container = $this->container(recorder: null);
-		$container->expects($this->never())->method('get');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
 
-		(new McpInvocationAudit($this->dispatcher(events: $events), $container))->record('shillinq.invoice.issue', 'alice', 'adm-1', ['invoice' => []]);
+		$audit = new McpInvocationAudit(dispatcher: $this->dispatcher(events: $events), container: $this->container(recorder: null), logger: $logger);
+		$audit->record(toolId: 'shillinq.invoice.issue', userId: 'alice', administrationId: 'adm-1', result: ['invoice' => []]);
 
 		$this->assertSame('ok', $events[0]['outcome']);
 		$this->assertSame([], $this->recorded);
 	}//end testWithoutTheRecorderOnlyTheAuditLogIsWritten()
+
+	/**
+	 * The recorder is reached through get() although the app container answers has() false for another app's service.
+	 *
+	 * Live (6 Dec 2026): shillinq's container said has() false for OpenRegister's
+	 * recorder while get() resolved it, so no hash-chained record was written.
+	 *
+	 * @return void
+	 */
+	public function testTheRecorderIsResolvedThoughTheAppContainerDeniesHavingIt(): void {
+		$events = [];
+		$container = $this->container(recorder: $this->recorder());
+		$container->expects($this->never())->method('has');
+
+		$audit = new McpInvocationAudit(dispatcher: $this->dispatcher(events: $events), container: $container);
+		$audit->record(
+			toolId: 'shillinq.receipt.book',
+			userId: 'alice',
+			administrationId: 'adm-1',
+			result: ['receipt' => ['id' => 'r-1']],
+			arguments: ['receiptId' => 'r-1']
+		);
+
+		$this->assertSame(
+			expected: [['shillinq.receipt.book', ['receiptId' => 'r-1'], ['receipt' => ['id' => 'r-1']]]],
+			actual: $this->recorded
+		);
+	}//end testTheRecorderIsResolvedThoughTheAppContainerDeniesHavingIt()
 
 	/**
 	 * A failing recorder is logged; the audit log entry still stands and nothing is thrown.
@@ -131,17 +161,24 @@ class McpInvocationAuditTest extends TestCase {
 	}//end dispatcher()
 
 	/**
-	 * A container that publishes the recorder, or not.
+	 * An app container that resolves the recorder through the server, or cannot.
 	 *
 	 * @param object|null $recorder The recorder, or null when OpenRegister is absent.
 	 *
 	 * @return ContainerInterface&\PHPUnit\Framework\MockObject\MockObject
 	 */
 	private function container(?object $recorder): ContainerInterface {
+		// An app container: has() is false for another app's service either way;
+		// get() resolves it through the server container, or throws when absent.
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('has')->with(McpInvocationAudit::RECORDER)->willReturn($recorder !== null);
+		$container->method('has')->willReturn(false);
 		if ($recorder !== null) {
 			$container->method('get')->with(McpInvocationAudit::RECORDER)->willReturn($recorder);
+		} else {
+			$container->method('get')->with(McpInvocationAudit::RECORDER)->willThrowException(
+				new class ('Could not resolve ' . McpInvocationAudit::RECORDER) extends \RuntimeException implements NotFoundExceptionInterface {
+				}
+			);
 		}
 
 		return $container;
