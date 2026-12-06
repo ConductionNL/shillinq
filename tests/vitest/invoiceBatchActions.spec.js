@@ -16,9 +16,10 @@ const toast = vi.hoisted(() => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => toast)
-vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m)),
-}))
+vi.mock('@nextcloud/l10n', () => {
+	const translate = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, k) => (k in vars ? String(vars[k]) : m))
+	return { translate, translatePlural: (app, one, many, count, vars) => translate(app, count === 1 ? one : many, vars) }
+})
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
 const { MAX_BATCH_INVOICES, sendBatchEndpoint, sendSelectedInvoices } = await import('../../src/utils/invoiceBatchActions.js')

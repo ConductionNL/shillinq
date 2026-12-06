@@ -8,7 +8,7 @@
 
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { spawnDialog } from '@nextcloud/vue/functions/dialog'
 import InvoiceBatchCreateModal from '../modals/InvoiceBatchCreateModal.vue'
@@ -74,7 +74,7 @@ async function queueSendBatch(ids) {
 			administrationId: context?.activeAdministrationId || '',
 			invoiceIds: ids,
 		})
-		showSuccess(t('shillinq', '{count} invoices are being sent. You get a notification when the batch is done.', { count: ids.length }))
+		showSuccess(n('shillinq', '{count} invoice is being sent. You get a notification when the batch is done.', '{count} invoices are being sent. You get a notification when the batch is done.', ids.length, { count: ids.length }))
 		return response.data
 	} catch (error) {
 		showError(error?.response?.data?.error || t('shillinq', 'The invoices could not be queued for sending.'))

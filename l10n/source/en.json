@@ -1404,6 +1404,11 @@
         "Import mapping": "Import mapping",
         "Import status": "Import status",
         "Import wizard": "Import wizard",
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Importing {count} transaction",
+            "Importing {count} transactions"
+        ],
+        "Importing {count} transaction": "Importing {count} transaction",
         "Importing {count} transactions": "Importing {count} transactions",
         "Improvement Opportunity": "Improvement Opportunity",
         "Improving": "Improving",
@@ -3447,7 +3452,17 @@
         "The customer's own reference for this invoice, such as their order number.": "The customer's own reference for this invoice, such as their order number.",
         "The revenue account this line is booked on.": "The revenue account this line is booked on.",
         "The user who asked for this payment from another app's record.": "The user who asked for this payment from another app's record.",
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} item classified.",
+            "{count} items classified."
+        ],
+        "{count} item classified.": "{count} item classified.",
         "{count} items classified.": "{count} items classified.",
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} item selected.",
+            "{count} items selected."
+        ],
+        "{count} item selected.": "{count} item selected.",
         "{count} items selected.": "{count} items selected.",
         "{failed} of {total} items could not be classified.": "{failed} of {total} items could not be classified.",
         "Bank line matched.": "Bank line matched.",
@@ -4196,7 +4211,17 @@
         "Post missed depreciation": "Post missed depreciation",
         "List the months that ended without their depreciation posted, with the amounts, and post them.": "List the months that ended without their depreciation posted, with the amounts, and post them.",
         "Every month that ended is posted.": "Every month that ended is posted.",
+        "_Post {count} month_::_Post {count} months_": [
+            "Post {count} month",
+            "Post {count} months"
+        ],
+        "Post {count} month": "Post {count} month",
         "Post {count} months": "Post {count} months",
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Posted {count} month of depreciation.",
+            "Posted {count} months of depreciation."
+        ],
+        "Posted {count} month of depreciation.": "Posted {count} month of depreciation.",
         "Posted {count} months of depreciation.": "Posted {count} months of depreciation.",
         "The missed depreciation could not be read.": "The missed depreciation could not be read.",
         "The missed depreciation could not be posted.": "The missed depreciation could not be posted.",
@@ -4298,8 +4323,18 @@
         "VIES not reachable, last valid on {date}": "VIES not reachable, last valid on {date}",
         "VIES not reachable": "VIES not reachable",
         "{count} readings imported. Rate them to see their amount.": "{count} readings imported. Rate them to see their amount.",
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} reading rated.",
+            "{count} readings rated."
+        ],
+        "{count} reading rated.": "{count} reading rated.",
         "{count} readings rated.": "{count} readings rated.",
         "{count} readings were not rated: they are already rated, or have no rate plan.": "{count} readings were not rated: they are already rated, or have no rate plan.",
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} row to import.",
+            "{count} rows to import."
+        ],
+        "{count} row to import.": "{count} row to import.",
         "{count} rows to import.": "{count} rows to import.",
         "{from} to {to}: {quantity} {unit}, EUR {amount}": "{from} to {to}: {quantity} {unit}, EUR {amount}",
         "Choose a CSV file. The first line names the columns: customerId, resourceType, quantity, periodStart and periodEnd, and optionally meterId, unit and ratePlanId.": "Choose a CSV file. The first line names the columns: customerId, resourceType, quantity, periodStart and periodEnd, and optionally meterId, unit and ratePlanId.",
@@ -5026,6 +5061,11 @@
         "What is spread, as shown on the journal entries.": "What is spread, as shown on the journal entries.",
         "When the release was posted.": "When the release was posted.",
         "Whether a prepaid cost or deferred revenue is spread.": "Whether a prepaid cost or deferred revenue is spread.",
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} release, EUR {total} in total",
+            "{count} releases, EUR {total} in total"
+        ],
+        "{count} release, EUR {total} in total": "{count} release, EUR {total} in total",
         "{count} releases, EUR {total} in total": "{count} releases, EUR {total} in total",
         "Cost account": "Cost account",
         "Days": "Days",
@@ -5035,6 +5075,11 @@
         "Spread over periods": "Spread over periods",
         "The invoice could not be loaded.": "The invoice could not be loaded.",
         "The invoice line could not be spread.": "The invoice line could not be spread.",
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "The line is spread over {count} period. The nightly close releases each period after it ends.",
+            "The line is spread over {count} periods. The nightly close releases each period after it ends."
+        ],
+        "The line is spread over {count} period. The nightly close releases each period after it ends.": "The line is spread over {count} period. The nightly close releases each period after it ends.",
         "The line is spread over {count} periods. The nightly close releases each period after it ends.": "The line is spread over {count} periods. The nightly close releases each period after it ends.",
         "The releases could not be worked out.": "The releases could not be worked out.",
         "Choose prepaid cost or deferred revenue": "Choose prepaid cost or deferred revenue",
@@ -5418,6 +5463,11 @@
         "The invoice was not found in this administration.": "The invoice was not found in this administration.",
         "The invoice was already sent.": "The invoice was already sent.",
         "Select at most 200 invoices to send at once.": "Select at most 200 invoices to send at once.",
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} invoice is being sent. You get a notification when the batch is done.",
+            "{count} invoices are being sent. You get a notification when the batch is done."
+        ],
+        "{count} invoice is being sent. You get a notification when the batch is done.": "{count} invoice is being sent. You get a notification when the batch is done.",
         "{count} invoices are being sent. You get a notification when the batch is done.": "{count} invoices are being sent. You get a notification when the batch is done.",
         "The invoices could not be queued for sending.": "The invoices could not be queued for sending.",
         "Send selected": "Send selected",
@@ -5787,6 +5837,11 @@
         "Choose a quarter or a month and a year.": "Choose a quarter or a month and a year.",
         "Digipoort has not taken the statement yet. Try again later.": "Digipoort has not taken the statement yet. Try again later.",
         "Digipoort rejected the statement. Check it and file it again.": "Digipoort rejected the statement. Check it and file it again.",
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Draft statement {period}: {count} line, total EUR {total}.",
+            "Draft statement {period}: {count} lines, total EUR {total}."
+        ],
+        "Draft statement {period}: {count} line, total EUR {total}.": "Draft statement {period}: {count} line, total EUR {total}.",
         "Draft statement {period}: {count} lines, total EUR {total}.": "Draft statement {period}: {count} lines, total EUR {total}.",
         "Filing through Digipoort is not available yet. Download the XML and file it yourself.": "Filing through Digipoort is not available yet. Download the XML and file it yourself.",
         "Finalise the statement before you file it.": "Finalise the statement before you file it.",

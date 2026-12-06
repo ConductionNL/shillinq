@@ -42,7 +42,7 @@
 				</label>
 				<p v-if="rows.length" data-testid="meter-reading-count">
 					{{
-						t('shillinq', '{count} rows to import.', {
+						n('shillinq', '{count} row to import.', '{count} rows to import.', rows.length, {
 							count: rows.length,
 						})
 					}}
@@ -101,7 +101,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton } from '@nextcloud/vue'
 import { errorMessage } from '../utils/downPaymentApi.js'
@@ -159,6 +159,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Read the chosen file into rows.

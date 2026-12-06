@@ -54,7 +54,7 @@
 					class="spread__releases"
 					data-testid="spread-periods-releases">
 					<caption>
-						{{ t('shillinq', '{count} releases, EUR {total} in total', { count: preview.releases.length, total: euros(preview.totalCents) }) }}
+						{{ n('shillinq', '{count} release, EUR {total} in total', '{count} releases, EUR {total} in total', preview.releases.length, { count: preview.releases.length, total: euros(preview.totalCents) }) }}
 					</caption>
 					<thead>
 						<tr>
@@ -73,7 +73,7 @@
 				</table>
 			</template>
 			<p v-else data-testid="spread-periods-done">
-				{{ t('shillinq', 'The line is spread over {count} periods. The nightly close releases each period after it ends.', { count: preview.releases.length }) }}
+				{{ n('shillinq', 'The line is spread over {count} period. The nightly close releases each period after it ends.', 'The line is spread over {count} periods. The nightly close releases each period after it ends.', preview.releases.length, { count: preview.releases.length }) }}
 			</p>
 			<p
 				v-if="error"
@@ -110,7 +110,7 @@
 
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	createSchedule,
@@ -266,6 +266,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 		euros,
 
 		/**

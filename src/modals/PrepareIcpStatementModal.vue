@@ -59,7 +59,7 @@
 			<template v-else>
 				<p data-testid="prepare-icp-created">
 					{{
-						t('shillinq', 'Draft statement {period}: {count} lines, total EUR {total}.', {
+						n('shillinq', 'Draft statement {period}: {count} line, total EUR {total}.', 'Draft statement {period}: {count} lines, total EUR {total}.', lines.length, {
 							period: result.statement.period,
 							count: lines.length,
 							total: Number(result.statement.total || 0).toFixed(2),
@@ -127,7 +127,7 @@
 <script>
 import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
@@ -250,6 +250,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * The name of a supply type.

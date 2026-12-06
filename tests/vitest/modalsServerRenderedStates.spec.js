@@ -23,9 +23,10 @@ const bus = vi.hoisted(() => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => toast)
 vi.mock('@nextcloud/event-bus', () => bus)
-vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
-}))
+vi.mock('@nextcloud/l10n', () => {
+	const translate = (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all))
+	return { translate, translatePlural: (app, one, many, count, vars) => translate(app, count === 1 ? one : many, vars) }
+})
 vi.mock('@nextcloud/router', () => ({
 	generateUrl: (url, params = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (all, key) => encodeURIComponent(params[key])),
 }))

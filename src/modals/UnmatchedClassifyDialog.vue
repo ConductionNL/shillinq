@@ -24,7 +24,7 @@
 		@closing="close">
 		<p>
 			{{
-				t('shillinq', '{count} items selected.', {
+				n('shillinq', '{count} item selected.', '{count} items selected.', selectedIds.length, {
 					count: selectedIds.length,
 				})
 			}}
@@ -60,7 +60,7 @@
 import { CnDialog } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { NcButton, NcTextField } from '@nextcloud/vue'
 import { classifyUnmatchedItems } from '../utils/bankMatchApi.js'
 
@@ -114,6 +114,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Classify the selection with the reason and report the totals.
@@ -161,7 +162,7 @@ export default {
 				return
 			}
 			showSuccess(
-				t('shillinq', '{count} items classified.', {
+				n('shillinq', '{count} item classified.', '{count} items classified.', result.applied, {
 					count: result.applied,
 				}),
 			)
