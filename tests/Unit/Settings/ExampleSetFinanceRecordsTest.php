@@ -121,4 +121,20 @@ class ExampleSetFinanceRecordsTest extends TestCase {
 		$this->assertSame(expected: '{{object:payee-de-linde.id}}', actual: $order['supplierId']);
 		$this->assertContains(needle: $order['supplierId'], haystack: array_column($run['paymentLines'], 'payeeId'));
 	}//end testThePaymentRunAndOrderHangTogether()
+
+	/**
+	 * Pieter holds a membership of the default administration: without one the
+	 * administration context is empty and the dashboard answers 403.
+	 *
+	 * @return void
+	 */
+	public function testPieterIsAMemberOfTheDefaultAdministration(): void {
+		$membership = self::objects()['membership-pieter-adm-001'] ?? null;
+
+		$this->assertNotNull(actual: $membership);
+		$this->assertSame(expected: 'AdministrationMembership', actual: $membership['schema']);
+		$this->assertSame(expected: '{{cast:pieter.uid}}', actual: $membership['data']['userId']);
+		$this->assertSame(expected: 'ADM-001', actual: $membership['data']['administrationId']);
+		$this->assertNull(actual: $membership['data']['validUntil']);
+	}//end testPieterIsAMemberOfTheDefaultAdministration()
 }//end class

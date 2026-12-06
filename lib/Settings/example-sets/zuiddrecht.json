@@ -10,6 +10,22 @@
 	],
 	"objects": [
 		{
+			"key": "membership-pieter-adm-001",
+			"register": "shillinq",
+			"schema": "AdministrationMembership",
+			"$comment": "Makes Pieter a member of the shipped default administration ADM-001, as this set's records assume. Access to an administration is granted only by a membership (REQ-MA-003); without it every administration-scoped surface (dashboard figures and series, the administration context) answers 403 'No accessible administration' for every user of the set.",
+			"data": {
+				"userId": "{{cast:pieter.uid}}",
+				"administrationId": "ADM-001",
+				"role": "controller",
+				"mayPostJournalEntries": true,
+				"mayCloseFiscalYear": true,
+				"validFrom": "2026-01-01",
+				"validUntil": null,
+				"grantedBy": "admin"
+			}
+		},
+		{
 			"key": "payee-de-linde",
 			"register": "shillinq",
 			"schema": "Payee",
