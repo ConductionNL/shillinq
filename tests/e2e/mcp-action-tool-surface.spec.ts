@@ -580,7 +580,9 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 			periodQuarter: 2,
 			periodStart: '2025-04-01',
 			periodEnd: '2025-06-30',
-			rubrieken: {},
+			// A non-empty map: `{}` reaches OpenRegister as an empty PHP array and
+			// fails the schema's `type: object` (HTTP 400, 6 Dec 2026).
+			rubrieken: { '1a': { revenue: 0, vat: 0 } },
 			dueSalesTax: 0,
 			inputVat: 0,
 			payableOrRefund: 0,
