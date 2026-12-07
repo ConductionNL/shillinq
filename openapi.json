@@ -324,6 +324,10 @@
             "description": "Sends a payment link and records a settlement by other means."
         },
         {
+            "name": "journey-payment-step",
+            "description": "Answers the payment step of an intake journey: the fee an application owes, raised once."
+        },
+        {
             "name": "payment-run",
             "description": "HTTP API for exporting + reconciling a PaymentRun."
         },
@@ -9558,6 +9562,72 @@
                     },
                     "403": {
                         "$ref": "#/components/responses/Problem403"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
+        "/journey/payment-step": {
+            "post": {
+                "operationId": "journey-payment-step-evaluate",
+                "summary": "Decide the payment step of an intake journey for the object an earlier step wrote",
+                "description": "Decide the payment step of an intake journey for the object an earlier step wrote. The subject is read as the caller first, so no read means no fee; when its type has published a fee, the leges request is raised or the open one reused, and the answer says what the applicant pays and where. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "journey-payment-step"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "register": {
+                                        "type": "string",
+                                        "description": "The subject's register slug."
+                                    },
+                                    "schema": {
+                                        "type": "string",
+                                        "description": "The subject's schema slug."
+                                    },
+                                    "objectId": {
+                                        "type": "string",
+                                        "description": "The subject's id."
+                                    },
+                                    "intakeChannel": {
+                                        "type": "string",
+                                        "description": "Where the application came in; `portal` by default."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
                     },
                     "404": {
                         "$ref": "#/components/responses/Problem404"
