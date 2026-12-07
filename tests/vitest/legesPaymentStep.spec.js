@@ -13,7 +13,7 @@
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { evaluateLegesStep, legesStepTarget } from '../../src/journey/legesStepApi.js'
-import { LEGES_PAYMENT_PROVIDER, registerLegesPaymentStep } from '../../src/journey/registerLegesPaymentStep.js'
+import { LEGES_PAYMENT_PROVIDER, legesPaymentStepPair, registerLegesPaymentStep } from '../../src/journey/registerLegesPaymentStep.js'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
@@ -120,12 +120,14 @@ describe('shillinq payment journey step', () => {
 		await expect(evaluateLegesStep(legesStepTarget(SUBJECT, STEP))).rejects.toThrow()
 	})
 
-	it('registers under the provider id shillinq', () => {
+	it('registers a mount pair under the provider id shillinq, for a journey in any bundle', () => {
 		const register = vi.fn(() => () => {})
 
 		registerLegesPaymentStep(register)
 
 		expect(LEGES_PAYMENT_PROVIDER).toBe('shillinq')
-		expect(register).toHaveBeenCalledWith('shillinq', expect.anything())
+		expect(register).toHaveBeenCalledWith('shillinq', legesPaymentStepPair)
+		expect(typeof legesPaymentStepPair.mount).toBe('function')
+		expect(typeof legesPaymentStepPair.unmount).toBe('function')
 	})
 })
