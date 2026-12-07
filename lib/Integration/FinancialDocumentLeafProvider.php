@@ -190,7 +190,7 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor, acts, fee}` envelope.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 *
 	 * @spec openspec/specs/financial-documents-on-any-object/spec.md (REQ-FDO-002, REQ-FDO-003)
 	 *
@@ -237,7 +237,7 @@ final class FinancialDocumentLeafProvider implements RefIntegrationProvider, Fin
 	 *
 	 * @return array<int, string> The key names.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function listExtraKeys(): array {
 		return ['acts', 'fee'];

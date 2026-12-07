@@ -267,7 +267,7 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function testRaisingLegesIsOfferedOnThePaymentRequestGrant(): void {
 		$provider = $this->provider(store: new FinancialDocumentStore(rows: []), actions: ['payment.request']);
@@ -282,7 +282,7 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function testTheActsAndTheFeeAreDeclaredForTheRoute(): void {
 		$provider = $this->provider(store: new FinancialDocumentStore(rows: []));
@@ -296,7 +296,7 @@ final class FinancialDocumentLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function testAPaymentRequestRowSaysWhatItAsksFor(): void {
 		$listed = $this->listed(store: new FinancialDocumentStore(rows: self::rows()));

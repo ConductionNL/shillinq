@@ -27,7 +27,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -52,7 +52,7 @@ use Throwable;
 /**
  * Answers a portal journey's leges payment step for the resident's own subject.
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 class PortalJourneyPaymentStepController extends Controller {
 	/**
@@ -122,7 +122,7 @@ class PortalJourneyPaymentStepController extends Controller {
 	 *
 	 * @SuppressWarnings(PHPMD.StaticAccess) JourneyPaymentStepController::answer is the one shape both routes answer
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	#[PublicPage]
 	#[NoCSRFRequired]

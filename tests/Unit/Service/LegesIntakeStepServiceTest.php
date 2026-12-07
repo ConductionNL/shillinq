@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -422,7 +422,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAnObjectFromTheJourneyResolvesItsFeeAndBlocks(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
@@ -445,7 +445,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAnObjectOfAFreeTypeCompletesWithNoFee(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
@@ -465,7 +465,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAResumedJourneyReusesTheAuthorizedRequest(): void {
 		$service = $this->service(
@@ -490,7 +490,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testTheObjectsDebtorTravelsOntoTheRequest(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
@@ -510,7 +510,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testTheObjectsPortalSubjectTravelsOntoTheRequest(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);

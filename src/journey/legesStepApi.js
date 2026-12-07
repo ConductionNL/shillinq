@@ -22,7 +22,7 @@ export const STEP_OUTCOMES = ['noFee', 'complete', 'blocked', 'unpriced']
  *
  * @return {{register: string, schema: string, objectId: string, intakeChannel: string}|null}
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 export function legesStepTarget(subject, step) {
 	if (!subject || typeof subject !== 'object') {
@@ -45,7 +45,7 @@ export function legesStepTarget(subject, step) {
  *
  * @return {Promise<{outcome: string, requestId: ?string, reason: string, request: ?object, payAtIntake: ?string}>}
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 export async function evaluateLegesStep(target) {
 	const { data } = await axios.post(generateUrl('/apps/shillinq/api/journey/payment-step'), target)

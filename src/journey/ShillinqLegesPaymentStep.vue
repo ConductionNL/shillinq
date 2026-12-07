@@ -117,7 +117,7 @@ export default {
 		 *
 		 * @return {Promise<void>}
 		 *
-		 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+		 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 		 */
 		async evaluate() {
 			const target = legesStepTarget(this.subject, this.step)

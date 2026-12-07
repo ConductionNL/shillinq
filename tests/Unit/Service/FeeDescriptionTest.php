@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 
 declare(strict_types=1);

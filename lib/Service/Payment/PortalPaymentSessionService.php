@@ -351,7 +351,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	private static function mayPay(string $audience, string $kind): bool {
 		if (in_array($audience, self::PAYING_AUDIENCES, true) === true) {
@@ -560,7 +560,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	 *
 	 * @throws RuntimeException When the request carries no chargeable amount.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	private function prepareApplicantRequest(PaymentTargetLookup $lookup, string $subjectRef): ?array {
 		$request = $this->loadPaymentRequest(lookup: $lookup);
