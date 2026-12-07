@@ -970,6 +970,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Sales-cancellation REQ-SCX-004: portaliq forwards the withdraw action (a signed-in
             // customer's assertion, or a guest's signed link).
             ['name' => 'portalWithdrawal#withdraw', 'url' => '/api/portal/withdrawals', 'verb' => 'POST'],
+            // Leges-at-intake 2.2: portaliq forwards a portal journey's payment
+            // step (attached action journeyPaymentStep) with X-Portal-Subject.
+            ['name' => 'portalJourneyPaymentStep#evaluate', 'url' => '/api/portal/journey/payment-step/{register}/{schema}', 'verb' => 'POST'],
 
             // Reporting & Compliance consolidation (reporting-compliance-consolidation).
             // The HTTP surface behind the unified "Reporting & Compliance" section:

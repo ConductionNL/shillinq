@@ -9016,7 +9016,8 @@ OC.L10N.register(
         "The fee could not be looked up. Try again later.": "De leges konden niet worden opgezocht. Probeer het later opnieuw.",
         "The fee has been paid.": "De leges zijn betaald.",
         "There is no fee for this application.": "Voor deze aanvraag betaalt u geen leges.",
-        "You can pay the fee later. The payment link comes with your receipt.": "U kunt de leges later betalen. De betaallink krijgt u bij uw ontvangstbevestiging."
+        "You can pay the fee later. The payment link comes with your receipt.": "U kunt de leges later betalen. De betaallink krijgt u bij uw ontvangstbevestiging.",
+        "Fees for this application": "Kosten van deze aanvraag"
     },
     "nplurals=2; plural=(n != 1);"
 )
