@@ -18,6 +18,7 @@
     shared dev instance and the customer installs are not reachable from the
     cloud lanes, so 2.2 stays open for whoever can reach them.
   - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): `occ shillinq:hours:compare-period --from=2026-01-01 --until=2026-12-31` (shillinq development 20519370): adm-1 consultant-1 UrenRegistratie 2 entries 3.50 h vs humaniq 0, consultant-2 1 entry 3.00 h vs humaniq 0, DIFFERENT (exit 1); `compare-urencriterium --year=2026` every count equal. Not every count is zero, so 2.3 does not proceed: the period guards keep reading UrenRegistratie. The shared dev instance (:8080) is not run from the laptop lane.
+  - 7 Dec 2026, laptop demo host (localhost-1, zuiddrecht example set): `occ shillinq:hours:subject-audit` reports adm-1: 3 entries, 0 with subjectApp, 0 with subjectId, 'Nothing to migrate' (recorded in design.md). Open only for the shared dev instance (:8080), which the laptop lane does not touch.
 - [ ] 2.3 Only when every count is zero: proceed. Otherwise write a data
       migration first.
 
