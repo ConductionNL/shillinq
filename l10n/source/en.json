@@ -6891,7 +6891,16 @@
         "The number the customer quotes when she calls or writes; shown to her in the portal. Not the debtor number (customerId), which keys her invoices.": "The number the customer quotes when she calls or writes; shown to her in the portal. Not the debtor number (customerId), which keys her invoices.",
         "How and when the customer prefers to be reached, as she put it; shown to her and to whoever calls her.": "How and when the customer prefers to be reached, as she put it; shown to her and to whoever calls her.",
         "Account holder": "Account holder",
-        "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal.": "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal."
+        "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal.": "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal.",
+        "A fee applies, but its amount is not known yet. Nothing is charged now.": "A fee applies, but its amount is not known yet. Nothing is charged now.",
+        "Fee: {amount}": "Fee: {amount}",
+        "Looking up the fee": "Looking up the fee",
+        "Pay the fee under Payments in your portal. Then check again here.": "Pay the fee under Payments in your portal. Then check again here.",
+        "The fee cannot be looked up: it is not clear which application it is for.": "The fee cannot be looked up: it is not clear which application it is for.",
+        "The fee could not be looked up. Try again later.": "The fee could not be looked up. Try again later.",
+        "The fee has been paid.": "The fee has been paid.",
+        "There is no fee for this application.": "There is no fee for this application.",
+        "You can pay the fee later. The payment link comes with your receipt.": "You can pay the fee later. The payment link comes with your receipt."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

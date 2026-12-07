@@ -389,9 +389,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
 
 		$decision = $service->evaluateForObject(
-			register: 'dossiq',
-			schema: 'Zaak',
-			objectId: 'zaak-9',
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
 			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning'],
 		);
 
@@ -414,9 +412,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
 
 		$decision = $service->evaluateForObject(
-			register: 'dossiq',
-			schema: 'Zaak',
-			objectId: 'zaak-9',
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
 			object: ['id' => 'zaak-9', 'caseType' => 'melding'],
 		);
 
@@ -441,9 +437,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		);
 
 		$decision = $service->evaluateForObject(
-			register: 'dossiq',
-			schema: 'Zaak',
-			objectId: 'zaak-7',
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-7'],
 			object: ['id' => 'zaak-7', 'caseType' => 'bouwvergunning'],
 		);
 
@@ -463,9 +457,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
 
 		$service->evaluateForObject(
-			register: 'dossiq',
-			schema: 'Zaak',
-			objectId: 'zaak-9',
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
 			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning', 'debtor' => ['customerMasterId' => '20000000-0000-4000-8000-000000000002']],
 		);
 

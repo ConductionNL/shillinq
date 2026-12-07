@@ -106,9 +106,7 @@ class JourneyPaymentStepController extends Controller {
 
 		try {
 			$decision = $this->step->evaluateForObject(
-				register: $register,
-				schema: $schema,
-				objectId: $objectId,
+				subject: ['register' => $register, 'schema' => $schema, 'id' => $objectId],
 				object: $object,
 				intakeChannel: $intakeChannel,
 			);
@@ -132,8 +130,15 @@ class JourneyPaymentStepController extends Controller {
 	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
 	 */
 	public static function answer(array $decision): array {
-		$request = (is_array($decision['request'] ?? null) === true) ? $decision['request'] : null;
-		$fee     = (is_array($decision['fee'] ?? null) === true) ? $decision['fee'] : null;
+		$request = null;
+		if (is_array($decision['request'] ?? null) === true) {
+			$request = $decision['request'];
+		}
+
+		$fee = null;
+		if (is_array($decision['fee'] ?? null) === true) {
+			$fee = $decision['fee'];
+		}
 
 		$answer = [
 			'outcome' => (string)($decision['outcome'] ?? ''),

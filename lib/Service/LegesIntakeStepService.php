@@ -158,23 +158,19 @@ final class LegesIntakeStepService {
 	 * from the object the way the desk's "Raise leges request" resolves it, and
 	 * the rest of the decision is the one `evaluate()` makes.
 	 *
-	 * @param string               $register      The subject's register slug.
-	 * @param string               $schema        The subject's schema slug.
-	 * @param string               $objectId      The subject's id.
-	 * @param array<string, mixed> $object        The subject as read by the caller.
-	 * @param string               $intakeChannel Where the application came in; `portal` for a journey.
+	 * @param array{register: string, schema: string, id: string} $subject       The subject's register slug, schema slug and id.
+	 * @param array<string, mixed>                                 $object        The subject as read by the caller.
+	 * @param string                                               $intakeChannel Where the application came in; `portal` for a journey.
 	 *
 	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
 	 *
 	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
 	 */
-	public function evaluateForObject(
-		string $register,
-		string $schema,
-		string $objectId,
-		array $object,
-		string $intakeChannel = 'portal',
-	): array {
+	public function evaluateForObject(array $subject, array $object, string $intakeChannel = 'portal'): array {
+		$register = (string)($subject['register'] ?? '');
+		$schema   = (string)($subject['schema'] ?? '');
+		$objectId = (string)($subject['id'] ?? '');
+
 		$schedule = $this->feeSchedules->resolveForObject(
 			register: $register,
 			schema: $schema,
