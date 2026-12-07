@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Gjithçka që Raportimi dhe pajtueshmëria ka prodhuar tashmë.",
         "What retention destroyed, and when.": "Çfarë shkatërroi ruajtja dhe kur.",
         "Marketplace": "Dyqani",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instaloni regjistra, skema dhe rrjedha të publikuara nga organizata të tjera."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instaloni regjistra, skema dhe rrjedha të publikuara nga organizata të tjera.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["{count} takim u planifikua në seri.","{count} takime u planifikuan në seri."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["{count} orar u anashkalua, sepse bie jashtë orarit të punës ose është rezervuar tashmë.","{count} orare u anashkaluan, sepse bien jashtë orarit të punës ose janë rezervuar tashmë."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Po importohet {count} transaksion","Po importohen {count} transaksione"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} grup draft, gjithsej EUR {total}.","{count} grupe draft, gjithsej EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} arkëtim, EUR {total}","{scheme} {sequenceType}: {count} arkëtime, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["{count} zë u klasifikua.","{count} zëra u klasifikuan."],
+        "_{count} item selected._::_{count} items selected._": ["{count} zë u përzgjodh.","{count} zëra u përzgjodhën."],
+        "_Post {count} month_::_Post {count} months_": ["Regjistro {count} muaj","Regjistro {count} muaj"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["U regjistrua amortizimi për {count} muaj.","U regjistrua amortizimi për {count} muaj."],
+        "_{count} reading rated._::_{count} readings rated._": ["{count} lexim u vlerësua.","{count} lexime u vlerësuan."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} rresht për t'u importuar.","{count} rreshta për t'u importuar."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["%n rresht u zgjodh, bëhet një faturë draft","%n rreshta u zgjodhën, bëhen një faturë draft"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} faturë · numëruar pa boshllëqe","{total} fatura · numëruar pa boshllëqe"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} faturë blerjeje","{total} fatura blerjeje"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} çlirim, gjithsej EUR {total}","{count} çlirime, gjithsej EUR {total}"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["Rreshti shpërndahet në {count} periudhë. Mbyllja e natës çliron çdo periudhë pasi të mbarojë.","Rreshti shpërndahet në {count} periudha. Mbyllja e natës çliron çdo periudhë pasi të mbarojë."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} faturë po dërgohet. Do të merrni një njoftim kur grupi të përfundojë.","{count} fatura po dërgohen. Do të merrni një njoftim kur grupi të përfundojë."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Deklaratë draft {period}: {count} rresht, gjithsej EUR {total}.","Deklaratë draft {period}: {count} rreshta, gjithsej EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} orë","{date} {person}: {hours} orë"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} orë me EUR {rate}, EUR {amount}","{date} {person}: {hours} orë me EUR {rate}, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )
