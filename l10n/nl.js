@@ -7595,7 +7595,7 @@ OC.L10N.register(
         "Invoice batches": "Factuurbatches",
         "Invoice batch": "Factuurbatch",
         "A batch bills at most 200 customers.": "Een batch factureert hoogstens 200 klanten.",
-        "Batch {batchId}: {created} invoices created, {existing} already there, {skipped} skipped, {failed} failed.": "Batch {batchId}: {created} facturen aangemaakt, {existing} waren er al, {skipped} overgeslagen, {failed} mislukt.",
+        "Batch {batchId}. Invoices created: {created}. Already there: {existing}. Skipped: {skipped}. Failed: {failed}.": "Batch {batchId}. Aangemaakte facturen: {created}. Bestonden al: {existing}. Overgeslagen: {skipped}. Mislukt: {failed}.",
         "Create invoices": "Facturen aanmaken",
         "Due date (optional)": "Vervaldatum (optioneel)",
         "Every selected customer gets one invoice with these lines, due by their own payment term unless you give a due date.": "Elke gekozen klant krijgt een factuur met deze regels, te betalen binnen de eigen betaaltermijn, tenzij je een vervaldatum opgeeft.",
