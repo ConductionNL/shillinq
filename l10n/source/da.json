@@ -1574,7 +1574,87 @@
         "Everything Reporting & Compliance has already produced.": "Alt, hvad Rapportering & compliance allerede har produceret.",
         "What retention destroyed, and when.": "Hvad opbevaringen destruerede, og hvornår.",
         "Marketplace": "Butik",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installer registre, skemaer og flows, som andre organisationer har udgivet."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installer registre, skemaer og flows, som andre organisationer har udgivet.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "{count} aftale blev planlagt i serien.",
+            "{count} aftaler blev planlagt i serien."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "{count} tidspunkt blev sprunget over, fordi det ligger uden for åbningstiden eller allerede er booket.",
+            "{count} tidspunkter blev sprunget over, fordi de ligger uden for åbningstiden eller allerede er booket."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Importerer {count} transaktion",
+            "Importerer {count} transaktioner"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} kladdebatch, i alt EUR {total}.",
+            "{count} kladdebatches, i alt EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} opkrævning, EUR {total}",
+            "{scheme} {sequenceType}: {count} opkrævninger, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} post klassificeret.",
+            "{count} poster klassificeret."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} post valgt.",
+            "{count} poster valgt."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Bogfør {count} måned",
+            "Bogfør {count} måneder"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Bogførte {count} måneds afskrivning.",
+            "Bogførte {count} måneders afskrivning."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} måleraflæsning værdiansat.",
+            "{count} måleraflæsninger værdiansat."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} række at importere.",
+            "{count} rækker at importere."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "%n linje valgt, bliver til én kladdefaktura",
+            "%n linjer valgt, bliver til én kladdefaktura"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} faktura · nummereret uden huller",
+            "{total} fakturaer · nummereret uden huller"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} købsfaktura",
+            "{total} købsfakturaer"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} frigivelse, i alt EUR {total}",
+            "{count} frigivelser, i alt EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Linjen er fordelt over {count} periode. Den natlige afslutning frigiver hver periode, når den er slut.",
+            "Linjen er fordelt over {count} perioder. Den natlige afslutning frigiver hver periode, når den er slut."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} faktura sendes. Du får en besked, når batchen er færdig.",
+            "{count} fakturaer sendes. Du får en besked, når batchen er færdig."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Kladdeindberetning {period}: {count} linje, i alt EUR {total}.",
+            "Kladdeindberetning {period}: {count} linjer, i alt EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} time",
+            "{date} {person}: {hours} timer"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} time à EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} timer à EUR {rate}, EUR {amount}"
+        ]
     },
     "plurals": null
 }

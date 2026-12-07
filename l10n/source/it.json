@@ -1575,7 +1575,87 @@
         "Everything Reporting & Compliance has already produced.": "Tutto ciò che Reportistica e conformità ha già prodotto.",
         "What retention destroyed, and when.": "Cosa ha distrutto la conservazione, e quando.",
         "Marketplace": "Store",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installa registri, schemi e flussi pubblicati da altre organizzazioni."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installa registri, schemi e flussi pubblicati da altre organizzazioni.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "{count} appuntamento è stato pianificato nella serie.",
+            "{count} appuntamenti sono stati pianificati nella serie."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "{count} orario è stato saltato perché fuori dall'orario di apertura o già prenotato.",
+            "{count} orari sono stati saltati perché fuori dall'orario di apertura o già prenotati."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Importazione di {count} transazione",
+            "Importazione di {count} transazioni"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} lotto in bozza, totale EUR {total}.",
+            "{count} lotti in bozza, totale EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} incasso, EUR {total}",
+            "{scheme} {sequenceType}: {count} incassi, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} voce classificata.",
+            "{count} voci classificate."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} voce selezionata.",
+            "{count} voci selezionate."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Registra {count} mese",
+            "Registra {count} mesi"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Registrato {count} mese di ammortamento.",
+            "Registrati {count} mesi di ammortamento."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} lettura valorizzata.",
+            "{count} letture valorizzate."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} riga da importare.",
+            "{count} righe da importare."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "%n riga scelta, diventa una fattura in bozza",
+            "%n righe scelte, diventano una fattura in bozza"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} fattura · numerazione senza interruzioni",
+            "{total} fatture · numerazione senza interruzioni"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} fattura di acquisto",
+            "{total} fatture di acquisto"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} rilascio, EUR {total} in totale",
+            "{count} rilasci, EUR {total} in totale"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "La riga è ripartita su {count} periodo. La chiusura notturna rilascia ogni periodo al suo termine.",
+            "La riga è ripartita su {count} periodi. La chiusura notturna rilascia ogni periodo al suo termine."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} fattura è in invio. Riceverai una notifica quando il lotto è completato.",
+            "{count} fatture sono in invio. Riceverai una notifica quando il lotto è completato."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Dichiarazione in bozza {period}: {count} riga, totale EUR {total}.",
+            "Dichiarazione in bozza {period}: {count} righe, totale EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} ora",
+            "{date} {person}: {hours} ore"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} ora a EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} ore a EUR {rate}, EUR {amount}"
+        ]
     },
     "plurals": null
 }

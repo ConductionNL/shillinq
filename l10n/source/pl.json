@@ -1575,7 +1575,108 @@
         "Everything Reporting & Compliance has already produced.": "Wszystko, co Raportowanie i zgodność już wytworzyło.",
         "What retention destroyed, and when.": "Co retencja zniszczyła i kiedy.",
         "Marketplace": "Sklep",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Zainstaluj rejestry, schematy i przepływy opublikowane przez inne organizacje."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Zainstaluj rejestry, schematy i przepływy opublikowane przez inne organizacje.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "W serii zaplanowano {count} wizytę.",
+            "W serii zaplanowano {count} wizyty.",
+            "W serii zaplanowano {count} wizyt."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "Pominięto {count} termin, bo wypada poza godzinami otwarcia lub jest już zarezerwowany.",
+            "Pominięto {count} terminy, bo wypadają poza godzinami otwarcia lub są już zarezerwowane.",
+            "Pominięto {count} terminów, bo wypadają poza godzinami otwarcia lub są już zarezerwowane."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Importowanie {count} transakcji",
+            "Importowanie {count} transakcji",
+            "Importowanie {count} transakcji"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} wsad roboczy, razem EUR {total}.",
+            "{count} wsady robocze, razem EUR {total}.",
+            "{count} wsadów roboczych, razem EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} pobranie, EUR {total}",
+            "{scheme} {sequenceType}: {count} pobrania, EUR {total}",
+            "{scheme} {sequenceType}: {count} pobrań, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "Sklasyfikowano {count} pozycję.",
+            "Sklasyfikowano {count} pozycje.",
+            "Sklasyfikowano {count} pozycji."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "Wybrano {count} pozycję.",
+            "Wybrano {count} pozycje.",
+            "Wybrano {count} pozycji."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Zaksięguj {count} miesiąc",
+            "Zaksięguj {count} miesiące",
+            "Zaksięguj {count} miesięcy"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Zaksięgowano amortyzację za {count} miesiąc.",
+            "Zaksięgowano amortyzację za {count} miesiące.",
+            "Zaksięgowano amortyzację za {count} miesięcy."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "Wyceniono {count} odczyt.",
+            "Wyceniono {count} odczyty.",
+            "Wyceniono {count} odczytów."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} wiersz do zaimportowania.",
+            "{count} wiersze do zaimportowania.",
+            "{count} wierszy do zaimportowania."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "Wybrano %n wiersz, powstanie z niego jedna faktura robocza",
+            "Wybrano %n wiersze, powstanie z nich jedna faktura robocza",
+            "Wybrano %n wierszy, powstanie z nich jedna faktura robocza"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} faktura · numeracja bez luk",
+            "{total} faktury · numeracja bez luk",
+            "{total} faktur · numeracja bez luk"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} faktura zakupu",
+            "{total} faktury zakupu",
+            "{total} faktur zakupu"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} rozwiązanie, razem EUR {total}",
+            "{count} rozwiązania, razem EUR {total}",
+            "{count} rozwiązań, razem EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Wiersz jest rozłożony na {count} okres. Nocne zamknięcie rozlicza każdy okres po jego zakończeniu.",
+            "Wiersz jest rozłożony na {count} okresy. Nocne zamknięcie rozlicza każdy okres po jego zakończeniu.",
+            "Wiersz jest rozłożony na {count} okresów. Nocne zamknięcie rozlicza każdy okres po jego zakończeniu."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "Wysyłana jest {count} faktura. Dostaniesz powiadomienie, gdy wsad będzie gotowy.",
+            "Wysyłane są {count} faktury. Dostaniesz powiadomienie, gdy wsad będzie gotowy.",
+            "Wysyłanych jest {count} faktur. Dostaniesz powiadomienie, gdy wsad będzie gotowy."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Robocza deklaracja {period}: {count} wiersz, razem EUR {total}.",
+            "Robocza deklaracja {period}: {count} wiersze, razem EUR {total}.",
+            "Robocza deklaracja {period}: {count} wierszy, razem EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} godzina",
+            "{date} {person}: {hours} godziny",
+            "{date} {person}: {hours} godzin"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} godzina po EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} godziny po EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} godzin po EUR {rate}, EUR {amount}"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 }

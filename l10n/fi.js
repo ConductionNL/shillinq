@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Kaikki, mitä Raportointi ja vaatimustenmukaisuus on jo tuottanut.",
         "What retention destroyed, and when.": "Mitä säilytys hävitti ja milloin.",
         "Marketplace": "Kauppa",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Asenna muiden organisaatioiden julkaisemia rekistereitä, skeemoja ja vuokaavioita."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Asenna muiden organisaatioiden julkaisemia rekistereitä, skeemoja ja vuokaavioita.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["Sarjaan suunniteltiin {count} tapaaminen.","Sarjaan suunniteltiin {count} tapaamista."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["{count} ajankohta ohitettiin, koska se on aukioloaikojen ulkopuolella tai jo varattu.","{count} ajankohtaa ohitettiin, koska ne ovat aukioloaikojen ulkopuolella tai jo varattuja."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Tuodaan {count} tapahtuma","Tuodaan {count} tapahtumaa"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} luonnoserä, yhteensä EUR {total}.","{count} luonnoserää, yhteensä EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} perintä, EUR {total}","{scheme} {sequenceType}: {count} perintää, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["{count} vienti luokiteltu.","{count} vientiä luokiteltu."],
+        "_{count} item selected._::_{count} items selected._": ["{count} vienti valittu.","{count} vientiä valittu."],
+        "_Post {count} month_::_Post {count} months_": ["Kirjaa {count} kuukausi","Kirjaa {count} kuukautta"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["Kirjattu {count} kuukauden poistot.","Kirjattu {count} kuukauden poistot."],
+        "_{count} reading rated._::_{count} readings rated._": ["{count} mittarilukema arvostettu.","{count} mittarilukemaa arvostettu."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} rivi tuotavana.","{count} riviä tuotavana."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["%n rivi valittu, siitä tulee yksi luonnoslasku","%n riviä valittu, niistä tulee yksi luonnoslasku"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} lasku · numeroitu aukottomasti","{total} laskua · numeroitu aukottomasti"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} ostolasku","{total} ostolaskua"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} purku, yhteensä EUR {total}","{count} purkua, yhteensä EUR {total}"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["Rivi on jaettu {count} jaksolle. Yöllinen päätös purkaa jokaisen jakson sen päätyttyä.","Rivi on jaettu {count} jaksolle. Yöllinen päätös purkaa jokaisen jakson sen päätyttyä."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} lasku lähetetään. Saat ilmoituksen, kun erä on valmis.","{count} laskua lähetetään. Saat ilmoituksen, kun erä on valmis."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Ilmoitusluonnos {period}: {count} rivi, yhteensä EUR {total}.","Ilmoitusluonnos {period}: {count} riviä, yhteensä EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} tunti","{date} {person}: {hours} tuntia"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tunti hintaan EUR {rate}, EUR {amount}","{date} {person}: {hours} tuntia hintaan EUR {rate}, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )

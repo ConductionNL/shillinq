@@ -1574,7 +1574,87 @@
         "Everything Reporting & Compliance has already produced.": "Raporlama ve uyumun şimdiye kadar ürettiği her şey.",
         "What retention destroyed, and when.": "Saklamanın neyi ne zaman imha ettiği.",
         "Marketplace": "Mağaza",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Diğer kuruluşların yayımladığı kayıtları, şemaları ve akışları yükleyin."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Diğer kuruluşların yayımladığı kayıtları, şemaları ve akışları yükleyin.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "Seride {count} randevu planlandı.",
+            "Seride {count} randevu planlandı."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "Açılış saatleri dışında kaldığı veya zaten rezerve edildiği için {count} zaman atlandı.",
+            "Açılış saatleri dışında kaldıkları veya zaten rezerve edildikleri için {count} zaman atlandı."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "{count} işlem içe aktarılıyor",
+            "{count} işlem içe aktarılıyor"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} taslak toplu iş, toplam EUR {total}.",
+            "{count} taslak toplu iş, toplam EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} tahsilat, EUR {total}",
+            "{scheme} {sequenceType}: {count} tahsilat, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} kalem sınıflandırıldı.",
+            "{count} kalem sınıflandırıldı."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} kalem seçildi.",
+            "{count} kalem seçildi."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "{count} ay kaydet",
+            "{count} ay kaydet"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "{count} aylık amortisman kaydedildi.",
+            "{count} aylık amortisman kaydedildi."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} sayaç okuması değerlendirildi.",
+            "{count} sayaç okuması değerlendirildi."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "İçe aktarılacak {count} satır.",
+            "İçe aktarılacak {count} satır."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "%n satır seçildi, tek bir taslak fatura olur",
+            "%n satır seçildi, tek bir taslak fatura olur"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} fatura · boşluksuz numaralı",
+            "{total} fatura · boşluksuz numaralı"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} alış faturası",
+            "{total} alış faturası"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} çözülme, toplam EUR {total}",
+            "{count} çözülme, toplam EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Satır {count} döneme yayılmıştır. Gece kapanışı her dönemi bittikten sonra çözer.",
+            "Satır {count} döneme yayılmıştır. Gece kapanışı her dönemi bittikten sonra çözer."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} fatura gönderiliyor. Toplu iş bittiğinde bildirim alırsınız.",
+            "{count} fatura gönderiliyor. Toplu iş bittiğinde bildirim alırsınız."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Taslak beyan {period}: {count} satır, toplam EUR {total}.",
+            "Taslak beyan {period}: {count} satır, toplam EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} saat",
+            "{date} {person}: {hours} saat"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}",
+            "{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}"
+        ]
     },
     "plurals": null
 }

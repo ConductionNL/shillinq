@@ -1587,7 +1587,87 @@
         "VAT rate": "MwSt.-Satz",
         "Invoice number": "Rechnungsnummer",
         "Invoice layout": "Rechnungslayout",
-        "Document language": "Dokumentsprache"
+        "Document language": "Dokumentsprache",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "{count} Termin wurde in der Serie geplant.",
+            "{count} Termine wurden in der Serie geplant."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "{count} Zeitpunkt wurde übersprungen, weil er außerhalb der Öffnungszeiten liegt oder bereits gebucht ist.",
+            "{count} Zeitpunkte wurden übersprungen, weil sie außerhalb der Öffnungszeiten liegen oder bereits gebucht sind."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "{count} Transaktion wird importiert",
+            "{count} Transaktionen werden importiert"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} Entwurfsstapel, gesamt EUR {total}.",
+            "{count} Entwurfsstapel, gesamt EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} Lastschrift, EUR {total}",
+            "{scheme} {sequenceType}: {count} Lastschriften, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} Posten klassifiziert.",
+            "{count} Posten klassifiziert."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} Posten ausgewählt.",
+            "{count} Posten ausgewählt."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "{count} Monat buchen",
+            "{count} Monate buchen"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "{count} Monat Abschreibung gebucht.",
+            "{count} Monate Abschreibung gebucht."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} Zählerstand bewertet.",
+            "{count} Zählerstände bewertet."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} Zeile zum Importieren.",
+            "{count} Zeilen zum Importieren."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "%n Zeile gewählt, wird zu einer Entwurfsrechnung",
+            "%n Zeilen gewählt, werden zu einer Entwurfsrechnung"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} Rechnung · lückenlos nummeriert",
+            "{total} Rechnungen · lückenlos nummeriert"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} Eingangsrechnung",
+            "{total} Eingangsrechnungen"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} Auflösung, insgesamt EUR {total}",
+            "{count} Auflösungen, insgesamt EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Die Zeile ist über {count} Periode verteilt. Der nächtliche Abschluss löst jede Periode nach ihrem Ende auf.",
+            "Die Zeile ist über {count} Perioden verteilt. Der nächtliche Abschluss löst jede Periode nach ihrem Ende auf."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} Rechnung wird versendet. Sie erhalten eine Benachrichtigung, wenn der Stapel fertig ist.",
+            "{count} Rechnungen werden versendet. Sie erhalten eine Benachrichtigung, wenn der Stapel fertig ist."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Entwurfsmeldung {period}: {count} Zeile, gesamt EUR {total}.",
+            "Entwurfsmeldung {period}: {count} Zeilen, gesamt EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} Stunde",
+            "{date} {person}: {hours} Stunden"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} Stunde zu EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} Stunden zu EUR {rate}, EUR {amount}"
+        ]
     },
     "plurals": null
 }

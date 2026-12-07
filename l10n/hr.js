@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Sve što je Izvještavanje i usklađenost već proizvelo.",
         "What retention destroyed, and when.": "Što je zadržavanje uništilo i kada.",
         "Marketplace": "Trgovina",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instalirajte registre, sheme i tokove koje su objavile druge organizacije."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instalirajte registre, sheme i tokove koje su objavile druge organizacije.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["U nizu je planiran {count} termin.","U nizu su planirana {count} termina.","U nizu je planirano {count} termina."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["Preskočen je {count} termin jer je izvan radnog vremena ili je već rezerviran.","Preskočena su {count} termina jer su izvan radnog vremena ili su već rezervirani.","Preskočeno je {count} termina jer su izvan radnog vremena ili su već rezervirani."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Uvoz {count} transakcije","Uvoz {count} transakcije","Uvoz {count} transakcija"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} skica skupine, ukupno EUR {total}.","{count} skice skupina, ukupno EUR {total}.","{count} skica skupina, ukupno EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} naplata, EUR {total}","{scheme} {sequenceType}: {count} naplate, EUR {total}","{scheme} {sequenceType}: {count} naplata, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["Razvrstana je {count} stavka.","Razvrstane su {count} stavke.","Razvrstano je {count} stavki."],
+        "_{count} item selected._::_{count} items selected._": ["Odabrana je {count} stavka.","Odabrane su {count} stavke.","Odabrano je {count} stavki."],
+        "_Post {count} month_::_Post {count} months_": ["Proknjiži {count} mjesec","Proknjiži {count} mjeseca","Proknjiži {count} mjeseci"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["Proknjižena je amortizacija za {count} mjesec.","Proknjižena je amortizacija za {count} mjeseca.","Proknjižena je amortizacija za {count} mjeseci."],
+        "_{count} reading rated._::_{count} readings rated._": ["Vrednovano je {count} očitanje.","Vrednovana su {count} očitanja.","Vrednovano je {count} očitanja."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} redak za uvoz.","{count} retka za uvoz.","{count} redaka za uvoz."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["Odabran je %n redak, postaje jedan nacrt računa","Odabrana su %n retka, postaju jedan nacrt računa","Odabrano je %n redaka, postaju jedan nacrt računa"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} račun · numeriran bez praznina","{total} računa · numerirana bez praznina","{total} računa · numerirano bez praznina"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} ulazni račun","{total} ulazna računa","{total} ulaznih računa"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} otpuštanje, ukupno EUR {total}","{count} otpuštanja, ukupno EUR {total}","{count} otpuštanja, ukupno EUR {total}"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["Redak je raspoređen na {count} razdoblje. Noćno zatvaranje otpušta svako razdoblje nakon što završi.","Redak je raspoređen na {count} razdoblja. Noćno zatvaranje otpušta svako razdoblje nakon što završi.","Redak je raspoređen na {count} razdoblja. Noćno zatvaranje otpušta svako razdoblje nakon što završi."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Šalje se {count} račun. Dobit ćete obavijest kad skupina bude gotova.","Šalju se {count} računa. Dobit ćete obavijest kad skupina bude gotova.","Šalje se {count} računa. Dobit ćete obavijest kad skupina bude gotova."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Nacrt prijave {period}: {count} redak, ukupno EUR {total}.","Nacrt prijave {period}: {count} retka, ukupno EUR {total}.","Nacrt prijave {period}: {count} redaka, ukupno EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} sat","{date} {person}: {hours} sata","{date} {person}: {hours} sati"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} sat po EUR {rate}, EUR {amount}","{date} {person}: {hours} sata po EUR {rate}, EUR {amount}","{date} {person}: {hours} sati po EUR {rate}, EUR {amount}"]
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )
