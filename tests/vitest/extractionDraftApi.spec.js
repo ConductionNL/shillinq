@@ -61,7 +61,7 @@ describe('extractionDraftApi', () => {
 	})
 
 	it('words the review hint by whether review is required', () => {
-		expect(draftReviewHint(true)).toBe('shillinq:Some fields have low confidence — please review before confirming.')
+		expect(draftReviewHint(true)).toBe('shillinq:Some fields have low confidence. Please review before confirming.')
 		expect(draftReviewHint(false)).toBe('shillinq:Extraction confidence is high. Review and confirm.')
 	})
 })

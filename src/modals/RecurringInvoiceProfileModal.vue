@@ -143,7 +143,7 @@
 					{{
 						t(
 							'shillinq',
-							'Use {period}, {month} and {year} tokens in the description — they expand per generated period.',
+							'Use {period}, {month} and {year} tokens in the description. They expand per generated period.',
 						)
 					}}
 				</p>

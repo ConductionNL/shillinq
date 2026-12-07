@@ -223,7 +223,7 @@ describe('BillImportModal review step', () => {
 		})
 
 		expect(html).toContain('data-testid="bim-review-step"')
-		expect(html).toMatch(/data-testid="bim-review-hint"[^>]*>\s*Some fields have low confidence — please review before confirming\.\s*</)
+		expect(html).toMatch(/data-testid="bim-review-hint"[^>]*>\s*Some fields have low confidence. Please review before confirming\.\s*</)
 		expect(view.attrsOf('FieldConfidenceBadge').map(({ field, confidence, corrected }) => [field, confidence, corrected])).toEqual([
 			['supplierId', 0.95, false],
 			['invoiceNumber', 0.5, true],

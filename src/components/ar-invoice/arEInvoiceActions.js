@@ -74,12 +74,12 @@ export function mapSendResult(result, t) {
 	if (codes.includes('peppol_unavailable')) {
 		fallbackNotice = t(
 			'shillinq',
-			'Peppol sending is not available on this instance — send the invoice by email instead.',
+			'Peppol sending is not available on this instance. Send the invoice by email instead.',
 		)
 	} else if (codes.includes('peppol_payload_not_stored')) {
 		fallbackNotice = t(
 			'shillinq',
-			'The e-invoice file could not be stored — send the invoice by email instead.',
+			'The e-invoice file could not be stored. Send the invoice by email instead.',
 		)
 	}
 

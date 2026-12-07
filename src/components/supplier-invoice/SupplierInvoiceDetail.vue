@@ -101,7 +101,7 @@
 					{{
 						t(
 							'shillinq',
-							'Low OCR confidence — lines will route to manual confirmation downstream.',
+							'Low OCR confidence. Lines will route to manual confirmation downstream.',
 						)
 					}}
 				</p>

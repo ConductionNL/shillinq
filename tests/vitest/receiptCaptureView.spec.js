@@ -198,7 +198,7 @@ describe('ReceiptCapture rendering', () => {
 		const html = await render({ loading: false, record: DRAFT })
 
 		expect(html).toContain(
-			'Some fields have low confidence — please review before confirming.',
+			'Some fields have low confidence. Please review before confirming.',
 		)
 		expect(html).toContain('data-testid="confidence-amount"')
 		expect(html).toMatch(
