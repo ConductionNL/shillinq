@@ -64,6 +64,7 @@ when either is non-zero.
 |---|---|---|---|
 | dev | not yet run | not yet run | |
 | cloud sandbox (Nextcloud 34.0.6, OpenRegister main, seeded ADM-001 plus test data) | 0 of 3 | 0 of 3 | 2026-11-25 |
+| laptop demo host (localhost-1; Nextcloud 34.0.0, PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set) | 0 of 3 | 0 of 3 | 2026-12-07 |
 
 Task 2.3 stays closed until every row of this table reads zero.
 
