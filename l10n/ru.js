@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Всё, что Отчётность и соответствие уже создали.",
         "What retention destroyed, and when.": "Что уничтожило хранение и когда.",
         "Marketplace": "Магазин",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Установите реестры, схемы и потоки, опубликованные другими организациями."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Установите реестры, схемы и потоки, опубликованные другими организациями.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["В серии запланирована {count} встреча.","В серии запланировано {count} встречи.","В серии запланировано {count} встреч."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["Пропущен {count} слот: он вне часов работы или уже занят.","Пропущено {count} слота: они вне часов работы или уже заняты.","Пропущено {count} слотов: они вне часов работы или уже заняты."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Импорт {count} операции","Импорт {count} операций","Импорт {count} операций"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} черновой пакет, итого EUR {total}.","{count} черновых пакета, итого EUR {total}.","{count} черновых пакетов, итого EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} списание, EUR {total}","{scheme} {sequenceType}: {count} списания, EUR {total}","{scheme} {sequenceType}: {count} списаний, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["Классифицирована {count} позиция.","Классифицировано {count} позиции.","Классифицировано {count} позиций."],
+        "_{count} item selected._::_{count} items selected._": ["Выбрана {count} позиция.","Выбрано {count} позиции.","Выбрано {count} позиций."],
+        "_Post {count} month_::_Post {count} months_": ["Провести {count} месяц","Провести {count} месяца","Провести {count} месяцев"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["Проведена амортизация за {count} месяц.","Проведена амортизация за {count} месяца.","Проведена амортизация за {count} месяцев."],
+        "_{count} reading rated._::_{count} readings rated._": ["Оценено {count} показание.","Оценено {count} показания.","Оценено {count} показаний."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} строка для импорта.","{count} строки для импорта.","{count} строк для импорта."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["Выбрана %n строка, станет одним черновым счётом","Выбрано %n строки, станут одним черновым счётом","Выбрано %n строк, станут одним черновым счётом"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} счёт · нумерация без пропусков","{total} счёта · нумерация без пропусков","{total} счетов · нумерация без пропусков"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} входящий счёт","{total} входящих счёта","{total} входящих счетов"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} списание резерва, итого EUR {total}","{count} списания резерва, итого EUR {total}","{count} списаний резерва, итого EUR {total}"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["Строка распределена на {count} период. Ночное закрытие высвобождает каждый период после его окончания.","Строка распределена на {count} периода. Ночное закрытие высвобождает каждый период после его окончания.","Строка распределена на {count} периодов. Ночное закрытие высвобождает каждый период после его окончания."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Отправляется {count} счёт. Вы получите уведомление, когда пакет будет готов.","Отправляется {count} счёта. Вы получите уведомление, когда пакет будет готов.","Отправляется {count} счетов. Вы получите уведомление, когда пакет будет готов."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Черновик декларации {period}: {count} строка, итого EUR {total}.","Черновик декларации {period}: {count} строки, итого EUR {total}.","Черновик декларации {period}: {count} строк, итого EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа","{date} {person}: {hours} часов"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}","{date} {person}: {hours} часов по EUR {rate}, EUR {amount}"]
     },
-    "nplurals=2; plural=(n != 1);"
+    "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )
