@@ -27,7 +27,7 @@
 		<div v-if="result" class="ibm" data-testid="invoice-batch-result">
 			<p role="status">
 				{{
-					t('shillinq', 'Batch {batchId}: {created} invoices created, {existing} already there, {skipped} skipped, {failed} failed.', {
+					t('shillinq', 'Batch {batchId}. Invoices created: {created}. Already there: {existing}. Skipped: {skipped}. Failed: {failed}.', {
 						batchId: result.batchId,
 						...counts,
 					})

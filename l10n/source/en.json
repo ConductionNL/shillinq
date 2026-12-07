@@ -5479,7 +5479,7 @@
         "Invoice batches": "Invoice batches",
         "Invoice batch": "Invoice batch",
         "A batch bills at most 200 customers.": "A batch bills at most 200 customers.",
-        "Batch {batchId}: {created} invoices created, {existing} already there, {skipped} skipped, {failed} failed.": "Batch {batchId}: {created} invoices created, {existing} already there, {skipped} skipped, {failed} failed.",
+        "Batch {batchId}. Invoices created: {created}. Already there: {existing}. Skipped: {skipped}. Failed: {failed}.": "Batch {batchId}. Invoices created: {created}. Already there: {existing}. Skipped: {skipped}. Failed: {failed}.",
         "Create invoices": "Create invoices",
         "Due date (optional)": "Due date (optional)",
         "Every selected customer gets one invoice with these lines, due by their own payment term unless you give a due date.": "Every selected customer gets one invoice with these lines, due by their own payment term unless you give a due date.",
