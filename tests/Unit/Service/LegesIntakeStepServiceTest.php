@@ -325,6 +325,45 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	}//end testAResumedRunReusesItsRequest()
 
 	/**
+	 * OpenRegister answers ObjectEntity rows, not arrays: the standing request
+	 * is still found, by its @self id, and no second request is raised.
+	 *
+	 * @return void
+	 */
+	public function testAResumedRunFindsItsRequestAmongEntityRows(): void {
+		$row = $this->standingRequest('pending');
+		unset($row['id']);
+		$row['@self'] = ['id' => 'pr-1'];
+		$entity = new class($row) implements \JsonSerializable {
+			/**
+			 * @param array<string, mixed> $row The stored object.
+			 */
+			public function __construct(private readonly array $row) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->row;
+			}
+		};
+
+		$service = $this->service(
+			[
+				'FeeSchedule' => [$this->schedule()],
+				'PaymentRequest' => [$entity],
+			]
+		);
+
+		$decision = $service->evaluate($this->context());
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertSame('pr-1', $decision['request']['id']);
+		self::assertSame([], $this->saved);
+	}//end testAResumedRunFindsItsRequestAmongEntityRows()
+
+	/**
 	 * A request on ANOTHER case is not this run's request, and a step that reused
 	 * it would let one applicant's payment complete somebody else's application.
 	 *

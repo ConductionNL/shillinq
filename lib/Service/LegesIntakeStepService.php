@@ -421,6 +421,7 @@ final class LegesIntakeStepService {
 		);
 
 		foreach ($rows as $row) {
+			$row = self::rowArray(row: $row);
 			if ($this->isOpenLegesRequestFor(row: $row, key: $key) === true) {
 				return $row;
 			}
@@ -428,6 +429,29 @@ final class LegesIntakeStepService {
 
 		return null;
 	}//end existingLegesRequest()
+
+	/**
+	 * A found row as an array with its id: OpenRegister's findAll answers
+	 * ObjectEntity rows, which an array check alone never matched, so every
+	 * re-asked step raised a second leges request.
+	 *
+	 * @param mixed $row The row.
+	 *
+	 * @return mixed The row as an array, or as given when it is neither.
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	private static function rowArray(mixed $row): mixed {
+		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
+			$row = $row->jsonSerialize();
+		}
+
+		if (is_array($row) === true && isset($row['id']) === false && is_array($row['@self'] ?? null) === true && isset($row['@self']['id']) === true) {
+			$row['id'] = $row['@self']['id'];
+		}
+
+		return $row;
+	}//end rowArray()
 
 	/**
 	 * Whether a row is a leges request on the subject that has not failed, expired or been voided.
