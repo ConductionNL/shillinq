@@ -240,6 +240,21 @@ final class AdministrationExportControllerTest extends TestCase {
 	}//end testForbiddenAdministrationMasked404()
 
 	/**
+	 * The DI container builds the controller by its constructor types: an
+	 * untyped request argument made every call, anonymous included, a 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
+	 */
+	public function testTheRequestArgumentIsTypedForTheContainer(): void {
+		$parameter = (new \ReflectionMethod(AdministrationExportController::class, '__construct'))->getParameters()[0];
+
+		self::assertSame('request', $parameter->getName());
+		self::assertSame(IRequest::class, (string)$parameter->getType());
+	}//end testTheRequestArgumentIsTypedForTheContainer()
+
+	/**
 	 * An anonymous request is rejected with 401.
 	 *
 	 * @return void

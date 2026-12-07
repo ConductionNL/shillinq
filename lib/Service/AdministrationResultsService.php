@@ -29,6 +29,8 @@ namespace OCA\Shillinq\Service;
 
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
+use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\Shillinq\Util\ObjectRows;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
@@ -198,6 +200,8 @@ class AdministrationResultsService {
 	 * @return array<string, mixed> The aggregation envelope.
 	 *
 	 * @throws RuntimeException When OpenRegister's runner is unavailable.
+	 *
+	 * @spec openspec/specs/bookkeeping-verplichtingenadministratie/spec.md
 	 */
 	private function aggregate(string $schema, string $name, array $filter): array {
 		$runner = $this->container->get(self::AGGREGATION_RUNNER);
@@ -205,11 +209,11 @@ class AdministrationResultsService {
 			throw new RuntimeException('OpenRegister aggregation runner is unavailable');
 		}
 
+		// OpenRegister's run() takes a NamedAggregationRef and options; the
+		// earlier named-argument call failed with 'Unknown named parameter'.
 		$result = $runner->run(
-			registerRef: $this->settings->getRegisterSlug(),
-			schemaRef: $schema,
-			name: $name,
-			extraFilter: $filter
+			new NamedAggregationRef(register: $this->settings->getRegisterSlug(), schema: $schema, name: $name),
+			new NamedAggregationOptions(bypassRbac: false, extraFilter: $filter)
 		);
 		if (is_array($result) === false) {
 			return [];

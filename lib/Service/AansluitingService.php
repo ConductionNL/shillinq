@@ -66,6 +66,7 @@ use OCA\Shillinq\Kernel\Contracts\AansluitingServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCA\Shillinq\Util\ObjectRows;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -764,15 +765,19 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @param string $reconciliationId Aansluiting id.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @throws DoesNotExistException When no Aansluiting has this id.
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	private function fetchReconciliation(string $reconciliationId): array {
-		$definition = ObjectIdentifier::findScoped(
+		$definition = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('Aansluiting'),
 			id: $reconciliationId
 		);
 
 		if ($definition === null) {
-			throw new RuntimeException(sprintf('Aansluiting %s not found', $reconciliationId));
+			throw new DoesNotExistException(sprintf('Aansluiting %s not found', $reconciliationId));
 		}
 
 		return $definition->jsonSerialize();
@@ -784,15 +789,19 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @param string $resultId AansluitingResult id.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @throws DoesNotExistException When no AansluitingResult has this id.
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	private function fetchResult(string $resultId): array {
-		$result = ObjectIdentifier::findScoped(
+		$result = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('AansluitingResult'),
 			id: $resultId
 		);
 
 		if ($result === null) {
-			throw new RuntimeException(sprintf('AansluitingResult %s not found', $resultId));
+			throw new DoesNotExistException(sprintf('AansluitingResult %s not found', $resultId));
 		}
 
 		return $result->jsonSerialize();

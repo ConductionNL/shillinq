@@ -200,7 +200,7 @@ class BookingNotificationControllerTest extends TestCase {
 	}//end buildEmptyObjectServiceStub()
 
 	/**
-	 * GetBookingTriggers throws OCSForbiddenException when user is unauthenticated.
+	 * GetBookingTriggers answers 403 when the user is unauthenticated.
 	 *
 	 * @return void
 	 *
@@ -209,9 +209,11 @@ class BookingNotificationControllerTest extends TestCase {
 	public function testGetBookingTriggersForbiddenWhenNotAuthenticated(): void {
 		$this->userSession->method('getUser')->willReturn(null);
 
-		$this->expectException(exception: \OCP\AppFramework\OCS\OCSForbiddenException::class);
+		$response = $this->controller->getBookingTriggers(id: 'booking-123');
 
-		$this->controller->getBookingTriggers(id: 'booking-123');
+		// A plain Controller is not covered by the OCS middleware, so the
+		// controller answers the 403 itself instead of letting it escape as 500.
+		self::assertSame(expected: 403, actual: $response->getStatus());
 	}//end testGetBookingTriggersForbiddenWhenNotAuthenticated()
 
 	/**
@@ -342,9 +344,11 @@ class BookingNotificationControllerTest extends TestCase {
 		$this->administrationContext->method('canAccess')->willReturn(false);
 		// phpcs:enable CustomSn.Functions.NamedParameters
 
-		$this->expectException(exception: \OCP\AppFramework\OCS\OCSForbiddenException::class);
+		$response = $this->controller->getBookingTriggers(id: 'booking-123');
 
-		$this->controller->getBookingTriggers(id: 'booking-123');
+		// A plain Controller is not covered by the OCS middleware, so the
+		// controller answers the 403 itself instead of letting it escape as 500.
+		self::assertSame(expected: 403, actual: $response->getStatus());
 	}//end testGetBookingTriggersDeniesNonAdminOutsideTheAdministration()
 
 	/**
@@ -388,10 +392,42 @@ class BookingNotificationControllerTest extends TestCase {
 			->willReturn(false);
 		// phpcs:enable CustomSn.Functions.NamedParameters
 
-		$this->expectException(exception: \OCP\AppFramework\OCS\OCSForbiddenException::class);
+		$response = $this->controller->getBookingTriggers(id: 'booking-123');
 
-		$this->controller->getBookingTriggers(id: 'booking-123');
+		// A plain Controller is not covered by the OCS middleware, so the
+		// controller answers the 403 itself instead of letting it escape as 500.
+		self::assertSame(expected: 403, actual: $response->getStatus());
 	}//end testGetBookingTriggersDeniesWhenAdministrationIdIsEmpty()
+
+	/**
+	 * A non-admin asking for a booking that does not exist gets 403, not the
+	 * 500 OpenRegister's find() miss (DoesNotExistException) used to cause.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
+	 */
+	public function testAMadeUpBookingIdIsRefusedForANonAdmin(): void {
+		$user = $this->createMock(originalClassName: IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$this->userSession->method('getUser')->willReturn($user);
+		$this->groupManager->method('isAdmin')->willReturn(false);
+
+		// phpcs:disable
+		$objectService = new class {
+			public function find(string|int $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): never {
+				throw new \OCP\AppFramework\Db\DoesNotExistException(message: 'not found in any magic table');
+			}
+		};
+		// phpcs:enable
+		// phpcs:disable CustomSn.Functions.NamedParameters
+		$this->controller = $this->buildController(store: $objectService);
+		$this->administrationContext->expects(static::never())->method('canAccess');
+		// phpcs:enable CustomSn.Functions.NamedParameters
+
+		self::assertSame(expected: 403, actual: $this->controller->getBookingTriggers(id: 'booking-123')->getStatus());
+		self::assertSame(expected: 403, actual: $this->controller->updateBookingTriggers(id: 'booking-123')->getStatus());
+	}//end testAMadeUpBookingIdIsRefusedForANonAdmin()
 
 	/**
 	 * UpdateBookingTriggers returns 400 when triggers key is missing.

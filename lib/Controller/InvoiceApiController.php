@@ -549,9 +549,11 @@ class InvoiceApiController extends Controller {
 	 * @param string $invoiceId The invoice id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md
 	 */
 	private function findInvoice(string $invoiceId): ?array {
-		$found = ObjectIdentifier::findScoped(
+		$found = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister('shillinq')->setSchema('BillableInvoice'),
 			id: $invoiceId
 		);

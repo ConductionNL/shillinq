@@ -343,6 +343,28 @@ final class ObjectIdentifier {
 	}//end findOneStrict()
 
 	/**
+	 * findScoped()'s answer, with find()'s own miss (DoesNotExistException)
+	 * read as null: for a caller that answers 404 on an absent object.
+	 * OpenRegister's find() throws on an id no magic table holds, so a made-up
+	 * id otherwise surfaces as a 500.
+	 *
+	 * @param object               $scoped ObjectService with register + schema already set.
+	 * @param string               $id     The uuid, slug or id.
+	 * @param array<string, mixed> $named  Further find() arguments.
+	 *
+	 * @return mixed The entity, or null when absent or of another schema.
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public static function findScopedOrNull(object $scoped, string $id, array $named = []): mixed {
+		try {
+			return self::findScoped(scoped: $scoped, id: $id, named: $named);
+		} catch (DoesNotExistException $miss) {
+			return null;
+		}
+	}//end findScopedOrNull()
+
+	/**
 	 * find()'s answer for this id in the service's register and schema, or
 	 * null when it is an object of another schema. A service that does not
 	 * report its scope gets find()'s answer unchanged.
