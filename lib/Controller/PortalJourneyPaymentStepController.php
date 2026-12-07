@@ -120,6 +120,8 @@ class PortalJourneyPaymentStepController extends Controller {
 	 *
 	 * @return JSONResponse
 	 *
+	 * @SuppressWarnings(PHPMD.StaticAccess) JourneyPaymentStepController::answer is the one shape both routes answer
+	 *
 	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
 	 */
 	#[PublicPage]

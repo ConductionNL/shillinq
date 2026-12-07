@@ -10913,6 +10913,58 @@
                 }
             }
         },
+        "/portal/journey/payment-step/{register}/{schema}": {
+            "post": {
+                "operationId": "portal-journey-payment-step-evaluate",
+                "summary": "Decide a portal journey's leges payment step for the resident's own case",
+                "description": "Decide a portal journey's leges payment step for the resident's own case (leges-at-intake 2.2). Declared in `PortalContributionProvider` for the citizen and business audiences as endpoint-forward action `journeyPaymentStep`, attached to dossiq's case collection; portaliq proves the case under the resident's scope and forwards `POST /apps/shillinq/api/portal/journey/payment-step/dossiq/case` with `{\"objectId\": \"<case id>\"}` and the signed assertion header. Answers what `POST /journey/payment-step` answers: `{outcome, requestId, reason, request, payAtIntake}`. 401 missing/invalid assertion; 403 another audience; 404 a subject this step does not price or that is not the resident's own; 409 when the fee could not be raised. Public: it needs no login.",
+                "tags": [
+                    "journey-payment-step"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "register",
+                        "in": "path",
+                        "required": true,
+                        "description": "The subject's register slug (dossiq).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "required": true,
+                        "description": "The subject's schema slug (case).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
         "/preferences/{key}": {
             "get": {
                 "operationId": "preferences-get-preference",

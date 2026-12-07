@@ -168,7 +168,8 @@ final class LegesIntakeStepService {
 	 * @param array{register: string, schema: string, id: string} $subject       The subject's register slug, schema slug and id.
 	 * @param array<string, mixed>                                 $object        The subject as read by the caller.
 	 * @param string                                               $intakeChannel Where the application came in; `portal` for a journey.
-	 * @param array<string, bool>                                  $readScope     OpenRegister flags (`_rbac`, `_multitenancy`) for a caller without a Nextcloud user, the portal's verified forward; empty acts as the caller.
+	 * @param array<string, bool>                                  $readScope     OpenRegister flags (`_rbac`, `_multitenancy`)
+	 *                                                                            for the portal's verified forward; empty acts as the caller.
 	 *
 	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
 	 *

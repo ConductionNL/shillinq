@@ -225,7 +225,8 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 * @param array<string, mixed> $object The object itself.
 	 * @param string $intakeChannel Where the application came in, or an empty string.
 	 * @param string $onDate The day to resolve for, as Y-m-d; today when empty.
-	 * @param array<string, bool> $readScope OpenRegister read flags (`_rbac`, `_multitenancy`) for a caller without a Nextcloud user; empty reads as the caller.
+	 * @param array<string, bool> $readScope OpenRegister read flags (`_rbac`, `_multitenancy`) for a caller without
+	 *                                       a Nextcloud user; empty reads as the caller.
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
