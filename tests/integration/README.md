@@ -65,6 +65,11 @@ gone, so the write-guards collection no longer calls them.
 The other 28 routes of the first list (measured 7 Dec 2026) answer 404/403 now;
 their calls are in the `madeUpIdAnswers` folder of both collections.
 
-Also: `VAT_Filings.postman_collection.json` is red on such an instance: `POST
-/api/vat-returns/{id}/submit` answers 500 ("Property 'taxonomyVersion' should be
-type 'string' but is 'null'"), so the submitted-state assertions after it fail too.
+`VAT_Filings.postman_collection.json` runs without integriq, as CI does: `POST
+/api/vat-returns/{id}/submit` answers 503 `sbr-filing-not-configured`, naming
+the missing Digipoort connection, and the return stays draft (it answered a
+generic 409 before, and the collection expected a filed return). The
+submitted-state checks (second submit 409, delete of a submitted return 409)
+need integriq's Digipoort connector and are not in this collection. Its
+requests authenticate with an app password issued in setup, so the 300 ms
+request budget measures the API, not the login hash.

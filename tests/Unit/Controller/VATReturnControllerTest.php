@@ -581,6 +581,28 @@ final class VATReturnControllerTest extends TestCase {
 	}//end testSubmitReturns409OnConflict()
 
 	/**
+	 * submit() answers 503 naming the cause when no Digipoort filing connection
+	 * is configured: the service is missing, the return is not in a wrong state.
+	 *
+	 * @return void
+	 */
+	public function testSubmitReturns503WhenFilingIsNotConfigured(): void {
+		$this->withUser(uid: 'alice');
+		$this->service->method('findReturn')
+			->willReturn(['id' => 'ret-1', 'administrationId' => 'adm-1', 'statusCode' => 'draft']);
+		$this->service->method('submitReturn')->willThrowException(
+			new \OCA\Shillinq\Lifecycle\FilingNotConfiguredException(\OCA\Shillinq\Lifecycle\Action\HandToDigipoortAction::NOT_CONFIGURED)
+		);
+
+		$response = $this->controller->submit(returnId: 'ret-1');
+
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		self::assertSame('sbr-filing-not-configured', $response->getData()['error']);
+		self::assertSame(\OCA\Shillinq\Lifecycle\Action\HandToDigipoortAction::NOT_CONFIGURED, $response->getData()['message']);
+
+	}//end testSubmitReturns503WhenFilingIsNotConfigured()
+
+	/**
 	 * submit() is refused while a blocking VAT return check fails, the answer
 	 * names the check and what to fix, and the return is not submitted
 	 * (REQ-TVRB-001).
