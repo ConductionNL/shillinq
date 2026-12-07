@@ -34,8 +34,6 @@
           "taxonomyVersion",
           "reportingPeriodStart",
           "reportingPeriodEnd",
-          "sourceStatementId",
-          "mappingId",
           "instanceXml",
           "instanceHash",
           "state"
@@ -88,13 +86,13 @@
           },
           "sourceStatementId": {
             "type": "string",
-            "description": "FK to the posted FinancialStatement (T3) record this XBRL instance derives from.",
+            "description": "FK to the posted FinancialStatement (T3) record this XBRL instance derives from. Set by the annual accounts builder; empty on a VAT return instance, which names its return in sourceReturnId instead, so not required.",
             "example": "fin-stmt-adm-001-2026",
             "title": "Source Statement ID"
           },
           "mappingId": {
             "type": "string",
-            "description": "FK to the OR Mapping record that resolves each FinancialStatement line to its NL-taxonomie concept.",
+            "description": "FK to the OR Mapping record that resolves each FinancialStatement line to its NL-taxonomie concept. Set by the annual accounts builder; a VAT return instance maps its rubrieken in code and carries none, so not required.",
             "example": "map-kvk-jaarrekening-nt18",
             "title": "Mapping ID"
           },

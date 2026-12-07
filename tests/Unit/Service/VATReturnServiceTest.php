@@ -30,7 +30,9 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityMemberException;
+use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Unit\Service\Support\CallbackTransitionRunner;
 use OCA\Shillinq\Tests\Unit\Lifecycle\Action\InMemoryObjectStore;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -86,17 +88,19 @@ final class VATReturnServiceTest extends TestCase {
 	/**
 	 * Build the service wired against the given fake ObjectService.
 	 *
-	 * @param object $stub The ObjectService fake.
+	 * @param object                               $stub        The ObjectService fake.
+	 * @param ObjectTransitionRunnerInterface|null $transitions The transition engine seam, when the test runs one.
 	 *
 	 * @return VATReturnService
 	 */
-	private function buildService(object $stub): VATReturnService {
+	private function buildService(object $stub, ?ObjectTransitionRunnerInterface $transitions=null): VATReturnService {
 		$this->container->method('get')->willReturn($stub);
 
 		return new VATReturnService(
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			objectService: new DuckObjectServiceAdapter($stub),
+			transitions: $transitions,
 		);
 
 	}//end buildService()
@@ -718,28 +722,57 @@ final class VATReturnServiceTest extends TestCase {
 	}//end testDeriveVATLinesEmptyGL()
 
 	/**
-	 * submitReturn() transitions draft → submitted and stamps the submissionDate.
+	 * submitReturn() runs the return's declared `submit` transition, never a
+	 * direct statusCode write (OpenRegister refuses draft → submitted: the
+	 * lifecycle takes `submit` to handed-off through FileVatReturnAction),
+	 * and answers the return as the transition left it.
 	 *
 	 * @return void
 	 */
-	public function testSubmitReturnTransitionsToSubmitted(): void {
+	public function testSubmitReturnRunsTheSubmitTransition(): void {
 		$stub = $this->fakeObjectService();
-		$service = $this->buildService($stub);
-		$stub->setSchema('BtwAangifte')->saveObject(
-			[
-				'id' => 'ret-sub',
-				'statusCode' => 'draft',
-				'totalVATCollected' => 100.0,
-				'totalVATPaid' => 50.0,
-			]
+		$row = [
+			'id' => 'ret-sub',
+			'statusCode' => 'draft',
+			'totalVATCollected' => 100.0,
+			'totalVATPaid' => 50.0,
+		];
+		$runner = new CallbackTransitionRunner(
+			static function (string $objectId, string $action) use ($stub, $row): void {
+				$stub->setSchema('BtwAangifte')->saveObject(array_merge($row, ['statusCode' => 'handed-off', 'xbrlInstanceId' => 'xbrl-1']));
+			}
 		);
+		$service = $this->buildService($stub, $runner);
+		$stub->setSchema('BtwAangifte')->saveObject($row);
 
 		$result = $service->submitReturn(returnId: 'ret-sub', userId: 'alice');
 
-		self::assertSame('submitted', $result['statusCode']);
-		self::assertNotNull($result['submissionDate']);
+		self::assertSame([['ret-sub', 'submit']], $runner->runs);
+		self::assertSame('handed-off', $result['statusCode']);
+		self::assertSame('xbrl-1', $result['xbrlInstanceId']);
 
-	}//end testSubmitReturnTransitionsToSubmitted()
+	}//end testSubmitReturnRunsTheSubmitTransition()
+
+	/**
+	 * Without a transition engine submitReturn() refuses and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testSubmitReturnWithoutATransitionEngineRefuses(): void {
+		$stub = $this->fakeObjectService();
+		$service = $this->buildService($stub);
+		$stub->setSchema('BtwAangifte')->saveObject(['id' => 'ret-sub-0', 'statusCode' => 'draft']);
+
+		try {
+			$service->submitReturn(returnId: 'ret-sub-0', userId: 'alice');
+			self::fail('submitReturn() ran without a transition engine.');
+		} catch (\RuntimeException $e) {
+			self::assertStringContainsString('transition engine', $e->getMessage());
+		}
+
+		self::assertSame('draft', $service->findReturn(returnId: 'ret-sub-0')['statusCode']);
+
+		}//end testSubmitReturnWithoutATransitionEngineRefuses()
 
 	/**
 	 * submitReturn() rejects non-draft returns with a RuntimeException.

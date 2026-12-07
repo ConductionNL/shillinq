@@ -18,8 +18,9 @@
  *                           Account.vatApplicable = true and create
  *                           VATLine records grouped into VATDeclarations
  *                           by (type, taxRate) (REQ-VAT-002, REQ-VAT-011);
- *  - submitReturn()       — validate totals and transition draft →
- *                           submitted (REQ-VAT-005);
+ *  - submitReturn()       — validate totals and run the return's declared
+ *                           `submit` transition, which files it through
+ *                           its XBRL instance (REQ-VAT-005, REQ-TDF-001);
  *  - rebaseReturn()       — transition submitted → draft, drop the old
  *                           lines, re-derive from GL (REQ-VAT-008).
  *
@@ -49,6 +50,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
+use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\VATReturnServiceInterface;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityMemberException;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityResolver;
@@ -99,12 +101,14 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @param LoggerInterface $logger Logger for diagnostics.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param AdministrationJurisdiction|null $jurisdiction The administration's jurisdiction; built from the object service when absent.
+	 * @param ObjectTransitionRunnerInterface|null $transitions OpenRegister's transition engine seam, which runs the return's `submit`.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly ?AdministrationJurisdiction $jurisdiction=null,
+		private readonly ?ObjectTransitionRunnerInterface $transitions=null,
 	) {
 	}//end __construct()
 
@@ -630,14 +634,28 @@ class VATReturnService implements VATReturnServiceInterface {
 	}//end settleBoxRates()
 
 	/**
-	 * Submit a VAT return (REQ-VAT-005) — draft → submitted with non-negative totals.
+	 * Submit a VAT return (REQ-VAT-005): a draft with non-negative totals runs
+	 * its declared `submit` transition.
+	 *
+	 * The transition is the only way out of draft: the schema's lifecycle
+	 * (tax-digipoort-filing) takes `submit` to `handed-off` through
+	 * FileVatReturnAction, which builds, validates and hands the return's XBRL
+	 * instance to integriq, and refuses when no filing connection is
+	 * configured. Writing `statusCode: submitted` directly is refused by
+	 * OpenRegister ("No transition allows moving statusCode from draft to
+	 * submitted"), so the REST submit and the MCP `shillinq.vat_return.submit`
+	 * failed on every instance until they went through the transition.
 	 *
 	 * @param string $returnId The VATReturn id.
 	 * @param string $userId The actor's user id (for the audit-trail log line).
 	 *
-	 * @return array<string,mixed> The updated VATReturn record.
+	 * @return array<string,mixed> The VATReturn record after the transition.
+	 *
+	 * @throws RuntimeException When the return is not a draft, has negative totals, or no transition engine is available.
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 * @spec openspec/changes/archive/2026-11-30-tax-digipoort-filing/specs/bookkeeping-sbr-xbrl-reporting/spec.md#requirement-submission-hands-the-instance-to-integriq-and-follows-its-reports-req-tdf-004
+	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
 	 */
 	public function submitReturn(string $returnId, string $userId): array {
 		$vatReturn = $this->fetchReturn(returnId: $returnId);
@@ -656,10 +674,12 @@ class VATReturnService implements VATReturnServiceInterface {
 			throw new RuntimeException('VATReturn totals must be non-negative before submission.');
 		}
 
-		$vatReturn['statusCode'] = 'submitted';
-		$vatReturn['submissionDate'] = gmdate(format: 'Y-m-d\TH:i:s\Z');
+		if ($this->transitions === null) {
+			throw new RuntimeException('VATReturn submission needs OpenRegister\'s transition engine, which is not available.');
+		}
 
-		$persisted = $this->saveObject(schema: 'BtwAangifte', data: $vatReturn);
+		$objectId = (string)($vatReturn['id'] ?? $returnId);
+		$this->transitions->run(objectId: $objectId, action: 'submit');
 		$this->logger->info(
 			'VATReturnService: submitted return',
 			[
@@ -668,7 +688,7 @@ class VATReturnService implements VATReturnServiceInterface {
 			]
 		);
 
-		return $persisted;
+		return $this->fetchReturn(returnId: $objectId);
 	}//end submitReturn()
 
 	/**

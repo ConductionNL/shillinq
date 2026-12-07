@@ -27,6 +27,7 @@ use OCA\Shillinq\Service\IcpCalculator;
 use OCA\Shillinq\Service\IcpService;
 use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Unit\Service\Support\CallbackTransitionRunner;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -130,7 +131,20 @@ final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 		}
 
 		$this->assertSame('draft', $this->store->find(id: 'r-be', options: new ObjectFindOptions(schema: 'BtwAangifte'))->getObject()['statusCode']);
-		$this->assertSame('submitted', $this->vatReturns()->submitReturn(returnId: 'r-nl', userId: 'alice')['statusCode']);
+		// The Dutch return goes on to its declared `submit` transition.
+		$runs = [];
+		$dutch = new VATReturnService(
+			appConfig: $this->appConfig(),
+			logger: new NullLogger(),
+			objectService: $this->store,
+			transitions: new CallbackTransitionRunner(
+				static function (string $objectId, string $action) use (&$runs): void {
+					$runs[] = [$objectId, $action];
+				}
+			)
+		);
+		$dutch->submitReturn(returnId: 'r-nl', userId: 'alice');
+		$this->assertSame([['r-nl', 'submit']], $runs);
 	}//end testABelgianReturnIsNotSubmittedOverSbr()
 
 	/**
