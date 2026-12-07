@@ -175,6 +175,12 @@ jobs:
       # GitHub rejected the whole file for it (see the note on that block).
 
       enable-newman: true
+      # tests/integration/shillinq-api-*.postman_collection.json call every
+      # route in appinfo/routes.php as admin, non-admin and anonymously
+      # (tests/integration/README.md). They were measured on an instance seeded
+      # by the same ci-seed.sh as Playwright; without it the register import
+      # is not guaranteed (see the seed note further down). cwd: server root.
+      newman-seed-command: 'bash apps/shillinq/tests/e2e/ci-seed.sh'
       # Shillinq delegates ALL object CRUD to OpenRegister (@conduction/nextcloud-vue
       # store factories hit /apps/openregister/api/objects), so a Nextcloud without
       # OpenRegister answers every integration request with a 404. That is why the
