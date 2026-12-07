@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Minden, amit a Jelentés és megfelelés már létrehozott.",
         "What retention destroyed, and when.": "Mit semmisített meg a megőrzés, és mikor.",
         "Marketplace": "Áruház",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Telepítsen más szervezetek által közzétett nyilvántartásokat, sémákat és folyamatokat."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Telepítsen más szervezetek által közzétett nyilvántartásokat, sémákat és folyamatokat.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["{count} időpont lett megtervezve a sorozatban.","{count} időpont lett megtervezve a sorozatban."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["{count} időpont kimaradt, mert a nyitvatartási időn kívül esik vagy már foglalt.","{count} időpont kimaradt, mert a nyitvatartási időn kívül esik vagy már foglalt."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["{count} tranzakció importálása","{count} tranzakció importálása"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} vázlatköteg, összesen EUR {total}.","{count} vázlatköteg, összesen EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} beszedés, EUR {total}","{scheme} {sequenceType}: {count} beszedés, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["{count} tétel besorolva.","{count} tétel besorolva."],
+        "_{count} item selected._::_{count} items selected._": ["{count} tétel kiválasztva.","{count} tétel kiválasztva."],
+        "_Post {count} month_::_Post {count} months_": ["{count} hónap könyvelése","{count} hónap könyvelése"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["{count} hónap értékcsökkenése lekönyvelve.","{count} hónap értékcsökkenése lekönyvelve."],
+        "_{count} reading rated._::_{count} readings rated._": ["{count} mérőállás értékelve.","{count} mérőállás értékelve."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} importálandó sor.","{count} importálandó sor."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["%n sor kiválasztva, egy vázlatszámla lesz belőle","%n sor kiválasztva, egy vázlatszámla lesz belőlük"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} számla · hézagmentesen számozva","{total} számla · hézagmentesen számozva"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} bejövő számla","{total} bejövő számla"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} feloldás, összesen EUR {total}","{count} feloldás, összesen EUR {total}"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["A sor {count} időszakra van elosztva. Az éjszakai zárás minden időszakot a vége után old fel.","A sor {count} időszakra van elosztva. Az éjszakai zárás minden időszakot a vége után old fel."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} számla küldése folyamatban. Értesítést kapsz, ha a köteg elkészült.","{count} számla küldése folyamatban. Értesítést kapsz, ha a köteg elkészült."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Bevallásvázlat {period}: {count} sor, összesen EUR {total}.","Bevallásvázlat {period}: {count} sor, összesen EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} óra","{date} {person}: {hours} óra"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}","{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )
