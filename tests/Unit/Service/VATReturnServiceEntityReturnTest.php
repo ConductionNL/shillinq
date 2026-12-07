@@ -136,25 +136,47 @@ final class VATReturnServiceEntityReturnTest extends TestCase {
 	 */
 	public function testFindReturnReadsFindsMissAsAbsent(): void {
 		$objectService = new class() {
+			/**
+			 * Fluent.
+			 *
+			 * @param string $register Register.
+			 *
+			 * @return static
+			 */
 			public function setRegister(string $register): static {
 				return $this;
 			}
 
+			/**
+			 * Fluent.
+			 *
+			 * @param string $schema Schema.
+			 *
+			 * @return static
+			 */
 			public function setSchema(string $schema): static {
 				return $this;
 			}
 
+			/**
+			 * OpenRegister's miss for an id no magic table holds.
+			 *
+			 * @param string $id       The id.
+			 * @param mixed  ...$named Further find() arguments.
+			 *
+			 * @return never
+			 */
 			public function find(string $id, mixed ...$named): never {
-				throw new \OCP\AppFramework\Db\DoesNotExistException("Object with identifier '$id' not found in any magic table");
+				throw new \OCP\AppFramework\Db\DoesNotExistException(msg: "Object with identifier '$id' not found in any magic table");
 			}
 		};
 		$service = new VATReturnService(
-			appConfig: $this->createMock(IAppConfig::class),
+			appConfig: $this->createMock(originalClassName: IAppConfig::class),
 			logger: new NullLogger(),
-			objectService: new DuckObjectServiceAdapter($objectService),
+			objectService: new DuckObjectServiceAdapter(inner: $objectService),
 		);
 
-		self::assertNull($service->findReturn(returnId: '00000000-0000-4000-8000-000000000000'));
+		self::assertNull(actual: $service->findReturn(returnId: '00000000-0000-4000-8000-000000000000'));
 	}//end testFindReturnReadsFindsMissAsAbsent()
 
 	/*

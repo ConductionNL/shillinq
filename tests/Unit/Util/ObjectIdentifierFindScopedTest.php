@@ -94,20 +94,40 @@ final class ObjectIdentifierFindScopedTest extends TestCase {
 	 */
 	public function testOrNullReadsOnlyAMissAsAbsent(): void {
 		$missing = new class() {
+			/**
+			 * OpenRegister's miss for an id no magic table holds.
+			 *
+			 * @param string $id       The id.
+			 * @param mixed  ...$named Further find() arguments.
+			 *
+			 * @return never
+			 */
 			public function find(string $id, mixed ...$named): never {
-				throw new \OCP\AppFramework\Db\DoesNotExistException('not found in any magic table');
+				throw new \OCP\AppFramework\Db\DoesNotExistException(msg: 'not found in any magic table');
 			}
 		};
-		self::assertNull(ObjectIdentifier::findScopedOrNull($missing, 'x'));
-		self::assertInstanceOf(ObjectEntity::class, ObjectIdentifier::findScopedOrNull(Rw124FindOneProbeTest::service(true), Rw124FindOneProbeTest::OWN));
-		self::assertNull(ObjectIdentifier::findScopedOrNull(Rw124FindOneProbeTest::service(true), Rw124FindOneProbeTest::OTHER));
+		$probe   = Rw124FindOneProbeTest::service(true);
+		self::assertNull(actual: ObjectIdentifier::findScopedOrNull(scoped: $missing, id: 'x'));
+		self::assertInstanceOf(
+			expected: ObjectEntity::class,
+			actual: ObjectIdentifier::findScopedOrNull(scoped: $probe, id: Rw124FindOneProbeTest::OWN)
+		);
+		self::assertNull(actual: ObjectIdentifier::findScopedOrNull(scoped: $probe, id: Rw124FindOneProbeTest::OTHER));
 
 		$down = new class() {
+			/**
+			 * Any other failure.
+			 *
+			 * @param string $id       The id.
+			 * @param mixed  ...$named Further find() arguments.
+			 *
+			 * @return never
+			 */
 			public function find(string $id, mixed ...$named): never {
-				throw new RuntimeException('OpenRegister is down');
+				throw new RuntimeException(message: 'OpenRegister is down');
 			}
 		};
-		$this->expectException(RuntimeException::class);
-		ObjectIdentifier::findScopedOrNull($down, 'x');
+		$this->expectException(exception: RuntimeException::class);
+		ObjectIdentifier::findScopedOrNull(scoped: $down, id: 'x');
 	}
 }

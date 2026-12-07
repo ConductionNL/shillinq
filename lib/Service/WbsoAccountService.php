@@ -76,7 +76,7 @@ class WbsoAccountService implements WbsoAccountServiceInterface {
 	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function getAccountsByAdministration(string $administrationId): array {
-		// findAll() hands back entities; every reader here reads fields by key.
+		// The findAll() rows are entities; every reader here reads fields by key.
 		return ObjectRows::all(
 			rows: $this->objectService
 				->setRegister($this->register())

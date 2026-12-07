@@ -213,7 +213,7 @@ class BookingNotificationControllerTest extends TestCase {
 
 		// A plain Controller is not covered by the OCS middleware, so the
 		// controller answers the 403 itself instead of letting it escape as 500.
-		self::assertSame(403, $response->getStatus());
+		self::assertSame(expected: 403, actual: $response->getStatus());
 	}//end testGetBookingTriggersForbiddenWhenNotAuthenticated()
 
 	/**
@@ -348,7 +348,7 @@ class BookingNotificationControllerTest extends TestCase {
 
 		// A plain Controller is not covered by the OCS middleware, so the
 		// controller answers the 403 itself instead of letting it escape as 500.
-		self::assertSame(403, $response->getStatus());
+		self::assertSame(expected: 403, actual: $response->getStatus());
 	}//end testGetBookingTriggersDeniesNonAdminOutsideTheAdministration()
 
 	/**
@@ -396,7 +396,7 @@ class BookingNotificationControllerTest extends TestCase {
 
 		// A plain Controller is not covered by the OCS middleware, so the
 		// controller answers the 403 itself instead of letting it escape as 500.
-		self::assertSame(403, $response->getStatus());
+		self::assertSame(expected: 403, actual: $response->getStatus());
 	}//end testGetBookingTriggersDeniesWhenAdministrationIdIsEmpty()
 
 	/**
@@ -416,7 +416,7 @@ class BookingNotificationControllerTest extends TestCase {
 		// phpcs:disable
 		$objectService = new class {
 			public function find(string|int $id, ?ObjectFindOptions $options = null, bool $_rbac = true, bool $_multitenancy = true): never {
-				throw new \OCP\AppFramework\Db\DoesNotExistException('not found in any magic table');
+				throw new \OCP\AppFramework\Db\DoesNotExistException(message: 'not found in any magic table');
 			}
 		};
 		// phpcs:enable
@@ -425,8 +425,8 @@ class BookingNotificationControllerTest extends TestCase {
 		$this->administrationContext->expects(static::never())->method('canAccess');
 		// phpcs:enable CustomSn.Functions.NamedParameters
 
-		self::assertSame(403, $this->controller->getBookingTriggers(id: 'booking-123')->getStatus());
-		self::assertSame(403, $this->controller->updateBookingTriggers(id: 'booking-123')->getStatus());
+		self::assertSame(expected: 403, actual: $this->controller->getBookingTriggers(id: 'booking-123')->getStatus());
+		self::assertSame(expected: 403, actual: $this->controller->updateBookingTriggers(id: 'booking-123')->getStatus());
 	}//end testAMadeUpBookingIdIsRefusedForANonAdmin()
 
 	/**

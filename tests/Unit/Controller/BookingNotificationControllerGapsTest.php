@@ -262,8 +262,8 @@ final class BookingNotificationControllerGapsTest extends TestCase {
 
 		$response = $this->controller()->getBookingTriggers(id: 'booking-404');
 
-		self::assertSame(403, $response->getStatus());
-		self::assertSame(['message' => 'Booking not found.'], $response->getData());
+		self::assertSame(expected: 403, actual: $response->getStatus());
+		self::assertSame(expected: ['message' => 'Booking not found.'], actual: $response->getData());
 	}//end testNonAdminIsDeniedWhenTheBookingIsNotFound()
 
 	/**
@@ -285,7 +285,7 @@ final class BookingNotificationControllerGapsTest extends TestCase {
 
 		$response = $this->controller()->updateBookingTriggers(id: 'booking-1');
 
-		self::assertSame(403, $response->getStatus());
-		self::assertSame(['message' => 'Authorization failed.'], $response->getData());
+		self::assertSame(expected: 403, actual: $response->getStatus());
+		self::assertSame(expected: ['message' => 'Authorization failed.'], actual: $response->getData());
 	}//end testNonAdminIsDeniedWhenTheBookingLookupFails()
 }//end class
