@@ -61,8 +61,8 @@
  * ran live 6 Dec 2026, scenario 3's approved half 7 Dec 2026 (sandbox,
  * hermiq on a local Qwen2.5-7B-Instruct).
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  *
  * @e2e shillinq-mcp-tool-surface::the-derived-read-surface-is-unchanged
  * @e2e shillinq-mcp-tool-surface::hand-written-beats-derived-on-id-collision

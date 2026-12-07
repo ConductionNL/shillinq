@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ use Throwable;
  * with the same refusals. The hours are booked for the signed-in user, as the
  * controller does; nothing in the arguments names a person.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 class McpHoursTools {
 
@@ -63,7 +63,7 @@ class McpHoursTools {
 	 *
 	 * @return array<string, mixed> The intake answer, or the refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function book(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -97,7 +97,7 @@ class McpHoursTools {
 	 *
 	 * @return array<string, mixed> The refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private static function refusedBy(RuntimeException $exception): array {
 		$message = $exception->getMessage();

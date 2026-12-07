@@ -52,7 +52,7 @@ final class NotAuthorizedException extends \Exception {
  * through the review screen's consume flow; expense_claim.approve runs the
  * claim's declared transition as the signed-in user.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 #[CoversClass(McpExpenseTools::class)]
 #[UsesClass(McpAdministrationGate::class)]

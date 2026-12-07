@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use Throwable;
  * return is rebased) stay where the controller keeps them: in the service, and
  * the draft-only delete check here as in `destroy()`.
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 class McpVatReturnTools {
 
@@ -77,7 +77,7 @@ class McpVatReturnTools {
 	 *
 	 * @return array<string, mixed> `{vatReturn}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function create(array $args): array {
 		$period       = (string)$args['period'];
@@ -117,7 +117,7 @@ class McpVatReturnTools {
 	 *
 	 * @return array<string, mixed> `{vatReturn}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function submit(array $args): array {
 		return $this->transition(
@@ -134,7 +134,7 @@ class McpVatReturnTools {
 	 *
 	 * @return array<string, mixed> `{vatReturn}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function rebase(array $args): array {
 		return $this->transition(
@@ -151,7 +151,7 @@ class McpVatReturnTools {
 	 *
 	 * @return array<string, mixed> `{id, deleted}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function destroy(array $args): array {
 		$returnId = (string)$args['returnId'];
@@ -187,7 +187,7 @@ class McpVatReturnTools {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public static function periodProblem(string $period, int $periodYear, int $periodNumber, string $today): ?string {
 		$highest = match ($period) {

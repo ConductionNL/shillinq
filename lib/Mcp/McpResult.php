@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -26,7 +26,7 @@ namespace OCA\Shillinq\Mcp;
  * The two answers a tool gives: a result, or a structured error the model can
  * read. Tools never throw to the caller.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 final class McpResult {
 
@@ -38,7 +38,7 @@ final class McpResult {
 	 *
 	 * @return array{isError: true, error: string, message: string}
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public static function error(string $code, string $message): array {
 		return ['isError' => true, 'error' => $code, 'message' => $message];
@@ -51,7 +51,7 @@ final class McpResult {
 	 *
 	 * @return bool
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public static function isError(array $result): bool {
 		return ($result['isError'] ?? false) === true;

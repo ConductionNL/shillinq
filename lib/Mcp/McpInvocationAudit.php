@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -42,7 +42,7 @@ use Throwable;
  * providers write theirs (an argument digest, never the arguments). The
  * recorder is looked up by name, so shillinq runs without OpenRegister.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 class McpInvocationAudit {
 
@@ -81,7 +81,7 @@ class McpInvocationAudit {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function record(string $toolId, string $userId, string $administrationId, array $result, array $arguments = []): void {
 		$outcome = 'ok';

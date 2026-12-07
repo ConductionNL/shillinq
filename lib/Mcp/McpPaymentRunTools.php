@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ use Throwable;
  * `PaymentRunController::export` and `reconcile`, with the same refusals. The
  * run must belong to the administration the call names.
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 class McpPaymentRunTools {
 
@@ -68,7 +68,7 @@ class McpPaymentRunTools {
 	 *
 	 * @return array<string, mixed> The export result, or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function exportSepa(array $args): array {
 		return $this->onRun(
@@ -86,7 +86,7 @@ class McpPaymentRunTools {
 	 *
 	 * @return array<string, mixed> The reconciliation result, or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function reconcile(array $args): array {
 		$contents = (string)$args['contents'];

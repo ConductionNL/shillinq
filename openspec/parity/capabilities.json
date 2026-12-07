@@ -5972,7 +5972,7 @@
 				"owner": "ConductionNL/shillinq",
 				"readOn": "2026-09-27",
 				"change": "mcp-action-tool-surface",
-				"requirement": "openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface :: REQ-MCP-005 — A user SHALL be able to command shillinq from chat, with agent-facing descriptions carrying the routing knowledge"
+				"requirement": "openspec/changes/archive/2026-12-07-mcp-action-tool-surface/specs/shillinq-mcp-tool-surface :: REQ-MCP-005 — A user SHALL be able to command shillinq from chat, with agent-facing descriptions carrying the routing knowledge"
 			},
 			"screen": {
 				"canvas": "design-system",
