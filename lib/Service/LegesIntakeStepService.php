@@ -11,19 +11,14 @@
  * there a fee for this type on this day, does a request already stand on the
  * object, and may the journey finish before the money arrives.
  *
- * NOTHING CALLS THIS YET, AND THAT IS NOT AN OVERSIGHT
- * ----------------------------------------------------
- * There is no route to it, no DI registration naming it and no caller in any
- * app. It decides a journey step, and the journey does not exist: `CnJourney`
- * is not in `@conduction/nextcloud-vue`, `journey` and `journeyRun` are not
- * register schemas in portaliq, ADR-085 names three step kinds and `payment`
- * is not one of them, and portaliq's portal still boots React. The full chain
- * and the reason portaliq's existing intake queue cannot stand in are in
- * `openspec/changes/leges-at-intake/tasks.md` under task 2.2, and the portaliq
- * side is recorded in portaliq#617.
- *
- * Read the green unit suite below as what it is: proof that the decision is
- * right, not proof that anybody reaches it.
+ * WHO CALLS THIS
+ * --------------
+ * `POST /api/journey/payment-step` (JourneyPaymentStepController) calls
+ * `evaluateForObject()`; shillinq's renderer of the `payment` journey step
+ * (ADR-085 Decision 8, `src/journey/`) calls that route. A journey that mounts
+ * the step is still portaliq's open work (portaliq#617): until a host mounts
+ * `CnJourney` with a `payment` step for provider `shillinq`, nobody reaches
+ * the route. See `openspec/changes/leges-at-intake/tasks.md` task 2.2.
  *
  * WHY THE STEP DOES NOT GO THROUGH THE LEAF'S ACTION GATE
  * ------------------------------------------------------
@@ -151,6 +146,67 @@ final class LegesIntakeStepService {
 			onDate: (string)($context['onDate'] ?? ''),
 		);
 
+		return $this->decide(context: $context, schedule: $schedule);
+	}//end evaluate()
+
+	/**
+	 * Decide the step for an object the journey has just written, read whole.
+	 *
+	 * The journey's `payment` step names its subject by register, schema and id
+	 * (ADR-085 Decision 8); it does not know which property carries the type or
+	 * which fee tuple applies. The fee schedules do, so the schedule is resolved
+	 * from the object the way the desk's "Raise leges request" resolves it, and
+	 * the rest of the decision is the one `evaluate()` makes.
+	 *
+	 * @param array{register: string, schema: string, id: string} $subject       The subject's register slug, schema slug and id.
+	 * @param array<string, mixed>                                 $object        The subject as read by the caller.
+	 * @param string                                               $intakeChannel Where the application came in; `portal` for a journey.
+	 *
+	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function evaluateForObject(array $subject, array $object, string $intakeChannel = 'portal'): array {
+		$register = (string)($subject['register'] ?? '');
+		$schema   = (string)($subject['schema'] ?? '');
+		$objectId = (string)($subject['id'] ?? '');
+
+		$schedule = $this->feeSchedules->resolveForObject(
+			register: $register,
+			schema: $schema,
+			object: $object,
+			intakeChannel: $intakeChannel,
+		);
+
+		$context = [
+			'register' => $register,
+			'schema' => $schema,
+			'objectId' => $objectId,
+			'subjectType' => $schema,
+			'intakeChannel' => $intakeChannel,
+			'typeValue' => (string)($schedule['typeValue'] ?? ''),
+		];
+		if (is_array($object['debtor'] ?? null) === true) {
+			// The applicant's customer, when the object names one, scopes the
+			// request to their portal (REQ-SPPI-008).
+			$context['debtor'] = $object['debtor'];
+		}
+
+		return $this->decide(context: $context, schedule: $schedule);
+	}//end evaluateForObject()
+
+	/**
+	 * The decision for a resolved schedule (or none): no fee, the standing
+	 * request, unpriced, or a newly raised request, each through the gate.
+	 *
+	 * @param array<string, mixed>      $context  The step context.
+	 * @param array<string, mixed>|null $schedule The resolved schedule, or null.
+	 *
+	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
+	 *
+	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+	 */
+	private function decide(array $context, ?array $schedule): array {
 		if ($schedule === null) {
 			return [
 				'outcome' => self::OUTCOME_NO_FEE,
@@ -180,7 +236,7 @@ final class LegesIntakeStepService {
 		$request = $this->raise(context: $context, schedule: $schedule);
 
 		return $this->gate(schedule: $schedule, request: $request);
-	}//end evaluate()
+	}//end decide()
 
 	/**
 	 * Apply `payAtIntake` to a request that stands.

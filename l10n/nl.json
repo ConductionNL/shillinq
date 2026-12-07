@@ -1915,7 +1915,8 @@
         "Excess negative tax expense": "Overschot aan negatieve belastinglast",
         "Income tax expense": "Winstbelastinglast",
         "Customer since": "Klant sinds",
-        "Account holder": "Rekeninghouder"
+        "Account holder": "Rekeninghouder",
+        "The fee has been paid.": "De leges zijn betaald."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
