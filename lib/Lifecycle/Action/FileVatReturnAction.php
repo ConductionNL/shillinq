@@ -25,6 +25,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
 use OCA\Shillinq\Kernel\Contracts\VatReturnXbrlBuilderInterface;
+use OCA\Shillinq\Lifecycle\FilingNotConfiguredException;
 use RuntimeException;
 
 /**
@@ -75,7 +76,7 @@ class FileVatReturnAction implements LifecycleActionInterface {
 		$objectData = $context->objectData;
 
 		if ($this->adapter->isDormant() === true) {
-			throw new RuntimeException(HandToDigipoortAction::NOT_CONFIGURED);
+			throw new FilingNotConfiguredException(HandToDigipoortAction::NOT_CONFIGURED);
 		}
 
 		$instance = $this->builder->instanceFor(vatReturn: $objectData);
