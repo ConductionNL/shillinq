@@ -148,7 +148,7 @@ describe('BBVProgrammeTable', () => {
 		expect(statuses.map((s) => table.badgeLabel(s))).toEqual(['Non-compliant', 'At-risk', 'On-track', 'Unconfigured', 'Unconfigured'])
 		expect(statuses.map((s) => table.badgeTooltip(s))).toEqual([
 			'Spend already exceeds the on-track threshold',
-			'Projected to exceed budget — review allocations',
+			'Projected to exceed budget. Review allocations',
 			'Programme spend is within the on-track band',
 			'No GL allocations configured for this programme',
 			'Programme spend is within the on-track band',

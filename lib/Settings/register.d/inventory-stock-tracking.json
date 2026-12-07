@@ -167,7 +167,7 @@
             "onCreate": {
               "reservationDoesNotExceedOnHand": {
                 "condition": "@proposed.quantityReserved > @proposed.quantityOnHand",
-                "message": "Insufficient available quantity — quantityReserved cannot exceed quantityOnHand.",
+                "message": "Insufficient available quantity: quantityReserved cannot exceed quantityOnHand.",
                 "messageNl": "Onvoldoende beschikbare hoeveelheid — gereserveerd mag voorraad niet overstijgen.",
                 "guard": "OCA\\Shillinq\\Lifecycle\\StockReservationGuard::checkReservationDoesNotExceedOnHand"
               }
@@ -175,7 +175,7 @@
             "onUpdate": {
               "reservationDoesNotExceedOnHand": {
                 "condition": "(CHANGED(quantityReserved) OR CHANGED(quantityOnHand)) AND @proposed.quantityReserved > @proposed.quantityOnHand",
-                "message": "Insufficient available quantity — quantityReserved cannot exceed quantityOnHand.",
+                "message": "Insufficient available quantity: quantityReserved cannot exceed quantityOnHand.",
                 "messageNl": "Onvoldoende beschikbare hoeveelheid — gereserveerd mag voorraad niet overstijgen.",
                 "guard": "OCA\\Shillinq\\Lifecycle\\StockReservationGuard::checkReservationDoesNotExceedOnHand"
               }

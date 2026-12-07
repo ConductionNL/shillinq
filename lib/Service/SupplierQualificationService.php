@@ -162,7 +162,7 @@ class SupplierQualificationService {
 		}
 
 		if ($this->documentsValid(record: $record) === false) {
-			throw new RuntimeException('Cannot qualify — a required document is missing or expired.');
+			throw new RuntimeException('Cannot qualify: a required document is missing or expired.');
 		}
 
 		$record['statusCode'] = 'qualified';

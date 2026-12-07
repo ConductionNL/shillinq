@@ -594,7 +594,7 @@ export default {
 				severity: 'error',
 				message: this.t(
 					'shillinq',
-					'GL {gl} total would be {pct} % — {over} % over 100 %. Reduce the allocation before saving.',
+					'GL {gl} total would be {pct} %, {over} % over 100 %. Reduce the allocation before saving.',
 					{
 						gl,
 						pct: projected.toFixed(2),
@@ -610,7 +610,7 @@ export default {
 				severity: 'info',
 				message: this.t(
 					'shillinq',
-					'GL {gl} total: {sum} % — you can add up to {remaining} %.',
+					'GL {gl} total: {sum} %. You can add up to {remaining} %.',
 					{
 						gl,
 						sum: sumOthers.toFixed(2),

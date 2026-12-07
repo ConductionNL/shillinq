@@ -7556,7 +7556,7 @@
               "set": {
                 "tagSource": "untagged"
               },
-              "warn": "Missing WBSO metadata on project — manual activity code assignment required before RVO export."
+              "warn": "Missing WBSO metadata on project. Manual activity code assignment required before RVO export."
             }
           },
           "wbsoEligibleHours": {
