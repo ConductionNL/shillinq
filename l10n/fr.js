@@ -1585,7 +1585,27 @@ OC.L10N.register(
         "VAT rate": "Taux de TVA",
         "Invoice number": "Numéro de facture",
         "Invoice layout": "Mise en page de la facture",
-        "Document language": "Langue du document"
+        "Document language": "Langue du document",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["{count} rendez-vous a été planifié dans la série.","{count} rendez-vous ont été planifiés dans la série."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["{count} créneau a été ignoré, car il tombe en dehors des heures d'ouverture ou est déjà réservé.","{count} créneaux ont été ignorés, car ils tombent en dehors des heures d'ouverture ou sont déjà réservés."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Importation de {count} transaction","Importation de {count} transactions"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} lot brouillon, total EUR {total}.","{count} lots brouillons, total EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType} : {count} prélèvement, EUR {total}","{scheme} {sequenceType} : {count} prélèvements, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["{count} poste classé.","{count} postes classés."],
+        "_{count} item selected._::_{count} items selected._": ["{count} poste sélectionné.","{count} postes sélectionnés."],
+        "_Post {count} month_::_Post {count} months_": ["Comptabiliser {count} mois","Comptabiliser {count} mois"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["{count} mois d'amortissement comptabilisé.","{count} mois d'amortissement comptabilisés."],
+        "_{count} reading rated._::_{count} readings rated._": ["{count} relevé valorisé.","{count} relevés valorisés."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} ligne à importer.","{count} lignes à importer."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["%n ligne choisie, devient une facture brouillon","%n lignes choisies, deviennent une facture brouillon"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} facture · numérotation continue","{total} factures · numérotation continue"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} facture d'achat","{total} factures d'achat"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} reprise, EUR {total} au total","{count} reprises, EUR {total} au total"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["La ligne est répartie sur {count} période. La clôture nocturne reprend chaque période une fois terminée.","La ligne est répartie sur {count} périodes. La clôture nocturne reprend chaque période une fois terminée."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} facture est en cours d'envoi. Vous recevez une notification lorsque le lot est terminé.","{count} factures sont en cours d'envoi. Vous recevez une notification lorsque le lot est terminé."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Déclaration brouillon {period} : {count} ligne, total EUR {total}.","Déclaration brouillon {period} : {count} lignes, total EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person} : {hours} heure","{date} {person} : {hours} heures"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person} : {hours} heure à EUR {rate}, EUR {amount}","{date} {person} : {hours} heures à EUR {rate}, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )
