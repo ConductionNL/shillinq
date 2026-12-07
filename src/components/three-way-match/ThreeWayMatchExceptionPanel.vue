@@ -532,7 +532,7 @@ export default {
 		resolutionActionLabel(action) {
 			const labels = {
 				accepted: this.t('shillinq', 'Accepted with motivation'),
-				rejected: this.t('shillinq', 'Rejected — payment blocked'),
+				rejected: this.t('shillinq', 'Rejected: payment blocked'),
 				credit_note_requested: this.t(
 					'shillinq',
 					'Dispute filed (UBL CreditNote)',

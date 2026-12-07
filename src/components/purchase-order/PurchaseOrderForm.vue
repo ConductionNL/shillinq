@@ -200,7 +200,7 @@
 					</li>
 				</ul>
 				<p v-else class="po-form__chain-empty">
-					{{ t('shillinq', 'No approvers required yet — add lines.') }}
+					{{ t('shillinq', 'No approvers required yet. Add lines.') }}
 				</p>
 			</fieldset>
 

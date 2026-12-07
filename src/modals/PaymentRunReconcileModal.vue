@@ -52,7 +52,7 @@
 
 			<div v-if="result" class="prr__result" :class="resultClass">
 				<p v-if="result.result === 'full'">
-					{{ t('shillinq', 'Reconciled — all lines matched.') }}
+					{{ t('shillinq', 'Reconciled: all lines matched.') }}
 				</p>
 				<p v-else>
 					{{ result.mismatchNote }}
@@ -179,7 +179,7 @@ export default {
 		 */
 		announceReconciliation() {
 			if (this.result.result !== 'full') {
-				showError(t('shillinq', 'Partial match — the run stays exported.'))
+				showError(t('shillinq', 'Partial match: the run stays exported.'))
 				return
 			}
 			showSuccess(t('shillinq', 'Payment run reconciled.'))

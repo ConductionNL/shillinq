@@ -61,7 +61,7 @@ describe('PaymentRunReconcileModal submit', () => {
 
 		await vm.submit()
 
-		expect(showError).toHaveBeenCalledWith('shillinq:Partial match — the run stays exported.')
+		expect(showError).toHaveBeenCalledWith('shillinq:Partial match: the run stays exported.')
 		expect([vm.emitted, vm.result, emit.mock.calls.length]).toEqual([[], { result: 'partial' }, 0])
 	})
 

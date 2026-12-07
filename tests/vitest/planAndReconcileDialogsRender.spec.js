@@ -169,7 +169,7 @@ describe('PaymentRunReconcileModal', () => {
 		const html = await render(PaymentRunReconcileModal, { open: true }, { fileName: 'camt.xml', fileContents: '<xml/>', result: { result: 'full' } })
 		expect(html).toContain('Selected: camt.xml')
 		expect(html).toContain('prr__result--ok')
-		expect(html).toContain('Reconciled — all lines matched.')
+		expect(html).toContain('Reconciled: all lines matched.')
 		expect(html).not.toMatch(/data-testid="payment-run-reconcile-submit"[^>]*disabled/)
 	})
 

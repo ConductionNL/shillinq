@@ -184,7 +184,7 @@
 				</ul>
 				<p v-else class="si-detail__matches-empty">
 					{{
-						t('shillinq', 'No match yet — awaiting the matching engine.')
+						t('shillinq', 'No match yet: awaiting the matching engine.')
 					}}
 				</p>
 			</section>

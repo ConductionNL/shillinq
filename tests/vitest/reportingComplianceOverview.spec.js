@@ -166,13 +166,13 @@ describe('ReportingComplianceOverview generating', () => {
 		self.onGenerated({ downloadUrl: '/file.pdf' })
 		expect(self.dialogReport).toBeNull()
 		expect(showSuccess).toHaveBeenLastCalledWith(
-			'Report generated — <a href="/file.pdf" target="_blank" rel="noopener noreferrer">download the file</a>',
+			'Report generated: <a href="/file.pdf" target="_blank" rel="noopener noreferrer">download the file</a>',
 			{ isHTML: true },
 		)
 
 		self.onGenerated({ id: 7 })
 		expect(showSuccess).toHaveBeenLastCalledWith(
-			'Report generated — <a href="/index.php/apps/shillinq/api/reporting/download/7" target="_blank" rel="noopener noreferrer">download the file</a>',
+			'Report generated: <a href="/index.php/apps/shillinq/api/reporting/download/7" target="_blank" rel="noopener noreferrer">download the file</a>',
 			{ isHTML: true },
 		)
 	})

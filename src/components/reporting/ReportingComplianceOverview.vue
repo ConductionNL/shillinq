@@ -419,7 +419,7 @@ export default {
 					: null)
 			if (downloadUrl) {
 				showSuccess(
-					this.t('shillinq', 'Report generated — {link}', {
+					this.t('shillinq', 'Report generated: {link}', {
 						link: `<a href="${downloadUrl}" target="_blank" rel="noopener noreferrer">${this.t('shillinq', 'download the file')}</a>`,
 					}),
 					{ isHTML: true },
