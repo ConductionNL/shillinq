@@ -27,6 +27,7 @@ use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
 use OCA\Shillinq\Service\External\Digipoort\IntegriqSbrHandoffAdapter;
 use OCA\Shillinq\Kernel\Contracts\SbrFilingFileStoreInterface;
+use OCA\Shillinq\Lifecycle\FilingNotConfiguredException;
 use RuntimeException;
 use Throwable;
 
@@ -92,7 +93,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 		$objectData = $context->objectData;
 
 		if ($this->adapter->isDormant() === true) {
-			throw new RuntimeException(self::NOT_CONFIGURED);
+			throw new FilingNotConfiguredException(self::NOT_CONFIGURED);
 		}
 
 		$xml = (string) ($objectData['instanceXml'] ?? '');
