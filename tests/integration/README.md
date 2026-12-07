@@ -55,14 +55,12 @@ Regenerate both from a probe of a live instance rather than editing them by hand
 Each should answer 404 (or 403 for a caller without access). The calls that
 answer 500 are left out; the other callers of the same route are asserted.
 
-| Route | 500 for |
-|---|---|
-| `GET /api/v1/transactions`, `GET .../{id}`, `POST .../{id}/post`, `.../reverse` | admin |
-| `GET /api/v1/documents`, `GET .../{id}`, `POST .../{id}/file`, `.../archive` | admin |
-
-These two read and write the schemas `Transaction` and `Document`, which the
-`shillinq` register does not carry, so every admin call fails before any id is
-looked up.
+None left. The two routes this list held, `/api/v1/transactions` and
+`/api/v1/documents`, read the schemas `Transaction` and `Document`, which the
+`shillinq` register does not carry. Since `wbso-lists-read-the-ledger` their
+list and show read `GLTransaction` and the financial documents; their write
+routes (`POST`, `.../post`, `.../reverse`, `.../file`, `.../archive`) are
+gone, so the write-guards collection no longer calls them.
 
 The other 28 routes of the first list (measured 7 Dec 2026) answer 404/403 now;
 their calls are in the `madeUpIdAnswers` folder of both collections.

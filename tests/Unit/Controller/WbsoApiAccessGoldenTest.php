@@ -107,8 +107,6 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 	 * @return array<string,array{0:string,1:string,2:?string,3:?array<int,string>,4:string,5:bool,6:?string,7:string}>
 	 */
 	public static function actions(): array {
-		$bookkeeper = ['bookkeeper', 'administrator'];
-		$bookkeeperRefusal = 'Bookkeeper or administrator role required';
 		return [
 			'account index' => ['account', 'index', null, null, '', false, null, 'getAccountsByAdministration'],
 			'account hierarchy' => ['account', 'hierarchy', null, null, '', false, null, 'getAccountHierarchy'],
@@ -117,14 +115,8 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 			'account update' => ['account', 'update', '1000', ['administrator'], 'Administrator role required', false, 'Invalid accountNumber', 'updateAccount'],
 			'document index' => ['document', 'index', null, null, '', false, null, 'getDocumentsByAdministration'],
 			'document show' => ['document', 'show', 'doc-1', null, '', false, 'Invalid document id', 'getDocument'],
-			'document create' => ['document', 'create', null, $bookkeeper, $bookkeeperRefusal, false, null, 'createDocument'],
-			'document file' => ['document', 'file', 'doc-1', $bookkeeper, $bookkeeperRefusal, false, 'Invalid document id', 'fileDocument'],
-			'document archive' => ['document', 'archive', 'doc-1', ['auditor', 'administrator'], 'Auditor or administrator role required', false, 'Invalid document id', 'archiveDocument'],
 			'transaction index' => ['transaction', 'index', null, null, '', false, null, 'listTransactions'],
 			'transaction show' => ['transaction', 'show', 'tx-1', null, '', false, 'Invalid transaction id', 'getTransaction'],
-			'transaction create' => ['transaction', 'create', null, $bookkeeper, $bookkeeperRefusal, true, null, 'createTransaction'],
-			'transaction post' => ['transaction', 'post', 'tx-1', $bookkeeper, $bookkeeperRefusal, true, 'Invalid transaction id', 'postTransaction'],
-			'transaction reverse' => ['transaction', 'reverse', 'tx-1', ['administrator'], 'Administrator role required', true, 'Invalid transaction id', 'reverseTransaction'],
 		];
 
 	}//end actions()
@@ -198,7 +190,7 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 		}
 
 		$this->service = $this->createMock(WbsoTransactionService::class);
-		return new WbsoTransactionApiController($request, $this->service, $rbac, $session, $logger, $l10n, $context);
+		return new WbsoTransactionApiController($request, $this->service, $rbac, $session, $logger, $context);
 
 	}//end controller()
 
@@ -475,23 +467,4 @@ final class WbsoApiAccessGoldenTest extends TestCase {
 		return $controller->$method($argument);
 
 	}//end call2()
-
-	/**
-	 * Early archiving is reserved to administrators, after the id check.
-	 *
-	 * @return void
-	 */
-	public function testEarlyArchiveNeedsAnAdministrator(): void {
-		$this->roles = ['auditor'];
-		$this->params = ['administration_id' => 'adm-1', 'allowEarly' => '1'];
-
-		$response = $this->call('document', 'archive', 'doc-1');
-
-		self::assertSame([403, ['error' => 'Only administrators can override the 7-year retention boundary']], self::outcome($response));
-		self::assertSame(
-			['user', 'role:auditor|administrator', 'param:administration_id', 'canAccess:adm-1', 'param:reason', 'param:allowEarly', 'role:administrator'],
-			$this->calls
-		);
-
-	}//end testEarlyArchiveNeedsAnAdministrator()
 }//end class
