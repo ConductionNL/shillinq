@@ -30,8 +30,10 @@ all `*.postman_collection.json` files automatically.
 
 ## shillinq-api-read and shillinq-api-write-guards (route reach)
 
-These two collections call every route in `appinfo/routes.php` (376 of 381 `/api`
-routes reached, measured 7 Dec 2026 on a clean NC34 + PG16 seeded by
+These two collections call every route in `appinfo/routes.php` (376 of the 377
+distinct `/api` routes reached, measured 7 Dec 2026; routes.php has 381 entries
+because four routes are declared twice: `GET`/`PATCH /api/bookings/{id}/notification-triggers`,
+`GET /api/admin/notification-monitor`, `POST /api/admin/notification-monitor/disable-all` on a clean NC34 + PG16 seeded by
 `tests/e2e/ci-seed.sh`, which `newman-seed-command` runs in CI). `00 setup` creates
 the non-admin user `newman-reach-user` and an app password per user; `99 teardown`
 revokes them. Per route:
