@@ -13,9 +13,9 @@
 			"source": "tree",
 			"from": "the literal sentences its callers in the same class pass"
 		},
-		"lib/Controller/CbcrController.php::checksResponse::$result['statement']": {
+		"lib/Controller/CbcrController.php::checksResponse::CbcrCheckRunner::statementKey(statement: $result['statement'])": {
 			"source": "tree",
-			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine",
+			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine; statementKey doubles a percent sign, so a statement with one has its %% form as the catalogue key",
 			"json": [
 				"lib/Standards/rules"
 			]
@@ -87,9 +87,9 @@
 			"source": "tree",
 			"from": "the constant ReverseChargeNotice::NOTICE"
 		},
-		"lib/Service/Cbcr/OecdFileGeneratorSupport.php::failingBlockingChecks::$result['statement']": {
+		"lib/Service/Cbcr/OecdFileGeneratorSupport.php::failingBlockingChecks::CbcrCheckRunner::statementKey(statement: $result['statement'])": {
 			"source": "tree",
-			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine",
+			"from": "the statements of the rule checks in lib/Standards/Checks, read by RuleEngine; statementKey doubles a percent sign, so a statement with one has its %% form as the catalogue key",
 			"json": [
 				"lib/Standards/rules"
 			]
