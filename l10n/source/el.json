@@ -1574,7 +1574,87 @@
         "Everything Reporting & Compliance has already produced.": "Όλα όσα έχει ήδη παραγάγει η Αναφορά & συμμόρφωση.",
         "What retention destroyed, and when.": "Τι κατέστρεψε η διατήρηση και πότε.",
         "Marketplace": "Κατάστημα",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Εγκαταστήστε μητρώα, σχήματα και ροές που έχουν δημοσιεύσει άλλοι οργανισμοί."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Εγκαταστήστε μητρώα, σχήματα και ροές που έχουν δημοσιεύσει άλλοι οργανισμοί.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "Προγραμματίστηκε {count} ραντεβού στη σειρά.",
+            "Προγραμματίστηκαν {count} ραντεβού στη σειρά."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "Παραλείφθηκε {count} χρονική θέση επειδή είναι εκτός ωραρίου λειτουργίας ή έχει ήδη κρατηθεί.",
+            "Παραλείφθηκαν {count} χρονικές θέσεις επειδή είναι εκτός ωραρίου λειτουργίας ή έχουν ήδη κρατηθεί."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Εισαγωγή {count} συναλλαγής",
+            "Εισαγωγή {count} συναλλαγών"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} πρόχειρη δέσμη, σύνολο EUR {total}.",
+            "{count} πρόχειρες δέσμες, σύνολο EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} είσπραξη, EUR {total}",
+            "{scheme} {sequenceType}: {count} εισπράξεις, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "Ταξινομήθηκε {count} εγγραφή.",
+            "Ταξινομήθηκαν {count} εγγραφές."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "Επιλέχθηκε {count} εγγραφή.",
+            "Επιλέχθηκαν {count} εγγραφές."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Καταχώριση {count} μήνα",
+            "Καταχώριση {count} μηνών"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Καταχωρίστηκε απόσβεση {count} μήνα.",
+            "Καταχωρίστηκε απόσβεση {count} μηνών."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "Αποτιμήθηκε {count} μέτρηση.",
+            "Αποτιμήθηκαν {count} μετρήσεις."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} γραμμή για εισαγωγή.",
+            "{count} γραμμές για εισαγωγή."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "Επιλέχθηκε %n γραμμή, γίνεται ένα πρόχειρο τιμολόγιο",
+            "Επιλέχθηκαν %n γραμμές, γίνονται ένα πρόχειρο τιμολόγιο"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} τιμολόγιο · αριθμημένο χωρίς κενά",
+            "{total} τιμολόγια · αριθμημένα χωρίς κενά"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} τιμολόγιο αγοράς",
+            "{total} τιμολόγια αγοράς"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} αποδέσμευση, σύνολο EUR {total}",
+            "{count} αποδεσμεύσεις, σύνολο EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Η γραμμή κατανέμεται σε {count} περίοδο. Το νυχτερινό κλείσιμο αποδεσμεύει κάθε περίοδο μετά τη λήξη της.",
+            "Η γραμμή κατανέμεται σε {count} περιόδους. Το νυχτερινό κλείσιμο αποδεσμεύει κάθε περίοδο μετά τη λήξη της."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "Αποστέλλεται {count} τιμολόγιο. Θα λάβετε ειδοποίηση όταν ολοκληρωθεί η δέσμη.",
+            "Αποστέλλονται {count} τιμολόγια. Θα λάβετε ειδοποίηση όταν ολοκληρωθεί η δέσμη."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Πρόχειρη δήλωση {period}: {count} γραμμή, σύνολο EUR {total}.",
+            "Πρόχειρη δήλωση {period}: {count} γραμμές, σύνολο EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} ώρα",
+            "{date} {person}: {hours} ώρες"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} ώρα προς EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} ώρες προς EUR {rate}, EUR {amount}"
+        ]
     },
     "plurals": null
 }
