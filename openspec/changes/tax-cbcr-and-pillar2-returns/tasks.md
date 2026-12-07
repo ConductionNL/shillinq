@@ -11,6 +11,7 @@
 ## 2. XSD sets
 
 - [ ] 2.1 Fetch the OECD CbC XML Schema v2.0 package (`CbcXML_v2.0.xsd`, `oecdcbctypes_v5.0.xsd`, `isocbctypes_v1.1.xsd`) and the GIR XML Schema package published with the January 2025 user guide (doi 10.1787/c594935a-en) from the OECD publication pages in a browser (the site returns 403 to scripts), into `lib/Standards/Xsd/oecd-cbc-v2.0/` and `lib/Standards/Xsd/oecd-gir-2025-01/`, each with a `SOURCE.md` giving URL, download date, the `targetNamespace` read from the main XSD, and SHA-256 per file. Read the OECD terms of use first and record in `SOURCE.md` that redistribution is allowed; if it is not, stop and report instead of committing the files (REQ-CBC-008, REQ-CBC-009). Verify: a PHPUnit test recomputes every checksum.
+  - 7 Dec 2026, laptop lane localhost-1: the GIR publication and support-materials pages open in a headless browser, but the XSD zip (globe-xsd.zip) answers a Cloudflare challenge (403) to every automated client, and getting around bot protection is not done. Needs a person to download both packages in their own browser (RUBEN).
 
 ## 3. Services
 
