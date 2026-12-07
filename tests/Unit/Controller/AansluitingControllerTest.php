@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\AansluitingController;
 use OCA\Shillinq\Service\AansluitingService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -203,6 +204,25 @@ final class AansluitingControllerTest extends TestCase {
 		self::assertStringNotContainsString('internal detail', (string)json_encode($response->getData()));
 
 	}//end testComputeServiceFailureReturns500WithoutLeakingDetail()
+
+	/**
+	 * An unknown result id is a 404 on resolve and reopen, not a logged 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
+	 */
+	public function testAnUnknownResultIdReturns404(): void {
+		$this->withParams([]);
+		$miss = new DoesNotExistException('AansluitingResult res-404 not found');
+		$this->service->method('resolve')->willThrowException($miss);
+		$this->service->method('reopen')->willThrowException($miss);
+		$this->logger->expects($this->never())->method('error');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->resolve(resultId: 'res-404')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->reopen(resultId: 'res-404')->getStatus());
+
+	}//end testAnUnknownResultIdReturns404()
 
 	/**
 	 * A missing reason_text yields HTTP 400 on explain (REQ-AANS-006).

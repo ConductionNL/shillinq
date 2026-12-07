@@ -335,6 +335,8 @@ class PaymentRunController extends Controller {
 	 * @param string $id The PaymentRun id / uuid.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md
 	 */
 	private function resolveRun(string $id): ?array {
 		if (trim($id) === '') {

@@ -767,6 +767,8 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<string,mixed>
 	 *
 	 * @throws DoesNotExistException When no Aansluiting has this id.
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	private function fetchReconciliation(string $reconciliationId): array {
 		$definition = ObjectIdentifier::findScopedOrNull(
@@ -789,6 +791,8 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<string,mixed>
 	 *
 	 * @throws DoesNotExistException When no AansluitingResult has this id.
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	private function fetchResult(string $resultId): array {
 		$result = ObjectIdentifier::findScopedOrNull(

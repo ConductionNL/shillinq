@@ -85,4 +85,29 @@ final class ObjectIdentifierFindScopedTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		ObjectIdentifier::findOneStrict($down, 'x');
 	}
+	/**
+	 * findScopedOrNull() reads find()'s miss as null; any other failure still throws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function testOrNullReadsOnlyAMissAsAbsent(): void {
+		$missing = new class() {
+			public function find(string $id, mixed ...$named): never {
+				throw new \OCP\AppFramework\Db\DoesNotExistException('not found in any magic table');
+			}
+		};
+		self::assertNull(ObjectIdentifier::findScopedOrNull($missing, 'x'));
+		self::assertInstanceOf(ObjectEntity::class, ObjectIdentifier::findScopedOrNull(Rw124FindOneProbeTest::service(true), Rw124FindOneProbeTest::OWN));
+		self::assertNull(ObjectIdentifier::findScopedOrNull(Rw124FindOneProbeTest::service(true), Rw124FindOneProbeTest::OTHER));
+
+		$down = new class() {
+			public function find(string $id, mixed ...$named): never {
+				throw new RuntimeException('OpenRegister is down');
+			}
+		};
+		$this->expectException(RuntimeException::class);
+		ObjectIdentifier::findScopedOrNull($down, 'x');
+	}
 }

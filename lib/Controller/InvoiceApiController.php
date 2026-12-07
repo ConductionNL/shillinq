@@ -549,6 +549,8 @@ class InvoiceApiController extends Controller {
 	 * @param string $invoiceId The invoice id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md
 	 */
 	private function findInvoice(string $invoiceId): ?array {
 		$found = ObjectIdentifier::findScopedOrNull(

@@ -75,6 +75,8 @@ class AdministrationExportController extends Controller {
 	 * @param LoggerInterface $logger Logger (no stack traces to client).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
 	 */
 	public function __construct(
 		IRequest $request,

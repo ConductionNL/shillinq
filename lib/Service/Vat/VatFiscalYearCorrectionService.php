@@ -229,6 +229,8 @@ class VatFiscalYearCorrectionService {
 	 * @param string $id     The id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	private function findOne(string $schema, string $id): ?array {
 		if ($id === '') {

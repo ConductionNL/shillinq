@@ -26,7 +26,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Controller\BookingNotificationController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\RegisterLocation;
-use OCP\AppFramework\OCS\OCSForbiddenException;
 use OCP\IGroupManager;
 use OCP\IRequest;
 use OCP\IUser;
@@ -261,10 +260,10 @@ final class BookingNotificationControllerGapsTest extends TestCase {
 		$this->administrationContext->expects(self::never())->method('canAccess');
 		$this->objectService->expects(self::never())->method('findAll');
 
-		$this->expectException(OCSForbiddenException::class);
-		$this->expectExceptionMessage('Booking not found.');
+		$response = $this->controller()->getBookingTriggers(id: 'booking-404');
 
-		$this->controller()->getBookingTriggers(id: 'booking-404');
+		self::assertSame(403, $response->getStatus());
+		self::assertSame(['message' => 'Booking not found.'], $response->getData());
 	}//end testNonAdminIsDeniedWhenTheBookingIsNotFound()
 
 	/**
@@ -284,9 +283,9 @@ final class BookingNotificationControllerGapsTest extends TestCase {
 			);
 		$this->objectService->expects(self::never())->method('saveObject');
 
-		$this->expectException(OCSForbiddenException::class);
-		$this->expectExceptionMessage('Authorization failed.');
+		$response = $this->controller()->updateBookingTriggers(id: 'booking-1');
 
-		$this->controller()->updateBookingTriggers(id: 'booking-1');
+		self::assertSame(403, $response->getStatus());
+		self::assertSame(['message' => 'Authorization failed.'], $response->getData());
 	}//end testNonAdminIsDeniedWhenTheBookingLookupFails()
 }//end class

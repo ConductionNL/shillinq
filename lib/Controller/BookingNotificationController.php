@@ -356,7 +356,7 @@ class BookingNotificationController extends Controller {
 	 *
 	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
 	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
 	 */
 	private function bookingRefusal(string $bookingId): ?JSONResponse {
 		try {
@@ -445,6 +445,8 @@ class BookingNotificationController extends Controller {
 	 * @return void
 	 *
 	 * @throws OCSForbiddenException When the booking is not found or not accessible.
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
 	 */
 	private function assertBookingInAccessibleAdministration(string $bookingId): void {
 		$registerSlug = $this->settingsService->getRegisterSlug();

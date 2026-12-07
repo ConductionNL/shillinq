@@ -188,6 +188,50 @@ final class WbsoAccountServiceTest extends TestCase {
 	}//end testGetAccountsByAdministration()
 
 	/**
+	 * OpenRegister's findAll() hands back entities; the service reads them as
+	 * payload arrays (this answered 500 with 'Cannot use object of type
+	 * ObjectEntity as array' on a live instance).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 */
+	public function testEntityRowsAreReadAsPayloads(): void {
+		$entity = static fn (array $payload): \JsonSerializable => new class($payload) implements \JsonSerializable {
+			public function __construct(private array $payload) {
+			}
+
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}
+		};
+		$stub = new class([$entity(['accountNumber' => '1000', 'administrationId' => 'adm-1']), $entity(['accountNumber' => '1010', 'parentAccountNumber' => '1000', 'administrationId' => 'adm-1'])]) {
+			public function __construct(private array $rows) {
+			}
+
+			public function setRegister(string $r): static {
+				return $this;
+			}
+
+			public function setSchema(string $s): static {
+				return $this;
+			}
+
+			public function findAll(array $params = []): array {
+				return $this->rows;
+			}
+		};
+		$service = new WbsoAccountService(appConfig: $this->appConfig, objectService: new DuckObjectServiceAdapter($stub));
+
+		$tree = $service->getAccountHierarchy(administrationId: 'adm-1');
+
+		self::assertCount(1, $tree);
+		self::assertSame('1000', $tree[0]['accountNumber']);
+		self::assertSame('1010', $tree[0]['children'][0]['accountNumber']);
+		self::assertSame('1010', $service->getAccountByNumber(administrationId: 'adm-1', accountNumber: '1010')['accountNumber']);
+	}//end testEntityRowsAreReadAsPayloads()
+
+	/**
 	 * Hierarchy builds parent → children tree.
 	 *
 	 * @return void

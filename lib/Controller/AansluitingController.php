@@ -291,7 +291,9 @@ class AansluitingController extends Controller {
 	 * @param callable():array $compute The service call to run.
 	 * @param array<string,string> $context Log context.
 	 *
-	 * @return JSONResponse 200 with the result, or 500 with a generic error.
+	 * @return JSONResponse 200 with the result, 404 for an unknown id, or 500 with a generic error.
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	private function run(string $action, callable $compute, array $context): JSONResponse {
 		try {

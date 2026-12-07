@@ -935,6 +935,8 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @param string $vatCorrectionId VatCorrection id.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	private function fetchCorrection(string $vatCorrectionId): array {
 		$correction = ObjectIdentifier::findScopedOrNull(
