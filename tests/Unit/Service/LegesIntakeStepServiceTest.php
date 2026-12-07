@@ -376,4 +376,99 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		self::assertNull($decision['request']);
 		self::assertSame([], $this->saved);
 	}//end testAnUnpricedScheduleChargesNothing()
+	/**
+	 * The journey names its subject by register, schema and id; the fee is
+	 * resolved from the object as the desk resolves it, and a required fee
+	 * raises one request on that subject and blocks the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAnObjectFromTheJourneyResolvesItsFeeAndBlocks(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$decision = $service->evaluateForObject(
+			register: 'dossiq',
+			schema: 'Zaak',
+			objectId: 'zaak-9',
+			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning'],
+		);
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertCount(1, $this->saved);
+		self::assertSame('zaak-9', $this->saved[0]['subject']['id']);
+		self::assertSame('dossiq', $this->saved[0]['subject']['register']);
+		self::assertSame('Zaak', $this->saved[0]['subject']['schema']);
+		self::assertSame(245.0, $this->saved[0]['amount']);
+	}//end testAnObjectFromTheJourneyResolvesItsFeeAndBlocks()
+
+	/**
+	 * An object whose type has no fee completes with `noFee` and raises nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAnObjectOfAFreeTypeCompletesWithNoFee(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$decision = $service->evaluateForObject(
+			register: 'dossiq',
+			schema: 'Zaak',
+			objectId: 'zaak-9',
+			object: ['id' => 'zaak-9', 'caseType' => 'melding'],
+		);
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_NO_FEE, $decision['outcome']);
+		self::assertSame([], $this->saved);
+	}//end testAnObjectOfAFreeTypeCompletesWithNoFee()
+
+	/**
+	 * A resumed journey on the same object reuses the request that stands, and
+	 * an authorized one lets the step complete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAResumedJourneyReusesTheAuthorizedRequest(): void {
+		$service = $this->service(
+			[
+				'FeeSchedule' => [$this->schedule(['validTo' => ''])],
+				'PaymentRequest' => [$this->standingRequest('authorized')],
+			]
+		);
+
+		$decision = $service->evaluateForObject(
+			register: 'dossiq',
+			schema: 'Zaak',
+			objectId: 'zaak-7',
+			object: ['id' => 'zaak-7', 'caseType' => 'bouwvergunning'],
+		);
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_COMPLETE, $decision['outcome']);
+		self::assertSame('pr-1', $decision['request']['id']);
+		self::assertSame([], $this->saved);
+	}//end testAResumedJourneyReusesTheAuthorizedRequest()
+
+	/**
+	 * The applicant's customer on the object scopes the request to their portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testTheObjectsDebtorTravelsOntoTheRequest(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$service->evaluateForObject(
+			register: 'dossiq',
+			schema: 'Zaak',
+			objectId: 'zaak-9',
+			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning', 'debtor' => ['customerMasterId' => '20000000-0000-4000-8000-000000000002']],
+		);
+
+		self::assertSame('20000000-0000-4000-8000-000000000002', $this->saved[0]['customerId']);
+	}//end testTheObjectsDebtorTravelsOntoTheRequest()
 }//end class

@@ -938,6 +938,11 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // retyping a tariff out of a verordening.
             ['name' => 'paymentRequestAction#raiseLeges', 'url' => '/api/payment-requests/leges', 'verb' => 'POST'],
 
+            // The `payment` step of an intake journey for provider shillinq
+            // (leges-at-intake 2.2, ADR-085 Decision 8): read the subject as the
+            // caller, raise or reuse its leges request, answer the outcome.
+            ['name' => 'journeyPaymentStep#evaluate', 'url' => '/api/journey/payment-step', 'verb' => 'POST'],
+
             // School contributions raised in bulk (extracurricular-fee-to-shillinq,
             // REQ-SCON-001). One chargeable in another app (a learniq fee item, a
             // portaliq activity) and up to 200 guardians in, one issued invoice and
