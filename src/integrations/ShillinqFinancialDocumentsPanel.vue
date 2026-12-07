@@ -420,7 +420,7 @@ export default {
 		 * still outstanding, so one click cannot ask twice (REQ-SOPR-008).
 		 *
 		 * @return {boolean} True when the fee can be raised.
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		legesRaisable() {
 			if (this.legesAmount === '') {
@@ -698,7 +698,7 @@ export default {
 		 *
 		 * @param {string} act The act.
 		 * @return {Promise<void>|void}
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		runTopAct(act) {
 			if (act === 'raise-leges') {

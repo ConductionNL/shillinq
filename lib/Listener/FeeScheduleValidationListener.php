@@ -50,7 +50,7 @@ use Psr\Log\LoggerInterface;
  *
  * @implements IEventListener<Event>
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  */
 class FeeScheduleValidationListener implements IEventListener {
 
@@ -85,8 +85,8 @@ class FeeScheduleValidationListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md#req-sopr-011
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
 	 */
 	public function handle(Event $event): void {
 		$write = new PreSaveWrite();

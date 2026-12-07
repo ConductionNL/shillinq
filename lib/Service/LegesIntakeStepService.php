@@ -18,7 +18,7 @@
  * (ADR-085 Decision 8, `src/journey/`) calls that route. A journey that mounts
  * the step is still portaliq's open work (portaliq#617): until a host mounts
  * `CnJourney` with a `payment` step for provider `shillinq`, nobody reaches
- * the route. See `openspec/changes/leges-at-intake/tasks.md` task 2.2.
+ * the route. See `openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md` task 2.2.
  *
  * WHY THE STEP DOES NOT GO THROUGH THE LEAF'S ACTION GATE
  * ------------------------------------------------------
@@ -45,7 +45,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
  */
 
 declare(strict_types=1);
@@ -60,7 +60,7 @@ use OCP\IAppConfig;
 /**
  * Resolves the fee, raises the request and gates the journey step.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
  */
 final class LegesIntakeStepService {
 	/**
@@ -144,7 +144,7 @@ final class LegesIntakeStepService {
 	 *
 	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
 	 */
 	public function evaluate(array $context): array {
 		$schedule = $this->feeSchedules->resolve(
@@ -173,7 +173,7 @@ final class LegesIntakeStepService {
 	 *
 	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function evaluateForObject(array $subject, array $object, string $intakeChannel = 'portal', array $readScope = []): array {
 		$previous        = $this->readScope;
@@ -239,7 +239,7 @@ final class LegesIntakeStepService {
 	 *
 	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
 	 */
 	private function decide(array $context, ?array $schedule): array {
 		if ($schedule === null) {
@@ -281,7 +281,7 @@ final class LegesIntakeStepService {
 	 *
 	 * @return array{outcome: string, request: array<string, mixed>, fee: array<string, mixed>, reason: string} The decision.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
 	 */
 	private function gate(array $schedule, array $request): array {
 		$payAtIntake = (string)($schedule['payAtIntake'] ?? 'required');
@@ -439,7 +439,7 @@ final class LegesIntakeStepService {
 	 *
 	 * @return mixed The row as an array, or as given when it is neither.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	private static function rowArray(mixed $row): mixed {
 		if (is_object($row) === true && method_exists($row, 'jsonSerialize') === true) {
@@ -487,7 +487,7 @@ final class LegesIntakeStepService {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function describe(array $context, array $schedule): string {
 		return $this->feeSchedules->describe(schedule: $schedule, typeValue: (string)($context['typeValue'] ?? ''));

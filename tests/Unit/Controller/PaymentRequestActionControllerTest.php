@@ -606,7 +606,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	public function testRaisingLegesOnAnAbsentRegisterIsNoSuchObject(): void {
 		$controller = $this->makeController(stored: ['FeeSchedule' => [$this->feeSchedule()]], mayAdminister: true);
@@ -826,7 +826,7 @@ final class PaymentRequestActionControllerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function testAUuidKeyedTypeIsDescribedByTheScheduleName(): void {
 		$uuid       = '0c1fd066-de25-40af-ab8f-f375d76300ad';

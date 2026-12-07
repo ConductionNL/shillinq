@@ -323,7 +323,7 @@ export default {
 		 *
 		 * @return {string} The line, or an empty string when no fee is published.
 		 *
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		feeLine() {
 			if (this.fee === null || typeof this.fee !== 'object') {
@@ -345,7 +345,7 @@ export default {
 		 *
 		 * @return {boolean} True when "Raise leges request" is offered.
 		 *
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		canRaiseLeges() {
 			if (this.legesAmount === '') {

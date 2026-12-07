@@ -400,7 +400,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return JSONResponse The created request, or the refusal.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	#[NoAdminRequired]
 	public function raiseLeges(
@@ -529,7 +529,7 @@ class PaymentRequestActionController extends Controller {
 	 * @return array<string, mixed>|null The object, or null.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004)
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	private function loadObject(string $register, string $schema, string $objectId): ?array {
 		$scoped = ObjectIdentifier::scopedTo(objectService: $this->objectService, register: $register, schema: $schema);
@@ -548,7 +548,7 @@ class PaymentRequestActionController extends Controller {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function describeFee(array $fee): string {
 		return $this->feeSchedules->describe(schedule: $fee, typeValue: (string)($fee['typeValue'] ?? ''));

@@ -50,7 +50,7 @@ interface FeeScheduleServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the window overlaps, or the schedule names no window.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function assertNoOverlap(array $schedule, ?array $existing = null): void;
 
@@ -97,7 +97,7 @@ interface FeeScheduleServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function resolveForObject(
 		string $register,

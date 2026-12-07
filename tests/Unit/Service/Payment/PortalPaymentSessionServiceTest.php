@@ -1026,7 +1026,7 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAnApplicantPaysOnlyTheLegesTheirOwnApplicationRaised(): void {
 		$own = ['subjectKind' => 'object', 'requestType' => 'leges', 'amount' => 245.0, 'currency' => 'EUR', 'state' => 'pending', 'description' => 'Leges bouwvergunning', 'portalSubject' => self::SUBJECT_REF];

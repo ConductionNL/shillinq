@@ -8,7 +8,7 @@
  * request on the record is outstanding; it needs no form, posts only the
  * record and reads again. Only HTTP is replaced.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 
 import axios from '@nextcloud/axios'
