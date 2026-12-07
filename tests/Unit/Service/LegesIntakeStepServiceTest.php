@@ -463,4 +463,30 @@ final class LegesIntakeStepServiceTest extends TestCase {
 
 		self::assertSame('20000000-0000-4000-8000-000000000002', $this->saved[0]['customerId']);
 	}//end testTheObjectsDebtorTravelsOntoTheRequest()
+
+	/**
+	 * The resident's portal subject on the object travels onto the request, so
+	 * the citizen and business portals list and pay it; an object without one
+	 * raises a request without one (leges-at-intake 2.2).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testTheObjectsPortalSubjectTravelsOntoTheRequest(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
+			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning', 'portalSubject' => ' 10000000-0000-4000-8000-000000000001 '],
+		);
+		$service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-10'],
+			object: ['id' => 'zaak-10', 'caseType' => 'bouwvergunning', 'portalSubject' => ''],
+		);
+
+		self::assertCount(2, $this->saved);
+		self::assertSame('10000000-0000-4000-8000-000000000001', $this->saved[0]['portalSubject']);
+		self::assertArrayNotHasKey('portalSubject', $this->saved[1]);
+	}//end testTheObjectsPortalSubjectTravelsOntoTheRequest()
 }//end class

@@ -292,6 +292,10 @@
         {
             "appVersion": "0.5.37-unstable.20261205154704",
             "versionsSha256": "d62bb8258e2020ef8d120b1e314d58b8a6f1065fd7df9609439bc2741f6ce3b3"
+        },
+        {
+            "appVersion": "0.5.39-unstable.20261207133444",
+            "versionsSha256": "5875b286110eee6b14af809a2914f2d4a916551350ad91d5c5a46253703bea84"
         }
     ],
     "versions": {
@@ -652,7 +656,7 @@
         "schema:PaymentDevice": "0.1.0",
         "schema:PaymentPlan": "0.1.0",
         "schema:PaymentPlanInstalment": "0.1.0",
-        "schema:PaymentRequest": "0.11.1",
+        "schema:PaymentRequest": "0.12.0",
         "schema:PaymentRun": "0.5.0",
         "schema:Payroll": "0.1.0",
         "schema:PensioenvoorzieningDetail": "0.1.0",

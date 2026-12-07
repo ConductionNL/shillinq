@@ -166,9 +166,11 @@ class PortalContributionProviderTest extends TestCase {
 	}//end testGetAudiencesReturnsCustomerSupplierAccountantParent()
 
 	/**
-	 * A resident and a business get no collections and no pages, only the
-	 * journey's leges step attached to dossiq's case collection, forwarded with
-	 * the proven case id and nothing the resident types (leges-at-intake 2.2).
+	 * A resident and a business get the journey's leges step attached to
+	 * dossiq's case collection, forwarded with the proven case id and nothing
+	 * the resident types, and one page listing the leges their applications
+	 * raised, scoped on the request's portalSubject and paid from its row
+	 * (leges-at-intake 2.2).
 	 *
 	 * @return void
 	 *
@@ -178,9 +180,22 @@ class PortalContributionProviderTest extends TestCase {
 		foreach (['citizen', 'business'] as $audience) {
 			$manifest = $this->provider->getContribution(['audience' => $audience]);
 			$this->assertIsArray($manifest, $audience);
-			$this->assertSame([], $manifest['collections'], $audience);
-			$this->assertSame([], $manifest['pages'], $audience);
-			$this->assertCount(1, $manifest['actions'], $audience);
+			$this->assertCount(1, $manifest['collections'], $audience);
+			$fees = $manifest['collections'][0];
+			$this->assertSame('feePayments', $fees['id']);
+			$this->assertSame('PaymentRequest', $fees['schema']);
+			$this->assertSame('portalSubject', $fees['scopeField']);
+			$this->assertArrayNotHasKey('scopeClaim', $fees, 'scoped on the subject itself');
+			$this->assertSame('pay-request', $fees['rowAction']);
+			$this->assertSame('Betalingen', $fees['label']);
+			$this->assertSame(['feePayments'], array_column($manifest['pages'], 'id'), $audience);
+			$this->assertCount(2, $manifest['actions'], $audience);
+
+			$pay = $manifest['actions'][1];
+			$this->assertSame('pay-request', $pay['id']);
+			$this->assertSame('/apps/shillinq/api/portal/payments/initiate', $pay['endpoint']);
+			$this->assertSame('paymentRequestId', $pay['rowField']);
+			$this->assertSame(['field' => 'state', 'in' => ['pending']], $pay['rowWhen']);
 
 			$action = $manifest['actions'][0];
 			$this->assertSame('journeyPaymentStep', $action['id']);

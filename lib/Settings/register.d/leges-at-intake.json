@@ -294,6 +294,17 @@
             "description": "Last day this fee applies, inclusive. Empty means open ended."
           }
         }
+      },
+      "PaymentRequest": {
+        "properties": {
+          "portalSubject": {
+            "type": "string",
+            "nullable": true,
+            "description": "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.",
+            "example": "00000000-0000-0000-0000-000000000000",
+            "title": "Portal subject"
+          }
+        }
       }
     }
   }
