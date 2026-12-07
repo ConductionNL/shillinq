@@ -235,7 +235,7 @@ class VatFiscalYearCorrectionService {
 			return null;
 		}
 
-		$found = ObjectIdentifier::findScoped(
+		$found = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema($schema),
 			id: $id
 		);

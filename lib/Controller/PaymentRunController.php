@@ -341,7 +341,7 @@ class PaymentRunController extends Controller {
 			return null;
 		}
 
-		$run = ObjectIdentifier::findScoped(
+		$run = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister(self::REGISTER_SLUG)->setSchema('PaymentRun'),
 			id: $id
 		);

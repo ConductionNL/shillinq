@@ -766,7 +766,7 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function fetchReconciliation(string $reconciliationId): array {
-		$definition = ObjectIdentifier::findScoped(
+		$definition = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('Aansluiting'),
 			id: $reconciliationId
 		);
@@ -786,7 +786,7 @@ class AansluitingService implements AansluitingServiceInterface {
 	 * @return array<string,mixed>
 	 */
 	private function fetchResult(string $resultId): array {
-		$result = ObjectIdentifier::findScoped(
+		$result = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('AansluitingResult'),
 			id: $resultId
 		);

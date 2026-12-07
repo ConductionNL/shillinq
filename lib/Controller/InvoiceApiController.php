@@ -551,7 +551,7 @@ class InvoiceApiController extends Controller {
 	 * @return array<string,mixed>|null
 	 */
 	private function findInvoice(string $invoiceId): ?array {
-		$found = ObjectIdentifier::findScoped(
+		$found = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister('shillinq')->setSchema('BillableInvoice'),
 			id: $invoiceId
 		);
