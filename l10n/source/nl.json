@@ -9069,7 +9069,16 @@
         "The number the customer quotes when she calls or writes; shown to her in the portal. Not the debtor number (customerId), which keys her invoices.": "Het nummer dat de klant noemt als zij belt of schrijft; zij ziet het in het portaal. Niet het debiteurnummer (customerId), waaraan haar facturen hangen.",
         "How and when the customer prefers to be reached, as she put it; shown to her and to whoever calls her.": "Hoe en wanneer de klant het liefst bereikt wordt, zoals zij het zei; getoond aan haar en aan wie haar belt.",
         "Account holder": "Rekeninghouder",
-        "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal.": "De naam op de bankrekening (iban) van de klant, zoals de bank die schrijft; getoond naast de rekening in het portaal."
+        "The name on the customer's bank account (iban), as the bank writes it; shown to her beside the account in the portal.": "De naam op de bankrekening (iban) van de klant, zoals de bank die schrijft; getoond naast de rekening in het portaal.",
+        "A fee applies, but its amount is not known yet. Nothing is charged now.": "Er gelden leges, maar het bedrag is nog niet bekend. Er wordt nu niets in rekening gebracht.",
+        "Fee: {amount}": "Leges: {amount}",
+        "Looking up the fee": "De leges worden opgezocht",
+        "Pay the fee under Payments in your portal. Then check again here.": "Betaal de leges onder Betalingen in uw portaal. Kijk daarna hier opnieuw.",
+        "The fee cannot be looked up: it is not clear which application it is for.": "De leges kunnen niet worden opgezocht: het is niet duidelijk voor welke aanvraag ze zijn.",
+        "The fee could not be looked up. Try again later.": "De leges konden niet worden opgezocht. Probeer het later opnieuw.",
+        "The fee has been paid.": "De leges zijn betaald.",
+        "There is no fee for this application.": "Voor deze aanvraag betaalt u geen leges.",
+        "You can pay the fee later. The payment link comes with your receipt.": "U kunt de leges later betalen. De betaallink krijgt u bij uw ontvangstbevestiging."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -27,6 +27,7 @@ import appIcons from './icons.js'
 import { registerContractLeaf } from './integrations/registerContractLeaf.js'
 import { registerFinancialDocumentsLeaf } from './integrations/registerFinancialDocumentsLeaf.js'
 import { registerPaymentRequestsLeaf } from './integrations/registerPaymentRequestsLeaf.js'
+import { registerLegesPaymentStep } from './journey/registerLegesPaymentStep.js'
 import manifestShell from './manifest.d.shell.json'
 import bundledManifest from './manifest.json'
 import { attachManifestActions, manifestActions } from './manifestActions.js'
@@ -74,6 +75,8 @@ registerLeafIntegrations()
 // src/integration-init.js for every other app's pages. The second registration
 // is a no-op: first one wins (ADR-019 AD-13).
 registerPaymentRequestsLeaf()
+// The `payment` step of an intake journey, for provider shillinq (leges-at-intake 2.2).
+registerLegesPaymentStep()
 registerContractLeaf()
 registerFinancialDocumentsLeaf()
 
