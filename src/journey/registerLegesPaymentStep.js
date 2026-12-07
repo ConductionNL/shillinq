@@ -33,7 +33,9 @@ export const LEGES_PAYMENT_PROVIDER = 'shillinq'
  *
  * @type {{mount: (el: Element, props: object) => void, unmount: (el: Element) => void}}
  */
-export const legesPaymentStepPair = mountPairFor(() => import('./ShillinqLegesPaymentStep.vue'))
+export const legesPaymentStepPair = mountPairFor(
+	() => import('./ShillinqLegesPaymentStep.vue'),
+)
 
 /**
  * Register the renderer. Safe to call more than once: the registry keeps the
