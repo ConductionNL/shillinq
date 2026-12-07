@@ -935,9 +935,11 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @param string $vatCorrectionId VatCorrection id.
 	 *
 	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	private function fetchCorrection(string $vatCorrectionId): array {
-		$correction = ObjectIdentifier::findScoped(
+		$correction = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('VatCorrection'),
 			id: $vatCorrectionId
 		);
@@ -960,7 +962,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-2.1
 	 */
 	public function findCorrection(string $vatCorrectionId): ?array {
-		$correction = ObjectIdentifier::findScoped(
+		$correction = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('VatCorrection'),
 			id: $vatCorrectionId
 		);

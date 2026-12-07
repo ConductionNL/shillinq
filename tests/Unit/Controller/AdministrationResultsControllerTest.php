@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Service\Aggregation\NamedAggregationOptions;
+use OCA\OpenRegister\Service\Aggregation\NamedAggregationRef;
 use OCA\Shillinq\Controller\AdministrationResultsController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\AdministrationResultsService;
@@ -75,17 +77,15 @@ class AdministrationResultsControllerTest extends TestCase {
 			}
 
 			/**
-			 * Record the run and answer one group.
+			 * Record the run and answer one group, with OpenRegister's signature.
 			 *
-			 * @param string               $registerRef The register.
-			 * @param string               $schemaRef   The schema.
-			 * @param string               $name        The aggregation.
-			 * @param array<string, mixed> $extraFilter The narrowing filter.
+			 * @param NamedAggregationRef     $ref     Register, schema and aggregation name.
+			 * @param NamedAggregationOptions $options The narrowing filter among others.
 			 *
 			 * @return array<string, mixed> The envelope.
 			 */
-			public function run(string $registerRef, string $schemaRef, string $name, array $extraFilter=[]): array {
-				$this->runs[] = [$schemaRef, $name, $extraFilter];
+			public function run(NamedAggregationRef $ref, NamedAggregationOptions $options): array {
+				$this->runs[] = [$ref->schema, $ref->name, $options->extraFilter];
 				return ['groups' => [['keys' => ['programme' => '5.1'], 'values' => ['sum_remaining_committed' => 100]]]];
 			}
 		};

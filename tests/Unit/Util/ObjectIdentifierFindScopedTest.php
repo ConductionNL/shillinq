@@ -85,4 +85,49 @@ final class ObjectIdentifierFindScopedTest extends TestCase {
 		$this->expectException(RuntimeException::class);
 		ObjectIdentifier::findOneStrict($down, 'x');
 	}
+	/**
+	 * findScopedOrNull() reads find()'s miss as null; any other failure still throws.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function testOrNullReadsOnlyAMissAsAbsent(): void {
+		$missing = new class() {
+			/**
+			 * OpenRegister's miss for an id no magic table holds.
+			 *
+			 * @param string $id       The id.
+			 * @param mixed  ...$named Further find() arguments.
+			 *
+			 * @return never
+			 */
+			public function find(string $id, mixed ...$named): never {
+				throw new \OCP\AppFramework\Db\DoesNotExistException(msg: 'not found in any magic table');
+			}
+		};
+		$probe   = Rw124FindOneProbeTest::service(true);
+		self::assertNull(actual: ObjectIdentifier::findScopedOrNull(scoped: $missing, id: 'x'));
+		self::assertInstanceOf(
+			expected: ObjectEntity::class,
+			actual: ObjectIdentifier::findScopedOrNull(scoped: $probe, id: Rw124FindOneProbeTest::OWN)
+		);
+		self::assertNull(actual: ObjectIdentifier::findScopedOrNull(scoped: $probe, id: Rw124FindOneProbeTest::OTHER));
+
+		$down = new class() {
+			/**
+			 * Any other failure.
+			 *
+			 * @param string $id       The id.
+			 * @param mixed  ...$named Further find() arguments.
+			 *
+			 * @return never
+			 */
+			public function find(string $id, mixed ...$named): never {
+				throw new RuntimeException(message: 'OpenRegister is down');
+			}
+		};
+		$this->expectException(exception: RuntimeException::class);
+		ObjectIdentifier::findScopedOrNull(scoped: $down, id: 'x');
+	}
 }

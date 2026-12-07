@@ -52,6 +52,7 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\DataDownloadResponse;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Http\Response;
+use OCP\IRequest;
 use OCP\Files\IRootFolder;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -67,16 +68,18 @@ class AdministrationExportController extends Controller {
 	/**
 	 * Constructor.
 	 *
-	 * @param mixed $request The request object (IRequest).
+	 * @param IRequest $request The request object.
 	 * @param AdministrationContextServiceInterface $context Administratie-aware RBAC context service.
 	 * @param ContainerInterface $container DI container — resolves the XAF generator.
 	 * @param IRootFolder $rootFolder Nextcloud Files root (attachment bundle).
 	 * @param LoggerInterface $logger Logger (no stack traces to client).
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
 	 */
 	public function __construct(
-		$request,
+		IRequest $request,
 		private readonly AdministrationContextServiceInterface $context,
 		private readonly ContainerInterface $container,
 		private readonly IRootFolder $rootFolder,

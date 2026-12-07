@@ -30,7 +30,7 @@ all `*.postman_collection.json` files automatically.
 
 ## shillinq-api-read and shillinq-api-write-guards (route reach)
 
-These two collections call every route in `appinfo/routes.php` (376 of the 377
+These two collections call every route in `appinfo/routes.php` (all 377
 distinct `/api` routes reached, measured 7 Dec 2026; routes.php has 381 entries
 because four routes are declared twice: `GET`/`PATCH /api/bookings/{id}/notification-triggers`,
 `GET /api/admin/notification-monitor`, `POST /api/admin/notification-monitor/disable-all` on a clean NC34 + PG16 seeded by
@@ -57,19 +57,15 @@ answer 500 are left out; the other callers of the same route are asserted.
 
 | Route | 500 for |
 |---|---|
-| `GET /api/administrations/{id}/export` | admin, non-admin AND anonymous (the anonymous call is not refused, so this route has no assertion at all) |
-| `GET/PUT/DELETE /api/vat-returns/{returnId}`, `GET .../checks`, `POST .../submit`, `.../rebase`, `.../detect-drift` | admin, non-admin |
-| `POST /api/vat-corrections/{correctionId}/prepare`, `.../file`, `GET .../supplementary-return` | admin, non-admin |
-| `POST /api/fiscal-years/{fiscalYearId}/vat-corrections/check` | admin, non-admin |
-| `POST /api/aansluitingen/results/{resultId}/resolve`, `.../reopen` | admin, non-admin |
-| `POST /api/v1/payment-runs/{id}/export`, `.../reconcile`, `.../submit` | admin, non-admin |
-| `GET/PATCH /api/bookings/{id}/notification-triggers` | non-admin |
-| `GET /api/relations/{customerId}/both-sides`, `DELETE /api/relations/links/{customerId}` | admin |
-| `GET /api/v1/invoices/{invoiceId}`, `.../pdf`, `POST .../post` | admin |
-| `GET /api/v1/accounts/hierarchy`, `GET /api/v1/accounts/{accountNumber}` | admin |
 | `GET /api/v1/transactions`, `GET .../{id}`, `POST .../{id}/post`, `.../reverse` | admin |
 | `GET /api/v1/documents`, `GET .../{id}`, `POST .../{id}/file`, `.../archive` | admin |
-| `GET /api/v1/budget-line-commitments`, `GET /api/v1/segment-results` | admin |
+
+These two read and write the schemas `Transaction` and `Document`, which the
+`shillinq` register does not carry, so every admin call fails before any id is
+looked up.
+
+The other 28 routes of the first list (measured 7 Dec 2026) answer 404/403 now;
+their calls are in the `madeUpIdAnswers` folder of both collections.
 
 Also: `VAT_Filings.postman_collection.json` is red on such an instance: `POST
 /api/vat-returns/{id}/submit` answers 500 ("Property 'taxonomyVersion' should be

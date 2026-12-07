@@ -77,6 +77,13 @@
             registerProvider() call.
         -->
         <file name="tests/stubs/OpenRegister/Mcp/RegisterMcpToolProvidersEvent.php" />
+        <!--
+            OpenRegister's named-aggregation reference and options, which the
+            administration results service hands AggregationRunner::run(). A
+            stub so psalm checks their constructor arguments.
+        -->
+        <file name="tests/stubs/OpenRegister/Service/Aggregation/NamedAggregationRef.php" />
+        <file name="tests/stubs/OpenRegister/Service/Aggregation/NamedAggregationOptions.php" />
     </stubs>
     <issueHandlers>
         <UndefinedDocblockClass errorLevel="suppress"/>

@@ -229,13 +229,15 @@ class VatFiscalYearCorrectionService {
 	 * @param string $id     The id.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	private function findOne(string $schema, string $id): ?array {
 		if ($id === '') {
 			return null;
 		}
 
-		$found = ObjectIdentifier::findScoped(
+		$found = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema($schema),
 			id: $id
 		);
