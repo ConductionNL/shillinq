@@ -11,6 +11,7 @@
 
 - [x] 2.1 Decide the step: resolve the schedule, append one `leges` request, gate on `payAtIntake`, reuse a resumed run's request (REQ-SOPR-007). This is `LegesIntakeStepService`, covered by PHPUnit
 - [ ] 2.2 Amend ADR-085 to name a `payment` step kind, then register the decision as that step's renderer for provider `shillinq` in portaliq. Blocked and not startable; the dependency is recorded in portaliq#617 and the reason is below
+  - ADR half written (7 Dec 2026): Ruben accepted the amendment (FINISH-ORDER DECISIONS, 2026-12-07T08:34:58Z); hydra#823 adds Decision 8, a `payment` step kind with `provider`, a `subject` written by an earlier step, and a `required`/`optional` gate, matching this service's outcomes. Renderer half still open, on two links checked today: nextcloud-vue development's `CnJourney` now exists but renders only `form` and `review` steps and writes at the final submit, so it has no `payment` kind and no mid-journey write to raise against; and portaliq development mounts no `CnJourney` (its intake is `lib/Service/Intake/*`). Next: a `payment` kind in `CnJourney` per ADR-085 Decision 8, then portaliq mounts the journey and registers shillinq's renderer.
 
 ### Why `LegesIntakeStepService` has no caller
 
@@ -19,13 +20,16 @@ It decides a journey step of kind `payment`, and there is no journey to put
 a step in. Four links are missing, each checked rather than inferred from the
 one before it:
 
-- `CnJourney`, which ADR-085 puts in `@conduction/nextcloud-vue`, is not in
+- `CnJourney`, which ADR-085 puts in `@conduction/nextcloud-vue`, was not in
   the library. Zero hits in its source and zero in the built 3.2.0 bundle.
+  (7 Dec 2026: it is in nc-vue development now, with `form` and `review`
+  steps only.)
 - A `journey` and a `journeyRun` are OpenRegister objects (ADR-085). Neither
   is among the 31 schemas in portaliq's register.
 - ADR-085 names three step kinds: `form`, `review` and `confirmation`. There
   is no `payment` kind to register a renderer for, and adding one is an
   amendment to that ADR, which task 2.2 now asks for. Shillinq is the driver.
+  (7 Dec 2026: amendment accepted, hydra#823.)
 - Portaliq's portal still boots React, so its own in-page journey task has
   not landed either. Every task in hydra's `portaliq-phase-two`, which builds
   the journey primitive, is unchecked.
