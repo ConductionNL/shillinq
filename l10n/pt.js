@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Tudo o que Relatórios e conformidade já produziu.",
         "What retention destroyed, and when.": "O que a retenção destruiu, e quando.",
         "Marketplace": "Loja",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instale registos, esquemas e fluxos publicados por outras organizações."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instale registos, esquemas e fluxos publicados por outras organizações.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["{count} marcação foi planeada na série.","{count} marcações foram planeadas na série."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["{count} horário foi ignorado porque está fora do horário de funcionamento ou já está reservado.","{count} horários foram ignorados porque estão fora do horário de funcionamento ou já estão reservados."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["A importar {count} transação","A importar {count} transações"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} lote em rascunho, total EUR {total}.","{count} lotes em rascunho, total EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} cobrança, EUR {total}","{scheme} {sequenceType}: {count} cobranças, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["{count} lançamento classificado.","{count} lançamentos classificados."],
+        "_{count} item selected._::_{count} items selected._": ["{count} lançamento selecionado.","{count} lançamentos selecionados."],
+        "_Post {count} month_::_Post {count} months_": ["Lançar {count} mês","Lançar {count} meses"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["Lançado {count} mês de amortização.","Lançados {count} meses de amortização."],
+        "_{count} reading rated._::_{count} readings rated._": ["{count} leitura valorizada.","{count} leituras valorizadas."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} linha para importar.","{count} linhas para importar."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["%n linha escolhida, torna-se uma fatura em rascunho","%n linhas escolhidas, tornam-se uma fatura em rascunho"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} fatura · numeração sem lacunas","{total} faturas · numeração sem lacunas"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} fatura de compra","{total} faturas de compra"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} libertação, EUR {total} no total","{count} libertações, EUR {total} no total"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["A linha está repartida por {count} período. O fecho noturno liberta cada período depois de terminar.","A linha está repartida por {count} períodos. O fecho noturno liberta cada período depois de terminar."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} fatura está a ser enviada. Receberá uma notificação quando o lote terminar.","{count} faturas estão a ser enviadas. Receberá uma notificação quando o lote terminar."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Declaração em rascunho {period}: {count} linha, total EUR {total}.","Declaração em rascunho {period}: {count} linhas, total EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} hora","{date} {person}: {hours} horas"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hora a EUR {rate}, EUR {amount}","{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )
