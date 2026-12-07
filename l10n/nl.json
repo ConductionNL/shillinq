@@ -1910,7 +1910,12 @@
         "Turn off": "Uitzetten",
         "One invoice is open: {grossAmount:currency}, invoice {invoiceNumber}, to pay before {dueDate:date}.": "Eén factuur staat open: {grossAmount:currency}, factuur {invoiceNumber}, te betalen voor {dueDate:date}.",
         "{count} invoices are open.": "{count} facturen staan open.",
-        "Change contact details": "Contactgegevens wijzigen"
+        "Change contact details": "Contactgegevens wijzigen",
+        "Customer Consent": "Toestemming klant",
+        "Excess negative tax expense": "Overschot aan negatieve belastinglast",
+        "Income tax expense": "Winstbelastinglast",
+        "Customer since": "Klant sinds",
+        "Account holder": "Rekeninghouder"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
