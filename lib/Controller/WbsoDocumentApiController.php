@@ -3,14 +3,11 @@
 /**
  * WBSO Document API Controller
  *
- * REST surface for the Document register declared by the
- * bookkeeping-financial-administration spec (REQ-WBSO-003 / REQ-WBSO-005 /
- * REQ-WBSO-007 / REQ-WBSO-009). Endpoints:
+ * The Bookkeeping > Documents list, read from the administration's financial
+ * documents (REQ-WBSO-008). Endpoints:
  *  - GET  /api/v1/documents                — list (filters: type, status, filedFrom).
  *  - GET  /api/v1/documents/{id}            — fetch one.
- *  - POST /api/v1/documents                 — create draft (bookkeeper / admin).
- *  - POST /api/v1/documents/{id}/file       — draft → filed (bookkeeper / admin).
- *  - POST /api/v1/documents/{id}/archive    — filed → archived (auditor / admin).
+ * Documents are issued in their own pages, so nothing is written here.
  *
  * @category Controller
  * @package  OCA\Shillinq\Controller
@@ -44,16 +41,11 @@ use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
- * Document REST API (REQ-WBSO-003 / REQ-WBSO-005 / REQ-WBSO-007 / REQ-WBSO-009).
+ * Document list API over the financial documents (REQ-WBSO-008).
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-28
- *
- * @SuppressWarnings(PHPMD.ElseExpression) Pre-existing style debt (issue
- *     #506): early-return refactor deferred pending full behavioral
- *     verification of each branch.
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
  */
 class WbsoDocumentApiController extends Controller {
 	/**
@@ -62,13 +54,6 @@ class WbsoDocumentApiController extends Controller {
 	 * @var string
 	 */
 	private const ID_PATTERN = '/^[A-Za-z0-9_.\\-]{1,64}$/';
-
-	/**
-	 * Roles that may create and file documents.
-	 *
-	 * @var array<int,string>
-	 */
-	private const BOOKKEEPER_ROLES = ['bookkeeper', 'administrator'];
 
 	/**
 	 * Construct the controller.
@@ -144,84 +129,6 @@ class WbsoDocumentApiController extends Controller {
 
 		return $this->rowOrNotFound(row: $row);
 	}//end show()
-
-	/**
-	 * POST /api/v1/documents (bookkeeper or admin).
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
-	 */
-	#[NoAdminRequired]
-	public function create(): JSONResponse {
-		$administrationId = $this->guard()->write(roles: self::BOOKKEEPER_ROLES, refusal: 'Bookkeeper or administrator role required');
-		if ($administrationId instanceof JSONResponse) {
-			return $administrationId;
-		}
-
-		try {
-			$row = $this->documents->createDocument(administrationId: $administrationId, payload: $this->documentPayload());
-		} catch (InvalidArgumentException $e) {
-			return $this->invalidDocument(administrationId: $administrationId, failure: $e);
-		} catch (\Throwable $e) {
-			return $this->fail(message: 'Failed to create document', context: ['exception' => $e->getMessage()]);
-		}
-
-		return new JSONResponse($row, Http::STATUS_CREATED);
-	}//end create()
-
-	/**
-	 * POST /api/v1/documents/{id}/file (bookkeeper or admin).
-	 *
-	 * @param string $id Document id.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
-	 */
-	#[NoAdminRequired]
-	public function file(string $id): JSONResponse {
-		$administrationId = $this->guard()->write(roles: self::BOOKKEEPER_ROLES, refusal: 'Bookkeeper or administrator role required');
-		if ($administrationId instanceof JSONResponse) {
-			return $administrationId;
-		}
-
-		if (preg_match(self::ID_PATTERN, $id) !== 1) {
-			return $this->invalidId();
-		}
-
-		return $this->fileDocument(administrationId: $administrationId, documentId: $id);
-	}//end file()
-
-	/**
-	 * POST /api/v1/documents/{id}/archive (auditor / admin).
-	 *
-	 * @param string $id Document id.
-	 *
-	 * @return JSONResponse
-	 *
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-003
-	 */
-	#[NoAdminRequired]
-	public function archive(string $id): JSONResponse {
-		$administrationId = $this->guard()->write(roles: ['auditor', 'administrator'], refusal: 'Auditor or administrator role required');
-		if ($administrationId instanceof JSONResponse) {
-			return $administrationId;
-		}
-
-		if (preg_match(self::ID_PATTERN, $id) !== 1) {
-			return $this->invalidId();
-		}
-
-		$archival = new WbsoDocumentArchival(request: $this->request, documentId: $id);
-
-		// Only administrators may override the seven-year retention boundary.
-		if ($archival->allowEarly === true && $this->rbac->hasAny(['administrator']) === false) {
-			return new JSONResponse(['error' => 'Only administrators can override the 7-year retention boundary'], Http::STATUS_FORBIDDEN);
-		}
-
-		return $this->archiveDocument(administrationId: $administrationId, archival: $archival);
-	}//end archive()
 
 	/**
 	 * Log + return a 500 without stack-traces.
@@ -318,7 +225,7 @@ class WbsoDocumentApiController extends Controller {
 		return new JSONResponse(
 			[
 				'documents' => $rows,
-				'canCreate' => $this->rbac->hasAny(self::BOOKKEEPER_ROLES),
+				'canCreate' => false,
 			],
 			Http::STATUS_OK
 		);
@@ -369,203 +276,6 @@ class WbsoDocumentApiController extends Controller {
 		);
 
 	}//end filedSince()
-
-	/**
-	 * The document to create, from the request; an empty fileReference is left out.
-	 *
-	 * @return array<string,string>
-	 */
-	private function documentPayload(): array {
-		$payload = [
-			'documentType' => (string)$this->request->getParam('documentType', ''),
-			'documentNumber' => (string)$this->request->getParam('documentNumber', ''),
-			'documentDate' => (string)$this->request->getParam('documentDate', ''),
-			'fileReference' => (string)$this->request->getParam('fileReference', ''),
-		];
-
-		if ($payload['fileReference'] === '') {
-			unset($payload['fileReference']);
-		}
-
-		return $payload;
-
-	}//end documentPayload()
-
-	/**
-	 * Answer a document the service rejected as invalid with a 400.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param InvalidArgumentException $failure The rejection.
-	 *
-	 * @return JSONResponse
-	 */
-	private function invalidDocument(string $administrationId, InvalidArgumentException $failure): JSONResponse {
-		$this->logger->error(
-			'WbsoDocumentApiController: document creation payload rejected',
-			['administrationId' => $administrationId, 'exception' => $failure->getMessage()]
-		);
-		return new JSONResponse(
-			[
-				'message' => $this->l10n->t('Unable to create document: the submitted details are invalid'),
-				'error' => 'wbso-document-create-failed',
-			],
-			Http::STATUS_BAD_REQUEST,
-		);
-
-	}//end invalidDocument()
-
-	/**
-	 * File the document with the caller as approver: 404 when the service does
-	 * not know it, 409 when its state does not allow filing.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param string $documentId The document.
-	 *
-	 * @return JSONResponse
-	 */
-	private function fileDocument(string $administrationId, string $documentId): JSONResponse {
-		$context = ['administrationId' => $administrationId, 'documentId' => $documentId];
-		try {
-			$row = $this->filed(administrationId: $administrationId, documentId: $documentId);
-		} catch (InvalidArgumentException $e) {
-			$this->logger->error('WbsoDocumentApiController: document to file not found', $context + ['exception' => $e->getMessage()]);
-			return $this->documentNotFound();
-		} catch (RuntimeException $e) {
-			return $this->fileConflict(context: $context + ['exception' => $e->getMessage()]);
-		} catch (\Throwable $e) {
-			return $this->fail(message: 'Failed to file document', context: ['exception' => $e->getMessage()]);
-		}
-
-		return new JSONResponse($row, Http::STATUS_OK);
-
-	}//end fileDocument()
-
-	/**
-	 * Hand the filing, with the caller as approver, to the service.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param string $documentId The document.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function filed(string $administrationId, string $documentId): array {
-		return $this->documents->fileDocument(
-			administrationId: $administrationId,
-			documentId: $documentId,
-			approver: $this->approver(),
-		);
-
-	}//end filed()
-
-	/**
-	 * The uid of the caller, '' when nobody is logged in.
-	 *
-	 * @return string
-	 */
-	private function approver(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return '';
-		}
-
-		return $user->getUID();
-
-	}//end approver()
-
-	/**
-	 * Answer a filing the document's state does not allow with a 409.
-	 *
-	 * @param array<string,string> $context The log context.
-	 *
-	 * @return JSONResponse
-	 */
-	private function fileConflict(array $context): JSONResponse {
-		$this->logger->error('WbsoDocumentApiController: document file transition rejected', $context);
-		return new JSONResponse(
-			[
-				'message' => $this->l10n->t('Unable to file this document in its current state'),
-				'error' => 'wbso-document-file-conflict',
-			],
-			Http::STATUS_CONFLICT,
-		);
-
-	}//end fileConflict()
-
-	/**
-	 * Archive the document: 404 when the service does not know it, 409 when
-	 * its state does not allow archiving.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param WbsoDocumentArchival $archival The document, reason and override.
-	 *
-	 * @return JSONResponse
-	 */
-	private function archiveDocument(string $administrationId, WbsoDocumentArchival $archival): JSONResponse {
-		$context = ['administrationId' => $administrationId, 'documentId' => $archival->documentId];
-		try {
-			$row = $this->archived(administrationId: $administrationId, archival: $archival);
-		} catch (InvalidArgumentException $e) {
-			$this->logger->error('WbsoDocumentApiController: document to archive not found', $context + ['exception' => $e->getMessage()]);
-			return $this->documentNotFound();
-		} catch (RuntimeException $e) {
-			return $this->archiveConflict(context: $context + ['exception' => $e->getMessage()]);
-		} catch (\Throwable $e) {
-			return $this->fail(message: 'Failed to archive document', context: ['exception' => $e->getMessage()]);
-		}
-
-		return new JSONResponse($row, Http::STATUS_OK);
-
-	}//end archiveDocument()
-
-	/**
-	 * Hand the archival to the service.
-	 *
-	 * @param string $administrationId The administration.
-	 * @param WbsoDocumentArchival $archival The document, reason and override.
-	 *
-	 * @return array<string,mixed>
-	 */
-	private function archived(string $administrationId, WbsoDocumentArchival $archival): array {
-		return $this->documents->archiveDocument(
-			administrationId: $administrationId,
-			documentId: $archival->documentId,
-			reason: $archival->reason,
-			allowEarly: $archival->allowEarly,
-		);
-
-	}//end archived()
-
-	/**
-	 * Answer an archival the document's state does not allow with a 409.
-	 *
-	 * @param array<string,string> $context The log context.
-	 *
-	 * @return JSONResponse
-	 */
-	private function archiveConflict(array $context): JSONResponse {
-		$this->logger->error('WbsoDocumentApiController: document archive transition rejected', $context);
-		return new JSONResponse(
-			[
-				'message' => $this->l10n->t('Unable to archive this document in its current state'),
-				'error' => 'wbso-document-archive-conflict',
-			],
-			Http::STATUS_CONFLICT,
-		);
-
-	}//end archiveConflict()
-
-	/**
-	 * The 404 for a document the service does not know.
-	 *
-	 * @return JSONResponse
-	 */
-	private function documentNotFound(): JSONResponse {
-		return new JSONResponse(
-			['message' => $this->l10n->t('Document not found'), 'error' => 'wbso-document-not-found'],
-			Http::STATUS_NOT_FOUND,
-		);
-
-	}//end documentNotFound()
 
 	/**
 	 * The 400 for a malformed document id.

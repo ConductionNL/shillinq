@@ -37,7 +37,6 @@ use OCP\IUserSession;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
-use RuntimeException;
 
 /**
  * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-36
@@ -175,62 +174,6 @@ final class WbsoDocumentApiControllerTest extends TestCase {
 
 	}//end testIndexReturnsRows()
 
-	/**
-	 * File transitions return 200.
-	 *
-	 * @return void
-	 */
-	public function testFileHappyPath(): void {
-		$this->request->method('getParam')->willReturn('adm-1');
-		$this->rbac->method('hasAny')->willReturn(true);
-		$this->documents->method('fileDocument')->willReturn([
-			'id' => 'd-1',
-			'status' => 'filed',
-			'filedAt' => '2026-01-15T10:00:00+00:00',
-		]);
-
-		$response = $this->controller->file(id: 'd-1');
-		self::assertSame(Http::STATUS_OK, $response->getStatus());
-
-	}//end testFileHappyPath()
-
-	/**
-	 * Archive without retention boundary returns 409.
-	 *
-	 * @return void
-	 */
-	public function testArchiveConflictReturns409(): void {
-		$this->request->method('getParam')->willReturnCallback(
-			static function (string $key, mixed $default = null): mixed {
-				return match ($key) {
-					'administration_id' => 'adm-1',
-					'reason' => 'audit signed',
-					'allowEarly' => false,
-					default => $default,
-				};
-			}
-		);
-		$this->rbac->method('hasAny')->willReturn(true);
-		$this->documents->method('archiveDocument')->willThrowException(new RuntimeException('Retention not elapsed'));
-
-		$response = $this->controller->archive(id: 'd-1');
-		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
-
-	}//end testArchiveConflictReturns409()
-
-	/**
-	 * Only authorised roles can archive.
-	 *
-	 * @return void
-	 */
-	public function testArchiveRequiresAuditorOrAdmin(): void {
-		$this->request->method('getParam')->willReturn('adm-1');
-		$this->rbac->method('hasAny')->willReturn(false);
-
-		$response = $this->controller->archive(id: 'd-1');
-		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
-
-	}//end testArchiveRequiresAuditorOrAdmin()
 	/**
 	 * Reading another administration's document reads as not found.
 	 *

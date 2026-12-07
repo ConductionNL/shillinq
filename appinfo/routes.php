@@ -797,15 +797,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'wbsoAccountApi#update', 'url' => '/api/v1/accounts/{accountNumber}', 'verb' => 'PUT'],
 
             ['name' => 'wbsoTransactionApi#index', 'url' => '/api/v1/transactions', 'verb' => 'GET'],
-            ['name' => 'wbsoTransactionApi#create', 'url' => '/api/v1/transactions', 'verb' => 'POST'],
-            ['name' => 'wbsoTransactionApi#post', 'url' => '/api/v1/transactions/{id}/post', 'verb' => 'POST'],
-            ['name' => 'wbsoTransactionApi#reverse', 'url' => '/api/v1/transactions/{id}/reverse', 'verb' => 'POST'],
             ['name' => 'wbsoTransactionApi#show', 'url' => '/api/v1/transactions/{id}', 'verb' => 'GET'],
 
             ['name' => 'wbsoDocumentApi#index', 'url' => '/api/v1/documents', 'verb' => 'GET'],
-            ['name' => 'wbsoDocumentApi#create', 'url' => '/api/v1/documents', 'verb' => 'POST'],
-            ['name' => 'wbsoDocumentApi#file', 'url' => '/api/v1/documents/{id}/file', 'verb' => 'POST'],
-            ['name' => 'wbsoDocumentApi#archive', 'url' => '/api/v1/documents/{id}/archive', 'verb' => 'POST'],
             ['name' => 'wbsoDocumentApi#show', 'url' => '/api/v1/documents/{id}', 'verb' => 'GET'],
 
             // WBSO realisatie summary endpoint (REQ-WBSO-010) — read-only per-beschikking

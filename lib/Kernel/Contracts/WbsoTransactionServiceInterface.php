@@ -24,9 +24,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Kernel\Contracts;
 
-use InvalidArgumentException;
-use RuntimeException;
-
 /**
  * Contract of WbsoTransactionService.
  *
@@ -39,38 +36,11 @@ use RuntimeException;
  * @spec exclude Structural contract, no functional requirement.
  */
 interface WbsoTransactionServiceInterface {
-
 	/**
-	 * Create a draft transaction (REQ-WBSO-002).
+	 * The administration's ledger transactions in the list shape, filtered.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param array<string,mixed> $payload Transaction fields.
-	 *
-	 * @return array<string,mixed> Persisted record.
-	 *
-	 * @throws InvalidArgumentException When validation fails.
-	 *
-	 * @spec exclude Structural contract, no functional requirement.
-	 */
-	public function createTransaction(string $administrationId, array $payload): array;
-
-	/**
-	 * Fetch a single transaction by id within an administration scope.
-	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $transactionId Transaction id or transactionNumber.
-	 *
-	 * @return array<string,mixed>|null
-	 *
-	 * @spec exclude Structural contract, no functional requirement.
-	 */
-	public function getTransaction(string $administrationId, string $transactionId): ?array;
-
-	/**
-	 * List transactions for an administration, optionally filtered.
-	 *
-	 * @param string $administrationId Administration scope.
-	 * @param array<string,mixed> $filters Optional filters: status, type, dateFrom, dateTo.
+	 * @param array<string,string> $filters Optional status, type, dateFrom, dateTo.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
@@ -79,40 +49,14 @@ interface WbsoTransactionServiceInterface {
 	public function listTransactions(string $administrationId, array $filters = []): array;
 
 	/**
-	 * Post a draft transaction (REQ-WBSO-008 Posting).
-	 *
-	 * GL line-item posting is deferred to tier-2; this method only flips the
-	 * state to `posted` so the audit trail and immutability rules engage.
+	 * One ledger transaction of the administration, by id or number.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param string $transactionId Transaction to post.
+	 * @param string $transactionId The id or transactionNumber.
 	 *
-	 * @return array<string,mixed> The posted record.
-	 *
-	 * @throws InvalidArgumentException|RuntimeException
+	 * @return array<string,mixed>|null
 	 *
 	 * @spec exclude Structural contract, no functional requirement.
 	 */
-	public function postTransaction(string $administrationId, string $transactionId): array;
-
-	/**
-	 * Reverse a posted transaction (REQ-WBSO-008 Reversal).
-	 *
-	 * Creates a new Transaction record with `status=reversed`, the same
-	 * amount (the audit trail records that this is a counter-entry), a
-	 * description prefixed by `"Reversal of "`, and `reversalOfTransactionId`
-	 * pointing to the original. The original record remains untouched in
-	 * `posted` per REQ-WBSO-004 (immutability).
-	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $transactionId Original transaction id.
-	 * @param string $reason Free-text reason captured at reverse-time.
-	 *
-	 * @return array<string,mixed> The newly-created reversal record.
-	 *
-	 * @throws InvalidArgumentException|RuntimeException
-	 *
-	 * @spec exclude Structural contract, no functional requirement.
-	 */
-	public function reverseTransaction(string $administrationId, string $transactionId, string $reason): array;
+	public function getTransaction(string $administrationId, string $transactionId): ?array;
 }//end interface

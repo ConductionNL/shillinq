@@ -5766,32 +5766,6 @@
                         "$ref": "#/components/responses/Problem401"
                     }
                 }
-            },
-            "post": {
-                "operationId": "wbso-document-api-create",
-                "summary": "POST /api/v1/documents (bookkeeper or admin)",
-                "description": "POST /api/v1/documents (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-document-api"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
             }
         },
         "/documents/{id}": {
@@ -5808,87 +5782,6 @@
                         "in": "path",
                         "required": true,
                         "description": "Document id or documentNumber.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/documents/{id}/archive": {
-            "post": {
-                "operationId": "wbso-document-api-archive",
-                "summary": "POST /api/v1/documents/{id}/archive (auditor / admin)",
-                "description": "POST /api/v1/documents/{id}/archive (auditor / admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-document-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Document id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/documents/{id}/file": {
-            "post": {
-                "operationId": "wbso-document-api-file",
-                "summary": "POST /api/v1/documents/{id}/file (bookkeeper or admin)",
-                "description": "POST /api/v1/documents/{id}/file (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-document-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Document id.",
                         "schema": {
                             "type": "string"
                         }
@@ -13908,32 +13801,6 @@
                         "$ref": "#/components/responses/Problem401"
                     }
                 }
-            },
-            "post": {
-                "operationId": "wbso-transaction-api-create",
-                "summary": "POST /api/v1/transactions (bookkeeper or admin)",
-                "description": "POST /api/v1/transactions (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-transaction-api"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
             }
         },
         "/transactions/{id}": {
@@ -13950,84 +13817,6 @@
                         "in": "path",
                         "required": true,
                         "description": "Transaction id or transactionNumber.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/transactions/{id}/post": {
-            "post": {
-                "operationId": "wbso-transaction-api-post",
-                "summary": "POST /api/v1/transactions/{id}/post (bookkeeper or admin)",
-                "description": "POST /api/v1/transactions/{id}/post (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-transaction-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Transaction id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/transactions/{id}/reverse": {
-            "post": {
-                "operationId": "wbso-transaction-api-reverse",
-                "summary": "POST /api/v1/transactions/{id}/reverse (admin only)",
-                "description": "POST /api/v1/transactions/{id}/reverse (admin only). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-transaction-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Transaction id.",
                         "schema": {
                             "type": "string"
                         }
