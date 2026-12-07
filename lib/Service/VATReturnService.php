@@ -983,7 +983,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
 	public function findReturn(string $returnId): ?array {
-		$found = ObjectIdentifier::findScoped(
+		$found = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->register())->setSchema('BtwAangifte'),
 			id: $returnId
 		);
