@@ -128,7 +128,7 @@
 						</li>
 						<li data-testid="bsw-unmatched">
 							{{ result.unmatchedCount }}
-							{{ t('shillinq', 'unmatched — require manual review') }}
+							{{ t('shillinq', 'unmatched: require manual review') }}
 						</li>
 					</ul>
 				</template>

@@ -142,7 +142,7 @@ describe('PaymentRunReconcileModal rendered by the server', () => {
 		const html = flat(view.html)
 		expect(html).toContain('Selected: camt.xml')
 		expect(html).toContain('class="prr__result--ok prr__result"')
-		expect(html).toContain('Reconciled — all lines matched.')
+		expect(html).toContain('Reconciled: all lines matched.')
 		expect(view.standIns('NcButton')[1].disabled).toBe(false)
 	})
 
@@ -155,7 +155,7 @@ describe('PaymentRunReconcileModal rendered by the server', () => {
 		const html = flat(view.html)
 		expect(html).toContain('class="prr__result--warn prr__result"')
 		expect(html).toContain('2 of 5 lines unmatched')
-		expect(html).not.toContain('Reconciled — all lines matched.')
+		expect(html).not.toContain('Reconciled: all lines matched.')
 	})
 
 	describe('reading the chosen file', () => {

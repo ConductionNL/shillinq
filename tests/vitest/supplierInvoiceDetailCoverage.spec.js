@@ -158,7 +158,7 @@ describe('SupplierInvoiceDetail loading', () => {
 			invoice: { ...invoice, lines: [], isLastInvoice: true, sourceFormat: 'other', ocrConfidenceScore: null, ublSourceUri: '', totalExclVat: null },
 		})
 
-		expect(html).toContain('No match yet — awaiting the matching engine.')
+		expect(html).toContain('No match yet: awaiting the matching engine.')
 		expect(html).toContain('Marked as the last invoice of its order. The commitment is closed.')
 		expect(html).not.toContain('data-testid="si-detail-ocr"')
 		expect(html).not.toContain('data-testid="si-detail-provenance"')
