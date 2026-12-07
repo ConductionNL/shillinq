@@ -1574,7 +1574,87 @@
         "Everything Reporting & Compliance has already produced.": "Allt sem Skýrslugerð og regluvarsla hefur þegar búið til.",
         "What retention destroyed, and when.": "Hvað varðveislan eyddi og hvenær.",
         "Marketplace": "Verslun",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Settu upp skrár, skemu og flæði sem aðrar stofnanir hafa birt."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Settu upp skrár, skemu og flæði sem aðrar stofnanir hafa birt.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "{count} tími var skipulagður í röðinni.",
+            "{count} tímar voru skipulagðir í röðinni."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "{count} tíma var sleppt því hann er utan opnunartíma eða þegar bókaður.",
+            "{count} tímum var sleppt því þeir eru utan opnunartíma eða þegar bókaðir."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Flyt inn {count} færslu",
+            "Flyt inn {count} færslur"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} drög að runu, samtals EUR {total}.",
+            "{count} drög að runum, samtals EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} innheimta, EUR {total}",
+            "{scheme} {sequenceType}: {count} innheimtur, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} liður flokkaður.",
+            "{count} liðir flokkaðir."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} liður valinn.",
+            "{count} liðir valdir."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Bóka {count} mánuð",
+            "Bóka {count} mánuði"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Afskriftir bókaðar fyrir {count} mánuð.",
+            "Afskriftir bókaðar fyrir {count} mánuði."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} álestur metinn.",
+            "{count} álestrar metnir."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} lína til að flytja inn.",
+            "{count} línur til að flytja inn."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "%n lína valin, verður að einum reikningsdrögum",
+            "%n línur valdar, verða að einum reikningsdrögum"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} reikningur · númeraður án eyðna",
+            "{total} reikningar · númeraðir án eyðna"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} innkaupareikningur",
+            "{total} innkaupareikningar"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} losun, samtals EUR {total}",
+            "{count} losanir, samtals EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Línunni er dreift á {count} tímabil. Næturlokunin losar hvert tímabil eftir að því lýkur.",
+            "Línunni er dreift á {count} tímabil. Næturlokunin losar hvert tímabil eftir að því lýkur."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} reikningur er í sendingu. Þú færð tilkynningu þegar runan er tilbúin.",
+            "{count} reikningar eru í sendingu. Þú færð tilkynningu þegar runan er tilbúin."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Drög að skýrslu {period}: {count} lína, samtals EUR {total}.",
+            "Drög að skýrslu {period}: {count} línur, samtals EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} klukkustund",
+            "{date} {person}: {hours} klukkustundir"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} klukkustund á EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} klukkustundir á EUR {rate}, EUR {amount}"
+        ]
     },
     "plurals": null
 }
