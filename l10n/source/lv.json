@@ -1553,9 +1553,9 @@
         "Cashflow": "Naudas plūsma",
         "Billable hours": "Apmaksājamās stundas",
         "_%n invoice outstanding_::_%n invoices outstanding_": [
-            "1 rēķins nav apmaksāts",
-            "%n rēķini nav apmaksāti",
-            "%n rēķinu nav apmaksāts"
+            "%n rēķinu nav apmaksāts",
+            "%n rēķins nav apmaksāts",
+            "%n rēķini nav apmaksāti"
         ],
         "Reports": "Pārskati",
         "Pick a report to open it.": "Izvēlieties pārskatu, lai to atvērtu.",
@@ -1575,7 +1575,108 @@
         "Everything Reporting & Compliance has already produced.": "Viss, ko Pārskatu sniegšana un atbilstība jau ir sagatavojusi.",
         "What retention destroyed, and when.": "Ko glabāšana iznīcināja un kad.",
         "Marketplace": "Veikals",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instalējiet reģistrus, shēmas un plūsmas, ko publicējušas citas organizācijas."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Instalējiet reģistrus, shēmas un plūsmas, ko publicējušas citas organizācijas.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "Sērijā ieplānots {count} tikšanos.",
+            "Sērijā ieplānota {count} tikšanās.",
+            "Sērijā ieplānotas {count} tikšanās."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "Izlaists {count} laiku, jo tie ir ārpus darba laika vai jau rezervēti.",
+            "Izlaists {count} laiks, jo tas ir ārpus darba laika vai jau rezervēts.",
+            "Izlaisti {count} laiki, jo tie ir ārpus darba laika vai jau rezervēti."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Importē {count} darījumu",
+            "Importē {count} darījumu",
+            "Importē {count} darījumus"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} melnraksta pakešu, kopā EUR {total}.",
+            "{count} melnraksta pakete, kopā EUR {total}.",
+            "{count} melnraksta paketes, kopā EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} iekasējumu, EUR {total}",
+            "{scheme} {sequenceType}: {count} iekasējums, EUR {total}",
+            "{scheme} {sequenceType}: {count} iekasējumi, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "Klasificēts {count} ierakstu.",
+            "Klasificēts {count} ieraksts.",
+            "Klasificēti {count} ieraksti."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "Atlasīts {count} ierakstu.",
+            "Atlasīts {count} ieraksts.",
+            "Atlasīti {count} ieraksti."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Grāmatot {count} mēnešus",
+            "Grāmatot {count} mēnesi",
+            "Grāmatot {count} mēnešus"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Nolietojums iegrāmatots par {count} mēnešiem.",
+            "Nolietojums iegrāmatots par {count} mēnesi.",
+            "Nolietojums iegrāmatots par {count} mēnešiem."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "Novērtēts {count} rādījumu.",
+            "Novērtēts {count} rādījums.",
+            "Novērtēti {count} rādījumi."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} rindu importēšanai.",
+            "{count} rinda importēšanai.",
+            "{count} rindas importēšanai."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "Izvēlēts %n rindu, no tām būs viens melnraksta rēķins",
+            "Izvēlēta %n rinda, no tās būs viens melnraksta rēķins",
+            "Izvēlētas %n rindas, no tām būs viens melnraksta rēķins"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} rēķinu · numurēti bez pārtraukumiem",
+            "{total} rēķins · numurēts bez pārtraukumiem",
+            "{total} rēķini · numurēti bez pārtraukumiem"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} pirkuma rēķinu",
+            "{total} pirkuma rēķins",
+            "{total} pirkuma rēķini"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} atbrīvojumu, kopā EUR {total}",
+            "{count} atbrīvojums, kopā EUR {total}",
+            "{count} atbrīvojumi, kopā EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Rinda sadalīta {count} periodiem. Nakts slēgšana atbrīvo katru periodu pēc tā beigām.",
+            "Rinda sadalīta {count} periodam. Nakts slēgšana atbrīvo katru periodu pēc tā beigām.",
+            "Rinda sadalīta {count} periodiem. Nakts slēgšana atbrīvo katru periodu pēc tā beigām."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "Tiek sūtīts {count} rēķinu. Saņemsi paziņojumu, kad pakete būs gatava.",
+            "Tiek sūtīts {count} rēķins. Saņemsi paziņojumu, kad pakete būs gatava.",
+            "Tiek sūtīti {count} rēķini. Saņemsi paziņojumu, kad pakete būs gatava."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Deklarācijas melnraksts {period}: {count} rindu, kopā EUR {total}.",
+            "Deklarācijas melnraksts {period}: {count} rinda, kopā EUR {total}.",
+            "Deklarācijas melnraksts {period}: {count} rindas, kopā EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} stundu",
+            "{date} {person}: {hours} stunda",
+            "{date} {person}: {hours} stundas"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} stundu pa EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} stunda pa EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} stundas pa EUR {rate}, EUR {amount}"
+        ]
     },
-    "plurals": null
+    "plurals": null,
+    "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 }
