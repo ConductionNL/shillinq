@@ -33,6 +33,7 @@ namespace OCA\Shillinq\Controller;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AansluitingServiceInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -283,7 +284,8 @@ class AansluitingController extends Controller {
 	}//end validateId()
 
 	/**
-	 * Execute a service call, mapping any failure to a 500 without leaking a trace.
+	 * Execute a service call: an unknown id is a 404, any other failure a 500
+	 * without leaking a trace.
 	 *
 	 * @param string $action Human action label for the error log.
 	 * @param callable():array $compute The service call to run.
@@ -294,6 +296,8 @@ class AansluitingController extends Controller {
 	private function run(string $action, callable $compute, array $context): JSONResponse {
 		try {
 			$result = $compute();
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'AansluitingController: failed to ' . $action,

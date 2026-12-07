@@ -32,6 +32,7 @@ use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\WbsoAccountServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 
 /**
@@ -70,13 +71,18 @@ class WbsoAccountService implements WbsoAccountServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope (server-resolved).
 	 *
-	 * @return array<int,array<string,mixed>>
+	 * @return array<int,array<string,mixed>> The accounts as payload arrays.
+	 *
+	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
 	 */
 	public function getAccountsByAdministration(string $administrationId): array {
-		return $this->objectService
-			->setRegister($this->register())
-			->setSchema('Account')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+		// findAll() hands back entities; every reader here reads fields by key.
+		return ObjectRows::all(
+			rows: $this->objectService
+				->setRegister($this->register())
+				->setSchema('Account')
+				->findAll(['filters' => ['administrationId' => $administrationId]])
+		);
 
 	}//end getAccountsByAdministration()
 
