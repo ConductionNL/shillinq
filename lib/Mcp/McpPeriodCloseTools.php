@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use Throwable;
  * which state may move where, the reopen reason) stays in the service, so the
  * tool refuses exactly where its REST twin does.
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 class McpPeriodCloseTools {
 
@@ -69,7 +69,7 @@ class McpPeriodCloseTools {
 	 *
 	 * @return array<string, mixed> `{period}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function status(array $args): array {
 		$refusal = $this->gate->refusal(administrationId: (string)$args['administrationId'], notFound: self::NOT_FOUND);
@@ -104,7 +104,7 @@ class McpPeriodCloseTools {
 	 *
 	 * @return array<string, mixed> `{period}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function start(array $args): array {
 		return $this->transition(
@@ -125,7 +125,7 @@ class McpPeriodCloseTools {
 	 *
 	 * @return array<string, mixed> `{period}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function close(array $args): array {
 		return $this->transition(
@@ -146,7 +146,7 @@ class McpPeriodCloseTools {
 	 *
 	 * @return array<string, mixed> `{period}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function reopen(array $args): array {
 		$closeReason = trim((string)($args['closeReason'] ?? ''));

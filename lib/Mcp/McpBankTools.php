@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -43,7 +43,7 @@ use Throwable;
  * Both act on the administration the call names, behind the gate: the import
  * lands there, and a reconciliation is resolved only when it belongs to it.
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 class McpBankTools {
 
@@ -86,7 +86,7 @@ class McpBankTools {
 	 *
 	 * @return array<string, mixed> `{statementId, transactionCount, matchedCount, unmatchedCount}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function importStatement(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -139,7 +139,7 @@ class McpBankTools {
 	 *
 	 * @return array<string, mixed> `{applied, failed}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function resolve(array $args): array {
 		$administrationId = (string)$args['administrationId'];

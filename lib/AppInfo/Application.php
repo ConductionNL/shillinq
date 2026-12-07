@@ -189,7 +189,7 @@ class Application extends App implements IBootstrap {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private function registerMcpToolProvider(IRegistrationContext $context): void {
 		$mcpEvent = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
