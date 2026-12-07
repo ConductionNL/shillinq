@@ -996,8 +996,8 @@ class PortalContributionProvider {
 	];
 
 	/**
-	 * The resident's and the business's manifest: no collections and no pages,
-	 * only the leges payment step of a portal journey (leges-at-intake 2.2).
+	 * The resident's and the business's manifest: the leges payment step of a
+	 * portal journey and the page where that leges is paid (leges-at-intake 2.2).
 	 *
 	 * `journeyPaymentStep` is an endpoint row action attached to the case
 	 * collection of dossiq (portaliq REQ-WJE-004): portaliq's site asks it for
@@ -1010,7 +1010,36 @@ class PortalContributionProvider {
 	 */
 	private const APPLICANT_MANIFEST = [
 		'label' => 'Fees',
-		'collections' => [],
+		// The leges the resident's or business's own applications raised,
+		// scoped by the request's portalSubject against the subject itself
+		// (no scopeClaim: the scope value is the subjectRef, as on the case).
+		// A required fee blocks the journey until it is paid here, from the
+		// row with pay-request.
+		'collections' => [
+			[
+				'id' => 'feePayments',
+				'register' => 'shillinq',
+				'schema' => 'PaymentRequest',
+				'scopeField' => 'portalSubject',
+				'label' => 'Payments',
+				'listable' => true,
+				'rowAction' => 'pay-request',
+				'fields' => self::REQUEST_PAYMENT_FIELDS,
+				'columns' => [
+					[
+						'field' => 'description',
+						'label' => 'What for',
+						'render' => 'text',
+					],
+					self::AMOUNT_COLUMN,
+					self::STATE_COLUMN,
+				],
+				'detail' => [
+					'layout' => 'card',
+					'fields' => self::REQUEST_PAYMENT_FIELDS,
+				],
+			],
+		],
 		'actions' => [
 			[
 				'id' => 'journeyPaymentStep',
@@ -1025,6 +1054,22 @@ class PortalContributionProvider {
 				'attachTo' => [
 					'app' => 'dossiq',
 					'schema' => 'case',
+				],
+			],
+			// The row action of feePayments: portaliq forwards the proven row
+			// id, only while the request is pending; shillinq pays it only
+			// when its portalSubject is the asserted subject.
+			[
+				'id' => 'pay-request',
+				'label' => 'Pay now',
+				'type' => 'endpoint-forward',
+				'endpoint' => '/apps/shillinq/api/portal/payments/initiate',
+				'method' => 'POST',
+				'minTrust' => 'low',
+				'rowField' => 'paymentRequestId',
+				'rowWhen' => [
+					'field' => 'state',
+					'in' => ['pending'],
 				],
 			],
 		],

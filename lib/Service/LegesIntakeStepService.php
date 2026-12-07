@@ -221,6 +221,12 @@ final class LegesIntakeStepService {
 			$context['debtor'] = $object['debtor'];
 		}
 
+		if (is_string($object['portalSubject'] ?? null) === true && trim($object['portalSubject']) !== '') {
+			// The resident or business who applied through the portal: their
+			// portal lists and pays the request by it, as it lists the case.
+			$context['portalSubject'] = trim($object['portalSubject']);
+		}
+
 		return $this->decide(context: $context, schedule: $schedule);
 	}//end decideForObject()
 
@@ -332,6 +338,10 @@ final class LegesIntakeStepService {
 
 		if (isset($context['debtor']) === true && is_array($context['debtor']) === true) {
 			$request['debtor'] = $context['debtor'];
+		}
+
+		if (isset($context['portalSubject']) === true && is_string($context['portalSubject']) === true) {
+			$request['portalSubject'] = $context['portalSubject'];
 		}
 
 		// The customer portal lists a request without an invoice by its

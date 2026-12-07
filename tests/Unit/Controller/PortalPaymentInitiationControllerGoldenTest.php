@@ -160,6 +160,29 @@ class PortalPaymentInitiationControllerGoldenTest extends TestCase {
 	}//end testTargets()
 
 	/**
+	 * A resident or business pays a payment request (the leges their own
+	 * application raised) and is refused an invoice before the session starts
+	 * (leges-at-intake 2.2).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testApplicantsPayOnlyARequest(): void {
+		foreach (['citizen', 'business'] as $audience) {
+			$this->calls = [];
+			$paid        = $this->initiate(params: ['paymentRequestId' => 'r1'], setup: ['claims' => ['audience' => $audience, 'sub' => 's3']]);
+			self::assertSame(expected: [200, ['checkoutUrl' => 'https://pay/1']], actual: $paid, message: $audience);
+			self::assertSame(expected: array_merge(self::reads(), [['initiateForRequest', 's3', 'r1']]), actual: $this->calls, message: $audience);
+
+			$this->calls = [];
+			$invoice     = $this->initiate(params: ['invoiceId' => 'i1'], setup: ['claims' => ['audience' => $audience, 'sub' => 's3']]);
+			self::assertSame(expected: [403, ['error' => 'forbidden']], actual: $invoice, message: $audience);
+			self::assertSame(expected: self::reads(), actual: $this->calls, message: $audience);
+		}
+	}//end testApplicantsPayOnlyARequest()
+
+	/**
 	 * Every session outcome maps to its answer; a failure is a logged 502.
 	 *
 	 * @return void

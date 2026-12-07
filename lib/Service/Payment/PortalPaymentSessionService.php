@@ -118,6 +118,16 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	private const PAYING_AUDIENCES = ['customer', 'parent', 'employer'];
 
 	/**
+	 * The audiences that pay only the leges their own portal application
+	 * raised: residents and businesses. They have no customer; a request is
+	 * theirs by its `portalSubject` (leges-at-intake 2.2), and they never pay
+	 * an invoice through this flow.
+	 *
+	 * @var array<int, string>
+	 */
+	private const APPLICANT_AUDIENCES = ['citizen', 'business'];
+
+	/**
 	 * The webhook route name (shillinq.paymentRequestWebhook.handle) — an
 	 * absolute URL is built from it for the PSP's async callback.
 	 */
@@ -319,7 +329,7 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 			return PortalPaymentSessionResult::forbidden();
 		}
 
-		if (in_array((string)($claims['audience'] ?? ''), self::PAYING_AUDIENCES, true) === false) {
+		if (self::mayPay(audience: (string)($claims['audience'] ?? ''), kind: $target->kind) === false) {
 			return PortalPaymentSessionResult::forbidden();
 		}
 
@@ -331,6 +341,25 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 		$lookup = new PaymentTargetLookup(objectService: $objectService, targetId: $targetId, kind: $target->kind);
 		return $this->initiationChain(claims: $claims, lookup: $lookup);
 	}//end openSession()
+
+	/**
+	 * Whether the audience may pay this kind of target: a paying audience any
+	 * target, a resident or business only a payment request.
+	 *
+	 * @param string $audience The verified audience.
+	 * @param string $kind The target kind.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	private static function mayPay(string $audience, string $kind): bool {
+		if (in_array($audience, self::PAYING_AUDIENCES, true) === true) {
+			return true;
+		}
+
+		return $kind === PortalPaymentTarget::REQUEST && in_array($audience, self::APPLICANT_AUDIENCES, true) === true;
+	}//end mayPay()
 
 	/**
 	 * OpenRegister's object service; null (logged) when it cannot be resolved.
@@ -408,6 +437,10 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 	private function preparedFor(array $claims, PaymentTargetLookup $lookup): ?array {
 		if ((string)($claims['audience'] ?? '') === 'employer') {
 			return $this->preparedForCompany(claims: $claims, lookup: $lookup);
+		}
+
+		if (in_array((string)($claims['audience'] ?? ''), self::APPLICANT_AUDIENCES, true) === true) {
+			return $this->prepareApplicantRequest(lookup: $lookup, subjectRef: (string)($claims['sub'] ?? ''));
 		}
 
 		$customerMasterId = $this->subjects->customerMasterId(
@@ -514,6 +547,37 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 			'session' => $this->requestSession(request: $request),
 		];
 	}//end prepareRequest()
+
+	/**
+	 * A resident's or business's own pending leges request without an
+	 * invoice: its `portalSubject` is the verified subject. Anything else is
+	 * the same null, so a forward never pays another applicant's request.
+	 *
+	 * @param PaymentTargetLookup $lookup The target lookup (the opaque payment request id).
+	 * @param string $subjectRef The verified assertion's `sub`.
+	 *
+	 * @return array{request: array<string, mixed>, session: PaymentSessionRequest}|null Null when not payable by this subject.
+	 *
+	 * @throws RuntimeException When the request carries no chargeable amount.
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	private function prepareApplicantRequest(PaymentTargetLookup $lookup, string $subjectRef): ?array {
+		$request = $this->loadPaymentRequest(lookup: $lookup);
+		if ($request === null
+			|| $subjectRef === ''
+			|| (string)($request['portalSubject'] ?? '') !== $subjectRef
+			|| (string)($request['invoiceReference'] ?? '') !== ''
+			|| (string)($request['state'] ?? '') !== 'pending'
+		) {
+			return null;
+		}
+
+		return [
+			'request' => $request,
+			'session' => $this->requestSession(request: $request),
+		];
+	}//end prepareApplicantRequest()
 
 	/**
 	 * Load the target payment request, with its id.

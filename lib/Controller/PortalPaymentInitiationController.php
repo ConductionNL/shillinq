@@ -70,6 +70,14 @@ class PortalPaymentInitiationController extends Controller {
 	private const PAYING_AUDIENCES = ['customer', 'parent', 'employer'];
 
 	/**
+	 * Residents and businesses: they pay only a payment request, the leges
+	 * their own portal application raised (leges-at-intake 2.2).
+	 *
+	 * @var array<int, string>
+	 */
+	private const APPLICANT_AUDIENCES = ['citizen', 'business'];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request The request object.
@@ -140,12 +148,21 @@ class PortalPaymentInitiationController extends Controller {
 			return new JSONResponse(['error' => 'unauthorized'], Http::STATUS_UNAUTHORIZED);
 		}
 
-		// 2. Audience gate — before any OpenRegister read (REQ-SPPI-002).
-		if (in_array((string)($claims['audience'] ?? ''), self::PAYING_AUDIENCES, true) === false) {
+		// 2. Audience gate — before any OpenRegister read (REQ-SPPI-002). A
+		// resident or business pays only a payment request: the leges their
+		// own application raised (leges-at-intake 2.2).
+		$audience  = (string)($claims['audience'] ?? '');
+		$applicant = in_array($audience, self::APPLICANT_AUDIENCES, true);
+		if ($applicant === false && in_array($audience, self::PAYING_AUDIENCES, true) === false) {
 			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
 		}
 
-		return $this->sessionAnswer(claims: $claims, target: $this->target());
+		$target = $this->target();
+		if ($applicant === true && $target[0] !== 'request') {
+			return new JSONResponse(['error' => 'forbidden'], Http::STATUS_FORBIDDEN);
+		}
+
+		return $this->sessionAnswer(claims: $claims, target: $target);
 	}//end initiate()
 
 	/**

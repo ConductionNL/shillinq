@@ -1018,6 +1018,49 @@ final class PortalPaymentSessionServiceTest extends TestCase {
 	}//end testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable()
 
 	/**
+	 * A resident or business pays the pending leges request their own portal
+	 * application raised: it is theirs by its portalSubject, not by a
+	 * customer. Another applicant's request, one on an invoice, a paid one and
+	 * an invoice target are forbidden without a provider call
+	 * (leges-at-intake 2.2).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAnApplicantPaysOnlyTheLegesTheirOwnApplicationRaised(): void {
+		$own = ['subjectKind' => 'object', 'requestType' => 'leges', 'amount' => 245.0, 'currency' => 'EUR', 'state' => 'pending', 'description' => 'Leges bouwvergunning', 'portalSubject' => self::SUBJECT_REF];
+		$this->objectService->data['shillinq']['PaymentRequest'] = [
+			$own + ['id' => 'pr-mine'],
+			array_merge($own, ['id' => 'pr-other', 'portalSubject' => '10000000-0000-0000-0000-000000000009']),
+			array_merge($own, ['id' => 'pr-none', 'portalSubject' => '']),
+			array_merge($own, ['id' => 'pr-invoice', 'invoiceReference' => self::INVOICE_ID]),
+			array_merge($own, ['id' => 'pr-paid', 'state' => 'authorized']),
+		];
+		$this->provider->expects($this->exactly(2))->method('createSession')->willReturn(
+			new PaymentSessionResult(dormant: false, checkoutUrl: 'https://mollie.example/checkout/tr_7', paymentIntentId: 'tr_7')
+		);
+		$service = $this->makeService();
+
+		foreach (['citizen', 'business'] as $audience) {
+			$result = $service->initiateForRequest(claims: $this->claims(['audience' => $audience]), target: 'pr-mine');
+			self::assertSame('ok', $result->status, $audience);
+			self::assertSame('https://mollie.example/checkout/tr_7', $result->checkoutUrl, $audience);
+
+			foreach (['pr-other', 'pr-none', 'pr-invoice', 'pr-paid', 'pr-missing'] as $target) {
+				self::assertSame('forbidden', $service->initiateForRequest(claims: $this->claims(['audience' => $audience]), target: $target)->status, $audience . ' ' . $target);
+			}
+
+			self::assertSame('forbidden', $service->initiateForRequest(claims: $this->claims(['audience' => $audience, 'sub' => '']), target: 'pr-mine')->status, $audience);
+			self::assertSame('forbidden', $service->initiate(claims: $this->claims(['audience' => $audience]), target: self::INVOICE_ID)->status, $audience);
+		}
+
+		self::assertCount(2, $this->objectService->saved);
+		self::assertSame('pr-mine', $this->objectService->saved[0]['uuid']);
+		self::assertSame('tr_7', $this->objectService->saved[0]['object']['paymentIntentId']);
+	}//end testAnApplicantPaysOnlyTheLegesTheirOwnApplicationRaised()
+
+	/**
 	 * Pins every field of the session a request without an invoice opens:
 	 * the default description when it has none, the currency default, the
 	 * URLs and the metadata; a string amount is charged as a number.
