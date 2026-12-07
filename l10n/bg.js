@@ -1572,7 +1572,27 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Всичко, което Отчетност и съответствие вече е произвело.",
         "What retention destroyed, and when.": "Какво е унищожило съхранението и кога.",
         "Marketplace": "Магазин",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Инсталирайте регистри, схеми и потоци, публикувани от други организации."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Инсталирайте регистри, схеми и потоци, публикувани от други организации.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": ["В серията е планирана {count} среща.","В серията са планирани {count} срещи."],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": ["Пропуснат е {count} час, защото е извън работното време или вече е зает.","Пропуснати са {count} часа, защото са извън работното време или вече са заети."],
+        "_Importing {count} transaction_::_Importing {count} transactions_": ["Импортиране на {count} транзакция","Импортиране на {count} транзакции"],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": ["{count} чернова партида, общо EUR {total}.","{count} чернови партиди, общо EUR {total}."],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": ["{scheme} {sequenceType}: {count} събиране, EUR {total}","{scheme} {sequenceType}: {count} събирания, EUR {total}"],
+        "_{count} item classified._::_{count} items classified._": ["Класифицирана е {count} позиция.","Класифицирани са {count} позиции."],
+        "_{count} item selected._::_{count} items selected._": ["Избрана е {count} позиция.","Избрани са {count} позиции."],
+        "_Post {count} month_::_Post {count} months_": ["Осчетоводяване на {count} месец","Осчетоводяване на {count} месеца"],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": ["Осчетоводена е амортизация за {count} месец.","Осчетоводена е амортизация за {count} месеца."],
+        "_{count} reading rated._::_{count} readings rated._": ["Оценено е {count} показание.","Оценени са {count} показания."],
+        "_{count} row to import._::_{count} rows to import._": ["{count} ред за импортиране.","{count} реда за импортиране."],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": ["Избран е %n ред, става една чернова фактура","Избрани са %n реда, стават една чернова фактура"],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": ["{total} фактура · номерирана без пропуски","{total} фактури · номерирани без пропуски"],
+        "_{total} purchase invoice_::_{total} purchase invoices_": ["{total} входяща фактура","{total} входящи фактури"],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": ["{count} освобождаване, общо EUR {total}","{count} освобождавания, общо EUR {total}"],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": ["Редът е разпределен в {count} период. Нощното приключване освобождава всеки период след края му.","Редът е разпределен в {count} периода. Нощното приключване освобождава всеки период след края му."],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Изпраща се {count} фактура. Ще получите известие, когато партидата е готова.","Изпращат се {count} фактури. Ще получите известие, когато партидата е готова."],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Чернова на декларация {period}: {count} ред, общо EUR {total}.","Чернова на декларация {period}: {count} реда, общо EUR {total}."],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа"],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}"]
     },
     "nplurals=2; plural=(n != 1);"
 )
