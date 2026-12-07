@@ -29,6 +29,12 @@ const csv = [
 const PLANS = '/index.php/apps/openregister/api/objects/shillinq/UsageRatePlan'
 
 test.describe('sales-usage-billing', () => {
+	// The three steps build on each other (import, rate, bill) for one
+	// customer. A failure restarts the worker, which evaluates CUSTOMER again,
+	// so the later steps would look for a customer without readings: serial
+	// mode stops at the first red instead of reporting two follow-up reds.
+	test.describe.configure({ mode: 'serial' })
+
 	// The shipped rate plans sit in the demo administration, so the import
 	// finds no plan for the active one. Rating needs a storage_gb plan there:
 	// a flat 12 cents per GB, which prices 250 GB at EUR 30.00.
@@ -95,7 +101,8 @@ test.describe('sales-usage-billing', () => {
 		await expect(reading.getByRole('checkbox').first()).toBeChecked()
 		await page.getByRole('button', { name: 'Rate readings' }).click()
 
-		await expect(page.getByText('1 readings rated.').first()).toBeVisible()
+		// The outcome is plural-aware (n()): one reading reads "1 reading rated.".
+		await expect(page.getByText('1 reading rated.').first()).toBeVisible()
 		await expect(reading).toContainText('30.00')
 	})
 
