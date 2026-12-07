@@ -24,7 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Listener\Registration;
 
+use OCA\Shillinq\Kernel\Contracts\RequisitionConversionGuardInterface;
 use OCA\Shillinq\Lifecycle\CommitmentGuardServices;
+use OCA\Shillinq\Lifecycle\RequisitionConversionTransitionGuard;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 
 /**
@@ -47,6 +49,15 @@ final class GuardTagServices {
 		(new CommitmentGuardServices())->register(context: $context);
 		(new ImportBatchServices())->register(context: $context);
 		(new AdministrationConfigGuardServices())->register(context: $context);
+		// The Requisition schema's convertToPO guard judges the STORED requisition
+		// (the incoming data already says `converted`), so it is not one of
+		// RequiresGuardRegistration's adapters, which pass the incoming data.
+		$context->registerService(
+			'OCA\Shillinq\Lifecycle\RequisitionConversionGuard::canConvert',
+			static fn ($c): RequisitionConversionTransitionGuard => new RequisitionConversionTransitionGuard(
+				guard: $c->get(RequisitionConversionGuardInterface::class)
+			)
+		);
 
 	}//end register()
 }//end class

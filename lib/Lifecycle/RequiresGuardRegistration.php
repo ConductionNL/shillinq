@@ -146,7 +146,6 @@ final class RequiresGuardRegistration {
 		'OCA\Shillinq\Lifecycle\RechtmatigheidGuard::canResolveBevinding',
 		'OCA\Shillinq\Lifecycle\RechtmatigheidGuard::canVaststellenParagraaf',
 		'OCA\Shillinq\Lifecycle\RepostingEligibilityGuard::canRepost',
-		'OCA\Shillinq\Lifecycle\RequisitionConversionGuard::canConvert',
 		'OCA\Shillinq\Lifecycle\SegregatedLedgerGuard::canClose',
 		'OCA\Shillinq\Lifecycle\StatementParser::allLinesResolved',
 		'OCA\Shillinq\Lifecycle\StockMoveImmutabilityGuard::canCancel',

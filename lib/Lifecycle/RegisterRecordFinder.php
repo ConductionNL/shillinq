@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 
@@ -70,11 +71,8 @@ final class RegisterRecordFinder {
 			->setSchema(schema: $schema)
 			->findAll($config);
 
-		if (is_array($result) === false) {
-			return [];
-		}
-
-		return array_values($result);
+		// OpenRegister's findAll() hands back ObjectEntity rows; callers index them as arrays.
+		return ObjectRows::all(rows: $result);
 	}//end records()
 
 	/**

@@ -33,6 +33,7 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Kernel\Contracts\RequisitionConversionGuardInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -116,11 +117,13 @@ class RequisitionConversionGuard implements RequisitionConversionGuardInterface 
 				->setSchema(schema: $schema)
 				->findAll(['filters' => $filters, 'limit' => 1]);
 
-			if (is_array($result) === false || count($result) === 0) {
+			// OpenRegister's findAll() hands back ObjectEntity rows; read them as payload arrays.
+			$rows = ObjectRows::all(rows: $result);
+			if ($rows === []) {
 				return null;
 			}
 
-			return reset($result);
+			return $rows[0];
 		} catch (\Throwable $e) {
 			$this->logger->debug(
 				'RequisitionConversionGuard: schema lookup unavailable — treating as absent',
