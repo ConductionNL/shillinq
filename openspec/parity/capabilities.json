@@ -1446,7 +1446,7 @@
 			"odoo": "partial",
 			"built": {
 				"state": "specified",
-				"evidence": "RetentionRule records seeded by the setup 'seed' action (lib/Controller/SetupController.php:265 statutory retention rules); lib/BackgroundJob/DocumentArchiveCron.php (registered) archives WBSO Documents past seven years. But BewaartermijnenDashboard counts RetentionRule rows with daysUntilRetention_lt 90 (src/manifest.json), i.e. rules, not financial records due for destruction; BookkeepingDestructionReport is in menu-layout removals. Not built: the Retention periods dashboard counts RetentionRule rows with daysUntilRetention_lt 90, so no page lists the records due for destruction; the destruction report stays reachable as a card on Reporting & compliance (state set to specified, 12 Nov 2026).",
+				"evidence": "RetentionRule records seeded by the setup 'seed' action (lib/Controller/SetupController.php:265 statutory retention rules); But BewaartermijnenDashboard counts RetentionRule rows with daysUntilRetention_lt 90 (src/manifest.json), i.e. rules, not financial records due for destruction; BookkeepingDestructionReport is in menu-layout removals. Not built: the Retention periods dashboard counts RetentionRule rows with daysUntilRetention_lt 90, so no page lists the records due for destruction; the destruction report stays reachable as a card on Reporting & compliance (state set to specified, 12 Nov 2026).",
 				"reachedOn": "Bewaartermijnen /administratie/bewaartermijnen and BewaartermijnenDashboard (via menu Reporting & compliance > Retention periods / Retention periods dashboard)",
 				"owner": "ConductionNL/shillinq",
 				"change": "2026-06-14-bookkeeping-archiefwet-retention",

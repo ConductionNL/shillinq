@@ -151,7 +151,6 @@ Vrij en open source onder de EUPL-1.2-licentie.
              retention boundary. Fail-soft per record; idempotent via the
              schema's filed → archived lifecycle gate. Moved from
              lib/Cron/ by background-job-consolidation (ADR-069 D1). -->
-        <job>OCA\Shillinq\BackgroundJob\DocumentArchiveCron</job>
         <!-- bookkeeping-soft-close-flux Task 22: nightly continuous-close
              orchestrator. Daily-interval TimedJob; for every active
              Administration record, invokes SoftCloseExecutor::execute() for
