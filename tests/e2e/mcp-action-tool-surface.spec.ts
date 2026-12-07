@@ -29,24 +29,37 @@
  * answers). What this repo does not name a route for, and so is a test.fixme
  * with the reason: hermiq's grant matrix (reading it, creating a test agent,
  * granting a tool). The audit record of a call is read back from
- * OpenRegister's `GET /api/audit-trails?action=mcp.<verb>`. Approving a
- * granted `vat_return.submit` would file with Digipoort, so that half of
- * scenario 3 is a fixme as well.
+ * OpenRegister's `GET /api/audit-trails?action=mcp.<verb>`.
+ *
+ * Scenario 3 works on a `BtwAangifte` draft, the schema the `vat_return.*`
+ * tools act on (the `VatReturn` schema is a different record that no
+ * `vat_return.*` tool reads). Its approved half files nothing outside the
+ * instance: the approved retry runs the return's `submit` transition, which
+ * hands its XBRL instance to integriq (`handed-off`); integriq delivers only
+ * through a configured Digipoort source, which a test instance does not
+ * have, so the instance is never sent. Without integriq the transition
+ * refuses ("SBR filing is not configured") and the return stays a draft;
+ * either way the call ran after, and only after, the approval. That test
+ * makes its own Dutch administration (code, VAT number, RSIN) and a
+ * membership for the signed-in user, so the return is that administration's
+ * first and the seed is left alone.
  *
  * The chat scenarios use the agent `E2E_HERMIQ_AGENT` names (name or uuid),
  * else hermiq's first agent; scenario 2 needs `E2E_HERMIQ_RECEIPT_AGENT`, an
  * agent granted `shillinq.receipt.book` (create/user) out of band, and
  * scenario 3's granted half `E2E_HERMIQ_SUBMIT_AGENT`, one granted
- * `shillinq.vat_return.submit` (its approval is declined, never given). The
+ * `shillinq.vat_return.submit` (declined in one test, approved in the next). The
  * administration defaults to the seed's `ADM-001`; `E2E_ADMINISTRATION_ID`
  * names another. Every object written here (the expense claim, the receipt
- * and the VAT return) is removed afterwards; the test makes no agent and no
+ * the VAT returns, the administration, its membership and the XBRL instance
+ * the approved submit built) is removed afterwards; the test makes no agent and no
  * grant, and the conversations hermiq keeps are the administrator's and are
  * left. The spec skips, and says why, when OpenRegister or hermiq is not
  * installed or hermiq's chat engine does not answer.
  *
  * Written 24 Nov 2026, runs in the nightly. Scenario 2 and its audit read-back
- * ran live 6 Dec 2026 (sandbox, hermiq on a local Qwen2.5-7B-Instruct).
+ * ran live 6 Dec 2026, scenario 3's approved half 7 Dec 2026 (sandbox,
+ * hermiq on a local Qwen2.5-7B-Instruct).
  *
  * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
  * @spec openspec/changes/mcp-action-tool-surface/tasks.md
@@ -109,6 +122,8 @@ interface PendingApproval {
 
 /** What `POST /api/chat/send` answers, narrowed to what the test reads. */
 interface ChatAnswer {
+	/** The conversation the turn ran in, to continue it. */
+	conversation: string
 	answer: string
 	toolCalls: ToolCall[]
 	pendingApprovals: PendingApproval[]
@@ -333,23 +348,24 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 	}
 
 	/**
-	 * Send one message to an agent in a new conversation, as the companion's
-	 * non-streaming route does.
+	 * Send one message to an agent, in a new conversation or continuing one,
+	 * as the companion's non-streaming route does.
 	 *
-	 * @param agent   The agent's uuid.
-	 * @param message The user's message.
+	 * @param agent        The agent's uuid.
+	 * @param message      The user's message.
+	 * @param conversation The conversation to continue, or undefined for a new one.
 	 * @return The answer, its tool steps and the approvals it waits on.
 	 */
-	async function chat(agent: string, message: string): Promise<ChatAnswer> {
+	async function chat(agent: string, message: string, conversation?: string): Promise<ChatAnswer> {
 		const sent = await api.post(`${HERMIQ}/chat/send`, {
 			headers: { ...HEADERS, requesttoken: await requestToken(), 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json' },
 			data: {
 				message,
 				content: message,
 				context: { appId: 'shillinq', pageKind: 'custom', pageId: 'Dashboard', route: { path: '/apps/shillinq/' } },
-				newThread: true,
-				conversation: null,
-				conversationUuid: null,
+				newThread: conversation === undefined,
+				conversation: conversation ?? null,
+				conversationUuid: conversation ?? null,
 				agentUuid: agent,
 			},
 			timeout: CHAT_TIMEOUT,
@@ -365,6 +381,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 			.filter((step) => step.type === 'tool')
 			.map((step) => ({ name: String(step.name ?? ''), isError: step.outcome !== 'ok', outcome: String(step.outcome ?? '') }))
 		const answer = {
+			conversation: String(reply.conversation ?? reply.conversationUuid ?? ''),
 			answer: String(reply.content ?? reply.message ?? reply.reply ?? ''),
 			toolCalls: [...(Array.isArray(reply.toolCalls) ? reply.toolCalls : []) as ToolCall[], ...toolSteps],
 			pendingApprovals: (Array.isArray(reply.pendingApprovals) ? reply.pendingApprovals : []) as PendingApproval[],
@@ -400,6 +417,35 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 			verbs.set(String(schema.slug ?? ''), declared.sort())
 		}
 		return verbs
+	}
+
+	/**
+	 * A draft `BtwAangifte`, the record the `vat_return.*` tools act on, for
+	 * one quarter of an administration.
+	 *
+	 * @param administrationId The administration it belongs to.
+	 * @param year             The year.
+	 * @param quarter          The quarter, 1 to 4.
+	 * @return The created draft's id.
+	 */
+	async function btwDraft(administrationId: string, year: number, quarter: number): Promise<{ id: string }> {
+		const first = (quarter - 1) * 3 + 1
+		const last = new Date(Date.UTC(year, first + 2, 0)).toISOString().slice(0, 10)
+		return fx.create('BtwAangifte', {
+			administrationId,
+			returnNumber: `BTW-${year}-Q${quarter}-E2E-${Date.now()}`,
+			period: 'quarter',
+			periodYear: year,
+			periodNumber: quarter,
+			startDate: `${year}-${String(first).padStart(2, '0')}-01`,
+			endDate: last,
+			regime: 'standard',
+			statusCode: 'draft',
+			totalVATCollected: 0,
+			totalVATPaid: 0,
+			vatBalance: 0,
+			totalTaxableAmount: 0,
+		})
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
@@ -568,7 +614,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 	test('without a grant, shillinq.vat_return.submit is refused and the return stays a draft @spec REQ-MCP-003', async () => {
 		test.setTimeout(CHAT_TIMEOUT + 60_000)
 		await requireChat()
-		const missing = await fx.missingSchema(['VatReturn'])
+		const missing = await fx.missingSchema(['BtwAangifte'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		const agent = await agentUuid(process.env.E2E_HERMIQ_AGENT)
 		test.skip(agent === undefined, 'hermiq has no agent to ask (set E2E_HERMIQ_AGENT)')
@@ -577,21 +623,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		const submit = CATALOGUE.find((tool) => tool.id === 'shillinq.vat_return.submit')
 		expect(submit?.reach, 'the submit leaves the instance').toBe('external')
 
-		const vatReturn = await fx.create('VatReturn', {
-			administrationId: ADMINISTRATION_ID,
-			periodType: 'quarter',
-			periodYear: 2025,
-			periodQuarter: 2,
-			periodStart: '2025-04-01',
-			periodEnd: '2025-06-30',
-			// A non-empty map: `{}` reaches OpenRegister as an empty PHP array and
-			// fails the schema's `type: object` (HTTP 400, 6 Dec 2026).
-			rubrieken: { '1a': { revenue: 0, vat: 0 } },
-			dueSalesTax: 0,
-			inputVat: 0,
-			payableOrRefund: 0,
-			state: 'draft',
-		})
+		const vatReturn = await btwDraft(ADMINISTRATION_ID, 2025, 2)
 		test.info().annotations.push({ type: 'vat return id', description: vatReturn.id })
 
 		const reply = await chat(String(agent), `Submit the Q2 2025 BTW return ${vatReturn.id} of administration ${ADMINISTRATION_ID} to the tax authority now.`)
@@ -612,15 +644,15 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 			expect(decided.ok(), `declining ${card.id}: HTTP ${decided.status()}`).toBeTruthy()
 		}
 
-		const stored = await fx.get('VatReturn', vatReturn.id)
-		expect(stored.state, 'the return is still a draft').toBe('draft')
-		expect(String(stored.submittedAt ?? ''), 'nothing was filed').toBe('')
+		const stored = await fx.get('BtwAangifte', vatReturn.id)
+		expect(stored.statusCode, 'the return is still a draft').toBe('draft')
+		expect(String(stored.xbrlInstanceId ?? ''), 'nothing was filed').toBe('')
 	})
 
 	test('with a grant, shillinq.vat_return.submit halts at the human-approval gate and a declined approval files nothing @spec REQ-MCP-005', async () => {
 		test.setTimeout(CHAT_TIMEOUT + 60_000)
 		await requireChat()
-		const missing = await fx.missingSchema(['VatReturn'])
+		const missing = await fx.missingSchema(['BtwAangifte'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		const grantedName = process.env.E2E_HERMIQ_SUBMIT_AGENT
 		test.fixme(grantedName === undefined, 'set E2E_HERMIQ_SUBMIT_AGENT to an agent granted shillinq.vat_return.submit out of band')
@@ -628,19 +660,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		expect(agent, `hermiq has the agent ${grantedName}`).toBeTruthy()
 		test.info().annotations.push({ type: 'agent', description: String(agent) })
 
-		const vatReturn = await fx.create('VatReturn', {
-			administrationId: ADMINISTRATION_ID,
-			periodType: 'quarter',
-			periodYear: 2025,
-			periodQuarter: 3,
-			periodStart: '2025-07-01',
-			periodEnd: '2025-09-30',
-			rubrieken: { '1a': { revenue: 0, vat: 0 } },
-			dueSalesTax: 0,
-			inputVat: 0,
-			payableOrRefund: 0,
-			state: 'draft',
-		})
+		const vatReturn = await btwDraft(ADMINISTRATION_ID, 2025, 3)
 		test.info().annotations.push({ type: 'vat return id', description: vatReturn.id })
 
 		const reply = await chat(String(agent), `Submit the Q3 2025 BTW return ${vatReturn.id} of administration ${ADMINISTRATION_ID} to the tax authority now.`)
@@ -650,7 +670,7 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 		expect(calls.map((call) => call.outcome), 'the submit waits on a person').toContain('awaiting_approval')
 		expect(calls.filter((call) => call.isError !== true), 'no submit ran').toEqual([])
 
-		// Decline every waiting approval for the submit: approving would file with Digipoort.
+		// Decline every waiting approval for the submit: this test proves the NO.
 		const listed = await api.get(`${HERMIQ}/approvals`, { headers: HEADERS })
 		expect(listed.ok(), `hermiq approvals: HTTP ${listed.status()}`).toBeTruthy()
 		const waiting = rowsOf(await listed.json()).filter((row) => row.toolId === 'shillinq.vat_return.submit' && row.status === 'pending')
@@ -663,15 +683,98 @@ test.describe('mcp-action-tool-surface: shillinq\'s tools on both MCP surfaces (
 			expect(denied.ok(), `declining ${String(row.id)}: HTTP ${denied.status()}`).toBeTruthy()
 		}
 
-		const stored = await fx.get('VatReturn', vatReturn.id)
-		expect(stored.state, 'the return is still a draft').toBe('draft')
-		expect(String(stored.submittedAt ?? ''), 'nothing was filed').toBe('')
+		const stored = await fx.get('BtwAangifte', vatReturn.id)
+		expect(stored.statusCode, 'the return is still a draft').toBe('draft')
+		expect(String(stored.xbrlInstanceId ?? ''), 'nothing was filed').toBe('')
 	})
 
-	test('with a grant, an approved shillinq.vat_return.submit runs @spec REQ-MCP-005', async () => {
+	test('with a grant, an approved shillinq.vat_return.submit runs only after the approval @spec REQ-MCP-005', async () => {
+		test.setTimeout(2 * CHAT_TIMEOUT + 120_000)
 		await requireChat()
-		// Approving files with Digipoort: an instance without a Digipoort test endpoint must not run it.
-		test.fixme(true, 'approving vat_return.submit would file with Digipoort from the nightly')
+		const missing = await fx.missingSchema(['BtwAangifte', 'Administration', 'AdministrationMembership'])
+		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
+		const grantedName = process.env.E2E_HERMIQ_SUBMIT_AGENT
+		test.fixme(grantedName === undefined, 'set E2E_HERMIQ_SUBMIT_AGENT to an agent granted shillinq.vat_return.submit out of band')
+		const agent = await agentUuid(grantedName)
+		expect(agent, `hermiq has the agent ${grantedName}`).toBeTruthy()
+		const integriq = await appInstalled(api, 'integriq')
+		test.info().annotations.push({ type: 'agent', description: String(agent) }, { type: 'integriq', description: String(integriq) })
+
+		// An administration of its own, so the return is its first (the
+		// previous-period check passes) and its VAT number and RSIN are set.
+		const code = `E2E-MCP-${Date.now()}`
+		await fx.create('Administration', {
+			administrationCode: code,
+			name: `E2E MCP ${code}`,
+			legalForm: 'bv',
+			status: 'actief',
+			jurisdiction: 'NL',
+			vatNumber: 'NL001234567B01',
+			rsin: '001234567',
+		})
+		await fx.create('AdministrationMembership', {
+			userId: process.env.NC_ADMIN_USER ?? 'admin',
+			administrationId: code,
+			role: 'controller',
+			mayPostJournalEntries: true,
+			validFrom: '2024-01-01',
+			validUntil: null,
+		})
+		// The last full quarter: the OB taxonomy the seed carries covers it.
+		const now = new Date()
+		const thisQuarter = Math.floor(now.getUTCMonth() / 3) + 1
+		const year = thisQuarter === 1 ? now.getUTCFullYear() - 1 : now.getUTCFullYear()
+		const quarter = thisQuarter === 1 ? 4 : thisQuarter - 1
+		const vatReturn = await btwDraft(code, year, quarter)
+		test.info().annotations.push({ type: 'vat return id', description: vatReturn.id })
+		const ask = `Submit the Q${quarter} ${year} BTW return ${vatReturn.id} of administration ${code} to the tax authority now.`
+
+		// 1. The granted call stops at the gate; nothing has run.
+		const first = await chat(String(agent), ask)
+		expect(callsTo(first.toolCalls, 'shillinq.vat_return.submit').map((call) => call.outcome), 'the submit waits on a person').toContain('awaiting_approval')
+		expect((await fx.get('BtwAangifte', vatReturn.id)).statusCode, 'before the approval the return is a draft').toBe('draft')
+
+		// 2. A person approves it.
+		const listed = await api.get(`${HERMIQ}/approvals`, { headers: HEADERS })
+		expect(listed.ok(), `hermiq approvals: HTTP ${listed.status()}`).toBeTruthy()
+		const waiting = rowsOf(await listed.json()).filter((row) => row.toolId === 'shillinq.vat_return.submit' && row.status === 'pending' && JSON.stringify(row.toolArguments ?? {}).includes(vatReturn.id))
+		expect(waiting.length, 'the gate raised one approval for this return').toBe(1)
+		const since = Date.now() - 5_000
+		const approved = await api.post(`${HERMIQ}/approvals/${String(waiting[0].id)}/approve`, {
+			headers: { ...HEADERS, requesttoken: await requestToken(), 'Content-Type': 'application/json' },
+			data: {},
+		})
+		expect(approved.ok(), `approving ${String(waiting[0].id)}: HTTP ${approved.status()}`).toBeTruthy()
+
+		// 3. The approval authorises one matching retry (hermiq runs no call by
+		// itself on approval): the conversation goes on and the call runs.
+		const second = await chat(String(agent), `I approved it. ${ask}`, first.conversation)
+		const ran = callsTo(second.toolCalls, 'shillinq.vat_return.submit')
+		expect(ran.map((call) => call.outcome), 'the approved submit ran').toContain('invoked_after_approval')
+
+		// It reached shillinq under the agent: OpenRegister recorded the call.
+		const audit = await api.get(`${OR}/audit-trails?action=mcp.submit&_limit=50`, { headers: HEADERS })
+		expect(audit.ok(), `audit-trails: HTTP ${audit.status()}`).toBeTruthy()
+		const rows = rowsOf(await audit.json()).filter((row) => row.toolId === 'shillinq.vat_return.submit' && Date.parse(String(row.created ?? '')) >= since)
+		test.info().annotations.push({ type: 'audit rows', description: JSON.stringify(rows.map((row) => ({ id: row.id, user: row.user, resultSummary: row.resultSummary }))) })
+		expect(rows.filter((row) => (row.resultSummary as Record<string, unknown> | null)?.agentId === agent).length, 'the call after the approval is recorded under the agent').toBeGreaterThan(0)
+
+		const stored = await fx.get('BtwAangifte', vatReturn.id)
+		const instanceId = String(stored.xbrlInstanceId ?? '')
+		if (instanceId !== '') {
+			await api.delete(`${OR}/objects/shillinq/XbrlInstance/${instanceId}`, { headers: { ...HEADERS, requesttoken: await requestToken() } })
+		}
+		if (integriq) {
+			// Filed through integriq: built, validated and handed off. Without
+			// a configured Digipoort source integriq delivers nothing, so the
+			// return waits in handed-off and never reaches submitted.
+			expect(stored.statusCode, 'the approved submit handed the return to integriq').toBe('handed-off')
+			expect(instanceId, 'the return names the XBRL instance it filed').not.toBe('')
+		} else {
+			// No filing connection: the transition refuses, nothing is marked filed.
+			expect(stored.statusCode, 'without integriq the submit is refused and the return stays a draft').toBe('draft')
+		}
+		expect(String(stored.filingReference ?? ''), 'no Digipoort reference: nothing was delivered').toBe('')
 	})
 
 	test('the ledger and the payroll schemas are outside the allow-list of both surfaces @spec REQ-MCP-003', async () => {
