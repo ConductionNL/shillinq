@@ -1574,7 +1574,87 @@
         "Everything Reporting & Compliance has already produced.": "Kõik, mida Aruandlus ja vastavus on juba loonud.",
         "What retention destroyed, and when.": "Mida säilitus hävitas ja millal.",
         "Marketplace": "Pood",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Paigalda registrid, skeemid ja voog, mille teised organisatsioonid on avaldanud."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Paigalda registrid, skeemid ja voog, mille teised organisatsioonid on avaldanud.",
+        "_{count} appointment was planned in the series._::_{count} appointments were planned in the series._": [
+            "Sarja jaoks planeeriti {count} kohtumine.",
+            "Sarja jaoks planeeriti {count} kohtumist."
+        ],
+        "_{count} time was skipped because it falls outside the opening hours or is already booked._::_{count} times were skipped because they fall outside the opening hours or are already booked._": [
+            "{count} aeg jäeti vahele, sest see jääb väljapoole lahtiolekuaega või on juba broneeritud.",
+            "{count} aega jäeti vahele, sest need jäävad väljapoole lahtiolekuaega või on juba broneeritud."
+        ],
+        "_Importing {count} transaction_::_Importing {count} transactions_": [
+            "Imporditakse {count} tehing",
+            "Imporditakse {count} tehingut"
+        ],
+        "_{count} draft batch, total EUR {total}._::_{count} draft batches, total EUR {total}._": [
+            "{count} mustandpakk, kokku EUR {total}.",
+            "{count} mustandpakki, kokku EUR {total}."
+        ],
+        "_{scheme} {sequenceType}: {count} collection, EUR {total}_::_{scheme} {sequenceType}: {count} collections, EUR {total}_": [
+            "{scheme} {sequenceType}: {count} sissenõue, EUR {total}",
+            "{scheme} {sequenceType}: {count} sissenõuet, EUR {total}"
+        ],
+        "_{count} item classified._::_{count} items classified._": [
+            "{count} kanne klassifitseeritud.",
+            "{count} kannet klassifitseeritud."
+        ],
+        "_{count} item selected._::_{count} items selected._": [
+            "{count} kanne valitud.",
+            "{count} kannet valitud."
+        ],
+        "_Post {count} month_::_Post {count} months_": [
+            "Kirjenda {count} kuu",
+            "Kirjenda {count} kuud"
+        ],
+        "_Posted {count} month of depreciation._::_Posted {count} months of depreciation._": [
+            "Kirjendatud {count} kuu amortisatsioon.",
+            "Kirjendatud {count} kuu amortisatsioon."
+        ],
+        "_{count} reading rated._::_{count} readings rated._": [
+            "{count} näit hinnatud.",
+            "{count} näitu hinnatud."
+        ],
+        "_{count} row to import._::_{count} rows to import._": [
+            "{count} rida importimiseks.",
+            "{count} rida importimiseks."
+        ],
+        "_%n line chosen, becomes one draft invoice_::_%n lines chosen, become one draft invoice_": [
+            "%n rida valitud, neist saab üks mustandarve",
+            "%n rida valitud, neist saab üks mustandarve"
+        ],
+        "_{total} invoice · numbered without gaps_::_{total} invoices · numbered without gaps_": [
+            "{total} arve · lünkadeta nummerdatud",
+            "{total} arvet · lünkadeta nummerdatud"
+        ],
+        "_{total} purchase invoice_::_{total} purchase invoices_": [
+            "{total} ostuarve",
+            "{total} ostuarvet"
+        ],
+        "_{count} release, EUR {total} in total_::_{count} releases, EUR {total} in total_": [
+            "{count} vabastamine, kokku EUR {total}",
+            "{count} vabastamist, kokku EUR {total}"
+        ],
+        "_The line is spread over {count} period. The nightly close releases each period after it ends._::_The line is spread over {count} periods. The nightly close releases each period after it ends._": [
+            "Rida on jaotatud {count} perioodile. Öine sulgemine vabastab iga perioodi pärast selle lõppu.",
+            "Rida on jaotatud {count} perioodile. Öine sulgemine vabastab iga perioodi pärast selle lõppu."
+        ],
+        "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": [
+            "{count} arve saadetakse. Saad teate, kui pakk on valmis.",
+            "{count} arvet saadetakse. Saad teate, kui pakk on valmis."
+        ],
+        "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": [
+            "Mustanddeklaratsioon {period}: {count} rida, kokku EUR {total}.",
+            "Mustanddeklaratsioon {period}: {count} rida, kokku EUR {total}."
+        ],
+        "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": [
+            "{date} {person}: {hours} tund",
+            "{date} {person}: {hours} tundi"
+        ],
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
+            "{date} {person}: {hours} tund hinnaga EUR {rate}, EUR {amount}",
+            "{date} {person}: {hours} tundi hinnaga EUR {rate}, EUR {amount}"
+        ]
     },
     "plurals": null
 }
