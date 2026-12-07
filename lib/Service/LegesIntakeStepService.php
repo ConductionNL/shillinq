@@ -111,6 +111,13 @@ final class LegesIntakeStepService {
 	private const SCHEMA_REQUEST = 'PaymentRequest';
 
 	/**
+	 * OpenRegister flags for the decision in progress; empty acts as the caller.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $readScope = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param FeeScheduleService $feeSchedules The published fees.
@@ -161,12 +168,33 @@ final class LegesIntakeStepService {
 	 * @param array{register: string, schema: string, id: string} $subject       The subject's register slug, schema slug and id.
 	 * @param array<string, mixed>                                 $object        The subject as read by the caller.
 	 * @param string                                               $intakeChannel Where the application came in; `portal` for a journey.
+	 * @param array<string, bool>                                  $readScope     OpenRegister flags (`_rbac`, `_multitenancy`)
+	 *                                                                            for the portal's verified forward; empty acts as the caller.
 	 *
 	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
 	 *
 	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
 	 */
-	public function evaluateForObject(array $subject, array $object, string $intakeChannel = 'portal'): array {
+	public function evaluateForObject(array $subject, array $object, string $intakeChannel = 'portal', array $readScope = []): array {
+		$previous        = $this->readScope;
+		$this->readScope = $readScope;
+		try {
+			return $this->decideForObject(subject: $subject, object: $object, intakeChannel: $intakeChannel);
+		} finally {
+			$this->readScope = $previous;
+		}
+	}//end evaluateForObject()
+
+	/**
+	 * The decision for an object, under the read scope set by evaluateForObject().
+	 *
+	 * @param array{register: string, schema: string, id: string} $subject       The subject.
+	 * @param array<string, mixed>                                 $object        The subject as read.
+	 * @param string                                               $intakeChannel Where the application came in.
+	 *
+	 * @return array{outcome: string, request: ?array<string, mixed>, fee: ?array<string, mixed>, reason: string} The decision.
+	 */
+	private function decideForObject(array $subject, array $object, string $intakeChannel): array {
 		$register = (string)($subject['register'] ?? '');
 		$schema   = (string)($subject['schema'] ?? '');
 		$objectId = (string)($subject['id'] ?? '');
@@ -176,6 +204,7 @@ final class LegesIntakeStepService {
 			schema: $schema,
 			object: $object,
 			intakeChannel: $intakeChannel,
+			readScope: $this->readScope,
 		);
 
 		$context = [
@@ -193,7 +222,7 @@ final class LegesIntakeStepService {
 		}
 
 		return $this->decide(context: $context, schedule: $schedule);
-	}//end evaluateForObject()
+	}//end decideForObject()
 
 	/**
 	 * The decision for a resolved schedule (or none): no fee, the standing
@@ -347,7 +376,9 @@ final class LegesIntakeStepService {
 	private function saveRequest(array $request): array {
 		$saved = $this->objectService->saveObject(
 			object: $request,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->registerSlug(), schema: self::SCHEMA_REQUEST))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->registerSlug(), schema: self::SCHEMA_REQUEST)),
+			_rbac: ($this->readScope['_rbac'] ?? true),
+			_multitenancy: ($this->readScope['_multitenancy'] ?? true)
 		);
 
 		$written = $saved->getObject();
@@ -369,7 +400,7 @@ final class LegesIntakeStepService {
 		$rows = $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema(self::SCHEMA_REQUEST)
-			->findAll(['filters' => ['requestType' => 'leges'], 'limit' => 200]);
+			->findAll(['filters' => ['requestType' => 'leges'], 'limit' => 200], ...$this->readScope);
 
 		$key = $this->validator->subjectKey(
 			[

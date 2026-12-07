@@ -71,6 +71,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Portal;
 
+use OCA\Shillinq\Controller\PortalJourneyPaymentStepController;
 use OCP\L10N\IFactory;
 use Psr\Container\ContainerInterface;
 use Throwable;
@@ -995,6 +996,42 @@ class PortalContributionProvider {
 	];
 
 	/**
+	 * The resident's and the business's manifest: no collections and no pages,
+	 * only the leges payment step of a portal journey (leges-at-intake 2.2).
+	 *
+	 * `journeyPaymentStep` is an endpoint row action attached to the case
+	 * collection of dossiq (portaliq REQ-WJE-004): portaliq's site asks it for
+	 * the case a journey just wrote, proves the row under the resident's own
+	 * case scope, and forwards the row id as `objectId` with the signed
+	 * assertion. The endpoint names the subject's register and schema in its
+	 * path; PortalJourneyPaymentStepController::SUBJECTS lists the same pair.
+	 *
+	 * @var array<string, mixed>
+	 */
+	private const APPLICANT_MANIFEST = [
+		'label' => 'Fees',
+		'collections' => [],
+		'actions' => [
+			[
+				'id' => 'journeyPaymentStep',
+				'label' => 'Fees for this application',
+				'type' => 'endpoint-forward',
+				'endpoint' => '/apps/shillinq/api/portal/journey/payment-step/dossiq/case',
+				'method' => 'POST',
+				'minTrust' => 'low',
+				// No fields: the step's open leges request is found by its
+				// subject, so the resident is never asked anything.
+				'rowField' => PortalJourneyPaymentStepController::ROW_FIELD,
+				'attachTo' => [
+					'app' => 'dossiq',
+					'schema' => 'case',
+				],
+			],
+		],
+		'notifications' => [],
+	];
+
+	/**
 	 * The read-only supplier (AP-side) manifest; supplierManifest() documents the scoping.
 	 *
 	 * @var array<string, mixed>
@@ -1110,6 +1147,8 @@ class PortalContributionProvider {
 			'accountant',
 			'parent',
 			'employer',
+			'citizen',
+			'business',
 		];
 
 	}//end getAudiences()
@@ -1155,6 +1194,7 @@ class PortalContributionProvider {
 			'accountant' => $this->accountantManifest(),
 			'parent' => $this->parentManifest(),
 			'employer' => $this->employerManifest(),
+			'citizen', 'business' => self::APPLICANT_MANIFEST,
 			default => null,
 		};
 		if ($manifest === null) {

@@ -159,11 +159,40 @@ class PortalContributionProviderTest extends TestCase {
 	 */
 	public function testGetAudiencesReturnsCustomerSupplierAccountantParent(): void {
 		$this->assertSame(
-			['customer', 'supplier', 'accountant', 'parent', 'employer'],
+			['customer', 'supplier', 'accountant', 'parent', 'employer', 'citizen', 'business'],
 			$this->provider->getAudiences()
 		);
 
 	}//end testGetAudiencesReturnsCustomerSupplierAccountantParent()
+
+	/**
+	 * A resident and a business get no collections and no pages, only the
+	 * journey's leges step attached to dossiq's case collection, forwarded with
+	 * the proven case id and nothing the resident types (leges-at-intake 2.2).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testApplicantsGetOnlyTheJourneyPaymentStepAttachedToTheCase(): void {
+		foreach (['citizen', 'business'] as $audience) {
+			$manifest = $this->provider->getContribution(['audience' => $audience]);
+			$this->assertIsArray($manifest, $audience);
+			$this->assertSame([], $manifest['collections'], $audience);
+			$this->assertSame([], $manifest['pages'], $audience);
+			$this->assertCount(1, $manifest['actions'], $audience);
+
+			$action = $manifest['actions'][0];
+			$this->assertSame('journeyPaymentStep', $action['id']);
+			$this->assertSame('endpoint-forward', $action['type']);
+			$this->assertSame('/apps/shillinq/api/portal/journey/payment-step/dossiq/case', $action['endpoint']);
+			$this->assertSame('objectId', $action['rowField']);
+			$this->assertSame(['app' => 'dossiq', 'schema' => 'case'], $action['attachTo']);
+			$this->assertArrayNotHasKey('fields', $action);
+			$this->assertSame('Kosten van deze aanvraag', $action['label']);
+		}
+
+	}//end testApplicantsGetOnlyTheJourneyPaymentStepAttachedToTheCase()
 
 	/**
 	 * getAudience() (v1 fallback) returns the primary audience, contained in v2.

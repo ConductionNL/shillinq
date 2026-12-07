@@ -6900,7 +6900,8 @@
         "The fee could not be looked up. Try again later.": "The fee could not be looked up. Try again later.",
         "The fee has been paid.": "The fee has been paid.",
         "There is no fee for this application.": "There is no fee for this application.",
-        "You can pay the fee later. The payment link comes with your receipt.": "You can pay the fee later. The payment link comes with your receipt."
+        "You can pay the fee later. The payment link comes with your receipt.": "You can pay the fee later. The payment link comes with your receipt.",
+        "Fees for this application": "Fees for this application"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

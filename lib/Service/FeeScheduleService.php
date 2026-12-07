@@ -79,6 +79,13 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	public const TUPLE_PARTS = ['targetApp', 'register', 'schema', 'typeProperty', 'typeValue', 'variantValue'];
 
 	/**
+	 * OpenRegister read flags for the resolve in progress; empty reads as the caller.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $readScope = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service (ADR-083).
@@ -218,6 +225,8 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 * @param array<string, mixed> $object The object itself.
 	 * @param string $intakeChannel Where the application came in, or an empty string.
 	 * @param string $onDate The day to resolve for, as Y-m-d; today when empty.
+	 * @param array<string, bool> $readScope OpenRegister read flags (`_rbac`, `_multitenancy`) for a caller without
+	 *                                       a Nextcloud user; empty reads as the caller.
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
@@ -229,6 +238,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		array $object,
 		string $intakeChannel = '',
 		string $onDate = '',
+		array $readScope = [],
 	): ?array {
 		$lookup = new FeeObjectLookup();
 		$lookup->register      = $register;
@@ -237,7 +247,13 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		$lookup->intakeChannel = $intakeChannel;
 		$lookup->onDate        = $onDate;
 
-		return $this->resolveLookup(lookup: $lookup);
+		$previous        = $this->readScope;
+		$this->readScope = $readScope;
+		try {
+			return $this->resolveLookup(lookup: $lookup);
+		} finally {
+			$this->readScope = $previous;
+		}
 	}//end resolveForObject()
 
 	/**
@@ -257,6 +273,10 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		$rows = $this->scheduleRows(filters: []);
 
 		foreach ($rows as $row) {
+			if ($this->inObjectsOrganisation(row: $row, object: $lookup->object) === false) {
+				continue;
+			}
+
 			$tuple = $this->objectTuple(row: $row, lookup: $lookup);
 			if ($tuple === null) {
 				continue;
@@ -635,7 +655,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 			$rows = $this->objectService
 				->setRegister($this->registerSlug())
 				->setSchema(self::PRODUCT_SCHEMA)
-				->findAll(['filters' => ['id' => $productRef], 'limit' => 1]);
+				->findAll(['filters' => ['id' => $productRef], 'limit' => 1], ...$this->readScope);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -676,6 +696,35 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	}//end schedulesFor()
 
 	/**
+	 * Whether a schedule may price an object read across organisations.
+	 *
+	 * Only a read scope that switches multitenancy off (the portal's forward,
+	 * which has no Nextcloud user) sees other organisations' schedules; there
+	 * a schedule prices only an object of its own organisation. A row or an
+	 * object that names no organisation is not filtered.
+	 *
+	 * @param array<string, mixed> $row    A stored FeeSchedule row.
+	 * @param array<string, mixed> $object The object being priced.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 */
+	private function inObjectsOrganisation(array $row, array $object): bool {
+		if (($this->readScope['_multitenancy'] ?? true) !== false) {
+			return true;
+		}
+
+		$rowOrganisation    = (string)($row['@self']['organisation'] ?? '');
+		$objectOrganisation = (string)($object['@self']['organisation'] ?? '');
+		if ($rowOrganisation === '' || $objectOrganisation === '') {
+			return true;
+		}
+
+		return $rowOrganisation === $objectOrganisation;
+	}//end inObjectsOrganisation()
+
+	/**
 	 * The stored schedules matching the filters, as arrays.
 	 *
 	 * OpenRegister's findAll() answers ObjectEntity rows, not arrays; a row is
@@ -692,7 +741,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		$rows = $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema(self::SCHEMA)
-			->findAll(['filters' => $filters, 'limit' => 500]);
+			->findAll(['filters' => $filters, 'limit' => 500], ...$this->readScope);
 
 		$schedules = [];
 		foreach ($rows as $row) {
