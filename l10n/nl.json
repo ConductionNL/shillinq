@@ -1917,8 +1917,7 @@
         "Customer since": "Klant sinds",
         "Account holder": "Rekeninghouder",
         "The fee has been paid.": "De leges zijn betaald.",
-        "Fees for this application": "Kosten van deze aanvraag",
-        "Payments": "Betalingen"
+        "Fees for this application": "Kosten van deze aanvraag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
