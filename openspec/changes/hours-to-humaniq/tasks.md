@@ -102,6 +102,14 @@
     `design.md`, and decide where the WBSO tags of a humaniq hour are kept
     (the booking that references the `TimeEntry` uuid has no field for that
     reference yet) before the guard reads humaniq.
+  - Booking schema built (8 Dec 2026, decision 07:53Z option (b)): new
+    schema `HourBooking` {timeEntryId, administrationId, wbsoTagId,
+    activityCodeId, tagSource, wbsoTaggedAt, recognisedRate, glTransactionId}
+    in `register.d/hours-to-humaniq-hour-booking.json`; `timeEntryId` is a
+    weak reference to the humaniq `TimeEntry` uuid. PHPUnit
+    `HourBookingSchemaTest`. Left: the side-by-side runs on the dev instance
+    and the installs, then the guard and `TimeIntakeService` cutover;
+    `UrenRegistratie` retires after 4.5.
 - [ ] 4.5 `UrencriteriumGuard` (2 references). A wrong 1225-hour count costs
       a real person a real deduction. Same side-by-side proof as 4.4.
   - Proof instrument built (28 Nov 2026): `occ shillinq:hours:compare-urencriterium

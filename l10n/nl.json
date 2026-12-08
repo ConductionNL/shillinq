@@ -606,6 +606,7 @@
         "This slot was just booked. Please select another time.": "Deze tijd is zojuist geboekt. Kies een ander tijdstip.",
         "Three-way matches": "3-weg-matches",
         "Time Registration": "Urenregistratie",
+        "Time entry": "Urenpost",
         "Timezone": "Tijdzone",
         "Title": "Titel",
         "Total": "Totaal",
@@ -1918,7 +1919,14 @@
         "Customer since": "Klant sinds",
         "Account holder": "Rekeninghouder",
         "The fee has been paid.": "De leges zijn betaald.",
-        "Fees for this application": "Kosten van deze aanvraag"
+        "Fees for this application": "Kosten van deze aanvraag",
+        "Hour booking": "Urenboeking",
+        "WBSO project": "WBSO-project",
+        "WBSO activity": "WBSO-activiteit",
+        "Tagged by": "Gelabeld via",
+        "Tagged at": "Gelabeld op",
+        "Recognised rate": "Erkend tarief",
+        "Ledger posting": "Grootboekboeking"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

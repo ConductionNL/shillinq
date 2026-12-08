@@ -150,6 +150,7 @@
 		"GroupEntity",
 		"GroupEntityRegistry",
 		"HerstructureringsvoorzieningDetail",
+		"HourBooking",
 		"IB47Record",
 		"IBAangifte",
 		"IBAuditTrail",
