@@ -195,4 +195,46 @@ class CommitmentGuardTest extends TestCase {
 		$this->assertTrue($this->guard->canActiveren($v));
 
 	}//end testNoTermSkipsMilestoneBound()
+
+	/**
+	 * A field that cannot be read denies activation (fail-closed) and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFieldDeniesActivation(): void {
+		$this->logger->expects($this->once())->method('error')->with(
+			'CommitmentGuard: canActiveren failed — denying activation (fail-closed)',
+			$this->callback(static fn (array $context): bool => $context['commitmentNumber'] === 'VPL-9' && $context['exception'] !== '')
+		);
+
+		$this->assertFalse($this->guard->canActiveren($this->commitment(['commitmentNumber' => 'VPL-9', 'costCentre' => new \stdClass()])));
+
+	}//end testAnUnreadableFieldDeniesActivation()
+
+	/**
+	 * Milestones that are not a list, or a milestone that is not a record,
+	 * are not bounded.
+	 *
+	 * @return void
+	 */
+	public function testMalformedMilestonesAreNotBounded(): void {
+		$this->assertTrue($this->guard->canActiveren($this->commitment(['milestones' => 'none'])));
+		$this->assertTrue($this->guard->canActiveren($this->commitment(['milestones' => ['MS-001']])));
+
+	}//end testMalformedMilestonesAreNotBounded()
+
+	/**
+	 * An unparseable milestone date denies activation.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparseableMilestoneDateDeniesActivation(): void {
+		$this->logger->expects($this->once())->method('info')->with(
+			'CommitmentGuard: milestone date out of contract term — denying activation',
+			$this->callback(static fn (array $context): bool => $context['date'] === 'not a date')
+		);
+
+		$this->assertFalse($this->guard->canActiveren($this->commitment(['milestones' => [['milestoneId' => 'MS-001', 'date' => 'not a date']]])));
+
+	}//end testAnUnparseableMilestoneDateDeniesActivation()
 }//end class
