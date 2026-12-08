@@ -21,6 +21,12 @@
   - 7 Dec 2026, laptop demo host (localhost-1, zuiddrecht example set): `occ shillinq:hours:subject-audit` reports adm-1: 3 entries, 0 with subjectApp, 0 with subjectId, 'Nothing to migrate' (recorded in design.md). Open only for the shared dev instance (:8080), which the laptop lane does not touch.
 - [ ] 2.3 Only when every count is zero: proceed. Otherwise write a data
       migration first.
+  - 8 Dec 2026, laptop demo host rerun (localhost-1; shillinq development e9a5bed, humaniq development 7a8e230,
+    same zuiddrecht example set): unchanged. `compare-period --from=2026-01-01 --until=2026-12-31` exit 1, adm-1
+    consultant-1 UrenRegistratie 2 entries 3.50 h vs humaniq 0, consultant-2 1 entry 3.00 h vs humaniq 0;
+    `compare-urencriterium --year=2026` exit 0, every count equal. The subject-audit counts are zero here, so
+    2.3 waits only on the shared dev instance. 4.4 and 4.5 stay closed: the three example-set hours exist only in
+    `UrenRegistratie`, and no command copies them into humaniq `TimeEntry` yet.
 
 ## 3. Move the hour
 
