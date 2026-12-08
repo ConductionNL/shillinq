@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use OCA\Shillinq\Kernel\Contracts\FeeScheduleServiceInterface;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 final class HostObjectFeeTest extends TestCase {
 

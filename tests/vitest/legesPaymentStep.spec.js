@@ -7,7 +7,7 @@
  * reports the outcome in the journey's vocabulary, shows what is owed, and
  * refuses to guess a subject that does not name itself. Only HTTP is replaced.
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 
 import axios from '@nextcloud/axios'

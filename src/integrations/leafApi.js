@@ -90,7 +90,7 @@ export async function sendPaymentLink(requestId) {
  *
  * @return {Promise<object>} The `{request, fee}` answer.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 export async function raiseLeges({ register, schema, objectId }) {
 	const url = generateUrl('/apps/shillinq/api/payment-requests/leges')

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -325,6 +325,45 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	}//end testAResumedRunReusesItsRequest()
 
 	/**
+	 * OpenRegister answers ObjectEntity rows, not arrays: the standing request
+	 * is still found, by its @self id, and no second request is raised.
+	 *
+	 * @return void
+	 */
+	public function testAResumedRunFindsItsRequestAmongEntityRows(): void {
+		$row = $this->standingRequest('pending');
+		unset($row['id']);
+		$row['@self'] = ['id' => 'pr-1'];
+		$entity = new class($row) implements \JsonSerializable {
+			/**
+			 * @param array<string, mixed> $row The stored object.
+			 */
+			public function __construct(private readonly array $row) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->row;
+			}
+		};
+
+		$service = $this->service(
+			[
+				'FeeSchedule' => [$this->schedule()],
+				'PaymentRequest' => [$entity],
+			]
+		);
+
+		$decision = $service->evaluate($this->context());
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertSame('pr-1', $decision['request']['id']);
+		self::assertSame([], $this->saved);
+	}//end testAResumedRunFindsItsRequestAmongEntityRows()
+
+	/**
 	 * A request on ANOTHER case is not this run's request, and a step that reused
 	 * it would let one applicant's payment complete somebody else's application.
 	 *
@@ -383,7 +422,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAnObjectFromTheJourneyResolvesItsFeeAndBlocks(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
@@ -406,7 +445,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAnObjectOfAFreeTypeCompletesWithNoFee(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
@@ -426,7 +465,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testAResumedJourneyReusesTheAuthorizedRequest(): void {
 		$service = $this->service(
@@ -451,7 +490,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testTheObjectsDebtorTravelsOntoTheRequest(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
@@ -471,7 +510,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testTheObjectsPortalSubjectTravelsOntoTheRequest(): void {
 		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);

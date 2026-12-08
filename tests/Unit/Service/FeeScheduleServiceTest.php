@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006, REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006, REQ-SOPR-008)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -426,7 +426,7 @@ final class FeeScheduleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	public function testAFeeResolvesFromEntityRowsWithoutARegisterFilter(): void {
 		$double = new class([$this->schedule(), $this->schedule(overrides: ['id' => 'fs-other', 'register' => 'other', 'amount' => 1.0])]) {

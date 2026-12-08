@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -44,7 +44,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Tests for PortalJourneyPaymentStepController.
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 final class PortalJourneyPaymentStepControllerTest extends TestCase {
 	/**

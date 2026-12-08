@@ -45,7 +45,7 @@ export const legesPaymentStepPair = mountPairFor(
  *
  * @return {() => void} Unregisters it again.
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 export function registerLegesPaymentStep(register = registerJourneyPaymentRenderer) {
 	return register(LEGES_PAYMENT_PROVIDER, legesPaymentStepPair)

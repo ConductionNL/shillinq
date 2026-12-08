@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md#req-sopr-011
+ * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -35,7 +35,7 @@ use Psr\Log\NullLogger;
 /**
  * Pins the IV3 generator's read of the account task field.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md#req-sopr-011
+ * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
  */
 final class Iv3ReportGeneratorTaskFieldTest extends TestCase {
 

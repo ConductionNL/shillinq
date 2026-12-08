@@ -31,7 +31,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 
 declare(strict_types=1);
@@ -51,7 +51,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Answers the `payment` step of an intake journey for provider `shillinq`.
  *
- * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 class JourneyPaymentStepController extends Controller {
 	/**
@@ -85,7 +85,7 @@ class JourneyPaymentStepController extends Controller {
 	 *
 	 * @return JSONResponse The outcome, or the refusal.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	#[NoAdminRequired]
 	public function evaluate(
@@ -127,7 +127,7 @@ class JourneyPaymentStepController extends Controller {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public static function answer(array $decision): array {
 		$request = null;

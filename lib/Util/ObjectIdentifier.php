@@ -196,7 +196,7 @@ final class ObjectIdentifier {
 	 *
 	 * @return object|null The scoped service, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	public static function scopedTo(object $objectService, string $register, string $schema): ?object {
 		try {

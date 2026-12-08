@@ -19,7 +19,7 @@
  * controller test with a mailer double.
  *
  * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  * @e2e object-payment-requests/requirement-a-panel-shows-and-acts-on-the-requests-req-sopr-004/a-handler-sends-the-link-from-the-case
  * @e2e object-payment-requests/requirement-the-desk-sees-the-fee-and-raises-it-in-one-click-req-sopr-008/a-clerk-raises-leges-after-a-desk-intake
  *

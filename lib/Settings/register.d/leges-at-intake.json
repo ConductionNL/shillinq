@@ -40,7 +40,7 @@
           "description": "A fee is a council decision. Every create, edit and withdrawal is recorded on the OR audit-trail-immutable channel, so what was charged on a given day stays answerable."
         },
         "x-schema-org": "schema:PriceSpecification",
-        "x-spec": "openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md",
+        "x-spec": "openspec/specs/object-payment-requests/spec.md",
         "type": "object",
         "required": [
           "targetApp",

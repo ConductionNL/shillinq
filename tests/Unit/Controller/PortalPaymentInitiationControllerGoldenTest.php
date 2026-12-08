@@ -166,7 +166,7 @@ class PortalPaymentInitiationControllerGoldenTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 	 */
 	public function testApplicantsPayOnlyARequest(): void {
 		foreach (['citizen', 'business'] as $audience) {

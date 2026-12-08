@@ -1194,7 +1194,7 @@ final class PaymentRequestLeafProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function testTheFeeAndTheOnlinePaymentStateAreDeclaredForTheRoute(): void {
 		self::assertSame(expected: ['fee', 'onlinePayment'], actual: $this->makeProvider(stored: [])->listExtraKeys());
