@@ -204,4 +204,41 @@ final class WmoJaarrekeningBijlageServiceTest extends TestCase {
 
 	}//end testToMarkdownGolden()
 
+	/**
+	 * summariseCompliance ignores rows that are not arrays.
+	 */
+	public function testSummariseComplianceSkipsNonArrayRows(): void {
+		$result = $this->svc->summariseCompliance(['activities' => ['junk', ['compliant' => true]]]);
+
+		self::assertSame(['compliant' => 1, 'nonCompliant' => 0, 'total' => 1, 'overallCompliant' => true], $result);
+
+	}//end testSummariseComplianceSkipsNonArrayRows()
+
+	/**
+	 * toXml writes one escaped Activiteit element per row, with an empty
+	 * ratio attribute when the ratio is unknown, and skips non-array rows.
+	 */
+	public function testToXmlRendersEscapedActivityElements(): void {
+		$xml = $this->svc->toXml([
+			'fiscalYear' => '2025',
+			'administrationId' => 'adm"&<',
+			'activities' => [
+				'junk',
+				['code' => 'A&B', 'revenue' => 100, 'integralCostPrice' => 80.5, 'costRecoveryRatio' => 1.24, 'compliant' => true, 'abbReference' => 'R<1>'],
+				['code' => 'C', 'costRecoveryRatio' => null],
+			],
+		]);
+
+		$expected = <<<XML
+<?xml version="1.0" encoding="UTF-8"?>
+<WMOJaarrekeningBijlage fiscalYear="2025" administrationId="adm&quot;&amp;&lt;">
+  <Activiteit code="A&amp;B" omzet="100.00" integraleKostprijs="80.50" kostendekkingsratio="1.24" compliant="true" abb="R&lt;1&gt;"/>
+  <Activiteit code="C" omzet="0.00" integraleKostprijs="0.00" kostendekkingsratio="" compliant="false" abb=""/>
+</WMOJaarrekeningBijlage>
+XML;
+		self::assertSame($expected, $xml);
+		self::assertNotFalse(simplexml_load_string($xml));
+
+	}//end testToXmlRendersEscapedActivityElements()
+
 }//end class
