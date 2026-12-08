@@ -987,4 +987,194 @@ final class VATReturnServiceTest extends TestCase {
 		self::assertSame(420.0, (float)$member['totalVATCollected']);
 		self::assertSame(['adm-bouw', 'adm-bouw'], array_map(static fn (array $l): string => $l['sourceAdministrationId'], $stub->dump('VATLine')));
 	}//end testAPeriodOutsideTheUnityIsPreparedPerAdministration()
+	/**
+	 * A monthly KOR return covers its calendar month and is numbered -KOR.
+	 *
+	 * @return void
+	 */
+	public function testAMonthlyKorReturnCoversItsMonth(): void {
+		$stub = $this->fakeObjectService();
+
+		$return = $this->buildService($stub)->createReturn(
+			administrationId: 'adm-1',
+			period: 'month',
+			periodYear: 2028,
+			periodNumber: 2,
+			regime: 'kor'
+		);
+
+		self::assertSame('NL-2028-M02-KOR', $return['returnNumber']);
+		self::assertSame('2028-02-01', $return['startDate']);
+		self::assertSame('2028-02-29', $return['endDate']);
+	}//end testAMonthlyKorReturnCoversItsMonth()
+
+	/**
+	 * A yearly reverse-charge return covers the calendar year and is numbered -RC.
+	 *
+	 * @return void
+	 */
+	public function testAYearlyReverseChargeReturnCoversTheYear(): void {
+		$stub = $this->fakeObjectService();
+
+		$return = $this->buildService($stub)->createReturn(
+			administrationId: 'adm-1',
+			period: 'year',
+			periodYear: 2026,
+			periodNumber: 1,
+			regime: 'reverse-charge'
+		);
+
+		self::assertSame('NL-2026-Y-RC', $return['returnNumber']);
+		self::assertSame('2026-01-01', $return['startDate']);
+		self::assertSame('2026-12-31', $return['endDate']);
+	}//end testAYearlyReverseChargeReturnCoversTheYear()
+
+	/**
+	 * A save that hands back no identifier aborts the return.
+	 *
+	 * @return void
+	 */
+	public function testCreateReturnRefusesASaveWithoutIdentifier(): void {
+		$stub = new class {
+
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Nothing stored.
+			 *
+			 * @param array<string,mixed> $params Query.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $params = []): array {
+				return [];
+			}//end findAll()
+
+			/**
+			 * Echo the record without an id.
+			 *
+			 * @param array<string,mixed> $data Record.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $data): array {
+				return $data;
+			}//end saveObject()
+		};
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('VATReturn save did not return an identifier.');
+		$this->buildService($stub)->createReturn(
+			administrationId: 'adm-1',
+			period: 'quarter',
+			periodYear: 2026,
+			periodNumber: 1,
+			regime: 'standard'
+		);
+	}//end testCreateReturnRefusesASaveWithoutIdentifier()
+
+	/**
+	 * A draft with negative totals is not submitted.
+	 *
+	 * @return void
+	 */
+	public function testSubmitReturnRejectsNegativeTotals(): void {
+		$stub = $this->fakeObjectService();
+		$transitions = $this->createMock(ObjectTransitionRunnerInterface::class);
+		$transitions->expects(self::never())->method('run');
+		$service = $this->buildService($stub, $transitions);
+		$stub->setSchema('BtwAangifte')->saveObject(['id' => 'ret-neg', 'statusCode' => 'draft', 'totalVATPaid' => -1]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('VATReturn totals must be non-negative before submission.');
+		$service->submitReturn(returnId: 'ret-neg', userId: 'alice');
+	}//end testSubmitReturnRejectsNegativeTotals()
+
+	/**
+	 * An unknown return is reported as not found.
+	 *
+	 * @return void
+	 */
+	public function testSubmitReturnOfAnUnknownReturnIsNotFound(): void {
+		$service = $this->buildService($this->fakeObjectService());
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('BtwAangifte ret-missing not found');
+		$service->submitReturn(returnId: 'ret-missing', userId: 'alice');
+	}//end testSubmitReturnOfAnUnknownReturnIsNotFound()
+
+	/**
+	 * Only a submitted return can be rebased.
+	 *
+	 * @return void
+	 */
+	public function testRebaseReturnRejectsADraft(): void {
+		$stub = $this->fakeObjectService();
+		$service = $this->buildService($stub);
+		$stub->setSchema('BtwAangifte')->saveObject(['id' => 'ret-d', 'statusCode' => 'draft']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('VATReturn ret-d is draft, only submitted returns can be rebased.');
+		$service->rebaseReturn(returnId: 'ret-d', userId: 'bob');
+	}//end testRebaseReturnRejectsADraft()
+
+	/**
+	 * Rebasing drops the return's declarations along with its lines and
+	 * leaves other returns' declarations alone.
+	 *
+	 * @return void
+	 */
+	public function testRebaseReturnPurgesItsDeclarations(): void {
+		$stub = $this->fakeObjectService();
+		$service = $this->buildService($stub);
+		$stub->setSchema('BtwAangifte')->saveObject(
+			['id' => 'ret-reb2', 'administrationId' => 'adm-1', 'startDate' => '2026-01-01', 'endDate' => '2026-03-31', 'statusCode' => 'submitted']
+		);
+		$stub->setSchema('VATDeclaration')->saveObject(['id' => 'decl-old', 'returnId' => 'ret-reb2', 'box' => '1a']);
+		$stub->setSchema('VATDeclaration')->saveObject(['id' => 'decl-other', 'returnId' => 'ret-other', 'box' => '1a']);
+
+		$service->rebaseReturn(returnId: 'ret-reb2', userId: 'bob');
+
+		$ids = array_column($stub->dump('VATDeclaration'), 'id');
+		self::assertNotContains('decl-old', $ids);
+		self::assertContains('decl-other', $ids);
+	}//end testRebaseReturnPurgesItsDeclarations()
+
+	/**
+	 * An entity whose jsonSerialize() is not an array is read via getObject().
+	 *
+	 * @return void
+	 */
+	public function testFindReturnReadsAnEntityThroughGetObject(): void {
+		$entity = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(null);
+		$entity->method('getObject')->willReturn(['id' => 'ret-e', 'statusCode' => 'draft']);
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->with('BtwAangifte')->willReturnSelf();
+		$objectService->expects(self::once())->method('find')->with('ret-e')->willReturn($entity);
+		$service = new VATReturnService(appConfig: $this->appConfig, logger: $this->logger, objectService: $objectService);
+
+		self::assertSame(['id' => 'ret-e', 'statusCode' => 'draft'], $service->findReturn(returnId: 'ret-e'));
+	}//end testFindReturnReadsAnEntityThroughGetObject()
 }//end class
