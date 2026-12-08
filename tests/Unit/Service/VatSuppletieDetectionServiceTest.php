@@ -853,4 +853,237 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		self::assertSame('2025/2026', VatFiscalYearCorrectionService::label(start: '2025-07-01', end: '2026-06-30'));
 		self::assertSame('2026', VatFiscalYearCorrectionService::label(start: '2026-01-01', end: '2026-12-31'));
 	}//end testTheNameOfAFiscalYear()
+	/**
+	 * A return without any status is refused and named 'unknown'.
+	 *
+	 * @return void
+	 */
+	public function testDetectNamesAMissingStatusUnknown(): void {
+		$stub = $this->fakeObjectService(['BtwAangifte' => [['id' => 'vat-1', 'administrationId' => 'adm-1', 'statusCode' => '']]]);
+		[, $detectionService] = $this->buildServices($stub);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('VATReturn vat-1 is unknown; only a filed');
+		$detectionService->detect(vatReturnId: 'vat-1');
+
+	}//end testDetectNamesAMissingStatusUnknown()
+
+	/**
+	 * A drifted monthly return stamps periodMonth, not periodQuarter.
+	 *
+	 * @return void
+	 */
+	public function testDetectOnAMonthlyReturnStampsThePeriodMonth(): void {
+		$filed = $this->filedQ1();
+		$filed['BtwAangifte'][0] = array_merge(
+			$filed['BtwAangifte'][0],
+			['period' => 'month', 'periodNumber' => 1, 'endDate' => '2026-01-31', 'returnNumber' => 'NL-2026-01']
+		);
+		$filed['VATDeclaration'][0]['totalVATAmount'] = 3000.0;
+		$stub = $this->fakeObjectService($this->ledger($this->q1Sale()) + $filed);
+		[, $detectionService] = $this->buildServices($stub);
+
+		$correction = $detectionService->detect(vatReturnId: 'vat-1');
+
+		self::assertNotNull($correction);
+		self::assertSame(1, $correction['periodMonth']);
+		self::assertArrayNotHasKey('periodQuarter', $correction);
+
+	}//end testDetectOnAMonthlyReturnStampsThePeriodMonth()
+
+	/**
+	 * A draft, unprepared correction.
+	 *
+	 * @param array<string,mixed> $filed   The filed bucket.
+	 * @param array<string,mixed> $current The current bucket.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function detectedCorrection(array $filed, array $current): array {
+		return [
+			'id' => 'corr-9',
+			'administrationId' => 'adm-1',
+			'state' => 'draft',
+			'preparedAt' => null,
+			'filedSnapshot' => [$filed],
+			'currentSnapshot' => [$current],
+		];
+
+	}//end detectedCorrection()
+
+	/**
+	 * Identical snapshots prepare without a correction posting.
+	 *
+	 * @return void
+	 */
+	public function testPrepareWithoutDeltasPostsNothing(): void {
+		$bucket = ['type' => 'collected', 'taxRate' => 21.0, 'totalVATAmount' => 210.0, 'totalTaxableAmount' => 1000.0];
+		$stub = $this->fakeObjectService(['VatCorrection' => [$this->detectedCorrection(filed: $bucket, current: $bucket)]]);
+		[, $detectionService] = $this->buildServices($stub);
+
+		$prepared = $detectionService->prepare(vatCorrectionId: 'corr-9');
+
+		self::assertSame([], $prepared['categoryDeltas']);
+		self::assertNull($prepared['glCorrectionTransactionId']);
+		self::assertSame([], $stub->dump('GLTransaction'));
+
+	}//end testPrepareWithoutDeltasPostsNothing()
+
+	/**
+	 * A taxable-only drift (no VAT moved) gets a transaction header but no
+	 * lines: no delta line and no clearing line. Without an original return
+	 * no VATLine accounts are read, and an empty clearing-account setting
+	 * falls back to the default.
+	 *
+	 * @return void
+	 */
+	public function testTaxableOnlyDriftPostsAnEmptyTransaction(): void {
+		$this->appConfig = $this->createMock(IAppConfig::class);
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'vatCorrectionClearingAccount' ? '' : 'shillinq')
+		);
+		$stub = $this->fakeObjectService(
+			[
+				'VatCorrection' => [
+					$this->detectedCorrection(
+						filed: ['type' => 'collected', 'taxRate' => 0.0, 'totalVATAmount' => 0.0, 'totalTaxableAmount' => 100.0],
+						current: ['type' => 'collected', 'taxRate' => 0.0, 'totalVATAmount' => 0.0, 'totalTaxableAmount' => 600.0]
+					),
+				],
+				'VATLine' => [['id' => 'line-x', 'returnId' => '', 'type' => 'collected', 'taxRate' => 0.0, 'glAccountNumber' => '9999']],
+			]
+		);
+		[, $detectionService] = $this->buildServices($stub);
+
+		$prepared = $detectionService->prepare(vatCorrectionId: 'corr-9');
+
+		self::assertSame(500.0, $prepared['categoryDeltas'][0]['deltaTaxableAmount']);
+		self::assertSame('', (string)($prepared['categoryDeltas'][0]['glAccountNumber'] ?? ''));
+		self::assertNotNull($prepared['glCorrectionTransactionId']);
+		self::assertCount(1, $stub->dump('GLTransaction'));
+		self::assertSame([], $stub->dump('GLLine'));
+
+	}//end testTaxableOnlyDriftPostsAnEmptyTransaction()
+
+	/**
+	 * Preparing an unknown correction is refused; findCorrection() answers
+	 * null for it and the record for a known one.
+	 *
+	 * @return void
+	 */
+	public function testUnknownCorrection(): void {
+		$correction = $this->detectedCorrection(filed: [], current: []);
+		$stub = $this->fakeObjectService(['VatCorrection' => [$correction]]);
+		[, $detectionService] = $this->buildServices($stub);
+
+		self::assertNull($detectionService->findCorrection(vatCorrectionId: 'nope'));
+		self::assertSame('corr-9', $detectionService->findCorrection(vatCorrectionId: 'corr-9')['id']);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('VatCorrection nope not found');
+		$detectionService->prepare(vatCorrectionId: 'nope');
+
+	}//end testUnknownCorrection()
+
+	/**
+	 * A GLTransaction save that comes back without an id aborts the posting.
+	 *
+	 * @return void
+	 */
+	public function testATransactionSavedWithoutIdAbortsThePosting(): void {
+		$inner = $this->fakeObjectService(
+			[
+				'VatCorrection' => [
+					$this->detectedCorrection(
+						filed: ['type' => 'collected', 'taxRate' => 21.0, 'totalVATAmount' => 210.0, 'totalTaxableAmount' => 1000.0],
+						current: ['type' => 'collected', 'taxRate' => 21.0, 'totalVATAmount' => 420.0, 'totalTaxableAmount' => 2000.0]
+					),
+				],
+			]
+		);
+		$stub = new class($inner) {
+			/**
+			 * The active schema.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Constructor.
+			 *
+			 * @param object $inner The store to delegate to.
+			 */
+			public function __construct(private object $inner) {
+			}//end __construct()
+
+			/**
+			 * Delegate the register.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				$this->inner->setRegister($register);
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Delegate and remember the schema.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				$this->inner->setSchema($schema);
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Delegate reads.
+			 *
+			 * @param array<string,mixed> $params Query parameters.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				return $this->inner->findAll($params);
+			}//end findAll()
+
+			/**
+			 * Delegate single reads.
+			 *
+			 * @param string $id Record id.
+			 *
+			 * @return array<string,mixed>|null
+			 */
+			public function find(string $id): ?array {
+				return $this->inner->find($id);
+			}//end find()
+
+			/**
+			 * A GLTransaction comes back without an id; the rest is delegated.
+			 *
+			 * @param array<string,mixed> $data Record body.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $data): array {
+				if ($this->schema === 'GLTransaction') {
+					return ['state' => 'draft'];
+				}
+
+				return $this->inner->saveObject($data);
+			}//end saveObject()
+		};
+		[, $detectionService] = $this->buildServices($stub);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('GLTransaction save did not return an identifier.');
+		$detectionService->prepare(vatCorrectionId: 'corr-9');
+
+	}//end testATransactionSavedWithoutIdAbortsThePosting()
 }//end class
