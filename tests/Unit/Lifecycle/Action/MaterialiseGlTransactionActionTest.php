@@ -22,11 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\Shillinq\Lifecycle\Action\MaterialiseGlTransactionAction;
 use OCA\Shillinq\Standards\RuleEngine;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\IAppConfig;
+use OCP\IUser;
+use OCP\IUserSession;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -875,4 +879,241 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 			$this->stampedLines()
 		);
 	}//end testWithoutTariffRecordsNoBoxIsGuessed()
+
+	/**
+	 * Run the action on one source.
+	 *
+	 * @param array<string,mixed>                $source The source object.
+	 * @param string                             $schema The source schema.
+	 * @param MaterialiseGlTransactionAction|null $action The action, or a fresh one.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function post(array $source, string $schema, ?MaterialiseGlTransactionAction $action = null): array {
+		return ($action ?? $this->action())->execute(
+			new LifecycleActionContext(
+				objectData: $source,
+				previousData: [],
+				parameters: ['sourceSchema' => $schema],
+				actionName: MaterialiseGlTransactionAction::class
+			)
+		);
+	}//end post()
+
+	/**
+	 * Assert that posting the source is refused with the given message.
+	 *
+	 * @param array<string,mixed> $source  The source object.
+	 * @param string              $schema  The source schema.
+	 * @param string              $message The expected message.
+	 *
+	 * @return void
+	 */
+	private function assertRefused(array $source, string $schema, string $message): void {
+		try {
+			$this->post(source: $source, schema: $schema);
+			self::fail('The post must be refused: ' . $message);
+		} catch (RuntimeException $e) {
+			self::assertSame($message, $e->getMessage());
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end assertRefused()
+
+	/**
+	 * Malformed sources are refused by name before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testMalformedSourcesAreRefusedBeforeWriting(): void {
+		$noId = $this->journalEntry();
+		unset($noId['id']);
+		$this->assertRefused(source: $noId, schema: 'JournalEntry', message: 'Cannot post a JournalEntry without an id.');
+
+		$noAdministration = $this->journalEntry();
+		unset($noAdministration['administrationId']);
+		$this->assertRefused(source: $noAdministration, schema: 'JournalEntry', message: 'Cannot post JournalEntry:je-1: it has no administrationId.');
+
+		$scalarLine = $this->journalEntry();
+		$scalarLine['lines'][] = 'oops';
+		$this->assertRefused(source: $scalarLine, schema: 'JournalEntry', message: 'A journal entry line is not an object.');
+
+		$badSide = $this->journalEntry();
+		$badSide['lines'][0]['side'] = 'left';
+		$this->assertRefused(source: $badSide, schema: 'JournalEntry', message: 'A posting line has side "left"; it must be debit or credit.');
+
+		$noAccount = $this->journalEntry();
+		$noAccount['lines'][0]['accountNumber'] = '';
+		$this->assertRefused(source: $noAccount, schema: 'JournalEntry', message: 'A posting line has no account number.');
+
+		$this->assertRefused(
+			source: ['id' => 'ap-x', 'administrationId' => 'adm-1', 'totalAmount' => 1.0, 'lines' => ['oops']],
+			schema: 'APInvoice',
+			message: 'A purchase invoice line is not an object.'
+		);
+	}//end testMalformedSourcesAreRefusedBeforeWriting()
+
+	/**
+	 * A non-numeric amount books nothing for its line, an unparsable date
+	 * falls in the current period, configured accounts win over defaults and
+	 * the posting user is recorded.
+	 *
+	 * @return void
+	 */
+	public function testAmountsDatesAccountsAndActor(): void {
+		$this->store = new InMemoryObjectStore();
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === MaterialiseGlTransactionAction::CFG_AP_CONTROL_ACCOUNT ? ' 1600 ' : $default
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('anna');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$action = new MaterialiseGlTransactionAction($this->store->mock($this), $appConfig, $this->createMock(LoggerInterface::class), $session);
+
+		$entry = $this->journalEntry();
+		$entry['entryDate'] = 'someday';
+		$entry['lines'][] = ['accountNumber' => '4100', 'side' => 'debit', 'amount' => 'n/a'];
+		$this->post(source: $entry, schema: 'JournalEntry', action: $action);
+		$this->post(
+			source: [
+				'id' => 'ap-2', 'invoiceNumber' => 'INK-8', 'invoiceDate' => '2026-05-02', 'administrationId' => 'adm-1',
+				'totalAmount' => 100.0, 'taxAmount' => 0, 'lines' => [['accountNumber' => '4500', 'amount' => 100.0]], 'state' => 'posted',
+			],
+			schema: 'APInvoice',
+			action: $action
+		);
+
+		$transactions = $this->store->savedOf('GLTransaction');
+		self::assertSame(date('Y-m'), $transactions[0]['periodId']);
+		self::assertStringContainsString('"anna"', (string)json_encode($transactions[0]));
+		self::assertSame(['4000', '1100'], array_column(array_slice($this->store->savedOf('GLLine'), 0, 2), 'accountNumber'));
+		self::assertCount(4, $this->store->savedOf('GLLine'));
+		self::assertSame('1600', $this->store->savedOf('GLLine')[3]['accountNumber']);
+	}//end testAmountsDatesAccountsAndActor()
+
+	/**
+	 * A reverse-charged line whose VAT rounds to zero books no VAT pair, and a
+	 * malformed VAT breakdown group is ignored.
+	 *
+	 * @return void
+	 */
+	public function testZeroReverseChargeVatAndMalformedBreakdownGroup(): void {
+		$action = $this->action();
+		$this->seedTariffs();
+		$this->post(
+			source: [
+				'id' => 'ap-11', 'invoiceNumber' => 'INK-92', 'invoiceDate' => '2026-08-03', 'administrationId' => 'adm-1',
+				'totalAmount' => 1000.02, 'taxAmount' => 0,
+				'lines' => [
+					['accountNumber' => '4500', 'amount' => 1000.0],
+					['accountNumber' => '7100', 'amount' => 0.02, 'taxCode' => 'reverse-charge'],
+				],
+				'state' => 'posted',
+			],
+			schema: 'APInvoice',
+			action: $action
+		);
+		self::assertSame(['4500', '7100', '2000'], array_column($this->store->savedOf('GLLine'), 'accountNumber'));
+
+		$this->post(
+			source: [
+				'id' => 'ar-11', 'invoiceNumber' => '2026-0092', 'invoiceDate' => '2026-08-12', 'administrationId' => 'adm-1',
+				'grossAmount' => 121.0, 'netAmount' => 100.0, 'vatAmount' => 21.0,
+				'invoiceLines' => [['itemName' => 'A', 'netAmount' => 100.0, 'vatCategory' => 'S', 'vatRate' => 21]],
+				'vatBreakdown' => ['junk', ['category' => 'S', 'rate' => 21, 'taxableAmount' => 100.0, 'taxAmount' => 21.0]],
+				'lifecycleState' => 'issued',
+			],
+			schema: 'ARInvoice',
+			action: $action
+		);
+		$vat = array_values(array_filter($this->stampedLines(), static fn (array $l): bool => $l[5] === 'vat' && $l[0] === '2110'));
+		self::assertSame([['2110', 'credit', 21.0, 'high', '1a', 'vat']], $vat);
+	}//end testZeroReverseChargeVatAndMalformedBreakdownGroup()
+
+	/**
+	 * An existing transaction found as an entity is reused; a failed line
+	 * withdraws what was written and logs every withdrawal that fails too.
+	 *
+	 * @return void
+	 */
+	public function testEntityLookupAndFailingRollBack(): void {
+		$existing = $this->createMock(ObjectEntityInterface::class);
+		$existing->method('jsonSerialize')->willReturn(['id' => 'gl-9', 'sourceReference' => 'JournalEntry:je-1']);
+		$service = $this->createMock(ObjectServiceInterface::class);
+		$service->method('setRegister')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->method('findAll')->willReturnOnConsecutiveCalls([$existing], []);
+		$saves = 0;
+		$service->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$saves): ObjectEntityInterface {
+				$saves++;
+				if ($saves === 3) {
+					throw new RuntimeException('disk full');
+				}
+
+				$entity = $this->createMock(ObjectEntityInterface::class);
+				$entity->method('jsonSerialize')->willReturn(['id' => 'obj-' . $saves] + $object);
+				return $entity;
+			}
+		);
+		$service->method('deleteObject')->willThrowException(new RuntimeException('locked'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$errors = [];
+		$logger->method('error')->willReturnCallback(
+			static function (string $message) use (&$errors): void {
+				$errors[] = $message;
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$action = new MaterialiseGlTransactionAction($service, $appConfig, $logger);
+
+		$reused = $this->post(source: $this->journalEntry(), schema: 'JournalEntry', action: $action);
+		self::assertSame('gl-9', $reused['glTransactionId']);
+
+		try {
+			$this->post(source: $this->journalEntry(), schema: 'JournalEntry', action: $action);
+			self::fail('A failed line must abort the post.');
+		} catch (RuntimeException $e) {
+			self::assertSame('The ledger transaction could not be written: disk full', $e->getMessage());
+		}
+
+		self::assertSame(
+			[
+				'MaterialiseGlTransactionAction: could not withdraw GL line obj-2',
+				'MaterialiseGlTransactionAction: could not withdraw GL transaction obj-1',
+				'MaterialiseGlTransactionAction: a GL line failed; the transaction was withdrawn',
+			],
+			$errors
+		);
+	}//end testEntityLookupAndFailingRollBack()
+
+	/**
+	 * A transaction save that hands back no usable record is refused before
+	 * any line is written.
+	 *
+	 * @return void
+	 */
+	public function testATransactionSavedWithoutAnIdIsRefused(): void {
+		$service = $this->createMock(ObjectServiceInterface::class);
+		$service->method('setRegister')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->method('findAll')->willReturn([]);
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn('not-a-record');
+		$service->expects(self::once())->method('saveObject')->willReturn($entity);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$action = new MaterialiseGlTransactionAction($service, $appConfig, $this->createMock(LoggerInterface::class));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('The ledger transaction for JournalEntry:je-1 was not saved.');
+		$this->post(source: $this->journalEntry(), schema: 'JournalEntry', action: $action);
+	}//end testATransactionSavedWithoutAnIdIsRefused()
 }//end class
