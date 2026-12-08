@@ -1,0 +1,113 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "hours-to-humaniq",
+    "adr": "ADR-037 modular register fragment",
+    "description": "HourBooking: shillinq's booking of one humaniq TimeEntry. The hour itself lives in humaniq; the WBSO tags, the recognised rate and the ledger posting of that hour stay here (design.md 1.1, decision 8 Dec 2026 option (b)). Additive: nothing moves out of UrenRegistratie until the 4.4/4.5 cutover proves both sides equal."
+  },
+  "components": {
+    "schemas": {
+      "HourBooking": {
+        "slug": "HourBooking",
+        "icon": "ClockCheckOutline",
+        "version": "0.1.0",
+        "title": "Hour booking",
+        "description": "The WBSO tags, rate and ledger posting of one hour registered in humaniq.",
+        "x-spec": "openspec/changes/hours-to-humaniq/specs/wbso-uren-tagging-and-export/spec.md",
+        "x-notes": "timeEntryId is a weak reference to a humaniq TimeEntry uuid, never a $ref: the hour lives in another app's register, so shillinq cannot resolve or cascade it, and a booking must survive the hour being archived. One booking per TimeEntry per administration.",
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every tag change and every posting is recorded, so a WBSO export can be traced back to who tagged which hour and when."
+        },
+        "type": "object",
+        "required": [
+          "timeEntryId",
+          "administrationId"
+        ],
+        "properties": {
+          "timeEntryId": {
+            "type": "string",
+            "title": "Time entry",
+            "description": "The hour in humaniq this booking is for.",
+            "example": "0b3f7c1e-6b1a-4f39-9d2c-2f0c9b7a51ee"
+          },
+          "administrationId": {
+            "type": "string",
+            "title": "Administration",
+            "description": "The administration that books the hour.",
+            "example": "adm-1"
+          },
+          "wbsoTagId": {
+            "type": "string",
+            "nullable": true,
+            "title": "WBSO project",
+            "description": "The WBSO project the hour counts for. Empty for hours outside WBSO.",
+            "example": "wbso-tag-so-1"
+          },
+          "activityCodeId": {
+            "type": "string",
+            "nullable": true,
+            "title": "WBSO activity",
+            "description": "The WBSO activity code of the hour. Empty for hours outside WBSO.",
+            "example": "wbso-code-a001-1"
+          },
+          "tagSource": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "auto",
+              "manual",
+              "untagged"
+            ],
+            "x-enum-labels": {
+              "auto": "From the project",
+              "manual": "Set by hand",
+              "untagged": "Not tagged yet"
+            },
+            "title": "Tagged by",
+            "description": "How the WBSO tags were set.",
+            "example": "auto"
+          },
+          "wbsoTaggedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "title": "Tagged at",
+            "description": "When the WBSO tags were set.",
+            "example": "2026-03-15T10:00:00Z"
+          },
+          "recognisedRate": {
+            "type": "number",
+            "minimum": 0,
+            "nullable": true,
+            "title": "Recognised rate",
+            "description": "The hourly rate that applied on the day the hour was worked.",
+            "x-notes": "Snapshot at write time per RJ 270 3.2.4, as UrenRegistratie.recognisedRate: a later rate-card revision does not change it.",
+            "example": 180
+          },
+          "glTransactionId": {
+            "type": "string",
+            "nullable": true,
+            "title": "Ledger posting",
+            "description": "The ledger transaction the hour was posted in.",
+            "example": "glt-1"
+          }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bookkeeper"
+          ],
+          "read": [
+            "shillinq_auditor",
+            "shillinq_bookkeeper",
+            "shillinq_project_administrator"
+          ],
+          "update": [
+            "shillinq_bookkeeper"
+          ]
+        }
+      }
+    }
+  }
+}

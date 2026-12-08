@@ -227,6 +227,7 @@
                     "GroupEntityRegistry",
                     "HelpArticle",
                     "HerstructureringsvoorzieningDetail",
+                    "HourBooking",
                     "IB47Record",
                     "IBAangifte",
                     "IBAuditTrail",
