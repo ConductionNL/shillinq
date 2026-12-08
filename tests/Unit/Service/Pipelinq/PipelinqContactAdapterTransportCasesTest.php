@@ -338,4 +338,97 @@ final class PipelinqContactAdapterTransportCasesTest extends TestCase {
 		self::assertSame('v', $this->cacheStore['k']);
 
 	}//end testExposesItsCacheAndBreakerState()
+
+	/**
+	 * A contact that cannot be JSON-encoded (an id that is not UTF-8) is
+	 * still returned, but its cache write is skipped with a warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnencodableContactIsNotCached(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects(self::once())->method('get')->willReturn($this->response(status: 200, body: '{"legalName":"Acme"}'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'pipelinq contact cache write skipped — encode failed',
+			self::callback(static fn (array $ctx): bool => $ctx['app'] === 'shillinq' && str_contains($ctx['reason'], 'UTF-8'))
+		);
+
+		$contact = $this->adapter(client: $client, logger: $logger)->getContact(externalId: "c\xB1");
+
+		self::assertSame('Acme', $contact->legalName);
+		self::assertSame([], $this->cacheStore);
+
+	}//end testAnUnencodableContactIsNotCached()
+
+	/**
+	 * A request path is joined to the endpoint: empty means the endpoint
+	 * itself, a relative path gets a separating slash.
+	 *
+	 * @return void
+	 */
+	public function testRequestPathsAreJoinedToTheEndpoint(): void {
+		$urls = [];
+		$client = $this->createMock(IClient::class);
+		$client->expects(self::exactly(2))->method('get')->willReturnCallback(
+			function (string $url) use (&$urls): IResponse {
+				$urls[] = $url;
+				return $this->response(status: 200, body: '{"ok":true}');
+			}
+		);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+
+		$adapter = new class(
+			$clientService,
+			$this->appConfig(endpoint: 'https://crm.example/', token: 'secret-token'),
+			$this->createMock(LoggerInterface::class),
+			$this->cache()
+		) extends PipelinqContactAdapter {
+			/**
+			 * Expose the protected transport.
+			 *
+			 * @param string $path The request path.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function get(string $path): array {
+				return $this->request(method: 'GET', path: $path);
+			}//end get()
+		};
+
+		self::assertSame(['ok' => true], $adapter->get(path: ''));
+		self::assertSame(['ok' => true], $adapter->get(path: 'health'));
+		self::assertSame(['https://crm.example', 'https://crm.example/health'], $urls);
+
+	}//end testRequestPathsAreJoinedToTheEndpoint()
+
+	/**
+	 * Without an injected sleeper a transient failure backs off with PHP's
+	 * own sleep() (1 second before the second attempt) and then succeeds.
+	 *
+	 * @return void
+	 */
+	public function testWithoutASleeperTheBackoffReallySleeps(): void {
+		$client = $this->createMock(IClient::class);
+		$client->expects(self::exactly(2))->method('get')->willReturnOnConsecutiveCalls(
+			$this->response(status: 503, body: ''),
+			$this->response(status: 200, body: '{"legalName":"Later"}')
+		);
+		$clientService = $this->createMock(IClientService::class);
+		$clientService->method('newClient')->willReturn($client);
+		$adapter = new PipelinqContactAdapter(
+			clientService: $clientService,
+			appConfig: $this->appConfig(endpoint: 'https://crm.example', token: 'secret-token'),
+			logger: $this->createMock(LoggerInterface::class),
+			cache: $this->cache(),
+		);
+
+		$started = microtime(true);
+		$contact = $adapter->getContact(externalId: 'c9');
+
+		self::assertSame('Later', $contact->legalName);
+		self::assertGreaterThanOrEqual(0.9, microtime(true) - $started);
+
+	}//end testWithoutASleeperTheBackoffReallySleeps()
 }//end class

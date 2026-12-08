@@ -75,6 +75,13 @@ final class CostSourceWorld {
 	public array $ratePeriods = [];
 
 	/**
+	 * What reading the hours throws, if anything.
+	 *
+	 * @var \Throwable|null
+	 */
+	public ?\Throwable $hoursFailure = null;
+
+	/**
 	 * Constructor.
 	 *
 	 * @param TestCase $test The test, which makes the doubles.
@@ -159,6 +166,10 @@ final class CostSourceWorld {
 			 */
 			public function findAll(array $config = []): array {
 				if ($this->register === 'humaniq' && $this->schema === 'TimeEntry') {
+					if ($this->world->hoursFailure !== null) {
+						throw $this->world->hoursFailure;
+					}
+
 					return $this->world->hours;
 				}
 

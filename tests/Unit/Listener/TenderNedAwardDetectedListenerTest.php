@@ -162,6 +162,10 @@ final class TenderNedAwardDetectedListenerTest extends TestCase {
 			}
 
 			public function findAll(array $opts = []): array {
+				if (in_array('findAll', $this->failOn, true) === true) {
+					throw new \RuntimeException('index gone');
+				}
+
 				if ($this->currentSchema === 'Commitment') {
 					return $this->commitmentRows;
 				}
@@ -181,6 +185,13 @@ final class TenderNedAwardDetectedListenerTest extends TestCase {
 			 * @var array<string, mixed>|null
 			 */
 			public ?array $dossierDeleted = null;
+
+			/**
+			 * Whether the re-read answers a body that is not an array.
+			 *
+			 * @var bool
+			 */
+			public bool $dossierBodyBroken = false;
 
 			/**
 			 * Schemas whose saves throw, plus 'find' to make the re-read throw.
@@ -225,6 +236,29 @@ final class TenderNedAwardDetectedListenerTest extends TestCase {
 
 				if ($this->dossier === null) {
 					return null;
+				}
+
+				if ($this->dossierBodyBroken === true) {
+					return new class {
+
+						/**
+						 * A body that is not an object.
+						 *
+						 * @return string
+						 */
+						public function getObject(): string {
+							return 'broken';
+						}
+
+						/**
+						 * Not deleted.
+						 *
+						 * @return array<string, mixed>|null
+						 */
+						public function getDeleted(): ?array {
+							return null;
+						}
+					};
 				}
 
 				return new class($this->dossier, $this->dossierDeleted) {
@@ -1062,4 +1096,148 @@ final class TenderNedAwardDetectedListenerTest extends TestCase {
 		$this->assertSame([], $dispatcher->events);
 
 	}//end testNonAwardEventsAndReadFailures()
+
+	/**
+	 * A tenant KvK is configured but the award names no supplier: skipped.
+	 *
+	 * @return void
+	 */
+	public function testAwardWithoutSupplierIsSkipped(): void {
+		[$container, $recorder] = $this->containerAndRecorder([]);
+		[$listener, $dispatcher] = $this->listener($container, '30280353');
+		$body = $this->awardBody('TN-2026-0001');
+		$body['awardedSupplier'] = '  ';
+
+		$listener->handle(new ObjectCreatedEvent($this->entity('1090', $body)));
+
+		$this->assertSame([], $recorder->saves);
+		$this->assertCount(0, $dispatcher->events);
+
+	}//end testAwardWithoutSupplierIsSkipped()
+
+	/**
+	 * With deferral enabled but no uuid on the dossier the promotion runs
+	 * inline rather than deferring an entry it could not re-read.
+	 *
+	 * @return void
+	 */
+	public function testDossierWithoutUuidIsPromotedInline(): void {
+		$deferral = $this->deferral(enabled: true);
+		[$container, $recorder] = $this->containerAndRecorder([], $deferral);
+		[$listener, $dispatcher] = $this->listener($container, '30280353');
+
+		$listener->handle(new ObjectCreatedEvent($this->entity('1090', $this->awardBody('TN-2026-0003'), '')));
+
+		$this->assertSame([], $deferral->deferred);
+		$this->assertSame('Commitment', $recorder->saves[0]['schema']);
+		$this->assertCount(1, $dispatcher->events);
+
+	}//end testDossierWithoutUuidIsPromotedInline()
+
+	/**
+	 * A deferral binding of the wrong type is ignored: the promotion runs inline.
+	 *
+	 * @return void
+	 */
+	public function testForeignDeferralBindingFallsBackToInline(): void {
+		[, $recorder] = $this->containerAndRecorder([]);
+		$container = new class($recorder) implements ContainerInterface {
+
+			/**
+			 * @param object $objectService The recording store.
+			 */
+			public function __construct(private readonly object $objectService) {
+			}
+
+			/**
+			 * The store, or a stdClass where the deferral service should be.
+			 *
+			 * @param string $id Service id.
+			 *
+			 * @return mixed
+			 */
+			public function get(string $id): mixed {
+				if ($id === ListenerDeferralService::class) {
+					return new \stdClass();
+				}
+
+				return $this->objectService;
+			}
+
+			/**
+			 * Everything is bound.
+			 *
+			 * @param string $id Service id.
+			 *
+			 * @return bool
+			 */
+			public function has(string $id): bool {
+				return true;
+			}
+		};
+		[$listener, $dispatcher] = $this->listener($container, '30280353');
+
+		$listener->handle($this->eligibleAward());
+
+		$this->assertSame('Commitment', $recorder->saves[0]['schema']);
+		$this->assertCount(1, $dispatcher->events);
+
+	}//end testForeignDeferralBindingFallsBackToInline()
+
+	/**
+	 * An award without a tenderId cannot be promoted.
+	 *
+	 * @return void
+	 */
+	public function testAwardWithoutTenderIdIsNotPromoted(): void {
+		[$container, $recorder] = $this->containerAndRecorder([]);
+		[$listener, $dispatcher] = $this->listener($container, '30280353');
+
+		$listener->handle(new ObjectCreatedEvent($this->entity('1090', $this->awardBody(''))));
+
+		$this->assertSame([], $recorder->saves);
+		$this->assertCount(0, $dispatcher->events);
+
+	}//end testAwardWithoutTenderIdIsNotPromoted()
+
+	/**
+	 * Without a term there is no milestone plan, and a failing existence
+	 * check is read as "not promoted yet".
+	 *
+	 * @return void
+	 */
+	public function testNoTermMeansNoMilestonesAndAFailedLookupStillPromotes(): void {
+		[$container, $recorder] = $this->containerAndRecorder([['sourceReference' => 'TN-2026-0004']]);
+		$recorder->failOn = ['findAll'];
+		[$listener, $dispatcher] = $this->listener($container, '30280353');
+		$body = $this->awardBody('TN-2026-0004');
+		unset($body['termStart']);
+
+		$listener->handle(new ObjectCreatedEvent($this->entity('1090', $body)));
+
+		$this->assertSame('Commitment', $recorder->saves[0]['schema']);
+		$this->assertSame([], $recorder->saves[0]['object']['milestones']);
+		$this->assertSame('', $recorder->saves[0]['object']['termStart']);
+		$this->assertCount(1, $dispatcher->events);
+
+	}//end testNoTermMeansNoMilestonesAndAFailedLookupStillPromotes()
+
+	/**
+	 * A re-read whose body is not an object promotes nothing.
+	 *
+	 * @return void
+	 */
+	public function testDeferredRunWithUnreadableBodyPromotesNothing(): void {
+		[$container, $recorder] = $this->containerAndRecorder([]);
+		[$listener, $dispatcher] = $this->listener($container, '30280353');
+		$recorder->dossier = $this->awardBody('TN-2026-0005');
+		$recorder->dossierBodyBroken = true;
+
+		$listener->runDeferredPromotion(['uuid' => 'dossier-uuid-1', 'schema' => 'TenderNedProcurement']);
+
+		$this->assertCount(1, $recorder->finds);
+		$this->assertSame([], $recorder->saves);
+		$this->assertCount(0, $dispatcher->events);
+
+	}//end testDeferredRunWithUnreadableBodyPromotesNothing()
 }//end class

@@ -583,6 +583,110 @@ final class ComplianceServiceTest extends TestCase {
 	}//end testFiscalYearScopedRecordRoundtrip()
 
 	/**
+	 * A programme code is looked up in OpenRegister: a plain record row and
+	 * an entity whose getObject() is no record but whose jsonSerialize() is
+	 * both yield the record's envelope.
+	 *
+	 * @return void
+	 */
+	public function testAProgrammeCodeIsLookedUpAsRecordOrEntity(): void {
+		$record = $this->programmeRecord(code: '2.3.2', budgetCents: 1000, ytdSpendCents: 500, utilization: 0.5, status: 'on-track');
+		$entity = new class($record) implements \JsonSerializable {
+			/**
+			 * @param array<string,mixed> $record The record.
+			 */
+			public function __construct(private readonly array $record) {
+			}
+
+			/**
+			 * @return string Not a record.
+			 */
+			public function getObject(): string {
+				return 'opaque';
+			}
+
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->record;
+			}
+		};
+		$rows = [[$record], [$entity]];
+		$objects = new class($rows) {
+			/**
+			 * @param array<int,array<int,mixed>> $answers Successive findAll() answers.
+			 */
+			public function __construct(private array $answers) {
+			}
+
+			/**
+			 * @param string $register Ignored.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * @param string $schema Ignored.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			/**
+			 * @param array<string,mixed> $query Ignored.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $query): array {
+				return array_shift($this->answers);
+			}
+		};
+		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->settings->method('getRegisterSlug')->willReturn('shillinq');
+		$this->container->method('get')->willReturn($objects);
+		$this->cacheAvailable = false;
+
+		foreach ([2025, 2026] as $fiscalYear) {
+			$envelope = $this->service->computeComplianceStatus(programme: '2.3.2', fiscalYear: $fiscalYear);
+			self::assertSame(1000, $envelope['budget']);
+			self::assertSame(500, $envelope['ytdSpend']);
+			self::assertSame('on-track', $envelope['status']);
+		}
+
+	}//end testAProgrammeCodeIsLookedUpAsRecordOrEntity()
+
+	/**
+	 * InvalidateAll() without a cache does nothing; a failing clear is logged.
+	 *
+	 * @return void
+	 */
+	public function testInvalidateAllWithoutACacheOrWithAFailingClear(): void {
+		$this->cacheAvailable = false;
+		$this->cacheFactory->expects(self::never())->method('createLocal');
+		$this->service->invalidateAll();
+
+		$cache = $this->createMock(ICache::class);
+		$cache->method('clear')->willThrowException(new \RuntimeException('redis gone'));
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->willReturn($cache);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'Shillinq compliance service: cache clear failed',
+			['exception' => 'redis gone']
+		);
+
+		(new ComplianceService(container: $this->container, registerLocation: $this->settings, cacheFactory: $factory, logger: $logger))->invalidateAll();
+
+	}//end testInvalidateAllWithoutACacheOrWithAFailingClear()
+
+	/**
 	 * Build a BBVProgramme record with materialised aggregation fields.
 	 *
 	 * @param string $code Programme code.

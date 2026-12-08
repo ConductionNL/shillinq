@@ -150,4 +150,53 @@ class SeedInvoiceNumberSequencesTest extends TestCase {
 		$this->assertSame([], $store->saved);
 		$this->assertSame('Shillinq: 0 invoice number series started or raised for 1 administration(s).', $output);
 	}//end testARerunNeverLowersASeries()
+
+	/**
+	 * The step names what it does, and an administration without an id is passed over.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamedAndAnAdministrationWithoutAnIdIsPassedOver(): void {
+		$output = '';
+		$store  = $this->runStep(data: ['Administration' => [['name' => 'No id'], ['id' => 'adm-vd']]], output: $output);
+
+		$this->assertSame(['adm-vd/billable' => [2026, 0], 'adm-vd/sales' => [2026, 0]], $this->series(store: $store));
+		$this->assertSame('Shillinq: 2 invoice number series started or raised for 1 administration(s).', $output);
+
+		$step = new SeedInvoiceNumberSequences(
+			sequences: $this->createMock(InvoiceNumberSequenceService::class),
+			objectService: new InMemoryObjectServiceStub(),
+			registerLocation: $this->createMock(RegisterLocation::class),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+		$this->assertSame('Shillinq: start the invoice number series after the numbers already in use', $step->getName());
+	}//end testTheStepIsNamedAndAnAdministrationWithoutAnIdIsPassedOver()
+
+	/**
+	 * A failure is reported and logged, not thrown, and nothing is seeded.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsReportedAndLoggedNotThrown(): void {
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('getRegisterSlug')->willThrowException(new \RuntimeException('no register configured'));
+		$sequences = $this->createMock(InvoiceNumberSequenceService::class);
+		$sequences->expects($this->never())->method('seed');
+		$io = $this->createMock(IOutput::class);
+		$io->expects($this->once())->method('warning')->with('Shillinq: starting the invoice number series failed: no register configured');
+		$io->expects($this->never())->method('info');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'Shillinq: starting the invoice number series failed',
+			['exception' => 'no register configured']
+		);
+
+		(new SeedInvoiceNumberSequences(
+			sequences: $sequences,
+			objectService: new InMemoryObjectServiceStub(data: ['Administration' => [['id' => 'adm-vd']]]),
+			registerLocation: $location,
+			logger: $logger,
+			today: new DateTimeImmutable('2026-10-01')
+		))->run($io);
+	}//end testAFailureIsReportedAndLoggedNotThrown()
 }//end class

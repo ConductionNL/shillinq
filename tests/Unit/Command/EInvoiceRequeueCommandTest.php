@@ -360,4 +360,22 @@ final class EInvoiceRequeueCommandTest extends TestCase {
 		self::assertSame(0, $tester->execute([]));
 		self::assertStringContainsString('No e-invoice is waiting at queued from the old send path.', $tester->getDisplay());
 	}//end testNothingStuck()
+
+	/**
+	 * An invoice the service refuses to requeue is reported with the reason,
+	 * the others are still sent, and the run fails.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRequeueIsReportedAndTheRunFails(): void {
+		$orphan = self::queuedInvoice(number: '2026-0009', payloadFileUri: null);
+		unset($orphan['administrationId']);
+		$tester = new CommandTester(new EInvoiceRequeueCommand(eInvoiceService: $this->service(rows: [self::register()[1], $orphan])));
+
+		$exit = $tester->execute(['--yes' => true]);
+
+		self::assertSame(1, $exit);
+		self::assertStringContainsString('2026-0009: The invoice names no administration or invoice number', $tester->getDisplay());
+		self::assertSame(['2026-0002'], array_column($this->saved, 'invoiceNumber'));
+	}//end testARefusedRequeueIsReportedAndTheRunFails()
 }//end class

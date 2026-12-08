@@ -128,4 +128,41 @@ class AdministrationTemplateControllerTest extends TestCase {
 		self::assertSame([200, ['results' => [['id' => 'tpl-1']]]], [$controller->index()->getStatus(), $controller->index()->getData()]);
 		self::assertSame(401, $this->controller(user: null)->index()->getStatus());
 	}//end testTheTemplatesAreListed()
+
+	/**
+	 * Unexpected failures are logged and answered with a generic 500,
+	 * never leaking the exception message.
+	 *
+	 * @return void
+	 */
+	public function testUnexpectedFailuresAreLoggedAs500(): void {
+		$controller = $this->controller();
+		$this->templates->method('activeTemplates')->willThrowException(new \RuntimeException('db gone'));
+		$this->templates->method('saveAsTemplate')->willThrowException(new \RuntimeException('db gone'));
+		$this->templates->method('seedFromTemplate')->willThrowException(new \RuntimeException('db gone'));
+
+		self::assertSame([500, ['error' => 'Failed to list templates']], [$controller->index()->getStatus(), $controller->index()->getData()]);
+		self::assertSame([500, ['error' => 'Failed to save the template']], [$controller->saveAs(id: 'adm-1')->getStatus(), $controller->saveAs(id: 'adm-1')->getData()]);
+		self::assertSame([500, ['error' => 'Failed to seed from the template']], [$controller->seed(id: 'adm-1')->getStatus(), $controller->seed(id: 'adm-1')->getData()]);
+	}//end testUnexpectedFailuresAreLoggedAs500()
+
+	/**
+	 * A failing access check is logged and answered with 500; nothing is seeded.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAccessCheckIs500(): void {
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('ann');
+		$context->method('canAccess')->willThrowException(new \RuntimeException('rbac down'));
+		$templates = $this->createMock(ChartTemplateService::class);
+		$templates->expects(self::never())->method('seedFromTemplate');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('AdministrationTemplateController: failed to check access', ['exception' => 'rbac down']);
+		$controller = new AdministrationTemplateController(request: $this->createMock(IRequest::class), context: $context, templates: $templates, logger: $logger);
+
+		$response = $controller->seed(id: 'adm-1');
+
+		self::assertSame([500, ['error' => 'Failed to check access']], [$response->getStatus(), $response->getData()]);
+	}//end testAFailingAccessCheckIs500()
 }//end class
