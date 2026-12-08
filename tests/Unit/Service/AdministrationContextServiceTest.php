@@ -511,5 +511,195 @@ final class AdministrationContextServiceTest extends TestCase {
 		self::assertSame(['bob/shillinq/activeAdministrationId' => 'adm-kapper'], $this->preferences);
 	}//end testNothingIsActiveWithoutMembershipsAndNothingIsStoredAnonymously()
 
+	/**
+	 * Build the service over the given container answer and logger.
+	 *
+	 * @param LoggerInterface $logger The logger.
+	 *
+	 * @return AdministrationContextService
+	 */
+	private function serviceLoggingTo(LoggerInterface $logger): AdministrationContextService {
+		return new AdministrationContextService(
+			container: $this->container,
+			userSession: $this->userSession,
+			appConfig: $this->appConfig,
+			logger: $logger,
+			config: $this->config,
+		);
+
+	}//end serviceLoggingTo()
+
+	/**
+	 * Memberships without an administration id are skipped, one naming an
+	 * administration that does not resolve is logged and skipped, and the
+	 * id-level helpers answer consistently.
+	 *
+	 * @return void
+	 */
+	public function testUnusableMembershipsAreSkipped(): void {
+		$this->authenticateAs('ann');
+		$memberships = [
+			['userId' => 'ann', 'administrationId' => '', 'role' => 'eigenaar'],
+			['userId' => 'ann', 'administrationId' => 'adm-ghost', 'role' => 'eigenaar'],
+			['userId' => 'ann', 'administrationId' => 'adm-werk-001', 'role' => 'boekhouder'],
+		];
+		$this->buildService($memberships, $this->sampleAdministrations());
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'AdministrationContextService: membership names an administration that does not resolve',
+			['administrationId' => 'adm-ghost']
+		);
+		$service = $this->serviceLoggingTo($logger);
+
+		$context = $service->buildContext();
+
+		self::assertSame(['adm-werk-001'], array_column($context['administrations'], 'administrationId'));
+		self::assertFalse($service->canPostJournalEntry('adm-ghost'));
+		self::assertFalse($service->canPostJournalEntry('adm-unknown'));
+		self::assertNull($service->defaultAdministrationIdForUser(''));
+		self::assertSame('adm-ghost', $service->defaultAdministrationIdForUser('ann'));
+		self::assertFalse($service->canAccess(''));
+		self::assertTrue($service->canAccess('adm-werk-001'));
+
+	}//end testUnusableMembershipsAreSkipped()
+
+	/**
+	 * A failing membership query is logged and yields an empty context; the
+	 * failure is not cached, so a later call retries.
+	 *
+	 * @return void
+	 */
+	public function testFailingMembershipQueryYieldsEmptyContext(): void {
+		$this->authenticateAs('ann');
+		$this->container->expects(self::exactly(2))->method('get')->willThrowException(new \RuntimeException('or down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::exactly(2))->method('error')->with(
+			'AdministrationContextService: failed to load memberships',
+			['userId' => 'ann', 'exception' => 'or down']
+		);
+		$service = $this->serviceLoggingTo($logger);
+
+		self::assertSame([], $service->buildContext()['administrations']);
+		self::assertSame([], $service->accessibleAdministrationIds());
+
+	}//end testFailingMembershipQueryYieldsEmptyContext()
+
+	/**
+	 * A failing administration query is logged and the membership skipped.
+	 *
+	 * @return void
+	 */
+	public function testFailingAdministrationQuerySkipsTheMembership(): void {
+		$this->authenticateAs('ann');
+		$memberships = new class {
+
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema setter; the Administration schema is down.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				if ($schema === 'Administration') {
+					throw new \RuntimeException('schema down');
+				}
+
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * One membership.
+			 *
+			 * @param array<string,mixed> $params Query.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				return [['userId' => 'ann', 'administrationId' => 'adm-werk-001', 'role' => 'eigenaar']];
+			}//end findAll()
+		};
+		$this->container->method('get')->willReturn($memberships);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'AdministrationContextService: failed to load administration',
+			['administrationId' => 'adm-werk-001', 'exception' => 'schema down']
+		);
+
+		$context = $this->serviceLoggingTo($logger)->buildContext();
+
+		self::assertSame([], $context['administrations']);
+		self::assertNull($context['activeAdministrationId']);
+
+	}//end testFailingAdministrationQuerySkipsTheMembership()
+
+	/**
+	 * Entity rows are normalised: jsonSerialize() and getObject() arrays are
+	 * kept, anything that does not normalise to an array is dropped.
+	 *
+	 * @return void
+	 */
+	public function testEntityMembershipRowsAreNormalised(): void {
+		$this->authenticateAs('ann');
+		$rows = [
+			new class implements \JsonSerializable {
+
+				/**
+				 * Not an array.
+				 *
+				 * @return mixed
+				 */
+				public function jsonSerialize(): mixed {
+					return 'scalar';
+				}//end jsonSerialize()
+			},
+			new class {
+
+				/**
+				 * An array payload.
+				 *
+				 * @return array<string,mixed>
+				 */
+				public function getObject(): array {
+					return ['userId' => 'ann', 'administrationId' => 'adm-from-entity'];
+				}//end getObject()
+			},
+			new class {
+
+				/**
+				 * Not an array.
+				 *
+				 * @return mixed
+				 */
+				public function getObject(): mixed {
+					return null;
+				}//end getObject()
+			},
+			new \stdClass(),
+			42,
+		];
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnSelf();
+		$store->method('findAll')->willReturn($rows);
+		$this->container->method('get')->willReturn($store);
+
+		$service = $this->serviceLoggingTo($this->createMock(LoggerInterface::class));
+
+		self::assertSame(['adm-from-entity'], $service->accessibleAdministrationIds());
+
+	}//end testEntityMembershipRowsAreNormalised()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class
