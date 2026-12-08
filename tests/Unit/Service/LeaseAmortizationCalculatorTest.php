@@ -243,4 +243,19 @@ final class LeaseAmortizationCalculatorTest extends TestCase {
 		self::assertSame([], $this->calc->buildSchedule(['nonCancellableTermMonths' => 0]));
 
 	}//end testEmptyScheduleForZeroTerm()
+	/**
+	 * Degenerate inputs: an unknown frequency is monthly, a
+	 * zero amount has no present value, an amount due now or undiscounted
+	 * stays itself (rounded), and no periods charge nothing.
+	 *
+	 * @return void
+	 */
+	public function testDegenerateInputs(): void {
+		self::assertSame(4.0 / 100 / 12, $this->calc->periodicRate(annualIbrPercent: 4.0, paymentFrequency: 'irregular'), 'an unknown frequency is read as monthly');
+		self::assertSame(0.0, $this->calc->discountToPresent(amount: 0.0, annualRate: 0.045, years: 3.0));
+		self::assertSame(1000.13, $this->calc->discountToPresent(amount: 1000.126, annualRate: 0.0, years: 3.0));
+		self::assertSame(1000.13, $this->calc->discountToPresent(amount: 1000.126, annualRate: 0.045, years: 0.0));
+		self::assertSame(0, $this->calc->straightLinePerPeriodCents(totalCents: 120000, periods: 0));
+
+	}//end testDegenerateInputs()
 }//end class
