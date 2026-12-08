@@ -102,6 +102,7 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 					'corr-q2' => $prepared,
 					'corr-detected' => array_merge($prepared, ['preparedAt' => null]),
 					'corr-other' => array_merge($prepared, ['administrationId' => 'adm-2']),
+					'corr-broken' => throw new \LogicException('register offline'),
 					default => null,
 				};
 			}
@@ -111,9 +112,11 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 	/**
 	 * The controller for the current user.
 	 *
+	 * @param LoggerInterface|null $logger The controller's logger; a stub when null.
+	 *
 	 * @return VatSuppletieFilingController
 	 */
-	private function controller(): VatSuppletieFilingController {
+	private function controller(?LoggerInterface $logger = null): VatSuppletieFilingController {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->user);
 		$context = $this->createMock(AdministrationContextService::class);
@@ -135,7 +138,7 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 			filing: $filing,
 			session: $session,
 			context: $context,
-			logger: $this->createStub(LoggerInterface::class),
+			logger: ($logger ?? $this->createStub(LoggerInterface::class)),
 		);
 	}//end controller()
 
@@ -226,4 +229,58 @@ final class VatSuppletieFilingControllerTest extends TestCase {
 		self::assertSame('submitted', $response->getData()['data']['state']);
 		self::assertSame('dp-77', $response->getData()['data']['digipoortMessageId']);
 	}//end testWithAConnectionFileSubmitsTheCorrection()
+	/**
+	 * A return Digipoort refuses answers 409 with Digipoort's verdict.
+	 *
+	 * @return void
+	 */
+	public function testARefusedFilingAnswersConflict(): void {
+		$this->digipoort->method('isDormant')->willReturn(false);
+		$this->digipoort->method('submit')->willReturn(
+			new DigipoortSubmissionResult(deliveryStatus: 'rejected', reference: 'dp-78', dormant: false)
+		);
+
+		$response = $this->controller()->file(correctionId: 'corr-q2');
+
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame(['error' => 'Digipoort did not accept the supplementary return (rejected).'], $response->getData());
+	}//end testARefusedFilingAnswersConflict()
+
+	/**
+	 * An unexpected failure while filing is logged and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testAFailingFilingAnswersServerError(): void {
+		$this->digipoort->method('isDormant')->willReturn(false);
+		$this->digipoort->method('submit')->willThrowException(new \LogicException('socket closed'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'VatSuppletieFilingController: filing the supplementary return failed',
+			['correctionId' => 'corr-q2', 'exception' => 'socket closed']
+		);
+
+		$response = $this->controller(logger: $logger)->file(correctionId: 'corr-q2');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to file the supplementary return'], $response->getData());
+	}//end testAFailingFilingAnswersServerError()
+
+	/**
+	 * A correction that cannot be read is logged and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableCorrectionAnswersServerError(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'VatSuppletieFilingController: reading the correction failed',
+			['correctionId' => 'corr-broken', 'exception' => 'register offline']
+		);
+
+		$response = $this->controller(logger: $logger)->download(correctionId: 'corr-broken');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to read the VAT correction'], $response->getData());
+	}//end testAnUnreadableCorrectionAnswersServerError()
 }//end class

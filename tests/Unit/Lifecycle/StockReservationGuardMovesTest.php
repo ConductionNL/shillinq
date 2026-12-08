@@ -421,4 +421,119 @@ final class StockReservationGuardMovesTest extends TestCase {
 			$messages
 		);
 	}//end testAFailingRegisterDenies()
+	/**
+	 * A guard over a register whose single stock query answers the given rows.
+	 *
+	 * @param array<int, mixed> $rows The rows findAll() answers.
+	 *
+	 * @return array{0: StockReservationGuard, 1: ObjectServiceInterface&MockObject}
+	 */
+	private function guardOver(array $rows): array {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn($rows);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+
+		return [new StockReservationGuard($config, $this->logger, $objects), $objects];
+	}//end guardOver()
+
+	/**
+	 * A move without a tenant cannot be matched to a stock row and is denied
+	 * without querying the register.
+	 *
+	 * @return void
+	 */
+	public function testAMoveWithoutATenantIsDenied(): void {
+		$move = self::move(1, 'loc-a', 'loc-b');
+		$move['administrationId'] = '';
+		$this->objects->expects($this->never())->method('findAll');
+
+		$this->assertFalse($this->guard()->commitReservation($move));
+	}//end testAMoveWithoutATenantIsDenied()
+
+	/**
+	 * Entity rows from findAll() are read through jsonSerialize(); a
+	 * vanished row on the re-read denies the write.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityRowThatVanishesOnReReadIsNotWritten(): void {
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(
+			['id' => 'st-e', 'quantityOnHand' => 10, 'quantityReserved' => 0, 'version' => 1]
+		);
+		[$guard, $objects] = $this->guardOver([$entity]);
+		$objects->expects($this->once())->method('find')->with('st-e')->willReturn(null);
+		$objects->expects($this->never())->method('updateObject');
+
+		$this->assertFalse($guard->reserveReservation(self::move(1)));
+	}//end testAnEntityRowThatVanishesOnReReadIsNotWritten()
+
+	/**
+	 * A row that is neither an array nor an entity counts as no row.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRowCountsAsNoRow(): void {
+		[$guard] = $this->guardOver(['not-a-row']);
+		$this->logger->expects($this->once())
+			->method('info')
+			->with('StockReservationGuard: reserve denied — no InventoryStock row', ['movementNumber' => 'SM-1', 'sku' => 'SKU-1', 'locationId' => 'loc-a']);
+
+		$this->assertFalse($guard->reserveReservation(self::move(1)));
+	}//end testAnUnreadableRowCountsAsNoRow()
+
+	/**
+	 * A failing compare-and-set write is logged and denies.
+	 *
+	 * @return void
+	 */
+	public function testAFailingUpdateDenies(): void {
+		[$guard, $objects] = $this->guardOver(
+			[['id' => 'st-a', 'quantityOnHand' => 10, 'quantityReserved' => 0, 'version' => 2]]
+		);
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 'st-a', 'version' => 2]);
+		$objects->method('find')->willReturn($entity);
+		$objects->method('updateObject')->willThrowException(new RuntimeException('write refused'));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with('StockReservationGuard: CAS update failed', ['exception' => 'write refused']);
+
+		$this->assertFalse($guard->reserveReservation(self::move(1)));
+	}//end testAFailingUpdateDenies()
+
+	/**
+	 * A failing create of a new destination row is logged and denies.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCreateOfTheDestinationRowDenies(): void {
+		[$guard, $objects] = $this->guardOver([]);
+		$objects->method('saveObject')->willThrowException(new RuntimeException('create refused'));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with('StockReservationGuard: createInventoryStock failed', ['exception' => 'create refused']);
+
+		$this->assertFalse($guard->commitReservation(self::move(1, null, 'loc-new')));
+	}//end testAFailingCreateOfTheDestinationRowDenies()
+
+	/**
+	 * The on-hand check fails closed when deciding throws.
+	 *
+	 * @return void
+	 */
+	public function testTheOnHandCheckFailsClosed(): void {
+		$this->logger->method('info')->willThrowException(new RuntimeException('log sink down'));
+		$this->logger->expects($this->once())
+			->method('error')
+			->with(
+				'StockReservationGuard: checkReservationDoesNotExceedOnHand failed — denying (fail-closed)',
+				['exception' => 'log sink down']
+			);
+
+		$this->assertFalse($this->guard()->checkReservationDoesNotExceedOnHand(['quantityReserved' => 5, 'quantityOnHand' => 1]));
+	}//end testTheOnHandCheckFailsClosed()
 }//end class

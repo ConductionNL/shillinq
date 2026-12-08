@@ -83,6 +83,20 @@ final class SelfBilledInvoiceIntakeTest extends TestCase {
 	private array $supplierIngests = [];
 
 	/**
+	 * Whether the payload path names a folder instead of a file.
+	 *
+	 * @var bool
+	 */
+	private bool $folderAtPath = false;
+
+	/**
+	 * The register app-config answers.
+	 *
+	 * @var string
+	 */
+	private string $register = 'shillinq';
+
+	/**
 	 * Seed Akkerbouwbedrijf Jansen and its customer De Kuil, with an agreement.
 	 *
 	 * @return void
@@ -202,9 +216,13 @@ final class SelfBilledInvoiceIntakeTest extends TestCase {
 		$file->method('getContent')->willReturnCallback(fn (): string => (string)$this->payload);
 		$rootFolder = $this->createStub(IRootFolder::class);
 		$rootFolder->method('get')->willReturnCallback(
-			function (string $path) use ($file): File {
+			function (string $path) use ($file): \OCP\Files\Node {
 				if ($path !== self::PAYLOAD || $this->payload === null) {
 					throw new NotFoundException($path);
+				}
+
+				if ($this->folderAtPath === true) {
+					return $this->createStub(\OCP\Files\Folder::class);
 				}
 
 				return $file;
@@ -212,7 +230,7 @@ final class SelfBilledInvoiceIntakeTest extends TestCase {
 		);
 
 		$appConfig = $this->createStub(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturnCallback(fn (): string => $this->register);
 
 		$clock = $this->createStub(ITimeFactory::class);
 		$clock->method('getDateTime')->willReturn(new DateTime('2026-09-22T08:15:00+00:00'));
@@ -468,4 +486,53 @@ final class SelfBilledInvoiceIntakeTest extends TestCase {
 			self::assertSame($expected, SelfBilledInvoiceIntake::agreementGap(agreement: $given, date: $date), 'case ' . $index);
 		}
 	}//end testAgreementGap()
+	/**
+	 * Without a due date the invoice is due on its date; a line whose rate no
+	 * breakdown group names gets S for a positive rate and Z for none; a
+	 * breakdown group without a percentage reads as 0. An empty register
+	 * setting falls back to the default register.
+	 *
+	 * @return void
+	 */
+	public function testMissingDatesAndRatesAreFilledIn(): void {
+		$this->register = '';
+		$payload = str_replace('<cbc:DueDate>2026-10-05</cbc:DueDate>', '', self::fixture(name: 'self-billed-invoice.xml'));
+		$payload = (string)preg_replace('#(<cac:TaxSubtotal>.*?)<cbc:Percent>9</cbc:Percent>#s', '$1', $payload);
+		$this->payload = (string)preg_replace('#(<cac:ClassifiedTaxCategory>.*?)<cbc:Percent>9</cbc:Percent>#s', '$1<cbc:Percent>21</cbc:Percent>', $payload);
+
+		self::assertSame('drafted', $this->intake()->receive(data: self::received())['result']);
+
+		$invoice = $this->rows['ARInvoice'][0];
+		self::assertSame('2026-09-21', $invoice['dueDate']);
+		self::assertSame([['category' => 'S', 'taxableAmount' => 6000.0, 'taxAmount' => 540.0, 'rate' => 0.0]], $invoice['vatBreakdown']);
+		self::assertSame(['S', 21.0], [$invoice['invoiceLines'][0]['vatCategory'], $invoice['invoiceLines'][0]['vatRate']]);
+
+		$this->setUp();
+		$this->payload = str_replace(
+			'<cbc:Percent>9</cbc:Percent>',
+			'<cbc:Percent>0</cbc:Percent>',
+			self::fixture(name: 'self-billed-invoice.xml')
+		);
+		$this->payload = preg_replace('#<cac:TaxSubtotal>.*</cac:TaxSubtotal>#s', '', (string)$this->payload);
+		self::assertSame('drafted', $this->intake()->receive(data: self::received())['result']);
+		self::assertSame('Z', $this->rows['ARInvoice'][0]['invoiceLines'][0]['vatCategory']);
+
+	}//end testMissingDatesAndRatesAreFilledIn()
+
+	/**
+	 * A path that names a folder, or a blank file, is unreadable.
+	 *
+	 * @return void
+	 */
+	public function testAFolderOrABlankFileIsUnreadable(): void {
+		$this->folderAtPath = true;
+		self::assertSame('unreadable', $this->intake()->receive(data: self::received())['reason']);
+
+		$this->setUp();
+		$this->folderAtPath = false;
+		$this->payload = "  \n ";
+		self::assertSame('unreadable', $this->intake()->receive(data: self::received())['reason']);
+		self::assertSame([], $this->rows['ARInvoice']);
+
+	}//end testAFolderOrABlankFileIsUnreadable()
 }//end class

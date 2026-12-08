@@ -670,4 +670,136 @@ final class InboundPayableServiceTest extends TestCase {
 		self::assertFalse($raised->isHandled());
 		self::assertSame([], $this->store->saved);
 	}//end testTheWithdrawalListenerLeavesOtherEventsAlone()
+	/**
+	 * A payable the register will not store is refused with the reason.
+	 * @return void
+	 */
+	public function testARaiseTheRegisterRefusesIsAnsweredAsRefused(): void {
+		$service = $this->service();
+		$this->storeRefusesSaves = true;
+
+		$event = self::dispatch(service: $service, event: self::raised());
+
+		self::assertFalse($event->isHandled());
+		self::assertSame('The payable could not be stored: The register is locked.', $event->getError());
+	}//end testARaiseTheRegisterRefusesIsAnsweredAsRefused()
+
+	/**
+	 * A pay-by date that is not YYYY-MM-DD is refused before anything is written.
+	 * @return void
+	 */
+	public function testAMalformedPayByDateIsRefused(): void {
+		$service = $this->service();
+
+		$event = self::dispatch(service: $service, event: self::raised(override: ['dueOn' => '1-1-2027']));
+
+		self::assertSame('The pay-by date must read YYYY-MM-DD.', $event->getError());
+		self::assertSame([], $this->store->saved);
+	}//end testAMalformedPayByDateIsRefused()
+
+	/**
+	 * Finance's steps refuse incomplete input before touching the register.
+	 * @return void
+	 */
+	public function testStepsRefuseIncompleteInput(): void {
+		$service = $this->service();
+		$cases = [
+			'A paid payout needs the bank reference and the bank account it was paid from.' => static fn () => $service->markPaid(payableId: 'p-1', bankReference: ' ', bankAccount: '1100'),
+			'The paid date must read YYYY-MM-DD.' => static fn () => $service->markPaid(payableId: 'p-1', bankReference: 'SEPA-1', bankAccount: '1100', paidOn: '20-10-2026'),
+			'Rejecting a payout needs a reason the app can pass on.' => static fn () => $service->reject(payableId: 'p-1', reason: '  '),
+			'No payable with that id exists.' => static fn () => $service->approve(payableId: ''),
+		];
+		foreach ($cases as $message => $step) {
+			try {
+				$step();
+				self::fail('accepted: ' . $message);
+			} catch (InvalidArgumentException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end testStepsRefuseIncompleteInput()
+
+	/**
+	 * Without a payables account, or with an unreadable expense map, approval
+	 * is refused before anything is booked.
+	 * @return void
+	 */
+	public function testApprovalNeedsItsAccounts(): void {
+		$service = $this->service(config: [InboundPayableService::CONFIG_PAYABLE_ACCOUNT => ' ']);
+		$id = (string)self::dispatch(service: $service, event: self::raised())->getResult()['payableId'];
+		try {
+			$service->approve(payableId: $id);
+			self::fail('approved without a payables account');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('No payables account is set; add it to ' . InboundPayableService::CONFIG_PAYABLE_ACCOUNT . ' and try again.', $e->getMessage());
+		}
+
+		$service = $this->service(config: [InboundPayableService::CONFIG_EXPENSE_ACCOUNTS => 'not json']);
+		$id = (string)self::dispatch(service: $service, event: self::raised())->getResult()['payableId'];
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('No expense account is mapped for category "dwangsom" or app "dossiq"');
+		$service->approve(payableId: $id);
+	}//end testApprovalNeedsItsAccounts()
+
+	/**
+	 * An unreadable list of earlier journal entries is replaced by the new one.
+	 * @return void
+	 */
+	public function testAnUnreadableJournalListIsReplaced(): void {
+		$service = $this->service(config: ['register' => '']);
+		$id = (string)self::dispatch(service: $service, event: self::raised())->getResult()['payableId'];
+		$row = $this->savedIn(schema: 'InboundPayable')[0];
+		$this->store->saveObject(object: ['journalEntryIds' => 'JE-legacy'] + $row, options: new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(target: new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget(register: 'shillinq', schema: 'InboundPayable')));
+
+		$payable = $service->approve(payableId: $id);
+
+		self::assertSame([$this->savedIn(schema: 'JournalEntry')[0]['id']], $payable['journalEntryIds']);
+	}//end testAnUnreadableJournalListIsReplaced()
+
+	/**
+	 * A lookup that throws counts as no such payable; a save answered
+	 * without an id refuses the payable.
+	 * @return void
+	 */
+	public function testARegisterThatMisbehavesRefuses(): void {
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn([]);
+		$objects->method('find')->willThrowException(new \RuntimeException('boom'));
+		$objects->method('saveObject')->willReturn($this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class));
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnArgument(2);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('isInstalled')->willReturn(true);
+		$service = new InboundPayableService(
+			objectService: $objects,
+			appConfig: $appConfig,
+			appManager: $apps,
+			transitions: $this->createMock(ObjectTransitionRunner::class),
+			callbacks: $this->createMock(InboundPayableCallbackSender::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		try {
+			$service->reject(payableId: 'p-1', reason: 'duplicate');
+			self::fail('rejected a payable the register could not find');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('No payable with that id exists.', $e->getMessage());
+		}
+
+		$event = self::dispatch(service: $service, event: self::raised());
+		self::assertSame('The payable could not be stored: The InboundPayable was saved but OpenRegister answered without an id.', $event->getError());
+	}//end testARegisterThatMisbehavesRefuses()
+
+	/**
+	 * An IBAN that is not shaped like one is invalid before any checksum.
+	 * @return void
+	 */
+	public function testAMisshapenIbanIsInvalid(): void {
+		self::assertFalse(InboundPayableService::isValidIban(iban: 'NL91 ABNA'));
+		self::assertTrue(InboundPayableService::isValidIban(iban: self::IBAN));
+	}//end testAMisshapenIbanIsInvalid()
 }//end class

@@ -473,4 +473,56 @@ final class ReconciliationResolutionServiceTest extends TestCase {
 		self::assertSame('timing', $result['resolutionStatus']);
 
 	}//end testResolveKeepsTheMatchFields()
+	/**
+	 * A match lookup that throws is reported as a missing match, keeping the cause,
+	 * both for a single resolution and in a batch.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingMatchLookupIsReportedAsMissing(): void {
+		$cause = new \RuntimeException('OR down');
+		$fake = new FakeObjectService([
+			'BankReconciliation' => [
+				'recon-1' => ['reconciliationStatus' => 'open', 'administrationId' => 'adm-1'],
+			],
+			'ReconciliationMatch' => ['boom' => $cause],
+		]);
+		$service = $this->svc($fake);
+
+		try {
+			$service->resolveMatch('recon-1', 'boom', 'matched', 'r', 'a');
+			self::fail('resolved a match that could not be read');
+		} catch (\OutOfBoundsException $e) {
+			self::assertSame('match boom not found', $e->getMessage());
+			self::assertSame($cause, $e->getPrevious());
+		}
+
+		$result = $service->resolveMatches(['boom'], 'matched', 'r', 'a');
+		self::assertSame(0, $result['applied']);
+		self::assertSame('match boom not found', $result['failed']['boom']->getMessage());
+		self::assertSame($cause, $result['failed']['boom']->getPrevious());
+		self::assertSame([], $fake->updates);
+
+	}//end testAThrowingMatchLookupIsReportedAsMissing()
+
+	/**
+	 * An entity whose payload does not serialise to an array counts as missing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableEntityCountsAsMissing(): void {
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(null);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->method('find')->willReturn($entity);
+		$objectService->expects(self::never())->method('patchObject');
+		$service = new ReconciliationResolutionService($this->appConfig, $this->logger, $objectService, $this->createMock(AdministrationContextService::class));
+
+		$this->expectException(\OutOfBoundsException::class);
+		$this->expectExceptionMessage('reconciliation recon-1 not found');
+		$service->resolveMatch('recon-1', 'match-1', 'matched', 'r', 'a');
+
+	}//end testAnUnreadableEntityCountsAsMissing()
 }//end class

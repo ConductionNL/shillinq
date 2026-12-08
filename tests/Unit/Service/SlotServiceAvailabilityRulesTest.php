@@ -283,4 +283,167 @@ final class SlotServiceAvailabilityRulesTest extends TestCase {
 		self::assertSame([], self::starts($this->service(['AvailabilityRule' => [self::WEEK]], '2026-12-01T00:00:00Z', 'AvailabilityRule'), '2026-12-03'));
 		self::assertSame([], self::starts($this->service(['AvailabilityRule' => [self::WEEK]], '2026-12-01T00:00:00Z', 'ResourceBreak'), '2026-12-03'));
 	}//end testAFailedAvailabilityReadOffersNothing()
+	/**
+	 * An inactive rule next to an active one is not read for breaks or
+	 * constraints and does not shape the day.
+	 *
+	 * @return void
+	 */
+	public function testAnInactiveRuleIsIgnored(): void {
+		$draft = ['status' => 'draft'] + self::WEDNESDAY;
+		$starts = self::starts($this->service(['AvailabilityRule' => [self::WEEK, $draft]], '2026-12-01T00:00:00Z'), '2026-12-02');
+
+		self::assertSame('09:00', $starts[0]);
+		self::assertSame('16:15', end($starts));
+	}//end testAnInactiveRuleIsIgnored()
+
+	/**
+	 * A slot service over a store answering the given rows per schema, with
+	 * OpenRegister availability answered in turn.
+	 *
+	 * @param array<string,array<int,mixed>> $rows      Rows by schema, as the store answers them.
+	 * @param array<int,bool>                $available Successive isOpenRegisterAvailable() answers; the last one repeats.
+	 *
+	 * @return SlotService
+	 */
+	private function serviceOver(array $rows, array $available): SlotService {
+		$objects = new class($rows) {
+			/**
+			 * The schema being read.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string,array<int,mixed>> $rows Rows by schema.
+			 */
+			public function __construct(private readonly array $rows) {
+			}
+
+			/**
+			 * Select the register.
+			 *
+			 * @param string $register The register.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * Select the schema.
+			 *
+			 * @param string $schema The schema.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}
+
+			/**
+			 * The schema's rows, unfiltered.
+			 *
+			 * @param array<string,mixed> $config The config.
+			 * @param bool                $_rbac  Ignored.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true): array {
+				return $this->rows[$this->schema] ?? [];
+			}
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objects);
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('isOpenRegisterAvailable')->willReturnCallback(
+			static function () use (&$available): bool {
+				// The last answer holds for every later call.
+				return count($available) > 1 ? array_shift($available) : $available[0];
+			}
+		);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$cache = $this->createMock(ICacheFactory::class);
+		$cache->method('isLocalCacheAvailable')->willReturn(false);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getTime')->willReturn(strtotime('2026-12-01T00:00:00Z'));
+
+		return new SlotService($container, $location, $cache, $time, $this->createMock(LoggerInterface::class));
+	}//end serviceOver()
+
+	/**
+	 * Entity rows are read through jsonSerialize(), plain objects through
+	 * their public fields, and anything else counts as an empty row.
+	 *
+	 * @return void
+	 */
+	public function testEntityAndObjectRowsAreRead(): void {
+		$service = new class implements \JsonSerializable {
+			/**
+			 * The service row.
+			 *
+			 * @return mixed
+			 */
+			public function jsonSerialize(): mixed {
+				return ['serviceId' => 'cut', 'duration' => 60];
+			}
+		};
+		$resource = (object)['resourceId' => 'sanne', 'openingTime' => '10:00', 'closingTime' => '13:00'];
+		$opaque = new class implements \JsonSerializable {
+			/**
+			 * Not an array.
+			 *
+			 * @return mixed
+			 */
+			public function jsonSerialize(): mixed {
+				return 'opaque';
+			}
+		};
+		$booked = (object)['startTime' => '2026-12-03T11:00:00Z', 'endTime' => '2026-12-03T12:00:00Z'];
+
+		$slots = $this->serviceOver(
+			[
+				'Service' => [$service],
+				'Resource' => [$resource],
+				'AvailabilityRule' => [$opaque],
+				'Appointment' => ['scalar-row', $booked],
+			],
+			[true]
+		)->getAvailableSlots('cut', 'sanne', '2026-12-03')['slots'];
+
+		self::assertSame(
+			['10:00', '12:00'],
+			array_map(static fn (array $slot): string => substr($slot['startTime'], 11, 5), $slots)
+		);
+	}//end testEntityAndObjectRowsAreRead()
+
+	/**
+	 * Without OpenRegister nothing is offered; when it drops away after the
+	 * service and resource were read, the resource's own hours stand with no
+	 * rules and no appointments.
+	 *
+	 * @return void
+	 */
+	public function testWithoutOpenRegister(): void {
+		$rows = [
+			'Service' => [['serviceId' => 'cut', 'duration' => 60]],
+			'Resource' => [['resourceId' => 'sanne', 'openingTime' => '10:00', 'closingTime' => '12:00']],
+			'AvailabilityRule' => [self::WEEK],
+			'Appointment' => [['startTime' => '2026-12-03T10:00:00Z', 'endTime' => '2026-12-03T12:00:00Z']],
+		];
+
+		self::assertSame([], $this->serviceOver($rows, [false])->getAvailableSlots('cut', 'sanne', '2026-12-03')['slots']);
+
+		$slots = $this->serviceOver($rows, [true, true, false])->getAvailableSlots('cut', 'sanne', '2026-12-03')['slots'];
+		self::assertSame(
+			['10:00', '10:15', '10:30', '10:45', '11:00'],
+			array_map(static fn (array $slot): string => substr($slot['startTime'], 11, 5), $slots)
+		);
+	}//end testWithoutOpenRegister()
 }//end class

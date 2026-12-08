@@ -430,4 +430,38 @@ final class CashflowExportServiceTest extends TestCase {
 		);
 	}//end subjectWith()
 
+	/**
+	 * Customers are ranked by what they owe; a projection without a customer
+	 * is left out.
+	 *
+	 * @return void
+	 */
+	public function testCustomersAreRankedByOutstandingAmount(): void {
+		$rows = $this->seed();
+		$rows['CashflowARProjection'][] = ['horizonId' => 'hz-2026-w22', 'customerId' => 'klant-utrecht', 'outstandingAmount' => 90000.0, 'payment_history_average_deviation' => 3];
+		$rows['CashflowARProjection'][] = ['horizonId' => 'hz-2026-w22', 'customerId' => '', 'outstandingAmount' => 999999.0];
+
+		$payload = $this->subject($rows)->buildHorizonExport()['payload'];
+
+		self::assertLessThan(strpos($payload, 'klant-municipality-amsterdam'), strpos($payload, 'klant-utrecht'));
+		self::assertStringNotContainsString('999999', $payload);
+
+	}//end testCustomersAreRankedByOutstandingAmount()
+
+	/**
+	 * A horizon without an id exports without weeks or customers.
+	 *
+	 * @return void
+	 */
+	public function testAHorizonWithoutAnIdHasNoWeeksOrCustomers(): void {
+		$rows = $this->seed();
+		$rows['CashflowForecastHorizon'][0]['horizonId'] = '';
+		$rows['CashflowWeek'][0]['horizonId'] = '';
+
+		$payload = $this->subject($rows)->buildHorizonExport()['payload'];
+
+		self::assertStringNotContainsString('klant-municipality-amsterdam', $payload);
+		self::assertStringContainsString('Kantoorhuur', $payload);
+
+	}//end testAHorizonWithoutAnIdHasNoWeeksOrCustomers()
 }//end class

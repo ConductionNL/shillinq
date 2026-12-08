@@ -440,4 +440,118 @@ final class BillablePeriodInvoiceServiceTest extends TestCase {
 		$this->assertSame('dossiq, account t-42, 2026-09', $this->drafted[0]->notes);
 		$this->assertSame(['inv-1', 'BIL-2026-0001'], [$event->getResult()['invoiceId'], $event->getResult()['invoiceNumber']]);
 	}//end testTheStoredRowsAndTheRequestAreExact()
+	/**
+	 * A request without a reference, or for a customer without a customer id,
+	 * is refused before anything is drafted.
+	 *
+	 * @return void
+	 */
+	public function testAnUnaddressedOrIncompleteCustomerIsRefused(): void {
+		$store = new InMemoryObjectServiceStub(
+			data: ['CustomerMaster' => [['id' => 'cm-3', 'administrationId' => 'adm-1', 'externalReference' => 't-bare']]]
+		);
+		$service = $this->service(store: $store);
+		$unaddressed = $this->event(reference: '  ');
+		$bare = $this->event(reference: 't-bare');
+
+		$service->invoicePeriod(event: $unaddressed);
+		$service->invoicePeriod(event: $bare);
+
+		$this->assertSame('The invoice request names no source app or no external reference.', $unaddressed->getError());
+		$this->assertSame('The customer carrying "t-bare" has no administration or no customer id.', $bare->getError());
+		$this->assertSame([], $this->drafted);
+	}//end testAnUnaddressedOrIncompleteCustomerIsRefused()
+
+	/**
+	 * A month on record without an invoice is refused; one whose invoice is
+	 * gone answers the id with an empty number.
+	 *
+	 * @return void
+	 */
+	public function testAReplayNeedsTheRecordedInvoice(): void {
+		$store   = $this->storeWithCustomer();
+		$service = $this->service(store: $store);
+		$service->invoicePeriod(event: $this->event());
+		$batch = $store->setSchema('TimeIntakeBatch')->findAll()[0];
+
+		$store->setSchema('TimeIntakeBatch')->saveObject(['invoiceId' => ''] + $batch);
+		$orphan = $this->event();
+		$service->invoicePeriod(event: $orphan);
+		$this->assertSame('This month (dossiq:t-42:2026-09) is on record without an invoice.', $orphan->getError());
+
+		$store->setSchema('TimeIntakeBatch')->saveObject(['invoiceId' => 'inv-gone'] + $batch);
+		$gone = $this->event();
+		$service->invoicePeriod(event: $gone);
+		$this->assertTrue($gone->getResult()['duplicated']);
+		$this->assertSame('inv-gone', $gone->getResult()['invoiceId']);
+		$this->assertSame('', $gone->getResult()['invoiceNumber']);
+		$this->assertCount(1, $this->drafted);
+	}//end testAReplayNeedsTheRecordedInvoice()
+
+	/**
+	 * An invoice lookup that throws answers the duplicate with an empty number.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingInvoiceLookupAnswersAnEmptyNumber(): void {
+		$store = new class(data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'cust-9001', 'administrationId' => 'adm-1', 'externalReference' => 't-42']]]) extends InMemoryObjectServiceStub {
+
+			/**
+			 * Every single-object lookup fails.
+			 *
+			 * @param int|string $id            The id.
+			 * @param mixed      $options       The options.
+			 * @param bool       $_rbac         Ignored.
+			 * @param bool       $_multitenancy Ignored.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface|null
+			 */
+			public function find(int|string $id, $options = null, bool $_rbac = true, bool $_multitenancy = true): ?\OCA\OpenRegister\Contract\ObjectEntityInterface {
+				throw new RuntimeException('lookup down');
+			}//end find()
+		};
+		$service = $this->service(store: $store);
+		$service->invoicePeriod(event: $this->event());
+
+		$again = $this->event();
+		$service->invoicePeriod(event: $again);
+
+		$this->assertTrue($again->getResult()['duplicated']);
+		$this->assertSame('inv-1', $again->getResult()['invoiceId']);
+		$this->assertSame('', $again->getResult()['invoiceNumber']);
+	}//end testAThrowingInvoiceLookupAnswersAnEmptyNumber()
+
+	/**
+	 * Rows the store answers as entities are read like arrays.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreRead(): void {
+		$store = new InMemoryObjectServiceStub(
+			data: ['CustomerMaster' => [['id' => 'cm-1', 'customerId' => 'cust-9001', 'administrationId' => 'adm-1', 'externalReference' => 't-42']]],
+			findAllRendersEntities: true
+		);
+		$event = $this->event();
+
+		$this->service(store: $store)->invoicePeriod(event: $event);
+
+		$this->assertTrue($event->isHandled(), (string)$event->getError());
+		$this->assertSame('cust-9001', $this->drafted[0]->customerId);
+	}//end testEntityRowsAreRead()
+
+	/**
+	 * A drafted invoice that comes back without an id is refused.
+	 *
+	 * @return void
+	 */
+	public function testADraftWithoutAnIdIsRefused(): void {
+		$invoices = $this->createMock(InvoiceGenerationService::class);
+		$invoices->method('draftInvoice')->willReturn(['invoiceNumber' => 'BIL-1']);
+		$this->invoices = $invoices;
+		$event = $this->event();
+
+		$this->service(store: $this->storeWithCustomer())->invoicePeriod(event: $event);
+
+		$this->assertSame('OpenRegister stored a row without returning its id, so the invoice was not drafted.', $event->getError());
+	}//end testADraftWithoutAnIdIsRefused()
 }//end class
