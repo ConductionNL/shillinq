@@ -246,6 +246,83 @@ class BackfillFiscalPeriodsTest extends TestCase {
 	}//end testSeedRecordsAreCreatedOpenWithEmptyHistory()
 
 	/**
+	 * A periodId without any year prefix falls back to the current calendar
+	 * year and keeps the slug as its name.
+	 *
+	 * @return void
+	 */
+	public function testPeriodIdWithoutYearFallsBackToTheCurrentYear(): void {
+		$step = $this->makeStep(glLines: [['periodId' => 'opening', 'administrationId' => 'adm-1']], existingPeriods: []);
+
+		$step->run($this->output);
+
+		$year = (int)date('Y');
+		$record = $this->fakeObjectService->saves[0]['object'];
+		self::assertSame('opening', $record['name']);
+		self::assertSame(sprintf('%04d-01-01', $year), $record['startDate']);
+		self::assertSame(sprintf('%04d-12-31', $year), $record['endDate']);
+		self::assertSame($year, $record['fiscalYear']);
+
+	}//end testPeriodIdWithoutYearFallsBackToTheCurrentYear()
+
+	/**
+	 * A failing backfill warns the operator and logs, but never throws into
+	 * the upgrade.
+	 *
+	 * @return void
+	 */
+	public function testFailingBackfillWarnsInsteadOfThrowing(): void {
+		$store = new class {
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $_ The register slug.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $_): self {
+				return $this;
+			}
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $_ The schema slug.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $_): self {
+				return $this;
+			}
+
+			/**
+			 * Every read fails.
+			 *
+			 * @param array<string,mixed> $options The findAll options.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 *
+			 * @throws \RuntimeException Always.
+			 */
+			public function findAll(array $options = []): array {
+				throw new \RuntimeException('database gone');
+			}
+		};
+		$this->output->expects(self::once())->method('warning')
+			->with('Shillinq: FiscalPeriod backfill failed: database gone');
+		$this->logger->expects(self::once())->method('warning')
+			->with('Shillinq: FiscalPeriod backfill failed', ['exception' => 'database gone']);
+
+		$step = new BackfillFiscalPeriods(
+			settingsService: $this->settingsService,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($store),
+		);
+		$step->run($this->output);
+
+	}//end testFailingBackfillWarnsInsteadOfThrowing()
+
+	/**
 	 * Build a BackfillFiscalPeriods step wired to a fake ObjectService
 	 * that returns the given GLLine + FiscalPeriod stubs and records
 	 * every saveObject call.

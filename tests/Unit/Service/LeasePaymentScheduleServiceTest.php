@@ -276,6 +276,128 @@ final class LeasePaymentScheduleServiceTest extends TestCase {
 	}//end testBuildScheduleDoesNotPersist()
 
 	/**
+	 * Previewing an unknown lease returns no rows.
+	 *
+	 * @return void
+	 */
+	public function testBuildScheduleOfUnknownLeaseIsEmpty(): void {
+		self::assertSame([], $this->buildService([$this->capitalisedLease()])->buildSchedule('lease-404', 'adm-1'));
+
+	}//end testBuildScheduleOfUnknownLeaseIsEmpty()
+
+	/**
+	 * Entity rows are normalised through jsonSerialize() or getObject();
+	 * scalars and entities that serialise to a non-array are skipped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreNormalised(): void {
+		$lease = $this->capitalisedLease();
+		$serialising = static fn (mixed $payload): object => new class($payload) {
+			/**
+			 * Constructor.
+			 *
+			 * @param mixed $payload The serialised form.
+			 */
+			public function __construct(private mixed $payload) {
+			}//end __construct()
+
+			/**
+			 * The serialised form.
+			 *
+			 * @return mixed
+			 */
+			public function jsonSerialize(): mixed {
+				return $this->payload;
+			}//end jsonSerialize()
+		};
+		$holding = static fn (mixed $payload): object => new class($payload) {
+			/**
+			 * Constructor.
+			 *
+			 * @param mixed $payload The object payload.
+			 */
+			public function __construct(private mixed $payload) {
+			}//end __construct()
+
+			/**
+			 * The object payload.
+			 *
+			 * @return mixed
+			 */
+			public function getObject(): mixed {
+				return $this->payload;
+			}//end getObject()
+		};
+
+		$noise = ['garbage', $serialising('x'), $holding('x'), new \stdClass()];
+		self::assertCount(36, $this->serviceOverRows([...$noise, $serialising($lease)])->buildSchedule('lease-1', 'adm-1'));
+		self::assertCount(36, $this->serviceOverRows([...$noise, $holding($lease)])->buildSchedule('lease-1', 'adm-1'));
+		self::assertSame([], $this->serviceOverRows($noise)->buildSchedule('lease-1', 'adm-1'));
+
+	}//end testEntityRowsAreNormalised()
+
+	/**
+	 * Build the service over a store whose findAll() answers the rows as given.
+	 *
+	 * @param array<int,mixed> $rows The findAll() rows.
+	 *
+	 * @return LeasePaymentScheduleService
+	 */
+	private function serviceOverRows(array $rows): LeasePaymentScheduleService {
+		$stub = new class($rows) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int,mixed> $rows The rows.
+			 */
+			public function __construct(private array $rows) {
+			}//end __construct()
+
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * The rows, unfiltered.
+			 *
+			 * @param array<string,mixed> $params Query parameters.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $params = []): array {
+				return $this->rows;
+			}//end findAll()
+		};
+
+		return new LeasePaymentScheduleService(
+			appConfig: $this->appConfig,
+			calculator: new LeaseAmortizationCalculator(),
+			logger: $this->createMock(LoggerInterface::class),
+			objectService: new DuckObjectServiceAdapter($stub),
+		);
+
+	}//end serviceOverRows()
+
+	/**
 	 * A capitalised lease fixture with a slug id.
 	 *
 	 * @return array<string,mixed>

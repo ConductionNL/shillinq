@@ -94,6 +94,13 @@ final class Ib47BatchServiceTest extends TestCase {
 			public string $schema = '';
 
 			/**
+			 * Answer every row of the schema, as a store that ignores filters would.
+			 *
+			 * @var bool
+			 */
+			public bool $ignoreFilters = false;
+
+			/**
 			 * Activate a schema.
 			 *
 			 * @param string $schema The schema.
@@ -114,6 +121,10 @@ final class Ib47BatchServiceTest extends TestCase {
 			 */
 			public function findAll(array $config = []): array {
 				$filters = ($config['filters'] ?? []);
+				if ($this->ignoreFilters === true) {
+					$filters = [];
+				}
+
 				return array_values(
 					array: array_filter(
 						array: ($this->rows[$this->schema] ?? []),
@@ -313,6 +324,44 @@ final class Ib47BatchServiceTest extends TestCase {
 		$this->expectException(exception: InvalidArgumentException::class);
 		$this->service->prepare(administrationId: self::ADMINISTRATION, taxYear: 1999);
 	}//end testAnUnusableRequestIsRefused()
+
+	/**
+	 * When the store hands back more than was asked for, foreign runs, malformed
+	 * lines and records of another year are ignored; a recipient without a name
+	 * or a usable address (no array, or no city) is named as incomplete.
+	 *
+	 * @return void
+	 */
+	public function testUnfilteredRowsAreRecheckedAndIncompleteAddressesAreNamed(): void {
+		$this->store->ignoreFilters = true;
+		$foreign = $this->paymentRun(id: 'run-foreign', date: '2026-05-01', lines: [['payee-jdeboer', 700.0]]);
+		$foreign['administrationId'] = 'adm-2';
+		$badLines = $this->paymentRun(id: 'run-badlines', date: '2026-05-01', lines: []);
+		$badLines['paymentLines'] = 'none';
+		$junkLine = $this->paymentRun(id: 'run-junk', date: '2026-05-01', lines: [['payee-noname', 10.0], ['payee-nocity', 20.0]]);
+		$junkLine['paymentLines'][] = 'junk';
+		$this->store->rows['PaymentRun'] += ['run-foreign' => $foreign, 'run-badlines' => $badLines, 'run-junk' => $junkLine];
+		$this->store->rows['IB47Record']['rec-2025'] = ['id' => 'rec-2025', 'payeeId' => 'payee-jdeboer', 'taxYear' => 2025, 'administrationId' => self::ADMINISTRATION, 'isDryRun' => false];
+		$this->store->rows['Payee']['payee-noname'] = (['id' => 'payee-noname', 'name' => ' ', 'address' => 'Kerkstraat 1'] + $this->deBoer());
+		$noCity = $this->deBoer();
+		$noCity['id'] = 'payee-nocity';
+		$noCity['name'] = 'K. Zonderstad';
+		$noCity['address'] = ['street' => 'Dorpsweg', 'houseNumber' => '2', 'postcode' => '9999ZZ'];
+		$this->store->rows['Payee']['payee-nocity'] = $noCity;
+
+		$batch = $this->service->prepare(administrationId: self::ADMINISTRATION, taxYear: 2026);
+
+		self::assertSame(expected: ['payee-jdeboer'], actual: array_column(array: $batch['prepared'], column_key: 'payeeId'));
+		self::assertSame(expected: 2000.0, actual: $batch['prepared'][0]['paymentsTotal']);
+		self::assertTrue(condition: $batch['prepared'][0]['created']);
+		self::assertSame(
+			expected: [
+				['payeeId' => 'payee-noname', 'name' => ' ', 'missing' => ['name', 'address']],
+				['payeeId' => 'payee-nocity', 'name' => 'K. Zonderstad', 'missing' => ['address']],
+			],
+			actual: $batch['incomplete']
+		);
+	}//end testUnfilteredRowsAreRecheckedAndIncompleteAddressesAreNamed()
 
 	/**
 	 * J. de Boer, marked as an IB47 recipient with everything the statement needs.
