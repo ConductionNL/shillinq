@@ -41,7 +41,7 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	 *
 	 * @var InMemoryObjectServiceStub
 	 */
-	private InMemoryObjectServiceStub $store;
+	private SchemaRefusingStore $store;
 
 	/**
 	 * The random suffixes handed out, in order.
@@ -58,8 +58,8 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	 *
 	 * @return QuickDraftInvoiceService
 	 */
-	private function service(array $invoices=[], array $administration=[]): QuickDraftInvoiceService {
-		$this->store = new InMemoryObjectServiceStub(
+	private function service(array $invoices=[], array $administration=[], array $customer=[]): QuickDraftInvoiceService {
+		$this->store = new SchemaRefusingStore(
 			data: [
 				'Administration' => [
 					array_merge(
@@ -76,7 +76,7 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 					),
 				],
 				'CustomerMaster' => [
-					[
+					$customer + [
 						'id' => 'uuid-a',
 						'customerId' => 'cust-a',
 						'administrationId' => 'adm-1',
@@ -353,4 +353,100 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 		$this->service()->draft(administrationId: 'adm-1', request: self::request(['clientId' => 'not-a-uuid']));
 		$this->assertArrayNotHasKey('clientId', $this->store->saved[0]['object']);
 	}//end testOnlyAWellFormedClientIdOfTheSameAdministrationMatches()
+
+	/**
+	 * When every candidate number is taken the draft is refused.
+	 *
+	 * @return void
+	 */
+	public function testWhenEveryCandidateNumberIsTakenTheDraftIsRefused(): void {
+		$this->suffixes = array_fill(0, 5, 'a1b2c3d4');
+		$service = $this->service([['id' => 'inv-1', 'administrationId' => 'adm-1', 'invoiceNumber' => 'DRAFT-20261021-a1b2c3d4']]);
+
+		$this->expectException(QuickDraftRefusedException::class);
+		$this->expectExceptionMessage('No free draft number was found. Try again.');
+		$service->draft(administrationId: 'adm-1', request: self::request());
+	}//end testWhenEveryCandidateNumberIsTakenTheDraftIsRefused()
+
+	/**
+	 * Terms without a number of days fall back to thirty days, and a line
+	 * without any revenue account books none.
+	 *
+	 * @return void
+	 */
+	public function testTermsWithoutDaysFallBackToThirtyAndNoAccountBooksNone(): void {
+		$invoice = $this->service([], [], ['paymentTerms' => 'on receipt'])->draft(
+			administrationId: 'adm-1',
+			request: self::request(['glAccount' => '', 'lines' => [['description' => 'Advies', 'quantity' => 1, 'unitPrice' => 10, 'vatRate' => 21]]])
+		);
+
+		$this->assertSame('2026-11-20', $invoice['dueDate']);
+		$this->assertNull($invoice['invoiceLines'][0]['glAccount']);
+	}//end testTermsWithoutDaysFallBackToThirtyAndNoAccountBooksNone()
+
+	/**
+	 * No customer, or a customer that cannot be read, is refused.
+	 *
+	 * @return void
+	 */
+	public function testAMissingOrUnreadableCustomerIsRefused(): void {
+		foreach ([['', []], ['cust-a', ['CustomerMaster']]] as [$customerId, $refused]) {
+			$service = $this->service();
+			$this->store->refusedSchemas = $refused;
+			try {
+				$service->draft(administrationId: 'adm-1', request: self::request(['customerId' => $customerId]));
+				$this->fail('A draft without a readable customer was saved.');
+			} catch (QuickDraftRefusedException $e) {
+				$this->assertSame('This customer is not part of your administration.', $e->getMessage());
+			}
+		}
+	}//end testAMissingOrUnreadableCustomerIsRefused()
+
+	/**
+	 * An administration that cannot be read still lets the draft save,
+	 * without the seller's details.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAdministrationStillSavesTheDraft(): void {
+		$service = $this->service();
+		$this->store->refusedSchemas = ['Administration'];
+
+		$invoice = $service->draft(administrationId: 'adm-1', request: self::request());
+
+		$this->assertSame('draft', $invoice['lifecycleState']);
+		$this->assertCount(1, $this->store->saved);
+		$this->assertNull($invoice['sellerName'] ?? null, 'no seller name without a readable administration');
+		$this->assertNull($invoice['sellerVatId'] ?? null);
+	}//end testAnUnreadableAdministrationStillSavesTheDraft()
+}//end class
+
+/**
+ * In-memory store that refuses to scope to the listed schemas.
+ */
+class SchemaRefusingStore extends InMemoryObjectServiceStub {
+
+	/**
+	 * Schemas whose scoping throws.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $refusedSchemas = [];
+
+	/**
+	 * Scope to a schema, or refuse.
+	 *
+	 * @param string|int $schema The schema.
+	 *
+	 * @return static
+	 *
+	 * @throws \RuntimeException For a refused schema.
+	 */
+	public function setSchema(string|int $schema): static {
+		if (in_array((string)$schema, $this->refusedSchemas, true) === true) {
+			throw new \RuntimeException('schema unavailable');
+		}
+
+		return parent::setSchema($schema);
+	}//end setSchema()
 }//end class
