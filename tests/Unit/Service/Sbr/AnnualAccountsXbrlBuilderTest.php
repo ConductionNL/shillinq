@@ -38,6 +38,7 @@ use RuntimeException;
 #[CoversClass(AnnualAccountsXbrlBuilder::class)]
 #[UsesClass(XbrlInstanceWriter::class)]
 #[UsesClass(XbrlInstanceCheck::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class AnnualAccountsXbrlBuilderTest extends TestCase {
 
 	/**

@@ -48,6 +48,7 @@ use RuntimeException;
 #[UsesClass(FxPositionMark::class)]
 #[UsesClass(TreasuryRateSnapshot::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FxRevaluationServiceFallbacksTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.

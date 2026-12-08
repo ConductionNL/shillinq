@@ -34,6 +34,7 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(LeaseRecords::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class LeaseRecordsTest extends TestCase {
 
 	/**

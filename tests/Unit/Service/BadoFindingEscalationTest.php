@@ -72,6 +72,8 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * failOnRisky="true", so the whole cell exits 1 on an otherwise green suite.
  *
  * @uses \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class BadoFindingEscalationTest extends TestCase {
 

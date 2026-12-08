@@ -42,6 +42,8 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(IcpCalculator::class)]
 #[UsesClass(IcpInvoiceSupplies::class)]
 #[UsesClass(ReverseChargeNotice::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class IcpServiceBooksTest extends TestCase {
 
 	use IcpObjectStore;

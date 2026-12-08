@@ -43,6 +43,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.2
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class PaymentReconciliationCounterSaleTest extends TestCase {
 

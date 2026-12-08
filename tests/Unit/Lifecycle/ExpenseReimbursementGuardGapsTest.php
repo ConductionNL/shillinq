@@ -43,6 +43,7 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
  */
 #[CoversClass(ExpenseReimbursementGuard::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class ExpenseReimbursementGuardGapsTest extends TestCase {
 
 	/**

@@ -42,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(SoftCloseSwingCheck::class)]
 #[UsesClass(FluxService::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SoftCloseSwingCheckTest extends TestCase {
 
 	/**

@@ -127,6 +127,7 @@ final class PendingApprovalOrderStore {
  * The repair step moves only pending-approval orders, once.
  *
  * @covers \OCA\Shillinq\Repair\ResetPendingApprovalPurchaseOrders
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
 final class ResetPendingApprovalPurchaseOrdersTest extends TestCase {
 

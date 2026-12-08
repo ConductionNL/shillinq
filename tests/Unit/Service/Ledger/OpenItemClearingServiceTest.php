@@ -48,6 +48,7 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(ObjectTransitionRunner::class)]
 #[UsesClass(RegisterLocation::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class OpenItemClearingServiceTest extends TestCase {
 
 	public const ADMIN = 'adm-1';

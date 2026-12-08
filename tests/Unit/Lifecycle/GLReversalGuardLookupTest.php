@@ -32,6 +32,8 @@ use Psr\Log\LoggerInterface;
  * and denies a void when it is missing or the lookup fails.
  *
  * @covers \OCA\Shillinq\Lifecycle\GLReversalGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class GLReversalGuardLookupTest extends TestCase {
 

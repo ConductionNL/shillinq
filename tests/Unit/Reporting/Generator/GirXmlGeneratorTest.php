@@ -51,6 +51,8 @@ use RuntimeException;
 #[UsesClass(CbcXsdSet::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(SbrRecords::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Cbcr\CbcrCheckRunner::class)]
 final class GirXmlGeneratorTest extends TestCase {
 
 	private const RETURN = ['id' => 'gir-2026', 'period' => 'FY2026', 'ultimateParent' => 'ge-holding', 'state' => 'draft', 'accountingStandard' => 'IFRS'];

@@ -72,6 +72,8 @@ use ReflectionClass;
  * @covers \OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator
  * @uses   \OCA\Shillinq\Reporting\Generator\AbstractDocumentReportGenerator
  * @uses   \OCA\Shillinq\Reporting\ReportCatalogue
+ * @uses \OCA\Shillinq\Reporting\Generator\CbcXmlGenerator
+ * @uses \OCA\Shillinq\Reporting\Generator\Ib47StatementReportGenerator
  */
 class ReportGeneratorCatalogueContractTest extends TestCase {
 

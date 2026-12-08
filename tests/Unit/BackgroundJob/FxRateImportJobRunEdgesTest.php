@@ -44,6 +44,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\BackgroundJob\FxRateImportJob
  * @uses   \OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem
  * @uses   \OCA\Shillinq\Service\External\TreasuryRate\TreasuryRateResult
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class FxRateImportJobRunEdgesTest extends TestCase {
 

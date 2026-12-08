@@ -36,6 +36,8 @@ use RuntimeException;
  * includes its last day. Dates are relative to today, so no clock is pinned.
  *
  * @covers \OCA\Shillinq\Lifecycle\ObjectionPeriodGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class ObjectionPeriodGuardLookupTest extends TestCase {
 

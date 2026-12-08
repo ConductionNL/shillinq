@@ -43,6 +43,8 @@ use RuntimeException;
 #[CoversClass(PeriodCloseService::class)]
 #[CoversClass(LeaseDisclosureService::class)]
 #[UsesClass(LeaseAmortizationCalculator::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 class PeriodCloseLeaseDisclosureTest extends TestCase {
 
 	/**

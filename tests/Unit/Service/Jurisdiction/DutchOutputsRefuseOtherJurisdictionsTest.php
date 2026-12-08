@@ -47,6 +47,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Service\VatReturnScope
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
+ * @uses \OCA\Shillinq\Service\Icp\IcpInvoiceSupplies
+ * @uses \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 

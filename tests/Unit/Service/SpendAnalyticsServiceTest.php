@@ -138,6 +138,7 @@ final class InMemoryAggregationRunner {
 /**
  * @covers \OCA\Shillinq\Service\SpendAnalyticsService
  * @uses   \OCA\Shillinq\Service\SpendAggregation
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class SpendAnalyticsServiceTest extends TestCase {
 	/**

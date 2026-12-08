@@ -29,6 +29,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class RealisedFxSettlementRecordsTest extends TestCase {
 

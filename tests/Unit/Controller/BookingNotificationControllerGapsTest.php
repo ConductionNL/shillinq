@@ -45,6 +45,7 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class BookingNotificationControllerGapsTest extends TestCase {
 

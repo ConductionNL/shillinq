@@ -41,6 +41,14 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Shillinq\Service\ReorderProposalService
  * @covers \OCA\Shillinq\Service\PurchaseOrderService
+ * @uses \OCA\Shillinq\Lifecycle\FrameworkAgreementDrawdownGuard
+ * @uses \OCA\Shillinq\Lifecycle\SupplierQualificationGuard
+ * @uses \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
+ * @uses \OCA\Shillinq\Service\PurchaseOrderApprovalTiers
+ * @uses \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class ReorderProposalServiceTest extends TestCase {
 

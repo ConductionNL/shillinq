@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Service\SettingsService
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class Rw124OpenPlanProbeTest extends TestCase {
 	use PaymentPlanFixture;

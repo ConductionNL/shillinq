@@ -35,6 +35,8 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Service\RecordStoreLog
  * @uses   \OCA\Shillinq\Service\RegisterBinding
  * @uses   \OCA\Shillinq\Service\SchemaRecordStore
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 class CashFlowStatementRecordTest extends TestCase {
 

@@ -34,6 +34,7 @@ use RuntimeException;
  * one and a read that throws all deny the approval.
  *
  * @covers \OCA\Shillinq\Lifecycle\AuditorStatementGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class AuditorStatementGuardLookupTest extends TestCase {
 

@@ -48,6 +48,14 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Controller\VatSuppletieController
  * @uses   \OCA\Shillinq\Service\VATReturnService
  * @uses   \OCA\Shillinq\Service\VatSuppletieDetectionService
+ * @uses \OCA\Shillinq\Service\SettingsService
+ * @uses \OCA\Shillinq\Service\VatCorrectionPostingRun
+ * @uses \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
+ * @uses \OCA\Shillinq\Service\Vat\VatLineStamper
+ * @uses \OCA\Shillinq\Service\Vat\VatReturnBox
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class VatSuppletieControllerRealServiceTest extends TestCase {
 

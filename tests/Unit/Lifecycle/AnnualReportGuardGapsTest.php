@@ -36,6 +36,8 @@ use RuntimeException;
  * vaststellen fail-closed path of AnnualReportGuard.
  *
  * @covers \OCA\Shillinq\Lifecycle\AnnualReportGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class AnnualReportGuardGapsTest extends TestCase {
 

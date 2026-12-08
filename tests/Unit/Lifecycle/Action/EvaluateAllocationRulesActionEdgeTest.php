@@ -33,6 +33,7 @@ use RuntimeException;
  * Allocation rule edge cases.
  */
 #[CoversClass(EvaluateAllocationRulesAction::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class EvaluateAllocationRulesActionEdgeTest extends TestCase {
 
 	private const TRANSACTION = [

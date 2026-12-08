@@ -53,6 +53,9 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\RecordStoreLog
  * @uses   \OCA\Shillinq\Service\RegisterBinding
  * @uses   \OCA\Shillinq\Service\SchemaRecordStore
+ * @uses \OCA\Shillinq\Service\Tax\ReverseChargeNotice
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
 final class EInvoiceServiceFailureTest extends TestCase {
 

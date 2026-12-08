@@ -55,6 +55,8 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Shillinq\Standards\Checks\GlTransactionLines
  * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
+ * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
+ * @uses \OCA\Shillinq\Standards\Checks\GirChecks
  */
 class RuleEngineTest extends TestCase {
 
