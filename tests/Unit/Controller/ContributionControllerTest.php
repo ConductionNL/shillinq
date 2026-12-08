@@ -209,4 +209,66 @@ final class ContributionControllerTest extends TestCase {
 		self::assertSame('cm-1', $data['results'][0]['customerMasterId']);
 		self::assertCount(2, $this->store->saved);
 	}//end testRaisesAndAnswersWithTheResultPerGuardian()
+	/**
+	 * A controller over a raiser that fails with the given exception, logging to the given logger.
+	 *
+	 * @param \Throwable      $failure The raiser's exception.
+	 * @param LoggerInterface $logger  The controller's logger.
+	 *
+	 * @return ContributionController
+	 */
+	private function failingController(\Throwable $failure, LoggerInterface $logger): ContributionController {
+		$raiser = $this->createMock(\OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface::class);
+		$raiser->method('raise')->willThrowException($failure);
+		$authorizer = $this->createMock(\OCA\Shillinq\Kernel\Contracts\PaymentActionAuthorizerInterface::class);
+		$authorizer->method('may')->willReturn(true);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParams')->willReturn(['kind' => 'activity', '_route' => 'x', 0 => 'positional']);
+
+		return new ContributionController(
+			appName: 'shillinq',
+			request: $request,
+			raiser: $raiser,
+			authorizer: $authorizer,
+			userSession: $session,
+			logger: $logger,
+		);
+	}//end failingController()
+
+	/**
+	 * A raise the service refuses with 403 answers 403 with the reason, unlogged.
+	 *
+	 * @return void
+	 */
+	public function testAForbiddenRaiseAnswers403(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::never())->method('error');
+
+		$response = $this->failingController(new \RuntimeException('403 Not your school.'), $logger)->raise();
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame(['error' => 'Not your school.'], $response->getData());
+	}//end testAForbiddenRaiseAnswers403()
+
+	/**
+	 * Any other failure is logged and answers 500 without its detail.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRaiseAnswers500(): void {
+		foreach ([new \RuntimeException('register locked'), new \LogicException('bug')] as $failure) {
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects(self::once())->method('error')->with(
+				'Shillinq: the contribution raise failed',
+				['exception' => $failure->getMessage()]
+			);
+
+			$response = $this->failingController($failure, $logger)->raise();
+
+			self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+			self::assertSame(['error' => 'The contributions could not be raised.'], $response->getData());
+		}
+	}//end testAFailingRaiseAnswers500()
 }//end class
