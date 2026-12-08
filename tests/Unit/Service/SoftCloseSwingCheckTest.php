@@ -60,14 +60,22 @@ final class SoftCloseSwingCheckTest extends TestCase {
 	private array $periodsRead = [];
 
 	/**
+	 * The registers the object service was pointed at.
+	 *
+	 * @var list<string>
+	 */
+	private array $registers = [];
+
+	/**
 	 * Build the check over a trial balance per period and a materiality policy store.
 	 *
 	 * @param array<string,array<int,array<string,mixed>>> $rowsPerPeriod Trial balance rows per period.
 	 * @param array<int,mixed>|RuntimeException            $policies      What findAll answers for MaterialityPolicy.
+	 * @param string                                       $register      The register app config answers.
 	 *
 	 * @return SoftCloseSwingCheck
 	 */
-	private function check(array $rowsPerPeriod, array|RuntimeException $policies = []): SoftCloseSwingCheck {
+	private function check(array $rowsPerPeriod, array|RuntimeException $policies = [], string $register = 'books'): SoftCloseSwingCheck {
 		$trialBalance = $this->createMock(TrialBalanceServiceInterface::class);
 		$trialBalance->method('compute')->willReturnCallback(
 			function (string $administrationId, string $periodId) use ($rowsPerPeriod): array {
@@ -77,10 +85,15 @@ final class SoftCloseSwingCheckTest extends TestCase {
 		);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('books');
+		$config->method('getValueString')->willReturn($register);
 
 		$objectService = $this->createMock(ObjectServiceInterface::class);
-		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setRegister')->willReturnCallback(
+			function (string|int $slug) use ($objectService): ObjectServiceInterface {
+				$this->registers[] = (string)$slug;
+				return $objectService;
+			}
+		);
 		$objectService->method('setSchema')->willReturnSelf();
 		if ($policies instanceof RuntimeException) {
 			$objectService->method('findAll')->willThrowException($policies);
@@ -265,4 +278,35 @@ final class SoftCloseSwingCheckTest extends TestCase {
 		self::assertSame('2026-09', SoftCloseSwingCheck::priorPeriod(periodId: '2026-10'));
 		self::assertNull(SoftCloseSwingCheck::priorPeriod(periodId: '2026-00'));
 	}//end testThePriorPeriodCrossesTheYear()
+	/**
+	 * Policy rows answered as entities, serialisable objects or scalars are
+	 * read for what they hold; an empty register setting falls back to the
+	 * default register.
+	 *
+	 * @return void
+	 */
+	public function testPolicyRowsOfEveryShapeAreRead(): void {
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn(['administrationId' => 'adm-1', 'accountGroupCode' => 'cash', 'absoluteThresholdCents' => 2, 'percentageThreshold' => 0.5]);
+		$serialisable = new class implements \JsonSerializable {
+			/**
+			 * Another administration's policy.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['administrationId' => 'other', 'accountGroupCode' => 'operational', 'absoluteThresholdCents' => 9, 'percentageThreshold' => 0.9];
+			}
+		};
+		$check = $this->check(
+			rowsPerPeriod: ['2026-05' => [self::row(account: '4000', debit: 100.0)]],
+			policies: ['scalar', $serialisable, $entity],
+			register: ''
+		);
+
+		$check->run(administrationId: 'adm-1', periodId: '2026-05', asOf: new DateTimeImmutable('2026-06-01T02:00:00+00:00'));
+
+		self::assertSame([2, 0.5], [$this->saves[0][1]['materialityAbsoluteCents'], $this->saves[0][1]['materialityPercentage']]);
+		self::assertContains('shillinq', $this->registers);
+	}//end testPolicyRowsOfEveryShapeAreRead()
 }//end class
