@@ -954,4 +954,53 @@ XML;
 
 	}//end testNormaliseOcrPayloadRequiresInvoiceNumberThenSupplier()
 
+
+	/**
+	 * The PDF ingest and the status change refuse an empty or inaccessible
+	 * administration, an empty or unknown invoice and an unknown current
+	 * status; a PDF invoice seen before is answered with the stored one.
+	 *
+	 * @return void
+	 */
+	public function testPdfIngestAndStatusChangeRefusals(): void {
+		$saved   = [];
+		$stored  = ['id' => 'inv-1', 'administrationId' => 'adm-1', 'invoiceNumber' => 'INV-PDF-1', 'supplierId' => 'vendor-1', 'statusCode' => 'archived-legacy'];
+		$service = $this->buildService(data: ['SupplierInvoice' => [$stored]], saved: $saved, accessibleAdministrations: ['adm-1']);
+		$ocr     = ['invoiceNumber' => 'INV-PDF-1', 'supplierId' => 'vendor-1', 'invoiceDate' => '2026-07-15', 'currency' => 'EUR', 'lines' => []];
+
+		$calls = [
+			static fn () => $service->ingestPDFInvoice(administrationId: '', ocrPayload: $ocr, confidenceScore: 0.9),
+			static fn () => $service->ingestPDFInvoice(administrationId: 'adm-2', ocrPayload: $ocr, confidenceScore: 0.9),
+			static fn () => $service->setStatus(administrationId: '', invoiceId: 'inv-1', toStatus: 'matched'),
+			static fn () => $service->setStatus(administrationId: 'adm-1', invoiceId: '', toStatus: 'matched'),
+			static fn () => $service->setStatus(administrationId: 'adm-1', invoiceId: 'inv-404', toStatus: 'matched'),
+			static fn () => $service->setStatus(administrationId: 'adm-1', invoiceId: 'inv-1', toStatus: 'matched'),
+		];
+		$messages = [];
+		foreach ($calls as $call) {
+			try {
+				$call();
+				$messages[] = 'accepted';
+			} catch (\RuntimeException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		self::assertSame(
+			[
+				'administrationId is required',
+				'Administration not found',
+				'administrationId is required',
+				'Supplier invoice not found',
+				'Supplier invoice not found',
+				'Invalid current statusCode: archived-legacy',
+			],
+			$messages
+		);
+
+		$again = $service->ingestPDFInvoice(administrationId: 'adm-1', ocrPayload: $ocr, confidenceScore: 0.9);
+		self::assertSame('inv-1', $again['id']);
+		self::assertSame([], $saved, 'a refusal or a repeat writes nothing');
+
+	}//end testPdfIngestAndStatusChangeRefusals()
 }//end class
