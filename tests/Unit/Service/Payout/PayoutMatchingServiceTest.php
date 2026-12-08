@@ -37,6 +37,27 @@ use PHPUnit\Framework\TestCase;
 final class PayoutMatchingServiceTest extends TestCase {
 
 	/**
+	 * Whether findAll() ignores its filters and answers every row of the schema.
+	 *
+	 * @var bool
+	 */
+	private bool $filtersIgnored = false;
+
+	/**
+	 * The register slug the app config answers; null for the default.
+	 *
+	 * @var string|null
+	 */
+	private ?string $registerSlug = null;
+
+	/**
+	 * The registers scoped to.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $registers = [];
+
+	/**
 	 * The register rows by schema.
 	 *
 	 * @var array<string, list<array<string, mixed>>>
@@ -63,7 +84,12 @@ final class PayoutMatchingServiceTest extends TestCase {
 	private function matcher(): PayoutMatchingService {
 		$schema = '';
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setRegister')->willReturnCallback(
+			function (string|int $register) use ($objects): ObjectServiceInterface {
+				$this->registers[] = (string)$register;
+				return $objects;
+			}
+		);
 		$objects->method('setSchema')->willReturnCallback(
 			static function (string|int $slug) use (&$schema, $objects): ObjectServiceInterface {
 				$schema = (string)$slug;
@@ -72,6 +98,10 @@ final class PayoutMatchingServiceTest extends TestCase {
 		);
 		$objects->method('findAll')->willReturnCallback(
 			function (array $config) use (&$schema): array {
+				if ($this->filtersIgnored === true) {
+					return ($this->rows[$schema] ?? []);
+				}
+
 				return array_values(
 					array_filter(
 						($this->rows[$schema] ?? []),
@@ -94,7 +124,9 @@ final class PayoutMatchingServiceTest extends TestCase {
 			}
 		);
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default=''): string => $default);
+		$config->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default=''): string => ($key === 'register' && $this->registerSlug !== null) ? $this->registerSlug : $default
+		);
 
 		return new PayoutMatchingService(objectService: $objects, appConfig: $config);
 	}//end matcher()
@@ -194,4 +226,51 @@ final class PayoutMatchingServiceTest extends TestCase {
 		self::assertSame('pr-2', $payout['lines'][1]['matchedObjectId']);
 		self::assertSame(1, $payout['matchedLineCount']);
 	}//end testAPayoutWithoutAdministrationTakesTheOneOfItsFirstMatch()
+
+	/**
+	 * A query layer that ignores the filter cannot match every row: each row
+	 * is re-checked, so a row without the id, with it nested where a scalar is
+	 * expected, or of no usable shape is passed over; an entity row is read
+	 * through jsonSerialize(). An empty register setting reads as shillinq.
+	 *
+	 * @return void
+	 */
+	public function testRowsAreRecheckedWhenTheQueryIgnoresItsFilter(): void {
+		$this->filtersIgnored = true;
+		$this->registerSlug   = '';
+		$entity = $this->createMock(\JsonSerializable::class);
+		$entity->method('jsonSerialize')->willReturn(['id' => 'inv-entity', 'administrationId' => 'THV', 'webshop' => ['paymentReference' => 'tr_entity']]);
+		$this->rows = [
+			'PaymentRequest' => [
+				['id' => 'pr-x', 'administrationId' => 'THV', 'paymentIntentId' => 'tr_other'],
+				['id' => 'pr-nested', 'administrationId' => 'THV', 'paymentIntentId' => ['tr_entity']],
+			],
+			'ARInvoice' => [
+				['id' => 'inv-flat', 'administrationId' => 'THV', 'webshop' => 'not-a-group'],
+				'not-a-row',
+				$entity,
+			],
+		];
+
+		$payout = $this->matcher()->match(
+			[
+				'administrationId' => 'THV',
+				'lines' => [
+					['providerPaymentId' => 'tr_entity', 'type' => 'payment', 'amount' => 10.0],
+					['providerPaymentId' => '', 'type' => 'payment', 'amount' => 1.0],
+					['providerPaymentId' => 're_1', 'type' => 'refund', 'amount' => 2.0, 'originalPaymentId' => 'tr_entity'],
+					['providerPaymentId' => 're_2', 'type' => 'refund', 'amount' => 3.0, 'originalPaymentId' => 'tr_nowhere'],
+				],
+			]
+		);
+
+		self::assertSame(
+			[['matched', 'inv-entity', 'invoice'], ['unmatched', null, null], ['matched', 'inv-entity', 'invoice'], ['unmatched', null, null]],
+			array_map(
+				static fn (array $line): array => [$line['status'], ($line['matchedObjectId'] ?? null), ($line['matchedObjectType'] ?? null)],
+				$payout['lines']
+			)
+		);
+		self::assertSame(['shillinq'], array_values(array_unique($this->registers)));
+	}//end testRowsAreRecheckedWhenTheQueryIgnoresItsFilter()
 }//end class
