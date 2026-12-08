@@ -56,6 +56,20 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 	private AppointmentConfirmationService $service;
 
 	/**
+	 * Logger mock of the service under test.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * Number of ObjectService resolutions before the container starts failing (-1 = never).
+	 *
+	 * @var int
+	 */
+	private int $resolvableTimes = -1;
+
+	/**
 	 * Build a fluent in-memory ObjectService fake.
 	 *
 	 * @return object
@@ -68,6 +82,13 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 			 * @var array<string,array<int,array<string,mixed>>>
 			 */
 			public array $records = ['Appointment' => [], 'ConfirmationToken' => []];
+
+			/**
+			 * Operations that throw, as '<method>:<schema>' (e.g. 'saveObject:Appointment').
+			 *
+			 * @var array<int,string>
+			 */
+			public array $failOn = [];
 
 			/**
 			 * Currently selected schema.
@@ -95,6 +116,7 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 			 * @return self
 			 */
 			public function setSchema(string $schema): self {
+				$this->maybeFail(operation: 'setSchema', schema: $schema);
 				$this->schema = $schema;
 				return $this;
 			}
@@ -115,6 +137,7 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 			 * @throws DoesNotExistException When no object matches.
 			 */
 			public function find(string $id): array {
+				$this->maybeFail(operation: 'find', schema: $this->schema);
 				foreach (($this->records[$this->schema] ?? []) as $row) {
 					if ((string)($row['id'] ?? '') === $id) {
 						return $row;
@@ -140,6 +163,7 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 			 * @return array<int,array<string,mixed>>
 			 */
 			public function findAll(array $query = []): array {
+				$this->maybeFail(operation: 'findAll', schema: $this->schema);
 				$filters = ($query['filters'] ?? []);
 				if (array_key_exists('id', $filters) === true) {
 					return [];
@@ -177,12 +201,29 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
 				$schema = ($schema !== '' ? $schema : $this->schema);
+				$this->maybeFail(operation: 'saveObject', schema: $schema);
 				$key = (string)($object['id'] ?? ($object['tokenId'] ?? ($object['appointmentNumber'] ?? uniqid())));
 				if (isset($object['id']) === false) {
 					$object['id'] = $key;
 				}
 				$this->records[$schema][$key] = $object;
 				return $object;
+			}
+
+			/**
+			 * Throw when the operation on the schema is configured to fail.
+			 *
+			 * @param string $operation The store method.
+			 * @param string $schema The schema it addresses.
+			 *
+			 * @return void
+			 *
+			 * @throws \RuntimeException When configured to fail.
+			 */
+			private function maybeFail(string $operation, string $schema): void {
+				if (in_array($operation . ':' . $schema, $this->failOn, true) === true) {
+					throw new \RuntimeException($operation . ' failed on ' . $schema);
+				}
 			}
 		};
 	}//end makeStore()
@@ -199,7 +240,8 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			function (string $id) {
-				if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+				if ($id === 'OCA\OpenRegister\Service\ObjectService' && $this->resolvableTimes !== 0) {
+					$this->resolvableTimes--;
 					return $this->store;
 				}
 				throw new \RuntimeException('not found: ' . $id);
@@ -213,11 +255,12 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 		$mailer = $this->createMock(ConfirmationMailer::class);
 		$mailer->method('send')->willReturn(true);
 
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->service = new AppointmentConfirmationService(
 			container: $container,
 			appConfig: $appConfig,
 			mailer: $mailer,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: $this->logger,
 		);
 	}//end setUp()
 
@@ -454,4 +497,190 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 		$token = array_values($this->store->records['ConfirmationToken'])[0];
 		self::assertSame('active', $token['status']);
 	}//end testValidateTokenHasNoSideEffects()
+	/**
+	 * Without an ObjectService every entry point degrades to its
+	 * "unavailable" answer and logs the T1 state.
+	 *
+	 * @return void
+	 */
+	public function testNoObjectServiceDegradesEveryEntryPoint(): void {
+		$this->resolvableTimes = 0;
+		$this->logger->expects(self::exactly(4))->method('debug')->with('AppointmentConfirmationService: ObjectService unavailable (T1 state)');
+
+		self::assertNull($this->service->issueConfirmation(['status' => AppointmentConfirmationService::STATUS_PENDING]));
+		self::assertSame(
+			['valid' => false, 'reason' => 'unavailable', 'appointment' => null, 'token' => null],
+			$this->service->validateToken('apt-1', 'raw')
+		);
+		self::assertSame(['success' => false, 'reason' => 'unavailable'], $this->service->resend('apt-1'));
+		self::assertSame(0, $this->service->cancelExpired());
+	}//end testNoObjectServiceDegradesEveryEntryPoint()
+
+	/**
+	 * An ObjectService lost between validation and confirmation answers
+	 * "unavailable" without touching the token.
+	 *
+	 * @return void
+	 */
+	public function testConfirmReportsObjectServiceLostAfterValidation(): void {
+		$raw = $this->service->issueConfirmation($this->seedAppointment());
+		$this->resolvableTimes = 1;
+
+		self::assertSame(
+			['success' => false, 'reason' => 'unavailable', 'appointment' => null],
+			$this->service->confirm('apt-1', $raw)
+		);
+		self::assertSame('active', array_values($this->store->records['ConfirmationToken'])[0]['status']);
+	}//end testConfirmReportsObjectServiceLostAfterValidation()
+
+	/**
+	 * A token that cannot be persisted aborts issuance: no raw token, no mail.
+	 *
+	 * @return void
+	 */
+	public function testIssueConfirmationFailsWhenTokenCannotBePersisted(): void {
+		$this->store->failOn = ['saveObject:ConfirmationToken'];
+		$this->logger->expects(self::once())->method('error')
+			->with('Shillinq: failed to persist confirmation token: saveObject failed on ConfirmationToken');
+
+		self::assertNull($this->service->issueConfirmation($this->seedAppointment()));
+		self::assertSame([], $this->store->records['ConfirmationToken']);
+	}//end testIssueConfirmationFailsWhenTokenCannotBePersisted()
+
+	/**
+	 * Validation of an unknown appointment answers not_found, and a failing
+	 * lookup is logged and treated the same.
+	 *
+	 * @return void
+	 */
+	public function testValidateTokenReportsMissingAppointment(): void {
+		self::assertSame(
+			['valid' => false, 'reason' => 'not_found', 'appointment' => null, 'token' => null],
+			$this->service->validateToken('apt-404', 'raw')
+		);
+
+		$this->seedAppointment();
+		$this->store->failOn = ['setSchema:Appointment'];
+		$this->logger->expects(self::once())->method('error')
+			->with('Shillinq: failed to load appointment: setSchema failed on Appointment');
+
+		self::assertSame('not_found', $this->service->validateToken('apt-1', 'raw')['reason']);
+	}//end testValidateTokenReportsMissingAppointment()
+
+	/**
+	 * A failing token lookup is logged and the token reported invalid.
+	 *
+	 * @return void
+	 */
+	public function testValidateTokenReportsTokenLookupFailureAsInvalid(): void {
+		$appt = $this->seedAppointment();
+		$this->store->failOn = ['findAll:ConfirmationToken'];
+		$this->logger->expects(self::once())->method('error')
+			->with('Shillinq: failed to load tokens: findAll failed on ConfirmationToken');
+
+		$result = $this->service->validateToken('apt-1', 'raw');
+
+		self::assertFalse($result['valid']);
+		self::assertSame('invalid', $result['reason']);
+		self::assertSame($appt['id'], $result['appointment']['id']);
+	}//end testValidateTokenReportsTokenLookupFailureAsInvalid()
+
+	/**
+	 * A valid token for an appointment that is no longer pending is
+	 * reported as redeemed and changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testConfirmRefusesAppointmentNoLongerPending(): void {
+		$raw = $this->service->issueConfirmation($this->seedAppointment());
+		$this->seedAppointment(['status' => AppointmentConfirmationService::STATUS_CANCELLED]);
+
+		$result = $this->service->confirm('apt-1', $raw);
+
+		self::assertFalse($result['success']);
+		self::assertSame('redeemed', $result['reason']);
+		self::assertSame(AppointmentConfirmationService::STATUS_CANCELLED, $result['appointment']['status']);
+		self::assertSame('active', array_values($this->store->records['ConfirmationToken'])[0]['status']);
+	}//end testConfirmRefusesAppointmentNoLongerPending()
+
+	/**
+	 * A failing write during confirmation answers persist_error.
+	 *
+	 * @return void
+	 */
+	public function testConfirmReportsPersistError(): void {
+		$raw = $this->service->issueConfirmation($this->seedAppointment());
+		$this->store->failOn = ['saveObject:Appointment'];
+		$this->logger->expects(self::once())->method('error')
+			->with('Shillinq: failed to confirm appointment: saveObject failed on Appointment');
+
+		$result = $this->service->confirm('apt-1', $raw);
+
+		self::assertFalse($result['success']);
+		self::assertSame('persist_error', $result['reason']);
+		self::assertSame(AppointmentConfirmationService::STATUS_PENDING, $this->store->records['Appointment']['apt-1']['status']);
+	}//end testConfirmReportsPersistError()
+
+	/**
+	 * Resend refuses unknown and non-pending appointments, and stops when the
+	 * prior tokens cannot be revoked.
+	 *
+	 * @return void
+	 */
+	public function testResendRefusals(): void {
+		self::assertSame(['success' => false, 'reason' => 'not_found'], $this->service->resend('apt-404'));
+
+		$this->seedAppointment(['status' => AppointmentConfirmationService::STATUS_CONFIRMED]);
+		self::assertSame(['success' => false, 'reason' => 'not_pending'], $this->service->resend('apt-1'));
+
+		$this->seedAppointment();
+		$this->store->failOn = ['findAll:ConfirmationToken'];
+		$this->logger->expects(self::once())->method('error')
+			->with('Shillinq: failed to revoke prior tokens: findAll failed on ConfirmationToken');
+		self::assertSame(['success' => false, 'reason' => 'persist_error'], $this->service->resend('apt-1'));
+	}//end testResendRefusals()
+
+	/**
+	 * Resend reports issue_failed when the new token cannot be persisted.
+	 *
+	 * @return void
+	 */
+	public function testResendReportsIssueFailure(): void {
+		$this->seedAppointment();
+		$this->store->failOn = ['saveObject:ConfirmationToken'];
+
+		self::assertSame(['success' => false, 'reason' => 'issue_failed'], $this->service->resend('apt-1'));
+	}//end testResendReportsIssueFailure()
+
+	/**
+	 * cancelExpired() skips appointments without a deadline, logs and counts
+	 * nothing for a failing write, and returns 0 when the query fails.
+	 *
+	 * @return void
+	 */
+	public function testCancelExpiredFailureBranches(): void {
+		$this->seedAppointment(['id' => 'apt-no-deadline']);
+		$this->seedAppointment(['id' => 'apt-past', 'appointmentNumber' => 'APT-2', 'confirmationDeadline' => '2000-01-01T00:00:00Z']);
+		$errors = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string $message) use (&$errors): void {
+				$errors[] = $message;
+			}
+		);
+
+		$this->store->failOn = ['saveObject:Appointment'];
+		self::assertSame(0, $this->service->cancelExpired());
+		self::assertSame(AppointmentConfirmationService::STATUS_PENDING, $this->store->records['Appointment']['apt-past']['status']);
+
+		$this->store->failOn = ['findAll:Appointment'];
+		self::assertSame(0, $this->service->cancelExpired());
+
+		self::assertSame(
+			[
+				'Shillinq: failed to auto-cancel appointment: saveObject failed on Appointment',
+				'Shillinq: failed to query pending appointments: findAll failed on Appointment',
+			],
+			$errors
+		);
+	}//end testCancelExpiredFailureBranches()
 }//end class
