@@ -71,6 +71,41 @@ class InvoiceBatchServiceTest extends TestCase {
 	 */
 	private string $failOn = '';
 
+	/**
+	 * The schema that cannot be scoped to.
+	 *
+	 * @var string
+	 */
+	private string $findFailsOn = '';
+
+	/**
+	 * The schemas whose saves answer without an id.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $noIdOn = [];
+
+	/**
+	 * The schemas whose saves answer an empty object.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $emptyOn = [];
+
+	/**
+	 * The register slug the app config answers.
+	 *
+	 * @var string
+	 */
+	private string $registerSlug = 'shillinq';
+
+	/**
+	 * The registers scoped to.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $registers = [];
+
 	private InvoiceBatchSendService&MockObject $sendBatches;
 
 	/**
@@ -81,9 +116,18 @@ class InvoiceBatchServiceTest extends TestCase {
 	private function service(): InvoiceBatchService {
 		$schema = '';
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setRegister')->willReturnCallback(
+			function (string|int $value) use ($objects): ObjectServiceInterface {
+				$this->registers[] = (string)$value;
+				return $objects;
+			}
+		);
 		$objects->method('setSchema')->willReturnCallback(
 			function (string|int $value) use (&$schema, $objects): ObjectServiceInterface {
+				if ((string)$value === $this->findFailsOn) {
+					throw new RuntimeException('register offline');
+				}
+
 				$schema = (string)$value;
 				return $objects;
 			}
@@ -125,6 +169,14 @@ class InvoiceBatchServiceTest extends TestCase {
 				$object['id'] = ($object['id'] ?? ($schema . '-' . count($this->saved)));
 				$this->saved[] = [$schema, $object];
 				$this->store[$schema][$object['id']] = $object;
+				if (in_array($schema, $this->noIdOn, true) === true) {
+					unset($object['id']);
+				}
+
+				if (in_array($schema, $this->emptyOn, true) === true) {
+					$object = [];
+				}
+
 				return $this->entity(row: $object);
 			}
 		);
@@ -132,7 +184,7 @@ class InvoiceBatchServiceTest extends TestCase {
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('canAccess')->willReturnCallback(static fn (string $id): bool => $id === 'adm-kade');
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($this->registerSlug);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
@@ -355,6 +407,94 @@ class InvoiceBatchServiceTest extends TestCase {
 		);
 		$this->assertSame(['netAmount' => 10.1, 'vatAmount' => 0.92, 'grossAmount' => 11.02], $totals);
 	}//end testVatIsRoundedOncePerRate()
+
+	public function testAChargeThatIsNoRecordIsRefused(): void {
+		$this->expectExceptionMessage('A batch needs a charge: an invoice date and at least one line.');
+		InvoiceBatchService::normaliseCharge(charge: 'monthly');
+	}//end testAChargeThatIsNoRecordIsRefused()
+
+	public function testAChargeWithoutLinesOrWithAnUndatedInvoiceIsRefused(): void {
+		$messages = [];
+		foreach ([['invoiceDate' => '2026-10-01', 'lines' => ['not a line']], ['invoiceDate' => '1 October 2026', 'lines' => []]] as $charge) {
+			try {
+				InvoiceBatchService::normaliseCharge(charge: $charge);
+				$messages[] = 'accepted';
+			} catch (InvalidArgumentException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(['Add at least one line with a description and a price.', 'Enter a valid invoice date.'], $messages);
+	}//end testAChargeWithoutLinesOrWithAnUndatedInvoiceIsRefused()
+
+	public function testALineNeedsNumbersAndARateWithinRange(): void {
+		$messages = [];
+		foreach ([['description' => 'X', 'unitPrice' => 'ten', 'vatRate' => 21], ['description' => 'X', 'unitPrice' => 10, 'vatRate' => 101]] as $line) {
+			try {
+				InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-10-01', 'lines' => [$line]]);
+				$messages[] = 'accepted';
+			} catch (InvalidArgumentException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(['Every line needs a number for quantity, price and VAT rate.', 'A VAT rate lies between 0 and 100 percent.'], $messages);
+	}//end testALineNeedsNumbersAndARateWithinRange()
+
+	public function testAMalformedBatchReferenceOrNoCustomerIsRefusedBeforeAnythingIsWritten(): void {
+		$messages = [];
+		foreach ([['batchId' => 'BATCH 1/2'], ['customerIds' => []]] as $overrides) {
+			try {
+				$this->service()->create(administrationId: 'adm-kade', request: self::request(['send' => false] + $overrides));
+				$messages[] = 'accepted';
+			} catch (InvalidArgumentException $e) {
+				$messages[] = $e->getMessage();
+			}
+		}
+
+		$this->assertSame(['The batch reference holds letters, digits, dots, dashes and underscores only.', 'Select at least one customer.'], $messages);
+		$this->assertSame([], $this->saved);
+	}//end testAMalformedBatchReferenceOrNoCustomerIsRefusedBeforeAnythingIsWritten()
+
+	public function testWithoutAReferenceTheBatchGetsOneAndAnEmptyRegisterReadsAsShillinq(): void {
+		$this->registerSlug = '';
+		$request = self::request(['send' => false, 'customerIds' => ['cust-korenaar']]);
+		unset($request['batchId']);
+
+		$batch = $this->service()->create(administrationId: 'adm-kade', request: $request);
+
+		$this->assertMatchesRegularExpression('/^BATCH-[0-9A-F]{12}$/', $batch['batchId']);
+		$this->assertSame(['shillinq'], array_values(array_unique($this->registers)));
+	}//end testWithoutAReferenceTheBatchGetsOneAndAnEmptyRegisterReadsAsShillinq()
+
+	public function testACustomerWithoutACodeIsBilledByItsId(): void {
+		$this->store['CustomerMaster']['cust-nocode'] = ['id' => 'cust-nocode', 'customerId' => '', 'administrationId' => 'adm-kade', 'legalName' => 'No Code B.V.'];
+
+		$this->service()->create(administrationId: 'adm-kade', request: self::request(['send' => false, 'customerIds' => ['cust-nocode']]));
+
+		$this->assertSame('cust-nocode', array_values($this->store['ARInvoice'])[0]['customerId']);
+	}//end testACustomerWithoutACodeIsBilledByItsId()
+
+	public function testAnUnreadableCustomerIsSkipped(): void {
+		$this->findFailsOn = 'CustomerMaster';
+
+		$batch = $this->service()->create(administrationId: 'adm-kade', request: self::request(['send' => false, 'customerIds' => ['C-001']]));
+
+		$this->assertSame(['skipped'], array_column($batch['outcomes'], 'status'));
+	}//end testAnUnreadableCustomerIsSkipped()
+
+	public function testAnInvoiceSavedWithoutAnIdFailsAndABatchSavedWithoutOneIsKept(): void {
+		$this->noIdOn  = ['ARInvoice'];
+		$this->emptyOn = ['InvoiceBatch'];
+
+		$batch = $this->service()->create(administrationId: 'adm-kade', request: self::request(['send' => false, 'customerIds' => ['cust-korenaar']]));
+
+		$this->assertSame(['failed'], array_column($batch['outcomes'], 'status'));
+		$this->assertSame('The invoice could not be written.', $batch['outcomes'][0]['reason']);
+		$this->assertSame('BATCH-OKT26', $batch['batchId']);
+		$this->assertSame('done', $batch['state']);
+		$this->assertSame([], $batch['invoiceIds']);
+	}//end testAnInvoiceSavedWithoutAnIdFailsAndABatchSavedWithoutOneIsKept()
 
 	/**
 	 * A constraint on an array's length.

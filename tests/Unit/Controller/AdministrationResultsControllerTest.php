@@ -51,6 +51,27 @@ class AdministrationResultsControllerTest extends TestCase {
 	private array $runs = [];
 
 	/**
+	 * The active administration the context answers.
+	 *
+	 * @var string
+	 */
+	private string $activeAdministration = 'adm-1';
+
+	/**
+	 * What resolving the aggregation runner throws, if anything.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $aggregationFailure = null;
+
+	/**
+	 * The logger of the last controller built.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * A controller for a caller who belongs to adm-1 only.
 	 *
 	 * @param array<string, string> $params The request parameters.
@@ -65,7 +86,7 @@ class AdministrationResultsControllerTest extends TestCase {
 		);
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('currentUserId')->willReturn($userId);
-		$context->method('buildContext')->willReturn(['activeAdministrationId' => 'adm-1']);
+		$context->method('buildContext')->willReturn(['activeAdministrationId' => $this->activeAdministration]);
 		$context->method('canAccess')->willReturnCallback(static fn (string $id): bool => $id === 'adm-1');
 
 		$runs   = &$this->runs;
@@ -90,7 +111,11 @@ class AdministrationResultsControllerTest extends TestCase {
 			}
 		};
 		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($runner);
+		if ($this->aggregationFailure !== null) {
+			$container->method('get')->willThrowException($this->aggregationFailure);
+		} else {
+			$container->method('get')->willReturn($runner);
+		}
 
 		$settings = $this->createMock(SettingsService::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
@@ -108,11 +133,13 @@ class AdministrationResultsControllerTest extends TestCase {
 			]
 		);
 
+		$this->logger = $this->createMock(LoggerInterface::class);
+
 		return new AdministrationResultsController(
 			$request,
 			$context,
 			new AdministrationResultsService($container, $objects, $settings),
-			$this->createMock(LoggerInterface::class)
+			$this->logger
 		);
 
 	}//end controller()
@@ -258,4 +285,38 @@ class AdministrationResultsControllerTest extends TestCase {
 		}
 
 	}//end testEverySegmentNamesADeclaredAggregation()
+
+	/**
+	 * Without a requested or active administration the request is refused.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnAdministrationTheRequestIsABadRequest(): void {
+		$this->activeAdministration = '';
+
+		$response = $this->controller([])->commitments();
+
+		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'No administration selected']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([], $this->runs);
+
+	}//end testWithoutAnAdministrationTheRequestIsABadRequest()
+
+	/**
+	 * An unexpected failure is logged and answered without its detail.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsAServerErrorWithoutItsDetail(): void {
+		$this->aggregationFailure = new \RuntimeException('aggregation engine offline');
+		$controller = $this->controller([]);
+		$this->logger->expects($this->once())->method('error')->with(
+			'AdministrationResultsController: request failed',
+			['exception' => 'aggregation engine offline']
+		);
+
+		$response = $controller->commitments();
+
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'Figures unavailable']], [$response->getStatus(), $response->getData()]);
+
+	}//end testAnUnexpectedFailureIsAServerErrorWithoutItsDetail()
 }//end class

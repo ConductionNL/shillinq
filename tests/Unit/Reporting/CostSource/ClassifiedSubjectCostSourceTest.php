@@ -272,4 +272,63 @@ final class ClassifiedSubjectCostSourceTest extends TestCase {
 		$shipped = (new SubjectCostSourceConfiguration())->sources();
 		self::assertSame(['dossiq', 'dossiq', 'case', 'caseType', 'caseType', 'iv3TaskField'], [$shipped[0]['app'], $shipped[0]['register'], $shipped[0]['schema'], $shipped[0]['typeSchema'], $shipped[0]['typeProperty'], $shipped[0]['taskFieldProperty']]);
 	}//end testAnIncompleteSourceIsLeftOut()
+
+	/**
+	 * Hours that cannot be read leave the source without rows.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableHoursLeaveNoRows(): void {
+		$this->world->caseType('t', 'Omgevingsvergunning', '8.3');
+		$this->world->caseWithHours('c1', 't', [['ann', 2.0, '2026-07-01']]);
+		$this->world->hoursFailure = new \RuntimeException('humaniq offline');
+
+		self::assertSame([], $this->world->source()->read('2026-Q3')[0]['rows']);
+	}//end testUnreadableHoursLeaveNoRows()
+
+	/**
+	 * An hour row stored as an entity is read through jsonSerialize(); one that
+	 * serialises to no record, or is no record, is skipped; a case type given
+	 * as a record is read by its id, one of another shape counts as no type.
+	 *
+	 * @return void
+	 */
+	public function testEntityHourRowsAndCaseTypeReferenceShapes(): void {
+		$this->world->caseType('t', 'Omgevingsvergunning', '8.3');
+		$this->world->caseWithHours('c1', 't', []);
+		$this->world->caseWithHours('c2', 't', [['ann', 1.0, '2026-07-01']]);
+		$this->world->objects['dossiq/case']['c1']['caseType'] = ['@self' => ['id' => 't']];
+		$this->world->objects['dossiq/case']['c2']['caseType'] = 4.5;
+		$row = ['employeeId' => 'ann', 'hours' => 2.0, 'date' => '2026-07-01', 'administrationId' => 'adm-1', 'domainObjectRef' => 'c1', 'domainObjectType' => 'dossiq:case'];
+		$this->world->hours[] = new class($row) implements \JsonSerializable {
+			/**
+			 * @param array<string, mixed> $row The row.
+			 */
+			public function __construct(private readonly array $row) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->row;
+			}
+		};
+		$this->world->hours[] = new class implements \JsonSerializable {
+			/**
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'no row';
+			}
+		};
+		$this->world->hours[] = 'garbage';
+
+		$rows = $this->world->source()->read('2026-Q3')[0]['rows'];
+		usort($rows, static fn (array $a, array $b): int => strcmp($a['objectId'], $b['objectId']));
+
+		self::assertSame(['c1', 'c2'], array_column($rows, 'objectId'));
+		self::assertSame(['t', '8.3', 2.0], [$rows[0]['typeId'], $rows[0]['taskField'], $rows[0]['hours']]);
+		self::assertSame(['', ''], [$rows[1]['typeId'], $rows[1]['taskField']]);
+	}//end testEntityHourRowsAndCaseTypeReferenceShapes()
 }//end class
