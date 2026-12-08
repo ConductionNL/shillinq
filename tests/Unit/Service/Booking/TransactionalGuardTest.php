@@ -162,4 +162,17 @@ final class TransactionalGuardTest extends TestCase {
 
 	}//end testLockResourceRowRequiresTransaction()
 
+	/**
+	 * rollBack() forwards to an open connection transaction.
+	 *
+	 * @return void
+	 */
+	public function testDbRollBackForwardsWhenTransactionOpen(): void {
+		$db = $this->createMock(IDBConnection::class);
+		$db->method('inTransaction')->willReturn(true);
+		$db->expects(self::once())->method('rollBack');
+
+		(new TransactionalGuard($db, $this->logger))->rollBack();
+
+	}//end testDbRollBackForwardsWhenTransactionOpen()
 }//end class
