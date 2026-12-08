@@ -445,4 +445,75 @@ class CcmRuleEngineTest extends TestCase {
 	}//end testWindowFlagEmptyCompoundsAndUnknownLeaf()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * A rule without a ruleLogic object, or with an invalid one, does not
+	 * compile and so does not fire; the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testUncompilableRuleFailsClosed(): void {
+		$this->logger->expects(self::exactly(2))->method('error')->with(
+			'CcmRuleEngine: compilation failed — rule does not fire (fail-closed)',
+			self::anything()
+		);
+
+		self::assertSame(
+			['fired' => false, 'diagnostics' => ['error' => 'CcmRule R-9 has no ruleLogic object.']],
+			$this->engine->evaluateRule(['ruleCode' => 'R-9'], ['fields' => []])
+		);
+		self::assertSame(
+			['fired' => false, 'diagnostics' => ['error' => 'Unknown DSL operator: nope']],
+			$this->engine->evaluateRule(['ruleCode' => 'R-8', 'ruleLogic' => ['nope' => 1]], ['fields' => []])
+		);
+
+	}//end testUncompilableRuleFailsClosed()
+
+	/**
+	 * A throwing evaluation (an unparsable timestamp) fails closed and logs.
+	 *
+	 * @return void
+	 */
+	public function testThrowingEvaluationFailsClosed(): void {
+		$this->logger->expects(self::once())->method('error')->with(
+			'CcmRuleEngine: evaluation failed — rule does not fire (fail-closed)',
+			self::callback(static fn (array $context): bool => $context['ruleCode'] === 'T-01')
+		);
+
+		$result = $this->engine->evaluateRule(['ruleCode' => 'T-01', 'ruleLogic' => ['time-is-weekend' => 'posting_date']], ['fields' => ['posting_date' => 'garbage']]);
+
+		self::assertFalse($result['fired']);
+		self::assertArrayHasKey('error', $result['diagnostics']);
+
+	}//end testThrowingEvaluationFailsClosed()
+
+	/**
+	 * Empty timestamps, an empty pattern and a zero-spread baseline never fire.
+	 *
+	 * @return void
+	 */
+	public function testDegenerateInputsNeverFire(): void {
+		$ctx = ['fields' => ['posting_date' => '', 'narrative' => 'x', 'amount' => 1000], 'baselines' => ['acct' => ['mean' => 10, 'stddev' => 0]]];
+
+		self::assertFalse($this->fire(['time-is-weekend' => 'posting_date'], $ctx));
+		self::assertFalse($this->fire(['time-is-outside-business-hours' => ['posting_date', '08:00', '18:00']], $ctx));
+		self::assertFalse($this->fire(['field-matches-regex' => ['narrative', '']], $ctx));
+		self::assertFalse($this->fire(['value-deviates-from-baseline' => ['amount', 'acct', 1]], $ctx));
+
+	}//end testDegenerateInputsNeverFire()
+
+	/**
+	 * invalidate() drops the cached AST so the next compile rebuilds it.
+	 *
+	 * @return void
+	 */
+	public function testInvalidateDropsTheCachedAst(): void {
+		$rule = ['@self' => ['id' => 'rule-2', 'version' => '1'], 'ruleCode' => 'X', 'ruleLogic' => ['event-matches' => 'a']];
+		$this->engine->compileRule($rule);
+		$this->engine->invalidate($rule);
+
+		$cache = (new \ReflectionProperty($this->engine, 'astCache'))->getValue($this->engine);
+		self::assertSame([], $cache);
+
+	}//end testInvalidateDropsTheCachedAst()
 }//end class

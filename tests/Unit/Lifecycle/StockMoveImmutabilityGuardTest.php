@@ -190,4 +190,33 @@ final class StockMoveImmutabilityGuardTest extends TestCase {
 		self::assertSame('unitCost', $this->logger->records[0][2]['field']);
 		self::assertTrue($this->guard->rejectLockedEdit(['locked' => true], ['sourceLocationId' => null]));
 	}
+
+	public function testAFailureWhileDenyingFailsClosedAndIsLogged(): void {
+		$logger = new class extends AbstractLogger {
+
+			public array $records = [];
+
+			public function log($level, \Stringable|string $message, array $context = []): void {
+				if ((string) $level === 'info') {
+					throw new \RuntimeException('log sink down');
+				}
+
+				$this->records[] = [(string) $level, (string) $message, $context];
+			}
+		};
+		$appConfig = $this->createMock(IAppConfig::class);
+		$guard = new StockMoveImmutabilityGuard($this->createMock(ContainerInterface::class), $appConfig, $logger);
+
+		self::assertFalse($guard->rejectLockedEdit(['locked' => true, 'movementNumber' => 'SM-7', 'quantity' => 1], ['quantity' => 2]));
+		self::assertSame(
+			[
+				[
+					'error',
+					'StockMoveImmutabilityGuard: rejectLockedEdit failed — denying edit (fail-closed)',
+					['movementNumber' => 'SM-7', 'exception' => 'log sink down'],
+				],
+			],
+			$logger->records
+		);
+	}
 }

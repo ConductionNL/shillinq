@@ -392,4 +392,119 @@ final class RecurringInvoiceGeneratorTest extends TestCase {
 		);
 
 	}//end testDueBillingPeriodFirstRun()
+
+	/**
+	 * A profile without an id is refused.
+	 *
+	 * @return void
+	 */
+	public function testAProfileWithoutAnIdIsRefused(): void {
+		$generator = $this->makeGenerator(new InMemoryObjectService());
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('RecurringInvoiceProfile is missing an id');
+		$generator->generateForProfile($this->profile(['id' => '']));
+
+	}//end testAProfileWithoutAnIdIsRefused()
+
+	/**
+	 * runScheduled generates only due active profiles and survives a failing one.
+	 *
+	 * @return void
+	 */
+	public function testRunScheduledGeneratesDueProfilesOnly(): void {
+		$os = new class extends InMemoryObjectService {
+			/**
+			 * @param array<string,mixed> $data Record body.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $data): array {
+				if (($data['recurringProfileId'] ?? '') === 'boom') {
+					throw new \RuntimeException('write refused');
+				}
+
+				return parent::saveObject($data);
+			}
+		};
+		$os->seed('RecurringInvoiceProfile', [
+			$this->profile(['id' => 'due', 'nextRunDate' => '2027-01-01']),
+			$this->profile(['id' => 'future', 'nextRunDate' => '2027-02-01']),
+			$this->profile(['id' => 'unscheduled']),
+			$this->profile(['id' => 'paused', 'status' => 'paused', 'nextRunDate' => '2027-01-01']),
+		]);
+		$os->seed('RecurringInvoiceProfile', [
+			$this->profile(['id' => 'boom', 'nextRunDate' => '2027-01-01']),
+		]);
+		$generator = $this->makeGenerator($os);
+
+		$results = $generator->runScheduled('2027-01-15');
+
+		$this->assertCount(1, $results);
+		$this->assertSame('due', $results[0]['invoice']['recurringProfileId']);
+		$this->assertTrue($results[0]['created']);
+		$this->assertCount(1, $os->dump('ARInvoice'));
+
+	}//end testRunScheduledGeneratesDueProfilesOnly()
+
+	/**
+	 * A failing ObjectService lookup yields an empty run, not an exception.
+	 *
+	 * @return void
+	 */
+	public function testRunScheduledReturnsNothingWhenTheStoreIsDown(): void {
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('down'));
+		$appConfig = $this->createStub(IAppConfig::class);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')
+			->with('RecurringInvoiceGenerator: failed to query OpenRegister', $this->callback(static fn (array $c): bool => $c['schema'] === 'RecurringInvoiceProfile' && $c['exception'] === 'down'));
+		$generator = new RecurringInvoiceGenerator(container: $container, appConfig: $appConfig, logger: $logger);
+
+		$this->assertSame([], $generator->runScheduled('2027-01-15'));
+
+	}//end testRunScheduledReturnsNothingWhenTheStoreIsDown()
+
+	/**
+	 * Malformed dates fall back instead of throwing.
+	 *
+	 * @return void
+	 */
+	public function testMalformedDatesFallBack(): void {
+		$today = (new \DateTimeImmutable('today'));
+
+		$this->assertSame('Hosting {month}', RecurringInvoiceGenerator::expandTokens('Hosting {month}', 'soon', 'en'));
+		$this->assertSame($today->format('Y-m'), RecurringInvoiceGenerator::dueBillingPeriod(['startDate' => 'nope']));
+		$this->assertSame('2027-03', RecurringInvoiceGenerator::dueBillingPeriod(['startDate' => '2027-03']));
+		$this->assertSame('garbled', RecurringInvoiceGenerator::dueBillingPeriod(['lastBillingPeriod' => 'garbled']));
+		$this->assertSame($today->format('Y-m-d'), RecurringInvoiceGenerator::periodStartDate('nope'));
+		$this->assertSame($today->format('Y-m-d'), RecurringInvoiceGenerator::clampedInvoiceDate(['invoiceDay' => 5], 'nope'));
+		$this->assertSame('not-a-date', RecurringInvoiceGenerator::addDays('not-a-date', 3));
+
+	}//end testMalformedDatesFallBack()
+
+	/**
+	 * nextRunDate for a schedule that has not generated yet, weekly bases and
+	 * unparseable inputs.
+	 *
+	 * @return void
+	 */
+	public function testNextRunDateFirstRunWeeklyAndMalformed(): void {
+		// No period generated: the start period's clamped invoice day.
+		$this->assertSame('2027-02-28', RecurringInvoiceGenerator::nextRunDate('monthly', 1, 31, '2027-02-10', ''));
+		// Weekly first run: the literal start date.
+		$this->assertSame('2027-02-10', RecurringInvoiceGenerator::nextRunDate('weekly', 1, 31, '2027-02-10', ''));
+		// Unparseable start date: no run date.
+		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate('monthly', 1, 1, 'nope', ''));
+		// Weekly with a day-shaped last period advances from that day.
+		$this->assertSame('2027-03-15', RecurringInvoiceGenerator::nextRunDate('weekly', 2, 1, '2027-01-01', '2027-03-01'));
+		// Weekly with neither a parseable start nor a day-shaped key.
+		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate('weekly', 1, 1, 'nope', '2027-03'));
+		// Month-based with an unparseable last period.
+		$this->assertSame('', RecurringInvoiceGenerator::nextRunDate('monthly', 1, 1, '2027-01-01', 'garbled'));
+		// An unknown cadence steps one month per interval.
+		$this->assertSame('2027-03-01', RecurringInvoiceGenerator::nextRunDate('fortnightly', 2, 1, '2027-01-01', '2027-01'));
+
+	}//end testNextRunDateFirstRunWeeklyAndMalformed()
+
 }//end class
