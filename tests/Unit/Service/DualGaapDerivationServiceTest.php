@@ -328,4 +328,118 @@ class DualGaapDerivationServiceTest extends TestCase {
 		$this->assertNull(DualGaapDerivationService::otherAmountCents(['outputs' => ['ifrsAmount' => 'n/a']], 'NL-GAAP-RJ'));
 		$this->assertNull(DualGaapDerivationService::otherAmountCents([], 'IFRS-EU'));
 	}//end testFrameworkAndAmountReading()
+	/**
+	 * A service over a store that answers every query with the schema's rows
+	 * as entities, unfiltered, and saves through $save.
+	 *
+	 * @param array<string, list<array<string, mixed>>> $rows     Rows by schema.
+	 * @param \Closure                                   $save     The saveObject answer (object, schema).
+	 * @param \Throwable|null                            $findFail What find() throws, when it fails.
+	 *
+	 * @return DualGaapDerivationService
+	 */
+	private function serviceOverEntities(array $rows, \Closure $save, ?\Throwable $findFail = null): DualGaapDerivationService {
+		$schema = '';
+		$entity = function (mixed $payload): ObjectEntityInterface {
+			$mock = $this->createMock(ObjectEntityInterface::class);
+			$mock->method('jsonSerialize')->willReturn($payload);
+			$mock->method('getObject')->willReturn(is_array($payload) === true ? $payload : []);
+			return $mock;
+		};
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->with('shillinq')->willReturnSelf();
+		$objects->method('setSchema')->willReturnCallback(
+			function (string|int $value) use (&$schema, $objects): ObjectServiceInterface {
+				$schema = (string)$value;
+				return $objects;
+			}
+		);
+		$objects->method('find')->willReturnCallback(
+			function (int|string $id) use (&$schema, $rows, $entity, $findFail): ?ObjectEntityInterface {
+				if ($findFail !== null) {
+					throw $findFail;
+				}
+
+				return $entity(($rows[$schema][0] ?? null));
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			static function () use (&$schema, $rows, $entity): array {
+				return array_map($entity, ($rows[$schema] ?? []));
+			}
+		);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object) use (&$schema, $save, $entity): ObjectEntityInterface {
+				$this->saved[] = [$schema, $object];
+				return $entity($save($object, $schema));
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+
+		return new DualGaapDerivationService($appConfig, $this->createMock(LoggerInterface::class), $objects);
+	}//end serviceOverEntities()
+
+	/**
+	 * Entity rows are read; a bridge row of another period is not the
+	 * period's bridge, so a new one is started; an empty register setting
+	 * falls back to the default register.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAndAnotherPeriodsBridge(): void {
+		$rows = [
+			'StandardSpecificCalculation' => [['id' => 'calc-ecl', 'standardCode' => 'IFRS-9', 'outputs' => ['ifrsAmount' => 5200]]],
+			'GLLine' => [
+				['transactionId' => 'tx-1', 'accountNumber' => '4910', 'side' => 'debit', 'amount' => 4000],
+				['transactionId' => 'tx-1', 'accountNumber' => '1310', 'side' => 'credit', 'amount' => 4000],
+			],
+			'ReconciliationBridge' => [[
+				'id' => 'bridge-2025', 'administrationId' => 'adm-1', 'period' => '2025', 'metric' => 'net_result',
+				'fromFramework' => 'NL-GAAP-RJ', 'toFramework' => 'IFRS-EU', 'adjustments' => [],
+			]],
+		];
+
+		$result = $this->serviceOverEntities($rows, static fn (array $object): array => $object + ['id' => 'saved'])->deriveOnPost($this->transaction());
+
+		$this->assertTrue($result['derived']);
+		$bridge = $this->savedOf('ReconciliationBridge');
+		$this->assertSame('2026', $bridge[0]['period']);
+		$this->assertArrayNotHasKey('id', $bridge[0]);
+	}//end testEntityRowsAndAnotherPeriodsBridge()
+
+	/**
+	 * A calculation lookup that throws reads as no calculation.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingCalculationLookupDerivesNothing(): void {
+		$service = $this->serviceOverEntities([], static fn (array $object): array => $object, new \RuntimeException('store down'));
+
+		$this->assertSame(
+			['derived' => false, 'message' => 'The adjustment calculation does not exist.'],
+			$service->deriveOnPost($this->transaction())
+		);
+		$this->assertSame([], $this->saved);
+	}//end testAThrowingCalculationLookupDerivesNothing()
+	/**
+	 * A store that answers a save without a payload leaves the bridge line
+	 * without a dual-transaction id.
+	 *
+	 * @return void
+	 */
+	public function testASaveWithoutPayloadLinksNoDualTransaction(): void {
+		$rows = [
+			'StandardSpecificCalculation' => [['id' => 'calc-ecl', 'standardCode' => 'IFRS-9', 'outputs' => ['ifrsAmount' => 5200]]],
+			'GLLine' => [
+				['transactionId' => 'tx-1', 'accountNumber' => '4910', 'side' => 'debit', 'amount' => 4000],
+				['transactionId' => 'tx-1', 'accountNumber' => '1310', 'side' => 'credit', 'amount' => 4000],
+			],
+		];
+
+		$result = $this->serviceOverEntities($rows, static fn (): mixed => null)->deriveOnPost($this->transaction());
+
+		$this->assertTrue($result['derived']);
+		$this->assertSame('', $this->savedOf('ReconciliationBridge')[0]['adjustments'][0]['dualTransactionId']);
+	}//end testASaveWithoutPayloadLinksNoDualTransaction()
 }//end class
