@@ -377,4 +377,30 @@ class EuExpenditureGuardTest extends TestCase {
 			}//end find()
 		};
 	}//end buildUnavailableObjectServiceStub()
+	/**
+	 * An expenditure that cannot be resolved, lacks a cost category or
+	 * project, or whose project is fundless, cannot be declared.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteOrUnresolvedExpendituresCannotDeclare(): void {
+		$this->wireObjectService(
+			[
+				'EuProject' => [['id' => 'eu-1', 'fonds' => 'ERDF']],
+				'EligibilityRule' => [['fonds' => 'ERDF', 'state' => 'active', 'applicableCostCategories' => ['externe_dienstverlening']]],
+			]
+		);
+		$complete = ['euProjectId' => 'eu-1', 'costCategory' => 'externe_dienstverlening', 'eligibilityConfirmed' => true];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canDeclare(euExpenditureId: 'exp-1', object: $complete));
+		self::assertFalse($this->guard->canDeclare(euExpenditureId: ''));
+		self::assertFalse($this->guard->canDeclare(euExpenditureId: 'exp-unknown'));
+		self::assertFalse($this->guard->canDeclare(euExpenditureId: 'exp-1', object: ['costCategory' => ''] + $complete));
+
+		$this->wireObjectService(['EuProject' => [['id' => 'eu-1']]]);
+		self::assertFalse($this->guard->canDeclare(euExpenditureId: 'exp-1', object: $complete), 'a project without a fund');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testIncompleteOrUnresolvedExpendituresCannotDeclare()
 }//end class
