@@ -531,4 +531,114 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertSame($golden, json_encode($this->exportGrid(), (JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)) . "\n");
 
 	}//end testExportsMatchTheGolden()
+
+	/**
+	 * Build the service over a mocked ObjectService.
+	 *
+	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface&MockObject $objectService The mock.
+	 * @param LoggerInterface|null                                           $logger        Optional logger.
+	 *
+	 * @return LeaseDisclosureService
+	 */
+	private function serviceOver(\OCA\OpenRegister\Contract\ObjectServiceInterface&MockObject $objectService, ?LoggerInterface $logger = null): LeaseDisclosureService {
+		return new LeaseDisclosureService(
+			appConfig: $this->appConfig,
+			calculator: new LeaseAmortizationCalculator(),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			objectService: $objectService,
+		);
+
+	}//end serviceOver()
+
+	/**
+	 * A failed lease read is logged and yields an empty disclosure rather
+	 * than an exception; scalar rows are dropped.
+	 *
+	 * @return void
+	 */
+	public function testReadFailureYieldsAnEmptyDisclosure(): void {
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->method('findAll')->willThrowException(new \RuntimeException('or down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')
+			->with('LeaseDisclosureService: failed to read leases for disclosure', ['administrationId' => 'adm-1', 'exception' => 'or down']);
+
+		$table = $this->serviceOver($objectService, $logger)->generateForPeriod('adm-1', '2026');
+
+		self::assertSame(0.0, array_sum($table['maturityAnalysis']));
+		self::assertSame(0.0, $table['totalLeaseLiabilityCurrent']);
+
+		$scalarRows = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$scalarRows->method('setRegister')->willReturnSelf();
+		$scalarRows->method('setSchema')->willReturnSelf();
+		$scalarRows->method('findAll')->willReturn(['not-a-row', 42]);
+		self::assertSame(0.0, array_sum($this->serviceOver($scalarRows)->generateForPeriod('adm-1', '2026')['maturityAnalysis']));
+
+	}//end testReadFailureYieldsAnEmptyDisclosure()
+
+	/**
+	 * Re-materialising a period reuses the id of the table stored for exactly
+	 * that administration and period (an entity row), skipping other rows.
+	 *
+	 * @return void
+	 */
+	public function testMaterialiseReplacesTheStoredTableOfThatPeriod(): void {
+		$stored = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['@self' => ['id' => 'tbl-2026'], 'administrationId' => 'adm-1', 'fiscalPeriod' => '2026'];
+			}
+		};
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $params): array => isset($params['filters']['fiscalPeriod']) === true
+				? [['id' => 'tbl-other', 'administrationId' => 'adm-1', 'fiscalPeriod' => '2025'], 'junk', $stored]
+				: []
+		);
+		$objectService->expects(self::once())->method('saveObject')
+			->with(
+				self::callback(static fn (array $table): bool => $table['id'] === 'tbl-2026' && $table['fiscalPeriod'] === '2026'),
+				self::callback(static fn ($options): bool => $options->uuid === 'tbl-2026')
+			);
+
+		$table = $this->serviceOver($objectService)->materialiseForPeriod('adm-1', '2026');
+
+		self::assertSame('tbl-2026', $table['id']);
+		self::assertArrayHasKey('generatedAt', $table);
+
+	}//end testMaterialiseReplacesTheStoredTableOfThatPeriod()
+
+	/**
+	 * A lease with an unknown asset class counts under `other`, and a lease
+	 * that is neither capitalised nor exempt contributes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored(): void {
+		$base = [
+			'status' => 'active',
+			'nonCancellableTermMonths' => 12,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 100.0,
+			'ibrPercent' => 5.0,
+			'extensionOptions' => [],
+		];
+		$service = $this->buildService([]);
+
+		$figures = $service->aggregateFromLeases(
+			[
+				$base + ['assetClass' => 'spaceship', 'classification' => 'IFRS16-capitalised'],
+				$base + ['assetClass' => 'vehicle', 'classification' => 'pending'],
+			]
+		);
+
+		self::assertEqualsWithDelta(5.0, $figures['weightedAverageIbrByClass']['other'], 0.01);
+		self::assertEqualsWithDelta(1200.0, array_sum($figures['maturityAnalysis']), 1.0);
+		self::assertSame(0.0, $figures['weightedAverageIbrByClass']['vehicle']);
+
+	}//end testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored()
 }//end class
