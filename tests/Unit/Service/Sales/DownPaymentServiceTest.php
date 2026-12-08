@@ -383,4 +383,113 @@ final class DownPaymentServiceTest extends TestCase {
 		self::assertSame(['2026-0587', ''], array_column($position, 'deductedOnInvoiceNumber'));
 
 	}//end testThePositionListsEveryDownPaymentOfTheOrder()
+
+	/**
+	 * Without a label or a known order the reference names the order; an
+	 * empty invoice number is numbered from the administration's count;
+	 * malformed and non-numeric breakdown entries are ignored and a zero
+	 * rate is category Z.
+	 *
+	 * @return void
+	 */
+	public function testAnExternalOrderIsLabelledByItsReferenceAndNumbered(): void {
+		$invoice = $this->service()->raise(
+			$this->request(
+				[
+					'orderReference' => 'ext-7',
+					'invoiceNumber' => '',
+					'percentage' => null,
+					'amount' => 100,
+					'orderVatBreakdown' => ['junk', ['rate' => 0, 'net' => 1000], ['rate' => 0.21, 'net' => 'abc']],
+				]
+			)
+		);
+
+		self::assertSame('ext-7', $invoice['downPayment']['orderLabel']);
+		self::assertSame('2026-0002', $invoice['invoiceNumber'], 'one ARInvoice already exists in adm-kvl');
+		self::assertSame(['Z'], array_column($invoice['vatBreakdown'], 'category'));
+		self::assertSame(100.0, $invoice['grossAmount']);
+
+	}//end testAnExternalOrderIsLabelledByItsReferenceAndNumbered()
+
+	/**
+	 * A down payment is not offered to itself nor for another order.
+	 *
+	 * @return void
+	 */
+	public function testOpenDownPaymentsSkipsItselfAndOtherOrders(): void {
+		$downPayment = $this->issuedDownPayment();
+
+		self::assertSame([], $this->service()->openDownPayments($downPayment));
+		self::assertSame([], $this->service()->openDownPayments($this->kitchenInvoice(), 'order-999'));
+		self::assertCount(1, $this->service()->openDownPayments($this->kitchenInvoice(), 'order-117'));
+
+	}//end testOpenDownPaymentsSkipsItselfAndOtherOrders()
+
+	/**
+	 * A deduction of another customer's down payment is refused on issue.
+	 *
+	 * @return void
+	 */
+	public function testADownPaymentOfAnotherCustomerIsRefusedOnIssue(): void {
+		$this->issuedDownPayment();
+		$final = $this->service()->deductOnto($this->kitchenInvoice(), 'order-117');
+		$final['customerId'] = 'someone-else';
+
+		$this->expectException(DownPaymentRefusedException::class);
+		$this->expectExceptionMessage('Down payment 2026-0412 belongs to another customer.');
+		$this->service()->requireOpenDeductions($final);
+
+	}//end testADownPaymentOfAnotherCustomerIsRefusedOnIssue()
+
+	/**
+	 * A deduction of a down payment that no longer exists is refused.
+	 *
+	 * @return void
+	 */
+	public function testADeductionOfAVanishedDownPaymentIsRefused(): void {
+		$this->issuedDownPayment();
+		$final = $this->service()->deductOnto($this->kitchenInvoice(), 'order-117');
+		$final['downPayment']['deductions'][0]['invoiceId'] = 'ghost';
+
+		$this->expectException(DownPaymentRefusedException::class);
+		$this->expectExceptionMessage('Down payment ghost no longer exists.');
+		$this->service()->requireOpenDeductions($final);
+
+	}//end testADeductionOfAVanishedDownPaymentIsRefused()
+
+	/**
+	 * The position is empty without an order, and lists only the order's
+	 * own down payments.
+	 *
+	 * @return void
+	 */
+	public function testThePositionIsScopedToTheOrder(): void {
+		$first = $this->issuedDownPayment();
+		$this->service()->raise(
+			$this->request(['orderReference' => 'ext-8', 'orderLabel' => 'Ext', 'invoiceNumber' => '2026-0500', 'percentage' => null, 'amount' => 10, 'orderVatBreakdown' => [['rate' => 0.21, 'net' => 100]]])
+		);
+
+		self::assertSame([], $this->service()->position($this->kitchenInvoice()));
+		self::assertSame(['2026-0412'], array_column($this->service()->position($first), 'invoiceNumber'));
+
+	}//end testThePositionIsScopedToTheOrder()
+
+	/**
+	 * A down payment without a VAT breakdown is deducted per its lines.
+	 *
+	 * @return void
+	 */
+	public function testADownPaymentWithoutBreakdownIsDeductedFromItsLines(): void {
+		$downPayment = $this->issuedDownPayment();
+		$this->store->setSchema('ARInvoice')->patchObject(new ObjectPatch(objectId: $downPayment['id'], data: ['vatBreakdown' => []]));
+
+		$final = $this->service()->deductOnto($this->kitchenInvoice(), 'order-117');
+
+		self::assertSame(
+			[['invoiceId' => $downPayment['id'], 'invoiceNumber' => '2026-0412', 'rate' => 0.21, 'net' => 4500.0, 'vat' => 945.0]],
+			$final['downPayment']['deductions']
+		);
+
+	}//end testADownPaymentWithoutBreakdownIsDeductedFromItsLines()
 }//end class
