@@ -338,6 +338,7 @@ final class PipelinqContactAdapterTransportCasesTest extends TestCase {
 		self::assertSame('v', $this->cacheStore['k']);
 
 	}//end testExposesItsCacheAndBreakerState()
+
 	/**
 	 * A contact that cannot be JSON-encoded (an id that is not UTF-8) is
 	 * still returned, but its cache write is skipped with a warning.
@@ -401,6 +402,7 @@ final class PipelinqContactAdapterTransportCasesTest extends TestCase {
 		self::assertSame(['https://crm.example', 'https://crm.example/health'], $urls);
 
 	}//end testRequestPathsAreJoinedToTheEndpoint()
+
 	/**
 	 * Without an injected sleeper a transient failure backs off with PHP's
 	 * own sleep() (1 second before the second attempt) and then succeeds.

@@ -497,6 +497,7 @@ final class AppointmentConfirmationServiceTest extends TestCase {
 		$token = array_values($this->store->records['ConfirmationToken'])[0];
 		self::assertSame('active', $token['status']);
 	}//end testValidateTokenHasNoSideEffects()
+
 	/**
 	 * Without an ObjectService every entry point degrades to its
 	 * "unavailable" answer and logs the T1 state.

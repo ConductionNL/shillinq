@@ -853,6 +853,7 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		self::assertSame('2025/2026', VatFiscalYearCorrectionService::label(start: '2025-07-01', end: '2026-06-30'));
 		self::assertSame('2026', VatFiscalYearCorrectionService::label(start: '2026-01-01', end: '2026-12-31'));
 	}//end testTheNameOfAFiscalYear()
+
 	/**
 	 * A return without any status is refused and named 'unknown'.
 	 *
