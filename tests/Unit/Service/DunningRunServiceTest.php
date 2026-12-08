@@ -64,6 +64,7 @@ final class DunningRunServiceTest extends TestCase {
 		?IncassoBureauAdapterInterface $incasso = null,
 		?PostNLAdapterInterface $postnl = null,
 		?DunningChannelAdapterInterface $channel = null,
+		array $config = [],
 	): DunningRunService {
 		$container = $this->createStub(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -107,8 +108,8 @@ final class DunningRunServiceTest extends TestCase {
 
 		$appConfig = $this->createStub(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static function (string $app, string $key, string $default = ''): string {
-				$values = [
+			static function (string $app, string $key, string $default = '') use ($config): string {
+				$values = $config + [
 					'register' => 'shillinq',
 					'dunning.dispute_pause_hard_deadline_days' => '60',
 					'dunning.admin_error_lookback_days' => '90',
@@ -1728,5 +1729,324 @@ final class DunningRunServiceTest extends TestCase {
 
 		self::assertSame([], $os->dump(schema: 'DunningRun'));
 	}//end testADeclinedContributionIsNeverReminded()
+
+	/**
+	 * An in-memory store whose writes and scopes fail on chosen schemas.
+	 *
+	 * @param array<int,string> $failSave  Schemas whose saveObject() throws.
+	 * @param array<int,string> $failScope Schemas whose setSchema() throws.
+	 * @param array<int,int>    $failOnSaveNr Global 1-based save numbers that throw.
+	 *
+	 * @return InMemoryObjectService
+	 */
+	private function failingStore(array $failSave = [], array $failScope = [], array $failOnSaveNr = []): InMemoryObjectService {
+		return new class($failSave, $failScope, $failOnSaveNr) extends InMemoryObjectService {
+			/**
+			 * Saves seen so far.
+			 *
+			 * @var integer
+			 */
+			public int $saves = 0;
+
+			/**
+			 * The schema set last.
+			 *
+			 * @var string
+			 */
+			private string $current = '';
+
+			/**
+			 * @param array<int,string> $failSave     Schemas whose saves throw.
+			 * @param array<int,string> $failScope    Schemas whose scope throws.
+			 * @param array<int,int>    $failOnSaveNr Save numbers that throw.
+			 */
+			public function __construct(
+				private array $failSave,
+				private array $failScope,
+				private array $failOnSaveNr,
+			) {
+			}
+
+			/**
+			 * @param string $schema Active schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				if (in_array($schema, $this->failScope, true) === true) {
+					throw new RuntimeException('scope down: ' . $schema);
+				}
+
+				$this->current = $schema;
+				return parent::setSchema($schema);
+			}
+
+			/**
+			 * @param array<string,mixed> $data Record body.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $data): array {
+				$this->saves++;
+				if (in_array($this->current, $this->failSave, true) === true
+					|| in_array($this->saves, $this->failOnSaveNr, true) === true
+				) {
+					throw new RuntimeException('save down: ' . $this->current);
+				}
+
+				return parent::saveObject($data);
+			}
+		};
+
+	}//end failingStore()
+
+	/**
+	 * A failed GL posting and a failed VATLine queue do not roll back the
+	 * write-off: the record is still persisted, with no entryId.
+	 *
+	 * @return void
+	 */
+	public function testWriteOffSurvivesFailedGlAndVatLineWrites(): void {
+		$os = $this->failingStore(failSave: ['GLTransaction', 'VATLine']);
+		$service = $this->makeService(os: $os);
+
+		$persisted = $service->writeOff(administrationId: 'adm-1', params: [
+			'invoiceId' => 'inv-1',
+			'principalDepreciated' => 100.00,
+			'vatAmount' => 21.00,
+			'art29OBDeclaration' => 'Faillissement',
+			'vatTaxReturnPeriod' => '2026-Q2',
+		]);
+
+		self::assertSame('posted', $persisted['lifecycleState']);
+		self::assertNull($persisted['entryId']);
+		self::assertCount(1, $os->dump(schema: 'OninbaarAfschrijving'));
+		self::assertSame([], $os->dump(schema: 'GLTransaction'));
+		self::assertSame([], $os->dump(schema: 'VATLine'));
+
+	}//end testWriteOffSurvivesFailedGlAndVatLineWrites()
+
+	/**
+	 * Without an explicit period, the app-config override names the VAT period.
+	 *
+	 * @return void
+	 */
+	public function testWriteOffUsesTheConfiguredDefaultVatPeriod(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$service = $this->makeService(os: $os, config: ['dunning.write_off_default_btw_periode' => '2030-Q4']);
+
+		$persisted = $service->writeOff(administrationId: 'adm-1', params: [
+			'invoiceId' => 'inv-1',
+			'principalDepreciated' => 100.00,
+		]);
+
+		self::assertSame('2030-Q4', $persisted['vatTaxReturnPeriod']);
+		self::assertSame('2030-Q4', $os->dump(schema: 'GLTransaction')[0]['periodId']);
+
+	}//end testWriteOffUsesTheConfiguredDefaultVatPeriod()
+
+	/**
+	 * resolveLadderForKlant throws when the base ladder does not exist.
+	 *
+	 * @return void
+	 */
+	public function testResolveLadderThrowsForAnUnknownBaseLadder(): void {
+		$service = $this->makeService(os: new OpenRegisterFaithfulObjectService());
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('DunningLadder ladder-x not found.');
+		$service->resolveLadderForKlant(administrationId: 'adm-1', customerId: 'k-1', baseLadderId: 'ladder-x');
+
+	}//end testResolveLadderThrowsForAnUnknownBaseLadder()
+
+	/**
+	 * A failing register scope reads as an absent record, not an exception.
+	 *
+	 * @return void
+	 */
+	public function testResolveLadderTreatsAFailedScopeAsNotFound(): void {
+		$service = $this->makeService(os: $this->failingStore(failScope: ['DunningLadder']));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('DunningLadder ladder-1 not found.');
+		$service->resolveLadderForKlant(administrationId: 'adm-1', customerId: 'k-1', baseLadderId: 'ladder-1');
+
+	}//end testResolveLadderTreatsAFailedScopeAsNotFound()
+
+	/**
+	 * executeStage refuses a call without an invoice id.
+	 *
+	 * @return void
+	 */
+	public function testExecuteStageRequiresAnInvoiceId(): void {
+		$service = $this->makeService(os: new OpenRegisterFaithfulObjectService());
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('executeStage requires factuurId.');
+		$service->executeStage(administrationId: 'adm-1', params: []);
+
+	}//end testExecuteStageRequiresAnInvoiceId()
+
+	/**
+	 * resumePause throws for an unknown pause.
+	 *
+	 * @return void
+	 */
+	public function testResumePauseThrowsForAnUnknownPause(): void {
+		$service = $this->makeService(os: new OpenRegisterFaithfulObjectService());
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('DunningPauseDispute pause-x not found.');
+		$service->resumePause(administrationId: 'adm-1', pauseId: 'pause-x');
+
+	}//end testResumePauseThrowsForAnUnknownPause()
+
+	/**
+	 * A partial settlement is appended to the pause details.
+	 *
+	 * @return void
+	 */
+	public function testResumePauseRecordsAPartialSettlement(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$os->seed(schema: 'DunningPauseDispute', rows: [
+			['id' => 'pause-1', 'administrationId' => 'adm-1', 'details' => 'Disputed', 'lifecycleState' => 'active'],
+		]);
+		$service = $this->makeService(os: $os);
+
+		$saved = $service->resumePause(administrationId: 'adm-1', pauseId: 'pause-1', resolution: 'resolve', partialSettlement: 12.5);
+
+		self::assertSame('resolved', $saved['lifecycleState']);
+		self::assertSame('Disputed | partial settlement saldo 12.50', $saved['details']);
+
+	}//end testResumePauseRecordsAPartialSettlement()
+
+	/**
+	 * detectAdminError skips runs and invoices without a usable date, and a
+	 * failing lookup reads as no history.
+	 *
+	 * @return void
+	 */
+	public function testAdminErrorDetectorIgnoresUndatedAndUnparseableHistory(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$os->seed(schema: 'Invoice', rows: [
+			['id' => 'i-1', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'status' => 'paid'],
+			['id' => 'i-2', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'status' => 'paid', 'paidOn' => 'not a date'],
+			['id' => 'i-3', 'administrationId' => 'adm-1', 'customerReference' => 'k-1', 'status' => 'paid', 'paidOn' => '2001-01-01'],
+		]);
+		$os->seed(schema: 'DunningRun', rows: [
+			['id' => 'r-1', 'administrationId' => 'adm-1', 'deliveryStatus' => 'DELIVERED'],
+			['id' => 'r-2', 'administrationId' => 'adm-1', 'deliveryStatus' => 'DELIVERED', 'executedOn' => 'garbage'],
+			['id' => 'r-3', 'administrationId' => 'adm-1', 'deliveryStatus' => 'DELIVERED', 'executedOn' => '2001-01-01'],
+		]);
+		$service = $this->makeService(os: $os);
+
+		self::assertFalse($service->detectAdminError(administrationId: 'adm-1', customerId: 'k-1', triggerContext: ['bounce' => true]));
+
+		$failing = $this->makeService(os: $this->failingStore(failScope: ['Invoice', 'DunningRun']));
+		self::assertFalse($failing->detectAdminError(administrationId: 'adm-1', customerId: 'k-1', triggerContext: ['bounce' => true]));
+
+	}//end testAdminErrorDetectorIgnoresUndatedAndUnparseableHistory()
+
+	/**
+	 * When the seal cannot be written, the dossier is not dispatched.
+	 *
+	 * @return void
+	 */
+	public function testTransferToIncassoDoesNotDispatchWhenTheSealFails(): void {
+		$os = $this->failingStore(failSave: ['DunningRun']);
+		$os->seed(schema: 'DunningRun', rows: [
+			['id' => 'dr-1', 'administrationId' => 'adm-1', 'invoiceId' => 'inv-1', 'lifecycleState' => 'executed'],
+		]);
+		$incasso = $this->createMock(IncassoBureauAdapterInterface::class);
+		$incasso->expects(self::never())->method('transfer');
+		$service = $this->makeService(os: $os, incasso: $incasso);
+
+		$result = $service->transferToIncasso(
+			administrationId: 'adm-1',
+			invoiceId: 'inv-1',
+			dossier: [],
+			dunningRunId: 'dr-1'
+		);
+
+		self::assertSame('FAILED', $result->deliveryStatus);
+		self::assertSame('Could not seal DunningRun dr-1 — dossier not dispatched.', $result->errorMessage);
+		self::assertSame('executed', $os->dump(schema: 'DunningRun')[0]['lifecycleState']);
+
+	}//end testTransferToIncassoDoesNotDispatchWhenTheSealFails()
+
+	/**
+	 * When stamping the dossierId fails after dispatch, the result is still
+	 * returned and the run stays sealed.
+	 *
+	 * @return void
+	 */
+	public function testTransferToIncassoKeepsTheSealWhenStampingFails(): void {
+		$os = $this->failingStore(failOnSaveNr: [2]);
+		$os->seed(schema: 'DunningRun', rows: [
+			['id' => 'dr-1', 'administrationId' => 'adm-1', 'invoiceId' => 'inv-1', 'lifecycleState' => 'executed'],
+		]);
+		$service = $this->makeService(os: $os);
+
+		$result = $service->transferToIncasso(
+			administrationId: 'adm-1',
+			invoiceId: 'inv-1',
+			dossier: [],
+			dunningRunId: 'dr-1'
+		);
+
+		self::assertSame('DELIVERED', $result->deliveryStatus);
+		$row = $os->dump(schema: 'DunningRun')[0];
+		self::assertSame('locked', $row['lifecycleState']);
+		self::assertSame('PENDING', $row['deliveryStatus']);
+		self::assertArrayNotHasKey('postageStatus', $row);
+
+	}//end testTransferToIncassoKeepsTheSealWhenStampingFails()
+
+	/**
+	 * When the seal cannot be released after a failed transfer, the run stays locked.
+	 *
+	 * @return void
+	 */
+	public function testTransferToIncassoStaysLockedWhenTheReleaseFails(): void {
+		$os = $this->failingStore(failOnSaveNr: [2]);
+		$os->seed(schema: 'DunningRun', rows: [
+			['id' => 'dr-1', 'administrationId' => 'adm-1', 'invoiceId' => 'inv-1', 'lifecycleState' => 'executed'],
+		]);
+		$incasso = $this->createStub(IncassoBureauAdapterInterface::class);
+		$incasso->method('transfer')->willReturn(
+			new DunningChannelSendResult(channel: 'COLLECTION_AGENCY_API', deliveryStatus: 'BOUNCED', errorMessage: 'nope')
+		);
+		$service = $this->makeService(os: $os, incasso: $incasso);
+
+		$result = $service->transferToIncasso(
+			administrationId: 'adm-1',
+			invoiceId: 'inv-1',
+			dossier: [],
+			dunningRunId: 'dr-1'
+		);
+
+		self::assertSame('BOUNCED', $result->deliveryStatus);
+		self::assertSame('locked', $os->dump(schema: 'DunningRun')[0]['lifecycleState']);
+
+	}//end testTransferToIncassoStaysLockedWhenTheReleaseFails()
+
+	/**
+	 * A failing evidence update does not lose the PostNL result.
+	 *
+	 * @return void
+	 */
+	public function testSendRegisteredLetterReturnsTheResultWhenTheRunUpdateFails(): void {
+		$os = $this->failingStore(failSave: ['DunningRun']);
+		$os->seed(schema: 'DunningRun', rows: [
+			['id' => 'dr-1', 'administrationId' => 'adm-1', 'deliveryStatus' => 'PENDING'],
+		]);
+		$service = $this->makeService(os: $os);
+
+		$result = $service->sendRegisteredLetter(administrationId: 'adm-1', dunningRunId: 'dr-1', payload: []);
+
+		self::assertSame('DELIVERED', $result->deliveryStatus);
+		self::assertSame('PENDING', $os->dump(schema: 'DunningRun')[0]['deliveryStatus']);
+
+	}//end testSendRegisteredLetterReturnsTheResultWhenTheRunUpdateFails()
 
 }//end class
