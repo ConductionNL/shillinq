@@ -1,0 +1,290 @@
+<?php
+
+/**
+ * Edge-case tests for LeaseReassessmentService: impairment reversal and
+ * no-op, source-lease fallbacks and fail-soft persistence.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Service
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/bookkeeping-ifrs-16-lease/specs/bookkeeping-lease-reassessment/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Service;
+
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use OCA\Shillinq\Service\LeaseReassessmentService;
+use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCP\IAppConfig;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
+
+/**
+ * Pins the LeaseReassessmentService branches the main suite does not reach.
+ *
+ * @covers \OCA\Shillinq\Service\LeaseReassessmentService
+ * @uses   \OCA\Shillinq\Service\LeaseAmortizationCalculator
+ * @uses   \OCA\Shillinq\Service\LeaseEventRequest
+ * @uses   \OCA\Shillinq\Service\LeaseRemeasurementRun
+ * @uses   \OCA\Shillinq\Service\LeaseRecords
+ * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Util\ObjectRows
+ */
+// phpcs:disable CustomSniffs.Functions.NamedParameters
+final class LeaseReassessmentEdgeCaseTest extends TestCase {
+
+	/**
+	 * Logger mock.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface&MockObject $logger;
+
+	/**
+	 * Build the service over a stub store.
+	 *
+	 * @param array<int,array<string,mixed>> $leases       Seeded leases.
+	 * @param bool                           $failCount    Throw when counting prior events.
+	 * @param bool                           $failSave     Throw on save.
+	 *
+	 * @return array{0:LeaseReassessmentService,1:object}
+	 */
+	private function buildService(array $leases, bool $failCount = false, bool $failSave = false): array {
+		$stub = new class($leases, $failCount, $failSave) {
+
+			/**
+			 * Last schema set.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Saved rows.
+			 *
+			 * @var array<int,array<string,mixed>>
+			 */
+			public array $saved = [];
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int,array<string,mixed>> $leases    Leases.
+			 * @param bool                           $failCount Fail the event count.
+			 * @param bool                           $failSave  Fail saves.
+			 */
+			public function __construct(private array $leases, private bool $failCount, private bool $failSave) {
+			}//end __construct()
+
+			/**
+			 * Set register.
+			 *
+			 * @param string $register Register.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Set schema.
+			 *
+			 * @param string $schema Schema.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Find rows.
+			 *
+			 * @param array<string,mixed> $params Params.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				if ($this->schema === 'LeaseReassessmentEvent') {
+					if ($this->failCount === true) {
+						throw new \RuntimeException('count down');
+					}
+
+					return $this->saved;
+				}
+
+				return $this->leases;
+			}//end findAll()
+
+			/**
+			 * Save a row.
+			 *
+			 * @param array<string,mixed> $object  Row.
+			 * @param ObjectSaveOptions   $options Options.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				if ($this->failSave === true) {
+					throw new \RuntimeException('db gone');
+				}
+
+				$this->saved[] = $object;
+				return $object;
+			}//end saveObject()
+		};
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$this->logger = $this->createMock(LoggerInterface::class);
+
+		$service = new LeaseReassessmentService(
+			appConfig: $appConfig,
+			calculator: new LeaseAmortizationCalculator(),
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($stub),
+		);
+
+		return [$service, $stub];
+
+	}//end buildService()
+
+	/**
+	 * A capitalised lease fixture.
+	 *
+	 * @param array<string,mixed> $overrides Overrides.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function lease(array $overrides = []): array {
+		return array_merge(
+			[
+				'@self' => ['slug' => 'lease-v', 'id' => 'lease-v'],
+				'leaseNumber' => 'VH-1',
+				'classification' => 'IFRS16-capitalised',
+				'status' => 'active',
+				'commencementDate' => '2024-01-01',
+				'endDate' => '2026-12-31',
+				'nonCancellableTermMonths' => 36,
+				'paymentFrequency' => 'monthly',
+				'paymentTiming' => 'in-arrears',
+				'basePaymentAmount' => 1000.0,
+				'paymentCurrency' => 'EUR',
+				'ibrPercent' => 4.0,
+				'administrationId' => 'adm-1',
+				'extensionOptions' => [],
+			],
+			$overrides
+		);
+
+	}//end lease()
+
+	/**
+	 * The opening RoU asset of a lease.
+	 *
+	 * @param array<string,mixed> $lease Lease.
+	 *
+	 * @return float
+	 */
+	private function rou(array $lease): float {
+		return (float)(new LeaseAmortizationCalculator())->openingBalances(lease: $lease)['rouAsset'];
+
+	}//end rou()
+
+	/**
+	 * Recoverable value above the RoU reverses an impairment; equal to it emits no GL lines.
+	 *
+	 * @return void
+	 */
+	public function testImpairmentReversalAndNoOp(): void {
+		$lease = $this->lease();
+		[$service, ] = $this->buildService([$lease]);
+		$rou = $this->rou($lease);
+
+		$reversal = $service->recordImpairment('lease-v', 'adm-1', ($rou + 100.0));
+		self::assertSame(['debit', 'credit'], array_column($reversal['glLines'], 'side'));
+		self::assertSame(['rou-asset', 'lease-modification-gain-loss'], array_column($reversal['glLines'], 'leaseAccountSubtype'));
+		self::assertSame(
+			['IFRS 16 RoU write-up on impairment reversal', 'IFRS 16 impairment reversal gain'],
+			array_column($reversal['glLines'], 'narrative')
+		);
+		self::assertEqualsWithDelta(100.0, (float)$reversal['glLines'][0]['amount'], 0.01);
+
+		$noop = $service->recordImpairment('lease-v', 'adm-1', $rou);
+		self::assertSame([], $noop['glLines']);
+
+	}//end testImpairmentReversalAndNoOp()
+
+	/**
+	 * The source lease falls back from @self.slug to @self.id, then the lease
+	 * number, then the bare id.
+	 *
+	 * @return void
+	 */
+	public function testSourceLeaseFallbackChain(): void {
+		$cases = [
+			['lease' => $this->lease(['@self' => ['id' => 'self-id']]), 'lookup' => 'self-id', 'source' => 'self-id', 'number' => 'VH-1-reassess-001'],
+			['lease' => array_diff_key($this->lease(['id' => 'plain-1']), ['@self' => 1]), 'lookup' => 'plain-1', 'source' => 'VH-1', 'number' => 'VH-1-reassess-001'],
+			['lease' => array_diff_key($this->lease(['id' => 'plain-2']), ['@self' => 1, 'leaseNumber' => 1]), 'lookup' => 'plain-2', 'source' => 'plain-2', 'number' => 'plain-2-reassess-001'],
+		];
+		foreach ($cases as $case) {
+			[$service, ] = $this->buildService([$case['lease']]);
+			$event = $service->recordImpairment($case['lookup'], 'adm-1', 1.0);
+			self::assertSame($case['source'], $event['sourceLease'], $case['lookup']);
+			self::assertSame($case['number'], $event['reassessmentNumber'], $case['lookup']);
+		}
+
+	}//end testSourceLeaseFallbackChain()
+
+	/**
+	 * A failing prior-event count is logged and numbering restarts at 001.
+	 *
+	 * @return void
+	 */
+	public function testFailedCountFallsBackToFirstNumber(): void {
+		[$service, ] = $this->buildService([$this->lease()], failCount: true);
+		$this->logger->expects(self::once())->method('warning')->with(
+			'LeaseReassessmentService: failed to count prior events',
+			['sourceLease' => 'lease-v', 'exception' => 'count down']
+		);
+
+		$event = $service->recordImpairment('lease-v', 'adm-1', 1.0);
+
+		self::assertSame('VH-1-reassess-001', $event['reassessmentNumber']);
+
+	}//end testFailedCountFallsBackToFirstNumber()
+
+	/**
+	 * A failing save is logged and the computed row is still returned.
+	 *
+	 * @return void
+	 */
+	public function testFailedSaveReturnsComputedRow(): void {
+		[$service, ] = $this->buildService([$this->lease()], failSave: true);
+		$this->logger->expects(self::once())->method('warning')->with(
+			'LeaseReassessmentService: failed to persist reassessment event',
+			['leaseContractId' => 'lease-v', 'eventType' => 'impairment', 'exception' => 'db gone']
+		);
+
+		$event = $service->recordImpairment('lease-v', 'adm-1', 1.0);
+
+		self::assertSame('impairment', $event['eventType']);
+		self::assertSame('lease-v', $event['sourceLease']);
+
+	}//end testFailedSaveReturnsComputedRow()
+}//end class

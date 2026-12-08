@@ -186,4 +186,46 @@ class OssReturnGeneratorTest extends TestCase {
 		self::assertSame(['lineItems' => [], 'totalTaxableBase' => 0.0, 'totalVatAmount' => 0.0], $this->generator->aggregate([]));
 
 	}//end testAggregateIsExactOverMixedDocuments()
+
+	/**
+	 * generateDraft() reads the administration's invoices and aggregates only
+	 * those reported in the requested OSS period into a regular draft.
+	 *
+	 * @return void
+	 */
+	public function testGenerateDraftAggregatesInvoicesOfThePeriod(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects(self::once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$objectService->expects(self::once())->method('setSchema')->with('Invoice')->willReturnSelf();
+		$inPeriod = $this->doc('DE', 100.0, 19.0, 19.0);
+		$inPeriod['ossContext']['ossReportingPeriod'] = '2026-Q2';
+		$otherPeriod = $this->doc('FR', 50.0, 10.0, 20.0);
+		$otherPeriod['ossContext']['ossReportingPeriod'] = '2026-Q1';
+		$objectService->expects(self::once())->method('findAll')
+			->with(['filters' => ['administrationId' => 'adm-1']])
+			->willReturn([$inPeriod, $otherPeriod, ['netAmount' => 5.0]]);
+		$generator = new OssReturnGenerator(appConfig: $appConfig, objectService: $objectService);
+
+		$draft = $generator->generateDraft('adm-1', 2026, 'Q2', 'reg-1');
+
+		self::assertSame(
+			[
+				'administrationId' => 'adm-1',
+				'periodYear' => 2026,
+				'periodQuarter' => 'Q2',
+				'registrationId' => 'reg-1',
+				'type' => 'regular',
+				'status' => 'draft',
+				'lineItems' => [
+					['countryCode' => 'DE', 'rateCategory' => 'standard', 'taxableBase' => 100.0, 'vatRate' => 19.0, 'vatAmount' => 19.0],
+				],
+				'totalTaxableBase' => 100.0,
+				'totalVatAmount' => 19.0,
+			],
+			$draft
+		);
+
+	}//end testGenerateDraftAggregatesInvoicesOfThePeriod()
 }//end class
