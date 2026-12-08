@@ -40,6 +40,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Shillinq\Service\ChartTemplate\ChartTemplateService
  * @uses   \OCA\Shillinq\Service\RegisterBinding
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 class ChartTemplateServiceTest extends TestCase {
 

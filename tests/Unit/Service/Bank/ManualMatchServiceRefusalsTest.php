@@ -46,6 +46,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ManualMatchRefusedException::class)]
 #[UsesClass(InvoiceSettlementService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Util\RawPayloadText::class)]
 final class ManualMatchServiceRefusalsTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.

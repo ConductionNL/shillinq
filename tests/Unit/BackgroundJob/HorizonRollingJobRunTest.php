@@ -44,6 +44,7 @@ use RuntimeException;
  *
  * @covers \OCA\Shillinq\BackgroundJob\HorizonRollingJob
  * @uses   \OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class HorizonRollingJobRunTest extends TestCase {
 

@@ -39,6 +39,8 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Service\InnovatieboxAggregationService
  * @uses   \OCA\Shillinq\Service\CarryForwardLossService
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 class InnovatieboxAggregationServiceTest extends TestCase {
 

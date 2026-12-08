@@ -45,6 +45,8 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\RegisterBinding
  * @uses   \OCA\Shillinq\Service\SchemaRecordStore
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 class AnnualAccountsCashFlowTest extends TestCase {
 

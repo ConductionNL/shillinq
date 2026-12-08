@@ -33,6 +33,8 @@ use RuntimeException;
  * segregated ledger itself; variances are compared in whole cents.
  *
  * @covers \OCA\Shillinq\Lifecycle\SegregatedLedgerGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class SegregatedLedgerGuardLookupTest extends TestCase {
 

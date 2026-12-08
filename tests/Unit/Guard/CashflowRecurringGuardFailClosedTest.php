@@ -36,6 +36,7 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
 /**
  * @covers \OCA\Shillinq\Guard\CashflowRecurringGuard
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class CashflowRecurringGuardFailClosedTest extends TestCase {
 

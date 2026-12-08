@@ -44,6 +44,7 @@ use RuntimeException;
 #[CoversClass(LandedCostAllocationService::class)]
 #[UsesClass(InventoryGlAdjustmentPoster::class)]
 #[UsesClass(GlAdjustmentPosting::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class LandedCostAllocationServiceEdgesTest extends TestCase {
 
 	/**

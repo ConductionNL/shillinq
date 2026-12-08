@@ -44,6 +44,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Service\Deferral\DeferralService
  * @uses   \OCA\Shillinq\Service\Deferral\DeferralPlan
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class AccrualBookingTest extends TestCase {
 

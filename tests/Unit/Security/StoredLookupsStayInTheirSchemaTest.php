@@ -30,6 +30,7 @@ use RecursiveIteratorIterator;
  * @covers \OCA\Shillinq\Lifecycle\ExpenseClaimGuard
  * @covers \OCA\Shillinq\Lifecycle\RuleComplianceGuard
  * @covers \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class StoredLookupsStayInTheirSchemaTest extends TestCase {
 

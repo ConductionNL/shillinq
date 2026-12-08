@@ -49,6 +49,8 @@ use RuntimeException;
 #[UsesClass(CbcXsdSet::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(SbrRecords::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Cbcr\CbcrCheckRunner::class)]
 final class CbcXmlGeneratorTest extends TestCase {
 
 	private const HOLDING = [

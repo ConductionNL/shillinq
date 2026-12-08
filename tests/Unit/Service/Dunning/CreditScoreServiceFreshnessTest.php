@@ -37,6 +37,7 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * @uses   \OCA\Shillinq\Service\Dunning\CreditScoreQuery
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 class CreditScoreServiceFreshnessTest extends TestCase {
 

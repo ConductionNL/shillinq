@@ -47,6 +47,9 @@ use ReflectionMethod;
  * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
+ * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
+ * @uses \OCA\Shillinq\Standards\Checks\GirChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  */
 class RuleEngineChecksGoldenTest extends TestCase {
 

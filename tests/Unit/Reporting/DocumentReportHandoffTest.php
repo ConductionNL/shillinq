@@ -234,6 +234,7 @@ final class HandoffEmptyObjectService {
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Reporting\StatementPeriods
  */
 final class DocumentReportHandoffTest extends TestCase {
 

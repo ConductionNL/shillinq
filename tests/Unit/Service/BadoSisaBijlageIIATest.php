@@ -76,6 +76,8 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  *
  * @uses \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Service\DossierSummaryRenderer
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class BadoSisaBijlageIIATest extends TestCase {
 

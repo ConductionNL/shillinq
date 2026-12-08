@@ -49,6 +49,7 @@ use RuntimeException;
 #[CoversClass(DBAMultiYearRelationship::class)]
 #[CoversClass(AdministrationBackupSchedulerJob::class)]
 #[CoversClass(FxRateImportJob::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class JobEdgeBranchesTest extends TestCase {
 
 	/**

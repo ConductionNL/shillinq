@@ -57,6 +57,10 @@ use RuntimeException;
 #[UsesClass(GeneratedFile::class)]
 #[UsesClass(ReportCatalogue::class)]
 #[UsesClass(ReportGenerationService::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\SystemTagAssigner::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStore::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
+#[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreMessages::class)]
 final class IcpReportGeneratorTest extends TestCase {
 
 	use IcpObjectStore;

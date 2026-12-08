@@ -40,6 +40,7 @@ use RuntimeException;
  *
  * @covers \OCA\Shillinq\Lifecycle\StockReservationGuard
  * @uses \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class StockReservationGuardMovesTest extends TestCase {
 

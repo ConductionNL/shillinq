@@ -40,6 +40,7 @@ use RuntimeException;
  */
 #[CoversClass(VarianceGate::class)]
 #[UsesClass(VariancePostCheck::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class VarianceGateGapsTest extends TestCase {
 
 	/**

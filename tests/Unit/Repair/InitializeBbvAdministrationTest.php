@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  */
 #[CoversClass(InitializeBbvAdministration::class)]
 #[UsesClass(RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 class InitializeBbvAdministrationTest extends TestCase {
 
 	/**

@@ -36,6 +36,7 @@ use RuntimeException;
  * path of InvoiceGuard.
  *
  * @covers \OCA\Shillinq\Lifecycle\InvoiceGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class InvoiceGuardGapsTest extends TestCase {
 

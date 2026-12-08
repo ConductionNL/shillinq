@@ -31,6 +31,7 @@ use Psr\Log\LoggerInterface;
  * amendment from the register; a failing read denies the transition.
  *
  * @covers \OCA\Shillinq\Lifecycle\BegrotingswijzigingGuard
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class BegrotingswijzigingGuardLookupTest extends TestCase {
 

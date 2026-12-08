@@ -32,6 +32,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class LogPeppolTransmissionAdapterRegisterTest extends TestCase {
 

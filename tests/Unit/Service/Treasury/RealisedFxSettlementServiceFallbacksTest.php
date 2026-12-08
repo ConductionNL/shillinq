@@ -49,6 +49,7 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 #[CoversClass(RealisedFxSettlementService::class)]
 #[UsesClass(RealisedFxSettlementRun::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class RealisedFxSettlementServiceFallbacksTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.

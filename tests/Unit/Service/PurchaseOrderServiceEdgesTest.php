@@ -60,6 +60,9 @@ use RuntimeException;
 #[UsesClass(FrameworkAgreementDrawdownGuard::class)]
 #[UsesClass(ApprovalActivityEmitter::class)]
 #[UsesClass(ApprovalActivity::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class PurchaseOrderServiceEdgesTest extends TestCase {
 
 	/**

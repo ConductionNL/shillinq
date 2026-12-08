@@ -33,6 +33,8 @@ use Psr\Log\LoggerInterface;
  * LogPeppolTransmissionAdapter behaviour.
  *
  * @covers \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class LogPeppolTransmissionAdapterBehaviourTest extends TestCase {
 

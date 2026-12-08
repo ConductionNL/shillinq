@@ -50,6 +50,32 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Lifecycle\PostingRestrictionGuard
  * @uses   \OCA\Shillinq\Standards\RuleEngine
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Service\Jurisdiction\AdministrationJurisdiction
+ * @uses \OCA\Shillinq\Service\Tax\ReverseChargeNotice
+ * @uses \OCA\Shillinq\Standards\Checks\AmlBankingChecks
+ * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
+ * @uses \OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks
+ * @uses \OCA\Shillinq\Standards\Checks\ComplianceTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\FinalTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
+ * @uses \OCA\Shillinq\Standards\Checks\GirChecks
+ * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
+ * @uses \OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
+ * @uses \OCA\Shillinq\Standards\Checks\InvoicingExtraChecks
+ * @uses \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks
+ * @uses \OCA\Shillinq\Standards\Checks\NationalExtraTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\OssIossChecks
+ * @uses \OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks
+ * @uses \OCA\Shillinq\Standards\Checks\RemainingVatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
+ * @uses \OCA\Shillinq\Standards\RuleCatalogue
+ * @uses \OCA\Shillinq\Standards\Violation
  */
 class RuleComplianceGuardIssueControlsTest extends TestCase {
 	/**

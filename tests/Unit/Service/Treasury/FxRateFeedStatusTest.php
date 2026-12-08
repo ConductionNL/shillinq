@@ -43,6 +43,7 @@ use RuntimeException;
  */
 #[CoversClass(FxRateFeedStatus::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FxRateFeedStatusTest extends TestCase {
 	/**
 	 * The design's seed rates plus an older USD rate and an unusable row.

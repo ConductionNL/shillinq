@@ -44,6 +44,7 @@ use Stringable;
  * @covers \OCA\Shillinq\Service\SlotService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Service\Booking\AvailabilityWindows
  */
 final class SlotAvailabilityGoldenTest extends TestCase {
 

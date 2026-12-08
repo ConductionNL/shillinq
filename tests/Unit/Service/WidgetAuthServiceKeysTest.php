@@ -45,6 +45,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  */
 #[CoversClass(WidgetAuthService::class)]
 #[UsesClass(RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class WidgetAuthServiceKeysTest extends TestCase {
 
 	/**

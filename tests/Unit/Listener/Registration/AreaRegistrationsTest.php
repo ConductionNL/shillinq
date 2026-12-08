@@ -64,6 +64,8 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReportingRegistration::class)]
 #[UsesClass(DashboardWidgetRegistration::class)]
 #[UsesClass(ObjectRequestSettlementRegistration::class)]
+#[UsesClass(\OCA\Shillinq\Listener\Registration\AssignmentRateRegistration::class)]
+#[UsesClass(\OCA\Shillinq\Listener\Registration\VatDriftRegistration::class)]
 final class AreaRegistrationsTest extends TestCase {
 
 	/**

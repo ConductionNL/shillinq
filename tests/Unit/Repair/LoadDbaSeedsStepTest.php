@@ -40,6 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  *
  * @covers \OCA\Shillinq\Repair\LoadDbaSeedsStep
  * @uses \OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity
+ * @uses \OCA\Shillinq\Repair\Support\SeedFragment
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class LoadDbaSeedsStepTest extends TestCase {
 

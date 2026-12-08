@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * the administration on the posting date; the refusal names line and code.
  *
  * @covers \OCA\Shillinq\Lifecycle\LineDimensionCheck
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class LineDimensionCheckTest extends TestCase {
 

@@ -45,6 +45,8 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Service\SoftCloseRun
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class SoftCloseIntercompanyEliminationTest extends TestCase {
 

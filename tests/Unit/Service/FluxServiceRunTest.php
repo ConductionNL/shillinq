@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-30
  */
 #[CoversClass(FluxService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FluxServiceRunTest extends TestCase {
 
 	/**

@@ -27,6 +27,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\ProgrammabegrotingService
  * @uses   \OCA\Shillinq\Service\SluitendCalculator
  * @uses   \OCA\Shillinq\Service\ProgrammabegrotingExporter
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 class ProgrammabegrotingServiceTest extends TestCase {
 

@@ -57,6 +57,7 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(SeedImport::class)]
 #[UsesClass(SeedMessages::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class SettingsServiceSeedingTest extends TestCase {
 
 	/**

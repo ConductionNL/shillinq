@@ -50,6 +50,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(RegisterBinding::class)]
 #[UsesClass(SchemaRecordStore::class)]
 #[UsesClass(VendorScorecardRun::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class VendorPerformanceAggregationEdgesTest extends TestCase {
 
 	/**

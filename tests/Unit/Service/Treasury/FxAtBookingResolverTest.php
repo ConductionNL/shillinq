@@ -39,6 +39,7 @@ use RuntimeException;
  */
 #[CoversClass(FxAtBookingResolver::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FxAtBookingResolverTest extends TestCase {
 	/**
 	 * The design's seed rates: USD on Friday 2026-09-25, GBP on 2026-09-18.

@@ -49,6 +49,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(PeriodClosedDriftListener::class)]
 #[UsesClass(FiledReturnDriftCheck::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PeriodClosedDriftListenerTest extends TestCase {
 
 	/**
