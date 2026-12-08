@@ -122,7 +122,7 @@
         "node-polyfill-webpack-plugin": "4.1.0",
         "picomatch": "^4.0.7",
         "postcss-html": "^2.0.1",
-        "prettier": "^3.10.1",
+        "prettier": "^3.10.2",
         "sass": "^1.105.0",
         "sass-loader": "^17.1.1",
         "style-loader": "~4.0.0",
