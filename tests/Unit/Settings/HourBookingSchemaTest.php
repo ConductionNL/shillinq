@@ -57,10 +57,10 @@ class HourBookingSchemaTest extends TestCase {
 	private function schema(): array {
 		$path = __DIR__ . '/../../../lib/Settings/register.d/hours-to-humaniq-hour-booking.json';
 		$doc  = json_decode((string) file_get_contents($path), associative: true);
-		self::assertIsArray($doc, 'The HourBooking fragment must be valid JSON.');
+		self::assertIsArray(actual: $doc, message: 'The HourBooking fragment must be valid JSON.');
 
 		$schema = ($doc['components']['schemas']['HourBooking'] ?? null);
-		self::assertIsArray($schema, 'The fragment must declare the HourBooking schema.');
+		self::assertIsArray(actual: $schema, message: 'The fragment must declare the HourBooking schema.');
 
 		return $schema;
 	}
@@ -74,7 +74,7 @@ class HourBookingSchemaTest extends TestCase {
 		$properties = $this->schema()['properties'];
 
 		foreach (self::DECIDED_FIELDS as $field) {
-			self::assertArrayHasKey($field, $properties, 'HourBooking does not declare ' . $field . '.');
+			self::assertArrayHasKey(key: $field, array: $properties, message: 'HourBooking does not declare ' . $field . '.');
 		}
 	}
 
@@ -87,12 +87,12 @@ class HourBookingSchemaTest extends TestCase {
 	public function testOnlyTheHourAndTheAdministrationAreRequired(): void {
 		$schema = $this->schema();
 
-		self::assertSame(['timeEntryId', 'administrationId'], $schema['required']);
+		self::assertSame(expected: ['timeEntryId', 'administrationId'], actual: $schema['required']);
 
 		foreach (['wbsoTagId', 'activityCodeId', 'tagSource', 'wbsoTaggedAt', 'recognisedRate', 'glTransactionId'] as $field) {
 			self::assertTrue(
-				($schema['properties'][$field]['nullable'] ?? false),
-				$field . ' must be nullable: an hour outside WBSO, or not yet posted, is still a booking.'
+				condition: ($schema['properties'][$field]['nullable'] ?? false),
+				message: $field . ' must be nullable: an hour outside WBSO, or not yet posted, is still a booking.'
 			);
 		}
 	}
@@ -105,12 +105,12 @@ class HourBookingSchemaTest extends TestCase {
 	public function testTheTimeEntryReferenceIsWeak(): void {
 		$timeEntry = $this->schema()['properties']['timeEntryId'];
 
-		self::assertSame('string', $timeEntry['type']);
+		self::assertSame(expected: 'string', actual: $timeEntry['type']);
 		foreach (['relatedSchema', '$ref'] as $relationKey) {
 			self::assertArrayNotHasKey(
-				$relationKey,
-				$timeEntry,
-				'timeEntryId must not declare ' . $relationKey . ': shillinq cannot resolve or cascade a humaniq TimeEntry.'
+				key: $relationKey,
+				array: $timeEntry,
+				message: 'timeEntryId must not declare ' . $relationKey . ': shillinq cannot resolve or cascade a humaniq TimeEntry.'
 			);
 		}
 	}
@@ -126,8 +126,8 @@ class HourBookingSchemaTest extends TestCase {
 		$register = json_decode((string) file_get_contents($settings . '/shillinq_register.json'), associative: true);
 		$uren     = $register['components']['schemas']['UrenRegistratie']['properties']['tagSource']['enum'];
 
-		self::assertSame($uren, $this->schema()['properties']['tagSource']['enum']);
-		self::assertSame($uren, array_keys($this->schema()['properties']['tagSource']['x-enum-labels']));
+		self::assertSame(expected: $uren, actual: $this->schema()['properties']['tagSource']['enum']);
+		self::assertSame(expected: $uren, actual: array_keys($this->schema()['properties']['tagSource']['x-enum-labels']));
 	}
 
 	/**
@@ -139,6 +139,6 @@ class HourBookingSchemaTest extends TestCase {
 		$path = __DIR__ . '/../../../lib/Settings/register.d/000-register-declaration.json';
 		$doc  = json_decode((string) file_get_contents($path), associative: true);
 
-		self::assertContains('HourBooking', $doc['components']['registers']['shillinq']['schemas']);
+		self::assertContains(needle: 'HourBooking', haystack: $doc['components']['registers']['shillinq']['schemas']);
 	}
 }
