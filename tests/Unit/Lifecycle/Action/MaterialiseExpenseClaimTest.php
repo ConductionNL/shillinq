@@ -209,6 +209,48 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 	}//end testAMissingLineRefusesThePost()
 
 	/**
+	 * A per diem is debited to the per-diem account under its own words, or
+	 * the claim's label when it has none; a non-numeric amount counts as zero.
+	 *
+	 * @return void
+	 */
+	public function testAPerDiemIsPostedToThePerDiemAccount(): void {
+		$claim = ['receiptIds' => [], 'mileageIds' => [' '], 'perDiemIds' => ['pd-1', 'pd-2']] + $this->claim();
+		$action = $this->action(extra: [
+			'PerDiem' => [
+				['id' => 'pd-1', 'allowanceAmount' => 32.5, 'costCentreCode' => 'CC300', 'administrationId' => 'adm-1'],
+				['id' => 'pd-2', 'allowanceAmount' => 'n/a', 'description' => 'Avondmaaltijd', 'administrationId' => 'adm-1'],
+			],
+		]);
+
+		$action->execute(new LifecycleActionContext($claim, [], self::POST, MaterialiseGlTransactionAction::class));
+
+		$lines = $this->savedOf(schema: 'GLLine');
+		$this->assertSame(['4060', 'debit', 32.5, 'CC300'], [$lines[0]['accountNumber'], $lines[0]['side'], $lines[0]['amount'], $lines[0]['costCenterCode'] ?? '']);
+		$this->assertStringContainsString('per diem', $lines[0]['description']);
+		$this->assertSame('2200', $lines[array_key_last($lines)]['accountNumber']);
+		$this->assertSame(32.5, $lines[array_key_last($lines)]['amount']);
+	}//end testAPerDiemIsPostedToThePerDiemAccount()
+
+	/**
+	 * A claim without any line refuses the post and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testAClaimWithoutLinesIsRefused(): void {
+		$claim = ['receiptIds' => ['', ' '], 'mileageIds' => []] + $this->claim();
+
+		try {
+			$this->action()->execute(new LifecycleActionContext($claim, [], self::POST, MaterialiseGlTransactionAction::class));
+			$this->fail('A claim without lines was posted.');
+		} catch (RuntimeException $e) {
+			$this->assertStringContainsString('has no lines to post', $e->getMessage());
+		}
+
+		$this->assertSame([], $this->savedOf(schema: 'GLTransaction'));
+	}//end testAClaimWithoutLinesIsRefused()
+
+	/**
 	 * The approved claim of S. de Vries.
 	 *
 	 * @return array<string, mixed>
@@ -232,13 +274,14 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 	 *
 	 * @param string $lunchCategory The lunch receipt's category.
 	 * @param string $lunchAccount  The lunch receipt's confirmed account.
+	 * @param array  $extra         Extra rows per schema.
 	 *
 	 * @return MaterialiseGlTransactionAction
 	 */
-	private function action(string $lunchCategory = 'meals', string $lunchAccount = ''): MaterialiseGlTransactionAction {
+	private function action(string $lunchCategory = 'meals', string $lunchAccount = '', array $extra = []): MaterialiseGlTransactionAction {
 		$this->saved = [];
 		$store = new InMemoryObjectServiceStub(
-			data: [
+			data: array_merge([
 				'Receipt' => [
 					[
 						'id' => 'r-train', 'receiptNumber' => 'R-1', 'description' => 'Trein Utrecht-Amsterdam', 'amount' => 42.8,
@@ -266,7 +309,7 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 				'Administration' => [
 					['id' => 'adm-1', 'mileageAccount' => '4530', 'perDiemAccount' => '4060', 'expensePayableAccount' => '2200'],
 				],
-			],
+			], $extra),
 			saveSink: $this->saved
 		);
 
