@@ -28,6 +28,8 @@ use OCA\Shillinq\Service\DoorsnijdingsVerbodValidator;
 use OCA\Shillinq\Service\Dunning\DunningChannelAdapterInterface;
 use OCA\Shillinq\Service\Dunning\MailDunningChannelAdapter;
 use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrAdapterInterface;
+use OCA\Shillinq\Service\External\Digipoort\DigipoortSbrBinding;
+use OCA\Shillinq\Service\External\Digipoort\LogDigipoortSbrAdapter;
 use OCA\Shillinq\Service\External\Mollie\MolliePaymentAdapterInterface;
 use OCA\Shillinq\Service\InnovatieboxAuditEventLogger;
 use OCA\Shillinq\Service\KnownCostScheduleExpander;
@@ -40,6 +42,7 @@ use OCA\Shillinq\Service\Pipelinq\PersistentTimelineRetryQueue;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolTransmissionAdapterInterface;
 use OCA\Shillinq\Service\Pipelinq\TimelineRetryQueue;
 use OCA\Shillinq\Service\ServiceRegistrar;
+use OCP\App\IAppManager;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -55,6 +58,7 @@ use ReflectionProperty;
 #[UsesClass(ContractRegistrar::class)]
 #[UsesClass(DoorsnijdingsVerbodValidator::class)]
 #[UsesClass(MolliePaymentProvider::class)]
+#[UsesClass(DigipoortSbrBinding::class)]
 final class ServiceRegistrarTest extends TestCase {
 
 	/**
@@ -187,4 +191,25 @@ final class ServiceRegistrarTest extends TestCase {
 		self::assertSame($adapter, (new ReflectionProperty($provider, 'mollie'))->getValue($provider));
 
 	}//end testPaymentProviderFactoryWrapsTheMollieAdapter()
+
+	/**
+	 * Without integriq the Digipoort factory hands out the log-only adapter.
+	 *
+	 * @return void
+	 */
+	public function testDigipoortFactoryFallsBackToTheLogAdapter(): void {
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->expects(self::once())->method('isEnabledForAnyone')->with('integriq')->willReturn(false);
+		$adapter = $this->createStub(DigipoortSbrAdapterInterface::class);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnMap(
+			[
+				[IAppManager::class, $appManager],
+				[LogDigipoortSbrAdapter::class, $adapter],
+			]
+		);
+
+		self::assertSame($adapter, ($this->factories[DigipoortSbrAdapterInterface::class])($container));
+
+	}//end testDigipoortFactoryFallsBackToTheLogAdapter()
 }//end class
