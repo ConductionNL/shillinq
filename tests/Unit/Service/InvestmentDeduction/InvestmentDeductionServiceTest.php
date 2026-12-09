@@ -362,4 +362,23 @@ class InvestmentDeductionServiceTest extends TestCase {
 
 		return new RegisterBinding(objectService: $objects, appConfig: $appConfig);
 	}//end bindingOnly()
-}//end class
+
+	/**
+	 * A list code is found in the shipped Energielijst; an unknown or blank code is null.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownListCodeIsNull(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn([]);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$tables = new InvestmentDeductionTables(binding: new RegisterBinding(objectService: $objects, appConfig: $appConfig));
+
+		self::assertSame('210000', $tables->energyCode(' 210000 ', 2026)['code']);
+		self::assertNull($tables->energyCode('999999', 2026));
+		self::assertNull($tables->environmentCode('', 2026));
+	}//end testAnUnknownListCodeIsNull()
+}
