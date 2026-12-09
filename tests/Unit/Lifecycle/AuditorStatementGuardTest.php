@@ -159,4 +159,16 @@ class AuditorStatementGuardTest extends TestCase {
 		self::assertFalse($this->guard->canApprove(statementId: 'as-5', object: $object));
 
 	}//end testMalformedFindingsFailsClosed()
-}//end class
+
+	/**
+	 * A scalar entry in the findings list is malformed and blocks approval (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testNonArrayFindingBlocksApproval(): void {
+		$this->container->expects($this->never())->method('get');
+		self::assertFalse($this->guard->canApprove('st-1', ['findings' => ['resolved']]));
+		self::assertTrue($this->guard->canApprove('st-1', ['findings' => [['resolution' => 'resolved']]]));
+
+	}//end testNonArrayFindingBlocksApproval()
+}
