@@ -271,4 +271,19 @@ class OssPaymentReconciliationListenerTest extends TestCase {
 		self::assertSame([], $this->objects->dump('OssPayment'));
 
 	}//end testOtherSchemaIsIgnored()
+
+	/**
+	 * A created event without an object, or an event that is not a create, is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectIsIgnored(): void {
+		$this->schemaResolver->expects(self::never())->method('schemaSlug');
+
+		$this->listener->handle($this->createConfiguredMock(ObjectCreatedEvent::class, ['getObject' => null]));
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->objects->dump('OssPayment'));
+
+	}//end testAnEventWithoutAnObjectIsIgnored()
 }//end class

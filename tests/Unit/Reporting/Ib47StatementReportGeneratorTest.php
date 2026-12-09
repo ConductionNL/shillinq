@@ -237,6 +237,27 @@ final class Ib47StatementReportGeneratorTest extends TestCase {
 	}//end testAPeriodWithoutAYearIsRefused()
 
 	/**
+	 * A statement without the paying administration is refused.
+	 *
+	 * @return void
+	 */
+	public function testAStatementWithoutAnAdministrationIsRefused(): void {
+		$this->expectException(exception: InvalidArgumentException::class);
+		$this->expectExceptionMessage('The IB47 statement needs the administration that made the payments.');
+		$this->generator()->generate(context: ['period' => '2026', 'administrationId' => ' '], format: 'csv');
+	}//end testAStatementWithoutAnAdministrationIsRefused()
+
+	/**
+	 * It is the catalogue's ib47 entry, in CSV only.
+	 *
+	 * @return void
+	 */
+	public function testItIsTheIb47CatalogueEntryInCsv(): void {
+		self::assertSame('ib47', Ib47StatementReportGenerator::reportType());
+		self::assertSame(['csv'], Ib47StatementReportGenerator::supportedFormats());
+	}//end testItIsTheIb47CatalogueEntryInCsv()
+
+	/**
 	 * A final 2026 record of adm-1.
 	 *
 	 * @param string $name  The recipient.

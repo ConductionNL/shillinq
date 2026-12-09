@@ -284,6 +284,20 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 	}//end testARejectionKeepsTheReasonAndLeavesTheInvoiceUnbooked()
 
 	/**
+	 * A malformed selfBilling block is replaced by one holding only the reason.
+	 *
+	 * @return void
+	 */
+	public function testARejectionReplacesAMalformedSelfBillingBlock(): void {
+		$this->rows['ARInvoice'][0]['selfBilling'] = 'corrupt';
+
+		$invoice = $this->review()->reject(administrationId: 'adm-jansen', invoiceNumber: 'SB-2026-00042', reason: 'Prijs');
+
+		self::assertSame(['rejectionReason' => 'Prijs'], $invoice['selfBilling']);
+		self::assertSame(['rejectionReason' => 'Prijs'], $this->rows['ARInvoice'][0]['selfBilling']);
+	}//end testARejectionReplacesAMalformedSelfBillingBlock()
+
+	/**
 	 * What a rejection refuses, with nothing written.
 	 *
 	 * @return void

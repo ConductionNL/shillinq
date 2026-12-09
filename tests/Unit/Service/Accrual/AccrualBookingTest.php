@@ -298,6 +298,15 @@ final class AccrualBookingTest extends TestCase {
 
 	}//end testAPastPeriodsAccrualIsDatedOnItsLastDay()
 
+	public function testAPeriodThatIsNotAMonthIsDatedOnTheRunDate(): void {
+		$booking = new AccrualBooking($this->store(), $this->transitions(), $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']));
+
+		$this->assertTrue($booking->book(self::ENERGIE, '2026-Q3', 35000, new DateTimeImmutable('2026-09-02T08:00:00+00:00'), 'je-q'));
+
+		$this->assertSame(['2026-09-02'], array_column($this->journals(), 'entryDate'));
+
+	}//end testAPeriodThatIsNotAMonthIsDatedOnTheRunDate()
+
 	public function testTheNightlyRunReleasesEndedDeferralsAndCountsThem(): void {
 		$this->rows['AutoAccrualRule'] = [];
 		$executor = $this->executor();

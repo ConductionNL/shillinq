@@ -219,6 +219,65 @@ final class RealisedFxSettlementServiceFallbacksTest extends TestCase {
 	}//end testAFailingRateLookupPostsNothing()
 
 	/**
+	 * Rate rows that are no record are skipped; an entity read through
+	 * getObject() still counts.
+	 *
+	 * @return void
+	 */
+	public function testRateRowsThatAreNoRecordAreSkipped(): void {
+		$store = new class(['Administration' => [['id' => 'adm-1', 'functionalCurrency' => 'EUR']]], $this->saved) extends InMemoryObjectServiceStub {
+			/**
+			 * The rate list holds odd rows; other schemas answer.
+			 *
+			 * @param array $config        The query.
+			 * @param bool  $_rbac         Unused.
+			 * @param bool  $_multitenancy Unused.
+			 *
+			 * @return array
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				if (isset($config['filters']['transactionCurrency']) === false) {
+					return parent::findAll($config, $_rbac, $_multitenancy);
+				}
+
+				$serialisesToNothing = new class implements \JsonSerializable {
+					/**
+					 * @return mixed
+					 */
+					public function jsonSerialize(): mixed {
+						return 'no record';
+					}
+				};
+				$objectOnly = new class {
+					/**
+					 * @return array<string,mixed>
+					 */
+					public function getObject(): array {
+						return ['date' => '2026-04-01', 'rate' => 0.95];
+					}
+				};
+				$objectNothing = new class {
+					/**
+					 * @return mixed
+					 */
+					public function getObject(): mixed {
+						return null;
+					}
+				};
+
+				return [$serialisesToNothing, $objectNothing, 'scalar', $objectOnly];
+
+			}//end findAll()
+		};
+
+		$report = $this->service($store)->postRealisedFxOnSettlement(invoice: self::invoice(), settlementDate: '2026-04-15');
+
+		self::assertTrue($report['posted']);
+		self::assertSame(0.95, $report['paymentRate']);
+
+	}//end testRateRowsThatAreNoRecordAreSkipped()
+
+	/**
 	 * Without an invoice date the booked-less invoice has no invoice rate.
 	 *
 	 * @return void

@@ -44,7 +44,7 @@ final class ContractCostRollupServiceTest extends TestCase {
 	/**
 	 * Build the service with a cost per linked object id, in cents.
 	 *
-	 * @param array<string, int|null> $costsById Cost in cents per subject id; null withholds it.
+	 * @param array<string, int|string|null> $costsById Cost in cents per subject id; null withholds it, 'throw' fails the read.
 	 *
 	 * @return ContractCostRollupService The service.
 	 */
@@ -97,6 +97,10 @@ final class ContractCostRollupServiceTest extends TestCase {
 			->getMock();
 		$costs->method('costFor')->willReturnCallback(
 			static function (string $subjectApp, string $subjectId, ?array $administrationIds, string $period = '') use ($costsById): array {
+				if (($costsById[$subjectId] ?? null) === 'throw') {
+					throw new \RuntimeException('humaniq offline');
+				}
+
 				return ['costCents' => ($costsById[$subjectId] ?? null)];
 			}
 		);
@@ -262,6 +266,21 @@ final class ContractCostRollupServiceTest extends TestCase {
 		self::assertFalse($contract['incurredCostComplete']);
 		self::assertSame(1, $contract['incurredCostUnreadableLinks']);
 	}//end testAnUnpricedLinkMarksTheTotalIncomplete()
+
+	/**
+	 * A link whose cost read fails is counted as unreadable, not as free, and
+	 * the rest still rolls up.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCostReadMarksTheTotalIncomplete(): void {
+		$service = $this->service(['zaak-1' => 120000, 'zaak-2' => 'throw', 'zaak-3' => 17000]);
+
+		$contract = $service->rollUp($this->contract());
+
+		self::assertFalse($contract['incurredCostComplete']);
+		self::assertSame(1, $contract['incurredCostUnreadableLinks']);
+	}//end testAFailingCostReadMarksTheTotalIncomplete()
 
 	/**
 	 * An incomplete total understates the cost, so the remaining value derived

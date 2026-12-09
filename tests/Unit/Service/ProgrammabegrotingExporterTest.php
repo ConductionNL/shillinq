@@ -124,4 +124,22 @@ final class ProgrammabegrotingExporterTest extends TestCase {
 	}//end testJsonExportShapeIsComplete()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * A taakveld row without a code is not exported.
+	 *
+	 * @return void
+	 */
+	public function testIv3SkipsRowsWithoutACode(): void {
+		$rows = $this->exporter->iv3Rows(
+			taskFields: [
+				['taskFieldCode' => '', 'revenue' => 99.0, 'expenses' => 99.0],
+				['revenue' => 5.0, 'expenses' => 5.0],
+				['taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 2.0],
+			]
+		);
+
+		self::assertSame([['taskFieldCode' => '0.1', 'revenue' => 1.0, 'expenses' => 2.0]], $rows);
+
+	}//end testIv3SkipsRowsWithoutACode()
 }//end class

@@ -267,6 +267,19 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 	}//end testDebtorWithoutKeyGetsNoCredit()
 
 	/**
+	 * Any other event is ignored by the credit listener.
+	 *
+	 * @return void
+	 */
+	public function testTheCreditListenerIgnoresOtherEvents(): void {
+		$commands = $this->commands(request: $this->request());
+		(new PaymentCreditRequestedListener(commands: $commands))->handle(event: new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->store->saved);
+		self::assertSame([], $this->runs);
+	}//end testTheCreditListenerIgnoresOtherEvents()
+
+	/**
 	 * The app wires both listeners on their own event classes.
 	 *
 	 * @return void
