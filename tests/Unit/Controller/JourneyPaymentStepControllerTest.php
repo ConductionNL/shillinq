@@ -111,6 +111,10 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 			 * @return array<string, mixed>|null
 			 */
 			public function find(int|string $id): ?array {
+				if ((string)$id === 'zaak-forbidden') {
+					throw new \RuntimeException('not allowed to read');
+				}
+
 				foreach (($this->stored[$this->schema] ?? []) as $row) {
 					if ((string)($row['id'] ?? '') === (string)$id) {
 						return $row;
@@ -259,6 +263,20 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAnUnknownRegisterIsNoSuchObject()
+
+	/**
+	 * A read the caller may not make is no such object, and nothing is raised.
+	 *
+	 * @return void
+	 */
+	public function testAReadTheCallerMayNotMakeIsNoSuchObject(): void {
+		$controller = $this->controller(['FeeSchedule' => [$this->schedule()], 'Zaak' => [['id' => 'zaak-forbidden']]]);
+
+		$response = $controller->evaluate('dossiq', 'Zaak', 'zaak-forbidden');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame([], $this->saved);
+	}//end testAReadTheCallerMayNotMakeIsNoSuchObject()
 
 	/**
 	 * The subject must be named in full.
