@@ -358,4 +358,36 @@ final class WithdrawalWithdrawTest extends TestCase {
 
 		$this->assertSame(['none', 0], [$this->os->saved[0][2]['refundStatus'], $this->os->saved[0][2]['refundAmount']]);
 	}//end testABookingWithoutADepositHasNothingToRefund()
+
+	/**
+	 * An unwired service refuses to withdraw, and an unknown appointment is
+	 * not withdrawn online.
+	 *
+	 * @return void
+	 */
+	public function testAnUnwiredServiceRefusesAndAnUnknownAppointmentIsNotWithdrawn(): void {
+		$unwired = new WithdrawalService(l10n: $this->createMock(IL10N::class));
+		try {
+			$unwired->withdraw('appt-1', 'online', new DateTimeImmutable('2026-11-01T10:00:00Z'));
+			self::fail('An unwired service withdrew.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('The withdrawal service is not wired.', $e->getMessage());
+		}
+
+		$result = $this->service()->withdraw('appt-unknown', 'online', new DateTimeImmutable('2026-11-01T10:00:00Z'));
+		self::assertFalse($result['withdrawn']);
+		self::assertNull($result['appointment']);
+	}//end testAnUnwiredServiceRefusesAndAnUnknownAppointmentIsNotWithdrawn()
+
+	/**
+	 * The booking moment is read from @self, else the record; a malformed
+	 * @self or an unreadable date is no moment.
+	 *
+	 * @return void
+	 */
+	public function testTheBookingMoment(): void {
+		self::assertSame('2026-10-01T08:00:00+00:00', WithdrawalService::bookedAt(['@self' => 'x', 'created' => '2026-10-01T10:00:00+02:00'])?->format(DATE_ATOM));
+		self::assertNull(WithdrawalService::bookedAt(['@self' => ['created' => 'not a date']]));
+		self::assertNull(WithdrawalService::bookedAt([]));
+	}//end testTheBookingMoment()
 }//end class
