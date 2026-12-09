@@ -217,4 +217,39 @@ final class PaymentRequestFinderTest extends TestCase {
 		self::assertFalse($store->reads[1]['rbac']);
 		self::assertFalse($store->reads[1]['multitenancy']);
 	}//end testReadsAsTheCallerUnlessAskedToReadAsTheSystem()
+
+	/**
+	 * An empty configured register falls back to the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRegisterSettingReadsTheShillinqRegister(): void {
+		$store = new class {
+			/**
+			 * Registers selected.
+			 *
+			 * @var array<int, string>
+			 */
+			public array $registers = [];
+
+			public function setRegister(string $register): static {
+				$this->registers[] = $register;
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				return [];
+			}
+		};
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$finder = new PaymentRequestFinder(objectService: new DuckObjectServiceAdapter(inner: $store), validator: new ObjectPaymentRequestValidator(), appConfig: $appConfig);
+
+		self::assertSame([], $finder->pendingWithReference());
+		self::assertSame(['shillinq'], $store->registers);
+	}//end testAnEmptyRegisterSettingReadsTheShillinqRegister()
 }//end class

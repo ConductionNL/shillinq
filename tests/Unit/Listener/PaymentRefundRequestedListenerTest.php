@@ -278,4 +278,22 @@ final class PaymentRefundRequestedListenerTest extends TestCase {
 		self::assertMatchesRegularExpression('/event: PaymentRefundRequestedEvent::class,\s+listener: PaymentRefundRequestedListener::class/', $registration);
 		self::assertMatchesRegularExpression('/event: PaymentCreditRequestedEvent::class,\s+listener: PaymentCreditRequestedListener::class/', $registration);
 	}//end testTheAppWiresBothListeners()
+
+	/**
+	 * Either listener ignores the other's event: nothing is handled and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testEachListenerIgnoresTheOtherEvent(): void {
+		$commands = $this->commands(request: $this->request());
+		$credit = new PaymentCreditRequestedEvent(sourceApp: 'larpinq', paymentRequestId: self::REQUEST_ID, reason: 'Credit');
+		$refund = new PaymentRefundRequestedEvent(sourceApp: 'larpinq', paymentRequestId: self::REQUEST_ID, reason: 'Refund', correlationId: 'reg-43');
+
+		(new PaymentRefundRequestedListener(commands: $commands))->handle(event: $credit);
+		(new PaymentCreditRequestedListener(commands: $commands))->handle(event: $refund);
+
+		self::assertFalse($credit->isHandled());
+		self::assertFalse($refund->isHandled());
+		self::assertSame([], $this->store->saved);
+	}//end testEachListenerIgnoresTheOtherEvent()
 }//end class
