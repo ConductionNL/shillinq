@@ -180,7 +180,7 @@ class PayrollGuardTest extends TestCase {
 		self::assertTrue($this->guard->canCalculate(payrollId: 'pay-1', object: null), 'looked up by id');
 		self::assertTrue($this->guard->canCalculate(payrollId: 'pay-1', object: ['state' => 'draft']), 'a partial object is looked up too');
 		self::assertFalse($this->guard->canCalculate(payrollId: '', object: null), 'no id, no object');
-		self::assertFalse($this->guard->canCalculate(payrollId: '', object: $payroll), 'no id: no deductions can be found');
+		self::assertFalse($this->guard->canCalculate(payrollId: '', object: ['id' => ''] + $payroll), 'no id: no deductions can be found');
 
 		$this->setUp();
 		$this->wireObjectService(['Payroll' => [], 'payrollEmployee' => $employee, 'Deduction' => $deduction]);
