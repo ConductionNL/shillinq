@@ -34,6 +34,7 @@ use RuntimeException;
  * runner answer that is not an envelope reads as no figures.
  *
  * @covers \OCA\Shillinq\Service\AdministrationResultsService
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
