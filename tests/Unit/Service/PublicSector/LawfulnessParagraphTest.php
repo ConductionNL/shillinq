@@ -200,6 +200,25 @@ class LawfulnessParagraphTest extends TestCase {
 	}//end testOnlyTheYearsPostedLinesOfTheAdministrationCount()
 
 	/**
+	 * A year without posted transactions has no expenses and no ledger lines
+	 * are read; a non-numeric finding amount counts as zero.
+	 *
+	 * @return void
+	 */
+	public function testAYearWithoutPostingsHasNoExpenses(): void {
+		$this->rows['GLTransaction'] = [];
+		$this->rows['Rechtmatigheidsbevinding'] = [
+			['id' => 'f1', 'administrationId' => 'gem', 'financialYear' => 2026, 'amount_error' => 'unknown'],
+		];
+
+		$totals = $this->paragraph()->compute(administrationId: 'gem', financialYear: 2026);
+
+		$this->assertSame(0.0, $totals['total_expenses_including_reserve_movements']);
+		$this->assertSame(0.0, $totals['total_identified_errors']);
+		$this->assertArrayNotHasKey('GLLine', $this->asked);
+	}//end testAYearWithoutPostingsHasNoExpenses()
+
+	/**
 	 * Without the year's tolerance nothing is computed.
 	 *
 	 * @return void

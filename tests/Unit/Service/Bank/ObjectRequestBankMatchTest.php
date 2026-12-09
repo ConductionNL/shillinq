@@ -366,6 +366,26 @@ final class ObjectRequestBankMatchTest extends TestCase {
 	}//end testTwoRequestsOrNoWholeReference()
 
 	/**
+	 * An outgoing or zero line, or one without any text, matches no request,
+	 * even when a pending request's reference is quoted.
+	 *
+	 * @return void
+	 */
+	public function testANonPositiveOrSilentLineMatchesNothing(): void {
+		$this->given([self::request('pr-1', 'WC26-0042')]);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$finder = new PaymentRequestFinder(objectService: $this->store, validator: new ObjectPaymentRequestValidator(), appConfig: $appConfig);
+		$matcher = new ObjectRequestBankMatcher(finder: $finder, settlements: new PaymentSettlementService());
+		$none = ['decision' => ObjectRequestBankMatcher::DECISION_NONE, 'requests' => []];
+
+		self::assertSame($none, $matcher->match(['amount' => -85.0, 'remittanceInfo' => 'WC26-0042']));
+		self::assertSame($none, $matcher->match(['amount' => 0.004, 'remittanceInfo' => 'WC26-0042']));
+		self::assertSame($none, $matcher->match(['amount' => 85.0, 'remittanceInfo' => ' ', 'endToEndRef' => '', 'reference' => '']));
+		self::assertSame(ObjectRequestBankMatcher::DECISION_CONFIRM, $matcher->match(['amount' => 85.0, 'remittanceInfo' => 'WC26-0042'])['decision']);
+	}//end testANonPositiveOrSilentLineMatchesNothing()
+
+	/**
 	 * A request with an invoice behind it settles that invoice and books
 	 * nothing on the object (REQ-ORS-004).
 	 *

@@ -231,6 +231,19 @@ final class CbcXmlGeneratorTest extends TestCase {
 	}//end testAValidFileIsReturnedAndRecorded()
 
 	/**
+	 * A return whose period names no year is filed under year 0000, in its
+	 * file name and its MessageRefId alike.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodWithoutAYearIsFiledUnderYearZero(): void {
+		$return = ['id' => 'cbc-2026', 'period' => 'boekjaar', 'reportingEntity' => 'ge-holding', 'reportingRole' => 'CBC701', 'state' => 'reconciled'];
+		$file   = $this->generator([$return])->generate(['returnId' => 'cbc-2026', 'period' => 'boekjaar', 'administrationId' => 'adm-holding'], 'xml');
+
+		self::assertMatchesRegularExpression('/^cbc-report-0000-NL0000001234567-[0-9a-f]{12}\.xml$/', $file->fileName);
+	}//end testAPeriodWithoutAYearIsFiledUnderYearZero()
+
+	/**
 	 * A failing blocking check refuses the file, naming it; a failing warning does not.
 	 *
 	 * @return void

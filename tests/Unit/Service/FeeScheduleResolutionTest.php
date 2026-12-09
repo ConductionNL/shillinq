@@ -321,4 +321,28 @@ class FeeScheduleResolutionTest extends TestCase {
 		);
 
 	}//end testAmountsNeedExactlyOneDefault()
+
+	/**
+	 * A legal basis missing parts names each missing part; the citation reads
+	 * without a date when there is none, and is empty without an article.
+	 *
+	 * @return void
+	 */
+	public function testLegalBasisPartsAndCitation(): void {
+		$service = $this->service([]);
+
+		try {
+			$service->assertLegalBasis(['legalBasis' => ['regulation' => 'Legesverordening 2026']]);
+			self::fail('An incomplete legal basis was accepted.');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('The legalBasis is missing article, effectiveDate.', $e->getMessage());
+		}
+
+		$service->assertLegalBasis(['legalBasis' => ['regulation' => 'Legesverordening 2026', 'article' => '2.3', 'effectiveDate' => '2026-01-01']]);
+
+		self::assertSame('Legesverordening 2026, article 2.3', $service->citation(['legalBasis' => ['regulation' => 'Legesverordening 2026', 'article' => '2.3']]));
+		self::assertSame('Legesverordening 2026, article 2.3, in force since 2026-01-01', $service->citation(['legalBasis' => ['regulation' => 'Legesverordening 2026', 'article' => '2.3', 'effectiveDate' => '2026-01-01']]));
+		self::assertSame('', $service->citation(['legalBasis' => ['regulation' => 'Legesverordening 2026']]));
+		self::assertSame('', $service->citation([]));
+	}//end testLegalBasisPartsAndCitation()
 }//end class

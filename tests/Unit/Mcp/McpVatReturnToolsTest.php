@@ -359,4 +359,42 @@ class McpVatReturnToolsTest extends TestCase {
 
 		return [$controller, $tools];
 	}//end surfaces()
+
+	/**
+	 * A create the service fails on is the generic failure, without the exception text.
+	 *
+	 * @return void
+	 */
+	public function testCreateReportsAServiceFailure(): void {
+		[, $tools] = $this->surfaces(signedIn: true, canAccess: true, found: null);
+		$this->service->expects($this->once())->method('createReturn')->willThrowException(new RuntimeException('db down'));
+
+		$result = $tools->create(['administrationId' => 'adm-1', 'period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 3, 'regime' => 'kor']);
+
+		$this->assertSame(McpResult::error(code: 'failed', message: 'Failed to create VAT return'), $result);
+	}//end testCreateReportsAServiceFailure()
+
+	/**
+	 * A delete OpenRegister fails on is the generic failure.
+	 *
+	 * @return void
+	 */
+	public function testDestroyReportsADeleteFailure(): void {
+		$objects = new class {
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			public function deleteObject(ObjectDeletion $deletion): bool {
+				throw new RuntimeException('locked');
+			}
+		};
+		[, $tools] = $this->surfaces(signedIn: true, canAccess: true, found: ['id' => 'ret-7', 'administrationId' => 'adm-1', 'statusCode' => 'draft'], objects: $objects);
+
+		$this->assertSame(McpResult::error(code: 'failed', message: 'Failed to delete VAT return'), $tools->destroy(self::ARGS));
+	}//end testDestroyReportsADeleteFailure()
 }//end class

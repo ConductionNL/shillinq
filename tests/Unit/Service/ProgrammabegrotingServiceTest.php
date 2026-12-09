@@ -150,6 +150,25 @@ class ProgrammabegrotingServiceTest extends TestCase {
 	}//end testSluitendStatusWithNoYears()
 
 	/**
+	 * Years read without a Programmabegroting row are evaluated against the
+	 * default nominal development, exactly as a budget that declares 2.0.
+	 *
+	 * @return void
+	 */
+	public function testAMissingBudgetRowUsesTheDefaultNominalDevelopment(): void {
+		$years = [
+			['budgetId' => 'b-9', 'administrationId' => 'a-1', 'year' => 2026, 'revenueStructural' => 1000, 'expensesStructural' => 990, 'revenueIncidental' => 0, 'expensesIncidental' => 15],
+		];
+		$withoutBudget = $this->service(['Meerjarenraming' => $years])->sluitendStatus(administrationId: 'a-1', budgetId: 'b-9');
+		$withDefault = $this->service(['Programmabegroting' => [['id' => 'b-9', 'administrationId' => 'a-1', 'nominalDevelopment' => 2.0]], 'Meerjarenraming' => $years])
+			->sluitendStatus(administrationId: 'a-1', budgetId: 'b-9');
+
+		$this->assertSame($withDefault, $withoutBudget);
+		$this->assertCount(1, $withoutBudget['jaren']);
+
+	}//end testAMissingBudgetRowUsesTheDefaultNominalDevelopment()
+
+	/**
 	 * The JSON export carries the budget metadata, the programmes, the IV3 rows and the paragraphs.
 	 *
 	 * @return void

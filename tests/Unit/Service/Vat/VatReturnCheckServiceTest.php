@@ -233,6 +233,44 @@ final class VatReturnCheckServiceTest extends TestCase {
 	}//end testThePreviousReturnMustBeSubmitted()
 
 	/**
+	 * The previous period of a yearly return is last year, and that of a
+	 * January return is last December; an unknown return is refused.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.1
+	 */
+	public function testThePreviousPeriodOfAYearAndOfJanuary(): void {
+		$return = static fn (string $id, string $kind, int $number): array => [
+			'id' => $id, 'returnNumber' => $id, 'period' => $kind, 'periodYear' => 2026, 'periodNumber' => $number,
+			'startDate' => '2026-01-01', 'endDate' => '2026-01-31', 'administrationId' => 'adm-kb', 'statusCode' => 'draft',
+		];
+		$saved = [];
+		$store = new InMemoryObjectServiceStub(
+			['BtwAangifte' => [$return('y-2026', 'year', 1), $return('m-2026-01', 'month', 1), ['periodYear' => 2024, 'startDate' => '2024-01-01', 'statusCode' => 'filed'] + $return('y-2024', 'year', 1)]],
+			$saved,
+			true
+		);
+		$service = new VatReturnCheckService(objectService: $store, appConfig: $this->defaultsConfig());
+		$offenders = static function (array $checks): array {
+			foreach ($checks as $check) {
+				if ($check['id'] === VatReturnChecks::PREVIOUS_FILED) {
+					return $check['offenders'];
+				}
+			}
+
+			return [];
+		};
+
+		self::assertSame(['No return for 2025'], $offenders($service->run(returnId: 'y-2026')));
+		self::assertSame(['No return for 2025 M12'], $offenders($service->run(returnId: 'm-2026-01')));
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('BtwAangifte nope not found');
+		$service->run(returnId: 'nope');
+	}//end testThePreviousPeriodOfAYearAndOfJanuary()
+
+	/**
 	 * A reverse-charged purchase posted by the real mapper passes the pair
 	 * check; without its VAT lines it fails; with its VAT owed in 2a and
 	 * deducted in 5b by hand it passes again.

@@ -153,4 +153,23 @@ final class QualifyingAssetValidatorTest extends TestCase {
 		self::assertContains('combinatie_requires_octrooi_or_kwekersrecht', $onlySo['errors']);
 
 	}//end testCombinatieRouteRequiresBoth()
+	/**
+	 * Kwekersrecht needs its number; other declared soorten pass on presence.
+	 *
+	 * @return void
+	 */
+	public function testKwekersrechtAndOtherSoorten(): void {
+		$missing = $this->val->validateAccessTicket(['type' => 'plant', 'accessTicket' => ['kind' => 'kwekersrecht']], '2024-06-01');
+		self::assertSame(['status' => 'invalid_access_ticket', 'valid' => false, 'errors' => ['kwekersrecht_nummer_required']], $missing);
+
+		$present = $this->val->validateAccessTicket(
+			['type' => 'plant', 'accessTicket' => ['kind' => 'kwekersrecht', 'plantBreedersRight_number' => 'KR-1']],
+			'2024-06-01'
+		);
+		self::assertTrue($present['valid']);
+
+		$other = $this->val->validateAccessTicket(['type' => 'x', 'accessTicket' => ['kind' => 'gebruiksmodel']]);
+		self::assertSame('valid', $other['status']);
+
+	}//end testKwekersrechtAndOtherSoorten()
 }//end class

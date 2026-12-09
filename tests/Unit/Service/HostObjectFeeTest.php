@@ -156,4 +156,22 @@ final class HostObjectFeeTest extends TestCase {
 		self::assertSame(expected: self::FEE, actual: $withFees->publishedFee(register: 'dossiq', schema: 'case', objectId: 'c-1'));
 		self::assertNull(actual: $withoutFees->publishedFee(register: 'dossiq', schema: 'case', objectId: 'c-1'));
 	}//end testTheFinancialDocumentsFinderReportsThePublishedFee()
+
+	/**
+	 * An unknown register or schema is no fee and no object lookup.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownRegisterIsNoFee(): void {
+		$schedules = $this->createMock(originalClassName: FeeScheduleServiceInterface::class);
+		$schedules->expects(self::never())->method('resolveForObject');
+
+		$service = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$service->method('setRegister')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('no register'));
+		$service->expects(self::never())->method('find');
+
+		$hostFee = new HostObjectFee(objectService: $service, feeSchedules: $schedules);
+
+		self::assertNull(actual: $hostFee->forObject(register: 'gone', schema: 'case', objectId: 'c-1'));
+	}//end testAnUnknownRegisterIsNoFee()
 }//end class

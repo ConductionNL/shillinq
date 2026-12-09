@@ -337,4 +337,33 @@ final class AssignmentRateListenerTest extends TestCase {
 		$listener->handle(new ObjectCreatedEvent(null));
 		$listener->handle(new ObjectCreatedEvent($this->entity('ProjectAssignment', $this->chris)));
 	}//end testAMissingObjectIsIgnoredAndAFailureIsSwallowed()
-}
+
+	/**
+	 * A version without an administration or card, and an assignment without
+	 * an id, write nothing even when a rate resolves.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteInputWritesNothing(): void {
+		$register = $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']);
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('getDateTime')->willReturn(new DateTime('2026-11-14T10:00:00Z'));
+		$refresher = new AssignmentRateRefresher(new BillableRateService($this->store, $register, $clock), $this->store, $register, $clock);
+
+		$cardless = array_merge($this->chris, ['id' => 'pa-cardless', 'rateCardId' => '', 'recognisedRate' => 1]);
+		$this->store->saveObject(object: $cardless, options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'ProjectAssignment')));
+		$this->store->saved = [];
+
+		self::assertSame(0, $refresher->refreshForVersion(['templateId' => 'RCT-STD']));
+		self::assertSame(0, $refresher->refreshForVersion(['administrationId' => self::ADMIN, 'templateId' => '']));
+
+		$withoutId = array_merge($this->chris, ['recognisedRate' => 1]);
+		unset($withoutId['id']);
+		$answer = $refresher->refresh($withoutId);
+
+		self::assertSame(BillableRateService::STATUS_RATED, $answer['status']);
+		self::assertFalse($answer['written']);
+		self::assertSame([], $this->assignmentWrites());
+		self::assertSame(95, $this->stored()['recognisedRate']);
+	}//end testIncompleteInputWritesNothing()
+}//end class
