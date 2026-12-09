@@ -877,4 +877,19 @@ final class WebshopOrderInvoicerTest extends TestCase {
 
 		(new WebshopOrderListener(invoicer: $invoicer, schemaResolver: $resolver, logger: $logger))->handle(new ObjectCreatedEvent($entity));
 	}//end testTheListenerIgnoresOtherSchemasAndLogsFailures()
-}//end class
+
+	/**
+	 * An event that is neither a create nor an update is ignored without a schema check.
+	 *
+	 * @return void
+	 */
+	public function testTheListenerIgnoresOtherEvents(): void {
+		$resolver = $this->createMock(ListenerSchemaResolverInterface::class);
+		$resolver->expects($this->never())->method('matchesSchema');
+
+		(new WebshopOrderListener(invoicer: $this->invoicer(), schemaResolver: $resolver, logger: $this->createStub(LoggerInterface::class)))
+			->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->transitionsRun);
+	}//end testTheListenerIgnoresOtherEvents()
+}
