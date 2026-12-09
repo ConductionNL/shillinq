@@ -344,6 +344,84 @@ final class SoftCloseExecutorTest extends TestCase {
 	}//end testExecuteReportsZeroFxPostingsWhenDelegateAbsent()
 
 	/**
+	 * A bound delegate that lacks its method posts nothing, and a bound trial
+	 * balance service is asked for the administration and period; the run
+	 * still completes.
+	 *
+	 * @return void
+	 */
+	public function testDelegatesWithoutTheirMethodPostNothing(): void {
+		$generated = [];
+		$trialBalance = new class($generated) {
+			/**
+			 * @param array<int,array{0:string,1:string}> $generated Calls sink.
+			 */
+			public function __construct(private array &$generated) {
+			}
+
+			/**
+			 * Record the generation.
+			 *
+			 * @param string $administrationId The administration.
+			 * @param string $periodId         The period.
+			 *
+			 * @return void
+			 */
+			public function generate(string $administrationId, string $periodId): void {
+				$this->generated[] = [$administrationId, $periodId];
+			}
+		};
+		$methodless = [
+			'OCA\Shillinq\Service\Treasury\FxRevaluationService',
+			'OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService',
+			'OCA\Shillinq\Service\Ifrs16\LeasePostingService',
+		];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(
+			static fn (string $id): bool => in_array($id, $methodless, true) || $id === 'OCA\Shillinq\Service\TrialBalanceService'
+		);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => $id === 'OCA\Shillinq\Service\TrialBalanceService' ? $trialBalance : new \stdClass()
+		);
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+
+		$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $this->createMock(ObjectServiceInterface::class)))
+			->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+
+		self::assertSame('completed', $report['status']);
+		self::assertSame(0, $report['fxPostings']);
+		self::assertSame(0, $report['postingCount']);
+		self::assertSame([['adm-1', '2026-03']], $generated);
+
+	}//end testDelegatesWithoutTheirMethodPostNothing()
+
+	/**
+	 * A period id that is not a month writes no period status.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodThatIsNotAMonthIsNotMarked(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(false);
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+
+		foreach (['2026-13', 'Q1-2026'] as $periodId) {
+			$objects = $this->createMock(ObjectServiceInterface::class);
+			$objects->method('setRegister')->willReturnSelf();
+			$objects->method('setSchema')->willReturnSelf();
+			$objects->expects(self::never())->method('saveObject');
+
+			$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $objects))
+				->execute(administrationId: 'adm-1', periodId: $periodId, asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+
+			self::assertSame('completed', $report['status'], $periodId);
+		}
+
+	}//end testAPeriodThatIsNotAMonthIsNotMarked()
+
+	/**
 	 * Build an executor over a store that returns the given accrual rules and
 	 * a container that serves the given delegates.
 	 *
