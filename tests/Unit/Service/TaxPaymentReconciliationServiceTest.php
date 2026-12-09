@@ -124,6 +124,87 @@ final class TaxPaymentReconciliationServiceTest extends TestCase {
 	}//end testMatchedPaymentZeroVariance()
 
 	/**
+	 * Eliminated lines and lines of another account (from a store that does
+	 * not filter) are left out; an unparseable payment date reads no lines.
+	 *
+	 * @return void
+	 */
+	public function testEliminatedAndForeignLinesAreLeftOut(): void {
+		$rows = [
+			'TaxPaymentTracking' => [
+				['id' => 'pay-1', 'administrationId' => 'adm-1', 'linkedGLAccount' => '1200', 'amount' => 100.0, 'paymentDate' => '2025-04-20'],
+				['id' => 'pay-x', 'administrationId' => 'adm-1', 'linkedGLAccount' => '1200', 'amount' => 100.0, 'paymentDate' => 'not a date'],
+			],
+			'GLLine' => [
+				['accountNumber' => '1200', 'amount' => 100.0],
+				['accountNumber' => '1200', 'amount' => 999.0, 'eliminationFlag' => true],
+				['accountNumber' => '1300', 'amount' => 555.0],
+			],
+		];
+		$store = new class($rows) {
+			/**
+			 * Active schema.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string,array<int,array<string,mixed>>> $rows Rows per schema.
+			 */
+			public function __construct(private array $rows) {
+			}//end __construct()
+
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Every row of the schema, filters ignored.
+			 *
+			 * @param array<string,mixed> $params Query params.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				return ($this->rows[$this->schema] ?? []);
+			}//end findAll()
+		};
+		$service = $this->buildService($store);
+
+		$result = $service->reconcile(administrationId: 'adm-1', paymentId: 'pay-1');
+		self::assertTrue($result['matched']);
+		self::assertSame(1, $result['glLineCount']);
+		self::assertSame(100.0, $result['glAmount']);
+
+		$undated = $service->reconcile(administrationId: 'adm-1', paymentId: 'pay-x');
+		self::assertSame(0, $undated['glLineCount']);
+		self::assertFalse($undated['matched']);
+
+	}//end testEliminatedAndForeignLinesAreLeftOut()
+
+	/**
 	 * A payment without a linked account or a payment date reads no GL lines.
 	 *
 	 * @return void
