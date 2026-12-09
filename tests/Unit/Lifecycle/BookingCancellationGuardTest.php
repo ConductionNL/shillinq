@@ -400,4 +400,17 @@ class BookingCancellationGuardTest extends TestCase {
 		self::assertFalse($this->guard->canCancel('ord-x', ['invoiceId' => new \stdClass()]));
 
 	}//end testThrowingCheckFailsClosedAndLogsError()
+
+	/**
+	 * Without a supplied object, an order the lookup cannot find denies the cancellation.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownOrderCannotBeCancelled(): void {
+		$this->container->expects($this->once())->method('get')->willReturn($this->buildObjectServiceStub(['BookingOrder' => []]));
+		$this->logger->expects($this->never())->method('error');
+
+		self::assertFalse($this->guard->canCancel('ord-missing'));
+
+	}//end testAnUnknownOrderCannotBeCancelled()
 }
