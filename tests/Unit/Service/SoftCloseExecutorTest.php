@@ -152,6 +152,27 @@ final class SoftCloseExecutorTest extends TestCase {
 	}//end testNegativeFixedAmountClampsToZero()
 
 	/**
+	 * Every computed method accrues nothing without a positive basis.
+	 *
+	 * @return void
+	 */
+	public function testComputedMethodsAccrueNothingWithoutABasis(): void {
+		$e = $this->executor();
+		$cases = [
+			['percentage-of-revenue', ['rate' => 0.05], ['revenueMtdCents' => 0]],
+			['percentage-of-revenue', ['rate' => 0.0], ['revenueMtdCents' => 100000]],
+			['straight-line-from-contract', ['principalCents' => 100000, 'annualRate' => 0.05, 'dayCount' => 365], ['daysElapsed' => 0]],
+			['straight-line-from-contract', ['principalCents' => 100000, 'annualRate' => 0.05, 'dayCount' => 0], ['daysElapsed' => 10]],
+			['days-elapsed-of-period', ['monthlyAmountCents' => 31000], ['daysElapsed' => 5, 'daysInPeriod' => 0]],
+			['days-elapsed-of-period', ['monthlyAmountCents' => 0], ['daysElapsed' => 5, 'daysInPeriod' => 30]],
+		];
+		foreach ($cases as [$method, $parameters, $context]) {
+			self::assertSame(0, $e->computeAccrualCents(rule: ['calculationMethod' => $method, 'calculationParameters' => $parameters], context: $context), $method);
+		}
+
+	}//end testComputedMethodsAccrueNothingWithoutABasis()
+
+	/**
 	 * Build a fake OpenRegister ObjectService supporting the fluent
 	 * setRegister/setSchema/findAll/saveObject shape `SoftCloseExecutor`
 	 * consumes for every step (accruals, PeriodStatus, alerts). Every
