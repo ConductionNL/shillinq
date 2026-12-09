@@ -164,6 +164,39 @@ class PayrollGuardTest extends TestCase {
 	}//end testCannotCalculateWithoutDeductions()
 
 	/**
+	 * Without an in-flight object the payroll is looked up by id; a missing
+	 * payroll, one without an employee, or an employee that is not on file
+	 * cannot be calculated.
+	 *
+	 * @return void
+	 */
+	public function testThePayrollIsLookedUpAndEachMissingPartDenies(): void {
+		$deduction = [['id' => 'd-1', 'deductionType' => 'income-tax', 'amount' => 420.0]];
+		$employee  = [['id' => 'emp-1', 'state' => 'active']];
+		$payroll   = ['id' => 'pay-1', 'employeeId' => 'emp-1', 'periodStartDate' => '2026-05-01', 'grossAmount' => 3500.0];
+
+		$this->wireObjectService(['Payroll' => ['junk', $payroll], 'payrollEmployee' => ['junk', ...$employee], 'Deduction' => $deduction]);
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canCalculate(payrollId: 'pay-1', object: null), 'looked up by id');
+		self::assertTrue($this->guard->canCalculate(payrollId: 'pay-1', object: ['state' => 'draft']), 'a partial object is looked up too');
+		self::assertFalse($this->guard->canCalculate(payrollId: '', object: null), 'no id, no object');
+		self::assertFalse($this->guard->canCalculate(payrollId: '', object: $payroll), 'no id: no deductions can be found');
+
+		$this->setUp();
+		$this->wireObjectService(['Payroll' => [], 'payrollEmployee' => $employee, 'Deduction' => $deduction]);
+		self::assertFalse($this->guard->canCalculate(payrollId: 'pay-1', object: null), 'payroll not found');
+
+		$this->setUp();
+		$this->wireObjectService(['payrollEmployee' => $employee, 'Deduction' => $deduction]);
+		self::assertFalse($this->guard->canCalculate(payrollId: 'pay-1', object: ['employeeId' => ''] + $payroll), 'no employee');
+
+		$this->setUp();
+		$this->wireObjectService(['payrollEmployee' => [], 'Deduction' => $deduction]);
+		self::assertFalse($this->guard->canCalculate(payrollId: 'pay-1', object: $payroll), 'employee not on file');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testThePayrollIsLookedUpAndEachMissingPartDenies()
+
+	/**
 	 * canCalculate is denied for an inactive employee (REQ-PAY-001).
 	 *
 	 * @return void
