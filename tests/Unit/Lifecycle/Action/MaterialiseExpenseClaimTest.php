@@ -136,6 +136,20 @@ final class MaterialiseExpenseClaimTest extends TestCase {
 	}//end testAConfirmedAccountWins()
 
 	/**
+	 * A category code the administration does not know reads like no category:
+	 * the confirmed account and the default (full) VAT rule apply.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownCategoryCodeReadsAsNoCategory(): void {
+		$action = $this->action(lunchCategory: 'no-such-code', lunchAccount: '4060');
+		$action->execute(new LifecycleActionContext($this->claim(), [], self::POST, MaterialiseGlTransactionAction::class));
+
+		$this->assertSame('4060', $this->savedOf(schema: 'GLLine')[2]['accountNumber']);
+		$this->assertSame(34.4, $this->savedOf(schema: 'GLLine')[2]['amount']);
+	}//end testAnUnknownCategoryCodeReadsAsNoCategory()
+
+	/**
 	 * The reimbursable declaration after the plain one finds its transaction
 	 * and sets its own back reference; nothing is booked twice.
 	 *
