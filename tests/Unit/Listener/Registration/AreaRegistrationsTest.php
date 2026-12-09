@@ -35,6 +35,7 @@ use OCA\Shillinq\Dashboard\ResultByMonthWidget;
 use OCA\Shillinq\Dashboard\RevenueThisMonthWidget;
 use OCA\Shillinq\Dashboard\TopCustomersWidget;
 use OCA\Shillinq\Listener\AssignmentHoursListener;
+use OCA\Shillinq\Listener\AssignmentRateListener;
 use OCA\Shillinq\Listener\BbvAllocationValidationListener;
 use OCA\Shillinq\Listener\GLLineResultStampListener;
 use OCA\Shillinq\Listener\PurchaseOrderDecisionLockListener;
@@ -62,9 +63,9 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(ReportScheduleControlsRegistration::class)]
 #[CoversClass(ProjectHoursRegistration::class)]
 #[CoversClass(ReportingRegistration::class)]
-#[UsesClass(DashboardWidgetRegistration::class)]
+#[CoversClass(DashboardWidgetRegistration::class)]
 #[UsesClass(ObjectRequestSettlementRegistration::class)]
-#[UsesClass(\OCA\Shillinq\Listener\Registration\AssignmentRateRegistration::class)]
+#[CoversClass(\OCA\Shillinq\Listener\Registration\AssignmentRateRegistration::class)]
 #[UsesClass(\OCA\Shillinq\Listener\Registration\VatDriftRegistration::class)]
 final class AreaRegistrationsTest extends TestCase {
 
@@ -217,4 +218,44 @@ final class AreaRegistrationsTest extends TestCase {
 		);
 
 	}//end testReportingRegistersStampNotifierWidgetsAndComposedAreas()
+
+	/**
+	 * The dashboard registration registers exactly the five widgets, in order.
+	 *
+	 * @return void
+	 */
+	public function testDashboardRegistrationRegistersTheFiveWidgetsInOrder(): void {
+		(new DashboardWidgetRegistration())->register($this->recordingContext());
+
+		self::assertSame(
+			[
+				RevenueThisMonthWidget::class,
+				OpenReceivablesWidget::class,
+				CashPositionWidget::class,
+				ResultByMonthWidget::class,
+				TopCustomersWidget::class,
+			],
+			$this->widgets
+		);
+		self::assertSame([], $this->listeners);
+
+	}//end testDashboardRegistrationRegistersTheFiveWidgetsInOrder()
+
+	/**
+	 * The assignment rate refresh follows creates and updates, not deletes.
+	 *
+	 * @return void
+	 */
+	public function testAssignmentRateFollowsCreateAndUpdate(): void {
+		(new \OCA\Shillinq\Listener\Registration\AssignmentRateRegistration())->register($this->recordingContext());
+
+		self::assertSame(
+			[
+				[ObjectCreatedEvent::class, AssignmentRateListener::class],
+				[ObjectUpdatedEvent::class, AssignmentRateListener::class],
+			],
+			$this->listeners
+		);
+
+	}//end testAssignmentRateFollowsCreateAndUpdate()
 }//end class
