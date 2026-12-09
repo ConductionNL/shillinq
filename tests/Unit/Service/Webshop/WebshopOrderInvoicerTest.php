@@ -756,6 +756,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 			'already credited' => ['creditNoteId' => 'crn-1'] + $refunded,
 			'not invoiced' => ['intakeState' => 'refused'] + $refunded,
 			'invoice gone' => ['arInvoiceId' => 'missing'] + $refunded,
+			'no invoice id' => ['arInvoiceId' => ''] + $refunded,
 			'nothing named' => ['payment' => ['status' => 'refunded', 'refundedLines' => [['line' => 9]]]] + $order,
 		];
 		foreach ($cases as $case => $candidate) {
@@ -765,6 +766,56 @@ final class WebshopOrderInvoicerTest extends TestCase {
 		self::assertSame([], $this->saves);
 		self::assertSame([], $this->transitionsRun);
 	}//end testOnlyARefundedInvoicedOrderIsCreditedAndOnlyOnce()
+
+	/**
+	 * A credit of a draft invoice stays a draft, and junk in the refunded
+	 * lines is passed over.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.5
+	 */
+	public function testACreditOfADraftInvoiceIsADraftAndJunkRefundLinesAreIgnored(): void {
+		$order = $this->invoicedThrough(order: self::order());
+		$this->store['ARInvoice'][0]['lifecycleState'] = 'draft';
+		$this->store['ARInvoice'][0]['vatBreakdown'] = [['taxCategory' => 'S', 'percent' => 9.0, 'taxAmount' => 1.89], 'junk'];
+		$order['payment'] = ['status' => 'cancelled', 'refundedLines' => ['junk', ['line' => 1, 'quantity' => 1]], 'refundedShipping' => false];
+
+		self::assertSame('credited', $this->invoicer()->credit(order: $order, orderId: self::ORDER, today: '2026-11-20'));
+
+		$credit = $this->savesOf(schema: 'ARInvoice')[0][1];
+		self::assertSame('draft', $credit['lifecycleState']);
+		self::assertSame(['Earl Grey los 250 g'], array_column($credit['invoiceLines'], 'itemName'));
+		self::assertSame([1.0], array_column($credit['invoiceLines'], 'quantity'));
+		self::assertCount(1, $credit['vatBreakdown']);
+		self::assertSame(['S', 9.0, $credit['netAmount']], [$credit['vatBreakdown'][0]['taxCategory'], $credit['vatBreakdown'][0]['percent'], $credit['vatBreakdown'][0]['taxableAmount']]);
+	}//end testACreditOfADraftInvoiceIsADraftAndJunkRefundLinesAreIgnored()
+
+	/**
+	 * A line without a description is named by its SKU, shipping without its
+	 * own account goes to revenue, and a business buyer without a company
+	 * name is created under the buyer's name.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/sales-webshop-orders/tasks.md#task-2.2
+	 */
+	public function testFallbacksForNameShippingAccountAndLegalName(): void {
+		$this->seedChannel(overrides: ['shippingAccount' => '']);
+		$order = self::order(
+			overrides: [
+				'buyer' => ['type' => 'business', 'name' => 'P. de Vries', 'email' => 'piet@devries.nl', 'countryCode' => 'NL'],
+				'lines' => [['sku' => 'EG-250', 'quantity' => 2, 'unitPrice' => 8.95, 'vatRate' => 9]],
+			]
+		);
+
+		self::assertSame('invoiced', $this->invoicer()->handle(order: $order, orderId: self::ORDER, today: '2026-11-12'));
+
+		$invoice = $this->savesOf(schema: 'ARInvoice')[0][1];
+		self::assertSame(['EG-250', 'Shipping'], array_column($invoice['invoiceLines'], 'itemName'));
+		self::assertSame(['8000', '8000'], array_column($invoice['invoiceLines'], 'glAccount'));
+		self::assertSame('P. de Vries', $this->savesOf(schema: 'CustomerMaster')[0][1]['legalName']);
+	}//end testFallbacksForNameShippingAccountAndLegalName()
 
 	/**
 	 * A refund sent later as an update of the order credits its invoice.
