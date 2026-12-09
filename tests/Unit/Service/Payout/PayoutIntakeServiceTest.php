@@ -66,6 +66,13 @@ final class PayoutIntakeServiceTest extends TestCase {
 	private ObjectTransitionRunnerInterface $transitions;
 
 	/**
+	 * Whether the store saves a journal entry without giving it an id.
+	 *
+	 * @var bool
+	 */
+	private bool $journalWithoutId = false;
+
+	/**
 	 * Seed the requests the settlement's payments paid.
 	 *
 	 * @return void
@@ -115,6 +122,11 @@ final class PayoutIntakeServiceTest extends TestCase {
 		);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$schema): ObjectEntityInterface {
+				if ($schema === 'JournalEntry' && $this->journalWithoutId === true) {
+					$this->rows[$schema][] = $object;
+					return new ObjectEntityStub(payload: $object, register: 'shillinq', schema: $schema);
+				}
+
 				$object['id'] = strtolower($schema) . '-' . (count($this->rows[$schema] ?? []) + 1);
 				$this->rows[$schema][] = $object;
 				return new ObjectEntityStub(payload: $object, register: 'shillinq', schema: $schema);
@@ -239,6 +251,23 @@ final class PayoutIntakeServiceTest extends TestCase {
 		$this->assertSame('matched', $this->rows['ProviderPayout'][0]['state']);
 		$this->assertArrayNotHasKey('glTransactionId', $this->rows['ProviderPayout'][0]);
 	}//end testAPayoutThatCannotBePostedIsKeptMatched()
+
+	/**
+	 * A journal entry saved without an id is never posted; the payout stays matched.
+	 *
+	 * @return void
+	 */
+	public function testAJournalEntrySavedWithoutAnIdLeavesThePayoutMatched(): void {
+		$this->journalWithoutId = true;
+		$this->transitions->expects($this->never())->method('runAsSystem');
+
+		$outcome = $this->service()->record(settlement: self::settlement());
+
+		$this->assertSame(PayoutIntakeService::RESULT_RECORDED, $outcome['result']);
+		$this->assertCount(1, $this->rows['JournalEntry']);
+		$this->assertSame('matched', $this->rows['ProviderPayout'][0]['state']);
+		$this->assertArrayNotHasKey('glTransactionId', $this->rows['ProviderPayout'][0]);
+	}//end testAJournalEntrySavedWithoutAnIdLeavesThePayoutMatched()
 
 	/**
 	 * Amounts that do not add up are not booked: the payout stays matched and no journal entry is written.
