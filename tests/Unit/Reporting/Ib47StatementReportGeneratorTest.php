@@ -45,6 +45,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md
  */

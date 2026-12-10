@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
  * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class BadoControleprotocolCalculatorTest extends TestCase {
 

@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Service\PublicSector\LawfulnessParagraph
  * @uses   \OCA\Shillinq\Service\LedgerActuals
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class LawfulnessParagraphTest extends TestCase {
 

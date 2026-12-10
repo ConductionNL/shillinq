@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * number is named by its id.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatReturnChecks
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

@@ -51,6 +51,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\BillableRateService
  * @uses   \OCA\Shillinq\Service\RateCardResolver
  * @uses   \OCA\Shillinq\Service\RetainerResolver
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InvoiceGenerationPostingEdgeTest extends TestCase {

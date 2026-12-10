@@ -33,6 +33,7 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * @uses   \OCA\Shillinq\Service\LedgerActuals
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Service\SettingsService
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class SisaAppendixTest extends TestCase {
 

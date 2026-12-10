@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(InventoryGlAdjustmentPoster::class)]
 #[UsesClass(GlAdjustmentPosting::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class LandedCostAllocationServiceEdgesTest extends TestCase {
 
 	/**
