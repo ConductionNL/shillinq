@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Reads the lines of a GL transaction and judges their balance.
  *
@@ -90,7 +92,7 @@ final class GlTransactionLines {
 	 * @return int|null
 	 */
 	private static function signedCents(array $line): ?int {
-		$cents = (int)round(((float)($line['amount'] ?? 0)) * 100);
+		$cents = Cents::of(amount: ($line['amount'] ?? 0));
 
 		return match ((string)($line['side'] ?? '')) {
 			'debit' => $cents,

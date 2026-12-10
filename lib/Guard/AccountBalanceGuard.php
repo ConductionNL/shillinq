@@ -27,6 +27,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
@@ -297,7 +298,7 @@ class AccountBalanceGuard {
 	private function lineBalanceCents(mixed $row): int {
 		$line = $this->asArray(row: $row);
 
-		return (int)round((((float)($line['debit'] ?? 0)) - ((float)($line['credit'] ?? 0))) * 100);
+		return Cents::of(amount: ((float)($line['debit'] ?? 0)) - ((float)($line['credit'] ?? 0)));
 	}//end lineBalanceCents()
 
 	/**

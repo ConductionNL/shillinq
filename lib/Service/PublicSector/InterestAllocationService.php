@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Service\PublicSector;
 use DomainException;
 use OCA\Shillinq\Kernel\Contracts\InterestAllocationServiceInterface;
 use OCA\Shillinq\Service\KapitaallastenCalculator;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Calculates and posts a yearly interest allocation run.
@@ -146,7 +147,7 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 	private static function interestTotal(array $lines): float {
 		$cents = 0;
 		foreach ($lines as $line) {
-			$cents += (int)round($line['interest'] * 100);
+			$cents += Cents::of(amount: $line['interest']);
 		}
 
 		return (float)($cents / 100);
@@ -251,7 +252,7 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 	private function interestPerTaskField(array $run): array {
 		$perTaskField = [];
 		foreach ((array)($run['lines'] ?? []) as $line) {
-			$cents = (int)round((float)($line['interest'] ?? 0) * 100);
+			$cents = Cents::of(amount: ($line['interest'] ?? 0));
 			if ($cents > 0 && (string)($line['taskFieldCode'] ?? '') !== '') {
 				$code = (string)$line['taskFieldCode'];
 				$perTaskField[$code] = (($perTaskField[$code] ?? 0) + $cents);
@@ -343,10 +344,10 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			$schedule = $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
 		}
 
-		$cents = (int)round((float)$investment['gross'] * 100);
+		$cents = Cents::of(amount: $investment['gross']);
 		foreach ($schedule as $scheduleYear => $amount) {
 			if ((int)$scheduleYear < $year) {
-				$cents -= (int)round((float)$amount * 100);
+				$cents -= Cents::of(amount: $amount);
 			}
 		}
 
@@ -403,7 +404,7 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 		$year = (int)($run['year'] ?? 0);
 		$lines = [];
 		foreach ((array)($run['reserveLines'] ?? []) as $line) {
-			$cents = (int)round((float)($line['interest'] ?? 0) * 100);
+			$cents = Cents::of(amount: ($line['interest'] ?? 0));
 			if ($cents <= 0) {
 				continue;
 			}

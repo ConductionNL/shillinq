@@ -7,7 +7,8 @@
             "description": "SBR and XBRL filings, such as the VAT return and annual accounts, sent to the Belastingdienst.",
             "order": 10,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day."
+            "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day.",
+            "sourceTemplate": "digipoort-sbr"
         },
         {
             "key": "salarisbureau",
@@ -39,7 +40,8 @@
             "description": "Statistical surveys uploaded to Statistics Netherlands.",
             "order": 50,
             "available": false,
-            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches CBS."
+            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches CBS.",
+            "sourceTemplate": "digipoort-sbr"
         },
         {
             "key": "cbs-iv3",
@@ -47,7 +49,8 @@
             "description": "The quarterly Iv3 report of a municipality, province or water board, sent to Statistics Netherlands.",
             "order": 60,
             "available": false,
-            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches CBS."
+            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches CBS.",
+            "sourceTemplate": "digipoort-sbr"
         },
         {
             "key": "bzk-sisa",
@@ -55,7 +58,8 @@
             "description": "The SiSa appendix uploaded to the Ministry of the Interior.",
             "order": 70,
             "available": false,
-            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches the SiSa portal."
+            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches the SiSa portal.",
+            "sourceTemplate": "digipoort-sbr"
         },
         {
             "key": "mollie",
@@ -71,7 +75,8 @@
             "description": "CAMT.053 statements pulled from Bunq per bank connection.",
             "order": 90,
             "available": false,
-            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches Bunq."
+            "unavailableMessage": "Only a log-only adapter is bound, and no screen or service calls it yet. Nothing reaches Bunq.",
+            "sourceTemplate": "psd2-bank-aggregator"
         },
         {
             "key": "kvk",
@@ -96,7 +101,8 @@
             "order": 120,
             "settingsUrl": "/apps/shillinq/bookkeeping/multi-currency/fx-rates",
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day."
+            "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day.",
+            "sourceTemplate": "ecb-eurofxref-daily"
         },
         {
             "key": "ccm-rule-engine",
@@ -120,7 +126,8 @@
             "description": "Deposit and no-show fee payments for bookings, one layer above the payment provider.",
             "order": 150,
             "reportedOnly": true,
-            "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day."
+            "unconfiguredMessage": "Not checked yet. Shillinq reports which adapter answers here once a day.",
+            "sourceTemplate": "mollie-payments"
         }
     ]
 }

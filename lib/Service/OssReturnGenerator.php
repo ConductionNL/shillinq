@@ -36,6 +36,7 @@ use OCA\Shillinq\Kernel\Contracts\OssReturnGeneratorInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Generates draft OssReturn line items by aggregating OSS-eligible documents.
@@ -66,7 +67,7 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 	 * @return int Whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

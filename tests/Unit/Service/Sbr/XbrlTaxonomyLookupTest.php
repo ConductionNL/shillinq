@@ -76,4 +76,28 @@ final class XbrlTaxonomyLookupTest extends TestCase {
 		$this->assertNull($lookup->effectiveFor('', '2025-01-01', '2025-12-31'));
 		$this->assertNull($lookup->effectiveFor('kvk-jaarrekening', '2025-01-01', ''));
 	}
+
+	/**
+	 * An entity row is read through its jsonSerialize() before it is judged.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityRowIsSerialisedFirst(): void {
+		$entity = new class(self::taxonomy('entity', '2025-01-01')) implements \JsonSerializable {
+			/**
+			 * @param array<string, mixed> $row The row.
+			 */
+			public function __construct(private array $row) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->row;
+			}
+		};
+
+		$this->assertSame('entity', XbrlTaxonomyLookup::pick([$entity], 'kvk-jaarrekening', '2025-01-01', '2025-12-31')['taxonomyId']);
+	}
 }

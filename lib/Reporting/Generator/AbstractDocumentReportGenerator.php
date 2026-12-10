@@ -759,9 +759,11 @@ abstract class AbstractDocumentReportGenerator implements ReportGeneratorInterfa
 		}
 
 		$stem = preg_replace('/[^A-Za-z0-9._-]+/', '-', implode('-', $parts));
-		$stem = trim((string)$stem, '-');
+		// Dots are trimmed too, so a stem of '..' cannot name a parent directory.
+		$stem = trim((string)$stem, '-.');
 		if ($stem === '') {
-			$stem = static::reportType();
+			// Never fall back to the unsanitised report type: it may hold path characters.
+			$stem = 'report';
 		}
 
 		return $stem . '.' . $format;

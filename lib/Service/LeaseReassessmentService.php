@@ -553,6 +553,11 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 				object: $row,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'LeaseReassessmentEvent'))
 			);
+			// OpenRegister answers an object entity; callers and the webhook want the row.
+			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+				$saved = (array)$saved->jsonSerialize();
+			}
+
 			if (is_array($saved) === true) {
 				// Task 8.2: fire decidesk approval webhook for material events.
 				// Fail-soft per ADR-005 — the persisted event is the audit record.

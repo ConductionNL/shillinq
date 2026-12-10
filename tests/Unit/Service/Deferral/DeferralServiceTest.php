@@ -69,6 +69,13 @@ final class DeferralServiceTest extends TestCase {
 	private int $next = 0;
 
 	/**
+	 * Schedule rows findAll() answers verbatim, unfiltered, when set.
+	 *
+	 * @var list<mixed>|null
+	 */
+	private ?array $rawSchedules = null;
+
+	/**
 	 * The licence request of the spec's scenario.
 	 *
 	 * @var array<string,mixed>
@@ -102,6 +109,10 @@ final class DeferralServiceTest extends TestCase {
 		$store->method('findAll')->willReturnCallback(
 			function (array $config = []): array {
 				$filters = (array)($config['filters'] ?? []);
+				if ($this->rawSchedules !== null && $this->schema === 'DeferralSchedule') {
+					return $this->rawSchedules;
+				}
+
 				return array_values(
 					array_filter(
 						($this->rows[$this->schema] ?? []),
@@ -317,4 +328,58 @@ final class DeferralServiceTest extends TestCase {
 		$this->assertNull($this->rows['DeferralSchedule']['deferralschedule-5']['releases'][0]['journalEntryId']);
 
 	}//end testOnlyActiveSchedulesOfTheAdministrationAreReleased()
+
+	public function testUnusableOrInactiveRowsAreSkippedAndAPeriodIdAloneDatesTheRelease(): void {
+		$service = $this->service();
+		$schedule = [
+			'id' => 'ds-9',
+			'state' => 'active',
+			'administrationId' => 'adm-consultancy-nl',
+			'kind' => 'prepaid-cost',
+			'resultAccount' => '4300',
+			'balanceAccount' => '1900',
+			'description' => '  ',
+			'sourceReference' => 'ap-invoice:REF-9#1',
+			'releases' => [
+				['periodId' => '2026-01', 'amountCents' => 500, 'journalEntryId' => null],
+				['periodId' => '2026-02', 'amountCents' => 500, 'journalEntryId' => null],
+			],
+		];
+		$cancelled = ['id' => 'ds-8', 'state' => 'cancelled'] + $schedule;
+		$this->rows['DeferralSchedule'] = ['ds-9' => $schedule, 'ds-8' => $cancelled];
+		// A store that ignores the filters: an unusable row and a cancelled one come back too.
+		$this->rawSchedules = [[], 'garbage', $cancelled, $schedule];
+
+		$this->assertSame(1, $service->releaseEnded('adm-consultancy-nl', new DateTimeImmutable('2026-02-15')), 'only January of ds-9 has ended');
+
+		$journals = $this->journals();
+		$this->assertCount(1, $journals);
+		$this->assertSame(['4300', '1900', 5.0], self::movement($journals[0]));
+		$this->assertSame('2026-01-31', $journals[0]['entryDate'], 'a periodId alone dates the release on its month end, not the run date');
+		$this->assertStringStartsWith('ap-invoice:REF-9#1 (release ', $journals[0]['description'], 'an empty description falls back to the source reference');
+		$this->assertSame($journals[0]['id'], $this->rows['DeferralSchedule']['ds-9']['releases'][0]['journalEntryId']);
+		$this->assertNull($this->rows['DeferralSchedule']['ds-8']['releases'][0]['journalEntryId']);
+
+	}//end testUnusableOrInactiveRowsAreSkippedAndAPeriodIdAloneDatesTheRelease()
+
+	public function testAScheduleWithoutAnIdIsNotReleased(): void {
+		$service = $this->service();
+		$schedule = [
+			'state' => 'active',
+			'administrationId' => 'adm-consultancy-nl',
+			'kind' => 'prepaid-cost',
+			'resultAccount' => '4300',
+			'balanceAccount' => '1900',
+			'description' => 'Licence',
+			'releases' => [
+				['periodId' => '2026-01', 'amountCents' => 500, 'journalEntryId' => null],
+			],
+		];
+		// Its entry id could not be stored, so it would post again every night.
+		$this->rawSchedules = [$schedule, ['id' => '  '] + $schedule];
+
+		$this->assertSame(0, $service->releaseEnded('', new DateTimeImmutable('2026-02-15')));
+		$this->assertSame([], $this->journals());
+
+	}//end testAScheduleWithoutAnIdIsNotReleased()
 }//end class
