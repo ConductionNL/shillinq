@@ -129,6 +129,14 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 			return $refusal;
 		}
 
+		// A posting date that is not a date would be stored as text while the period falls back to Q1.
+		if ($postingDate !== '' && self::isDate(value: $postingDate) === false) {
+			return [
+				'allocated' => false,
+				'message' => 'postingDate must be a date (yyyy-mm-dd)',
+			];
+		}
+
 		$moves = $this->receiptLines(administrationId: $administrationId, receiptReference: $receiptReference);
 		if ($moves === []) {
 			return [
@@ -573,6 +581,21 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 
 		return date('Y-m-d');
 	}//end postingDate()
+
+	/**
+	 * Whether a value starts with a real calendar date (yyyy-mm-dd).
+	 *
+	 * @param string $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isDate(string $value): bool {
+		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $parts) !== 1) {
+			return false;
+		}
+
+		return checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]);
+	}//end isDate()
 
 	/**
 	 * Resolve a periodId (yyyy-Qn) from the posting date.
