@@ -34,6 +34,7 @@ use PHPUnit\Framework\TestCase;
  * Book value of an investment.
  */
 #[CoversClass(InterestAllocationService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InterestAllocationBookValueTest extends TestCase {
 
 	/**

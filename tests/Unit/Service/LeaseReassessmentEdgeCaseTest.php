@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Service\LeaseRecords
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class LeaseReassessmentEdgeCaseTest extends TestCase {

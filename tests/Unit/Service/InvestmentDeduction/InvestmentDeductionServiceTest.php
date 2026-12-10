@@ -48,6 +48,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Shillinq\Guard\AssetEligibilityCheck
  * @uses   \OCA\Shillinq\Guard\KiaSchalenLookup
  * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class InvestmentDeductionServiceTest extends TestCase {
 

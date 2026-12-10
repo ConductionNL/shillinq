@@ -47,6 +47,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\Sales\InvoiceDocument\EpcQrPayload
  * @uses   \OCA\Shillinq\Reporting\Generator\DocudeskTemplateSelection
  * @uses   \OCA\Shillinq\Support\FleetAppId
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class InvoiceDocumentRendererTest extends TestCase {
 

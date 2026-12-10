@@ -48,6 +48,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Shillinq\Service\Asset\ScheduleTerms
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class DepreciationScheduleEdgesTest extends TestCase {
 

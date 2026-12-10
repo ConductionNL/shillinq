@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(IcpInvoiceSupplies::class)]
 #[UsesClass(ReverseChargeNotice::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class IcpInvoiceSuppliesTest extends TestCase {
 
 	/**
