@@ -49,4 +49,34 @@ final class AmlBankingChecksCoverageTailTest extends TestCase {
 		);
 
 	}//end testAnUnformableDeadlineFailsThePayerStatementCheck()
+
+	/**
+	 * The Jan 31 deadline keeps its own year at the edges: year 0 gives 0001-01-31
+	 * (not 2001-01-31), and a transaction in 9999 has no formable deadline and fails.
+	 *
+	 * @return void
+	 */
+	public function testThePayerStatementDeadlineYearIsZeroPaddedAndBounded(): void {
+		$check = AmlBankingChecks::checks()['AmlReport']['us-form8300-payer-statement'];
+
+		$this->assertFalse(
+			$check(
+				['reportType' => '8300', 'transactionDate' => '0000-06-01', 'payerStatementDate' => '0001-03-01'],
+				['jurisdiction' => 'US']
+			)
+		);
+		$this->assertTrue(
+			$check(
+				['reportType' => '8300', 'transactionDate' => '0000-06-01', 'payerStatementDate' => '0001-01-31'],
+				['jurisdiction' => 'US']
+			)
+		);
+		$this->assertFalse(
+			$check(
+				['reportType' => '8300', 'transactionDate' => '9999-06-01', 'payerStatementDate' => '9999-07-01'],
+				['jurisdiction' => 'US']
+			)
+		);
+
+	}//end testThePayerStatementDeadlineYearIsZeroPaddedAndBounded()
 }//end class

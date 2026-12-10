@@ -155,12 +155,14 @@ final class AbstractDocumentReportGeneratorTailTest extends TestCase {
 	}//end testAPlainArrayObjectIsReturnedAsIs()
 
 	/**
-	 * Parts that sanitise to nothing fall back to the report type; otherwise the sanitised parts are joined.
+	 * Parts that sanitise to nothing fall back to a fixed 'report' stem, never the
+	 * unsanitised report type; otherwise the sanitised parts are joined.
 	 *
 	 * @return void
 	 */
-	public function testAFileNameThatSanitisesAwayFallsBackToTheReportType(): void {
-		$this->assertSame('§§.pdf', $this->generator('§§')->name(['period' => '***', 'administrationId' => '//'], 'pdf'));
+	public function testAFileNameThatSanitisesAwayFallsBackToAFixedStem(): void {
+		$this->assertSame('report.pdf', $this->generator('§§')->name(['period' => '***', 'administrationId' => '//'], 'pdf'));
+		$this->assertSame('report.pdf', $this->generator('../')->name([], 'pdf'));
 		$this->assertSame('tail-2026-Q1.odt', $this->generator('tail')->name(['period' => '2026 Q1'], 'odt'));
-	}//end testAFileNameThatSanitisesAwayFallsBackToTheReportType()
+	}//end testAFileNameThatSanitisesAwayFallsBackToAFixedStem()
 }//end class

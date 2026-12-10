@@ -1383,7 +1383,13 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		$deadline = CheckFields::parseDate(((int)$txn->format('Y') + 1) . '-01-31');
+		// Zero-padded and bounded: an unpadded '1-01-31' or '10000-01-31' parses as another year.
+		$deadlineYear = (int)$txn->format('Y') + 1;
+		if ($deadlineYear < 1 || $deadlineYear > 9999) {
+			return false;
+		}
+
+		$deadline = CheckFields::parseDate(sprintf('%04d-01-31', $deadlineYear));
 		if ($deadline === null) {
 			return false;
 		}
