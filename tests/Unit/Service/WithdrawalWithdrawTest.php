@@ -374,6 +374,21 @@ final class WithdrawalWithdrawTest extends TestCase {
 	}//end testAnUnpaidDepositHasNothingToRefund()
 
 	/**
+	 * A booking that names no service is still withdrawn.
+	 *
+	 * @return void
+	 */
+	public function testABookingWithoutAServiceIsStillWithdrawn(): void {
+		$this->os->data['Appointment']['apt-1']['serviceId'] = ' ';
+		unset($this->os->data['Appointment']['apt-1']['depositPaymentId']);
+
+		$outcome = $this->service()->withdraw('apt-1', 'portal', new DateTimeImmutable('2026-09-24T14:05:00+00:00'));
+
+		$this->assertTrue($outcome['withdrawn']);
+		$this->assertSame('cancelled', $outcome['appointment']['status']);
+	}//end testABookingWithoutAServiceIsStillWithdrawn()
+
+	/**
 	 * An unwired service refuses to withdraw, and an unknown appointment is
 	 * not withdrawn online.
 	 *
