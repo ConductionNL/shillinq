@@ -136,4 +136,31 @@ final class DunningLetterComposerTest extends TestCase {
 		self::assertSame('2026-09-28T10:00:00+00:00', $record['executedOn']);
 		self::assertNull($record['collectionCostAmount']);
 	}//end testTheRecordHasTheDunningRunShape()
+
+	/**
+	 * A run naming no ladder never looks one up; the letter is rendered from the
+	 * stage number alone and addressed from the customer record.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutALadderNeverLooksOneUp(): void {
+		$lookups = [];
+		$find = static function (string $schema, string $id, ?string $fallback) use (&$lookups): ?array {
+			$lookups[] = $schema;
+			return ($schema === 'CustomerMaster') ? ['email' => 'debiteur@example.nl', 'legalName' => 'Debiteur B.V.'] : null;
+		};
+
+		$params = $this->composer()->address(
+			params: ['stageNr' => 2, 'invoiceId' => 'inv-1'],
+			invoice: ['customerId' => 'cm-1', 'invoiceNumber' => 'F-1'],
+			find: $find,
+			findAll: static fn (): array => []
+		);
+
+		self::assertSame(['CustomerMaster'], $lookups);
+		self::assertSame('debiteur@example.nl', $params['recipientEmail']);
+		self::assertSame('Debiteur B.V.', $params['recipientName']);
+		self::assertNotSame('', (string)$params['renderedSubject']);
+		self::assertNotSame('', (string)$params['renderedBody']);
+	}//end testARunWithoutALadderNeverLooksOneUp()
 }//end class
