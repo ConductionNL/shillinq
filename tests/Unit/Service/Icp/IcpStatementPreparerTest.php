@@ -242,4 +242,50 @@ final class IcpStatementPreparerTest extends TestCase {
 		$this->assertSame('c', $preparer->idOf(record: ['uuid' => 'c']));
 		$this->assertSame('', $preparer->idOf(record: []));
 	}//end testTheIdOfARecord()
-}//end class
+	/**
+	 * Rows come back as entities, or as junk: an entity is read through its
+	 * serialised form, anything else is skipped; an empty register setting
+	 * reads shillinq's register.
+	 *
+	 * @return void
+	 */
+	public function testStatementOfReadsEntitiesAndSkipsJunk(): void {
+		$draft = ['id' => 'icp-1', 'administrationId' => 'adm-1', 'period' => '2026-Q3', 'type' => 'initial', 'status' => 'draft'];
+		$entity = new class($draft) implements \JsonSerializable {
+			/**
+			 * @param array<string,mixed> $data The record.
+			 */
+			public function __construct(private array $data) {
+			}
+
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->data;
+			}
+		};
+		$scalarEntity = new class() implements \JsonSerializable {
+			/**
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'not a record';
+			}
+		};
+
+		$service = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$service->expects($this->once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->method('findAll')->willReturn(['junk', $scalarEntity, $entity]);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$preparer = new IcpStatementPreparer(
+			icpService: $this->createMock(IcpService::class),
+			objectService: $service,
+			appConfig: $config,
+		);
+
+		self::assertSame($draft, $preparer->statementOf(administrationId: 'adm-1', period: '2026-Q3'));
+	}//end testStatementOfReadsEntitiesAndSkipsJunk()
+}
