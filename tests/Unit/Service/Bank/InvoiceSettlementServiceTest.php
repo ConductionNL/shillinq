@@ -439,4 +439,67 @@ final class InvoiceSettlementServiceTest extends TestCase {
 		);
 
 	}//end testOutcomesAndRecordsArePinned()
+
+	/**
+	 * A refused transition is logged, reported as failed, and the invoice is no
+	 * longer marked as settling afterwards.
+	 *
+	 * @return void
+	 */
+	public function testARefusedTransitionIsLoggedAndFails(): void {
+		$runner = $this->createMock(ObjectTransitionRunner::class);
+		$runner->expects(self::once())->method('run')->with('ar-issued', 'mark-paid')
+			->willThrowException(new \RuntimeException('guard refused'));
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'InvoiceSettlementService: settlement transition refused',
+			['invoiceId' => 'ar-issued', 'transition' => 'mark-paid', 'exception' => 'guard refused']
+		);
+		$service = new InvoiceSettlementService(
+			objectService: $this->store,
+			transitions: $runner,
+			registerLocation: $settings,
+			logger: $logger,
+		);
+
+		$outcomes = $service->settle(['targetType' => 'ar-invoice', 'targetRefs' => ['ar-issued'], 'isPartial' => false]);
+
+		self::assertSame(
+			['ar-issued' => ['outcome' => InvoiceSettlementService::FAILED, 'transition' => 'mark-paid', 'reason' => 'transition refused']],
+			$outcomes
+		);
+		self::assertFalse(InvoiceSettlementService::isSettling(invoiceId: 'ar-issued'));
+		self::assertSame('issued', $this->stateOf('ARInvoice', 'ar-issued', 'lifecycleState'));
+
+	}//end testARefusedTransitionIsLoggedAndFails()
+
+	/**
+	 * A failing invoice lookup reads as "not found": nothing is transitioned.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupReadsAsNotFound(): void {
+		$runner = $this->createMock(ObjectTransitionRunner::class);
+		$runner->expects(self::never())->method('run');
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willThrowException(new \RuntimeException('config unavailable'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'InvoiceSettlementService: invoice not found',
+			['schema' => 'ARInvoice', 'invoiceId' => 'ar-issued']
+		);
+		$service = new InvoiceSettlementService(
+			objectService: $this->store,
+			transitions: $runner,
+			registerLocation: $settings,
+			logger: $logger,
+		);
+
+		$outcomes = $service->settle(['targetType' => 'ar-invoice', 'targetRefs' => ['ar-issued'], 'isPartial' => false]);
+
+		self::assertSame(['outcome' => InvoiceSettlementService::FAILED, 'transition' => null, 'reason' => 'not found'], $outcomes['ar-issued']);
+
+	}//end testAFailingLookupReadsAsNotFound()
 }//end class
