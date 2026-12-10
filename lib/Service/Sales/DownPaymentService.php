@@ -41,6 +41,7 @@ use OCP\IL10N;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Kernel\Exception\DownPaymentRefusedException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Raises down payments on an order and deducts them on its final invoice.
@@ -1001,7 +1002,7 @@ class DownPaymentService implements DownPaymentServiceInterface {
 			return 0;
 		}
 
-		return (int)round((float)$amount * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 
