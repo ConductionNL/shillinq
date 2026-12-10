@@ -42,6 +42,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Shillinq\Service\LedgerActuals
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Service\SettingsService
  */
 final class ActivityCostPriceCalculationTest extends TestCase {
 
@@ -320,4 +321,43 @@ final class ActivityCostPriceCalculationTest extends TestCase {
 		];
 
 	}//end incompleteActivities()
+	/**
+	 * An activity without a code is named by its id; without either, no
+	 * stored cost price is looked up and a new one is created.
+	 *
+	 * @return void
+	 */
+	public function testAnActivityWithoutACodeIsNamedByItsId(): void {
+		$this->seed();
+		$activity = array_merge($this->activity(), ['costPriceYear' => 2026, 'code' => ' ']);
+
+		$this->calculation()->calculate($activity);
+		$this->assertSame([self::ACTIVITY], array_column($this->costPrices(), 'commercialActivityId'));
+
+		$anonymous = array_merge($activity, ['id' => '']);
+		$this->calculation()->calculate($anonymous);
+		$this->calculation()->calculate($anonymous);
+		$this->assertSame([self::ACTIVITY, '', ''], array_column($this->costPrices(), 'commercialActivityId'));
+
+	}//end testAnActivityWithoutACodeIsNamedByItsId()
+
+	/**
+	 * A result line on an account without an RGS code counts as materials; a
+	 * balance sheet line without one does not count.
+	 *
+	 * @return void
+	 */
+	public function testLinesWithoutAnRgsCodeCountAsMaterialsUnlessBalance(): void {
+		$this->seed();
+		$this->store->setSchema('GLLine')->saveObject(['transactionId' => 'tx-1', 'accountNumber' => '4999', 'side' => 'debit', 'amount' => 700.00, 'accountClass' => 'pnl', 'costCenterCode' => 'KP-SPORT', 'costCarrierCode' => 'KD-ZAAL']);
+		$this->store->setSchema('GLLine')->saveObject(['transactionId' => 'tx-1', 'accountNumber' => '0999', 'side' => 'debit', 'amount' => 900.00, 'accountClass' => 'balance', 'costCenterCode' => 'KP-SPORT', 'costCarrierCode' => 'KD-ZAAL']);
+
+		$this->calculateFor(2026);
+
+		$componenten = $this->costPrices()[0]['componenten'];
+		$this->assertEquals(10700.0, $componenten['directMaterials']);
+		$this->assertEquals(40000.0, $componenten['directPayrollCost']);
+		$this->assertEquals(12500.0, $componenten['directDepreciations']);
+
+	}//end testLinesWithoutAnRgsCodeCountAsMaterialsUnlessBalance()
 }//end class
