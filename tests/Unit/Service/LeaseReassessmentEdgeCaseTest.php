@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\LeaseReassessmentService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -60,10 +61,11 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 	 * @param array<int,array<string,mixed>> $leases       Seeded leases.
 	 * @param bool                           $failCount    Throw when counting prior events.
 	 * @param bool                           $failSave     Throw on save.
+	 * @param LeaseDecideskWebhookService|null $webhook   Optional decidesk webhook.
 	 *
 	 * @return array{0:LeaseReassessmentService,1:object}
 	 */
-	private function buildService(array $leases, bool $failCount = false, bool $failSave = false): array {
+	private function buildService(array $leases, bool $failCount = false, bool $failSave = false, ?LeaseDecideskWebhookService $webhook = null): array {
 		$stub = new class($leases, $failCount, $failSave) {
 
 			/**
@@ -159,6 +161,7 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 			calculator: new LeaseAmortizationCalculator(),
 			logger: $this->logger,
 			objectService: new DuckObjectServiceAdapter($stub),
+			decideskWebhook: $webhook,
 		);
 
 		return [$service, $stub];
@@ -288,4 +291,44 @@ final class LeaseReassessmentEdgeCaseTest extends TestCase {
 		self::assertSame('lease-v', $event['sourceLease']);
 
 	}//end testFailedSaveReturnsComputedRow()
+
+	/**
+	 * A saved event is handed to the decidesk webhook.
+	 *
+	 * @return void
+	 */
+	public function testSavedEventIsDeliveredToDecideskWebhook(): void {
+		$webhook = $this->createMock(LeaseDecideskWebhookService::class);
+		$webhook->expects(self::once())->method('deliver')->with(
+			self::callback(static fn (array $event): bool => $event['eventType'] === 'impairment' && $event['sourceLease'] === 'lease-v')
+		);
+		[$service, ] = $this->buildService([$this->lease()], webhook: $webhook);
+
+		$event = $service->recordImpairment('lease-v', 'adm-1', 1.0);
+
+		self::assertSame('impairment', $event['eventType']);
+
+	}//end testSavedEventIsDeliveredToDecideskWebhook()
+
+	/**
+	 * A throwing decidesk webhook is suppressed at debug level and the saved row still returns.
+	 *
+	 * @return void
+	 */
+	public function testThrowingDecideskWebhookIsSuppressed(): void {
+		$webhook = $this->createMock(LeaseDecideskWebhookService::class);
+		$webhook->method('deliver')->willThrowException(new \RuntimeException('hook down'));
+		[$service, $stub] = $this->buildService([$this->lease()], webhook: $webhook);
+		$this->logger->expects(self::once())->method('debug')->with(
+			'LeaseReassessmentService: decidesk webhook helper raised — suppressed',
+			['message' => 'hook down']
+		);
+		$this->logger->expects(self::never())->method('warning');
+
+		$event = $service->recordImpairment('lease-v', 'adm-1', 1.0);
+
+		self::assertSame('impairment', $event['eventType']);
+		self::assertCount(1, $stub->saved);
+
+	}//end testThrowingDecideskWebhookIsSuppressed()
 }//end class

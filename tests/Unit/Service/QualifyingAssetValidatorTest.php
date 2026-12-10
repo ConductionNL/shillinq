@@ -71,6 +71,23 @@ final class QualifyingAssetValidatorTest extends TestCase {
 	}//end testValidSoVerklaringIsValid()
 
 	/**
+	 * An S&O route without a verklaring number is refused as missing, not malformed.
+	 *
+	 * @return void
+	 */
+	public function testMissingSoVerklaringNumberIsRequired(): void {
+		$asset = [
+			'type' => 'software',
+			'accessTicket' => ['kind' => 'so_declaration'],
+		];
+		$result = $this->val->validateAccessTicket($asset, '2024-06-01');
+		self::assertFalse($result['valid']);
+		self::assertSame('invalid_access_ticket', $result['status']);
+		self::assertSame(['so_verklaring_nummer_required'], $result['errors']);
+
+	}//end testMissingSoVerklaringNumberIsRequired()
+
+	/**
 	 * A malformed S&O number is rejected (REQ-IBA-001 format S{jaar}/{6-cijfer}).
 	 *
 	 * @return void
