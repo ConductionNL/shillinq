@@ -153,4 +153,23 @@ final class ExpenseClaimGuardGoldenTest extends TestCase {
 			'calls' => $store->calls,
 		];
 	}
+
+	/**
+	 * Posting fails closed when the item store throws: the claim is denied and
+	 * the failure is logged as an error naming the claim.
+	 *
+	 * @return void
+	 */
+	public function testPostFailsClosedWhenTheItemStoreThrows(): void {
+		$claim = ['id' => 'cl-1', 'administrationId' => 'adm-1', 'fromDate' => '2026-03-01', 'receiptIds' => ['r-1']];
+
+		$outcome = $this->scenario('requireOpenPeriodAndCostCentres', $claim, '*throw*', [['state' => 'open']]);
+
+		self::assertFalse($outcome['result']);
+		self::assertSame(
+			[['error', 'ExpenseClaimGuard: requireOpenPeriodAndCostCentres failed — denying post (fail-closed)', ['claimId' => 'cl-1', 'exception' => 'items down']]],
+			$outcome['logs']
+		);
+		self::assertSame(['register:shillinq', 'schema:Receipt', 'find:r-1'], $outcome['calls']);
+	}
 }

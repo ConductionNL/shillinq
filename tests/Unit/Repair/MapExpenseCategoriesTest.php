@@ -190,6 +190,44 @@ final class MapExpenseCategoriesTest extends TestCase {
 	}//end testWithoutOpenRegisterNothingRuns()
 
 	/**
+	 * The step names itself.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$this->assertSame('Shillinq: seed expense categories and map receipt categories to them', $this->step()->getName());
+	}//end testName()
+
+	/**
+	 * A failing store warns and logs instead of stopping the upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreIsFailSoft(): void {
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('isOpenRegisterAvailable')->willReturn(true);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$store = new class (data: []) extends InMemoryObjectServiceStub {
+			/**
+			 * Always fails.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation) {
+				throw new \RuntimeException('store down');
+			}//end runAsSystem()
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Shillinq: mapping expense categories failed', ['exception' => 'store down']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Shillinq: mapping expense categories failed: store down');
+
+		(new MapExpenseCategories(objectService: $store, registerLocation: $location, logger: $logger))->run(output: $output);
+	}//end testAFailingStoreIsFailSoft()
+
+	/**
 	 * The step over two administrations, one on the RGS chart.
 	 *
 	 * @return MapExpenseCategories

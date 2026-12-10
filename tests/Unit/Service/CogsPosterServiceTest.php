@@ -218,4 +218,37 @@ final class CogsPosterServiceTest extends TestCase {
 
 	}//end testZeroCogsIsNoop()
 
+
+	/**
+	 * A move without a usable date posts on today, in this year's quarter and
+	 * transaction-number year; the number falls back to the move id.
+	 *
+	 * @return void
+	 */
+	public function testUndatedAndUnparsableMovesPostInTheCurrentYear(): void {
+		$year = date('Y');
+		$quarter = sprintf('%s-Q%d', $year, (int)ceil((int)date('n') / 3));
+		foreach ([['id' => 'mv-undated'], ['id' => 'mv-bogus', 'postedAt' => 'unknown']] as $extra) {
+			$os = new InMemoryObjectService();
+			$service = $this->makeService(os: $os, config: ['cogs_account' => '5100', 'inventory_account' => '1300']);
+			$move = $extra + ['itemId' => 'HP-1', 'quantity' => 1.0, 'administrationId' => 'adm-1'];
+
+			$result = $service->postCogs(move: $move, valuation: ['id' => 'iv-1'], cogsCents: 100);
+
+			self::assertTrue($result['posted'], $extra['id']);
+			$txn = $os->setSchema('GLTransaction')->findAll()[0];
+			self::assertSame('COGS-' . $year . '-' . $extra['id'], $txn['transactionNumber'], $extra['id']);
+			// An unparsable date has month 0, which clamps to the first quarter.
+			$expectedPeriod = $quarter;
+			if (isset($extra['postedAt']) === true) {
+				$expectedPeriod = $year . '-Q1';
+			}
+
+			self::assertSame($expectedPeriod, $txn['periodId'], $extra['id']);
+			if (isset($extra['postedAt']) === false) {
+				self::assertSame(date('Y-m-d'), $txn['postingDate']);
+			}
+		}
+
+	}//end testUndatedAndUnparsableMovesPostInTheCurrentYear()
 }//end class

@@ -44,6 +44,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Extraction;
 
 use OCA\Shillinq\Kernel\Contracts\ExtractionPrefillServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Maps docudesk extraction payloads onto shillinq drafts and records
@@ -372,6 +373,6 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 			return null;
 		}
 
-		return (int)round(((float)$value * 100), 0, PHP_ROUND_HALF_UP);
+		return Cents::of(amount: $value);
 	}//end toCents()
 }//end class

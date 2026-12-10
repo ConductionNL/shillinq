@@ -71,6 +71,7 @@ use RuntimeException;
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  * @uses \OCA\Shillinq\Standards\RuleCatalogue
  * @uses \OCA\Shillinq\Standards\Violation
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class RuleComplianceGuardFailClosedTest extends TestCase {

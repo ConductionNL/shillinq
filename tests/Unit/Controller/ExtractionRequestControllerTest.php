@@ -120,6 +120,20 @@ final class ExtractionRequestControllerTest extends TestCase {
 	private SupplierInvoiceChecks&MockObject $invoiceChecks;
 
 	/**
+	 * Entities find() answers instead of a stub row, keyed by id.
+	 *
+	 * @var array<string,object>
+	 */
+	public array $objectAnswers = [];
+
+	/**
+	 * How many more times find() finds an id before it is gone, keyed by id.
+	 *
+	 * @var array<string,int>
+	 */
+	public array $foundTimes = [];
+
+	/**
 	 * Captured saveObject calls.
 	 *
 	 * @var array<int,array<string,mixed>>
@@ -159,7 +173,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 	 *
 	 * @return ExtractionRequestController
 	 */
-	private function buildController(): ExtractionRequestController {
+	private function buildController(?ContainerInterface $container = null): ExtractionRequestController {
 		return new ExtractionRequestController(
 			request: $this->request,
 			extractionClient: $this->extractionClient,
@@ -169,7 +183,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 			invoiceChecks: $this->invoiceChecks,
 			administrationContext: $this->administrationContext,
 			session: $this->session,
-			container: $this->container,
+			container: ($container ?? $this->container),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -239,11 +253,23 @@ final class ExtractionRequestControllerTest extends TestCase {
 			 *
 			 * @param string $id Object uuid.
 			 *
-			 * @return array<string,mixed>
+			 * @return mixed
 			 *
 			 * @throws DoesNotExistException When no object matches.
 			 */
-			public function find(string $id): array {
+			public function find(string $id): mixed {
+				if (array_key_exists($id, $this->test->foundTimes) === true) {
+					if ($this->test->foundTimes[$id] <= 0) {
+						throw new DoesNotExistException('Gone.');
+					}
+
+					$this->test->foundTimes[$id]--;
+				}
+
+				if (array_key_exists($id, $this->test->objectAnswers) === true) {
+					return $this->test->objectAnswers[$id];
+				}
+
 				foreach (($this->test->stubRows[$this->schema] ?? []) as $row) {
 					if ((string)($row['id'] ?? '') === $id) {
 						return $row;
@@ -322,7 +348,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 			invoiceChecks: $this->invoiceChecks,
 			administrationContext: $this->administrationContext,
 			session: $session,
-			container: $this->container,
+			container: ($container ?? $this->container),
 			logger: $this->createMock(LoggerInterface::class),
 		);
 
@@ -825,4 +851,163 @@ final class ExtractionRequestControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_OK, $this->buildController()->confirm(id: 'rec-1', schema: 'Receipt')->getStatus());
 
 	}//end testABookkeeperMayCorrectAReceipt()
+
+	/**
+	 * A receipt entity as OpenRegister answers one: payload via getObject(), owner via getOwner() when it has one.
+	 *
+	 * @param array<string,mixed> $payload The payload.
+	 * @param string|null         $owner   The owner, null for an entity without getOwner().
+	 *
+	 * @return object
+	 */
+	private static function receiptEntity(array $payload, ?string $owner): object {
+		if ($owner === null) {
+			return new class($payload) {
+				/**
+				 * Construct.
+				 *
+				 * @param array<string,mixed> $payload The payload.
+				 */
+				public function __construct(private array $payload) {
+				}//end __construct()
+
+				/**
+				 * The payload.
+				 *
+				 * @return array<string,mixed>
+				 */
+				public function getObject(): array {
+					return $this->payload;
+				}//end getObject()
+			};
+		}
+
+		return new class($payload, $owner) {
+			/**
+			 * Construct.
+			 *
+			 * @param array<string,mixed> $payload The payload.
+			 * @param string              $owner   The owner.
+			 */
+			public function __construct(private array $payload, private string $owner) {
+			}//end __construct()
+
+			/**
+			 * The payload.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function getObject(): array {
+				return $this->payload;
+			}//end getObject()
+
+			/**
+			 * The owner.
+			 *
+			 * @return string
+			 */
+			public function getOwner(): string {
+				return $this->owner;
+			}//end getOwner()
+		};
+	}//end receiptEntity()
+
+	/**
+	 * The submitter read from the entity's getOwner() may change the receipt.
+	 *
+	 * @return void
+	 */
+	public function testTheEntityOwnerMayChangeAReceipt(): void {
+		$this->objectAnswers['rec-1'] = self::receiptEntity(['id' => 'rec-1', 'administrationId' => 'adm-1', 'amount' => 45], 'alice');
+		$this->administrationContext->method('buildContext')->willReturn(['administrations' => []]);
+		$this->request->method('getParams')->willReturn(['amount' => 50]);
+
+		$response = $this->buildController()->confirm(id: 'rec-1', schema: 'Receipt');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(50, $this->savedObjects[0]['object']['amount']);
+
+	}//end testTheEntityOwnerMayChangeAReceipt()
+
+	/**
+	 * Without a readable owner (an entity without getOwner(), or an unreachable ObjectService) the receipt is refused.
+	 *
+	 * @return void
+	 */
+	public function testAReceiptWithoutAReadableOwnerIsRefused(): void {
+		$this->objectAnswers['rec-1'] = self::receiptEntity(['id' => 'rec-1', 'administrationId' => 'adm-1', 'amount' => 45], null);
+		$this->administrationContext->method('buildContext')->willReturn(['administrations' => []]);
+		$this->request->method('getParams')->willReturn(['amount' => 50]);
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->buildController()->confirm(id: 'rec-1', schema: 'Receipt')->getStatus());
+
+		$stub      = $this->makeObjectServiceStub();
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnOnConsecutiveCalls($stub, $stub, $this->throwException(new \RuntimeException('down')));
+		$this->stubRows['Receipt'] = [['id' => 'rec-2', 'administrationId' => 'adm-1', 'owner' => 'alice']];
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->buildController($container)->confirm(id: 'rec-2', schema: 'Receipt')->getStatus());
+		self::assertSame([], $this->savedObjects);
+
+	}//end testAReceiptWithoutAReadableOwnerIsRefused()
+
+	/**
+	 * A signed-in user without a user id is not the receipt's submitter.
+	 *
+	 * @return void
+	 */
+	public function testAUserWithoutAnIdCannotChangeAReceipt(): void {
+		$this->stubRows['Receipt'] = [['id' => 'rec-1', 'administrationId' => 'adm-1', 'owner' => '']];
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('');
+		$this->session = $this->createMock(IUserSession::class);
+		$this->session->method('getUser')->willReturn($user);
+		$this->administrationContext->expects(self::never())->method('buildContext');
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $this->buildController()->confirm(id: 'rec-1', schema: 'Receipt')->getStatus());
+
+	}//end testAUserWithoutAnIdCannotChangeAReceipt()
+
+	/**
+	 * A draft that disappears between the access check and the read answers 404 on confirm and is not written on request.
+	 *
+	 * @return void
+	 */
+	public function testADraftThatDisappearsIsNotFoundAndNotWritten(): void {
+		$this->stubRows['SupplierInvoice'] = [['id' => 'draft-1', 'administrationId' => 'adm-1']];
+		$this->foundTimes['draft-1']       = 1;
+
+		$response = $this->buildController()->confirm(id: 'draft-1', schema: 'SupplierInvoice');
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'Draft not found'], $response->getData());
+
+		$this->foundTimes['draft-1'] = 1;
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'documentUri' => 'docudesk://attachments/x/invoice.pdf',
+				'docType' => 'supplier-invoice',
+				'id' => 'draft-1',
+				default => $default,
+			}
+		);
+		$this->extractionClient->method('requestExtraction')->willReturn(['success' => true, 'extractionId' => 'ext-9']);
+
+		self::assertSame(Http::STATUS_ACCEPTED, $this->buildController()->request()->getStatus());
+		self::assertSame([], $this->savedObjects);
+
+	}//end testADraftThatDisappearsIsNotFoundAndNotWritten()
+
+	/**
+	 * An unreachable ObjectService reads as a missing draft: a 404, nothing saved.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableObjectServiceIsNotFound(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('down'));
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->buildController($container)->confirm(id: 'draft-1', schema: 'SupplierInvoice')->getStatus());
+		self::assertSame([], $this->savedObjects);
+
+	}//end testAnUnreachableObjectServiceIsNotFound()
 }//end class

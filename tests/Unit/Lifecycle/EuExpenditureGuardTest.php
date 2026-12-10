@@ -403,4 +403,32 @@ class EuExpenditureGuardTest extends TestCase {
 		// phpcs:enable CustomSniffs.Functions.NamedParameters
 
 	}//end testIncompleteOrUnresolvedExpendituresCannotDeclare()
-}//end class
+
+	/**
+	 * Without a project the fonds is unknown, so submit falls back to the
+	 * built-in evidence list for the cost category (REQ-EUF-004).
+	 *
+	 * @return void
+	 */
+	public function testSubmitWithoutProjectUsesDefaultEvidence(): void {
+		$this->wireObjectService(
+			[
+				'EuProject' => [['id' => 'eu-1', 'fonds' => 'ERDF']],
+				'EligibilityRule' => [['fonds' => 'ERDF', 'state' => 'active', 'evidenceRequired' => ['kapitaal' => ['contract']]]],
+				'SupportingDocument' => [['documentType' => 'factuur'], ['documentType' => 'betaalbewijs']],
+			]
+		);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-9', object: ['id' => 'exp-9', 'costCategory' => 'kapitaal']));
+
+		$this->wireObjectService(
+			[
+				'EuProject' => [['id' => 'eu-1', 'fonds' => 'ERDF']],
+				'EligibilityRule' => [['fonds' => 'ERDF', 'state' => 'active', 'evidenceRequired' => ['kapitaal' => ['contract']]]],
+				'SupportingDocument' => [['documentType' => 'factuur'], ['documentType' => 'contract']],
+			]
+		);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-9', object: ['id' => 'exp-9', 'costCategory' => 'kapitaal']));
+	}//end testSubmitWithoutProjectUsesDefaultEvidence()
+}

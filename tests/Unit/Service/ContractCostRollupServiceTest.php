@@ -44,11 +44,12 @@ final class ContractCostRollupServiceTest extends TestCase {
 	/**
 	 * Build the service with a cost per linked object id, in cents.
 	 *
-	 * @param array<string, int|null> $costsById Cost in cents per subject id; null withholds it.
+	 * @param array<string, int|string|null> $costsById Cost in cents per subject id; null withholds it, 'throw' fails the read.
+	 * @param string                         $register  The configured register slug.
 	 *
 	 * @return ContractCostRollupService The service.
 	 */
-	private function service(array $costsById): ContractCostRollupService {
+	private function service(array $costsById, string $register = 'shillinq'): ContractCostRollupService {
 		$saved = &$this->saved;
 		$double = new class($saved) {
 			/**
@@ -84,7 +85,7 @@ final class ContractCostRollupServiceTest extends TestCase {
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
-				$this->saved[] = ['schema' => $schema, 'object' => $object];
+				$this->saved[] = ['schema' => $schema, 'object' => $object, 'register' => $register];
 				return $object;
 			}
 		};
@@ -97,12 +98,16 @@ final class ContractCostRollupServiceTest extends TestCase {
 			->getMock();
 		$costs->method('costFor')->willReturnCallback(
 			static function (string $subjectApp, string $subjectId, ?array $administrationIds, string $period = '') use ($costsById): array {
+				if (($costsById[$subjectId] ?? null) === 'throw') {
+					throw new \RuntimeException('humaniq offline');
+				}
+
 				return ['costCents' => ($costsById[$subjectId] ?? null)];
 			}
 		);
 
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->with('shillinq', 'register', 'shillinq')->willReturn($register);
 
 		return new ContractCostRollupService(
 			objectService: new DuckObjectServiceAdapter(inner: $double),
@@ -264,6 +269,21 @@ final class ContractCostRollupServiceTest extends TestCase {
 	}//end testAnUnpricedLinkMarksTheTotalIncomplete()
 
 	/**
+	 * A link whose cost read fails is counted as unreadable, not as free, and
+	 * the rest still rolls up.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCostReadMarksTheTotalIncomplete(): void {
+		$service = $this->service(['zaak-1' => 120000, 'zaak-2' => 'throw', 'zaak-3' => 17000]);
+
+		$contract = $service->rollUp($this->contract());
+
+		self::assertFalse($contract['incurredCostComplete']);
+		self::assertSame(1, $contract['incurredCostUnreadableLinks']);
+	}//end testAFailingCostReadMarksTheTotalIncomplete()
+
+	/**
 	 * An incomplete total understates the cost, so the remaining value derived
 	 * from it OVERSTATES the budget left and somebody commits money that is
 	 * already spent. The field is withheld instead (REQ-FPCR-005).
@@ -327,4 +347,17 @@ final class ContractCostRollupServiceTest extends TestCase {
 		self::assertArrayNotHasKey('remainingValue', $rolled);
 		self::assertArrayNotHasKey('remainingValue', $this->saved[0]['object']);
 	}//end testAStaleRemainingValueIsRemovedOnAnIncompleteRollUp()
+	/**
+	 * The roll-up is saved to the configured register, and a blanked setting falls back to the default one.
+	 *
+	 * @return void
+	 */
+	public function testTheRollUpIsSavedToTheConfiguredRegisterOrTheDefault(): void {
+		$this->service(['zaak-1' => 100], 'tenant-books')->rollUp($this->contract());
+		self::assertSame('tenant-books', $this->saved[0]['register']);
+
+		$this->saved = [];
+		$this->service(['zaak-1' => 100], '')->rollUp($this->contract());
+		self::assertSame('shillinq', $this->saved[0]['register']);
+	}//end testTheRollUpIsSavedToTheConfiguredRegisterOrTheDefault()
 }//end class

@@ -45,6 +45,7 @@ use OCA\Shillinq\Service\SubsidieVerantwoordingService;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Settles a determined grant and stores its accountability report.
@@ -345,7 +346,7 @@ class GrantSettlement implements GrantSettlementInterface {
 	 * @return int
 	 */
 	private static function cents(mixed $value): int {
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 
 	}//end cents()
 

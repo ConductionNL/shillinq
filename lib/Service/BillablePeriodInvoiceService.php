@@ -49,6 +49,7 @@ use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Drafts the invoice an BillablePeriodClosedEvent asks for, or refuses it.
@@ -246,7 +247,7 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 		return [
 			'description'    => $description,
 			'quantity'       => $quantity,
-			'unitPriceCents' => (int)round($unitPrice * 100),
+			'unitPriceCents' => Cents::of(amount: $unitPrice),
 		];
 	}//end normaliseLine()
 

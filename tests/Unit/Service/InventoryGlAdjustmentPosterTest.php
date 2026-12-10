@@ -187,4 +187,49 @@ final class InventoryGlAdjustmentPosterTest extends TestCase {
 		self::assertSame([], $os->dump(schema: 'GLLine'));
 
 	}//end testRefusesNonPositiveAmount()
+
+	/**
+	 * A saved row that serialises to no array reads as an empty transaction,
+	 * and the legs then carry no transaction id.
+	 *
+	 * @return void
+	 */
+	public function testANonArraySerialisationReadsAsAnEmptyTransaction(): void {
+		$entity = $this->createStub(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(null);
+		$saved = [];
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved, $entity) {
+				$saved[] = $object;
+				return $entity;
+			}
+		);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$poster = new InventoryGlAdjustmentPoster(appConfig: $appConfig, logger: $this->createStub(LoggerInterface::class), objectService: $objects);
+
+		$result = $this->postFields(
+			poster: $poster,
+			fields: [
+				'administrationId' => 'adm-1',
+				'debitAccount' => '1300',
+				'creditAccount' => '1305',
+				'amountCents' => 100,
+				'journalCode' => 'LAND',
+				'description' => 'x',
+				'sourceReference' => 'PO-1',
+				'postingDate' => '2026-04-01',
+				'periodId' => '2026-Q2',
+			]
+		);
+
+		self::assertTrue($result['posted']);
+		self::assertSame([], $result['transaction']);
+		self::assertCount(3, $saved);
+		self::assertSame(['', ''], [$saved[1]['transactionId'], $saved[2]['transactionId']]);
+
+	}//end testANonArraySerialisationReadsAsAnEmptyTransaction()
 }//end class

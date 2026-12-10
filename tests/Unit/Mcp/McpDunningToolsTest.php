@@ -338,6 +338,65 @@ class McpDunningToolsTest extends TestCase {
 	}//end testResumeRefusesAPauseOfAnotherReachableAdministration()
 
 	/**
+	 * An empty register setting falls back to `shillinq`; a store that cannot be
+	 * scoped is logged and the pause reads as not found, never reaching the service.
+	 *
+	 * @return void
+	 */
+	public function testResumeWithAnUnscopableStoreReadsAsNotFound(): void {
+		$this->runs = $this->createMock(DunningRunServiceInterface::class);
+		$this->runs->expects($this->never())->method('resumePause');
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('alice');
+		$context->method('canAccess')->willReturn(true);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('setRegister')->with('shillinq')->willThrowException(new RuntimeException('no register'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Shillinq MCP: cannot scope ObjectService for DunningPauseDispute',
+			['exception' => 'no register']
+		);
+		$tools = new McpDunningTools(
+			new McpAdministrationGate($session, $context),
+			$this->runs,
+			$this->createMock(IncassoDossierComposerInterface::class),
+			$objects,
+			$appConfig,
+			$logger
+		);
+
+		$this->assertSame(
+			McpResult::error(code: 'not_found', message: McpDunningTools::PAUSE_NOT_FOUND),
+			$tools->resume(['administrationId' => 'adm-1', 'pauseId' => 'pause-1'])
+		);
+	}//end testResumeWithAnUnscopableStoreReadsAsNotFound()
+
+	/**
+	 * The gate's record check refuses an anonymous caller before looking at the record.
+	 *
+	 * @return void
+	 */
+	public function testRecordRefusalRefusesAnAnonymousCallerFirst(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn(null);
+		$context->expects($this->never())->method('canAccess');
+		$gate = new McpAdministrationGate($session, $context);
+
+		$this->assertSame(
+			McpResult::error(code: 'unauthorised', message: 'Not logged in'),
+			$gate->recordRefusal('adm-1', ['id' => 'pause-1', 'administrationId' => 'adm-1'], 'Pause not found')
+		);
+	}//end testRecordRefusalRefusesAnAnonymousCallerFirst()
+
+	/**
 	 * The outcome both surfaces must reach.
 	 *
 	 * @param bool            $signedIn  Whether a user is signed in.

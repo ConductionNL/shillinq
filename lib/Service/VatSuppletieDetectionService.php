@@ -72,6 +72,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Detects filed-vs-ledger drift on a VATReturn and compiles a VatCorrection.
@@ -356,7 +357,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	private function netCorrection(array $deltas): float {
 		$netCorrectionCt = 0;
 		foreach ($deltas as $delta) {
-			$deltaCt = (int)round(((float)$delta['deltaVATAmount']) * 100);
+			$deltaCt = Cents::of(amount: $delta['deltaVATAmount']);
 			if ($this->isOwed(delta: $delta) === true) {
 				$netCorrectionCt += $deltaCt;
 			} else {
@@ -764,7 +765,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @return void
 	 */
 	private function postDeltaLine(VatCorrectionPostingRun $run, array $delta): void {
-		$amountCt = (int)round(abs((float)$delta['deltaVATAmount']) * 100);
+		$amountCt = Cents::of(amount: abs((float)$delta['deltaVATAmount']));
 		if ($amountCt <= 0) {
 			return;
 		}

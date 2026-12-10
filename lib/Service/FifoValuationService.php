@@ -53,6 +53,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\FifoValuationServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -270,7 +271,7 @@ class FifoValuationService implements FifoValuationServiceInterface {
 			$qty = (float)($lot['quantity'] ?? 0);
 			$cost = (float)($lot['unitCost'] ?? 0);
 			$totalQty += $qty;
-			$totalCents += (int)round($qty * $cost * 100);
+			$totalCents += Cents::of(amount: $qty * $cost);
 		}
 
 		$unitCost = 0.0;

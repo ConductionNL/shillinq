@@ -39,6 +39,7 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * Tests for FidoQuarter's reads and writes.
  */
 #[CoversClass(FidoQuarter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FidoQuarterStoreTest extends TestCase {
 

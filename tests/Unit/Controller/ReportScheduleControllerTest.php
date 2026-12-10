@@ -353,4 +353,54 @@ class ReportScheduleControllerTest extends TestCase {
 		$this->assertSame(5, $this->stored('sched-1')['runDay']);
 
 	}//end testUnknownScheduleOrReportTypeOnUpdate()
-}//end class
+
+	/**
+	 * An unexpected failure while saving is logged and answers 500 without leaking the cause.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedWriteFailureIsA500(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturn(null);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('anna');
+		$service = $this->createMock(ReportScheduleService::class);
+		$service->expects($this->once())->method('create')->willThrowException(new \RuntimeException('disk full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('ReportScheduleController: write failed', ['exception' => 'disk full']);
+
+		$response = (new ReportScheduleController($request, $context, $service, $logger))->create();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The schedule could not be saved'], $response->getData());
+
+	}//end testAnUnexpectedWriteFailureIsA500()
+
+	/**
+	 * A schedule lookup that throws is masked as not found on update.
+	 *
+	 * @return void
+	 */
+	public function testAFailingScheduleLookupIsNotFoundOnUpdate(): void {
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willThrowException(new \RuntimeException('db gone'));
+		$store->expects($this->never())->method('saveObject');
+		$settings = $this->createMock(RegisterLocationInterface::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$context = $this->createMock(AdministrationContextService::class);
+		$service = new ReportScheduleService(
+			$store,
+			$settings,
+			$context,
+			new ReportRecipientPolicy($context, $this->createMock(IGroupManager::class)),
+			new ReportScheduleCalendar(),
+			$this->createMock(IL10N::class)
+		);
+
+		$this->expectException(\OutOfBoundsException::class);
+		$this->expectExceptionMessage('Schedule not found');
+		$service->update(ownerId: 'anna', scheduleId: 'sched-1', input: ['name' => 'x'], now: new \DateTimeImmutable('2026-11-01'));
+
+	}//end testAFailingScheduleLookupIsNotFoundOnUpdate()
+}

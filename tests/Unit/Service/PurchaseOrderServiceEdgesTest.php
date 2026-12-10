@@ -63,6 +63,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class PurchaseOrderServiceEdgesTest extends TestCase {
 
 	/**

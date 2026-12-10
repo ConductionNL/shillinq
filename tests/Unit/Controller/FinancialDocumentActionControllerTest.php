@@ -70,6 +70,24 @@ final class FinancialDocumentActionControllerTest extends TestCase {
 		self::assertSame(400, $this->controller($actions)->issueInvoice(register: 'dossiq', schema: '', objectId: 'c-1')->getStatus());
 	}//end testIssueInvoiceNeedsTheObject()
 
+	public function testAnIssueRefusalAnswersWithItsStatusAndWords(): void {
+		$actions = $this->createMock(FinancialDocumentActions::class);
+		$actions->method('issueInvoice')->willThrowException(new FinancialDocumentActionRefusedException(message: 'This needs the invoice.issue action.', status: 403));
+
+		$response = $this->controller($actions)->issueInvoice(register: 'dossiq', schema: 'case', objectId: 'c-1', amount: 1.0);
+
+		self::assertSame([403, ['error' => 'This needs the invoice.issue action.']], [$response->getStatus(), $response->getData()]);
+	}//end testAnIssueRefusalAnswersWithItsStatusAndWords()
+
+	public function testAQuoteNeedsTheObject(): void {
+		$authoring = $this->createMock(FinancialDocumentAuthoring::class);
+		$authoring->expects(self::never())->method('createQuote');
+
+		$response = $this->controller($this->createMock(FinancialDocumentActions::class), $authoring)->createQuote(register: 'dossiq', schema: 'case', objectId: '');
+
+		self::assertSame([400, ['error' => 'Name the register, the schema and the object to quote for.']], [$response->getStatus(), $response->getData()]);
+	}//end testAQuoteNeedsTheObject()
+
 	public function testARefusalAnswersWithItsStatusAndWords(): void {
 		$actions = $this->createMock(FinancialDocumentActions::class);
 		$actions->method('requestPayment')->willThrowException(new FinancialDocumentActionRefusedException(message: 'This needs the payment.request action.', status: 403));
