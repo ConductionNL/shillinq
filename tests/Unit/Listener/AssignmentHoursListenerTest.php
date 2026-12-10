@@ -182,6 +182,29 @@ class AssignmentHoursListenerTest extends TestCase {
 	}//end listener()
 
 	/**
+	 * A failure while handling an update is logged as a warning and never thrown;
+	 * nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAFailingUpdateIsLoggedNotThrown(): void {
+		$resolver = $this->createStub(ListenerSchemaResolver::class);
+		$resolver->method('schemaSlug')->willReturn('UrenRegistratie');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'AssignmentHoursListener: hours budget not updated',
+			self::callback(static fn (array $context): bool => isset($context['exception']) === true && $context['exception'] !== '')
+		);
+		$listener = new AssignmentHoursListener($this->hours(), $resolver, $logger);
+
+		// An update event without its new object cannot be read.
+		$listener->handle(new ObjectUpdatedEvent(null, null));
+
+		self::assertSame([], $this->saved);
+
+	}//end testAFailingUpdateIsLoggedNotThrown()
+
+	/**
 	 * An entity as OpenRegister hands it to a listener.
 	 *
 	 * @param string               $schema The schema slug.

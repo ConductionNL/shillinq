@@ -313,4 +313,48 @@ final class KorMonitorServiceTest extends TestCase {
 	}//end testOptOutPermittedTrueInsideWindow()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * An unreadable KOR registration falls back to the EUR 20,000 threshold
+	 * and forbids opting out, while the revenue is still reported.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableRegistrationFallsBackToDefaultThresholdAndNoOptOut(): void {
+		$stub = new class($this->invoice('adm-1', 1000.0, '2026-02-10')) {
+
+			private string $schema = '';
+
+			public function __construct(private array $invoice) {
+			}
+
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}
+
+			public function findAll(array $params = []): array {
+				if ($this->schema === 'KORRegistration') {
+					throw new \RuntimeException('registrations unavailable');
+				}
+
+				return [$this->invoice];
+			}
+		};
+		$service = new KorMonitorService(
+			appConfig: $this->appConfig,
+			calculator: new KorThresholdCalculator(),
+			objectService: new DuckObjectServiceAdapter($stub),
+		);
+
+		$status = $service->status(administrationId: 'adm-1', year: 2026);
+
+		self::assertSame(20000.0, $status['threshold']);
+		self::assertSame(1000.0, $status['currentRevenue']);
+		self::assertFalse($status['optOutPermitted']);
+	}//end testUnreadableRegistrationFallsBackToDefaultThresholdAndNoOptOut()
 }//end class

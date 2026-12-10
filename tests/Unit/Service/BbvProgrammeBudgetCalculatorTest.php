@@ -334,4 +334,17 @@ final class BbvProgrammeBudgetCalculatorTest extends TestCase {
 		$this->assertSame(2, $totals['programmeCount']);
 		$this->assertSame('green', $totals['status']);
 	}//end testTotalsAggregateTheReportedRows()
+
+	/**
+	 * The month buckets run inclusive from start to end; an empty bound or a
+	 * start after the end gives none.
+	 *
+	 * @return void
+	 */
+	public function testMonthsBetweenIsInclusiveAndEmptyWhenUnordered(): void {
+		$this->assertSame(['2026-11', '2026-12', '2027-01'], $this->calculator->monthsBetween('2026-11-15', '2027-01-02'));
+		$this->assertSame([], $this->calculator->monthsBetween('2027-02-01', '2027-01-31'));
+		$this->assertSame([], $this->calculator->monthsBetween('', '2027-01-31'));
+		$this->assertSame([], $this->calculator->monthsBetween('2027-01-01', ''));
+	}//end testMonthsBetweenIsInclusiveAndEmptyWhenUnordered()
 }//end class

@@ -41,6 +41,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Service\NrvWriteDownService
  * @uses   \OCA\Shillinq\Service\GlAdjustmentPosting
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class NrvWriteDownServiceEdgeTest extends TestCase {
 

@@ -209,6 +209,25 @@ XSD;
 	}//end testTheSetReadsNothingOutsideItsFolder()
 
 	/**
+	 * An include that names a file that does not exist resolves to nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingIncludeIsRefused(): void {
+		file_put_contents(
+			$this->folder . '/' . CbcXsdSet::MAIN_XSD,
+			str_replace('schemaLocation="types.xsd"', 'schemaLocation="absent.xsd"', self::includingXsd())
+		);
+		$outcome = (new CbcXsdSet($this->folder))->validate(
+			'<cbc:CBC_OECD xmlns:cbc="urn:oecd:ties:cbc:v2" version="2.0">'
+			. '<cbc:MessageSpec><cbc:MessageRefId>M-1</cbc:MessageRefId></cbc:MessageSpec></cbc:CBC_OECD>'
+		);
+
+		self::assertFalse($outcome['valid']);
+		self::assertNotSame([], $outcome['errors']);
+	}//end testAMissingIncludeIsRefused()
+
+	/**
 	 * A main schema that takes its MessageSpec type from an included file, as the OECD set does.
 	 *
 	 * @return string
@@ -324,4 +343,17 @@ XSD;
 		$expected = is_file(__DIR__ . '/../../../../lib/Standards/Xsd/oecd-gir-2025-01/' . CbcXsdSet::GIR_MAIN_XSD);
 		self::assertSame($expected, $gir()->isBundled());
 	}//end testTheGirSetIsItsOwnFolder()
+	/**
+	 * A main schema without a target namespace answers an empty namespace.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutATargetNamespaceHasNone(): void {
+		file_put_contents($this->folder . '/' . CbcXsdSet::MAIN_XSD, '<?xml version="1.0"?><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="xs:string"/></xs:schema>');
+
+		$set = new CbcXsdSet($this->folder);
+
+		self::assertTrue($set->isBundled());
+		self::assertSame('', $set->targetNamespace());
+	}//end testASchemaWithoutATargetNamespaceHasNone()
 }//end class

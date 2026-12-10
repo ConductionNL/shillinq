@@ -37,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\TrialBalanceService
  * @uses   \OCA\Shillinq\Service\TrialBalanceCalculator
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class TrialBalanceServiceRowShapesTest extends TestCase {
 

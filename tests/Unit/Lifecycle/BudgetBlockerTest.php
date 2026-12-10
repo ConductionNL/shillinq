@@ -437,4 +437,24 @@ class BudgetBlockerTest extends TestCase {
 		$this->assertTrue($this->guard->canCommit('PO-1', $this->commitment(10000000)));
 
 	}//end testReadableAmountWithinBudgetIsStillAllowed()
+
+	/**
+	 * An exception escaping the mandate resolver is caught at the top: the
+	 * commitment is denied and the failure is logged as an error (CWE-863).
+	 *
+	 * @return void
+	 */
+	public function testUnexpectedFailureDeniesAndLogsError(): void {
+		$mandate = $this->createMock(MandateEnforcer::class);
+		$mandate->method('resolveApplicableMandate')->willThrowException(new \RuntimeException('mandate store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'BudgetBlocker: canCommit failed — denying commitment (fail-closed)',
+			['commitment' => 'PO-9', 'exception' => 'mandate store down']
+		);
+		$guard = new BudgetBlocker(container: $this->container, appConfig: $this->appConfig, logger: $logger, mandate: $mandate);
+
+		$this->assertFalse($guard->canCommit('PO-9', $this->commitment(1)));
+
+	}//end testUnexpectedFailureDeniesAndLogsError()
 }//end class

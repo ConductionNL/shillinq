@@ -50,6 +50,7 @@ use RuntimeException;
 #[CoversClass(InvoiceBatchService::class)]
 #[UsesClass(InvoiceBatchSendService::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class InvoiceBatchServiceTest extends TestCase {
 
 	/**

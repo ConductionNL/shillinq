@@ -167,4 +167,24 @@ final class WbsoTransactionApiControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 
 	}//end testIndexRefusesAnotherAdministration()
+	/**
+	 * Show answers the transaction with 200, and an unknown one with 404.
+	 *
+	 * @return void
+	 */
+	public function testShowReturnsTheTransactionOrNotFound(): void {
+		$this->request->method('getParam')->willReturn('adm-1');
+		$this->rbac->method('hasAny')->willReturn(true);
+		$this->transactions->method('getTransaction')->willReturnCallback(
+			static fn (string $administrationId, string $transactionId): ?array => $transactionId === 'tx-1' ? ['id' => 'tx-1', 'administrationId' => $administrationId] : null
+		);
+
+		$found = $this->controller->show('tx-1');
+		self::assertSame(Http::STATUS_OK, $found->getStatus());
+		self::assertSame(['id' => 'tx-1', 'administrationId' => 'adm-1'], $found->getData());
+
+		$missing = $this->controller->show('tx-2');
+		self::assertSame(Http::STATUS_NOT_FOUND, $missing->getStatus());
+
+	}//end testShowReturnsTheTransactionOrNotFound()
 }//end class

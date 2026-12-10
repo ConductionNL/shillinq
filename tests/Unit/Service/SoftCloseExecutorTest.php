@@ -152,6 +152,27 @@ final class SoftCloseExecutorTest extends TestCase {
 	}//end testNegativeFixedAmountClampsToZero()
 
 	/**
+	 * Every computed method accrues nothing without a positive basis.
+	 *
+	 * @return void
+	 */
+	public function testComputedMethodsAccrueNothingWithoutABasis(): void {
+		$e = $this->executor();
+		$cases = [
+			['percentage-of-revenue', ['rate' => 0.05], ['revenueMtdCents' => 0]],
+			['percentage-of-revenue', ['rate' => 0.0], ['revenueMtdCents' => 100000]],
+			['straight-line-from-contract', ['principalCents' => 100000, 'annualRate' => 0.05, 'dayCount' => 365], ['daysElapsed' => 0]],
+			['straight-line-from-contract', ['principalCents' => 100000, 'annualRate' => 0.05, 'dayCount' => 0], ['daysElapsed' => 10]],
+			['days-elapsed-of-period', ['monthlyAmountCents' => 31000], ['daysElapsed' => 5, 'daysInPeriod' => 0]],
+			['days-elapsed-of-period', ['monthlyAmountCents' => 0], ['daysElapsed' => 5, 'daysInPeriod' => 30]],
+		];
+		foreach ($cases as [$method, $parameters, $context]) {
+			self::assertSame(0, $e->computeAccrualCents(rule: ['calculationMethod' => $method, 'calculationParameters' => $parameters], context: $context), $method);
+		}
+
+	}//end testComputedMethodsAccrueNothingWithoutABasis()
+
+	/**
 	 * Build a fake OpenRegister ObjectService supporting the fluent
 	 * setRegister/setSchema/findAll/saveObject shape `SoftCloseExecutor`
 	 * consumes for every step (accruals, PeriodStatus, alerts). Every
@@ -321,6 +342,84 @@ final class SoftCloseExecutorTest extends TestCase {
 		self::assertSame(0, $report['fxPostings']);
 
 	}//end testExecuteReportsZeroFxPostingsWhenDelegateAbsent()
+
+	/**
+	 * A bound delegate that lacks its method posts nothing, and a bound trial
+	 * balance service is asked for the administration and period; the run
+	 * still completes.
+	 *
+	 * @return void
+	 */
+	public function testDelegatesWithoutTheirMethodPostNothing(): void {
+		$generated = [];
+		$trialBalance = new class($generated) {
+			/**
+			 * @param array<int,array{0:string,1:string}> $generated Calls sink.
+			 */
+			public function __construct(private array &$generated) {
+			}
+
+			/**
+			 * Record the generation.
+			 *
+			 * @param string $administrationId The administration.
+			 * @param string $periodId         The period.
+			 *
+			 * @return void
+			 */
+			public function generate(string $administrationId, string $periodId): void {
+				$this->generated[] = [$administrationId, $periodId];
+			}
+		};
+		$methodless = [
+			'OCA\Shillinq\Service\Treasury\FxRevaluationService',
+			'OCA\Shillinq\Service\Ifrs15\RevenueRecognitionService',
+			'OCA\Shillinq\Service\Ifrs16\LeasePostingService',
+		];
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(
+			static fn (string $id): bool => in_array($id, $methodless, true) || $id === 'OCA\Shillinq\Service\TrialBalanceService'
+		);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => $id === 'OCA\Shillinq\Service\TrialBalanceService' ? $trialBalance : new \stdClass()
+		);
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+
+		$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $this->createMock(ObjectServiceInterface::class)))
+			->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+
+		self::assertSame('completed', $report['status']);
+		self::assertSame(0, $report['fxPostings']);
+		self::assertSame(0, $report['postingCount']);
+		self::assertSame([['adm-1', '2026-03']], $generated);
+
+	}//end testDelegatesWithoutTheirMethodPostNothing()
+
+	/**
+	 * A period id that is not a month writes no period status.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodThatIsNotAMonthIsNotMarked(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturn(false);
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+
+		foreach (['2026-13', 'Q1-2026'] as $periodId) {
+			$objects = $this->createMock(ObjectServiceInterface::class);
+			$objects->method('setRegister')->willReturnSelf();
+			$objects->method('setSchema')->willReturnSelf();
+			$objects->expects(self::never())->method('saveObject');
+
+			$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $objects))
+				->execute(administrationId: 'adm-1', periodId: $periodId, asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+
+			self::assertSame('completed', $report['status'], $periodId);
+		}
+
+	}//end testAPeriodThatIsNotAMonthIsNotMarked()
 
 	/**
 	 * Build an executor over a store that returns the given accrual rules and
@@ -750,4 +849,60 @@ final class SoftCloseExecutorTest extends TestCase {
 		);
 
 	}//end testAFailingStepStopsTheRunAndAFailingLeaseStepDoesNot()
+	/**
+	 * A trial-balance service without generate() is treated as generated;
+	 * an alert that cannot be persisted is logged and still reported.
+	 *
+	 * @return void
+	 */
+	public function testAMethodlessTrialBalanceAndAnAlertThatCannotBeSaved(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === 'OCA\Shillinq\Service\TrialBalanceService');
+		$container->method('get')->willReturn(new \stdClass());
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+
+		$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $objects))
+			->execute(administrationId: 'adm-1', periodId: 'Q1-2026', asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+		self::assertSame('completed', $report['status']);
+
+		$delegates = ['OCA\Shillinq\Service\Treasury\FxRevaluationService' => $this->throwing(method: 'reval', message: 'boom')];
+		$failing = $this->createMock(ContainerInterface::class);
+		$failing->method('has')->willReturnCallback(static fn (string $id): bool => isset($delegates[$id]));
+		$failing->method('get')->willReturnCallback(static fn (string $id): object => $delegates[$id]);
+		$refusing = $this->createMock(ObjectServiceInterface::class);
+		$refusing->method('setRegister')->willReturnSelf();
+		$refusing->method('setSchema')->willReturnSelf();
+		$refusing->expects(self::once())->method('saveObject')->willThrowException(new \RuntimeException('store down'));
+		$logged = [];
+		$logger = new class($logged) extends AbstractLogger {
+			/**
+			 * @param array<int,array{0:mixed,1:string,2:array<mixed>}> $lines Sink.
+			 */
+			public function __construct(private array &$lines) {
+			}
+
+			/**
+			 * @param mixed              $level   Level.
+			 * @param string|\Stringable $message Message.
+			 * @param array<mixed>       $context Context.
+			 *
+			 * @return void
+			 */
+			public function log($level, string|\Stringable $message, array $context = []): void {
+				$this->lines[] = [$level, (string)$message, $context];
+			}
+		};
+
+		$report = (new SoftCloseExecutor($failing, $config, $logger, objectService: $refusing))
+			->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-15T10:00:00+00:00'));
+
+		self::assertSame('failed', $report['status']);
+		self::assertSame('Soft-close failed at step "fx-revaluation": boom', $report['alerts'][0]['message']);
+		self::assertContains(['error', 'SoftCloseExecutor: failed to persist ContinuousCloseAlert', ['exception' => 'store down']], $logged);
+
+	}//end testAMethodlessTrialBalanceAndAnAlertThatCannotBeSaved()
 }//end class

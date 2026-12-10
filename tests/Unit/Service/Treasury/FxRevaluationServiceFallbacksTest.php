@@ -302,4 +302,93 @@ final class FxRevaluationServiceFallbacksTest extends TestCase {
 		self::assertSame(['1699', '1699'], array_column($postings, 'contraGLAccount'));
 
 	}//end testPostingsIdentifyPositionsWithoutAnId()
+
+	/**
+	 * Rows that are neither arrays nor rendering entities are read as empty
+	 * positions and skipped; an entity exposing only getObject() is read
+	 * through it and revalued.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayRowsAreReadThroughGetObjectOrSkipped(): void {
+		$rows = [
+			new class {
+				/**
+				 * Renders a scalar, not an array.
+				 *
+				 * @return string
+				 */
+				public function jsonSerialize(): string {
+					return 'not-an-array';
+				}
+			},
+			new class(self::position()) {
+				/**
+				 * @param array<string,mixed> $payload The position.
+				 */
+				public function __construct(private array $payload) {
+				}
+
+				/**
+				 * The position payload.
+				 *
+				 * @return array<string,mixed>
+				 */
+				public function getObject(): array {
+					return $this->payload;
+				}
+			},
+			new class {
+				/**
+				 * A non-array payload.
+				 *
+				 * @return null
+				 */
+				public function getObject() {
+					return null;
+				}
+			},
+			'junk',
+		];
+		$store = new class(['Administration' => [['id' => 'adm-1', 'functionalCurrency' => 'EUR']]], $this->saved, $rows) extends InMemoryObjectServiceStub {
+			/**
+			 * @param array $data  Seed rows.
+			 * @param array $sink  Save sink.
+			 * @param array $odd   Rows the position list answers with.
+			 */
+			public function __construct(array $data, ?array &$sink, private array $odd) {
+				parent::__construct($data, $sink);
+			}
+
+			/**
+			 * The position list answers the odd rows; other schemas answer normally.
+			 *
+			 * @param array $config        The query.
+			 * @param bool  $_rbac         Unused.
+			 * @param bool  $_multitenancy Unused.
+			 *
+			 * @return array
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				if (($config['filters']['administrationId'] ?? null) !== null) {
+					return $this->odd;
+				}
+
+				return parent::findAll($config, $_rbac, $_multitenancy);
+
+			}//end findAll()
+		};
+		$this->rates->expects(self::once())->method('getFxSpot')->willReturn(
+			new TreasuryRateSnapshot(value: '0.95', source: 'ECB', asOf: '2026-03-31', rateCode: 'USD/EUR', dormant: false, rateId: 'tr_1')
+		);
+
+		$result = $this->service($store)->reval('adm-1', '2026-03');
+
+		self::assertSame(['postingCount' => 1, 'positionsEvaluated' => 4, 'functionalCurrency' => 'EUR', 'periodId' => '2026-03'], $result);
+		$postings = $this->savedOf('FxRevaluationPosting');
+		self::assertCount(1, $postings);
+		self::assertSame('fxpos-1', $postings[0]['positionId']);
+		self::assertSame(500000, $postings[0]['unrealisedDeltaCents']);
+
+	}//end testNonArrayRowsAreReadThroughGetObjectOrSkipped()
 }//end class

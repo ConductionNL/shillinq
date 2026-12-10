@@ -361,6 +361,38 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 
 	}//end schemaRoles()
 
+	/**
+	 * A rejection on an invoice without an administration is recorded but
+	 * notifies nobody; an objectUri without an id changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARejectionWithoutAdministrationNotifiesNobodyAndABlankIdMatchesNothing(): void {
+		$this->store->seed(schema: 'ARInvoice', rows: [
+			['id' => self::INVOICE_ID, 'invoiceNumber' => '2026-0070', 'deliveryStatus' => 'queued'],
+		]);
+		$this->seedMemberships(rows: [
+			['id' => 'm-1', 'administrationId' => 'adm-1', 'role' => 'debiteurenadmin', 'userId' => 'controller-1'],
+		]);
+
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => 'openregister://shillinq/ARInvoice/' . self::INVOICE_ID, 'status' => 'rejected', 'detail' => 'No such participant'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+		self::assertSame([], $this->notifications);
+
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => 'openregister://shillinq/ARInvoice/ ', 'status' => 'delivered'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => '///', 'status' => 'delivered'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+
+	}//end testARejectionWithoutAdministrationNotifiesNobodyAndABlankIdMatchesNothing()
+
 	public function testAnInvoiceNumberInTheObjectUriFindsTheInvoice(): void {
 		$this->seedInvoice(deliveryStatus: 'sent', invoiceNumber: '2026-0052');
 

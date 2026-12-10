@@ -77,6 +77,13 @@ final class BankfeedIntakeServiceTest extends TestCase {
 	private BankfeedSyncedListener $listener;
 
 	/**
+	 * The intake service the listener delegates to.
+	 *
+	 * @var BankfeedIntakeService
+	 */
+	private BankfeedIntakeService $intake;
+
+	/**
 	 * Twelve transactions in the Berlin Group shape: one pays VF-2026-0877
 	 * exactly, one is an ambiguous subscription, ten are card spend.
 	 *
@@ -164,6 +171,7 @@ final class BankfeedIntakeServiceTest extends TestCase {
 			registerLocation: $settings,
 			logger: $logger,
 		);
+		$this->intake = $intake;
 		$this->listener = new BankfeedSyncedListener(
 			schemaResolver: $this->createConfiguredMock(ListenerSchemaResolver::class, ['matchesRegisterAndSchema' => true]),
 			intake: $intake,
@@ -327,4 +335,43 @@ final class BankfeedIntakeServiceTest extends TestCase {
 		self::assertSame('', ExactMatchBooker::referenceFound(text: 'betaling vf-2026-08771', invoice: ['invoiceNumber' => 'VF-2026-0877']));
 
 	}//end testReferenceMatchesWholeWordsOnly()
+	/**
+	 * Synced data without an IBAN or a batch is incomplete; an IBAN without a
+	 * shillinq bank account, or a batch that cannot be found, writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteUnknownAccountAndMissingBatchWriteNothing(): void {
+		$empty = ['statementId' => '', 'lines' => 0, 'booked' => 0];
+		$batchUri = '/apps/openregister/api/objects/integriq/bankfeed_batch/batch-uuid-1';
+
+		self::assertSame(['result' => 'incomplete'] + $empty, $this->intake->ingestSynced(['accountIban' => '', 'batchUri' => $batchUri]));
+		self::assertSame(['result' => 'incomplete'] + $empty, $this->intake->ingestSynced(['accountIban' => 'NL20INGB0001234567', 'batchUri' => '  ']));
+		self::assertSame(['result' => 'unknown-account'] + $empty, $this->intake->ingestSynced(['accountIban' => 'NL91ABNA0417164300', 'batchUri' => $batchUri]));
+		self::assertSame(
+			['result' => 'batch-not-found'] + $empty,
+			$this->intake->ingestSynced(['accountIban' => 'nl20 ingb 0001 2345 67', 'batchUri' => '/apps/openregister/api/objects/integriq/bankfeed_batch/batch-missing'])
+		);
+
+		self::assertSame([], $this->rows('BankStatement'));
+		self::assertSame([], $this->rows('BankStatementLine'));
+
+	}//end testIncompleteUnknownAccountAndMissingBatchWriteNothing()
+
+	/**
+	 * A structured (array) remittance is joined into one line of text.
+	 *
+	 * @return void
+	 */
+	public function testArrayRemittanceIsJoined(): void {
+		$line = BankfeedIntakeService::normaliseTransaction(
+			[
+				'transactionAmount' => ['amount' => '12.00'],
+				'remittanceInformationUnstructured' => ['Factuur', 'VF-2026-0877'],
+			]
+		);
+
+		self::assertSame('Factuur VF-2026-0877', $line['remittanceInfo']);
+
+	}//end testArrayRemittanceIsJoined()
 }//end class

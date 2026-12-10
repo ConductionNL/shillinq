@@ -92,6 +92,31 @@ final class SuggestedMappingConfirmationTest extends TestCase {
 	}//end testOutsideMappingIsRefused()
 
 	/**
+	 * A batch lookup that throws reads as not found and nothing is written.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupIsNotFound(): void {
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('find')->willThrowException(new \RuntimeException('register down'));
+		$objects->expects(self::never())->method('saveObject');
+		$settings = $this->createMock(SettingsService::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$service = new SuggestedMappingConfirmation(
+			objectService: $objects,
+			settings: $settings,
+			administrationContext: $this->createMock(AdministrationContextService::class)
+		);
+
+		$this->expectException(ImportBatchNotFoundException::class);
+		$this->expectExceptionMessage('Import batch not found.');
+		$service->confirm('b-1');
+
+	}//end testAFailedLookupIsNotFound()
+
+	/**
 	 * Build the service over a batch and three mapping rows.
 	 *
 	 * @param array<string,mixed> $batch The batch.

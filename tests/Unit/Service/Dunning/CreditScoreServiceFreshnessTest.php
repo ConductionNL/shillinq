@@ -156,4 +156,39 @@ class CreditScoreServiceFreshnessTest extends TestCase {
 		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}$/', $score['scoreDate']);
 		self::assertCount(2, $os->dump(schema: 'CreditScore'));
 	}//end testARefreshedSnapshotIsNormalisedAndStored()
+	/**
+	 * When even the failed-save log throws, the fresh snapshot is still
+	 * answered from memory and the failure is logged once more.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingSaveFallsBackToTheInMemorySnapshot(): void {
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no object service'));
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnArgument(2);
+		$messages = [];
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message) use (&$messages): void {
+				$messages[] = $message;
+				if (str_starts_with($message, 'Shillinq: CreditScoreService::saveScore failed') === true) {
+					throw new \RuntimeException('log sink full');
+				}
+			}
+		);
+		$snapshot = ['score' => 7.5, 'scoreDate' => '2026-12-01'];
+		$service = new CreditScoreService(container: $container, appConfig: $appConfig, logger: $logger, fetch: $this->fetchOnce(answer: $snapshot));
+
+		$score = $service->getOrRefresh(administrationId: 'adm-1', customerId: 'klant-1', provider: 'GRAYDON');
+
+		self::assertSame(
+			['score' => 7.5, 'scoreDate' => '2026-12-01', 'administrationId' => 'adm-1', 'customerId' => 'klant-1', 'provider' => 'GRAYDON'],
+			$score
+		);
+		self::assertSame(
+			'Shillinq: failed to persist fresh CreditScore — returning in-memory snapshot: log sink full',
+			end($messages)
+		);
+	}//end testAThrowingSaveFallsBackToTheInMemorySnapshot()
 }//end class
