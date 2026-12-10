@@ -63,6 +63,7 @@ use OCP\IAppConfig;
 use OCP\Notification\IManager as INotificationManager;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Member 02 of bookkeeping-purchase-order-3way: PO creation + approval routing.
@@ -1484,7 +1485,7 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 	 * @return int Cents.
 	 */
 	private function toCents(float $amount): int {
-		return (int)round(($amount * 100), 0, PHP_ROUND_HALF_UP);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**
