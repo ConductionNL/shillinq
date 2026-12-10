@@ -287,4 +287,36 @@ final class EvaluateAllocationRulesActionEdgeTest extends TestCase {
 		self::assertSame([10, 11], array_column($added, 'lineNumber'));
 
 	}//end testRulesWithoutIdOrAlreadyAppliedAreSkipped()
+	/**
+	 * Rows rendered as entities are read through jsonSerialize(); a non-array rendering is dropped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreReadThroughJsonSerialize(): void {
+		$entity = new class {
+			public function jsonSerialize(): string {
+				return 'not-a-row';
+			}
+		};
+		$service = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$service->method('setRegister')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->expects($this->atLeastOnce())->method('findAll')->willReturn([$entity]);
+		$service->expects($this->never())->method('saveObject');
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$action = new EvaluateAllocationRulesAction($service, $appConfig);
+
+		$result = $action->execute(
+			new LifecycleActionContext(
+				objectData: self::TRANSACTION,
+				previousData: [],
+				parameters: [],
+				actionName: EvaluateAllocationRulesAction::class
+			)
+		);
+
+		self::assertSame(self::TRANSACTION, $result);
+
+	}//end testEntityRowsAreReadThroughJsonSerialize()
 }//end class

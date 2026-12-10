@@ -386,6 +386,11 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 		);
 		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
 
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => '///', 'status' => 'delivered'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+
 	}//end testARejectionWithoutAdministrationNotifiesNobodyAndABlankIdMatchesNothing()
 
 	public function testAnInvoiceNumberInTheObjectUriFindsTheInvoice(): void {
