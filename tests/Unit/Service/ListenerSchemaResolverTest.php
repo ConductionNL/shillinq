@@ -34,6 +34,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\ListenerSlugContract;
 use OCA\Shillinq\Service\RegisterLocation;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -41,6 +42,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Covers slug resolution, register scoping and the default-off gate.
  */
+#[CoversClass(ListenerSchemaResolver::class)]
 class ListenerSchemaResolverTest extends TestCase {
 
 	/**
@@ -434,4 +436,118 @@ class ListenerSchemaResolverTest extends TestCase {
 		);
 
 	}//end testForeignMatchAcceptsSlugShapedValues()
+
+	/**
+	 * matchesSchema() never matches an empty expected slug, even for a resolvable entity.
+	 *
+	 * @return void
+	 */
+	public function testMatchesSchemaRefusesAnEmptyExpectedSlug(): void {
+		$resolver = $this->resolver(schemas: ['1089' => ''], registers: ['264' => 'shillinq']);
+
+		$this->assertFalse($resolver->matchesSchema(entity: $this->entity(registerId: '264', schemaId: '1089'), expectedSlug: ''));
+
+	}//end testMatchesSchemaRefusesAnEmptyExpectedSlug()
+
+	/**
+	 * An entity without a schema value never matches.
+	 *
+	 * @return void
+	 */
+	public function testMatchesSchemaRefusesAnEntityWithoutSchema(): void {
+		$resolver = $this->resolver(schemas: ['' => 'LeaseContract'], registers: ['264' => 'shillinq']);
+
+		$this->assertFalse($resolver->matchesSchema(entity: $this->entity(registerId: '264', schemaId: ''), expectedSlug: 'LeaseContract'));
+
+	}//end testMatchesSchemaRefusesAnEntityWithoutSchema()
+
+	/**
+	 * A raw schema value that already is the slug matches case-insensitively,
+	 * without consulting the register or a mapper.
+	 *
+	 * @return void
+	 */
+	public function testMatchesSchemaAcceptsASlugShapedValueDirectly(): void {
+		$resolver = $this->resolver(schemas: [], registers: []);
+
+		$this->assertTrue(
+			$resolver->matchesSchema(entity: $this->entity(registerId: 'elsewhere', schemaId: 'orderfulfilment'), expectedSlug: 'OrderFulfilment')
+		);
+
+	}//end testMatchesSchemaAcceptsASlugShapedValueDirectly()
+
+	/**
+	 * A schema id that resolves to the expected slug matches only in shillinq's own register.
+	 *
+	 * @return void
+	 */
+	public function testMatchesSchemaIsScopedToTheOwnRegister(): void {
+		$resolver = $this->resolver(schemas: ['71' => 'OrderFulfilment'], registers: ['264' => 'shillinq', '9' => 'scholiq']);
+
+		$this->assertFalse($resolver->matchesSchema(entity: $this->entity(registerId: '9', schemaId: '71'), expectedSlug: 'OrderFulfilment'));
+		$this->assertTrue($resolver->matchesSchema(entity: $this->entity(registerId: '264', schemaId: '71'), expectedSlug: 'orderfulfilment'));
+
+	}//end testMatchesSchemaIsScopedToTheOwnRegister()
+
+	/**
+	 * An accessor that throws (Entity::__call on an unknown property) or answers
+	 * a non-scalar reads as "no value".
+	 *
+	 * @return void
+	 */
+	public function testThrowingOrNonScalarAccessorsReadAsAbsent(): void {
+		$resolver = $this->resolver(schemas: [], registers: []);
+		$throwing = new class {
+			/**
+			 * Magic accessor that knows no property.
+			 *
+			 * @param string $name The method.
+			 * @param array  $args Its arguments.
+			 *
+			 * @return never
+			 */
+			public function __call(string $name, array $args): never {
+				throw new \BadFunctionCallException($name);
+			}
+		};
+		$nonScalar = new class {
+			/**
+			 * A non-scalar schema.
+			 *
+			 * @return array<int,string>
+			 */
+			public function getSchema(): array {
+				return ['OrderFulfilment'];
+			}
+
+			/**
+			 * A non-scalar register.
+			 *
+			 * @return object
+			 */
+			public function getRegister(): object {
+				return new \stdClass();
+			}
+		};
+
+		$this->assertSame('', $resolver->schemaSlug(entity: $throwing));
+		$this->assertFalse($resolver->isOwnRegister(entity: $throwing));
+		$this->assertFalse($resolver->matchesSchema(entity: $nonScalar, expectedSlug: 'OrderFulfilment'));
+		$this->assertFalse($resolver->isOwnRegister(entity: $nonScalar));
+
+	}//end testThrowingOrNonScalarAccessorsReadAsAbsent()
+
+	/**
+	 * matchesRegisterAndSchema() never matches an empty register or schema slug.
+	 *
+	 * @return void
+	 */
+	public function testForeignMatchRefusesEmptyExpectedSlugs(): void {
+		$resolver = $this->resolver(schemas: [], registers: []);
+		$entity = $this->entity(registerId: 'integriq', schemaId: 'event');
+
+		$this->assertFalse($resolver->matchesRegisterAndSchema(entity: $entity, registerSlug: '', schemaSlug: 'event'));
+		$this->assertFalse($resolver->matchesRegisterAndSchema(entity: $entity, registerSlug: 'integriq', schemaSlug: ''));
+
+	}//end testForeignMatchRefusesEmptyExpectedSlugs()
 }//end class

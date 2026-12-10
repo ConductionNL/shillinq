@@ -36,6 +36,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free FixedAsset depreciation arithmetic helper (REQ-FA-003).
  *
@@ -282,7 +284,7 @@ class DepreciationCalculator {
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

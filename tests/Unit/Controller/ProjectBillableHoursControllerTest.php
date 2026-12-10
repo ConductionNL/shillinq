@@ -61,6 +61,7 @@ final class ProjectBillableHoursControllerTest extends TestCase {
 	 * @param string               $admin   The caller's active administration.
 	 * @param array<string, mixed> $params  The query.
 	 * @param bool                 $loggedIn Whether a user is signed in.
+	 * @param LoggerInterface|null $logger   The logger, a mock when null.
 	 *
 	 * @return ProjectBillableHoursController
 	 */
@@ -68,7 +69,8 @@ final class ProjectBillableHoursControllerTest extends TestCase {
 		BillableHoursSource $hours,
 		string $admin = 'adm-1',
 		array $params = [],
-		bool $loggedIn = true
+		bool $loggedIn = true,
+		?LoggerInterface $logger = null
 	): ProjectBillableHoursController {
 		$store = new InMemoryObjectServiceStub(
 			[
@@ -99,7 +101,7 @@ final class ProjectBillableHoursControllerTest extends TestCase {
 			$session,
 			$context,
 			$clock,
-			$this->createMock(LoggerInterface::class)
+			($logger ?? $this->createMock(LoggerInterface::class))
 		);
 	}//end controller()
 
@@ -167,4 +169,20 @@ final class ProjectBillableHoursControllerTest extends TestCase {
 	public function testTheEndpointIsOpenToNonAdmins(): void {
 		self::assertNotSame([], (new ReflectionMethod(ProjectBillableHoursController::class, 'index'))->getAttributes(NoAdminRequired::class));
 	}//end testTheEndpointIsOpenToNonAdmins()
+	/**
+	 * An unexpected failure reading the hours is logged and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsLoggedAs500(): void {
+		$hours = $this->createMock(BillableHoursSource::class);
+		$hours->method('forProject')->willThrowException(new \LogicException('hours app down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('ProjectBillableHoursController.index failed: hours app down');
+
+		$response = $this->controller($hours, logger: $logger)->index('proj-1');
+
+		self::assertSame(500, $response->getStatus());
+		self::assertSame(['error' => 'Internal error'], $response->getData());
+	}//end testAnUnexpectedFailureIsLoggedAs500()
 }//end class

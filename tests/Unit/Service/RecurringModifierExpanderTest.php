@@ -222,4 +222,28 @@ class RecurringModifierExpanderTest extends TestCase {
 		);
 		$this->assertSame([self::REAL], $expander->rows);
 	}//end testAnotherTypeHasNoDeltas()
+	/**
+	 * An unparseable date compares as equal and has no day before: the slices keep it verbatim.
+	 *
+	 * @return void
+	 */
+	public function testUnparseableDatesAreKeptVerbatim(): void {
+		$expander = new MonthCountingScheduleExpander();
+		(new RecurringModifierExpander($expander))->monthlyDeltas(
+			real: array_merge(self::REAL, ['validTo' => 'not-a-date']),
+			modifier: ['effectiveDate' => '2026-09-30'],
+			type: 'RECURRING_END',
+			fiscalYear: 2026
+		);
+		$this->assertSame('2026-09-30', $expander->rows[1]['validTo']);
+
+		$expander = new MonthCountingScheduleExpander();
+		(new RecurringModifierExpander($expander))->monthlyDeltas(
+			real: self::REAL,
+			modifier: ['effectiveDate' => 'someday', 'newStandardAmount' => 1500],
+			type: 'RECURRING_AMOUNT_CHANGE',
+			fiscalYear: 2026
+		);
+		$this->assertSame('someday', $expander->rows[1]['validTo']);
+	}//end testUnparseableDatesAreKeptVerbatim()
 }//end class

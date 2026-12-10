@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  * read the asset's figures back from it.
  *
  * @covers \OCA\Shillinq\Service\Asset\FixedAssetDepreciation
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class FixedAssetDepreciationTest extends TestCase {
 

@@ -143,4 +143,20 @@ final class PostingStampsTest extends TestCase {
 
 		self::assertContains('gl-double-entry-balanced', $this->mandatoryViolations($stamped));
 	}//end testStampingDoesNotMakeAnUnbalancedEntryPass()
+
+	/**
+	 * An audit trail that is not a list is replaced by one holding just the post.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAuditTrailIsReplaced(): void {
+		$entry = $this->memorial();
+		$entry['auditTrail'] = 'garbage';
+
+		$stamped = (new PostingStamps())->apply($entry, 'alice', new DateTimeImmutable('2026-09-20T10:00:00+00:00'));
+
+		self::assertCount(1, $stamped['auditTrail']);
+		self::assertSame('alice', $stamped['auditTrail'][0]['user']);
+		self::assertSame('2026-09-20T10:00:00+00:00', $stamped['auditTrail'][0]['timestamp']);
+	}//end testAnUnreadableAuditTrailIsReplaced()
 }//end class

@@ -246,4 +246,29 @@ final class BudgetVsActualsCalculatorTest extends TestCase {
 		$this->assertSame(1212, $this->calculator->budgetedAmount('lg-1', 12, $context));
 
 	}//end testEachCalendarMonthResolvesItsOwnField()
+	/**
+	 * A child index without a ledger-group entry is skipped in both roll-ups, and a
+	 * budget line without a ledger group belongs to nobody.
+	 *
+	 * @return void
+	 */
+	public function testDanglingChildrenAndUnlinkedBudgetLinesAreIgnored(): void {
+		$context = [
+			'ledgerGroupEntries' => [
+				0 => ['id' => 'lg-parent', 'memberAccountNumbers' => []],
+				1 => ['id' => 'lg-child', 'memberAccountNumbers' => ['4000']],
+			],
+			'ledgerGroupKeyToIndex' => ['lg-parent' => 0, 'lg-child' => 1],
+			'ledgerGroupChildrenByIndex' => [0 => [1, 7]],
+			'budgetLines' => [
+				['ledgerGroupId' => '', 'month03Amount' => 99999],
+				['ledgerGroupId' => 'lg-child', 'month03Amount' => 1500],
+			],
+			'actualsByAccountMonth' => ['4000' => ['2026-03' => 1200]],
+		];
+
+		self::assertSame(1500, $this->calculator->budgetedAmount('lg-parent', 3, $context));
+		self::assertSame(1200, $this->calculator->actualAmount('lg-parent', '2026-03', $context));
+
+	}//end testDanglingChildrenAndUnlinkedBudgetLinesAreIgnored()
 }//end class

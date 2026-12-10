@@ -54,17 +54,30 @@ class PensionValuationPostingServiceTest extends TestCase {
 	private array $rows = [];
 
 	/**
+	 * Registers the object service was pointed at, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $registers = [];
+
+	/**
 	 * The service over an in-memory object service.
 	 *
 	 * @param array<string, string> $config App-config values.
 	 * @param bool                  $failSave Whether every save throws.
+	 * @param bool                  $asEntities Whether reads answer entity objects plus a non-row.
 	 *
 	 * @return PensionValuationPostingService
 	 */
-	private function service(array $config = [], bool $failSave = false): PensionValuationPostingService {
+	private function service(array $config = [], bool $failSave = false, bool $asEntities = false): PensionValuationPostingService {
 		$schema = '';
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setRegister')->willReturnCallback(
+			function (string|int $register) use ($objects): ObjectServiceInterface {
+				$this->registers[] = (string)$register;
+				return $objects;
+			}
+		);
 		$objects->method('setSchema')->willReturnCallback(
 			function (string|int $value) use (&$schema, $objects): ObjectServiceInterface {
 				$schema = (string)$value;
@@ -72,13 +85,27 @@ class PensionValuationPostingServiceTest extends TestCase {
 			}
 		);
 		$objects->method('findAll')->willReturnCallback(
-			function (array $query) use (&$schema): array {
-				return array_values(
+			function (array $query) use (&$schema, $asEntities): array {
+				$found = array_values(
 					array_filter(
 						($this->rows[$schema] ?? []),
 						static fn (array $row): bool => array_intersect_assoc(array_map('strval', $query['filters']), array_map(static fn ($v) => is_scalar($v) ? (string)$v : '', $row)) === array_map('strval', $query['filters'])
 					)
 				);
+				if ($asEntities === false) {
+					return $found;
+				}
+
+				$entities = array_map(
+					function (array $row): ObjectEntityInterface {
+						$entity = $this->createMock(ObjectEntityInterface::class);
+						$entity->method('jsonSerialize')->willReturn($row);
+						return $entity;
+					},
+					$found
+				);
+				$entities[] = 'not-a-row';
+				return $entities;
 			}
 		);
 		$objects->method('saveObject')->willReturnCallback(
@@ -262,4 +289,36 @@ class PensionValuationPostingServiceTest extends TestCase {
 		$this->assertFalse($result['posted']);
 		$this->assertSame('The pension entry could not be posted.', $result['message']);
 	}//end testAStoreFailureIsReportedNotThrown()
+
+	/**
+	 * A zero leg is left out of the entry.
+	 *
+	 * @return void
+	 */
+	public function testAZeroLegIsLeftOut(): void {
+		$lines = PensionValuationPostingService::lines(
+			plCents: 500,
+			ociCents: 0,
+			accounts: [PensionValuationPostingService::CFG_PENSION_COST_ACCOUNT => 'P', PensionValuationPostingService::CFG_PENSION_OCI_ACCOUNT => 'O', PensionValuationPostingService::CFG_PENSION_LIABILITY_ACCOUNT => 'L']
+		);
+
+		$this->assertSame([['accountNumber' => 'P', 'side' => 'debit', 'cents' => 500], ['accountNumber' => 'L', 'side' => 'credit', 'cents' => 500]], $lines);
+	}//end testAZeroLegIsLeftOut()
+
+	/**
+	 * Entity-shaped rows are read through jsonSerialize and non-rows are skipped;
+	 * a blank register setting still reads and writes the `shillinq` register.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAndABlankRegisterSettingStillBook(): void {
+		$this->rows['PensionMovement'] = [$this->movement()];
+
+		$result = $this->service(config: ['register' => ''], asEntities: true)->postForValuation($this->valuation());
+
+		$this->assertTrue($result['posted']);
+		$this->assertSame(9200000, $result['plCents']);
+		$this->assertNotSame([], $this->registers);
+		$this->assertSame(['shillinq'], array_values(array_unique($this->registers)));
+	}//end testEntityRowsAndABlankRegisterSettingStillBook()
 }//end class

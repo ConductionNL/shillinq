@@ -26,6 +26,7 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass(InvoicingExtraChecks::class)]
 #[UsesClass(InvoiceParts::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InvoicingExtraChecksPassFailTest extends TestCase {
 
 	/**

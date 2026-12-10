@@ -99,4 +99,23 @@ final class StockMoveReasonGuardGoldenTest extends TestCase {
 			'configReads' => $reads,
 		];
 	}
+
+	/**
+	 * A reason that cannot be cast to string hits the fail-closed catch.
+	 *
+	 * @return void
+	 */
+	public function testUncastableReasonDeniesAndLogsError(): void {
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'StockMoveReasonGuard: reason check failed — denying post (fail-closed)',
+			$this->callback(static fn (array $ctx): bool => $ctx['movementNumber'] === 'SM-9'
+				&& str_contains($ctx['exception'], 'could not be converted to string'))
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->never())->method('getValueString');
+
+		$guard = new StockMoveReasonGuard($appConfig, $logger);
+		self::assertFalse($guard->requireReasonOnPost(['movementReason' => new \stdClass(), 'movementNumber' => 'SM-9']));
+	}
 }

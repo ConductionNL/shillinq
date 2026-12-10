@@ -39,6 +39,7 @@ use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Allocates plan payments to instalments and invoices.
@@ -86,17 +87,17 @@ class PaymentPlanAllocator {
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.2
 	 */
 	public function allocate(array $plan, float $amount, string $paidDate, string $source): array {
-		$left = (int)round($amount * 100);
+		$left = Cents::of(amount: $amount);
 		$invoices = $this->invoicesOldestFirst(plan: $plan);
 		$openByInvoice = [];
 		foreach ($invoices as $invoice) {
-			$openByInvoice[(string)$invoice['id']] = (int)round((float)($invoice['amountDue'] ?? 0) * 100);
+			$openByInvoice[(string)$invoice['id']] = Cents::of(amount: ($invoice['amountDue'] ?? 0));
 		}
 
 		$perInvoice = [];
 		$instalmentsPaid = [];
 		foreach ($this->instalments(planId: (string)$plan['id']) as $instalment) {
-			$open = ((int)round((float)($instalment['amount'] ?? 0) * 100) - (int)round((float)($instalment['paidAmount'] ?? 0) * 100));
+			$open = (Cents::of(amount: ($instalment['amount'] ?? 0)) - Cents::of(amount: ($instalment['paidAmount'] ?? 0)));
 			if ($left <= 0 || $open <= 0) {
 				continue;
 			}
@@ -115,7 +116,7 @@ class PaymentPlanAllocator {
 				];
 			}
 
-			$paidCents = ((int)round((float)($instalment['paidAmount'] ?? 0) * 100) + $take);
+			$paidCents = (Cents::of(amount: ($instalment['paidAmount'] ?? 0)) + $take);
 			$paidInFull = ($take === $open);
 			$this->saveInstalment(instalment: $instalment, paidCents: $paidCents, allocations: $allocations, paidDate: $paidDate, paidInFull: $paidInFull);
 			if ($paidInFull === true) {
@@ -127,7 +128,7 @@ class PaymentPlanAllocator {
 			$this->payInvoice(invoice: $invoices[$invoiceId], cents: $cents);
 		}
 
-		$allocated = (int)round($amount * 100) - $left;
+		$allocated = Cents::of(amount: $amount) - $left;
 		return [
 			'allocated' => ($allocated / 100.0),
 			'unallocated' => ($left / 100.0),
@@ -260,8 +261,8 @@ class PaymentPlanAllocator {
 	 */
 	private function payInvoice(array $invoice, int $cents): void {
 		$id = (string)$invoice['id'];
-		$due = max(0, (int)round((float)($invoice['amountDue'] ?? 0) * 100) - $cents);
-		$paid = ((int)round((float)($invoice['paidAmount'] ?? 0) * 100) + $cents);
+		$due = max(0, Cents::of(amount: ($invoice['amountDue'] ?? 0)) - $cents);
+		$paid = (Cents::of(amount: ($invoice['paidAmount'] ?? 0)) + $cents);
 		$this->scoped(schema: 'ARInvoice')->patchObject(
 			new ObjectPatch(objectId: $id, data: ['amountDue' => ($due / 100.0), 'paidAmount' => ($paid / 100.0)])
 		);

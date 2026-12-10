@@ -78,10 +78,11 @@ final class IntegriqPeppolOrderAdapterTest extends TestCase {
 	 *
 	 * @param string|null $localPeppolId The supplier's Peppol id in shillinq's records.
 	 * @param string|null $userId        The signed-in user.
+	 * @param IRootFolder|null $rootFolder The files root; a recording one when null.
 	 *
 	 * @return IntegriqPeppolOrderAdapter
 	 */
-	private function adapter(?string $localPeppolId = '0106:12345678', ?string $userId = 'inkoper'): IntegriqPeppolOrderAdapter {
+	private function adapter(?string $localPeppolId = '0106:12345678', ?string $userId = 'inkoper', ?IRootFolder $rootFolder = null): IntegriqPeppolOrderAdapter {
 		$directory = $this->createMock(PeppolTransmissionPortInterface::class);
 		$directory->method('lookupParticipant')->willReturn($localPeppolId);
 
@@ -146,7 +147,7 @@ final class IntegriqPeppolOrderAdapterTest extends TestCase {
 		return new IntegriqPeppolOrderAdapter(
 			partyDirectory: $directory,
 			container: $container,
-			rootFolder: $this->rootFolder(),
+			rootFolder: ($rootFolder ?? $this->rootFolder()),
 			userSession: $session,
 			logger: new NullLogger(),
 		);
@@ -257,6 +258,50 @@ final class IntegriqPeppolOrderAdapterTest extends TestCase {
 			$this->emitted[0]
 		);
 	}//end testSubmitOrderStoresTheOrderAndAsksIntegriq()
+
+	/**
+	 * A resend reuses the folders and overwrites the earlier UBL file in
+	 * place; names with nothing safe left in them become `order`.
+	 *
+	 * @return void
+	 */
+	public function testAResendOverwritesTheStoredOrderInExistingFolders(): void {
+		$visited = [];
+		$existingFile = $this->createMock(File::class);
+		$existingFile->expects(self::once())->method('putContent')->with('<Order v="2"/>');
+		$existingFile->method('getId')->willReturn(99);
+
+		$existingFolder = null;
+		$existingFolder = function () use (&$existingFolder, &$visited, $existingFile): Folder {
+			$folder = $this->createMock(Folder::class);
+			$folder->method('nodeExists')->willReturn(true);
+			$folder->expects(self::never())->method('newFolder');
+			$folder->expects(self::never())->method('newFile');
+			$folder->method('get')->willReturnCallback(
+				function (string $name) use (&$existingFolder, &$visited, $existingFile): object {
+					$visited[] = $name;
+					if (str_ends_with($name, '.xml') === true) {
+						return $existingFile;
+					}
+
+					return $existingFolder();
+				}
+			);
+			return $folder;
+		};
+		$root = $this->createMock(IRootFolder::class);
+		$root->method('getUserFolder')->with('inkoper')->willReturnCallback($existingFolder);
+
+		$uri = $this->adapter(rootFolder: $root)->submitOrder(
+			participantId: '0106:1',
+			ublOrderXml: '<Order v="2"/>',
+			purchaseOrder: ['id' => 'po-32', 'poNumber' => '...', 'administrationId' => '***']
+		);
+
+		self::assertSame('openregister://shillinq/PurchaseOrder/po-32', $uri);
+		self::assertSame(['Shillinq', 'PurchaseOrders', 'order', 'order.xml'], $visited);
+		self::assertSame('nextcloud-file:99', $this->emitted[0]['data']['payloadFileUri']);
+	}//end testAResendOverwritesTheStoredOrderInExistingFolders()
 
 	/**
 	 * Without integriq, without an order id or without a user nothing is stored or emitted.

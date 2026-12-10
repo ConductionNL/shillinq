@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * The replay of one product at one location, at FIFO and at moving average.
  *
  * @covers \OCA\Shillinq\Service\Inventory\StockLedgerReplay
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class StockLedgerReplayTest extends TestCase {
 

@@ -890,7 +890,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		}
 
 		foreach ($parts as $p) {
-			if (self::normalise((string)$p) === $code) {
+			if (self::normalise((string)$p) === self::normalise($code)) {
 				return true;
 			}
 		}

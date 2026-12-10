@@ -244,6 +244,25 @@ class SalesUsageBillingTest extends TestCase {
 	}//end testAUsageInvoiceBillsTheReadingsAndMarksThemInvoiced()
 
 	/**
+	 * A reading without a rate plan (and no default) is skipped; the rest is billed.
+	 *
+	 * @return void
+	 */
+	public function testAReadingWithoutARatePlanIsSkipped(): void {
+		$planless = 'a1b2c3d4-0000-4000-8000-0000000000d4';
+		$this->store->setSchema('MeterReading')->saveObject(
+			['id' => $planless, 'meterId' => 'm-4', 'administrationId' => self::ADMIN, 'customerId' => 'cust-hosting-noord', 'resourceType' => 'storage_gb', 'unit' => 'GB', 'quantity' => 50, 'status' => 'rated', 'ratedAmount' => 6.0, 'periodStart' => '2026-09-01', 'periodEnd' => '2026-09-30']
+		);
+
+		$invoice = $this->generator()->draftInvoice($this->request(ids: [self::SEPT_A, $planless]));
+
+		$this->assertSame(30.0, $invoice['netAmount']);
+		$this->assertCount(1, $this->store->setSchema('BillableInvoiceLine')->findAll());
+		$this->assertSame('rated', $this->store->find(id: $planless, options: new ObjectFindOptions(schema: 'MeterReading'))->getObject()['status']);
+
+	}//end testAReadingWithoutARatePlanIsSkipped()
+
+	/**
 	 * An invoiced reading passed again is refused before anything is saved.
 	 *
 	 * @return void

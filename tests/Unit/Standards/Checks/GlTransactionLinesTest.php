@@ -16,6 +16,7 @@ use PHPUnit\Framework\TestCase;
  * Pins how a GL transaction's lines are read and when they balance.
  *
  * @covers \OCA\Shillinq\Standards\Checks\GlTransactionLines
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

@@ -30,6 +30,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\BegrotingswijzigingStackerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pure calculator that stacks vastgestelde wijzigingen onto the basis taakvelden.
@@ -87,8 +88,8 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 			}
 
 			$position[$code] = [
-				'revenueCents' => (int)round(((float)($taskField['revenue'] ?? 0)) * 100),
-				'expensesCents' => (int)round(((float)($taskField['expenses'] ?? 0)) * 100),
+				'revenueCents' => Cents::of(amount: ($taskField['revenue'] ?? 0)),
+				'expensesCents' => Cents::of(amount: ($taskField['expenses'] ?? 0)),
 			];
 		}
 
@@ -139,8 +140,8 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 				$position[$code] = ['revenueCents' => 0, 'expensesCents' => 0];
 			}
 
-			$position[$code]['revenueCents'] += (int)round(((float)($movement['baten_delta'] ?? 0)) * 100);
-			$position[$code]['expensesCents'] += (int)round(((float)($movement['lasten_delta'] ?? 0)) * 100);
+			$position[$code]['revenueCents'] += Cents::of(amount: (float)($movement['baten_delta'] ?? 0));
+			$position[$code]['expensesCents'] += Cents::of(amount: (float)($movement['lasten_delta'] ?? 0));
 		}
 
 		return $position;

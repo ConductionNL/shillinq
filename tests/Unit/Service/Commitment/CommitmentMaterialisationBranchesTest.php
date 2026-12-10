@@ -40,6 +40,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService
  * @uses   \OCA\Shillinq\Service\Commitment\CommitmentSource
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class CommitmentMaterialisationBranchesTest extends TestCase {

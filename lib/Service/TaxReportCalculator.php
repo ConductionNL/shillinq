@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free Vpb quarterly-statement arithmetic helper.
  *
@@ -66,7 +68,7 @@ class TaxReportCalculator {
 	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-8
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

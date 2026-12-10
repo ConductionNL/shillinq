@@ -185,4 +185,16 @@ class SalesInvoiceApprovalGuardTest extends TestCase {
 		$this->expectExceptionMessage(SalesInvoiceApprovalGuard::MESSAGE_UNKNOWN);
 		$guard->canApprove(invoice: ['id' => 'inv-gv']);
 	}//end testAnUnknownApproverOrCreatorIsRefused()
+	/**
+	 * An unsaved invoice (no id) has no stored approval, so above the threshold it is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsavedLargeInvoiceCannotBeIssued(): void {
+		$guard = $this->guard(uid: 'j.devries', invoice: ['lifecycleState' => 'approved']);
+		$this->expectException(PostingRefusedException::class);
+		$this->expectExceptionMessage(SalesInvoiceApprovalGuard::MESSAGE_NEEDS_APPROVAL);
+
+		$guard->canIssue(invoice: ['id' => ' ', 'administrationId' => 'adm-vd', 'grossAmount' => 24200.0]);
+	}//end testAnUnsavedLargeInvoiceCannotBeIssued()
 }//end class
