@@ -232,4 +232,14 @@ class McpPeriodCloseParityTest extends TestCase {
 		$this->assertSame('failed', $result['error']);
 		$this->assertStringNotContainsString('database gone', $result['message']);
 	}
+
+	public function testAFailingStatusReadIsLoggedAndAnsweredGenerically(): void {
+		$this->periods->method('getPeriodForClose')->willThrowException(new RuntimeException('database gone'));
+		$this->logger->expects($this->once())->method('error')->with($this->stringContains('period close status failed'));
+
+		$result = $this->tools(signedIn: true)->status(['administrationId' => 'adm-1', 'periodId' => '2026-10']);
+
+		$this->assertSame('failed', $result['error']);
+		$this->assertStringNotContainsString('database gone', $result['message']);
+	}
 }

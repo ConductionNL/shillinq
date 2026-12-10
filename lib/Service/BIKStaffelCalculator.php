@@ -38,6 +38,7 @@ namespace OCA\Shillinq\Service;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\BIKStaffelCalculatorInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pure BIK staffel + wettelijke rente calculator — no DI, fully unit-testable.
@@ -620,7 +621,7 @@ class BIKStaffelCalculator implements BIKStaffelCalculatorInterface {
 	 * @return int Whole cents.
 	 */
 	private function toCents(float $amount): int {
-		return (int)round($amount * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

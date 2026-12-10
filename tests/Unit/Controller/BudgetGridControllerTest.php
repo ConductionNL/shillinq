@@ -617,4 +617,23 @@ final class BudgetGridControllerTest extends TestCase {
 		self::assertSame(5000000, $data['rows'][0]['cells']['2027-01']['budget']);
 
 	}//end testIndexWithoutScenarioNamesNone()
+	/**
+	 * A scenario context that cannot be read answers the generic 500 without
+	 * the underlying detail.
+	 *
+	 * @return void
+	 */
+	public function testIndexAnswers500WhenTheScenarioCannotBeRead(): void {
+		$this->actAs('alice');
+		$this->params['scenarioId'] = 'sc-krimp';
+		$this->reader->method('loadGrid')->willReturn($this->gridBundle());
+		$this->scenarioReader->expects(self::once())->method('loadContext')
+			->willThrowException(new RuntimeException('SQLSTATE scenario table missing'));
+
+		$response = $this->controller()->index();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Could not load the begroting grid'], $response->getData());
+
+	}//end testIndexAnswers500WhenTheScenarioCannotBeRead()
 }//end class

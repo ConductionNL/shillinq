@@ -46,6 +46,7 @@ use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OutOfBoundsException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Clears, undoes, lists and suggests open items on a balance account.
@@ -736,7 +737,7 @@ class OpenItemClearingService {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 

@@ -124,6 +124,60 @@ final class WmoAuditLogServiceTest extends TestCase {
 	}//end testCsvExportEscapesAndOrdersColumns()
 
 	/**
+	 * An unknown entityType is refused like an unknown eventType.
+	 */
+	public function testComposeEntryRejectsInvalidEntityType(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Invalid entityType: Invoice');
+		$this->svc->composeEntry([
+			'eventType' => 'ikp-calculated',
+			'entityId' => 'x',
+			'entityType' => 'Invoice',
+			'userId' => 'u',
+			'afterValues' => [],
+			'administrationId' => 'a',
+		]);
+
+	}//end testComposeEntryRejectsInvalidEntityType()
+
+	/**
+	 * An entry without a timestamp, or with one that is no date, is never
+	 * archived; nor is anything when today is no date.
+	 */
+	public function testRetentionNeedsReadableDates(): void {
+		self::assertFalse($this->svc->retentionExpiredState([], '2040-01-01'));
+		self::assertFalse($this->svc->retentionExpiredState(['timestamp' => 'yesterday-ish nonsense'], '2040-01-01'));
+		self::assertFalse($this->svc->retentionExpiredState(['timestamp' => '2010-01-01T00:00:00Z'], 'not a date'));
+
+	}//end testRetentionNeedsReadableDates()
+
+	/**
+	 * Rows that are no entry are left out; a missing before-state and an
+	 * after-state that cannot be JSON-encoded export as empty fields.
+	 */
+	public function testCsvExportSkipsNonEntriesAndBlanksUnencodableValues(): void {
+		$csv = $this->svc->toCsv([
+			'not an entry',
+			[
+				'timestamp' => '2026-01-15T10:00:00.123Z',
+				'eventType' => 'ikp-calculated',
+				'entityType' => 'IntegralCostPrice',
+				'entityId' => 'ikp-9',
+				'userId' => 'system',
+				'reason' => 'monthly',
+				'afterValues' => ['label' => "\xB1\x31"],
+			],
+		]);
+
+		self::assertSame(
+			"timestamp,eventType,entityType,entityId,userId,reason,beforeValues,afterValues\n"
+			. '2026-01-15T10:00:00.123Z,ikp-calculated,IntegralCostPrice,ikp-9,system,monthly,,',
+			$csv
+		);
+
+	}//end testCsvExportSkipsNonEntriesAndBlanksUnencodableValues()
+
+	/**
 	 * Manifest enumerates the 5 file-buckets with counts.
 	 */
 	public function testComposeHandhavingsPakketManifest(): void {

@@ -42,6 +42,7 @@ use Psr\Log\LoggerInterface;
  * @covers \OCA\Shillinq\Service\Sales\SalesOrderRefusedException
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Service\SettingsService
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
@@ -348,6 +349,31 @@ final class SalesOrderInvoicingServiceTest extends TestCase {
 		$this->assertSame(10.0, $this->stored('OrderLine', 'ol-1')['invoicedQuantity']);
 
 	}//end testAConfirmedOrderIsInvoicedForWhatIsLeft()
+
+	/**
+	 * An order line's revenue account reaches the invoice line, and a zero VAT
+	 * rate is categorised Z.
+	 *
+	 * @return void
+	 */
+	public function testAZeroRatedLineKeepsItsAccountAndIsCategorisedZ(): void {
+		$this->store->patchObject(
+			new ObjectPatch(
+				objectId: 'ol-1',
+				data: ['vatRate' => 0, 'glAccount' => '8100'],
+				target: new ObjectFindTarget(register: 'shillinq', schema: 'OrderLine')
+			)
+		);
+
+		$invoice = $this->service()->invoiceFromOrder(self::ORDER_ID, 'adm-korenaar');
+
+		$line = $invoice['invoiceLines'][0];
+		$this->assertSame('8100', $line['glAccount']);
+		$this->assertSame('Z', $line['vatCategory']);
+		$this->assertSame(0.0, $invoice['vatAmount']);
+		$this->assertSame(270.0, $invoice['grossAmount']);
+
+	}//end testAZeroRatedLineKeepsItsAccountAndIsCategorisedZ()
 
 	/**
 	 * The draft invoice is what the real merged register accepts.

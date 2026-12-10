@@ -168,4 +168,18 @@ class CashFlowStatementRecordTest extends TestCase {
 		self::assertNull($writer->store(self::ADM, self::flow(), 'EUR'));
 		self::assertSame([], $objects->saved);
 	}
+
+	/**
+	 * A cash flow without an end date has no year to match, so no report is even looked up.
+	 *
+	 * @return void
+	 */
+	public function testACashFlowWithoutAnEndDateIsNotStored(): void {
+		[$writer, $objects] = $this->writer([
+			'AnnualReport' => [['id' => 'ar-x', 'administrationId' => self::ADM, 'financialYearEnd' => '']],
+		]);
+
+		self::assertNull($writer->store(self::ADM, ['to' => ''] + self::flow(), 'EUR'));
+		self::assertSame([], $objects->saved);
+	}
 }

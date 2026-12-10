@@ -522,6 +522,72 @@ final class BackfillArInvoiceProvenanceTest extends TestCase {
 	}//end testAnUnreadableAuditSkipsOnlyThatDraft()
 
 	/**
+	 * The step names itself.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertStringStartsWith('Shillinq: give invoices saved before ARInvoice 0.16.0', $this->step(store: new BackfillInvoiceStore())->getName());
+	}//end testTheStepNamesItself()
+
+	/**
+	 * A row without an id is skipped, even when a profile would fill it.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutAnIdIsSkipped(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['RecurringInvoiceProfile'][self::PROFILE] = $this->profile();
+		$store->rows['ARInvoice'][''] = $this->generated(date: '2026-03-05');
+
+		$messages = $this->runStep(store: $store);
+
+		self::assertSame([], $store->saved);
+		self::assertStringContainsString('0 invoice(s) given', implode(' ', $messages));
+	}//end testARowWithoutAnIdIsSkipped()
+
+	/**
+	 * A complete quick draft is left alone, whatever its audit trail says.
+	 *
+	 * @return void
+	 */
+	public function testACompleteQuickDraftIsLeftAlone(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['ARInvoice']['inv-done'] = [
+			'invoiceNumber' => 'DRAFT-20260310-101010',
+			'customerReference' => 'PO-1',
+			'invoiceLines' => [['lineId' => '1', 'itemName' => 'Advies', 'glAccount' => '8000']],
+		];
+		$store->logs['inv-done'] = [
+			['action' => 'create', 'changed' => ['customerReference' => ['old' => null, 'new' => 'PO-OTHER']]],
+		];
+
+		$this->runStep(store: $store);
+
+		self::assertSame([], $store->saved);
+		self::assertSame('PO-1', $store->rows['ARInvoice']['inv-done']['customerReference']);
+	}//end testACompleteQuickDraftIsLeftAlone()
+
+	/**
+	 * A quick draft whose trail has no create entry is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAQuickDraftWithoutACreateEntryIsLeftAlone(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['ARInvoice']['inv-draft'] = ['invoiceNumber' => 'DRAFT-20260310-101010', 'invoiceLines' => [['lineId' => '1']]];
+		$store->logs['inv-draft'] = [
+			['action' => 'update', 'changed' => ['customerReference' => ['old' => null, 'new' => 'PO-U']]],
+			new BackfillAuditEntry(action: 'update', changed: ['customerReference' => ['old' => null, 'new' => 'PO-V']]),
+			'not-a-log',
+		];
+
+		$this->runStep(store: $store);
+
+		self::assertSame([], $store->saved);
+	}//end testAQuickDraftWithoutACreateEntryIsLeftAlone()
+
+	/**
 	 * A second run saves nothing.
 	 *
 	 * @return void

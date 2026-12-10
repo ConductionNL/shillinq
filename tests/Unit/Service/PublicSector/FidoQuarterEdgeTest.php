@@ -37,6 +37,7 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * Tests for FidoQuarter's edge cases.
  */
 #[CoversClass(FidoQuarter::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FidoQuarterEdgeTest extends TestCase {
 

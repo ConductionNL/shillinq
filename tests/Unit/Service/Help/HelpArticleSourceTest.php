@@ -171,4 +171,16 @@ final class HelpArticleSourceTest extends TestCase {
 		self::assertSame(expected: 'https://shillinq.conduction.nl/user-guide/user/period-close', actual: $article['documentationUrl']);
 		self::assertSame(expected: ['PeriodClose', 'PeriodCloseDetail'], actual: $article['pageIds']);
 	}//end testTheShippedPeriodCloseGuideExplainsBothPeriodClosePages()
-}//end class
+
+	/**
+	 * A relative front matter slug replaces only the file's own segment of the route.
+	 *
+	 * @return void
+	 */
+	public function testARelativeSlugReplacesTheLastSegment(): void {
+		$article = (new HelpArticleSource())->article('user-guide/02-tax/vat.md', "---\nslug: btw-aangifte/\n---\n# VAT\n", []);
+
+		self::assertSame('user-guide-tax-btw-aangifte', $article['slug']);
+		self::assertSame('https://shillinq.conduction.nl/user-guide/tax/btw-aangifte', $article['documentationUrl']);
+	}//end testARelativeSlugReplacesTheLastSegment()
+}

@@ -427,4 +427,26 @@ final class ManualMatchServiceTest extends TestCase {
 		self::assertArrayHasKey('ledgerAccountNumber', RegisterSchema::schema(slug: 'BankAccount')['properties']);
 
 	}//end testLedgerAccountNumberIsDeclared()
+
+	/**
+	 * Proposing the same payment request for the same line twice answers the
+	 * pending match already stored, without writing a second one.
+	 *
+	 * @return void
+	 */
+	public function testAProposedMatchIsNotProposedTwice(): void {
+		$service = $this->service();
+		$line    = $this->stored('BankStatementLine', 'line-part');
+		$request = ['id' => 'pr-1', 'paymentReference' => 'VF-2026-0901'];
+
+		$first  = $service->proposePaymentRequest($line, $request);
+		$writes = count(array_filter($this->saved, static fn (array $save): bool => $save['schema'] === 'ReconciliationMatch'));
+		$second = $service->proposePaymentRequest($line, $request);
+
+		self::assertSame(1, $writes);
+		self::assertSame($writes, count(array_filter($this->saved, static fn (array $save): bool => $save['schema'] === 'ReconciliationMatch')));
+		self::assertSame($first['id'], $second['id']);
+		self::assertSame('pending', $second['resolutionStatus']);
+
+	}//end testAProposedMatchIsNotProposedTwice()
 }//end class

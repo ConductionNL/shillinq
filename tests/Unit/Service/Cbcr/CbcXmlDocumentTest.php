@@ -291,6 +291,24 @@ final class CbcXmlDocumentTest extends TestCase {
 	}//end testResidentsAndValidation()
 
 	/**
+	 * An entity without a two-letter residence is nobody's resident but answers
+	 * the empty code; a return without a period year starts in year 0000.
+	 *
+	 * @return void
+	 */
+	public function testNoResidenceAndNoYearFallBack(): void {
+		$document = new CbcXmlDocument(new CbcXsdSet(sys_get_temp_dir() . '/no-cbc-set'));
+		$entities = [['id' => 'ge-x', 'entityName' => 'X', 'taxResidency' => 'Netherlands', 'jurisdiction' => ''], 'junk'];
+
+		self::assertSame([], $document->residentsOf($entities, 'NL'));
+		self::assertSame(['ge-x'], array_column($document->residentsOf($entities, ''), 'id'));
+
+		$file = self::file();
+		$file['return']['period'] = 'FY';
+		self::assertStringContainsString('0000-01-01', $document->render($file));
+	}//end testNoResidenceAndNoYearFallBack()
+
+	/**
 	 * The record keys of the return's own blocks.
 	 *
 	 * @return void

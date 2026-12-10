@@ -326,6 +326,23 @@ class ObjectRequestSettledListenerTest extends TestCase {
 	}//end testAMailFailureLeavesNoStamp()
 
 	/**
+	 * A stamp that cannot be written is logged, not thrown; any other event is ignored.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStampIsLoggedAndOtherEventsAreIgnored(): void {
+		$this->mailer->method('send')->willReturn([]);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->objectService->expects(self::once())->method('patchObject')->willThrowException(new RuntimeException('register locked'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with('ObjectRequestSettledListener: receiptSentAt not recorded', ['exception' => 'register locked']);
+		$listener = $this->listener(logger: $logger);
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+		$listener->handle(new ObjectUpdatedEvent($this->entity($this->captured()), $this->entity($this->request())));
+	}//end testAFailingStampIsLoggedAndOtherEventsAreIgnored()
+
+	/**
 	 * The app wires the listener on ObjectUpdatedEvent (REQ-ORS-005).
 	 *
 	 * @return void

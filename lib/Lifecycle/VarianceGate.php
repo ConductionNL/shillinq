@@ -55,6 +55,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Per REQ-ICC-004 + REQ-ICC-005 + REQ-ICC-006 cycle-count lifecycle gate.
@@ -627,7 +628,7 @@ class VarianceGate implements VarianceGateInterface {
 			return ($value * 100);
 		}
 
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 	}//end cents()
 
 	/**

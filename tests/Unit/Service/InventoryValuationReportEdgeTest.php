@@ -37,6 +37,7 @@ use Psr\Log\LoggerInterface;
  * @uses   \OCA\Shillinq\Service\StockMoveReplay
  * @uses   \OCA\Shillinq\Service\StockWindow
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InventoryValuationReportEdgeTest extends TestCase {

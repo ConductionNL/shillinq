@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * Replays stock moves into lots and ages them.
  *
  * @covers \OCA\Shillinq\Service\StockMoveReplay
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class StockMoveReplayTest extends TestCase {
 

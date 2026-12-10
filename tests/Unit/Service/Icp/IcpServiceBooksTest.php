@@ -44,6 +44,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReverseChargeNotice::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class IcpServiceBooksTest extends TestCase {
 
 	use IcpObjectStore;
@@ -166,4 +167,78 @@ final class IcpServiceBooksTest extends TestCase {
 		$this->assertNull($september['rubriek3b']);
 		$this->assertTrue($september['missing']);
 	}//end testAMonthReadsTheMonthsReturnAndNoReturnIsMissing()
+
+	/**
+	 * Invoices answered as entities are read through jsonSerialize(); one that does not serialise to a record is skipped.
+	 *
+	 * @return void
+	 */
+	public function testInvoiceEntitiesAreReadThroughTheirSerialisation(): void {
+		$entity = static fn (mixed $payload): \JsonSerializable => new class($payload) implements \JsonSerializable {
+			/**
+			 * Construct.
+			 *
+			 * @param mixed $payload What jsonSerialize() answers.
+			 */
+			public function __construct(private mixed $payload) {
+			}//end __construct()
+
+			/**
+			 * The payload.
+			 *
+			 * @return mixed
+			 */
+			public function jsonSerialize(): mixed {
+				return $this->payload;
+			}//end jsonSerialize()
+		};
+		$schema  = '';
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnCallback(
+			static function (string|int $name) use (&$schema, $objects): object {
+				$schema = (string)$name;
+				return $objects;
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			static function () use (&$schema, $entity): array {
+				if ($schema !== 'ARInvoice') {
+					return [];
+				}
+
+				return [$entity(self::invoice('2026-0101', 500.0)), $entity('not a record')];
+			}
+		);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$service = new IcpService(
+			appConfig: $config,
+			calculator: new IcpCalculator(),
+			objectService: $objects,
+			jurisdiction: $this->createMock(AdministrationJurisdiction::class),
+		);
+
+		$ledger = $service->ledger(administrationId: 'adm-1', period: '2026-Q3');
+
+		$this->assertSame(1, $ledger['supplyCount']);
+		$this->assertSame(500.0, $ledger['total']);
+	}//end testInvoiceEntitiesAreReadThroughTheirSerialisation()
+
+	/**
+	 * A period that is neither a quarter nor a month has no return prepared from the books.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownPeriodShapeHasNoBox3bFromTheBooks(): void {
+		$rows = [
+			'BtwAangifte' => [['id' => 'ret-2026', 'administrationId' => 'adm-1', 'period' => 'year', 'periodYear' => 2026, 'periodNumber' => 1]],
+			'VATDeclaration' => [['returnId' => 'ret-2026', 'returnBox' => '3b', 'totalTaxableAmount' => 10.0]],
+		];
+
+		$outcome = $this->service(rows: $rows)->reconcile(administrationId: 'adm-1', period: '2026');
+
+		$this->assertNull($outcome['rubriek3b']);
+		$this->assertTrue($outcome['missing']);
+	}//end testAnUnknownPeriodShapeHasNoBox3bFromTheBooks()
 }//end class

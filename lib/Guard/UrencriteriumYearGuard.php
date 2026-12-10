@@ -184,16 +184,16 @@ class UrencriteriumYearGuard implements UrencriteriumYearGuardInterface {
 	 * Classify the drempel-status from lopende uren, prognose and norm.
 	 *
 	 * Deterministic classification per REQ-URC-003:
-	 *   - lopendeUren >= norm                       → BEHAALD.
-	 *   - prognose >= norm                          → OP_KOERS.
-	 *   - prognose >= 80% of norm                   → RISICO.
-	 *   - prognose <  80% of norm                   → KRITIEK.
+	 *   - lopendeUren >= norm                       → ACHIEVED.
+	 *   - prognose >= norm                          → ON_RATE.
+	 *   - prognose >= 80% of norm                   → RISK.
+	 *   - prognose <  80% of norm                   → CRITICAL.
 	 *
 	 * @param float $currentHours Cumulative realised hours.
 	 * @param float $prognose Forecast year-end hours.
 	 * @param int $norm Applicable doel-norm.
 	 *
-	 * @return string One of BEHAALD / OP_KOERS / RISICO / KRITIEK.
+	 * @return string One of ACHIEVED / ON_RATE / RISK / CRITICAL.
 	 *
 	 * @spec openspec/changes/zzp-urencriterium-tracker/tasks.md#task-14
 	 */
