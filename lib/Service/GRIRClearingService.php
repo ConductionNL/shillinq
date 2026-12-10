@@ -1199,17 +1199,16 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 				self::DEFAULT_GR_IR_CLEARING_ACCOUNT
 			)
 		);
-		if ($configured !== '') {
-			return $configured;
-		}
 
-		return self::DEFAULT_GR_IR_CLEARING_ACCOUNT;
+		// Unset key: the RGS default. A key set to blank means "not configured"
+		// and is returned as '' so the posting is refused, not booked on the default.
+		return $configured;
 	}//end grIrClearingAccount()
 
 	/**
 	 * Resolve the Accounts Payable account from app config.
 	 *
-	 * @return string Account number ('' if neither configured nor default).
+	 * @return string Account number ('' when the key is set to blank).
 	 */
 	private function accountsPayableAccount(): string {
 		$configured = trim(
@@ -1219,11 +1218,10 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 				self::DEFAULT_AP_ACCOUNT
 			)
 		);
-		if ($configured !== '') {
-			return $configured;
-		}
 
-		return self::DEFAULT_AP_ACCOUNT;
+		// Unset key: the RGS default. A key set to blank means "not configured"
+		// and is returned as '' so the posting is refused, not booked on the default.
+		return $configured;
 	}//end accountsPayableAccount()
 
 	/**
@@ -1239,11 +1237,10 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 				self::DEFAULT_VAT_ACCOUNT
 			)
 		);
-		if ($configured !== '') {
-			return $configured;
-		}
 
-		return self::DEFAULT_VAT_ACCOUNT;
+		// Unset key: the RGS default. A key set to blank means "not configured"
+		// and is returned as '' so the posting is refused, not booked on the default.
+		return $configured;
 	}//end vatPayableAccount()
 
 	/**

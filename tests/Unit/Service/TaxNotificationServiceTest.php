@@ -318,6 +318,7 @@ final class TaxNotificationServiceTest extends TestCase {
 			['objectId' => 'dl-2', 'exception' => 'no notifier']
 		);
 
-		self::assertSame(2, $this->service->dispatchDueReminders(new \DateTimeImmutable('2025-04-13')));
+		// Neither reminder reached anyone, so none is counted (cov-unit-5 NOTE item 3: this used to say 2).
+		self::assertSame(0, $this->service->dispatchDueReminders(new \DateTimeImmutable('2025-04-13')));
 	}//end testAnUnaddressableDeadlineSendsNothingAndAFailedNotifyIsLogged()
 }//end class
