@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * The periodic rate prorates the annual IBR and never divides by zero periods.
  *
  * @covers \OCA\Shillinq\Service\LeaseAmortizationCalculator
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class LeaseAmortizationCalculatorTest extends TestCase {
 
