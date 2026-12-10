@@ -6718,6 +6718,144 @@
           "name": "cdx:npm:package:path",
           "value": "node_modules/@vue/compiler-sfc"
         }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "compiler-core",
+          "group": "@vue",
+          "version": "3.5.47",
+          "bom-ref": "shillinq@0.2.1|@vue/compiler-sfc@3.5.47|@vue/compiler-core@3.5.47",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40vue/compiler-core@3.5.47",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@vue/compiler-core/-/compiler-core-3.5.47.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "c5b50a5ed3f1f71338f2076919ab68cf133276ac300b1c1adcddc7447d9bb03c25c20c153cf018e4e7fb6639fdb51b9fd5b422f48acd114bdfae203bc5800b84"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@vue/compiler-sfc/node_modules/@vue/compiler-core"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "compiler-dom",
+          "group": "@vue",
+          "version": "3.5.47",
+          "bom-ref": "shillinq@0.2.1|@vue/compiler-sfc@3.5.47|@vue/compiler-dom@3.5.47",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40vue/compiler-dom@3.5.47",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@vue/compiler-dom/-/compiler-dom-3.5.47.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "152472317908a3ea9f60d0141693e2a52bd7cec6c7eee43670870d224e3f929712c28cb6a2c208ad5cae3cd1b5bd6e809ef7fa914f0e89bfa262cda1051a2290"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@vue/compiler-sfc/node_modules/@vue/compiler-dom"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "compiler-ssr",
+          "group": "@vue",
+          "version": "3.5.47",
+          "bom-ref": "shillinq@0.2.1|@vue/compiler-sfc@3.5.47|@vue/compiler-ssr@3.5.47",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40vue/compiler-ssr@3.5.47",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@vue/compiler-ssr/-/compiler-ssr-3.5.47.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "ec293ed9e2247ed082c3fd3b19a18984fa07e5407618b98fe17433e418f2572b8bd0210ac34590bcb55bd224dd84cb1275cbdc59f2930befd37ff34918e6b6ef"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@vue/compiler-sfc/node_modules/@vue/compiler-ssr"
+            }
+          ]
+        },
+        {
+          "type": "library",
+          "name": "shared",
+          "group": "@vue",
+          "version": "3.5.47",
+          "bom-ref": "shillinq@0.2.1|@vue/compiler-sfc@3.5.47|@vue/shared@3.5.47",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40vue/shared@3.5.47",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@vue/shared/-/shared-3.5.47.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "32b201880a163c4b3d3418366449538216943037e954bf996e8830df5b1a63dbe61d74a106770e014cee62401501245607702c0e1802727f0bf4b0c6ecb7b3d9"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/@vue/compiler-sfc/node_modules/@vue/shared"
+            }
+          ]
+        }
       ]
     },
     {
@@ -22355,6 +22493,42 @@
         {
           "name": "cdx:npm:package:path",
           "value": "node_modules/vue"
+        }
+      ],
+      "components": [
+        {
+          "type": "library",
+          "name": "compiler-sfc",
+          "group": "@vue",
+          "version": "3.5.46",
+          "bom-ref": "shillinq@0.2.1|vue@3.5.47|@vue/compiler-sfc@3.5.46",
+          "licenses": [
+            {
+              "license": {
+                "id": "MIT"
+              }
+            }
+          ],
+          "purl": "pkg:npm/%40vue/compiler-sfc@3.5.46",
+          "externalReferences": [
+            {
+              "url": "https://registry.npmjs.org/@vue/compiler-sfc/-/compiler-sfc-3.5.46.tgz",
+              "type": "distribution",
+              "hashes": [
+                {
+                  "alg": "SHA-512",
+                  "content": "86352f3311a1f902207a0c24b1fa7a05105895e13f6bcbde647bd347ab1afa8f9b3381d4f969eb5199613745fea4372c97c2e1c266eeef6c4fbcb324dd7530a2"
+                }
+              ],
+              "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
+            }
+          ],
+          "properties": [
+            {
+              "name": "cdx:npm:package:path",
+              "value": "node_modules/vue/node_modules/@vue/compiler-sfc"
+            }
+          ]
         }
       ]
     },
