@@ -209,6 +209,25 @@ XSD;
 	}//end testTheSetReadsNothingOutsideItsFolder()
 
 	/**
+	 * An include that names a file that does not exist resolves to nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMissingIncludeIsRefused(): void {
+		file_put_contents(
+			$this->folder . '/' . CbcXsdSet::MAIN_XSD,
+			str_replace('schemaLocation="types.xsd"', 'schemaLocation="absent.xsd"', self::includingXsd())
+		);
+		$outcome = (new CbcXsdSet($this->folder))->validate(
+			'<cbc:CBC_OECD xmlns:cbc="urn:oecd:ties:cbc:v2" version="2.0">'
+			. '<cbc:MessageSpec><cbc:MessageRefId>M-1</cbc:MessageRefId></cbc:MessageSpec></cbc:CBC_OECD>'
+		);
+
+		self::assertFalse($outcome['valid']);
+		self::assertNotSame([], $outcome['errors']);
+	}//end testAMissingIncludeIsRefused()
+
+	/**
 	 * A main schema that takes its MessageSpec type from an included file, as the OECD set does.
 	 *
 	 * @return string
