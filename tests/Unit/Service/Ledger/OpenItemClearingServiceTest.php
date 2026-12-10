@@ -425,6 +425,68 @@ final class OpenItemClearingServiceTest extends TestCase {
 	}//end testAnUnknownGroupOrAccountIsNotFound()
 
 	/**
+	 * A group stored under its uuid only is returned with that uuid as its `id`,
+	 * which is what undo() deletes by.
+	 *
+	 * @return void
+	 */
+	public function testAGroupFoundByUuidCarriesItAsItsId(): void {
+		$records = self::records();
+		$records['ClearingGroup'][] = ['uuid' => 'grp-uuid', 'administrationId' => self::ADMIN, 'accountNumber' => '1950', 'lineIds' => [], 'state' => 'cleared'];
+		$this->store = new InMemoryObjectServiceStub($records, $this->saved, true);
+
+		$group = $this->service()->findGroup('grp-uuid');
+
+		$this->assertSame('grp-uuid', $group['id']);
+		$this->assertSame('cleared', $group['state']);
+
+	}//end testAGroupFoundByUuidCarriesItAsItsId()
+
+	/**
+	 * A clearing whose saved group comes back without an id is refused, and
+	 * no line is pointed at it.
+	 *
+	 * @return void
+	 */
+	public function testAGroupSavedWithoutAnIdIsRefused(): void {
+		$this->store = new class (self::records(), $this->saved, true) extends InMemoryObjectServiceStub {
+			/**
+			 * Answer a ClearingGroup save (the only object carrying clearedBy) with an entity that has no id.
+			 *
+			 * @param array<string, mixed> $object        The object.
+			 * @param ObjectSaveOptions    $options       The options.
+			 * @param bool                 $_rbac         RBAC flag.
+			 * @param bool                 $_multitenancy Multitenancy flag.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				if (array_key_exists('clearedBy', $object) === true) {
+					return new \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub(payload: ['state' => 'cleared']);
+				}
+
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+		};
+
+		try {
+			$this->service()->clear(['l-out', 'l-in'], 'bookkeeper');
+			$this->fail('A clearing without a saved group was accepted.');
+		} catch (OpenItemClearingRefusedException $e) {
+			$this->assertSame('The clearing could not be saved.', $e->getTemplate());
+		}
+
+		$this->assertNull($this->stored('GLLine', 'l-out')['clearingGroupId']);
+		$this->assertNull($this->stored('GLLine', 'l-in')['clearingGroupId']);
+
+	}//end testAGroupSavedWithoutAnIdIsRefused()
+
+	/**
 	 * The overview lists the uncleared posted lines, the groups not netting to zero and the pair.
 	 *
 	 * @return void

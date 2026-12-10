@@ -75,13 +75,14 @@ class AnnualAccountsCashFlowTest extends TestCase {
 	 *
 	 * @param CashFlowCalculator|null       $calculator The calculator, or null when it cannot be resolved.
 	 * @param InMemoryObjectServiceStub     $objects    The register.
+	 * @param CashFlowStatementRecord|null  $record     The record keeper, or null for the real one over the register.
 	 *
 	 * @return array<int, array<string, mixed>> The document's blocks.
 	 */
-	private function build(?CashFlowCalculator $calculator, InMemoryObjectServiceStub $objects): array {
+	private function build(?CashFlowCalculator $calculator, InMemoryObjectServiceStub $objects, ?CashFlowStatementRecord $record = null): array {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnArgument(2);
-		$record = new CashFlowStatementRecord(new RegisterBinding(objectService: $objects, appConfig: $config), $this->createMock(LoggerInterface::class));
+		$record ??= new CashFlowStatementRecord(new RegisterBinding(objectService: $objects, appConfig: $config), $this->createMock(LoggerInterface::class));
 		$objects->setSchema('FinancialStatement');
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -159,6 +160,34 @@ class AnnualAccountsCashFlowTest extends TestCase {
 			['ar-2025', '2025-12-31', 'indirect', 45000.0, -12000.0, -8000.0, 25000.0],
 			[$kept[0]['reportId'], $kept[0]['cashFlowDate'], $kept[0]['method'], $kept[0]['operationalCashFlow'], $kept[0]['investmentCashFlow'], $kept[0]['financingCashFlow'], $kept[0]['netMovementCashEquivalents']]
 		);
+	}
+
+	/**
+	 * A register that refuses the CashFlowStatement does not cost the
+	 * document its kasstroomoverzicht, nor the sections after it.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRecordLeavesTheDocumentStanding(): void {
+		$calculator = $this->getMockBuilder(CashFlowCalculator::class)->disableOriginalConstructor()->getMock();
+		$calculator->method('between')->willReturn(self::flow());
+		$record = $this->getMockBuilder(CashFlowStatementRecord::class)->disableOriginalConstructor()->getMock();
+		$record->expects(self::once())->method('store')
+			->with('adm-1', self::flow(), 'EUR')
+			->willThrowException(new RuntimeException('register refused'));
+		$objects = new InMemoryObjectServiceStub([
+			'FinancialStatement' => [['id' => 'fs-1', 'administrationId' => 'adm-1', 'currency' => 'EUR', 'reportingPeriodStart' => '2025-01-01', 'reportingPeriodEnd' => '2025-12-31']],
+		]);
+
+		$blocks = $this->build($calculator, $objects, $record);
+		$tables = self::cashFlowBlocks($blocks);
+
+		self::assertSame(
+			['Kasstroom uit operationele activiteiten', 'Kasstroom uit investeringsactiviteiten', 'Kasstroom uit financieringsactiviteiten', 'Aansluiting liquide middelen'],
+			array_column($tables, 'labelHead')
+		);
+		self::assertContains(['type' => 'heading', 'text' => 'Toelichting', 'depth' => 2], $blocks, 'the notes after the cash flow still render');
+		self::assertSame([], $objects->setSchema('CashFlowStatement')->findAll());
 	}
 
 	/**

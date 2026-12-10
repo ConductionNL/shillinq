@@ -362,6 +362,25 @@ final class SetupControllerTest extends TestCase {
 	}//end testSaveConfigPersistsParamsAndSkipsRoute()
 
 	/**
+	 * A posted dataset that a card offers passes the check and is stored as
+	 * posted, alongside the other posted keys.
+	 *
+	 * @return void
+	 */
+	public function testSaveConfigStoresAKnownDataset(): void {
+		$this->demoDataService->method('listChoices')->willReturn(
+			[['id' => 'demo', 'label' => 'Example data', 'description' => '', 'objectCount' => 8, 'icon' => '']]
+		);
+		$written = $this->recordWrites();
+
+		$response = $this->controllerPosting(['demo_dataset' => 'demo', 'legal_region' => 'mkb'])->saveConfig();
+
+		self::assertSame(['success' => true], $response->getData());
+		self::assertSame(['demo_dataset' => 'demo', 'legal_region' => 'mkb'], $written->getArrayCopy());
+
+	}//end testSaveConfigStoresAKnownDataset()
+
+	/**
 	 * runAction('init-administration') persists the seed's real administrationCode
 	 * as administration_id — never a hardcoded guess.
 	 *
