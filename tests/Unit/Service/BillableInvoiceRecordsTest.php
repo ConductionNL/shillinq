@@ -43,6 +43,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(InvoiceDraft::class)]
 #[UsesClass(VATCalculationService::class)]
 #[UsesClass(VatTariffResolver::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class BillableInvoiceRecordsTest extends TestCase {
 	use SeededVatTariffs;
 

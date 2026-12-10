@@ -49,6 +49,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(ReverseChargeNotice::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class IcpStatementPreparerTest extends TestCase {
 
 	use IcpObjectStore;

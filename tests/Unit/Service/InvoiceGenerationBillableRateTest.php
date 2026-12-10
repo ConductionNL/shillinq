@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses \OCA\Shillinq\Service\Tax\VatTariffResolver
  * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class InvoiceGenerationBillableRateTest extends TestCase {
 	use SeededVatTariffs;
