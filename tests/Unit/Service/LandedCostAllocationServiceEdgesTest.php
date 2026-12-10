@@ -271,24 +271,30 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	}//end testZeroWeightSplitsEvenlyWithDefaultAccounts()
 
 	/**
-	 * A posting date without a readable year is booked in the first quarter of the current year.
+	 * A posting date that is not a date is refused before anything is written,
+	 * instead of being stored as text with the period falling back to Q1.
 	 *
 	 * @return void
 	 */
-	public function testAnUnreadablePostingDateFallsBackToTheCurrentYear(): void {
+	public function testAnUnreadablePostingDateIsRefused(): void {
 		$os = new InMemoryObjectServiceStub(data: ['StockMove' => [$this->move(id: 'mv-a', itemId: '', quantity: 1.0, unitCost: 5.0)]]);
+		$service = $this->makeService(objectService: $os);
 
-		$result = $this->makeService(objectService: $os)->allocate(
-			administrationId: 'adm-1',
-			receiptReference: 'R-9',
-			landedCostCents: 100,
-			postingDate: 'tbd'
-		);
+		foreach (['tbd', '2026-02-30'] as $postingDate) {
+			$result = $service->allocate(
+				administrationId: 'adm-1',
+				receiptReference: 'R-9',
+				landedCostCents: 100,
+				postingDate: $postingDate
+			);
 
-		self::assertTrue($result['allocated']);
-		self::assertSame(date('Y') . '-Q1', $result['posting']['transaction']['periodId']);
+			self::assertFalse($result['allocated'], $postingDate);
+			self::assertSame('postingDate must be a date (yyyy-mm-dd)', $result['message']);
+		}
 
-	}//end testAnUnreadablePostingDateFallsBackToTheCurrentYear()
+		self::assertSame([], $os->saved);
+
+	}//end testAnUnreadablePostingDateIsRefused()
 
 	/**
 	 * Configured accounts are used verbatim (trimmed), and entity rows from
