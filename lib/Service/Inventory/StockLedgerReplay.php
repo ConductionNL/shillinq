@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Inventory;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Replays one product's stock at one location.
  *
@@ -201,7 +203,7 @@ final class StockLedgerReplay {
 		while ($left > 0 && $this->lots !== []) {
 			[$lotQuantity, $lotCost] = $this->lots[0];
 			$taken  = min($left, $lotQuantity);
-			$cents += (int)round($taken * $lotCost * 100);
+			$cents += Cents::of(amount: $taken * $lotCost);
 			$left  -= $taken;
 			if ($taken < $lotQuantity) {
 				$this->lots[0] = [($lotQuantity - $taken), $lotCost];
@@ -226,7 +228,7 @@ final class StockLedgerReplay {
 
 		$cents = 0;
 		foreach ($this->lots as [$lotQuantity, $lotCost]) {
-			$cents += (int)round($lotQuantity * $lotCost * 100);
+			$cents += Cents::of(amount: $lotQuantity * $lotCost);
 		}
 
 		return $cents;

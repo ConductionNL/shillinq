@@ -36,6 +36,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Service\TaxCalculationHelper
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

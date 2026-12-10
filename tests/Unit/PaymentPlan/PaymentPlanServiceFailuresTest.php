@@ -52,6 +52,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 #[CoversClass(PaymentPlanService::class)]
 #[UsesClass(PaymentPlanRefusedException::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class PaymentPlanServiceFailuresTest extends TestCase {
 	/**
 	 * The store.

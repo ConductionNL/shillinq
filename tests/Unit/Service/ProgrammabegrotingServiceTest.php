@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * @uses   \OCA\Shillinq\Service\ProgrammabegrotingExporter
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class ProgrammabegrotingServiceTest extends TestCase {
 

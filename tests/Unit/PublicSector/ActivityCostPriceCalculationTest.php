@@ -43,6 +43,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Service\SettingsService
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class ActivityCostPriceCalculationTest extends TestCase {
 

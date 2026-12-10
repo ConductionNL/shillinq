@@ -33,6 +33,7 @@ use RuntimeException;
  * Allocation rule edge cases.
  */
 #[CoversClass(EvaluateAllocationRulesAction::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class EvaluateAllocationRulesActionEdgeTest extends TestCase {
 
@@ -142,6 +143,28 @@ final class EvaluateAllocationRulesActionEdgeTest extends TestCase {
 		);
 
 	}//end testATransactionWithoutIdIsRefused()
+
+	/**
+	 * Without an active rule the transaction comes back unchanged and no line is written.
+	 *
+	 * @return void
+	 */
+	public function testNoActiveRuleReturnsTheTransactionUntouched(): void {
+		$action = $this->action([]);
+
+		$result = $action->execute(
+			new LifecycleActionContext(
+				objectData: self::TRANSACTION,
+				previousData: [],
+				parameters: [],
+				actionName: EvaluateAllocationRulesAction::class
+			)
+		);
+
+		self::assertSame(self::TRANSACTION, $result);
+		self::assertSame([], $this->store->savedOf('GLLine'));
+
+	}//end testNoActiveRuleReturnsTheTransactionUntouched()
 
 	/**
 	 * A fixed-amount rule books the amount off the source account and onto the project; a zero target adds no line.
@@ -264,4 +287,36 @@ final class EvaluateAllocationRulesActionEdgeTest extends TestCase {
 		self::assertSame([10, 11], array_column($added, 'lineNumber'));
 
 	}//end testRulesWithoutIdOrAlreadyAppliedAreSkipped()
+	/**
+	 * Rows rendered as entities are read through jsonSerialize(); a non-array rendering is dropped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreReadThroughJsonSerialize(): void {
+		$entity = new class {
+			public function jsonSerialize(): string {
+				return 'not-a-row';
+			}
+		};
+		$service = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$service->method('setRegister')->willReturnSelf();
+		$service->method('setSchema')->willReturnSelf();
+		$service->expects($this->atLeastOnce())->method('findAll')->willReturn([$entity]);
+		$service->expects($this->never())->method('saveObject');
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$action = new EvaluateAllocationRulesAction($service, $appConfig);
+
+		$result = $action->execute(
+			new LifecycleActionContext(
+				objectData: self::TRANSACTION,
+				previousData: [],
+				parameters: [],
+				actionName: EvaluateAllocationRulesAction::class
+			)
+		);
+
+		self::assertSame(self::TRANSACTION, $result);
+
+	}//end testEntityRowsAreReadThroughJsonSerialize()
 }//end class

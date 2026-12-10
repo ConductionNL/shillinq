@@ -37,6 +37,7 @@ use OCA\Shillinq\Standards\RuleEngine;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * The checks of one VAT return, with their verdicts.
@@ -182,8 +183,8 @@ class VatReturnCheckService {
 			'rates' => $rates,
 			'reverseChargeCodes' => $reverse,
 			'totals' => [
-				'collectedCents' => (int)round((float)($vatReturn['totalVATCollected'] ?? 0) * 100),
-				'paidCents' => (int)round((float)($vatReturn['totalVATPaid'] ?? 0) * 100),
+				'collectedCents' => Cents::of(amount: ($vatReturn['totalVATCollected'] ?? 0)),
+				'paidCents' => Cents::of(amount: ($vatReturn['totalVATPaid'] ?? 0)),
 			],
 			'drafts' => array_merge($drafts, $this->draftDocuments(administrationId: $administrationId, start: $start, end: $end)),
 			'returns' => $this->rows(schema: 'BtwAangifte', config: $filter),

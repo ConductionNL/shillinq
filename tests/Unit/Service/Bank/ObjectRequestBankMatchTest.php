@@ -89,6 +89,13 @@ final class ObjectRequestBankMatchTest extends TestCase {
 	private ?BankLineObjectRequestListener $listener = null;
 
 	/**
+	 * The logger shared by the listener and its services.
+	 *
+	 * @var LoggerInterface&\PHPUnit\Framework\MockObject\MockObject
+	 */
+	private $logger;
+
+	/**
 	 * The engine.
 	 *
 	 * @var LifecycleFaithfulTransitionEngine
@@ -161,7 +168,7 @@ final class ObjectRequestBankMatchTest extends TestCase {
 				default => $default,
 			}
 		);
-		$logger = $this->createMock(LoggerInterface::class);
+		$logger = $this->logger = $this->createMock(LoggerInterface::class);
 		$manual = new ManualMatchService(objectService: $this->store, transitions: $runner, registerLocation: $settings, logger: $logger);
 		$settlements = new PaymentSettlementService();
 		$resolver = $this->createStub(ListenerSchemaResolver::class);
@@ -502,4 +509,40 @@ final class ObjectRequestBankMatchTest extends TestCase {
 		self::assertMatchesRegularExpression('/ObjectCreatedEvent::class,\s*listener: BankLineObjectRequestListener::class/', $registration);
 		self::assertMatchesRegularExpression('/ObjectTransitionedEvent::class,\s*listener: BankLineObjectRequestListener::class/', $registration);
 	}//end testTheAppWiresTheListener()
+	/**
+	 * A new object of another schema, or a confirm of a non-match, is ignored.
+	 *
+	 * @return void
+	 */
+	public function testObjectsOfOtherSchemasAreIgnored(): void {
+		$this->given([self::request('pr-1', 'RF18LARP0001')]);
+		$this->logger->expects(self::never())->method('warning');
+
+		$other = new ObjectEntity();
+		$other->setUuid('x-1');
+		$other->setSchema('999');
+		$other->setObject(['status' => 'unmatched', 'amount' => 10.0, 'remittanceInfo' => 'RF18LARP0001', 'matchType' => 'payment-request']);
+		$this->listener->handle(new ObjectCreatedEvent($other));
+		$this->listener->handle(new ObjectTransitionedEvent(object: $other, move: new TransitionMove(action: 'confirm', from: 'proposed', to: 'confirmed'), scope: new RegisterSchemaRef(register: 'shillinq', schema: 'Other'), actor: new TransitionActor(userId: 'bookkeeper')));
+
+		self::assertSame([], $this->saved);
+	}//end testObjectsOfOtherSchemasAreIgnored()
+
+	/**
+	 * A failure while matching is logged as a warning and never escapes the listener.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsLoggedAndSwallowed(): void {
+		$this->given([]);
+		$entity = $this->getMockBuilder(ObjectEntity::class)->onlyMethods(['getObject', 'getSchema'])->getMock();
+		$entity->method('getSchema')->willReturn(self::SCHEMA_IDS['BankStatementLine']);
+		$entity->method('getObject')->willThrowException(new \RuntimeException('store offline'));
+		$this->logger->expects(self::once())->method('warning')
+			->with('BankLineObjectRequestListener: object request not matched or settled', ['exception' => 'store offline']);
+
+		$this->listener->handle(new ObjectCreatedEvent($entity));
+
+		self::assertSame([], $this->saved);
+	}//end testAFailureIsLoggedAndSwallowed()
 }//end class

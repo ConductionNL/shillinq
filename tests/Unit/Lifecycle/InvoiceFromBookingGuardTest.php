@@ -485,4 +485,28 @@ class InvoiceFromBookingGuardTest extends TestCase {
 		$this->assertFalse($this->guard->canComplete('ord-1001', $this->order(['depositAmount' => null])));
 
 	}//end testCanCompleteFailsClosedOnException()
+	/**
+	 * Without an explicit amount, a deposit that is not linked or not authorised credits nothing.
+	 *
+	 * @return void
+	 */
+	public function testResolveDepositCreditZeroWithoutAnAuthorisedLinkedDeposit(): void {
+		$pending = ['state' => 'pending'] + $this->authorizedDeposit();
+		$this->withObjectService($this->buildObjectServiceStub(['DepositPayment' => [$pending]]));
+
+		$this->assertSame(0, $this->guard->resolveDepositCreditCents($this->order(['depositAmount' => null, 'depositPaymentId' => ''])));
+		$this->assertSame(0, $this->guard->resolveDepositCreditCents($this->order(['depositAmount' => 0])));
+		$this->assertSame(0, $this->guard->resolveDepositCreditCents($this->order(['depositAmount' => null, 'depositPaymentId' => 'dp-unknown'])));
+
+	}//end testResolveDepositCreditZeroWithoutAnAuthorisedLinkedDeposit()
+
+	/**
+	 * A negative payment term falls back to the default 14 days.
+	 *
+	 * @return void
+	 */
+	public function testComputeDueDateIgnoresANegativeTerm(): void {
+		$this->assertSame('2026-06-29', $this->guard->computeDueDate('2026-06-15', $this->order(['paymentTermsDays' => -5])));
+
+	}//end testComputeDueDateIgnoresANegativeTerm()
 }//end class

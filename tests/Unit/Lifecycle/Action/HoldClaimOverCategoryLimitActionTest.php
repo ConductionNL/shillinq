@@ -42,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(HoldClaimOverCategoryLimitAction::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class HoldClaimOverCategoryLimitActionTest extends TestCase {
 	/**
 	 * A EUR 210 hotel night over the EUR 150 limit holds the claim and shows

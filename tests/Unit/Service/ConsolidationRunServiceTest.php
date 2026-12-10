@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConsolidationMappingService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ConsolidationRunServiceTest extends TestCase {
 
 	/**
@@ -90,13 +91,32 @@ final class ConsolidationRunServiceTest extends TestCase {
 	private string $schema = '';
 
 	/**
+	 * The configured register slug.
+	 *
+	 * @var string
+	 */
+	private string $registerSetting = 'books';
+
+	/**
+	 * Registers the object service was pointed at, in order.
+	 *
+	 * @var list<string>
+	 */
+	private array $registers = [];
+
+	/**
 	 * Build the service over the in-memory store.
 	 *
 	 * @return ConsolidationRunService
 	 */
 	private function service(): ConsolidationRunService {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
-		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setRegister')->willReturnCallback(
+			function (string|int $register) use ($objectService): ObjectServiceInterface {
+				$this->registers[] = (string)$register;
+				return $objectService;
+			}
+		);
 		$objectService->method('setSchema')->willReturnCallback(
 			function (string|int $schema) use ($objectService): ObjectServiceInterface {
 				$this->schema = (string)$schema;
@@ -135,7 +155,7 @@ final class ConsolidationRunServiceTest extends TestCase {
 		);
 
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('books');
+		$config->method('getValueString')->willReturn($this->registerSetting);
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($objectService);
 		$logger = $this->createStub(LoggerInterface::class);
@@ -315,6 +335,25 @@ final class ConsolidationRunServiceTest extends TestCase {
 		self::assertSame(1200.1, $outcome['totalAssets']);
 		self::assertSame('cp-2', $this->saved(schema: 'ConsolidatedBalance')[1]['consolidationPeriodId']);
 	}//end testAProportionalMemberCountsByItsShare()
+
+	/**
+	 * A blank register setting runs against the shillinq register, never the empty one.
+	 *
+	 * @return void
+	 */
+	public function testABlankRegisterSettingFallsBackToShillinq(): void {
+		$this->seedGroup();
+		$this->registerSetting = '';
+
+		$outcome = $this->service()->run(
+			period: ['id' => 'cp-1', 'consolidationGroupId' => 'g-1', 'periodStart' => '2026-10-01', 'periodEnd' => '2026-10-31'],
+			asOf: new DateTimeImmutable('2026-11-05T10:00:00+00:00')
+		);
+
+		self::assertSame(688000.0, $outcome['totalAssets']);
+		self::assertContains('shillinq', $this->registers);
+		self::assertNotContains('', $this->registers);
+	}//end testABlankRegisterSettingFallsBackToShillinq()
 
 	/**
 	 * A final report is not run again, and nothing is written.

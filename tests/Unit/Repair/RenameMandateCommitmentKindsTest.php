@@ -532,4 +532,17 @@ final class RenameMandateCommitmentKindsTest extends TestCase {
 		);
 
 	}//end testRegisteredAfterRenameDutchValues()
+
+	/**
+	 * The step names what it translates.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertSame(
+			'Shillinq: translate the Dutch kinds inside Mandate.kind_commitment',
+			(new RenameMandateCommitmentKinds($this->db, $this->logger))->getName()
+		);
+
+	}//end testTheStepNamesItself()
 }//end class

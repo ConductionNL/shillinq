@@ -27,6 +27,7 @@ use PHPUnit\Framework\TestCase;
  * The periodic rate prorates the annual IBR and never divides by zero periods.
  *
  * @covers \OCA\Shillinq\Service\LeaseAmortizationCalculator
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class LeaseAmortizationCalculatorTest extends TestCase {
 
@@ -55,4 +56,69 @@ final class LeaseAmortizationCalculatorTest extends TestCase {
 		self::assertSame(0.0, $calculator->periodicRate(annualIbrPercent: 4.0, paymentFrequency: 'never'));
 
 	}//end testZeroPeriodsPerYearYieldsZeroRate()
+	/**
+	 * Zero periods or a zero payment have no present value.
+	 *
+	 * @return void
+	 */
+	public function testPresentValueOfNothingIsZero(): void {
+		$calculator = new LeaseAmortizationCalculator();
+
+		self::assertSame(0.0, $calculator->presentValue(paymentAmount: 100.0, periods: 0, periodicRate: 0.01));
+		self::assertSame(0.0, $calculator->presentValue(paymentAmount: 0.0, periods: 12, periodicRate: 0.01));
+
+	}//end testPresentValueOfNothingIsZero()
+
+	/**
+	 * A zero amount discounts to zero; no rate or no time leaves the amount undiscounted.
+	 *
+	 * @return void
+	 */
+	public function testDiscountToPresentEdges(): void {
+		$calculator = new LeaseAmortizationCalculator();
+
+		self::assertSame(0.0, $calculator->discountToPresent(amount: 0.0, annualRate: 5.0, years: 3.0));
+		self::assertSame(1234.57, $calculator->discountToPresent(amount: 1234.567, annualRate: 0.0, years: 3.0));
+		self::assertSame(1234.57, $calculator->discountToPresent(amount: 1234.567, annualRate: 5.0, years: 0.0));
+
+	}//end testDiscountToPresentEdges()
+
+	/**
+	 * A lease without a term has no schedule; reasonably-certain extensions lengthen it.
+	 *
+	 * @return void
+	 */
+	public function testScheduleLengthAndEmptySchedule(): void {
+		$calculator = new LeaseAmortizationCalculator();
+
+		self::assertSame(0, $calculator->scheduleLength(['nonCancellableTermMonths' => 0]));
+		self::assertSame([], $calculator->buildSchedule(['nonCancellableTermMonths' => 0, 'basePaymentAmount' => 100]));
+		self::assertSame(
+			8,
+			$calculator->scheduleLength(
+				[
+					'nonCancellableTermMonths' => 12,
+					'paymentFrequency' => 'quarterly',
+					'extensionOptions' => [
+						['exerciseLikelihood' => 'reasonably-certain', 'months' => 12],
+						['exerciseLikelihood' => 'unlikely', 'months' => 24],
+					],
+				]
+			)
+		);
+
+	}//end testScheduleLengthAndEmptySchedule()
+
+	/**
+	 * Straight-line over no periods charges nothing.
+	 *
+	 * @return void
+	 */
+	public function testStraightLineOverNoPeriodsIsZero(): void {
+		$calculator = new LeaseAmortizationCalculator();
+
+		self::assertSame(0, $calculator->straightLinePerPeriodCents(totalCents: 1000, periods: 0));
+		self::assertSame(333, $calculator->straightLinePerPeriodCents(totalCents: 1000, periods: 3));
+
+	}//end testStraightLineOverNoPeriodsIsZero()
 }//end class

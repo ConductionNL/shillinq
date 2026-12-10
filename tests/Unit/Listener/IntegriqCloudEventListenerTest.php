@@ -223,7 +223,7 @@ final class IntegriqCloudEventListenerTest extends TestCase {
 	 *
 	 * @return ObjectCreatedEvent
 	 */
-	private function cloudEvent(string $type, array $data, string $register = '7', string $schema = '4101'): ObjectCreatedEvent {
+	private function cloudEvent(string $type, mixed $data, string $register = '7', string $schema = '4101'): ObjectCreatedEvent {
 		$entity = new ObjectEntity();
 		$entity->setRegister($register);
 		$entity->setSchema($schema);
@@ -431,4 +431,21 @@ final class IntegriqCloudEventListenerTest extends TestCase {
 
 		self::assertSame([], $this->store->dump(schema: 'ProviderPayout'));
 	}//end testOnlyASettlementInIntegriqsEventSchemaIsKept()
+
+	/**
+	 * An inbound document or settlement CloudEvent whose data is not an object reaches neither the intake nor the payouts.
+	 *
+	 * @return void
+	 */
+	public function testCloudEventsWithoutObjectDataAreSkipped(): void {
+		$intake = $this->createMock(SelfBilledInvoiceIntake::class);
+		$intake->expects(self::never())->method('receive');
+
+		$listener = $this->listener(intake: $intake);
+		$listener->handle($this->cloudEvent(type: IntegriqCloudEventListener::TYPE_PEPPOL_INBOUND, data: 'sb-2026-00042.xml'));
+		$listener->handle($this->cloudEvent(type: 'nl.conduction.payment.settlement', data: null));
+
+		self::assertSame([], $this->store->dump(schema: 'ProviderPayout'));
+		self::assertSame('pending', $this->stored(schema: 'PaymentRequest', id: 'pr-1')['state']);
+	}//end testCloudEventsWithoutObjectDataAreSkipped()
 }//end class

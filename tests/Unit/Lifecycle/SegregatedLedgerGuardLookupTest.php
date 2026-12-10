@@ -35,6 +35,7 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Lifecycle\SegregatedLedgerGuard
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class SegregatedLedgerGuardLookupTest extends TestCase {
 

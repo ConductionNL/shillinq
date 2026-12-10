@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for ReserveBalances' edge cases.
  */
 #[CoversClass(ReserveBalances::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ReserveBalancesEdgeTest extends TestCase {
 
 	/**

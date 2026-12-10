@@ -30,6 +30,7 @@ namespace OCA\Shillinq\PaymentPlan;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Shillinq\Kernel\Contracts\PaymentPlanScheduleInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pure schedule arithmetic, in cents.
@@ -60,7 +61,7 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
 	public function build(float $total, string $frequency, string $firstDueDate, ?int $count, ?float $amount): array {
-		$totalCents = (int)round($total * 100);
+		$totalCents = Cents::of(amount: $total);
 		if ($totalCents <= 0) {
 			throw new InvalidArgumentException('The plan total must be above zero.');
 		}
@@ -101,10 +102,10 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 
 		$sum = 0;
 		foreach ($amounts as $amount) {
-			$sum += (int)round((float)$amount * 100);
+			$sum += Cents::of(amount: $amount);
 		}
 
-		return $sum === (int)round($total * 100);
+		return $sum === Cents::of(amount: $total);
 
 	}//end balances()
 
@@ -128,7 +129,7 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 			return $amounts;
 		}
 
-		$amountCents = (int)round((float)$amount * 100);
+		$amountCents = Cents::of(amount: $amount);
 		if ($amountCents <= 0) {
 			throw new InvalidArgumentException('Choose a number of instalments or an instalment amount.');
 		}
