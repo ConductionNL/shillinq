@@ -452,23 +452,23 @@ final class SettingsServiceSeedingTest extends TestCase {
 
 		self::assertTrue($first['success']);
 		self::assertSame('WMO commercial activities seeded.', $first['message']);
-		self::assertSame(6, $first['seeded']);
+		self::assertSame(expected: 6, actual: $first['seeded']);
 		self::assertSame(0, $first['skipped']);
 
 		// Every shipped seed file is read: the sport facilities and the ABB besluit included.
 		$activities = $this->savedOn(os: $os, schema: 'CommercialActivity');
 		self::assertSame(
-			['MO-SP-014', 'MO-SP-015', 'MO-SP-016', 'MO-WS-SLIBRUIM-01'],
-			array_column($activities, 'code')
+			expected: ['MO-SP-014', 'MO-SP-015', 'MO-SP-016', 'MO-WS-SLIBRUIM-01'],
+			actual: array_column($activities, 'code')
 		);
 		foreach ($activities as $activity) {
-			self::assertSame('ADM-007', $activity['administrationId']);
-			self::assertArrayNotHasKey('_meta', $activity);
+			self::assertSame(expected: 'ADM-007', actual: $activity['administrationId']);
+			self::assertArrayNotHasKey(key: '_meta', array: $activity);
 		}
 
 		$besluiten = $this->savedOn(os: $os, schema: 'AlgemeenBelangBesluit');
-		self::assertSame(['Raadsbesluit 2023-184'], array_column($besluiten, 'reference'));
-		self::assertSame('ADM-007', $besluiten[0]['administrationId']);
+		self::assertSame(expected: ['Raadsbesluit 2023-184'], actual: array_column($besluiten, 'reference'));
+		self::assertSame(expected: 'ADM-007', actual: $besluiten[0]['administrationId']);
 
 		$ikp = $this->savedOn(os: $os, schema: 'IntegralCostPrice');
 		self::assertCount(1, $ikp);
@@ -477,8 +477,8 @@ final class SettingsServiceSeedingTest extends TestCase {
 
 		$second = $service->seedWmoCommercialActivities(administrationId: 'ADM-007');
 		self::assertSame(0, $second['seeded']);
-		self::assertSame(6, $second['skipped']);
-		self::assertCount(6, $os->saved);
+		self::assertSame(expected: 6, actual: $second['skipped']);
+		self::assertCount(expectedCount: 6, haystack: $os->saved);
 
 	}//end testWmoSeedIsIdempotent()
 
