@@ -300,6 +300,22 @@ final class PurchaseOrderPeppolTransmissionTest extends TestCase {
 	}//end testARejectionWithoutDetailGetsADefaultReason()
 
 	/**
+	 * Without a lifecycle engine a delivered order cannot be moved to sent, and says so.
+	 *
+	 * @return void
+	 */
+	public function testADeliveryWithoutALifecycleEngineIsRefused(): void {
+		$po = array_merge($this->approvedPo(), ['dispatchChannel' => 'peppol', 'dispatchStatus' => 'pending']);
+		$saved = [];
+		$service = $this->buildService(data: ['PurchaseOrder' => [$po]], saved: $saved, adapter: $this->stubAdapter(participant: null, failOnSubmit: true), mailer: $this->stubMailer(), withoutRunner: true);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Purchase order cannot be sent: no lifecycle engine');
+		$service->applyPeppolDeliveryStatus(purchaseOrderId: 'po-1', status: 'delivered', detail: '');
+
+	}//end testADeliveryWithoutALifecycleEngineIsRefused()
+
+	/**
 	 * A status for an order without a Peppol dispatch, an unknown order or an
 	 * in-between status changes nothing.
 	 *
@@ -549,6 +565,7 @@ final class PurchaseOrderPeppolTransmissionTest extends TestCase {
 		PurchaseOrderMailerInterface $mailer,
 		array $accessibleAdministrations = ['adm-1'],
 		?ObjectTransitionRunner $runner = null,
+		bool $withoutRunner = false,
 	): PurchaseOrderService {
 		$stub = new class($data, $saved) {
 
@@ -716,7 +733,7 @@ final class PurchaseOrderPeppolTransmissionTest extends TestCase {
 			purchaseOrderMailer: $mailer,
 			peppolMapper: new PeppolBisOrderMapper(),
 			objectService: new DuckObjectServiceAdapter($stub),
-			transitionRunner: ($runner ?? $this->recordingRunner(stub: $stub)),
+			transitionRunner: ($withoutRunner === true ? null : ($runner ?? $this->recordingRunner(stub: $stub))),
 		);
 
 	}//end buildService()
