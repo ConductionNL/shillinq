@@ -220,6 +220,21 @@ final class PointOfSalePaymentServiceTest extends TestCase {
 	}//end testWithoutARegisteredDeviceNothingIsAsked()
 
 	/**
+	 * No user has no device; a device without a device id is passed over for
+	 * the next one; the administration's own device beats a general one.
+	 *
+	 * @return void
+	 */
+	public function testDeviceOfSkipsDevicesWithoutAnId(): void {
+		$service = $this->service(devices: [self::device(deviceId: '  ', administrationId: 'THV'), self::device(deviceId: 'term_all'), self::device(deviceId: 'term_thv', administrationId: 'THV')]);
+
+		$this->assertNull($service->deviceOf(userId: ' ', administrationId: 'THV'));
+		$this->assertSame('term_thv', $service->deviceOf(userId: 'anna', administrationId: 'THV')['deviceId']);
+		$this->assertSame('term_all', $service->deviceOf(userId: 'anna', administrationId: 'OTHER')['deviceId']);
+		$this->assertNull($this->service(devices: [self::device(deviceId: '')])->deviceOf(userId: 'anna', administrationId: 'THV'));
+	}//end testDeviceOfSkipsDevicesWithoutAnId()
+
+	/**
 	 * A dormant provider, a paid invoice, and a caller without the action are refused before anything is asked.
 	 *
 	 * @return void

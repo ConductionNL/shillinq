@@ -164,4 +164,22 @@ final class CbcrCorrectionServiceTest extends TestCase {
 			$this->assertSame([], $store->saved);
 		}
 	}//end testOnlyAFiledReportCanBeCorrected()
+
+	/**
+	 * A blank register setting still writes the correction to the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testABlankRegisterSettingFallsBackToShillinq(): void {
+		$store     = new InMemoryObjectServiceStub(['CbcrReturn' => [self::SUBMITTED]]);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
+
+		$result = (new CbcrCorrectionService($store, $appConfig, $l10n))->createCorrection(self::SUBMITTED);
+
+		$this->assertTrue($result['created']);
+		$this->assertSame('shillinq', $store->getCurrentRegisterEntity()?->getSlug());
+	}//end testABlankRegisterSettingFallsBackToShillinq()
 }//end class

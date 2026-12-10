@@ -749,4 +749,129 @@ class WidgetServiceTest extends TestCase {
 		};
 
 	}//end buildObjectService()
+
+	/**
+	 * A WidgetService over the given container and logger.
+	 *
+	 * @param ContainerInterface $container The container.
+	 * @param LoggerInterface    $logger    The logger.
+	 *
+	 * @return WidgetService
+	 */
+	private function serviceWith(ContainerInterface $container, LoggerInterface $logger): WidgetService {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+
+		return new WidgetService(container: $container, appConfig: $appConfig, slotService: $this->slotService, logger: $logger);
+	}//end serviceWith()
+
+	/**
+	 * Without an ObjectService there are no public services and nothing is bookable; the outage is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnObjectServiceNothingIsListedOrBookable(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no openregister'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::exactly(2))->method('warning')->with('WidgetService: ObjectService unavailable', ['exception' => 'no openregister']);
+		$service = $this->serviceWith($container, $logger);
+
+		self::assertSame([], $service->listPublicServices('salon-demo'));
+		self::assertFalse($service->isPubliclyBookable('svc-001', 'salon-demo'));
+	}//end testWithoutAnObjectServiceNothingIsListedOrBookable()
+
+	/**
+	 * A failing service lookup lists none and logs the error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingServiceLookupListsNone(): void {
+		$objectService = new class {
+			/**
+			 * Fluent register.
+			 *
+			 * @param string $register The register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema.
+			 *
+			 * @param string $schema The schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Always fails.
+			 *
+			 * @param array<string,mixed> $config The query.
+			 * @param bool                $_rbac  RBAC.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true): array {
+				throw new \RuntimeException('db down');
+			}//end findAll()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('WidgetService: service lookup failed', ['exception' => 'db down']);
+
+		self::assertSame([], $this->serviceWith($container, $logger)->listPublicServices('salon-demo'));
+	}//end testAFailingServiceLookupListsNone()
+
+	/**
+	 * Unreadable and non-public rows are left out of the public list.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableAndNonPublicRowsAreNotListed(): void {
+		$public        = ['@self' => ['slug' => 'cut'], 'name' => 'Cut', 'isPublic' => true];
+		$objectService = $this->buildObjectService(services: ['junk', ['name' => 'Secret', 'isPublic' => false], $public], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+
+		$list = $this->service->listPublicServices('salon-demo');
+
+		self::assertCount(1, $list);
+		self::assertSame('cut', $list[0]['serviceSlug']);
+	}//end testUnreadableAndNonPublicRowsAreNotListed()
+
+	/**
+	 * A container without a withdrawal link signer books without a link.
+	 *
+	 * @return void
+	 */
+	public function testABookingWithoutASignerCarriesNoLink(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
+		);
+		$this->offerCanonicalSlot();
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($objectService): object {
+				if ($id === WithdrawalLinkService::class) {
+					throw new \RuntimeException('no signer');
+				}
+
+				return $objectService;
+			}
+		);
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame('apt-new', $result['appointmentId'] ?? null);
+		self::assertArrayNotHasKey(key: 'withdrawalLink', array: $result);
+		self::assertArrayNotHasKey(key: 'withdrawalLastDay', array: $result);
+	}//end testABookingWithoutASignerCarriesNoLink()
 }//end class

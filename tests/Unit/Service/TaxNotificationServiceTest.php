@@ -287,4 +287,38 @@ final class TaxNotificationServiceTest extends TestCase {
 		};
 
 	}//end buildObjectServiceStub()
+
+	/**
+	 * A deadline without a date, or with an unreadable one, has no reminder window.
+	 *
+	 * @return void
+	 */
+	public function testReminderWindowNeedsAReadableDate(): void {
+		$today = new \DateTimeImmutable('2025-04-13');
+
+		self::assertNull($this->service->reminderWindow([], $today));
+		self::assertNull($this->service->reminderWindow(['deadlineDate' => 'not a date'], $today));
+	}//end testReminderWindowNeedsAReadableDate()
+
+	/**
+	 * A due deadline without a slug or id sends nothing; a failing notify is logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAnUnaddressableDeadlineSendsNothingAndAFailedNotifyIsLogged(): void {
+		$deadlines = [
+			['deadlineDate' => '2025-04-20', 'status' => 'pending'],
+			['id' => 'dl-2', 'deadlineDate' => '2025-04-20', 'deadlineType' => 'filing', 'status' => 'pending'],
+		];
+		$this->service = $this->buildService($this->buildObjectServiceStub($deadlines));
+		$this->notificationMgr->expects($this->once())->method('createNotification')->willThrowException(new \RuntimeException('no notifier'));
+		$this->notificationMgr->expects($this->never())->method('notify');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'TaxNotificationService: failed to dispatch deadline reminder',
+			['objectId' => 'dl-2', 'exception' => 'no notifier']
+		);
+
+		// Neither reminder reached anyone, so none is counted (cov-unit-5 NOTE item 3: this used to say 2).
+		self::assertSame(0, $this->service->dispatchDueReminders(new \DateTimeImmutable('2025-04-13')));
+	}//end testAnUnaddressableDeadlineSendsNothingAndAFailedNotifyIsLogged()
 }//end class

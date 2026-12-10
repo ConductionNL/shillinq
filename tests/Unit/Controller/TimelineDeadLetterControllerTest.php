@@ -368,6 +368,49 @@ final class TimelineDeadLetterControllerTest extends TestCase {
 
 	}//end testRetryUnknownIdReturns404()
 
+	/**
+	 * The id and payload helpers read nothing out of values that carry none,
+	 * and saveDead() keeps the caller's id when the row's own id is empty.
+	 *
+	 * @return void
+	 */
+	public function testHelpersFallBackWhenAValueCarriesNoIdOrPayload(): void {
+		$store = [];
+		$saves = [];
+		$added = [];
+		$objectService = $this->objectService($store, $saves);
+		$controller = $this->controller(objectService: $objectService, jobList: $this->jobList($added));
+		$call = static fn (string $name, mixed ...$args): mixed => (new \ReflectionMethod($controller, $name))->invoke($controller, ...$args);
+
+		self::assertNull($call('extractId', 42));
+		self::assertNull($call('extractId', new class {
+
+			/**
+			 * Empty id.
+			 *
+			 * @return string
+			 */
+			public function getId(): string {
+				return '';
+			}
+		}));
+		self::assertNull($call('toArray', 'scalar'));
+		self::assertNull($call('innerObjectOf', new class {
+
+			/**
+			 * Not an array.
+			 *
+			 * @return string
+			 */
+			public function getObject(): string {
+				return 'nope';
+			}
+		}));
+
+		self::assertSame('dl-9', $call('saveDead', $objectService, 'shillinq', ['id' => ''], 'dl-9'));
+		self::assertSame(['schema' => 'TimelineDeadLetter', 'object' => ['id' => '']], $saves[0]);
+	}//end testHelpersFallBackWhenAValueCarriesNoIdOrPayload()
+
 }//end class
 
 /**

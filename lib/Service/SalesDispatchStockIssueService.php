@@ -627,7 +627,7 @@ class SalesDispatchStockIssueService implements SalesDispatchStockIssueServiceIn
 		$fallback = $objectService
 			->setRegister($this->register())
 			->setSchema('StockMove')
-			->updateObject(id: $moveId, object: $move, register: $this->register(), schema: 'StockMove');
+			->updateObject($moveId, $move);
 
 		return $this->asArray(row: $fallback);
 	}//end postIssueMove()

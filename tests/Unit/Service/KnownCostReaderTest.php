@@ -341,4 +341,56 @@ final class KnownCostReaderTest extends TestCase {
 		self::assertSame([2026 => 'ab-slug', 2029 => 'ab-2029'], $context['annualBudgetIdByYear']);
 
 	}//end testIndexesOverEdgeData()
+
+	/**
+	 * A failing query is logged and reads as no rows; an entity row is read
+	 * through getObject(), and anything else is skipped.
+	 *
+	 * @return void
+	 */
+	public function testFailingQueriesAndOddRowsAreTolerated(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$entity = new class {
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function getObject(): array {
+				return ['id' => 'rec-1', 'administrationId' => 'adm-1'];
+			}
+		};
+		$empty = new class {
+			/**
+			 * @return mixed
+			 */
+			public function getObject(): mixed {
+				return null;
+			}
+		};
+		$schema = '';
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnCallback(
+			static function (string $slug) use (&$schema, $objects) {
+				$schema = $slug;
+				return $objects;
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			static function () use (&$schema, $entity, $empty): array {
+				if ($schema === 'Account') {
+					throw new \RuntimeException('index offline');
+				}
+
+				return [$entity, $empty, 'scalar'];
+			}
+		);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('KnownCostReader: failed to query OpenRegister', ['schema' => 'Account', 'exception' => 'index offline']);
+
+		$context = (new KnownCostReader(appConfig: $appConfig, logger: $logger, objectService: $objects))->loadContext('adm-1');
+
+		self::assertSame([['id' => 'rec-1', 'administrationId' => 'adm-1']], $context['recurring']);
+		self::assertSame([], $context['ledgerGroupIdByAccount']);
+	}//end testFailingQueriesAndOddRowsAreTolerated()
 }//end class

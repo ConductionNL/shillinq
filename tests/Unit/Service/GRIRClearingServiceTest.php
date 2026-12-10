@@ -820,4 +820,44 @@ final class GRIRClearingServiceTest extends TestCase {
 		self::assertFalse($result['posted']);
 
 	}//end testSettleGRIRForMatchedInvoiceReturnsUnpostedWhenNoApprovedMatchExists()
+	/**
+	 * A negative VAT leg leaves the settlement lines unbalanced (DR excl,
+	 * CR excl+vat): the balance invariant refuses before anything is
+	 * persisted.
+	 *
+	 * @return void
+	 */
+	public function testSettleGRIRPostingRefusesUnbalancedLines(): void {
+		$os = new InMemoryObjectService();
+		$os->seed(
+			'SupplierInvoice',
+			[
+				[
+					'id' => 'inv-neg',
+					'administrationId' => 'adm-1',
+					'totalExclVat' => 10000,
+					'totalVat' => -2100,
+					'totalInclVat' => 7900,
+				],
+			]
+		);
+
+		$service = $this->makeService(os: $os, config: ['register' => 'shillinq']);
+
+		try {
+			$service->settleGRIRPosting(
+				administrationId: 'adm-1',
+				threeWayMatch: ['id' => 'm-neg', 'invoiceId' => 'inv-neg', 'matchedPoLineIds' => []]
+			);
+			self::fail('Expected the balance invariant to refuse');
+		} catch (\RuntimeException $e) {
+			self::assertSame(
+				'GRIRClearingService: GL balance invariant failed (debit=10000 credit=7900)',
+				$e->getMessage()
+			);
+		}
+
+		self::assertCount(0, $os->setSchema('GLTransaction')->findAll());
+
+	}//end testSettleGRIRPostingRefusesUnbalancedLines()
 }//end class

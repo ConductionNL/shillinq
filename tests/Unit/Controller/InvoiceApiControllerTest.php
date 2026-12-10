@@ -122,6 +122,13 @@ final class InvoiceApiControllerTest extends TestCase {
 	private ?string $activeAdministrationId = 'adm-1';
 
 	/**
+	 * When set, building the administration context throws this.
+	 *
+	 * @var \Throwable|null
+	 */
+	private ?\Throwable $contextFailure = null;
+
+	/**
 	 * The controller under test.
 	 *
 	 * @var InvoiceApiController
@@ -154,7 +161,13 @@ final class InvoiceApiControllerTest extends TestCase {
 			}
 		);
 		$this->administrationContext->method('buildContext')->willReturnCallback(
-			fn (): array => ['activeAdministrationId' => $this->activeAdministrationId]
+			function (): array {
+				if ($this->contextFailure !== null) {
+					throw $this->contextFailure;
+				}
+
+				return ['activeAdministrationId' => $this->activeAdministrationId];
+			}
 		);
 
 		$this->objectService->method('setRegister')->willReturnSelf();
@@ -750,4 +763,44 @@ final class InvoiceApiControllerTest extends TestCase {
 			self::assertSame(403, $response->getStatus(), $endpoint . ' refuses a caller without an administration.');
 		}
 	}//end testACallerWithoutAnAdministrationIsRefusedEverywhere()
+
+	/**
+	 * show() and post() refuse an anonymous caller with 401 before reading anything.
+	 *
+	 * @return void
+	 */
+	public function testShowAndPostAnonymousReturn401(): void {
+		$this->user = null;
+		$this->objectService->expects(self::never())->method('find');
+		$this->service->expects(self::never())->method('postInvoice');
+
+		$show = $this->controller->show('inv-1');
+		$post = $this->controller->post('inv-1');
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $show->getStatus());
+		self::assertSame(['error' => 'Not logged in'], $show->getData());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $post->getStatus());
+		self::assertSame(['error' => 'Not logged in'], $post->getData());
+
+	}//end testShowAndPostAnonymousReturn401()
+
+	/**
+	 * A failing administration context is logged and treated as "no
+	 * administration": 403, nothing is read.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAdministrationContextIsLoggedAndRefused(): void {
+		$this->contextFailure = new \RuntimeException('membership store down');
+		$this->objectService->expects(self::never())->method('findAll');
+		$this->logger->expects(self::once())->method('error')->with(
+			'InvoiceApiController: administration context failed: membership store down'
+		);
+
+		$response = $this->controller->index();
+
+		self::assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		self::assertSame('invoice-no-administration', $response->getData()['error']);
+
+	}//end testAFailingAdministrationContextIsLoggedAndRefused()
 }//end class

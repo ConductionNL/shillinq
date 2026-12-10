@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle\Action;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
 use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
@@ -142,7 +143,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 				$unit = ($amount / max(1, (int)($receipt['nights'] ?? 1)));
 			}
 
-			if ((int)round($unit * 100) <= (int)round($limit['limit'] * 100)) {
+			if (Cents::of(amount: $unit) <= Cents::of(amount: $limit['limit'])) {
 				continue;
 			}
 

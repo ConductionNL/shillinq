@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * The pure valuation arithmetic of InventoryValuationReportService: replay a
  * move list under FIFO or moving average, and bucket FIFO lots by age.
@@ -188,7 +190,7 @@ final class StockMoveReplay {
 
 		return [
 			'quantity' => $state['quantity'],
-			'totalValueCents' => (int)round(($state['quantity'] * $state['averageCost']) * 100),
+			'totalValueCents' => Cents::of(amount: $state['quantity'] * $state['averageCost']),
 			'lots' => [],
 		];
 	}//end replayAverage()
@@ -231,6 +233,6 @@ final class StockMoveReplay {
 	 * @return int
 	 */
 	private function lotCents(array $lot): int {
-		return (int)round(((float)$lot['quantity']) * ((float)$lot['unitCost']) * 100);
+		return Cents::of(amount: ((float)$lot['quantity']) * ((float)$lot['unitCost']));
 	}//end lotCents()
 }//end class

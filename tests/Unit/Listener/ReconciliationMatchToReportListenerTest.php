@@ -195,4 +195,18 @@ final class ReconciliationMatchToReportListenerTest extends TestCase {
 
 		self::assertContains(needle: ['info', 'ReconciliationMatchToReportListener: T4 fields stamped'], haystack: $this->records);
 	}//end testASchemaEntityWithAMagicSlugIsMatched()
+	/**
+	 * An event that carries no object is ignored: nothing is read, written or logged.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnObjectIsIgnored(): void {
+		$listener = $this->listener();
+		$this->objects->expects(self::never())->method('updateObject');
+		$this->objects->expects(self::never())->method('find');
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertSame([], $this->records);
+	}//end testAnEventWithoutAnObjectIsIgnored()
 }//end class

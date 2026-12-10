@@ -58,6 +58,7 @@ use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Per REQ-SM-004 reservation CAS + REQ-SM-005 stock-ledger commit.
@@ -594,7 +595,7 @@ class StockReservationGuard {
 			return ($value * 100);
 		}
 
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 	}//end cents()
 
 	/**

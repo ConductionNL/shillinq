@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Service\PublicSector;
 
 use DomainException;
 use OCA\Shillinq\Kernel\Contracts\ReserveBalancesInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Balances, the multi-year overview and the booking of reserve mutations.
@@ -441,7 +442,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * @return int
 	 */
 	private static function cents(float $amount): int {
-		return (int)round($amount * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 

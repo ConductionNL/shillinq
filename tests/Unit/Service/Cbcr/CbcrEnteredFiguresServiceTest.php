@@ -282,4 +282,43 @@ final class CbcrEnteredFiguresServiceTest extends TestCase {
 		self::assertSame(31000000.0, $stored['tangibleAssetsOtherThanCash']);
 		self::assertSame(210, $stored['numberOfEmployees']);
 	}//end testAParsedFileIsStoredAsImported()
-}//end class
+
+	/**
+	 * A blank register setting falls back to the 'shillinq' register for both the lookup and the save.
+	 *
+	 * @return void
+	 */
+	public function testABlankRegisterSettingFallsBackToShillinq(): void {
+		$store = new class(['CbcrEntityFigures' => []]) extends InMemoryObjectServiceStub {
+			/** @var list<string> */
+			public array $registers = [];
+
+			/**
+			 * Record the register, then scope as usual.
+			 *
+			 * @param string|int $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string|int $register): static {
+				$this->registers[] = (string)$register;
+				return parent::setRegister($register);
+			}
+		};
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnArgument(0);
+
+		$stored = (new CbcrEnteredFiguresService($store, $appConfig, $l10n))->enter(
+			self::GMBH,
+			2026,
+			self::FIGURES + ['currency' => 'EUR'],
+			'entered',
+			new DateTimeImmutable('2027-03-01T10:00:00+00:00')
+		);
+
+		self::assertSame('ge-gmbh', $stored['entity']);
+		self::assertSame(['shillinq', 'shillinq'], $store->registers);
+	}//end testABlankRegisterSettingFallsBackToShillinq()
+}

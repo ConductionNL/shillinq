@@ -608,4 +608,156 @@ final class RequisitionServiceTest extends TestCase {
 		);
 
 	}//end testCreateRefusalsInOrderAndTheStoredRecords()
+	/**
+	 * Verifies submitRequisition() refuses a draft without a positive total.
+	 *
+	 * @return void
+	 */
+	public function testSubmitRequisitionRejectsZeroTotal(): void {
+		$saved = [];
+		$data = [
+			'Requisition' => [
+				['id' => 'req-1', 'administrationId' => 'adm-1', 'statusCode' => 'draft', 'total_amount_excl_vat' => 0],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'employee-1', accessibleAdministrations: ['adm-1']);
+
+		try {
+			$service->submitRequisition(administrationId: 'adm-1', requisitionId: 'req-1');
+			self::fail('Expected a RuntimeException');
+		} catch (\RuntimeException $e) {
+			self::assertSame('Requisition has no positive total; add lines before submitting', $e->getMessage());
+		}
+
+		self::assertSame([], $saved);
+
+	}//end testSubmitRequisitionRejectsZeroTotal()
+
+	/**
+	 * Verifies rejectRequisition() refuses a requisition that is not submitted.
+	 *
+	 * @return void
+	 */
+	public function testRejectRequisitionRejectsWhenNotSubmitted(): void {
+		$saved = [];
+		$data = [
+			'Requisition' => [
+				['id' => 'req-1', 'administrationId' => 'adm-1', 'statusCode' => 'draft', 'total_amount_excl_vat' => 50000],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'controller-1', accessibleAdministrations: ['adm-1']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Requisition can only be rejected from submitted');
+
+		$service->rejectRequisition(administrationId: 'adm-1', requisitionId: 'req-1', rejectorId: 'controller-1', reason: 'No');
+
+	}//end testRejectRequisitionRejectsWhenNotSubmitted()
+
+	/**
+	 * Verifies loadRequisition() hides a requisition in an inaccessible
+	 * administration behind "not found".
+	 *
+	 * @return void
+	 */
+	public function testLoadRequisitionDeniesCrossTenantAccess(): void {
+		$saved = [];
+		$data = [
+			'Requisition' => [
+				['id' => 'req-1', 'administrationId' => 'adm-1', 'statusCode' => 'draft'],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'employee-1', accessibleAdministrations: ['adm-2']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Requisition not found');
+
+		$service->loadRequisition(administrationId: 'adm-1', requisitionId: 'req-1');
+
+	}//end testLoadRequisitionDeniesCrossTenantAccess()
+
+	/**
+	 * Verifies loadRequisition() refuses an unknown or other-tenant id, and
+	 * returns the requisition when it is in the administration.
+	 *
+	 * @return void
+	 */
+	public function testLoadRequisitionScopesOnAdministration(): void {
+		$saved = [];
+		$data = [
+			'Requisition' => [
+				['id' => 'req-1', 'administrationId' => 'adm-1', 'statusCode' => 'draft'],
+				['id' => 'req-2', 'administrationId' => 'adm-2', 'statusCode' => 'draft'],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'employee-1', accessibleAdministrations: ['adm-1', 'adm-2']);
+
+		self::assertSame('req-1', $service->loadRequisition(administrationId: 'adm-1', requisitionId: 'req-1')['id']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Requisition not found');
+
+		$service->loadRequisition(administrationId: 'adm-1', requisitionId: 'req-2');
+
+	}//end testLoadRequisitionScopesOnAdministration()
+
+	/**
+	 * Verifies findLines() returns only the requisition's lines in the
+	 * administration.
+	 *
+	 * @return void
+	 */
+	public function testFindLinesFiltersOnRequisitionAndAdministration(): void {
+		$saved = [];
+		$data = [
+			'RequisitionLine' => [
+				['id' => 'l-1', 'requisitionId' => 'req-1', 'administrationId' => 'adm-1'],
+				['id' => 'l-2', 'requisitionId' => 'req-2', 'administrationId' => 'adm-1'],
+				['id' => 'l-3', 'requisitionId' => 'req-1', 'administrationId' => 'adm-2'],
+				['id' => 'l-4', 'requisitionId' => 'req-1', 'administrationId' => 'adm-1'],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'employee-1', accessibleAdministrations: ['adm-1']);
+
+		$lines = $service->findLines(administrationId: 'adm-1', requisitionId: 'req-1');
+
+		self::assertSame(['l-1', 'l-4'], array_column($lines, 'id'));
+
+	}//end testFindLinesFiltersOnRequisitionAndAdministration()
+
+	/**
+	 * Verifies the requisition number continues after this year's existing
+	 * numbers, ignoring other years and unnumbered rows.
+	 *
+	 * @return void
+	 */
+	public function testCreateRequisitionNumbersAfterThisYearsRequisitions(): void {
+		$saved = [];
+		$year = (int)date('Y');
+		$data = [
+			'Requisition' => [
+				['id' => 'req-1', 'administrationId' => 'adm-1', 'requisitionNumber' => 'REQ-' . $year . '-adm-1-000001'],
+				['id' => 'req-2', 'administrationId' => 'adm-1', 'requisitionNumber' => 'REQ-' . ($year - 1) . '-adm-1-000007'],
+				['id' => 'req-3', 'administrationId' => 'adm-1'],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'employee-1', accessibleAdministrations: ['adm-1']);
+
+		$requisition = $service->createRequisition(
+			administrationId: 'adm-1',
+			payload: [
+				'programme' => '5.1',
+				'financialYear' => 2026,
+				'neededByDate' => '2026-08-15',
+				'justification' => 'Chairs',
+				'kind' => 'inkoop',
+				'lines' => [
+					['description' => 'Chair', 'quantity' => 1, 'unitPrice' => 100.00, 'glAccountSuggestion' => '4400'],
+				],
+			]
+		);
+
+		self::assertSame('REQ-' . $year . '-adm-1-000002', $requisition['requisitionNumber']);
+
+	}//end testCreateRequisitionNumbersAfterThisYearsRequisitions()
 }//end class

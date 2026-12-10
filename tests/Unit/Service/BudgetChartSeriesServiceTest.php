@@ -440,4 +440,121 @@ final class BudgetChartSeriesServiceTest extends TestCase {
 		$this->fail('LedgerGroup ' . $key . ' not found in result.');
 
 	}//end groupByKey()
+	/**
+	 * Malformed, reversed and over-long month ranges are refused before any
+	 * store read.
+	 *
+	 * @return array<string,array{0:string,1:string,2:string}>
+	 */
+	public static function invalidRanges(): array {
+		return [
+			'malformed from' => ['2027-1', '2027-03', 'BudgetChartSeriesService: from/to must be YYYY-MM.'],
+			'malformed to' => ['2027-01', '2027-03-01', 'BudgetChartSeriesService: from/to must be YYYY-MM.'],
+			'reversed' => ['2027-04', '2027-03', 'BudgetChartSeriesService: from must not be after to.'],
+			'too long' => ['2024-01', '2027-01', 'BudgetChartSeriesService: range exceeds 36 months.'],
+		];
+
+	}//end invalidRanges()
+
+	/**
+	 * An invalid range throws with its reason and reads nothing.
+	 *
+	 * @param string $from    First month.
+	 * @param string $to      Last month.
+	 * @param string $message Expected message.
+	 *
+	 * @return void
+	 */
+	#[\PHPUnit\Framework\Attributes\DataProvider('invalidRanges')]
+	public function testInvalidRangeIsRefused(string $from, string $to, string $message): void {
+		[$service, $decorator] = $this->buildService($this->fixture());
+
+		try {
+			$service->resolveSeries('adm-1', $from, $to);
+			$this->fail('Expected an InvalidArgumentException');
+		} catch (\InvalidArgumentException $e) {
+			$this->assertSame($message, $e->getMessage());
+		}
+
+		$this->assertSame(0, $decorator->findAllCalls);
+
+	}//end testInvalidRangeIsRefused()
+
+	/**
+	 * Exactly 36 months is still accepted.
+	 *
+	 * @return void
+	 */
+	public function testThirtySixMonthRangeIsAccepted(): void {
+		[$service] = $this->buildService($this->fixture());
+
+		$result = $service->resolveSeries('adm-1', '2025-01', '2027-12');
+
+		$this->assertCount(36, $result['months']);
+		$this->assertSame('2025-01', $result['months'][0]);
+		$this->assertSame('2027-12', $result['months'][35]);
+
+	}//end testThirtySixMonthRangeIsAccepted()
+
+	/**
+	 * An account with actuals that no LedgerGroup owns carries an empty
+	 * budgeted series and an empty budgeted cumulative.
+	 *
+	 * @return void
+	 */
+	public function testAccountOutsideEveryLedgerGroupHasNoBudget(): void {
+		$data = $this->fixture();
+		$data['Account'][] = ['accountNumber' => '5000', 'administrationId' => 'adm-1', 'accountType' => 'expenses'];
+		$data['GLLine'][] = ['transactionId' => 'tx-1', 'accountNumber' => '5000', 'side' => 'debit', 'amount' => 75.0];
+		[$service] = $this->buildService($data);
+
+		$result = $service->resolveSeries('adm-1', '2027-01', '2027-02');
+		$account = $this->accountByNumber($result, '5000');
+
+		$this->assertSame('expenses', $account['accountType']);
+		$this->assertSame([], $account['budgeted']);
+		$this->assertSame([], $account['budgetedCumulative']);
+		$this->assertNotSame([], $this->accountByNumber($result, '1000')['budgeted']);
+
+	}//end testAccountOutsideEveryLedgerGroupHasNoBudget()
+
+	/**
+	 * A failing default-AnnualBudget lookup is logged and leaves the year
+	 * without a budget instead of failing the series.
+	 *
+	 * @return void
+	 */
+	public function testFailingDefaultBudgetLookupLeavesTheYearUnbudgeted(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$store = new FilteredObjectServiceStub($this->fixture());
+
+		$failing = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$failing->method('setRegister')->willReturnSelf();
+		$failing->method('setSchema')->willReturnSelf();
+		$failing->method('findAll')->willThrowException(new \RuntimeException('store down'));
+
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects($this->once())
+			->method('error')
+			->with(
+				'BudgetChartSeriesService: failed to resolve default AnnualBudget',
+				['administrationId' => 'adm-1', 'fiscalYear' => 2027, 'exception' => 'store down']
+			);
+
+		$service = new BudgetChartSeriesService(
+			vsActualsReader: new BudgetVsActualsReader(appConfig: $appConfig, logger: new NullLogger(), objectService: $store),
+			vsActualsCalculator: new BudgetVsActualsCalculator(),
+			projectionReader: new BudgetProjectionReader(appConfig: $appConfig, logger: new NullLogger(), objectService: $store),
+			projectionCalculator: new BudgetProjectionCalculator(),
+			appConfig: $appConfig,
+			logger: $logger,
+			objectService: $failing,
+		);
+
+		$result = $service->resolveSeries('adm-1', '2027-01', '2027-01');
+
+		$this->assertSame(['2027-01' => 0], $this->groupByKey($result, 'lg-1')['budgeted']);
+
+	}//end testFailingDefaultBudgetLookupLeavesTheYearUnbudgeted()
 }//end class

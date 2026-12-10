@@ -254,4 +254,40 @@ final class FifoValuationServiceTest extends TestCase {
 
 	}//end testFullLotExhaustion()
 
-}//end class
+	/**
+	 * Earlier issues consume the oldest lot only partly; the younger lots pass
+	 * through untouched and the new issue draws from what is left of the oldest.
+	 *
+	 * @return void
+	 */
+	public function testEarlierConsumptionLeavesYoungerLotsWhole(): void {
+		$lot = static fn (string $id, float $qty, float $cost, string $at): array => [
+			'id' => $id, 'uuid' => 'uuid-' . $id, 'movementType' => 'receipt', 'itemId' => 'GT-10-2026',
+			'destinationLocationId' => 'Magazijn Noord', 'sourceLocationId' => null, 'quantity' => $qty, 'unitCost' => $cost,
+			'lifecycleState' => 'posted', 'postedAt' => $at, 'administrationId' => 'adm-1',
+		];
+		$os = new InMemoryObjectService();
+		$os->seed(schema: 'StockMove', rows: [
+			$lot('mv-a', 10.0, 5.0, '2026-04-01T09:00:00Z'),
+			$lot('mv-b', 10.0, 6.0, '2026-04-02T09:00:00Z'),
+			$lot('mv-c', 10.0, 7.0, '2026-04-03T09:00:00Z'),
+			[
+				'id' => 'mv-h', 'uuid' => 'uuid-mv-h', 'movementType' => 'issue', 'itemId' => 'GT-10-2026',
+				'sourceLocationId' => 'Magazijn Noord', 'destinationLocationId' => null, 'quantity' => 5.0,
+				'lifecycleState' => 'posted', 'postedAt' => '2026-04-10T09:00:00Z', 'administrationId' => 'adm-1',
+			],
+		]);
+
+		$result = $this->makeService(os: $os)->processStockMove(move: [
+			'id' => 'mv-n', 'uuid' => 'uuid-mv-n', 'movementType' => 'issue', 'itemId' => 'GT-10-2026',
+			'sourceLocationId' => 'Magazijn Noord', 'quantity' => 3.0, 'lifecycleState' => 'posted',
+			'postedAt' => '2026-05-01T09:00:00Z', 'administrationId' => 'adm-1',
+		]);
+
+		self::assertTrue($result['processed']);
+		self::assertSame(1500, $result['cogsCents']);
+		self::assertSame(22.0, (float)$result['valuation']['quantity']);
+		self::assertSame(140.0, (float)$result['valuation']['totalValue']);
+
+	}//end testEarlierConsumptionLeavesYoungerLotsWhole()
+}
