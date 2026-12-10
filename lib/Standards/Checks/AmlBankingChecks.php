@@ -1648,7 +1648,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return Cents::of(amount: $o['zReportTotal']) === (int)round(((float)$o['recordedTakings']) * 100);
+		return Cents::of(amount: $o['zReportTotal']) === Cents::of(amount: (float)$o['recordedTakings']);
 	}//end zReportReconciled()
 
 	/*

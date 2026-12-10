@@ -62,7 +62,7 @@ class ProgrammaAggregator {
 		}
 
 		$balanceForCents = ($revenueCents - $expensesCents);
-		$movementsCents = (int)round($movementsReserves * 100);
+		$movementsCents = Cents::of(amount: $movementsReserves);
 		$balanceAfterCents = ($balanceForCents + $movementsCents);
 
 		return [

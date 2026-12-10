@@ -123,7 +123,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		$built = self::invoiceLines(order: $order, channel: $channel, route: $route);
 		$computed = $built['grossCents'];
-		$stated = (int)round(((float)($order['totals']['gross'] ?? ($computed / 100))) * 100);
+		$stated = Cents::of(amount: (float)($order['totals']['gross'] ?? ($computed / 100)));
 		if (abs($computed - $stated) > self::TOTAL_TOLERANCE_CENTS) {
 			$reason = sprintf('The order lines add up to %.2f but the order total is %.2f.', ($computed / 100), ($stated / 100));
 			return $this->refuse(order: ['refusalReason' => $reason] + $order, orderId: $orderId);
@@ -756,7 +756,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 		$quantity = (float)$spec['quantity'];
 		$rate = (float)$spec['rate'];
 		$account = (string)$spec['account'];
-		$amountCents = (int)round($quantity * (float)$spec['unitPrice'] * 100);
+		$amountCents = Cents::of(amount: $quantity * (float)$spec['unitPrice']);
 		$netCents = $amountCents;
 		if ($spec['includesVat'] === true) {
 			$netCents = (int)round($amountCents / (1 + ((float)$spec['netRate'] / 100)));

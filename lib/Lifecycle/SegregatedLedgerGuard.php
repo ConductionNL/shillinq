@@ -94,7 +94,7 @@ class SegregatedLedgerGuard {
 			if (array_key_exists('reconciliationVariance', $ledger) === true
 				&& $ledger['reconciliationVariance'] !== null
 			) {
-				$varianceCents = (int)round((float)$ledger['reconciliationVariance'] * 100);
+				$varianceCents = Cents::of(amount: (float)$ledger['reconciliationVariance']);
 				return $varianceCents === 0;
 			}
 

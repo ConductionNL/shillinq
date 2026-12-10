@@ -711,7 +711,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		?float $vatAmount,
 		string $period,
 	): string {
-		$principalCents = (int)round($principal * 100);
+		$principalCents = Cents::of(amount: $principal);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
 			$vatCents = Cents::of(amount: $vatAmount);

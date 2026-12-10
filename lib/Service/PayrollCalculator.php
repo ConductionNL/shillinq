@@ -283,7 +283,7 @@ class PayrollCalculator {
 		$vasteHeffing = (float)($rule['vasteHeffing'] ?? 0);
 		$discount = (float)($rule['korting'] ?? 0);
 
-		$variabel = (int)round(($percentage * ($fiscalPay - $from)) * 100);
+		$variabel = Cents::of(amount: $percentage * ($fiscalPay - $from));
 		$lhCents = ($this->toCents(amount: $vasteHeffing) + $variabel - $this->toCents(amount: $discount));
 
 		return $this->fromCents(cents: max(0, $lhCents));
@@ -553,6 +553,6 @@ class PayrollCalculator {
 	 * @return float Result.
 	 */
 	private function pct(float $amount, float $fractie): float {
-		return $this->fromCents(cents: (int)round(($amount * $fractie) * 100));
+		return $this->fromCents(cents: Cents::of(amount: $amount * $fractie));
 	}//end pct()
 }//end class

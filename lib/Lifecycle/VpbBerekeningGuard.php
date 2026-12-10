@@ -129,7 +129,7 @@ class VpbBerekeningGuard {
 		$grens = (float)($rate['taxableAmountThreshold'] ?? 0);
 
 		$taxableCents = Cents::of(amount: $taxable);
-		$grensCents = (int)round($grens * 100);
+		$grensCents = Cents::of(amount: $grens);
 
 		$schijf1Cents = min($taxableCents, $grensCents);
 		$schijf2Cents = max(0, ($taxableCents - $grensCents));

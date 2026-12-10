@@ -81,9 +81,9 @@ class BudgetOverrunGuard {
 	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function isWithinBudget(float $authorizedExpenses, float $alreadyPosted, float $attempted): bool {
-		$authorizedCents = (int)round($authorizedExpenses * 100);
-		$postedCents = (int)round($alreadyPosted * 100);
-		$attemptedCents = (int)round($attempted * 100);
+		$authorizedCents = Cents::of(amount: $authorizedExpenses);
+		$postedCents = Cents::of(amount: $alreadyPosted);
+		$attemptedCents = Cents::of(amount: $attempted);
 
 		return (($postedCents + $attemptedCents) <= $authorizedCents);
 	}//end isWithinBudget()

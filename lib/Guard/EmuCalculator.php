@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\Shillinq\Support\Cents;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -122,8 +123,8 @@ class EmuCalculator {
 	 * @return int
 	 */
 	private static function netCents(array $line, mixed $rule): int {
-		$debitCents  = (int)round((float)($line['debit'] ?? 0) * 100);
-		$creditCents = (int)round((float)($line['credit'] ?? 0) * 100);
+		$debitCents  = Cents::of(amount: (float)($line['debit'] ?? 0));
+		$creditCents = Cents::of(amount: (float)($line['credit'] ?? 0));
 		$netCents    = $debitCents - $creditCents;
 		if ($rule === 'partial') {
 			// Integer-safe 50 % — multiply by 1 then divide by 2 to avoid float.

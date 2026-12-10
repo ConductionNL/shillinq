@@ -78,6 +78,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\GRIRClearingServiceInterface;
@@ -784,7 +785,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		foreach ($lines as $line) {
 			$side = (string)($line['side'] ?? '');
 			$amount = (float)($line['amount'] ?? 0);
-			$cents = (int)round(($amount * 100.0), 0, PHP_ROUND_HALF_UP);
+			$cents = Cents::of(amount: $amount);
 			if ($side === 'debit') {
 				$debitCents += $cents;
 			} elseif ($side === 'credit') {

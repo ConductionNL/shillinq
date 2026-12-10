@@ -338,7 +338,7 @@ class OpenBalanceGuard {
 		}
 
 		$candidateCents = Cents::of(amount: ($invoice['grossAmount'] ?? 0));
-		$limitCents = (int)round($limit * 100);
+		$limitCents = Cents::of(amount: $limit);
 
 		return (($outstandingCents + $candidateCents) <= $limitCents);
 	}//end withinCreditLimit()

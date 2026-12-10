@@ -225,7 +225,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 				continue;
 			}
 
-			$cents = (int)round((float)($pos['outstandingDebt'] ?? 0) * 100);
+			$cents = Cents::of(amount: (float)($pos['outstandingDebt'] ?? 0));
 			$perCategoryCents[$category] = ($perCategoryCents[$category] ?? 0) + $cents;
 			$grossCents += $cents;
 		}//end foreach

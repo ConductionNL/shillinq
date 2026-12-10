@@ -140,8 +140,8 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 				$position[$code] = ['revenueCents' => 0, 'expensesCents' => 0];
 			}
 
-			$position[$code]['revenueCents'] += (int)round(((float)($movement['baten_delta'] ?? 0)) * 100);
-			$position[$code]['expensesCents'] += (int)round(((float)($movement['lasten_delta'] ?? 0)) * 100);
+			$position[$code]['revenueCents'] += Cents::of(amount: (float)($movement['baten_delta'] ?? 0));
+			$position[$code]['expensesCents'] += Cents::of(amount: (float)($movement['lasten_delta'] ?? 0));
 		}
 
 		return $position;

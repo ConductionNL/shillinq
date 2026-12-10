@@ -36,6 +36,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -163,8 +164,8 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 		$oci = (self::number(value: ($movement['actuarialLossGainDBO'] ?? null)) ?? 0.0) - $assetRemeasurement;
 
 		return [
-			'plCents' => (int)round($pl * 100),
-			'ociCents' => (int)round($oci * 100),
+			'plCents' => Cents::of(amount: $pl),
+			'ociCents' => Cents::of(amount: $oci),
 			'netInterest' => $netInterest,
 			'assetRemeasurement' => $assetRemeasurement,
 		];

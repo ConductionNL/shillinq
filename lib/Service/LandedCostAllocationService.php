@@ -222,7 +222,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	private function landedLine(array $move, int $shareCents): array {
 		$qty = (float)($move['quantity'] ?? 0);
 		$origUnit = (float)($move['unitCost'] ?? 0);
-		$origValCents = (int)round(($qty * $origUnit) * 100);
+		$origValCents = Cents::of(amount: $qty * $origUnit);
 
 		$landedUnit = $origUnit;
 		if ($qty > 0) {
@@ -297,7 +297,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 			}
 
 			$unit = (float)($move['unitCost'] ?? 0);
-			$weights[$index] = (int)round(($qty * $unit) * 100);
+			$weights[$index] = Cents::of(amount: $qty * $unit);
 		}
 
 		return $weights;
