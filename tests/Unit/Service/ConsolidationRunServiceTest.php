@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(ConsolidationMappingService::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ConsolidationRunServiceTest extends TestCase {
 
 	/**

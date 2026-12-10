@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  * invoice in each zero-rate or exempt VAT category.
  *
  * @covers \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
