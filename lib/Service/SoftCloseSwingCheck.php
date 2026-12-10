@@ -29,6 +29,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -190,8 +191,8 @@ class SoftCloseSwingCheck {
 				continue;
 			}
 
-			$debit = (int)round(((float)($row['debitMovement'] ?? 0)) * 100);
-			$credit = (int)round(((float)($row['creditMovement'] ?? 0)) * 100);
+			$debit = Cents::of(amount: (float)($row['debitMovement'] ?? 0));
+			$credit = Cents::of(amount: (float)($row['creditMovement'] ?? 0));
 			$movements[$number] = (($movements[$number] ?? 0) + $debit - $credit);
 		}
 

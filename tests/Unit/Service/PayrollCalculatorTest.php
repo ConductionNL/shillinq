@@ -322,5 +322,27 @@ final class PayrollCalculatorTest extends TestCase {
 
 	}//end testDgaAboveNormAndNonDga()
 
+	/**
+	 * Negative inputs clamp to zero and a pay below every bracket withholds nothing.
+	 *
+	 * @return void
+	 */
+	public function testNegativeInputsAndUnmatchedBracketClampToZero(): void {
+		self::assertSame(0.0, $this->calc->belastingvrijeKilometervergoeding(kilometers: 100.0, ratePerKm: -0.5));
+		self::assertSame(0.0, $this->calc->loonheffingUitTabel(fiscalPay: 100.0, tableRules: [['from' => 500, 'tot' => 900, 'percentage' => 0.3]]));
+
+		$premiums = $this->calc->employerSocialInsurancePremiums(
+			contributionPaySV: -250.0,
+			periodType: 'MAAND',
+			awfRate: 'HIGH',
+			kleineWerkgever: true,
+			whkRate: 0.01,
+			wkoRate: 0.005
+		);
+		self::assertSame(0.0, $premiums['premieloon_gemaximeerd']);
+		self::assertSame(0.0, $premiums['totaal_werkgever']);
+
+	}//end testNegativeInputsAndUnmatchedBracketClampToZero()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

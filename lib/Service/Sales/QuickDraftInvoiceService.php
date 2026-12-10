@@ -35,6 +35,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Security\ISecureRandom;
 use Throwable;
 use OCA\Shillinq\Kernel\Exception\QuickDraftRefusedException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Drafts an ARInvoice on the server.
@@ -465,7 +466,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 		$netCentsPerRate = [];
 		foreach ($lines as $line) {
 			$key = (string)$line['vatRate'];
-			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + (int)round($line['netAmount'] * 100));
+			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + Cents::of(amount: $line['netAmount']));
 		}
 
 		$netCents = 0;

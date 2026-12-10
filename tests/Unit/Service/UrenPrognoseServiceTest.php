@@ -249,4 +249,27 @@ final class UrenPrognoseServiceTest extends TestCase {
 
 	}//end testEmptyTalliesReturnsZeroPrognose()
 
+	/**
+	 * An unparseable reference date gives an empty window: no weekly mean and
+	 * the floor confidence; a norm of zero gives no chance figure.
+	 *
+	 * @return void
+	 */
+	public function testUnparseableDateAndZeroNorm(): void {
+		$result = $this->build()->bouwPrognose(
+			input: [
+				'asOf' => 'not-a-date',
+				'calendarYear' => 2026,
+				'currentHours' => 300.0,
+				'dailyTallies' => ['2026-06-01' => 8.0],
+				'purposeNorm' => 0,
+			]
+		);
+
+		self::assertSame(0.5, $result['prognoseConfidence']);
+		self::assertSame(0.0, $result['kansAchievedNorm']);
+		self::assertSame(300.0, $result['totalForecast']);
+
+	}//end testUnparseableDateAndZeroNorm()
+
 }//end class

@@ -196,6 +196,20 @@ class DeliveryDispatchListenerTest extends TestCase {
 	}//end testUnrelatedSchemaIgnored()
 
 	/**
+	 * An event that is not a transition is ignored.
+	 *
+	 * @return void
+	 */
+	public function testANonTransitionEventIsIgnored(): void {
+		$this->dispatchService->expects(self::never())->method('issueForDelivery');
+		$this->dispatchService->expects(self::never())->method('reverseForDelivery');
+		$this->logger->expects(self::never())->method(self::anything());
+
+		$this->listener->handle(new \OCP\EventDispatcher\Event());
+
+	}//end testANonTransitionEventIsIgnored()
+
+	/**
 	 * A downstream exception is logged but never propagates (fail-soft,
 	 * mirrors StockMoveTransitionedListener's contract).
 	 *

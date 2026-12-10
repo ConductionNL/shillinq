@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Threshold monitoring and voluntary lock-in enforcement for OSS (REQ-OSS-002, REQ-OSS-009).
@@ -77,7 +78,7 @@ class OssThresholdGuard {
 	 * @return int Amount in whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

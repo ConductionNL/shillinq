@@ -34,6 +34,7 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Service\SettingsService
  * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class Rw124OpenPlanProbeTest extends TestCase {
 	use PaymentPlanFixture;

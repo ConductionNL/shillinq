@@ -285,4 +285,33 @@ final class SeedHelpArticlesTest extends TestCase {
 		exec('rm -rf ' . escapeshellarg($this->root . '/docs'));
 		$this->step()->run($output);
 	}//end testNothingIsSeededWithoutOpenRegisterOrAGuide()
+	/**
+	 * The step names itself for the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		self::assertSame('Seed the user guide as help articles (platform-help-agent)', $this->step()->getName());
+	}//end testTheStepIsNamed()
+
+	/**
+	 * A stored article whose pageIds is not a list counts as having none, so an article
+	 * that should link pages is updated and one that links none is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAStoredArticleWithMalformedPageIdsHasNone(): void {
+		$root = $this->root . '/docs/user-guide/bookkeeping/';
+		$this->stored([
+			['id' => 'uuid-year-end', 'sourcePath' => 'docs/user-guide/bookkeeping/year-end.md', 'sourceHash' => hash('sha256', (string)file_get_contents($root . 'year-end.md')), 'pageIds' => 'PeriodClose'],
+			['id' => 'uuid-vat', 'sourcePath' => 'docs/user-guide/bookkeeping/vat.md', 'sourceHash' => hash('sha256', (string)file_get_contents($root . 'vat.md')), 'pageIds' => 'oops'],
+			['id' => 'uuid-invoices', 'sourcePath' => 'docs/user-guide/bookkeeping/invoices.md', 'sourceHash' => hash('sha256', (string)file_get_contents($root . 'invoices.md')), 'pageIds' => []],
+		]);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Help articles: 0 created, 1 updated, 2 unchanged, 0 failed.');
+
+		$this->step()->run($output);
+
+		self::assertSame(['docs/user-guide/bookkeeping/year-end.md' => 'uuid-year-end'], $this->saves);
+	}//end testAStoredArticleWithMalformedPageIdsHasNone()
 }//end class

@@ -98,6 +98,10 @@ class ChartTemplateServiceTest extends TestCase {
 		);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) {
+				if ($id === 'tpl-boom') {
+					throw new \RuntimeException('register down');
+				}
+
 				if (isset($this->store[$this->schema][$id]) === false) {
 					return null;
 				}
@@ -231,12 +235,32 @@ class ChartTemplateServiceTest extends TestCase {
 	}//end testANewAdministrationStartsFromTheTemplate()
 
 	/**
+	 * A template entry without its key is skipped, not seeded.
+	 *
+	 * @return void
+	 */
+	public function testATemplateEntryWithoutItsKeyIsSkipped(): void {
+		$this->store['AdministrationTemplate']['tpl-k'] = [
+			'name' => 'Sleutelloos',
+			'version' => 1,
+			'lifecycleState' => 'active',
+			'accounts' => [['name' => 'Zonder nummer'], ['accountNumber' => '1000', 'name' => 'Kas']],
+			'dimensions' => [['code' => '', 'name' => 'Leeg']],
+		];
+
+		$report = $this->service()->seedFromTemplate(templateId: 'tpl-k', administrationId: 'adm-new');
+
+		self::assertSame(['added' => ['Account:1000'], 'updated' => [], 'skipped' => []], $report);
+		self::assertCount(1, $this->saves);
+	}//end testATemplateEntryWithoutItsKeyIsSkipped()
+
+	/**
 	 * An unknown template or an empty administration is refused.
 	 *
 	 * @return void
 	 */
 	public function testSeedingRefusesAnUnknownTemplateOrNoAdministration(): void {
-		foreach ([['missing', 'adm-plein', 'Template not found.'], ['', 'adm-plein', 'Template not found.'], ['administrationtemplate-1', '', 'An administration to seed is required.']] as [$templateId, $administrationId, $message]) {
+		foreach ([['missing', 'adm-plein', 'Template not found.'], ['tpl-boom', 'adm-plein', 'Template not found.'], ['', 'adm-plein', 'Template not found.'], ['administrationtemplate-1', '', 'An administration to seed is required.']] as [$templateId, $administrationId, $message]) {
 			try {
 				$this->service()->seedFromTemplate(templateId: $templateId, administrationId: $administrationId);
 				self::fail('Seeded from ' . $templateId);

@@ -122,6 +122,7 @@ final class CbcXmlGeneratorTest extends TestCase {
 	 * @param array<int,array<string,mixed>> $summaries The summaries the records carry.
 	 * @param array<int,array<string,mixed>> $checks    The check results.
 	 * @param bool                           $bundled   Whether the schema set is there.
+	 * @param array<string,mixed>            $records   Overrides of the records the runner answers.
 	 *
 	 * @return CbcXmlGenerator
 	 */
@@ -129,7 +130,8 @@ final class CbcXmlGeneratorTest extends TestCase {
 		array $returns,
 		array $summaries = [self::SUMMARY_NL, self::SUMMARY_DE],
 		array $checks = [],
-		bool $bundled = true
+		bool $bundled = true,
+		array $records = []
 	): CbcXmlGenerator {
 		$this->store = new InMemoryObjectServiceStub(['CbcrReturn' => $returns, 'GroupEntityRegistry' => [self::HOLDING, self::GMBH]]);
 		$location    = $this->createMock(RegisterLocationInterface::class);
@@ -142,7 +144,7 @@ final class CbcXmlGeneratorTest extends TestCase {
 		$runner->method('cbcFingerprint')->willReturn('fp-now');
 		$runner->method('fingerprintOf')->willReturnCallback(static fn (array $records): string => hash('sha256', (string)json_encode($records)));
 		$runner->method('cbcRecords')->willReturn(
-			['reportingEntity' => self::HOLDING, 'upeId' => 'ge-holding', 'entities' => [self::HOLDING, self::GMBH], 'summaries' => $summaries]
+			$records + ['reportingEntity' => self::HOLDING, 'upeId' => 'ge-holding', 'entities' => [self::HOLDING, self::GMBH], 'summaries' => $summaries]
 		);
 
 		$folder = $this->folder;
@@ -229,6 +231,19 @@ final class CbcXmlGeneratorTest extends TestCase {
 		self::assertSame($messageRefId . '-2', $xpath->query('//cbc:CbcReports[cbc:ResCountryCode="NL"]/cbc:DocSpec/stf:DocRefId')->item(0)?->textContent);
 		self::assertSame('reconciled', $stored['state'], 'the state is the lifecycle\'s, not the file\'s');
 	}//end testAValidFileIsReturnedAndRecorded()
+
+	/**
+	 * A return whose period names no year is filed under year 0000, in its
+	 * file name and its MessageRefId alike.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodWithoutAYearIsFiledUnderYearZero(): void {
+		$return = ['id' => 'cbc-2026', 'period' => 'boekjaar', 'reportingEntity' => 'ge-holding', 'reportingRole' => 'CBC701', 'state' => 'reconciled'];
+		$file   = $this->generator([$return])->generate(['returnId' => 'cbc-2026', 'period' => 'boekjaar', 'administrationId' => 'adm-holding'], 'xml');
+
+		self::assertMatchesRegularExpression('/^cbc-report-0000-NL0000001234567-[0-9a-f]{12}\.xml$/', $file->fileName);
+	}//end testAPeriodWithoutAYearIsFiledUnderYearZero()
 
 	/**
 	 * A failing blocking check refuses the file, naming it; a failing warning does not.
@@ -410,4 +425,59 @@ final class CbcXmlGeneratorTest extends TestCase {
 			self::assertSame([], $this->store->saved);
 		}
 	}//end testACorrectionNeedsAFileAndAChange()
+	/**
+	 * A report whose records name no reporting entity is refused.
+	 *
+	 * @return void
+	 */
+	public function testAReportWithoutAReportingEntityIsRefused(): void {
+		$first     = ['id' => 'cbc-2026', 'period' => 'FY2026', 'reportingRole' => 'CBC701'];
+		$generator = $this->generator([$first], records: ['reportingEntity' => null]);
+
+		try {
+			$generator->generate(['returnId' => 'cbc-2026'], 'xml');
+			self::fail('A file was made without a reporting entity.');
+		} catch (RuntimeException $refused) {
+			self::assertSame('The report names no reporting entity.', $refused->getMessage());
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end testAReportWithoutAReportingEntityIsRefused()
+
+	/**
+	 * A subsidiary reporting without a TIN files under NOTIN and names the ultimate parent's group.
+	 *
+	 * @return void
+	 */
+	public function testASubsidiaryWithoutATinNamesTheParentsGroup(): void {
+		$first     = ['id' => 'cbc-2026', 'period' => 'FY2026', 'reportingEntity' => 'ge-gmbh', 'reportingRole' => 'CBC702'];
+		$reporting = ['tin' => ' '] + self::GMBH;
+
+		$file = $this->generator([$first], records: ['reportingEntity' => $reporting])->generate(['returnId' => 'cbc-2026'], 'xml');
+
+		$xpath = self::xpath($file->content);
+		self::assertSame('Voorbeeld Groep Holding B.V.', $xpath->query('//cbc:ReportingEntity/cbc:NameMNEGroup')->item(0)?->textContent);
+		self::assertStringStartsWith('NL2026' . CbcXmlDocument::NO_TIN . '-', (string)$this->stored('cbc-2026')['lastValidation']['messageRefId']);
+	}//end testASubsidiaryWithoutATinNamesTheParentsGroup()
+
+	/**
+	 * A correction that only adds a jurisdiction is a change: the new one is sent, the unchanged ones not.
+	 *
+	 * @return void
+	 */
+	public function testACorrectionAddingAJurisdictionSendsIt(): void {
+		$first = ['id' => 'cbc-2026', 'period' => 'FY2026', 'reportingEntity' => 'ge-holding', 'reportingRole' => 'CBC701'];
+		$this->generator([$first])->generate(['returnId' => 'cbc-2026'], 'xml');
+		$filed          = $this->stored('cbc-2026');
+		$filed['state'] = 'submitted';
+
+		$newBe = ['id' => 'sum-be', 'jurisdiction' => 'BE', 'unrelatedPartyRevenue' => 1000, 'relatedPartyRevenue' => 0, 'totalRevenue' => 1000];
+		$file  = $this->generator([$filed, self::CORRECTION], summaries: [self::SUMMARY_NL, self::SUMMARY_DE, $newBe])
+			->generate(['returnId' => 'cbc-2026-c1'], 'xml');
+
+		$xpath = self::xpath($file->content);
+		self::assertSame(1, $xpath->query('//cbc:CbcReports')->length);
+		self::assertSame('BE', $xpath->query('//cbc:CbcReports/cbc:ResCountryCode')->item(0)?->textContent);
+		self::assertArrayHasKey('sum-be', $this->stored('cbc-2026-c1')['docRefIds']);
+	}//end testACorrectionAddingAJurisdictionSendsIt()
 }//end class

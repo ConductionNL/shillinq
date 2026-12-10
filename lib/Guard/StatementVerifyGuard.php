@@ -51,6 +51,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Guards BankReconciliation lifecycle preconditions per REQ-REC-002 and
@@ -324,7 +325,7 @@ class StatementVerifyGuard {
 	 * @return int The amount in cents.
 	 */
 	private function cents(float $amount): int {
-		return (int)round($amount * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 
 	/**

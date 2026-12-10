@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
+use OCA\Shillinq\Service\LeaseDecideskWebhookService;
 use OCA\Shillinq\Service\LeaseReassessmentService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -267,6 +268,43 @@ final class LeaseReassessmentServiceTest extends TestCase {
 		self::assertSame('LeaseReassessmentEvent', array_key_first($stub->saved));
 
 	}//end testIndexationEventBuildsGlLines()
+
+	/**
+	 * A saved event reaches the decidesk approval webhook (task 8.2).
+	 *
+	 * OpenRegister answers saveObject with an object entity, not an array;
+	 * the event must still be handed to the webhook and returned as a row.
+	 *
+	 * @return void
+	 */
+	public function testSavedEventIsHandedToTheDecideskWebhook(): void {
+		[, $stub] = $this->buildService([$this->leaseFixture()]);
+
+		$webhook = $this->createMock(LeaseDecideskWebhookService::class);
+		$webhook->expects(self::once())
+			->method('deliver')
+			->with(self::callback(static fn (array $event): bool => ($event['eventType'] ?? null) === 'indexation-remeasurement'))
+			->willReturn(true);
+
+		$service = new LeaseReassessmentService(
+			appConfig: $this->appConfig,
+			calculator: new LeaseAmortizationCalculator(),
+			logger: $this->createMock(LoggerInterface::class),
+			objectService: new DuckObjectServiceAdapter($stub),
+			decideskWebhook: $webhook,
+		);
+
+		$event = $service->recordIndexationEvent(
+			leaseContractId: 'lease-v',
+			administrationId: 'adm-1',
+			newPaymentAmount: 1021.0,
+			triggerDescription: 'CPI +2.1%',
+			approver: 'person-1',
+		);
+
+		self::assertSame('VH-2024-001-reassess-001', $event['reassessmentNumber']);
+
+	}//end testSavedEventIsHandedToTheDecideskWebhook()
 
 	/**
 	 * Extension-option reassessment lengthens the schedule (REQ-LR-002).

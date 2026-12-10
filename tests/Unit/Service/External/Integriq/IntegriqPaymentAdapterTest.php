@@ -354,4 +354,42 @@ final class IntegriqPaymentAdapterTest extends TestCase {
 	public function testWithIntegriqTheAdapterIsNotDormant(): void {
 		self::assertFalse(condition: (new IntegriqPaymentAdapter(eventDispatcher: $this->dispatcher, logger: $this->logger))->isDormant());
 	}//end testWithIntegriqTheAdapterIsNotDormant()
+	/**
+	 * A refusal without a code is named a plain refusal, and is warned about.
+	 *
+	 * @return void
+	 */
+	public function testARefusalWithoutACodeIsNamedRefused(): void {
+		$this->integriqAnswers(
+			answer: static function (PaymentRequestedEvent $event): void {
+				$event->setHandled(handled: true);
+				$event->setRefusal(reason: 'No reason given.', code: '');
+			}
+		);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'Shillinq: integriq refused the payment',
+			['code' => '', 'reason' => 'No reason given.']
+		);
+
+		$result = (new IntegriqPaymentAdapter(eventDispatcher: $this->dispatcher, logger: $this->logger))->createPayment(payload: $this->payload());
+
+		self::assertTrue(condition: $result->dormant);
+		self::assertSame(expected: 'refused', actual: $result->extras['reason']);
+	}//end testARefusalWithoutACodeIsNamedRefused()
+
+	/**
+	 * Metadata that names nothing paid leaves the subject reference empty.
+	 *
+	 * @return void
+	 */
+	public function testMetadataWithoutASubjectHasNoSubjectRef(): void {
+		$seen = null;
+		$this->integriqAnswers(answer: static fn (PaymentRequestedEvent $event) => $event->setHandled(handled: true), seen: $seen);
+		$payload = $this->payload();
+		$payload['metadata'] = ['administrationId' => 'adm-1'];
+
+		(new IntegriqPaymentAdapter(eventDispatcher: $this->dispatcher, logger: $this->logger))->createPayment(payload: $payload);
+
+		self::assertSame(expected: '', actual: $seen->getSubjectRef());
+	}//end testMetadataWithoutASubjectHasNoSubjectRef()
 }//end class
