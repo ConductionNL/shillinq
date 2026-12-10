@@ -267,18 +267,21 @@ final class HorizonRollingJobRunTest extends TestCase {
 	 */
 	public function testPlainArrayRowsAreRolled(): void {
 		$store = $this->store(
-			[[
+			pages: [[
 				['id' => 'h-1', 'horizonStart' => '2020-01-06', 'lifecycleState' => 'active'],
 				['id' => 'h-3', 'horizonStart' => self::monday()],
 			]],
 			plain: true
 		);
 
-		$this->runJob($store);
+		$this->runJob(objectService: $store);
 
-		self::assertSame(['h-1'], array_column($store->saved, 3));
-		self::assertSame(self::monday(), $store->saved[0][0]['horizonStart']);
-		self::assertSame('Shillinq HorizonRollingJob: rolled 1 horizon(s), skipped 1, 0 error(s)', end($this->infos));
+		self::assertSame(expected: ['h-1'], actual: array_column($store->saved, 3));
+		self::assertSame(expected: self::monday(), actual: $store->saved[0][0]['horizonStart']);
+		self::assertSame(
+			expected: 'Shillinq HorizonRollingJob: rolled 1 horizon(s), skipped 1, 0 error(s)',
+			actual: end($this->infos)
+		);
 	}//end testPlainArrayRowsAreRolled()
 
 	/**
