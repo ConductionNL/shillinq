@@ -324,4 +324,17 @@ XSD;
 		$expected = is_file(__DIR__ . '/../../../../lib/Standards/Xsd/oecd-gir-2025-01/' . CbcXsdSet::GIR_MAIN_XSD);
 		self::assertSame($expected, $gir()->isBundled());
 	}//end testTheGirSetIsItsOwnFolder()
+	/**
+	 * A main schema without a target namespace answers an empty namespace.
+	 *
+	 * @return void
+	 */
+	public function testASchemaWithoutATargetNamespaceHasNone(): void {
+		file_put_contents($this->folder . '/' . CbcXsdSet::MAIN_XSD, '<?xml version="1.0"?><xs:schema xmlns:xs="http://www.w3.org/2001/XMLSchema"><xs:element name="a" type="xs:string"/></xs:schema>');
+
+		$set = new CbcXsdSet($this->folder);
+
+		self::assertTrue($set->isBundled());
+		self::assertSame('', $set->targetNamespace());
+	}//end testASchemaWithoutATargetNamespaceHasNone()
 }//end class
