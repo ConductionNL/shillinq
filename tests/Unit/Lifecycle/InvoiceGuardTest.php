@@ -139,6 +139,38 @@ class InvoiceGuardTest extends TestCase {
 	}//end testTAndMDraftWithUniqueSourcesCanPost()
 
 	/**
+	 * Another live invoice billing different sources does not block the post,
+	 * and no double-invoicing is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnotherInvoiceWithDisjointSourcesDoesNotBlock(): void {
+		$invoice = [
+			'id' => 'inv-1',
+			'billingModel' => 't_and_m',
+			'state' => 'draft',
+			'timeEntryIds' => ['time-1'],
+			'expenseIds' => [],
+		];
+		$other = [
+			'id' => 'inv-0',
+			'billingModel' => 't_and_m',
+			'state' => 'posted',
+			'timeEntryIds' => ['time-9'],
+			'expenseIds' => ['exp-9'],
+		];
+		$this->wireObjectService(
+			invoices: [$other, $invoice],
+			lines: [['id' => 'l1', 'invoiceId' => 'inv-1', 'sourceType' => 'time_entry', 'costAmount' => 600000]]
+		);
+		$this->logger->expects($this->never())->method('warning');
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canPost(invoiceId: 'inv-1', object: $invoice));
+
+	}//end testAnotherInvoiceWithDisjointSourcesDoesNotBlock()
+
+	/**
 	 * A draft with no lines cannot post (REQ-ITE-002).
 	 *
 	 * @return void

@@ -298,4 +298,30 @@ final class LedgerSealServiceTest extends TestCase {
 
 		self::assertSame([], $this->patches);
 	}//end testTheGenesisPassRefusesAnAdministrationWithSeals()
-}//end class
+
+	public function testAMalformedSelfEnvelopeCountsAsNoId(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('ledger_seal_failed: the transaction has no id or administration');
+
+		$this->service()->seal(transaction: ['@self' => 'not-an-envelope', 'administrationId' => 'adm-voorbeeld']);
+	}//end testAMalformedSelfEnvelopeCountsAsNoId()
+
+	public function testABlankRegisterSettingFallsBackToShillinq(): void {
+		$registers = [];
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnCallback(function (string|int $register) use (&$registers, $objects) {
+			$registers[] = (string)$register;
+			return $objects;
+		});
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn([]);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+
+		$service = new LedgerSealService($objects, $config, $this->locks, new LedgerSealCanonicaliser(), $this->createMock(LoggerInterface::class));
+		$service->verify(administrationId: 'adm-voorbeeld');
+
+		self::assertNotSame([], $registers);
+		self::assertSame(['shillinq'], array_values(array_unique($registers)));
+	}//end testABlankRegisterSettingFallsBackToShillinq()
+}

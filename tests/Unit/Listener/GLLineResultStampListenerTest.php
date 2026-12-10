@@ -295,6 +295,29 @@ class GLLineResultStampListenerTest extends TestCase {
 	}//end testOtherObjectsAreIgnored()
 
 	/**
+	 * Another schema's creation changes nothing; a failure is logged, not thrown.
+	 *
+	 * @return void
+	 */
+	public function testAnotherCreationIsIgnoredAndAFailureIsLogged(): void {
+		$this->listener()->handle(new ObjectCreatedEvent($this->entity('ARInvoice', ['id' => 'inv-1'])));
+		$this->assertSame([], $this->saved);
+
+		$resolver = $this->createStub(ListenerSchemaResolver::class);
+		$resolver->method('schemaSlug')->willThrowException(new \RuntimeException('schema unknown'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'GLLineResultStampListener: result stamps not written',
+			['exception' => 'schema unknown']
+		);
+		$listener = new GLLineResultStampListener($this->stamps(), $resolver, $logger, $this->clearing());
+
+		$listener->handle(new ObjectCreatedEvent($this->entity('GLLine', $this->line('l3'))));
+		$this->assertSame([], $this->saved);
+
+	}//end testAnotherCreationIsIgnoredAndAFailureIsLogged()
+
+	/**
 	 * The repair step stamps the lines of transactions posted before the listener existed.
 	 *
 	 * @return void

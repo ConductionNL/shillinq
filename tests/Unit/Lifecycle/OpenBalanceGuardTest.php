@@ -249,4 +249,59 @@ class OpenBalanceGuardTest extends TestCase {
 		};
 
 	}//end buildObjectServiceStub()
-}//end class
+
+	/**
+	 * A failing ARInvoice query counts as nothing outstanding; only the candidate is weighed.
+	 *
+	 * @return void
+	 */
+	public function testWithinCreditLimitTreatsFailingBalanceQueryAsZero(): void {
+		$objectService = new class {
+			/** @var string */
+			private string $schema = '';
+
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}
+
+			/**
+			 * Customer master resolves; the invoice schema is absent.
+			 *
+			 * @param array<string,mixed> $params Query params.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				if ($this->schema === 'ARInvoice') {
+					throw new \RuntimeException('schema ARInvoice not found');
+				}
+
+				return [['customerId' => 'DEB-1', 'creditLimit' => 100]];
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+
+		self::assertTrue($this->guard->withinCreditLimit(['customerId' => 'DEB-1', 'administrationId' => 'adm-1', 'grossAmount' => 100.00]));
+		self::assertFalse($this->guard->withinCreditLimit(['customerId' => 'DEB-1', 'administrationId' => 'adm-1', 'grossAmount' => 100.01]));
+
+	}//end testWithinCreditLimitTreatsFailingBalanceQueryAsZero()
+}

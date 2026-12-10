@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free KOR fiscal arithmetic helper.
  *
@@ -90,7 +92,7 @@ class KorThresholdCalculator {
 	 * @spec openspec/specs/bookkeeping-kor-kleine-ondernemersregeling/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

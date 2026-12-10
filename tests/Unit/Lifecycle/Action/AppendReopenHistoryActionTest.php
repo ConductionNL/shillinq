@@ -195,6 +195,27 @@ final class AppendReopenHistoryActionTest extends TestCase {
 	}//end testATailEntryWithoutReopenedAtDoesNotSuppressTheAppend()
 
 	/**
+	 * A non-array tail entry cannot describe this reopen, so the entry is appended.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayTailEntryDoesNotSuppressTheAppend(): void {
+		$result = $this->action()->execute(
+			new LifecycleActionContext(
+				objectData: ['reopenedHistory' => ['legacy text entry']],
+				previousData: ['closedAt' => '2026-01-31T18:00:00+00:00', 'closedBy' => 'bob'],
+				parameters: [],
+				actionName: 'append-reopen-history'
+			)
+		);
+
+		self::assertCount(2, $result['reopenedHistory']);
+		self::assertSame('legacy text entry', $result['reopenedHistory'][0]);
+		self::assertSame('bob', $result['reopenedHistory'][1]['closedBy']);
+
+	}//end testANonArrayTailEntryDoesNotSuppressTheAppend()
+
+	/**
 	 * `actionParameters.target` redirects the history property.
 	 *
 	 * @return void

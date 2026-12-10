@@ -802,4 +802,16 @@ final class InboundPayableServiceTest extends TestCase {
 		self::assertFalse(InboundPayableService::isValidIban(iban: 'NL91 ABNA'));
 		self::assertTrue(InboundPayableService::isValidIban(iban: self::IBAN));
 	}//end testAMisshapenIbanIsInvalid()
-}//end class
+
+	/**
+	 * Any other event is not a payables request and reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testThePayablesListenerIgnoresOtherEvents(): void {
+		$reader = $this->createMock(InboundPayableReader::class);
+		$reader->expects($this->never())->method('listFor');
+
+		(new PayablesRequestedListener(payables: $reader))->handle(event: new \OCP\EventDispatcher\Event());
+	}//end testThePayablesListenerIgnoresOtherEvents()
+}

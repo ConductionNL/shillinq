@@ -76,6 +76,7 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  * @uses \OCA\Shillinq\Standards\RuleCatalogue
  * @uses \OCA\Shillinq\Standards\Violation
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class RuleComplianceGuardIssueControlsTest extends TestCase {
 	/**

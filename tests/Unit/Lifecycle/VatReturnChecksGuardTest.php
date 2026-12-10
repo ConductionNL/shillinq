@@ -138,6 +138,21 @@ final class VatReturnChecksGuardTest extends TestCase {
 	 *
 	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-3.2
 	 */
+	/**
+	 * A return without an id cannot be checked, so it may not be submitted.
+	 *
+	 * @return void
+	 */
+	public function testAReturnWithoutAnIdMayNotSubmit(): void {
+		$checks = $this->createMock(VatReturnCheckService::class);
+		$checks->expects(self::never())->method('blockingFailures');
+		$guard = new VatReturnChecksGuard(checks: $checks);
+
+		self::assertFalse($guard->canSubmit(''));
+		self::assertFalse($guard->canSubmit(['periodYear' => 2026]));
+		self::assertFalse($guard->canSubmit(['@self' => ['id' => '']]));
+	}//end testAReturnWithoutAnIdMayNotSubmit()
+
 	public function testTheGuardIsWiredOnSubmit(): void {
 		$fragment = json_decode((string)file_get_contents(__DIR__ . '/../../../lib/Settings/register.d/bookkeeping-vat-btw-filing.json'), true);
 		$submit = $fragment['components']['schemas']['BtwAangifte']['x-openregister-lifecycle']['transitions']['submit'];

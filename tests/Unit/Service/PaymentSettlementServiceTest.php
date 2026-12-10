@@ -428,4 +428,18 @@ final class PaymentSettlementServiceTest extends TestCase {
 
 		self::assertArrayNotHasKey('settledAt', $this->service->stampSettled($this->request('pending'), '', 'provider'));
 	}//end testStampSettledMarksTheFirstPaidReport()
+
+	/**
+	 * A non-list settlements field is replaced on append, and settledAmount()
+	 * sums cents but reads an unreadable settlement as zero.
+	 *
+	 * @return void
+	 */
+	public function testAppendRepairsSettlementsAndSettledAmountReadsUnreadableAsZero(): void {
+		self::assertSame(['settlements' => [['amount' => 5]]], $this->service->append(request: ['settlements' => 'junk'], settlement: ['amount' => 5]));
+
+		self::assertSame(12.5, $this->service->settledAmount(request: ['settlements' => [['amount' => 10], ['amount' => 2.5]]]));
+		self::assertSame(0.0, $this->service->settledAmount(request: ['settlements' => 'junk']));
+		self::assertSame(0.0, $this->service->settledAmount(request: ['settlements' => ['junk']]));
+	}//end testAppendRepairsSettlementsAndSettledAmountReadsUnreadableAsZero()
 }//end class

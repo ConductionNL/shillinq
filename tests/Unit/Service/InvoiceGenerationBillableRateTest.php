@@ -70,6 +70,7 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses \OCA\Shillinq\Service\Tax\VatTariffResolver
  * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class InvoiceGenerationBillableRateTest extends TestCase {
 	use SeededVatTariffs;
@@ -279,4 +280,51 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 		self::assertSame(780.0, $invoice['netAmount']);
 		self::assertSame('rs-alice-old', $this->lines()[0]['rateApplied']['scheduleId']);
 	}//end testEachHourIsPricedByTheScheduleOfItsDate()
+
+	/**
+	 * An unrated hour without a person is named by its time entry.
+	 *
+	 * @return void
+	 */
+	public function testAnUnratedHourWithoutAPersonIsNamedByItsEntry(): void {
+		$service = $this->service();
+		$this->store->setSchema('UrenRegistratie');
+		$this->store->saveObject(['id' => 'te-anon', 'administrationId' => self::ADMIN, 'personId' => '', 'projectId' => self::PROJECT, 'hours' => 2.0, 'date' => '2026-10-14']);
+		$this->store->saved = [];
+
+		try {
+			$service->draftInvoice(self::request(['te-anon']));
+			self::fail('The draft was written with an unrated hour.');
+		} catch (UnratedHoursException $e) {
+			self::assertSame('time entry te-anon', $e->getHours()[0]['person']);
+			self::assertSame('2026-10-14', $e->getHours()[0]['date']);
+		}
+
+		self::assertSame([], $this->saved(schema: 'BillableInvoice'));
+	}//end testAnUnratedHourWithoutAPersonIsNamedByItsEntry()
+
+	/**
+	 * A daily rate is billed per hour: the day's value spread over the hours worked.
+	 *
+	 * @return void
+	 */
+	public function testADailyRateIsSpreadOverTheHours(): void {
+		$service = $this->service(
+			[
+				[
+					'id' => 'rs-alice-day', 'versionId' => 'rcv-std', 'tier' => 'user', 'entityId' => 'user-alice', 'rate' => 960, 'unit' => 'daily',
+					'status' => 'active', 'effectiveDate' => '2026-01-01', 'expiryDate' => '2026-12-31', 'administrationId' => self::ADMIN,
+				],
+			]
+		);
+
+		$invoice = $service->draftInvoice(self::request(['te-alice']));
+
+		// EUR 960 a day over an 8-hour working day is EUR 720 for 6 hours: EUR 120 an hour.
+		$line = $this->lines()[0];
+		self::assertSame('daily', $line['rateApplied']['unit']);
+		self::assertSame('rs-alice-day', $line['rateApplied']['scheduleId']);
+		self::assertSame(12000, $line['rateApplied']['rateCents']);
+		self::assertSame(720.0, $invoice['netAmount']);
+	}//end testADailyRateIsSpreadOverTheHours()
 }//end class

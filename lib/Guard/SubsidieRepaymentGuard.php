@@ -42,6 +42,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Guards Subsidie `afhandelenVanuitTeruggevorderd` — the dossier may only
@@ -146,7 +147,7 @@ class SubsidieRepaymentGuard {
 		$outstandingCents = 0;
 		foreach ($installments as $installment) {
 			if ((string)($installment['state'] ?? '') !== 'paid') {
-				$outstandingCents += (int)round(((float)($installment['amount'] ?? 0)) * 100);
+				$outstandingCents += Cents::of(amount: ($installment['amount'] ?? 0));
 			}
 		}
 

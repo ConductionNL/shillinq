@@ -459,4 +459,46 @@ final class RequisitionConversionServiceTest extends TestCase {
 		$service->convertToPurchaseOrder(administrationId: 'adm-1', requisitionId: 'req-1');
 
 	}//end testConvertDeniesCrossTenantAccess()
-}//end class
+
+	/**
+	 * A requisition that does not exist in an accessible administration is not found.
+	 *
+	 * @return void
+	 */
+	public function testConvertRefusesAMissingRequisition(): void {
+		$saved = [];
+		$service = $this->buildService(data: ['Requisition' => []], saved: $saved, userId: 'controller-1', accessibleAdministrations: ['adm-1']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Requisition not found');
+
+		$service->convertToPurchaseOrder(administrationId: 'adm-1', requisitionId: 'req-404');
+
+	}//end testConvertRefusesAMissingRequisition()
+
+	/**
+	 * An approved requisition with a supplier but no lines is refused and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testConvertRefusesARequisitionWithoutLines(): void {
+		$saved = [];
+		$data = [
+			'Requisition' => [
+				['id' => 'req-1', 'administrationId' => 'adm-1', 'statusCode' => 'approved', 'programme' => '5.1', 'preferredSupplierId' => 'vendor-001'],
+			],
+			'RequisitionLine' => [],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'controller-1', accessibleAdministrations: ['adm-1']);
+
+		try {
+			$service->convertToPurchaseOrder(administrationId: 'adm-1', requisitionId: 'req-1');
+			self::fail('A requisition without lines must be refused.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('Requisition has no lines to convert', $e->getMessage());
+		}
+
+		self::assertSame([], $saved);
+
+	}//end testConvertRefusesARequisitionWithoutLines()
+}

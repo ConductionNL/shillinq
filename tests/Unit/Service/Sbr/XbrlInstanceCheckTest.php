@@ -119,4 +119,18 @@ final class XbrlInstanceCheckTest extends TestCase {
 		$this->assertSame(['a:B'], XbrlInstanceCheck::requiredConcepts($taxonomy, 'x'));
 		$this->assertSame([], XbrlInstanceCheck::requiredConcepts(['requiredConcepts' => ['x' => 'a:B']], 'x'));
 	}
+
+	public function testMalformedSummationsDeclareNothing(): void {
+		$this->assertSame([], XbrlInstanceCheck::summations(['summations' => 'none'], 'kvk-jaarrekening'));
+	}
+
+	public function testATotalThatIsNotReportedOrNotANumberIsNotSummed(): void {
+		$missing = self::xml(['jenv-bw2-i:Equity' => '400', 'jenv-bw2-i:AssetsNoncurrent' => '600', 'jenv-bw2-i:AssetsCurrent' => '1']);
+		$text    = self::xml(['jenv-bw2-i:Equity' => '400', 'jenv-bw2-i:Assets' => 'n/a', 'jenv-bw2-i:AssetsNoncurrent' => '600', 'jenv-bw2-i:AssetsCurrent' => '1']);
+		$taxonomy = self::TAXONOMY;
+		$taxonomy['requiredConcepts'] = [];
+
+		$this->assertSame([], $this->check->problems(self::instance($missing), $taxonomy));
+		$this->assertSame([], $this->check->problems(self::instance($text), $taxonomy));
+	}
 }

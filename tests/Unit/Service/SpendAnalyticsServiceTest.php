@@ -432,6 +432,43 @@ final class SpendAnalyticsServiceTest extends TestCase {
 	}//end testRaisesWhenRunnerUnavailable()
 
 	/**
+	 * A container entry that is not an object counts as no runner at all.
+	 */
+	public function testRaisesWhenTheRunnerIsNoObject(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn('not a runner');
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$service = new SpendAnalyticsService(container: $container, appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class));
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('OpenRegister aggregation runner is unavailable');
+		$service->spendBySupplier(administrationId: 'ADM-001');
+	}//end testRaisesWhenTheRunnerIsNoObject()
+
+	/**
+	 * An envelope without a backend name reports it as unknown; non-array groups are dropped.
+	 */
+	public function testAnEnvelopeWithoutBackendReportsUnknown(): void {
+		$runner = new class {
+			public function runAdhocByRef(string $registerRef, string $schemaRef, AggregationQuery $query): array {
+				return ['groups' => [['key' => 'V1', 'value' => '12.5'], 'junk'], 'backend' => 42];
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($runner);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$service = new SpendAnalyticsService(container: $container, appConfig: $appConfig, logger: $this->createMock(LoggerInterface::class));
+
+		$result = $service->spendBySupplier(administrationId: 'ADM-001');
+
+		$this->assertSame('unknown', $result['backend']);
+		$this->assertSame([['key' => 'V1', 'amount' => 12.5]], $result['groups']);
+		$this->assertSame(12.5, $result['total']);
+	}//end testAnEnvelopeWithoutBackendReportsUnknown()
+
+	/**
 	 * THE NEGATIVE CONTROL (REQ-GLS-003). A member of administration A must
 	 * not see administration B's category / cost-centre / period totals.
 	 *

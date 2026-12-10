@@ -30,6 +30,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Standards\Checks\InvoicingExtraChecks
  * @uses   \OCA\Shillinq\Standards\Checks\InvoiceParts
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

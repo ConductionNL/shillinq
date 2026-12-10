@@ -72,4 +72,57 @@ class BudgetScenarioLedgerGroupIndexTest extends TestCase {
 
 		self::assertSame(expected: json_decode(json: (string)file_get_contents(self::GOLDEN), associative: true), actual: $actual);
 	}//end testIndexMatchesGolden()
+	/**
+	 * Invoke a private method of an evaluator built without its constructor.
+	 *
+	 * @param string            $name The method.
+	 * @param array<int, mixed> $args The arguments.
+	 *
+	 * @return mixed
+	 */
+	private static function call(string $name, array $args): mixed {
+		$class = new ReflectionClass(objectOrClass: BudgetScenarioEvaluator::class);
+		return $class->getMethod(name: $name)->invoke($class->newInstanceWithoutConstructor(), ...$args);
+	}//end call()
+
+	/**
+	 * Account resolution skips non-numeric accounts, exclusions and malformed
+	 * ranges, and honours inclusions and well-formed ranges.
+	 *
+	 * @return void
+	 */
+	public function testAccountResolution(): void {
+		$index = self::call(name: 'buildLedgerGroupIndex', args: [[
+			['id' => 'g-0', 'excludedAccountNumbers' => ['4100'], 'accountRanges' => [['from' => '4000', 'to' => '4999']]],
+			['id' => 'g-1', 'accountRanges' => [['from' => 'x', 'to' => '4999'], ['from' => '4000', 'to' => '']]],
+			['id' => 'g-2', 'includedAccountNumbers' => [4100], 'accountRanges' => [['from' => '6000', 'to' => '6999']]],
+		]]);
+
+		self::assertNull(self::call(name: 'resolveLedgerGroupIndexForAccount', args: ['', $index]));
+		self::assertNull(self::call(name: 'resolveLedgerGroupIndexForAccount', args: ['41a', $index]));
+		self::assertSame(0, self::call(name: 'resolveLedgerGroupIndexForAccount', args: ['4200', $index]));
+		self::assertSame(2, self::call(name: 'resolveLedgerGroupIndexForAccount', args: ['4100', $index]));
+		self::assertSame(2, self::call(name: 'resolveLedgerGroupIndexForAccount', args: ['6500', $index]));
+		self::assertNull(self::call(name: 'resolveLedgerGroupIndexForAccount', args: ['9000', $index]));
+	}//end testAccountResolution()
+
+	/**
+	 * Own sums skip lines without or with an unknown group reference.
+	 *
+	 * @return void
+	 */
+	public function testOwnMonthlySumsSkipUnresolvedLines(): void {
+		$index = self::call(name: 'buildLedgerGroupIndex', args: [[['id' => 'g-0']]]);
+		$lines = [
+			['ledgerGroupId' => '', 'month01Amount' => 5],
+			['ledgerGroupId' => 'nope', 'month01Amount' => 7],
+			['ledgerGroupId' => 'g-0', 'month01Amount' => 3],
+		];
+
+		[$sums, $hasOwn] = self::call(name: 'ownMonthlySums', args: [$lines, $index]);
+
+		self::assertSame([0 => true], $hasOwn);
+		self::assertSame(3, $sums[0]['month01Amount']);
+		self::assertSame(0, $sums[0]['month02Amount']);
+	}//end testOwnMonthlySumsSkipUnresolvedLines()
 }//end class

@@ -214,6 +214,36 @@ class HumaniqHoursReaderTest extends TestCase {
 	}
 
 	/**
+	 * A row that is neither an array nor serialises to one is dropped; an
+	 * entity that only answers getObject() is read through it.
+	 *
+	 * @return void
+	 */
+	public function testRowsThatAreNoRecordAreDropped(): void {
+		$objectOnly = new class {
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function getObject(): array {
+				return ['uuid' => 'te-9', 'hours' => 3, 'administrationId' => 'adm-1'];
+			}
+		};
+		$empty = new class {
+			/**
+			 * @return mixed
+			 */
+			public function jsonSerialize(): mixed {
+				return null;
+			}
+		};
+
+		$entries = $this->reader(['te-x', 42, $empty, $objectOnly])->entriesInPeriod('adm-1', '2026-01-01', '2026-12-31');
+
+		self::assertSame(['te-9'], array_keys($entries));
+		self::assertSame(3.0, $entries['te-9']['hours']);
+	}
+
+	/**
 	 * The project read: one query scoped to the project and the period, other projects dropped.
 	 *
 	 * @return void

@@ -185,6 +185,30 @@ final class PurchaseOrderApprovalTaskEventsTest extends TestCase {
 	}//end testNoReaderOrAFailingReaderGivesNoEvents()
 
 	/**
+	 * A reader answering something other than a list, or a list with non-object tasks, yields no events.
+	 *
+	 * @return void
+	 */
+	public function testMalformedReaderAnswersGiveNoEvents(): void {
+		$reader = new class {
+			public mixed $answer = null;
+
+			public function tasksOnObject(string $objectUuid): mixed {
+				return $this->answer;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($reader);
+		$events = new PurchaseOrderApprovalTaskEvents($container, new NullLogger());
+
+		$reader->answer = 'not a list';
+		$this->assertSame([], $events->events('po-40'));
+
+		$reader->answer = ['a string task', ['outcome' => 'approved', 'isTerminal' => true]];
+		$this->assertSame([], $events->events('po-40'));
+	}//end testMalformedReaderAnswersGiveNoEvents()
+
+	/**
 	 * The exporter's ledger and summary carry the decider, on behalf of and mandate columns.
 	 *
 	 * @return void

@@ -113,10 +113,10 @@ final class SalesDispatchIssueCharacterisationTest extends TestCase {
 				return $object;
 			}
 
-			public function updateObject(string $id, array $object, ?string $register = null, ?string $schema = null): array {
-				$this->updated[] = [$id, $object];
-				$object['id'] = $id;
-				return $object;
+			public function updateObject(string $objectId, array $data, bool $_rbac = true, bool $_multitenancy = true): array {
+				$this->updated[] = [$objectId, $data];
+				$data['id'] = $objectId;
+				return $data;
 			}
 
 			public function find(string $id): ?array {
@@ -181,17 +181,12 @@ final class SalesDispatchIssueCharacterisationTest extends TestCase {
 	 * Non-array, empty-sku, zero-quantity, non-stock and unlocatable lines are
 	 * skipped. A stock line is drafted from the location with the most
 	 * available stock; without a TransitionEngine the direct-posted fallback
-	 * calls updateObject() with a named argument the object service contract
-	 * does not declare, so the line is logged and skipped (current
-	 * behaviour, pinned as is).
+	 * posts it through updateObject(objectId, data) and the line is issued.
 	 *
 	 * @return void
 	 */
 	public function testSkipsAndDirectPostedFallback(): void {
-		$this->logger->expects(self::once())->method('error')->with(
-			'SalesDispatchStockIssueService: saveIssueMove failed',
-			['deliveryId' => 'dn-1', 'lineIndex' => 5, 'sku' => 'sku-a', 'exception' => 'Unknown named parameter $id']
-		);
+		$this->logger->expects(self::never())->method('error');
 		$result = $this->service->issueForDelivery(
 			[
 				'id' => 'dn-1',
@@ -207,8 +202,8 @@ final class SalesDispatchIssueCharacterisationTest extends TestCase {
 			]
 		);
 
-		self::assertSame(0, $result['issued']);
-		self::assertSame(6, $result['skipped']);
+		self::assertSame(1, $result['issued']);
+		self::assertSame(5, $result['skipped']);
 		self::assertSame(0, $result['blocked']);
 
 		$draft = $this->store->saved[0];
@@ -238,8 +233,10 @@ final class SalesDispatchIssueCharacterisationTest extends TestCase {
 			$draft
 		);
 
-		self::assertSame([], $this->store->updated);
-		self::assertMatchesRegularExpression('/T/', $drafted);
+		self::assertCount(1, $this->store->updated);
+		self::assertSame('posted', $this->store->updated[0][1]['lifecycleState']);
+		self::assertTrue($this->store->updated[0][1]['locked']);
+		self::assertSame($drafted, $this->store->updated[0][1]['postedAt']);
 
 	}//end testSkipsAndDirectPostedFallback()
 

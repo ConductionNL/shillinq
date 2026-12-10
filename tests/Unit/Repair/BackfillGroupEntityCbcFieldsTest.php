@@ -178,4 +178,49 @@ final class BackfillGroupEntityCbcFieldsTest extends TestCase {
 		$this->assertSame(['Shillinq: filling the country-by-country fields of group entities failed: register down'], $warnings);
 
 	}//end testABadRsinIsSkippedAndAFailingReadWarns()
+
+	/**
+	 * The step names itself; a row without an id is skipped, and an
+	 * administration that cannot be read gives no TIN but still the activity code.
+	 *
+	 * @return void
+	 */
+	public function testAnIdlessRowIsSkippedAndAnUnreadableAdministrationGivesNoTin(): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnCallback(
+			static function (string $schema) use ($store): ObjectServiceInterface {
+				if ($schema === 'Administration') {
+					throw new RuntimeException('no Administration schema');
+				}
+
+				return $store;
+			}
+		);
+		$store->method('findAll')->willReturn(
+			[
+				['entityName' => 'Zonder id', 'mainBusinessActivity' => 'holding'],
+				['id' => 'ge-2', 'entityName' => 'Holding', 'mainBusinessActivity' => 'holding', 'administrationId' => 'adm-x'],
+			]
+		);
+		$store->method('runAsSystem')->willReturnCallback(static fn (callable $operation): mixed => $operation());
+		$patches = [];
+		$store->method('patchObject')->willReturnCallback(
+			function ($patch) use (&$patches) {
+				$patches[] = [$patch->objectId, $patch->data];
+				return $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+			}
+		);
+		$messages = [];
+		$warnings = [];
+		[$step, $output] = $this->step($store, $messages, $warnings);
+
+		$this->assertSame('Shillinq: fill the country-by-country activity codes and TIN of group entities', $step->getName());
+		$step->run($output);
+
+		$this->assertSame([['ge-2', ['bizActivities' => ['CBC511']]]], $patches);
+		$this->assertSame(['Shillinq: 1 group entit(y/ies) given country-by-country activity codes or a TIN.'], $messages);
+		$this->assertSame([], $warnings);
+
+	}//end testAnIdlessRowIsSkippedAndAnUnreadableAdministrationGivesNoTin()
 }//end class

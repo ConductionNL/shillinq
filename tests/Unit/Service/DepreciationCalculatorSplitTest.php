@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * and the default reference date of the stream book values.
  *
  * @covers \OCA\Shillinq\Service\DepreciationCalculator
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class DepreciationCalculatorSplitTest extends TestCase {

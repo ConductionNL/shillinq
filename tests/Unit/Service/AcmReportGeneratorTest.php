@@ -125,4 +125,42 @@ final class AcmReportGeneratorTest extends TestCase {
 
 	}//end testJsonAndXmlSerialize()
 
+	/**
+	 * Only a ready-for-submission report can be submitted.
+	 *
+	 * @return void
+	 */
+	public function testSubmitRefusesAnUnsignedReport(): void {
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Only ready-for-submission reports can be submitted');
+
+		$this->svc->submit(['status' => 'draft']);
+
+	}//end testSubmitRefusesAnUnsignedReport()
+
+	/**
+	 * A report that cannot be encoded is refused rather than written as false.
+	 *
+	 * @return void
+	 */
+	public function testToJsonRefusesUnencodableReport(): void {
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Failed to encode report as JSON');
+
+		$this->svc->toJson(['period' => "\xB1\x31"]);
+
+	}//end testToJsonRefusesUnencodableReport()
+
+	/**
+	 * Activities that are not records are skipped in the XML.
+	 *
+	 * @return void
+	 */
+	public function testToXmlSkipsNonRecordActivities(): void {
+		$xml = $this->svc->toXml(['period' => '2026', 'administrationId' => 'a', 'activities' => ['junk', 7]]);
+
+		self::assertStringNotContainsString('<Activiteit', $xml);
+		self::assertStringContainsString('period="2026"', $xml);
+
+	}//end testToXmlSkipsNonRecordActivities()
 }//end class

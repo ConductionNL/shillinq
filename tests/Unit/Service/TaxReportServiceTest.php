@@ -325,4 +325,30 @@ final class TaxReportServiceTest extends TestCase {
 		};
 
 	}//end buildObjectServiceStub()
-}//end class
+
+	/**
+	 * An intercompany elimination line never counts towards the tax figures.
+	 *
+	 * @return void
+	 */
+	public function testEliminationLinesExcluded(): void {
+		$eliminated = $this->glLine('txn-1', '8000', 7777.0, 'credit', 'normal', '2025-Q1');
+		$eliminated['eliminationFlag'] = true;
+		$records = [
+			'GLTransaction' => [['id' => 'txn-1', 'administrationId' => 'adm-1', 'periodId' => '2025-Q1']],
+			'Account' => [['accountNumber' => '8000', 'name' => 'Omzet', 'accountType' => 'revenue', 'administrationId' => 'adm-1']],
+			'GLLine' => [
+				$this->glLine('txn-1', '8000', 1000.0, 'credit', 'normal', '2025-Q1'),
+				$eliminated,
+			],
+		];
+
+		$this->service = $this->buildService($this->buildObjectServiceStub($records));
+
+		$result = $this->service->computeQuarter(administrationId: 'adm-1', fiscalYear: 2025, quarter: 1);
+
+		self::assertSame(1000.0, $result['revenue']);
+		self::assertCount(1, $result['breakdown']);
+
+	}//end testEliminationLinesExcluded()
+}

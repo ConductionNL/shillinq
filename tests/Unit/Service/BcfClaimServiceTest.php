@@ -216,6 +216,51 @@ final class BcfClaimServiceTest extends TestCase {
 	}//end testComputeClaimReadsObjectEntityRows()
 
 	/**
+	 * Rows that only serialise to JSON are read through jsonSerialize(), and
+	 * rows that are neither arrays nor objects are ignored.
+	 *
+	 * @return void
+	 */
+	public function testComputeClaimReadsJsonSerializableRowsAndSkipsScalars(): void {
+		$json = static fn (array $payload): \JsonSerializable => new class($payload) implements \JsonSerializable {
+			/**
+			 * @param array<string,mixed> $payload The row.
+			 */
+			public function __construct(private array $payload) {
+			}
+
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}
+		};
+
+		$service = $this->serviceWith(
+			$this->buildObjectServiceStub(
+				[
+					'GLTransaction' => ['not-a-row', $json(['id' => 'tx-9', 'administrationId' => 'adm-1', 'periodId' => '2026-Q4'])],
+					'GLLine' => [
+						42,
+						$json(['transactionId' => 'tx-9', 'accountNumber' => '4300', 'side' => 'debit', 'amount' => 1000, 'periodId' => '2026-Q4']),
+					],
+					'BbvAccountMapping' => [
+						$json(['administrationId' => 'adm-1', 'accountNumber' => '4300', 'bcfCompensable' => true, 'compensablePercentage' => 100]),
+						null,
+					],
+				]
+			)
+		);
+
+		$result = $service->computeClaim(administrationId: 'adm-1', claimQuarter: '2026-Q4');
+
+		self::assertSame(1000.0, $result['totalCompensableAmount']);
+		self::assertCount(1, $result['breakdown']);
+		self::assertSame('4300', $result['breakdown'][0]['accountNumber']);
+	}//end testComputeClaimReadsJsonSerializableRowsAndSkipsScalars()
+
+	/**
 	 * Build an ObjectService stub that returns per-schema records based on setSchema().
 	 *
 	 * @param array<string,array<mixed>> $recordsBySchema Schema slug => records to return from findAll().

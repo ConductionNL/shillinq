@@ -109,14 +109,14 @@ final class GRIRClearingEdgeCaseTest extends TestCase {
 	}//end testSettleForMatchedInvoiceRequiresInvoiceId()
 
 	/**
-	 * Blank configured accounts fall back to the hard-coded defaults, an
-	 * invoice without number takes the match id, and a non-array PO-line
-	 * list is ignored.
+	 * Unset account keys take the RGS defaults, an invoice without number
+	 * takes the match id, and a non-array PO-line list is ignored. (A key
+	 * set to blank refuses the settlement: GRIRClearingSettlementTest.)
 	 *
 	 * @return void
 	 */
-	public function testBlankConfigFallsBackToDefaultAccountsAndMatchIdNumber(): void {
-		$service = $this->service('   ');
+	public function testUnsetConfigUsesDefaultAccountsAndMatchIdNumber(): void {
+		$service = $this->service();
 		$this->os->seed('SupplierInvoice', [[
 			'id' => 'inv-9', 'administrationId' => 'adm-1',
 			'totalExclVat' => 1000, 'totalVat' => 210, 'invoiceDate' => '2026-11-03',
@@ -135,7 +135,7 @@ final class GRIRClearingEdgeCaseTest extends TestCase {
 		$lines = $this->os->setSchema('GLLine')->findAll();
 		self::assertSame(['2910', '2100', '4400'], array_column($lines, 'accountNumber'));
 
-	}//end testBlankConfigFallsBackToDefaultAccountsAndMatchIdNumber()
+	}//end testUnsetConfigUsesDefaultAccountsAndMatchIdNumber()
 
 	/**
 	 * A clearing posting for a GRN without number and with a line id holding

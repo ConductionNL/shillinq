@@ -101,6 +101,8 @@ final class AdministrationMigrationServiceTest extends TestCase {
 
 		// Already reversed: stays terminal.
 		self::assertSame('teruggedraaid', $this->service->statusAfterReversal(currentStatus: 'teruggedraaid'));
+		// An unknown status cannot be reversed and is kept as it is.
+		self::assertSame('onbekend', $this->service->statusAfterReversal(currentStatus: 'onbekend'));
 
 	}//end testStatusAfterReversal()
 

@@ -311,4 +311,93 @@ final class BillableLinesServiceTest extends TestCase {
 
 		self::assertSame(['timeEntries' => [], 'expenses' => []], $lines);
 	}//end testWithoutACustomerNothingIsOffered()
+	/**
+	 * Without a customer every given line is foreign: no projects, no passed-on claim.
+	 *
+	 * @return void
+	 */
+	public function testWithoutACustomerEveryLineIsForeign(): void {
+		$foreign = $this->service()->foreignLineIds(
+			administrationId: 'adm-1',
+			customerId: '',
+			timeEntryIds: ['t-late'],
+			expenseIds: ['c-a']
+		);
+
+		self::assertSame(['t-late', 'c-a'], $foreign);
+	}//end testWithoutACustomerEveryLineIsForeign()
+
+	/**
+	 * A time entry without a date is never in the period.
+	 *
+	 * @return void
+	 */
+	public function testAnUndatedEntryIsNotOffered(): void {
+		$store = new InMemoryObjectServiceStub(
+			data: [
+				'engagement' => [['id' => 'p-1', 'administrationId' => 'adm-1', 'customerId' => 'cust-a']],
+				'UrenRegistratie' => [
+					['id' => 't-undated', 'administrationId' => 'adm-1', 'projectId' => 'p-1'],
+				],
+			]
+		);
+
+		$lines = $this->serviceOver($store)->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', projectId: '', fromDate: '', toDate: '');
+
+		self::assertSame(['timeEntries' => [], 'expenses' => []], $lines);
+	}//end testAnUndatedEntryIsNotOffered()
+
+	/**
+	 * While the store throws, nothing is offered and every given line is foreign.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreOffersNothing(): void {
+		$store = new class () extends InMemoryObjectServiceStub {
+			/**
+			 * Always fails.
+			 *
+			 * @param string|int $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string|int $register): static {
+				throw new \RuntimeException('store down');
+			}//end setRegister()
+		};
+		$service = $this->serviceOver($store);
+
+		self::assertSame(
+			['timeEntries' => [], 'expenses' => []],
+			$service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', projectId: '', fromDate: '', toDate: '')
+		);
+		self::assertSame(
+			['t-1', 'c-1'],
+			$service->foreignLineIds(administrationId: 'adm-1', customerId: 'cust-a', timeEntryIds: ['t-1'], expenseIds: ['c-1'])
+		);
+	}//end testAFailingStoreOffersNothing()
+
+	/**
+	 * The service over the given store.
+	 *
+	 * @param InMemoryObjectServiceStub $store The store.
+	 *
+	 * @return BillableLinesService
+	 */
+	private function serviceOver(InMemoryObjectServiceStub $store): BillableLinesService {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'register' ? 'shillinq' : $default
+		);
+
+		return new BillableLinesService(
+			objectService: $store,
+			appConfig: $appConfig,
+			billableRates: new BillableRateService(
+				$store,
+				$this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
+				$this->createMock(ITimeFactory::class)
+			)
+		);
+	}//end serviceOver()
 }//end class
