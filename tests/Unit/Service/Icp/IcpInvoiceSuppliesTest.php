@@ -190,4 +190,22 @@ final class IcpInvoiceSuppliesTest extends TestCase {
 			(new IcpInvoiceSupplies())->keysOf(invoice: self::invoice(['@self' => ['id' => 'uuid-101', 'slug' => 'slug-101'], 'id' => 'uuid-101']))
 		);
 	}//end testTheKeysOfAnInvoice()
+
+	/**
+	 * An invoice without any date gives an empty supply date, and an icpContext
+	 * that is not a map is ignored when the supply type is read.
+	 *
+	 * @return void
+	 */
+	public function testAnUndatedInvoiceAndAScalarIcpContext(): void {
+		$supplies = (new IcpInvoiceSupplies())->fromInvoices(
+			invoices: [self::invoice(['invoiceDate' => '', 'icpContext' => 'garbage', 'supplyType' => 'services'])],
+			administrationId: 'adm-1'
+		);
+
+		$this->assertCount(1, $supplies);
+		$this->assertSame('', $supplies[0]['supplyDate']);
+		$this->assertSame('S', $supplies[0]['supplyType']);
+		$this->assertNull($supplies[0]['viesValidationId']);
+	}//end testAnUndatedInvoiceAndAScalarIcpContext()
 }//end class
