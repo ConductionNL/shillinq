@@ -76,7 +76,7 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	 *
 	 * @param DateTimeInterface|null $now Reference "today" (defaults to now); injectable for tests.
 	 *
-	 * @return int The number of reminders dispatched.
+	 * @return int The number of reminders actually sent (unaddressable or failed ones are not counted).
 	 *
 	 * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-37
 	 */
@@ -91,8 +91,9 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 				continue;
 			}
 
-			$this->dispatch(deadline: $deadline, daysBefore: $window);
-			$dispatched++;
+			if ($this->dispatch(deadline: $deadline, daysBefore: $window) === true) {
+				$dispatched++;
+			}
 		}
 
 		return $dispatched;
@@ -150,12 +151,12 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 	 * @param array<string,mixed> $deadline The TaxDeadline record.
 	 * @param int $daysBefore The reminder window in days.
 	 *
-	 * @return void
+	 * @return bool True when the notification was handed to the manager.
 	 */
-	private function dispatch(array $deadline, int $daysBefore): void {
+	private function dispatch(array $deadline, int $daysBefore): bool {
 		$objectId = (string)($deadline['@self']['slug'] ?? ($deadline['id'] ?? ''));
 		if ($objectId === '') {
-			return;
+			return false;
 		}
 
 		try {
@@ -177,8 +178,10 @@ class TaxNotificationService implements TaxNotificationServiceInterface {
 				'TaxNotificationService: failed to dispatch deadline reminder',
 				['objectId' => $objectId, 'exception' => $e->getMessage()]
 			);
+			return false;
 		}//end try
 
+		return true;
 	}//end dispatch()
 
 	/**
