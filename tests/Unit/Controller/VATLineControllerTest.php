@@ -323,6 +323,26 @@ final class VATLineControllerTest extends TestCase {
 	}//end testAMalformedReturnIdIsRefused()
 
 	/**
+	 * Without a session neither listing reaches the data layer: 401.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousCallerIsRefused(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$this->container->expects($this->never())->method('get');
+		$controller = new VATLineController(request: $this->request, container: $this->container, session: $session, context: $this->context, logger: $this->logger);
+
+		$byDeclaration = $controller->listByDeclaration(declarationId: 'decl-1');
+		$byReturn = $controller->listByReturn(returnId: 'ret-1');
+
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $byDeclaration->getStatus());
+		self::assertSame(['error' => 'Not logged in'], $byDeclaration->getData());
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $byReturn->getStatus());
+
+	}//end testAnAnonymousCallerIsRefused()
+
+	/**
 	 * A data-layer failure is reported as 500, never as an empty success.
 	 *
 	 * @return void
