@@ -24,6 +24,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\Payout;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
 use OCA\Shillinq\Service\Payout\CaptureBookingService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -234,4 +237,58 @@ final class CaptureBookingServiceTest extends TestCase {
 		$this->assertNull($service->bookRequest(registerSlug: 'shillinq', requestId: 'r2'));
 		$this->assertNull($service->bookRequest(registerSlug: 'shillinq', requestId: 'missing'));
 	}//end testBookRequestReadsTheRequestAndItsInvoice()
+	/**
+	 * A journal entry that comes back from the store without an id is not posted and answers null.
+	 *
+	 * @return void
+	 */
+	public function testAJournalSavedWithoutAnIdIsNotPosted(): void {
+		$entity = $this->createMock(ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn([]);
+		$store = new class ($entity) extends InMemoryObjectServiceStub {
+			public function __construct(private ObjectEntityInterface $entity) {
+				parent::__construct();
+			}
+
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): ObjectEntityInterface {
+				return $this->entity;
+			}
+		};
+		$this->transitions->expects($this->never())->method('run');
+		$service = new CaptureBookingService(
+			objectService: $store,
+			appConfig: $this->createMock(IAppConfig::class),
+			transitions: $this->transitions,
+			logger: new NullLogger()
+		);
+
+		$this->assertNull($service->book(registerSlug: 'shillinq', request: self::request(id: '9'), invoice: []));
+	}//end testAJournalSavedWithoutAnIdIsNotPosted()
+
+	/**
+	 * A row the store answers that is not in state captured is left out, even if the filter let it through.
+	 *
+	 * @return void
+	 */
+	public function testTheListingSkipsRowsThatAreNotCaptured(): void {
+		$store = new class (['PaymentRequest' => [self::request(id: 'refunded', fields: ['state' => 'refunded']), self::request(id: 'ok')]]) extends InMemoryObjectServiceStub {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				unset($config['filters']);
+				return parent::findAll($config, $_rbac, $_multitenancy);
+			}
+		};
+		$service = new CaptureBookingService(
+			objectService: $store,
+			appConfig: $this->createMock(IAppConfig::class),
+			transitions: $this->transitions,
+			logger: new NullLogger()
+		);
+
+		$this->assertSame(['ok'], array_column($service->unbooked(registerSlug: 'shillinq'), 'requestId'));
+	}//end testTheListingSkipsRowsThatAreNotCaptured()
 }//end class

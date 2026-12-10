@@ -270,4 +270,47 @@ final class DepositWebhookControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testReconcileNotFoundReturns404()
+	/**
+	 * Without the body seam the controller reads the (empty) request stream, which no signature matches.
+	 *
+	 * @return void
+	 */
+	public function testTheRealBodyReaderFeedsTheSignatureCheck(): void {
+		$recon = $this->createMock(DepositReconciliationService::class);
+		$recon->expects(self::never())->method('reconcile');
+		$request = $this->createMock(IRequest::class);
+		$request->method('getHeader')->willReturn('not-a-signature');
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn(self::SECRET);
+
+		$controller = new DepositWebhookController($request, $appConfig, $recon, $this->createMock(LoggerInterface::class));
+		$response = $controller->handle('mollie');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}//end testTheRealBodyReaderFeedsTheSignatureCheck()
+
+	/**
+	 * A Stripe last_payment_error that is not an object is read as no error.
+	 *
+	 * @return void
+	 */
+	public function testStripeErrorThatIsNotAnObjectIsIgnored(): void {
+		$body = json_encode(
+			[
+				'type' => 'payment_intent.succeeded',
+				'data' => ['object' => ['id' => 'pi_100', 'last_payment_error' => 'card_declined']],
+			]
+		);
+		$recon = $this->createMock(DepositReconciliationService::class);
+		$recon->expects(self::once())
+			->method('reconcile')
+			->with(self::equalTo('pi_100'), self::equalTo(DepositReconciliationService::OUTCOME_AUTHORIZED), self::equalTo('stripe'))
+			->willReturn(DepositReconciliationService::RESULT_APPLIED);
+
+		$timestamp = (string)time();
+		$header = 't=' . $timestamp . ',v1=' . $this->sign($timestamp . '.' . $body);
+		$response = $this->makeController($body, $header, $recon)->handle('stripe');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+	}//end testStripeErrorThatIsNotAnObjectIsIgnored()
 }//end class

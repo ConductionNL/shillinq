@@ -293,4 +293,19 @@ final class ACMReportSignTransitionListenerTest extends TestCase {
 		self::assertSame([['id' => 'acm-7', 'signingStatus' => 'requested']], $this->updates);
 
 	}//end testEntityIdFallbackAndMinimalResult()
+	/**
+	 * A sign transition whose report has no id at all raises nothing.
+	 *
+	 * @return void
+	 */
+	public function testNoSubjectIdSkipsTheRequest(): void {
+		$listener = $this->makeListener(['signingStatus' => 'requested', 'signingRequestRef' => 'ds-req-x']);
+
+		$listener->handle($this->makeEvent(['administrationId' => 'adm-1'], id: ''));
+
+		self::assertSame([], $this->signingCalls);
+		self::assertSame([], $this->updates);
+
+	}//end testNoSubjectIdSkipsTheRequest()
+
 }//end class

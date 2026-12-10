@@ -43,6 +43,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\AssetDisposalRun
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class FixedAssetDisposalServiceEdgesTest extends TestCase {
 

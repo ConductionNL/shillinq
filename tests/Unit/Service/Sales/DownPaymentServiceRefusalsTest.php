@@ -41,6 +41,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(DownPaymentService::class)]
 #[UsesClass(DownPaymentRefusedException::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class DownPaymentServiceRefusalsTest extends TestCase {
 	/**
 	 * What the store saved: schema and object, in order.

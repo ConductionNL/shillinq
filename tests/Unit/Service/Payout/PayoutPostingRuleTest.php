@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Service\Payout\PayoutPostingRule
  * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.4
  */

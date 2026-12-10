@@ -252,4 +252,43 @@ final class PortalSubjectResolverTest extends TestCase {
 			actual: (new PortalSubjectResolver())->customerMasterId(objectService: $reader, subjectRef: 'sub-1', audience: 'customer')
 		);
 	}//end testTheCustomerIsReadFromAStoredAccountEntity()
+
+	/**
+	 * A reader answering every read with exactly this value.
+	 *
+	 * @param mixed $answer What findAll() returns.
+	 *
+	 * @return object The reader.
+	 */
+	private function answering(mixed $answer): object {
+		return new class($answer) {
+			public function __construct(private mixed $answer) {
+			}
+
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): mixed {
+				return $this->answer;
+			}
+		};
+	}//end answering()
+
+	/**
+	 * An unusable first account row, and a non-list answer for a company, resolve to nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnusableAnswersResolveToNothing(): void {
+		$resolver = new PortalSubjectResolver();
+
+		self::assertNull($resolver->customerMasterId(objectService: $this->answering(['garbage']), subjectRef: 'sub-1', audience: 'parent'));
+		self::assertNull($resolver->customerMasterId(objectService: $this->answering('not rows'), subjectRef: 'sub-1', audience: 'parent'));
+		self::assertSame([], $resolver->customerMasterIdsForCompany(objectService: $this->answering('not rows'), kvk: '09412000'));
+	}//end testUnusableAnswersResolveToNothing()
 }//end class

@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Mcp;
 
 use DomainException;
 use InvalidArgumentException;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Controller\PaymentRunController;
 use OCA\Shillinq\Controller\StatementBodyReader;
 use OCA\Shillinq\Kernel\Contracts\PaymentRunExportServiceInterface;
@@ -436,4 +437,71 @@ class McpPaymentRunAndBankToolsTest extends TestCase {
 			}
 		};
 	}//end store()
+
+	/**
+	 * import: an unexpected failure of the intake is logged and answered as a generic failure.
+	 *
+	 * @return void
+	 */
+	public function testImportReportsAnUnexpectedIntakeFailure(): void {
+		$parser = $this->createMock(StatementParserInterface::class);
+		$parser->method('parse')->willReturn([['amount' => 1]]);
+		$intake = $this->createMock(StatementIntakeServiceInterface::class);
+		$intake->expects($this->once())->method('ingest')->willThrowException(new RuntimeException('db down'));
+		$tools = $this->bankTools(canAccess: true, parser: $parser, intake: $intake);
+
+		$this->assertSame(
+			McpResult::error(code: 'failed', message: 'Unable to import bank statement'),
+			$tools->importStatement(['administrationId' => 'adm-1', 'format' => 'csv', 'contents' => 'x'])
+		);
+	}//end testImportReportsAnUnexpectedIntakeFailure()
+
+	/**
+	 * resolve: a foreign administration is refused before the reason or reconciliation is read.
+	 *
+	 * @return void
+	 */
+	public function testResolveRefusesAForeignAdministrationFirst(): void {
+		$resolution = $this->createMock(ReconciliationResolutionServiceInterface::class);
+		$resolution->expects($this->never())->method('resolveMatch');
+		$tools = $this->bankTools(canAccess: false, resolution: $resolution);
+
+		$result = $tools->resolve(['administrationId' => 'adm-1', 'reconId' => 'rec-1', 'matchIds' => ['m-1'], 'resolutionStatus' => 'matched', 'resolutionReason' => '']);
+
+		$this->assertSame(McpResult::error(code: 'not_found', message: McpBankTools::RECONCILIATION_NOT_FOUND), $result);
+	}//end testResolveRefusesAForeignAdministrationFirst()
+
+	/**
+	 * resolve: an empty configured register falls back to shillinq, and an
+	 * object store that cannot be scoped reads as a missing reconciliation.
+	 *
+	 * @return void
+	 */
+	public function testAnUnscopableStoreReadsAsAMissingReconciliation(): void {
+		[$session, $context] = $this->caller(signedIn: true, canAccess: true, accessible: ['adm-1']);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('setRegister')->with('shillinq')->willThrowException(new RuntimeException('no register'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'Shillinq MCP: cannot scope ObjectService for BankReconciliation',
+			['exception' => 'no register']
+		);
+		$resolution = $this->createMock(ReconciliationResolutionServiceInterface::class);
+		$resolution->expects($this->never())->method('resolveMatch');
+		$tools = new McpBankTools(
+			new McpAdministrationGate($session, $context),
+			$this->createMock(StatementParserInterface::class),
+			$this->createMock(StatementIntakeServiceInterface::class),
+			$resolution,
+			$objects,
+			$appConfig,
+			$logger
+		);
+
+		$result = $tools->resolve(['administrationId' => 'adm-1', 'reconId' => 'rec-1', 'matchIds' => ['m-1'], 'resolutionStatus' => 'matched', 'resolutionReason' => 'ok']);
+
+		$this->assertSame(McpResult::error(code: 'not_found', message: McpBankTools::RECONCILIATION_NOT_FOUND), $result);
+	}//end testAnUnscopableStoreReadsAsAMissingReconciliation()
 }//end class

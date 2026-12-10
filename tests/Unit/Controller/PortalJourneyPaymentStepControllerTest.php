@@ -76,11 +76,11 @@ final class PortalJourneyPaymentStepControllerTest extends TestCase {
 	 *
 	 * @param array<string, array<int, array<string, mixed>>> $stored The rows per schema.
 	 * @param string $header The X-Portal-Subject header.
-	 * @param string $objectId The forwarded row id.
+	 * @param mixed  $objectId The forwarded row id.
 	 *
 	 * @return PortalJourneyPaymentStepController
 	 */
-	private function controller(array $stored, string $header, string $objectId): PortalJourneyPaymentStepController {
+	private function controller(array $stored, string $header, mixed $objectId): PortalJourneyPaymentStepController {
 		$saved = &$this->saved;
 		$calls = &$this->calls;
 		$double = new class($stored, $saved, $calls) {
@@ -109,6 +109,10 @@ final class PortalJourneyPaymentStepControllerTest extends TestCase {
 
 			public function find(int|string $id, mixed $options = null, bool $_rbac = true, bool $_multitenancy = true): ?array {
 				$this->calls[] = ['find', $_rbac, $_multitenancy];
+				if (isset($this->stored['__findThrows']) === true) {
+					throw new \RuntimeException('store down');
+				}
+
 				foreach (($this->stored[$this->schema] ?? []) as $row) {
 					if ((string)($row['id'] ?? '') === (string)$id) {
 						return $row;
@@ -120,6 +124,10 @@ final class PortalJourneyPaymentStepControllerTest extends TestCase {
 
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->calls[] = ['saveObject', $_rbac, $_multitenancy];
+				if (isset($this->stored['__saveThrows']) === true) {
+					throw new \RuntimeException('save refused');
+				}
+
 				$object['id'] = 'pr-new';
 				$this->saved[] = $object;
 				return $object;
@@ -325,4 +333,29 @@ final class PortalJourneyPaymentStepControllerTest extends TestCase {
 		self::assertSame('noFee', $data['outcome']);
 		self::assertSame([], $this->saved);
 	}//end testAScheduleOfAnotherOrganisationDoesNotPriceTheCase()
+
+	/**
+	 * A failing store read is a 404, a non-string row id is a 404 without a
+	 * read, and a failing save while raising the fee is a 409.
+	 *
+	 * @return void
+	 */
+	public function testStoreFailuresAndANonStringRowIdAreRefused(): void {
+		$rows = $this->rows();
+		$rows['__findThrows'] = true;
+		$response = $this->controller($rows, $this->assertion(), 'case-own')->evaluate('dossiq', 'case');
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+
+		$this->calls = [];
+		$response = $this->controller($this->rows(), $this->assertion(), ['case-own'])->evaluate('dossiq', 'case');
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame([], $this->calls);
+
+		$rows = $this->rows();
+		$rows['__saveThrows'] = true;
+		$response = $this->controller($rows, $this->assertion(), 'case-own')->evaluate('dossiq', 'case');
+		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
+		self::assertSame(['error' => 'The fee could not be raised. Try again later.'], $response->getData());
+		self::assertSame([], $this->saved);
+	}//end testStoreFailuresAndANonStringRowIdAreRefused()
 }//end class

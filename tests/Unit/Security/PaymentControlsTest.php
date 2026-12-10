@@ -71,4 +71,21 @@ final class PaymentControlsTest extends TestCase {
 			fn () => $guard->check(['id' => 'run-1'], 'reconcile', 'ann')
 		)->isAllowed());
 	}
+
+	/**
+	 * Other events are ignored, and a pre-save without a stored run is left open.
+	 *
+	 * @return void
+	 */
+	public function testOtherEventsAndCreatesAreLeftAlone(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->never())->method('matchesSchema');
+		(new PaymentRunLineLockListener($resolver))->handle(new \OCP\EventDispatcher\Event());
+
+		$after = new ObjectEntity();
+		$after->setObject(['lifecycleState' => 'approved', 'paymentLines' => []]);
+		$event = new ObjectUpdatingEvent($after, null);
+		(new PaymentRunLineLockListener($this->resolver()))->handle($event);
+		self::assertSame([], $event->getErrors());
+	}
 }

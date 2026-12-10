@@ -545,6 +545,32 @@ final class SupplierInvoiceImportControllerTest extends TestCase {
 	}//end testDiscardMasksAnotherAdministration()
 
 	/**
+	 * F2-S7: an anonymous caller is refused, an unreadable invoice reads as not found, and a failed delete is a logged 500.
+	 *
+	 * @return void
+	 */
+	public function testDiscardRefusesAnonymousUnreadableAndFailedDeletes(): void {
+		$deleted = [];
+		$draft   = ['id' => 'si-1', 'administrationId' => 'adm-1', 'extractionStatus' => 'pending-review', 'owner' => 'alice'];
+
+		$unreadable = $this->discardController($draft, $deleted, null, new RuntimeException('db down'));
+		self::assertSame(Http::STATUS_NOT_FOUND, $unreadable->discard('si-1')->getStatus());
+
+		$this->logger->expects(self::once())->method('error')->with('SupplierInvoiceImportController.discard failed: locked');
+		$failing  = $this->discardController($draft, $deleted, null, null, new RuntimeException('locked'));
+		$response = $failing->discard('si-1');
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The import could not be discarded.'], $response->getData());
+
+		$this->session = $this->createMock(IUserSession::class);
+		$this->session->method('getUser')->willReturn(null);
+		$anonymous = $this->discardController($draft, $deleted);
+		self::assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->discard('si-1')->getStatus());
+		self::assertSame([], $deleted);
+
+	}//end testDiscardRefusesAnonymousUnreadableAndFailedDeletes()
+
+	/**
 	 * Request params for an upload from the review dialog.
 	 *
 	 * @param string $contents The file contents.
@@ -571,16 +597,33 @@ final class SupplierInvoiceImportControllerTest extends TestCase {
 	 * @param array<string,mixed>                         $invoice The stored invoice.
 	 * @param list<string>                                $deleted Deleted ids (by reference).
 	 * @param AdministrationContextService&MockObject|null $context The administration context.
+	 * @param \Throwable|null                             $lookup  What find() throws, null to find the invoice.
+	 * @param \Throwable|null                             $delete  What deleteObject() throws, null to delete.
 	 *
 	 * @return SupplierInvoiceImportController
 	 */
-	private function discardController(array $invoice, array &$deleted, ?AdministrationContextService $context=null): SupplierInvoiceImportController {
+	private function discardController(
+		array $invoice,
+		array &$deleted,
+		?AdministrationContextService $context=null,
+		?\Throwable $lookup=null,
+		?\Throwable $delete=null
+	): SupplierInvoiceImportController {
 		$objectService = $this->createMock(ObjectServiceInterface::class);
 		$objectService->method('setRegister')->willReturnSelf();
 		$objectService->method('setSchema')->willReturnSelf();
-		$objectService->method('find')->willReturn(new ObjectEntityStub(payload: $invoice));
+		if ($lookup !== null) {
+			$objectService->method('find')->willThrowException($lookup);
+		} else {
+			$objectService->method('find')->willReturn(new ObjectEntityStub(payload: $invoice));
+		}
+
 		$objectService->method('deleteObject')->willReturnCallback(
-			static function (ObjectDeletion $deletion) use (&$deleted): bool {
+			static function (ObjectDeletion $deletion) use (&$deleted, $delete): bool {
+				if ($delete !== null) {
+					throw $delete;
+				}
+
 				$deleted[] = [$deletion->uuid, $deletion->target->register, $deletion->target->schema];
 				return true;
 			}

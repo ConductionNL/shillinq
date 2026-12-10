@@ -318,4 +318,21 @@ final class WbsoAccountApiControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 
 	}//end testCreateRefusesAnotherAdministrationDespiteTheRole()
+	/**
+	 * Show answers the account of the caller's administration with 200.
+	 *
+	 * @return void
+	 */
+	public function testShowReturnsTheAccount(): void {
+		$this->request->method('getParam')->willReturn('adm-1');
+		$this->accounts->expects(self::once())->method('getAccountByNumber')
+			->with('adm-1', '4000')
+			->willReturn(['accountNumber' => '4000', 'name' => 'Personeelskosten']);
+
+		$response = $this->controller->show(accountNumber: '4000');
+
+		self::assertSame(Http::STATUS_OK, $response->getStatus());
+		self::assertSame(['accountNumber' => '4000', 'name' => 'Personeelskosten'], $response->getData());
+
+	}//end testShowReturnsTheAccount()
 }//end class

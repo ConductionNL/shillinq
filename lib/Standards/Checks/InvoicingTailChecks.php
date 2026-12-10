@@ -56,6 +56,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Remaining EN 16931 / VAT-Directive invoicing checks over the ARInvoice header,
  * invoice lines (BG-25) and VAT breakdown (BG-23) — the corpus "tail".
@@ -485,7 +487,7 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return (int)round($a * 100) === (int)round($b * 100);
+		return Cents::of(amount: $a) === Cents::of(amount: $b);
 	}//end centsEqual()
 
 	/**

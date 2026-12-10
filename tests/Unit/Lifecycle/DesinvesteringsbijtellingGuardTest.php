@@ -119,6 +119,7 @@ class DesinvesteringsbijtellingGuardTest extends TestCase {
 		// Deadline 2026-04-15 -> minus 14d = 2026-04-01, minus 3d = 2026-04-12.
 		$reminders = $this->guard->reminderDates('2026-01-15');
 		self::assertSame(['2026-04-01', '2026-04-12'], $reminders);
+		self::assertNull($this->guard->reminderDates('15-01-2026'));
 
 	}//end testReminderDates()
 
@@ -141,6 +142,7 @@ class DesinvesteringsbijtellingGuardTest extends TestCase {
 		self::assertTrue($this->guard->isWithinDisposalWindow(2026, '2030-12-31'));
 		self::assertFalse($this->guard->isWithinDisposalWindow(2026, '2031-01-01'));
 		self::assertFalse($this->guard->isWithinDisposalWindow(2026, '2031-06-01'));
+		self::assertFalse($this->guard->isWithinDisposalWindow(2026, '2027'));
 
 	}//end testIsWithinDisposalWindow()
 

@@ -30,6 +30,7 @@ use OCA\Shillinq\Service\Tax\FiledReturnDriftCheck;
 use OCA\Shillinq\Service\VatSuppletieDetectionService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Kernel\Contracts\FiledReturnDriftCheckInterface;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -212,4 +213,27 @@ final class PeriodClosedDriftListenerTest extends TestCase {
 
 		$this->assertSame([], $this->detected);
 	}//end testOtherSchemasAndOtherEventsAreIgnored()
+	/**
+	 * A period with neither a fiscal year nor a start date is checked for
+	 * year 0, and a check that fails is logged, never thrown into
+	 * OpenRegister's write path.
+	 *
+	 * @return void
+	 */
+	public function testAYearlessPeriodAndAFailingCheck(): void {
+		$check = $this->createMock(FiledReturnDriftCheckInterface::class);
+		$check->expects($this->once())->method('checkFiscalYear')->with('adm-1', 0)
+			->willThrowException(new \RuntimeException('returns unavailable'));
+		$resolver = $this->createStub(ListenerSchemaResolverInterface::class);
+		$resolver->method('schemaSlug')->willReturn('FiscalPeriod');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'PeriodClosedDriftListener: the filed returns were not checked for drift',
+			['exception' => 'returns unavailable']
+		);
+		$listener = new PeriodClosedDriftListener($check, $resolver, $logger);
+		$closed = array_merge($this->september(state: 'closed'), ['fiscalYear' => null, 'startDate' => 'September']);
+
+		$listener->handle(new ObjectUpdatedEvent($this->entity('FiscalPeriod', $closed), $this->entity('FiscalPeriod', $this->september(state: 'open'))));
+	}//end testAYearlessPeriodAndAFailingCheck()
 }//end class

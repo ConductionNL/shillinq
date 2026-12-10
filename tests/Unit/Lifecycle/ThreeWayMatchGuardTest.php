@@ -137,6 +137,22 @@ class ThreeWayMatchGuardTest extends TestCase {
 	}//end testThreeWayFailsClosedWhenGrUnresolvable()
 
 	/**
+	 * A referenced goods receipt the register does not hold fails the match closed.
+	 *
+	 * @return void
+	 */
+	public function testThreeWayFailsClosedWhenGrIsNotFound(): void {
+		$this->container->method('get')->willReturn($this->buildObjectServiceStub(gr: null));
+
+		$result = $this->guard->matches(
+			['poRef' => 'PO-1', 'grRef' => 'GR-404', 'grossAmount' => 1210.00, 'administrationId' => 'adm-1']
+		);
+
+		self::assertFalse(condition: $result);
+
+	}//end testThreeWayFailsClosedWhenGrIsNotFound()
+
+	/**
 	 * Build a fluent ObjectService stub returning a single GR record (or none).
 	 *
 	 * @param array<string,mixed>|null $gr Goods-receipt record to return, or null for empty.

@@ -56,6 +56,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pro-rata landed-cost capitalisation into unit cost + balanced GL (ADR-031 exception).
@@ -126,6 +127,14 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 		$refusal = $this->allocationRefusal(administrationId: $administrationId, receiptReference: $receiptReference, landedCostCents: $landedCostCents);
 		if ($refusal !== null) {
 			return $refusal;
+		}
+
+		// A posting date that is not a date would be stored as text while the period falls back to Q1.
+		if ($postingDate !== '' && self::isDate(value: $postingDate) === false) {
+			return [
+				'allocated' => false,
+				'message' => 'postingDate must be a date (yyyy-mm-dd)',
+			];
 		}
 
 		$moves = $this->receiptLines(administrationId: $administrationId, receiptReference: $receiptReference);
@@ -221,7 +230,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	private function landedLine(array $move, int $shareCents): array {
 		$qty = (float)($move['quantity'] ?? 0);
 		$origUnit = (float)($move['unitCost'] ?? 0);
-		$origValCents = (int)round(($qty * $origUnit) * 100);
+		$origValCents = Cents::of(amount: $qty * $origUnit);
 
 		$landedUnit = $origUnit;
 		if ($qty > 0) {
@@ -296,7 +305,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 			}
 
 			$unit = (float)($move['unitCost'] ?? 0);
-			$weights[$index] = (int)round(($qty * $unit) * 100);
+			$weights[$index] = Cents::of(amount: $qty * $unit);
 		}
 
 		return $weights;
@@ -445,7 +454,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 		}
 
 		$qty = (float)($valuation['quantity'] ?? 0);
-		$totalCents = (int)round(((float)($valuation['totalValue'] ?? 0)) * 100);
+		$totalCents = Cents::of(amount: ($valuation['totalValue'] ?? 0));
 		$newTotalCents = ($totalCents + $shareCents);
 		$valuation['totalValue'] = round(($newTotalCents / 100), 2);
 		if ($qty > 0) {
@@ -572,6 +581,21 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 
 		return date('Y-m-d');
 	}//end postingDate()
+
+	/**
+	 * Whether a value starts with a real calendar date (yyyy-mm-dd).
+	 *
+	 * @param string $value The value.
+	 *
+	 * @return bool
+	 */
+	private static function isDate(string $value): bool {
+		if (preg_match('/^(\d{4})-(\d{2})-(\d{2})/', $value, $parts) !== 1) {
+			return false;
+		}
+
+		return checkdate((int)$parts[2], (int)$parts[3], (int)$parts[1]);
+	}//end isDate()
 
 	/**
 	 * Resolve a periodId (yyyy-Qn) from the posting date.
