@@ -38,6 +38,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Evaluates objects against applicable machine-checkable rules.
  *
@@ -597,7 +599,7 @@ final class RuleEngine {
 			}
 
 			$hasAccount = trim((string)($line['accountNumber'] ?? '')) !== '';
-			$nonZero = ((int)round(((float)($line['amount'] ?? 0)) * 100)) !== 0;
+			$nonZero = (Cents::of(amount: ($line['amount'] ?? 0))) !== 0;
 			$sided = in_array(($line['side'] ?? ''), ['debit', 'credit'], true);
 			if ($hasAccount === false || $nonZero === false || $sided === false) {
 				return false;

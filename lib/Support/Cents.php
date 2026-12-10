@@ -3,7 +3,7 @@
 /**
  * Cents — a money amount in whole cents, the same on every PHP version.
  *
- * The idiom (int)round($amount * 100) changed meaning in PHP 8.4: round() no
+ * The idiom Cents::of(amount: $amount) changed meaning in PHP 8.4: round() no
  * longer pre-rounds, so 1.005 * 100 (100.49999999999999 in binary) gives 100
  * cents on 8.4 and 101 on 8.3. Rounding the product to 6 decimals first takes
  * the binary noise away before the half-up step, which is what every caller
@@ -25,6 +25,8 @@
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Support;
+
+use OCA\Shillinq\Support\Cents;
 
 /**
  * One conversion of a money amount to whole cents.

@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\EmuReportingServiceInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Read-only ADR-031 exception service for the EMU reporting pipeline.
@@ -189,7 +190,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 	public function netAdjustmentEffect(array $adjustments): float {
 		$cents = 0;
 		foreach ($adjustments as $adj) {
-			$amountCents = (int)round((float)($adj['amount'] ?? 0) * 100);
+			$amountCents = Cents::of(amount: ($adj['amount'] ?? 0));
 			$direction = (string)($adj['direction'] ?? 'balance-neutral');
 			if ($direction === 'balance-increasing') {
 				$cents += $amountCents;
@@ -388,7 +389,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 		$cumulatiefCents = 0;
 		$previousCents = null;
 		foreach ($quarterSaldi as $balance) {
-			$cents = (int)round((float)$balance * 100);
+			$cents = Cents::of(amount: $balance);
 			$cumulatiefCents += $cents;
 			if ($previousCents === null) {
 				$deltasCents[] = 0;
@@ -490,7 +491,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 		foreach ($adjustments as $adj) {
 			$type = (string)($adj['type'] ?? '');
 			$direction = (string)($adj['direction'] ?? 'balance-neutral');
-			$amountCents = (int)round((float)($adj['amount'] ?? 0) * 100);
+			$amountCents = Cents::of(amount: ($adj['amount'] ?? 0));
 			if ($direction === 'balance-decreasing') {
 				$amountCents = -1 * $amountCents;
 			} elseif ($direction === 'balance-neutral') {

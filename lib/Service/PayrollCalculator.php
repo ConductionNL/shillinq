@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free Dutch payroll arithmetic.
  *
@@ -137,7 +139,7 @@ class PayrollCalculator {
 	 * @spec openspec/changes/bookkeeping-payroll-engine-nl/tasks.md
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round(((float)($amount ?? 0)) * 100);
+		return Cents::of(amount: ($amount ?? 0));
 	}//end toCents()
 
 	/**

@@ -65,6 +65,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Orchestrates DunningRun execution, pause/resume, write-off, and
@@ -713,7 +714,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$principalCents = (int)round($principal * 100);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
-			$vatCents = (int)round($vatAmount * 100);
+			$vatCents = Cents::of(amount: $vatAmount);
 		}
 
 		$totalCents = ($principalCents + $vatCents);

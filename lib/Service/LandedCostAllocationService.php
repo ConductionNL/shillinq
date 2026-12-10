@@ -56,6 +56,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pro-rata landed-cost capitalisation into unit cost + balanced GL (ADR-031 exception).
@@ -445,7 +446,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 		}
 
 		$qty = (float)($valuation['quantity'] ?? 0);
-		$totalCents = (int)round(((float)($valuation['totalValue'] ?? 0)) * 100);
+		$totalCents = Cents::of(amount: ($valuation['totalValue'] ?? 0));
 		$newTotalCents = ($totalCents + $shareCents);
 		$valuation['totalValue'] = round(($newTotalCents / 100), 2);
 		if ($qty > 0) {
