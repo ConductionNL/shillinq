@@ -412,4 +412,41 @@ class CashFlowCalculatorTest extends TestCase {
 		self::assertSame(-1000.0, $lines['total']);
 		self::assertSame(6000.0, $calculator->lines(self::ADM, 'depreciation~2026-01-01~2026-09-30')['total']);
 	}
+	/**
+	 * Entity rows are read through jsonSerialize(); the cash figures match the array store.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsGiveTheSameStatement(): void {
+		$rows = $this->seed() + ['GLTransaction' => $this->transactions, 'GLLine' => $this->lines];
+		$location = $this->getMockBuilder(RegisterLocation::class)->disableOriginalConstructor()->getMock();
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$entities = new CashFlowCalculator(
+			VanDijkLedger::calculator($this, $rows),
+			new InMemoryObjectServiceStub($rows, findAllRendersEntities: true),
+			$location
+		);
+
+		$statement = $entities->between(self::ADM, '2026-01-01', '2026-09-30');
+		self::assertSame(['opening' => 20000.0, 'change' => 28000.0, 'closing' => 48000.0], $statement['cash']);
+		self::assertSame(-12000.0, $statement['totals']['investing']);
+	}
+
+	/**
+	 * A store that fails reads as no rows instead of failing the statement.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreReadsAsNoRows(): void {
+		$rows = $this->seed() + ['GLTransaction' => $this->transactions, 'GLLine' => $this->lines];
+		$location = $this->getMockBuilder(RegisterLocation::class)->disableOriginalConstructor()->getMock();
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->expects($this->atLeastOnce())->method('setRegister')->willThrowException(new \RuntimeException('down'));
+
+		$statement = (new CashFlowCalculator(VanDijkLedger::calculator($this, $rows), $store, $location))
+			->between(self::ADM, '2026-01-01', '2026-09-30');
+
+		self::assertSame(28000.0, $statement['totals']['cashChange']);
+	}
 }
