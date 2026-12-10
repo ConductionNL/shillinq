@@ -32,7 +32,12 @@ use OCA\Shillinq\Service\ObjectRequestRefundService;
 use OCA\Shillinq\Kernel\Exception\RefundStepForbiddenException;
 use OCA\Shillinq\Service\PaymentActionAuthorizer;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
 use OCP\AppFramework\Http;
 use OCP\IAppConfig;
@@ -99,9 +104,8 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 	 *
 	 * @return ObjectRequestRefundService The refund service over the same store.
 	 */
-	private function refundRequested(string $refundAccount = '1860'): ObjectRequestRefundService {
-		$this->store = new InMemoryObjectServiceStub(
-			data: [
+	private function refundRequested(string $refundAccount = '1860', bool $journalSaveLosesId = false): ObjectRequestRefundService {
+		$this->store = $this->newStore(journalSaveLosesId: $journalSaveLosesId, data: [
 				'PaymentRequest' => [
 					[
 						'id' => self::REQUEST_ID,
@@ -121,8 +125,7 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 						'debtor' => ['name' => 'Mila de Wit', 'email' => 'mila@example.nl'],
 					],
 				],
-			]
-		);
+			]);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->appConfig->method('getValueString')->willReturnCallback(
 			static function (string $app, string $key, string $default = '') use ($refundAccount): string {
@@ -164,6 +167,63 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 			context: $context,
 		);
 	}//end refundRequested()
+
+	/**
+	 * The in-memory store; optionally one whose JournalEntry saves come back
+	 * without an id, as a broken OpenRegister answer would.
+	 *
+	 * @param bool                                         $journalSaveLosesId Drop the id of a saved JournalEntry.
+	 * @param array<string,array<int,array<string,mixed>>> $data               Seed rows.
+	 *
+	 * @return InMemoryObjectServiceStub The store.
+	 */
+	private function newStore(bool $journalSaveLosesId, array $data): InMemoryObjectServiceStub {
+		if ($journalSaveLosesId === false) {
+			return new InMemoryObjectServiceStub(data: $data);
+		}
+
+		return new class($data) extends InMemoryObjectServiceStub {
+			/**
+			 * Save, answering a JournalEntry without its id.
+			 *
+			 * @param array<string,mixed> $object        The payload.
+			 * @param ObjectSaveOptions   $options       The options.
+			 * @param bool                $_rbac         RBAC.
+			 * @param bool                $_multitenancy Multitenancy.
+			 *
+			 * @return ObjectEntityInterface The saved entity.
+			 */
+			public function saveObject(
+				array $object,
+				ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): ObjectEntityInterface {
+				$saved = parent::saveObject(object: $object, options: $options, _rbac: $_rbac, _multitenancy: $_multitenancy);
+				if ($options->target->schema === 'JournalEntry') {
+					$payload = $saved->jsonSerialize();
+					unset($payload['id']);
+					return new ObjectEntityStub(payload: $payload);
+				}
+
+				return $saved;
+			}//end saveObject()
+		};
+	}//end newStore()
+
+	/**
+	 * Rewrite the stored request, as if it had been saved that way.
+	 *
+	 * @param callable(array<string,mixed>):array<string,mixed> $change The change.
+	 *
+	 * @return void
+	 */
+	private function rewriteRequest(callable $change): void {
+		$scoped = $this->store->setRegister('shillinq')->setSchema('PaymentRequest');
+		$request = $scoped->findAll()[0];
+		$scoped->saveObject(object: $change($request));
+		$this->store->saved = [];
+	}//end rewriteRequest()
 
 	/**
 	 * The saves the store recorded for one schema.
@@ -416,6 +476,170 @@ final class ObjectRequestRefundServiceTest extends TestCase {
 		self::assertSame('refunded', $paid->getData()['state']);
 		self::assertSame(Http::STATUS_BAD_REQUEST, $finance->approve(id: self::REQUEST_ID)->getStatus());
 	}//end testOnlyFinancePaysARefundThroughTheController()
+
+	/**
+	 * A request that carries no revenue account of its own reverses into the
+	 * account mapped for its request type.
+	 *
+	 * @return void
+	 */
+	public function testApproveFallsBackToTheRequestTypeRevenueAccount(): void {
+		$refunds = $this->refundRequested();
+		$this->rewriteRequest(
+			change: static function (array $request): array {
+				unset($request['revenueAccount']);
+				return $request;
+			}
+		);
+
+		$refunds->approve(paymentRequestId: self::REQUEST_ID);
+
+		$journal = $this->savedIn(schema: 'JournalEntry');
+		self::assertCount(1, $journal);
+		self::assertSame([['8050', 'debit', 85.0], ['1860', 'credit', 85.0]], self::lines(journal: $journal[0]));
+	}//end testApproveFallsBackToTheRequestTypeRevenueAccount()
+
+	/**
+	 * Without a revenue account on the request nor one mapped for its type,
+	 * nothing is booked and the type is named.
+	 *
+	 * @return void
+	 */
+	public function testApproveWithoutAnyRevenueAccountIsRefused(): void {
+		$refunds = $this->refundRequested();
+		$this->rewriteRequest(
+			change: static function (array $request): array {
+				$request['revenueAccount'] = '  ';
+				$request['requestType'] = 'membership';
+				return $request;
+			}
+		);
+
+		try {
+			$refunds->approve(paymentRequestId: self::REQUEST_ID);
+			self::fail('A refund was approved without a revenue account.');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame(
+				'No revenue account is mapped for request type "membership", so the income cannot be reversed.',
+				$e->getMessage()
+			);
+		}
+
+		self::assertSame([], $this->store->saved);
+		self::assertSame([], $this->runs);
+	}//end testApproveWithoutAnyRevenueAccountIsRefused()
+
+	/**
+	 * Marking paid needs both the bank reference and the bank account.
+	 *
+	 * @return void
+	 */
+	public function testMarkPaidWithoutABankReferenceIsRefused(): void {
+		$refunds = $this->refundRequested();
+
+		try {
+			$refunds->markPaid(paymentRequestId: self::REQUEST_ID, bankReference: '  ', bankAccount: '1100');
+			self::fail('A refund was marked paid without a bank reference.');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('A paid refund needs the bank reference and the bank account it was paid from.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end testMarkPaidWithoutABankReferenceIsRefused()
+
+	/**
+	 * A refund of zero carries nothing to book.
+	 *
+	 * @return void
+	 */
+	public function testARefundWithoutAnAmountIsRefused(): void {
+		$refunds = $this->refundRequested();
+		$this->rewriteRequest(
+			change: static function (array $request): array {
+				$last = (count($request['refunds']) - 1);
+				$request['refunds'][$last]['amount'] = 0;
+				return $request;
+			}
+		);
+
+		try {
+			$refunds->approve(paymentRequestId: self::REQUEST_ID);
+			self::fail('A refund of zero was approved.');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('The refund carries no amount above zero, so there is nothing to book.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end testARefundWithoutAnAmountIsRefused()
+
+	/**
+	 * A request without a payment reference is named by its id in the
+	 * posting text.
+	 *
+	 * @return void
+	 */
+	public function testThePostingTextFallsBackToTheRequestId(): void {
+		$refunds = $this->refundRequested();
+		$this->rewriteRequest(
+			change: static function (array $request): array {
+				$request['paymentReference'] = ' ';
+				return $request;
+			}
+		);
+
+		$refunds->approve(paymentRequestId: self::REQUEST_ID);
+
+		$journal = $this->savedIn(schema: 'JournalEntry');
+		self::assertSame('Refund approved for payment request ' . self::REQUEST_ID, $journal[0]['description']);
+	}//end testThePostingTextFallsBackToTheRequestId()
+
+	/**
+	 * A lookup that fails inside OpenRegister reads as an unknown request,
+	 * and an empty register setting falls back to shillinq's own register.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupReadsAsAnUnknownRequest(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => match ($key) {
+				'register' => '',
+				default => $default,
+			}
+		);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->expects(self::once())->method('setRegister')->with('shillinq')->willThrowException(new \RuntimeException('database gone'));
+		$refunds = new ObjectRequestRefundService(
+			objectService: $objects,
+			appConfig: $appConfig,
+			transitions: $this->createMock(ObjectTransitionRunner::class),
+			revenueAccounts: new PaymentRevenueAccountResolver(appConfig: $appConfig),
+			context: $this->createMock(AdministrationContextService::class),
+		);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('No payment request with that id exists.');
+		$refunds->approve(paymentRequestId: self::REQUEST_ID);
+	}//end testAFailingLookupReadsAsAnUnknownRequest()
+
+	/**
+	 * A save OpenRegister answers without an id is an error, not a silent
+	 * posting of nothing.
+	 *
+	 * @return void
+	 */
+	public function testASaveAnsweredWithoutAnIdIsAnError(): void {
+		$refunds = $this->refundRequested(journalSaveLosesId: true);
+
+		try {
+			$refunds->approve(paymentRequestId: self::REQUEST_ID);
+			self::fail('A journal entry without an id was posted.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('The JournalEntry was saved but OpenRegister answered without an id.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->runs);
+	}//end testASaveAnsweredWithoutAnIdIsAnError()
 
 	/**
 	 * The refund controller for a user in one group, with payment.administer
