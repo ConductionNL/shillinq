@@ -358,4 +358,32 @@ final class CommitmentYearEndTest extends TestCase {
 			$this->assertTrue($factory($container)->check($commitment, 'aangaan', 'm.jansen')->isAllowed());
 		}
 	}//end testTheGuardTagsAreRegistered()
+	/**
+	 * An invoice matched to no known purchase order books on no commitment.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceWithoutAKnownOrderBooksNothing(): void {
+		$invoice = $this->get('SupplierInvoice', $this->ids['invoice']);
+		$invoice['matchedPoIds'] = ['44444444-0000-4000-8000-000000000000'];
+
+		$this->assertNull($this->invoicing()->book($invoice));
+		$this->assertSame([], $this->all('CommitmentMovement'));
+	}//end testAnInvoiceWithoutAKnownOrderBooksNothing()
+
+	/**
+	 * Only an approved invoice can be named the last one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnapprovedInvoiceCannotBeTheLastOne(): void {
+		$invoice = $this->get('SupplierInvoice', $this->ids['invoice']);
+		$invoice['statusCode'] = 'pending';
+		$this->store->setSchema('SupplierInvoice')->saveObject($invoice);
+
+		$this->expectException(\DomainException::class);
+		$this->expectExceptionMessage('Only an approved invoice can be marked as the last one.');
+
+		$this->invoicing()->lastInvoice('adm-voorbeeld', $this->ids['invoice']);
+	}//end testAnUnapprovedInvoiceCannotBeTheLastOne()
 }//end class

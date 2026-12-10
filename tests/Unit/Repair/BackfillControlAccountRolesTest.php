@@ -80,4 +80,31 @@ final class BackfillControlAccountRolesTest extends TestCase {
 		self::assertCount(5, $messages, 'four accounts logged, plus the total');
 		self::assertStringContainsString('1100 Debiteuren in administration adm-1 is now the receivables control account', $messages[0]);
 	}//end testTheSeedChartsControlAccountsAreMarkedAndLogged()
+	/**
+	 * The step names itself for the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		$step = new BackfillControlAccountRoles($this->createMock(RegisterLocation::class), $this->createMock(LoggerInterface::class), (new InMemoryObjectStore())->mock($this));
+
+		self::assertSame('Shillinq: mark the receivables, payables and VAT accounts as control accounts', $step->getName());
+	}//end testTheStepIsNamed()
+
+	/**
+	 * A failure is reported on the output and logged, never thrown out of the upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAFailureIsReportedAndLogged(): void {
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willThrowException(new \RuntimeException('no register'));
+		$output = $this->createMock(IOutput::class);
+		$output->expects(self::never())->method('info');
+		$output->expects(self::once())->method('warning')->with('Shillinq: marking the control accounts failed: no register');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with('Shillinq: marking the control accounts failed', ['exception' => 'no register']);
+
+		(new BackfillControlAccountRoles($settings, $logger, (new InMemoryObjectStore())->mock($this)))->run($output);
+	}//end testAFailureIsReportedAndLogged()
 }//end class

@@ -195,4 +195,38 @@ final class RegisterRequiresGuardAdapterTest extends TestCase {
 		);
 
 	}//end testAnIdTakingGuardGetsTheIdAndTheObject()
+	/**
+	 * A guard answering through __call gets the object; a malformed @self is no id source.
+	 *
+	 * @return void
+	 */
+	public function testAMagicGuardGetsTheObjectAndAMalformedSelfIsIgnored(): void {
+		$guard = new class {
+			/**
+			 * Every call's arguments.
+			 *
+			 * @var list<array<int, mixed>>
+			 */
+			public array $calls = [];
+
+			public function __call(string $name, array $arguments): bool {
+				$this->calls[] = [$name, $arguments];
+				return true;
+			}
+
+			public function byId(string $id): bool {
+				$this->calls[] = ['byId', [$id]];
+				return $id === 'u-1';
+			}
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+
+		$magic = new RegisterRequiresGuardAdapter(guard: $guard, method: 'canDoIt', denyMessage: 'no', logger: $logger);
+		self::assertTrue($magic->check(['id' => 'o-1'], 'submit', 'user-1')->isAllowed());
+
+		$byId = new RegisterRequiresGuardAdapter(guard: $guard, method: 'byId', denyMessage: 'no', logger: $logger);
+		self::assertTrue($byId->check(['@self' => 'not-an-array', 'uuid' => 'u-1'], 'submit', 'user-1')->isAllowed());
+
+		self::assertSame([['canDoIt', [['id' => 'o-1']]], ['byId', ['u-1']]], $guard->calls);
+	}//end testAMagicGuardGetsTheObjectAndAMalformedSelfIsIgnored()
 }//end class
