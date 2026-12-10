@@ -525,12 +525,12 @@ final class SettingsServiceFileFailureTest extends TestCase {
 		// Every file's presence and content is staged, so the test does not
 		// depend on which of the four bundled files exist on disk.
 		ServiceFunctionShadow::set(ServiceFunctionShadow::SERVICE, 'file_exists', static fn (string $path): bool => match (basename($path)) {
-			'sportaccommodaties-municipality.json' => false,
+			'sportaccommodaties-gemeente.json' => false,
 			default => true,
 		});
 		ServiceFunctionShadow::set(ServiceFunctionShadow::SERVICE, 'file_get_contents', static fn (string $path): string|false => match (basename($path)) {
 			'waterschap-slibruimte.json' => false,
-			'abb-example-municipality.json' => '{"besluiten": [{"reference": "ABB-SHADOW-1", "_meta": {"note": "x"}}]}',
+			'abb-example-gemeente.json' => '{"besluiten": [{"reference": "ABB-SHADOW-1", "_meta": {"note": "x"}}]}',
 			'integral-cost-price-example-q1-2026.json' => 'nope',
 			default => \file_get_contents($path),
 		});

@@ -65,6 +65,46 @@ namespace OCA\Shillinq\Controller {
 		return FunctionShadow::call('is_uploaded_file', $filename);
 
 	}//end is_uploaded_file()
+
+	/**
+	 * Shadow of is_array() for the controllers (request params).
+	 *
+	 * @return bool
+	 */
+	function is_array(mixed $value): bool {
+		return FunctionShadow::call('is_array', $value);
+
+	}//end is_array()
+
+	/**
+	 * Shadow of class_exists() for the controllers (the ZIP extension probe).
+	 *
+	 * @return bool
+	 */
+	function class_exists(string $class, bool $autoload = true): bool {
+		return FunctionShadow::call('class_exists', $class, $autoload);
+
+	}//end class_exists()
+
+	/**
+	 * Shadow of tempnam() for the controllers (ZIP temp files).
+	 *
+	 * @return string|false
+	 */
+	function tempnam(string $directory, string $prefix): string|false {
+		return FunctionShadow::call('tempnam', $directory, $prefix);
+
+	}//end tempnam()
+
+	/**
+	 * Shadow of unlink() for the controllers (ZIP temp-file clean-up).
+	 *
+	 * @return bool
+	 */
+	function unlink(string $filename, mixed ...$rest): bool {
+		return FunctionShadow::call('unlink', $filename, ...$rest);
+
+	}//end unlink()
 }
 
 namespace OCA\Shillinq\Lifecycle {
@@ -100,4 +140,34 @@ namespace OCA\Shillinq\PaymentRun {
 		return FunctionShadow::call('is_array', $value);
 
 	}//end is_array()
+}
+
+namespace OCA\Shillinq\Listener {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of is_array() for the listeners (entity payloads).
+	 *
+	 * @return bool
+	 */
+	function is_array(mixed $value): bool {
+		return FunctionShadow::call('is_array', $value);
+
+	}//end is_array()
+}
+
+namespace OCA\Shillinq\Standards {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents() for the rule catalogue (rules/*.json).
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(string $filename, mixed ...$rest): string|false {
+		return FunctionShadow::call('file_get_contents', $filename, ...$rest);
+
+	}//end file_get_contents()
 }
