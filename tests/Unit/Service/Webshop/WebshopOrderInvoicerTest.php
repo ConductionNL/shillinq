@@ -54,6 +54,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 #[UsesClass(OssInvoiceRouter::class)]
 #[UsesClass(OssRateResolver::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class WebshopOrderInvoicerTest extends TestCase {
 
 	private const CHANNEL = 'c0ffee00-0000-4000-8000-00000000c001';

@@ -49,6 +49,7 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(RegisterLocation::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class OpenItemClearingServiceTest extends TestCase {
 
 	public const ADMIN = 'adm-1';

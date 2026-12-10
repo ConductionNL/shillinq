@@ -29,6 +29,7 @@ use PHPUnit\Framework\TestCase;
  * Integers, floats and numeric strings convert to cents and back.
  *
  * @covers \OCA\Shillinq\Service\CycleCountLines
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */

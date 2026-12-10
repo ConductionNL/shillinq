@@ -57,6 +57,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
  * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
  * @uses \OCA\Shillinq\Standards\Checks\GirChecks
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class RuleEngineTest extends TestCase {
 

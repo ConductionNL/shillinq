@@ -36,6 +36,7 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * @uses   \OCA\Shillinq\Service\SubsidieVerantwoordingService
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class GrantSettlementTest extends TestCase {
 
