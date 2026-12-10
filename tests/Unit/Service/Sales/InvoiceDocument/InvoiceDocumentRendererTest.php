@@ -312,4 +312,115 @@ final class InvoiceDocumentRendererTest extends TestCase {
 		self::assertSame(['error', 'error'], $errors);
 		self::assertCount(1, $this->calls);
 	}
+
+	/**
+	 * A renderer over hand-made docudesk doubles.
+	 *
+	 * @param object      $documents The DocumentService double.
+	 * @param object|null $templates     The TemplateService double.
+	 * @param bool        $templatesOnce Resolve the TemplateService only once.
+	 *
+	 * @return InvoiceDocumentRenderer
+	 */
+	private function rendererOver(object $documents, ?object $templates, bool $templatesOnce = false): InvoiceDocumentRenderer {
+		$resolved = 0;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static function (string $id) use ($documents, $templates, $templatesOnce, &$resolved): object {
+				if (str_ends_with($id, '\\Service\\DocumentService') === true) {
+					return $documents;
+				}
+
+				if (str_ends_with($id, '\\Service\\TemplateService') === true && ($templatesOnce === false || $resolved++ === 0)) {
+					return $templates;
+				}
+
+				throw new RuntimeException('not registered: '.$id);
+			}
+		);
+		$apps = $this->createMock(IAppManager::class);
+		$apps->method('isInstalled')->willReturnCallback(static fn (string $app): bool => $app === 'docudesk');
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+
+		return new InvoiceDocumentRenderer($container, $apps, $config);
+	}
+
+	/**
+	 * Entity template rows are read through jsonSerialize(), and a docudesk
+	 * failure while rendering is wrapped with its cause.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreReadAndARenderFailureIsWrapped(): void {
+		$documents = new class {
+			public ?string $templateId = null;
+
+			public function generateDocument(string $templateId, array $refs, array $options): array {
+				$this->templateId = $templateId;
+				throw new RuntimeException('engine down');
+			}
+		};
+		$entity = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['id' => 'tpl-entity', 'namespace' => 'shillinq', 'category' => 'sales-invoice'];
+			}
+		};
+		$templates = new class($entity) {
+			public function __construct(private object $entity) {
+			}
+
+			public function getTemplatesByNamespace(string $namespace): array {
+				return [$this->entity];
+			}
+		};
+
+		try {
+			$this->rendererOver($documents, $templates)->render(data: [], userId: 'u');
+			self::fail('A render failure produced a file');
+		} catch (RuntimeException $e) {
+			self::assertSame('Docudesk could not render the invoice: engine down', $e->getMessage());
+			self::assertInstanceOf(RuntimeException::class, $e->getPrevious());
+		}
+
+		self::assertSame('tpl-entity', $documents->templateId);
+	}
+
+	/**
+	 * A failing template lookup is an error naming its cause.
+	 *
+	 * @return void
+	 */
+	public function testAFailingTemplateLookupIsAnError(): void {
+		$templates = new class {
+			public function getTemplatesByNamespace(string $namespace): array {
+				throw new RuntimeException('db gone');
+			}
+		};
+		$documents = new class {
+			public function generateDocument(string $templateId, array $refs, array $options): array {
+				return ['content' => '%PDF'];
+			}
+		};
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('Could not look up docudesk templates: db gone');
+		$this->rendererOver($documents, $templates)->render(data: [], userId: 'u');
+	}
+
+	/**
+	 * A template service that stops resolving between the availability check
+	 * and the render is the docudesk-needed refusal.
+	 *
+	 * @return void
+	 */
+	public function testAServiceVanishingAfterTheCheckIsUnavailable(): void {
+		$documents = new class {
+		};
+		$templates = new class {
+		};
+
+		$this->expectException(DocudeskUnavailableException::class);
+		$this->rendererOver($documents, $templates, true)->render(data: [], userId: 'u');
+	}
 }

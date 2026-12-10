@@ -39,6 +39,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Drafting, validation, and GL posting of BillableInvoice rows.
@@ -520,7 +521,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	public function calculateNetAmount(array $lineItems): int {
 		$total = 0;
 		foreach ($lineItems as $line) {
-			$total += (int)($line['costAmountCents'] ?? (int)round(((float)($line['costAmount'] ?? 0)) * 100));
+			$total += (int)($line['costAmountCents'] ?? Cents::of(amount: ($line['costAmount'] ?? 0)));
 		}
 
 		return $total;
@@ -1223,7 +1224,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 			return $value;
 		}
 
-		return (int)round((float)$value * 100);
+		return Cents::of(amount: $value);
 	}//end toCents()
 
 	/**

@@ -46,6 +46,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Derives the second framework's entry and the bridge line on post.
@@ -246,7 +247,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 	public static function withAdjustment(array $bridge, array $adjustment): array {
 		$adjustments = array_values((array)($bridge['adjustments'] ?? []));
 		$adjustments[] = $adjustment;
-		$cents = (int)round((float)($bridge['openingBalanceRj'] ?? 0) * 100);
+		$cents = Cents::of(amount: ($bridge['openingBalanceRj'] ?? 0));
 		foreach ($adjustments as $row) {
 			$cents += (int)round((float)((array)$row)['amount'] * 100);
 		}

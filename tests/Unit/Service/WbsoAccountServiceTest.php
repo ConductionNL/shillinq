@@ -439,4 +439,60 @@ final class WbsoAccountServiceTest extends TestCase {
 		self::assertSame('assets', $row['accountType']);
 
 	}//end testUpdateAccountMergesFields()
+
+	/**
+	 * Rows without an account number are skipped, a missing account resolves
+	 * to null, and the resolved account carries its children.
+	 *
+	 * @return void
+	 */
+	public function testLookupSkipsUnnumberedRowsAndResolvesChildren(): void {
+		$service = $this->buildService([
+			['name' => 'No number', 'administrationId' => 'adm-1'],
+			['accountNumber' => '1', 'name' => 'Top', 'administrationId' => 'adm-1'],
+			['accountNumber' => '1000', 'parentAccountNumber' => '1', 'name' => 'Kas', 'administrationId' => 'adm-1'],
+		]);
+
+		$tree = $service->buildHierarchy([['name' => 'No number'], ['accountNumber' => '1', 'name' => 'Top']]);
+		self::assertCount(1, $tree);
+		self::assertSame('1', $tree[0]['accountNumber']);
+
+		self::assertNull($service->getAccountByNumber(administrationId: 'adm-1', accountNumber: '9999'));
+
+		$top = $service->getAccountByNumber(administrationId: 'adm-1', accountNumber: '1');
+		self::assertNull($top['parent']);
+		self::assertSame(['1000'], array_column($top['children'], 'accountNumber'));
+	}//end testLookupSkipsUnnumberedRowsAndResolvesChildren()
+
+	/**
+	 * Updating an unknown account is refused.
+	 *
+	 * @return void
+	 */
+	public function testUpdateUnknownAccountIsRefused(): void {
+		$service = $this->buildService([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Account not found');
+		$service->updateAccount(administrationId: 'adm-1', accountNumber: '1000', payload: ['name' => 'X']);
+	}//end testUpdateUnknownAccountIsRefused()
+
+	/**
+	 * A missing required field and an unknown status are refused.
+	 *
+	 * @return void
+	 */
+	public function testValidationRejectsMissingFieldAndUnknownStatus(): void {
+		$service = $this->buildService([]);
+		try {
+			$service->validatePayload(['accountNumber' => '1000', 'name' => '', 'accountType' => 'assets', 'administrationId' => 'adm-1']);
+			self::fail('Empty name accepted');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('name is required', $e->getMessage());
+		}
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('status must be one of: active, blocked, archived');
+		$service->validatePayload(['accountNumber' => '1000', 'name' => 'Kas', 'accountType' => 'assets', 'administrationId' => 'adm-1', 'status' => 'gone']);
+	}//end testValidationRejectsMissingFieldAndUnknownStatus()
 }//end class

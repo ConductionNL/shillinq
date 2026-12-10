@@ -42,6 +42,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Precondition guard preventing GL lasten postings beyond the authorized budget.
@@ -169,7 +170,7 @@ class BudgetOverrunGuard {
 		);
 		$alreadyPostedCents = 0;
 		foreach ($glLines as $line) {
-			$alreadyPostedCents += (int)round(((float)($line['amount'] ?? 0)) * 100);
+			$alreadyPostedCents += Cents::of(amount: ($line['amount'] ?? 0));
 		}
 
 		return ($alreadyPostedCents / 100);

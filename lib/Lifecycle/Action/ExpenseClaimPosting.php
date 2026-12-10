@@ -41,6 +41,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\ExpenseAccountResolver;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Maps an ExpenseClaimEntry onto balanced posting lines.
@@ -339,6 +340,6 @@ final class ExpenseClaimPosting {
 			return 0;
 		}
 
-		return (int)round((float)$amount * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 }//end class

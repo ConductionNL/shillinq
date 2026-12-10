@@ -34,6 +34,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Guards vendor/customer archival, blocked-state propagation, and the AR
@@ -143,7 +144,7 @@ class OpenBalanceGuard {
 				continue;
 			}
 
-			$cents += (int)round(((float)($invoice['grossAmount'] ?? 0)) * 100);
+			$cents += Cents::of(amount: ($invoice['grossAmount'] ?? 0));
 		}
 
 		return $cents;
@@ -336,7 +337,7 @@ class OpenBalanceGuard {
 			$outstandingCents = 0;
 		}
 
-		$candidateCents = (int)round(((float)($invoice['grossAmount'] ?? 0)) * 100);
+		$candidateCents = Cents::of(amount: ($invoice['grossAmount'] ?? 0));
 		$limitCents = (int)round($limit * 100);
 
 		return (($outstandingCents + $candidateCents) <= $limitCents);

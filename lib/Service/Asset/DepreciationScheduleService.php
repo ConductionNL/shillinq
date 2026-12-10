@@ -36,6 +36,7 @@ namespace OCA\Shillinq\Service\Asset;
 use DateTimeImmutable;
 use DomainException;
 use OCA\Shillinq\Kernel\Contracts\DepreciationScheduleServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Plans, replans and posts depreciation schedule lines.
@@ -771,7 +772,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 * @return int The cents.
 	 */
 	private static function cents(mixed $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 }//end class

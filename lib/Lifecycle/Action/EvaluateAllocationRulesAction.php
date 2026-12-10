@@ -51,6 +51,7 @@ use OCA\OpenRegister\Lifecycle\LifecycleActionInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Appends the allocation lines of active per-posting rules to a posting transaction.
@@ -241,7 +242,7 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 		$name = (string)($rule['name'] ?? $ruleId);
 		$dimensionField = $this->dimensionField(rule: $rule, name: $name);
 
-		$sourceCents = (int)round((float)($line['amount'] ?? 0) * 100);
+		$sourceCents = Cents::of(amount: ($line['amount'] ?? 0));
 		$shares = $this->shares(rule: $rule, name: $name, sourceCents: $sourceCents);
 		$allocated = array_sum(array_column($shares, 1));
 		if ($allocated === 0) {
@@ -439,7 +440,7 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	private function rawShares(array $targets, string $driver, int $sourceCents): array {
 		$shares = [];
 		foreach ($targets as $target) {
-			$cents = (int)round((float)($target['amount'] ?? 0) * 100);
+			$cents = Cents::of(amount: ($target['amount'] ?? 0));
 			if ($driver === 'fixed-percentage') {
 				$cents = (int)round($sourceCents * (float)($target['percentage'] ?? 0) / 100);
 			}

@@ -35,6 +35,7 @@ use DateTimeImmutable;
 use DomainException;
 use OCA\Shillinq\Kernel\Contracts\JointArrangementAllocationInterface;
 use OCA\Shillinq\Service\LedgerActuals;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Proposes, confirms and invoices a joint arrangement allocation run.
@@ -463,7 +464,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 
