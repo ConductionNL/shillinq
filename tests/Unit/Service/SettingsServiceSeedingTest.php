@@ -452,14 +452,23 @@ final class SettingsServiceSeedingTest extends TestCase {
 
 		self::assertTrue($first['success']);
 		self::assertSame('WMO commercial activities seeded.', $first['message']);
-		self::assertSame(2, $first['seeded']);
+		self::assertSame(6, $first['seeded']);
 		self::assertSame(0, $first['skipped']);
 
+		// Every shipped seed file is read: the sport facilities and the ABB besluit included.
 		$activities = $this->savedOn(os: $os, schema: 'CommercialActivity');
-		self::assertCount(1, $activities);
-		self::assertSame('MO-WS-SLIBRUIM-01', $activities[0]['code']);
-		self::assertSame('ADM-007', $activities[0]['administrationId']);
-		self::assertArrayNotHasKey('_meta', $activities[0]);
+		self::assertSame(
+			['MO-SP-014', 'MO-SP-015', 'MO-SP-016', 'MO-WS-SLIBRUIM-01'],
+			array_column($activities, 'code')
+		);
+		foreach ($activities as $activity) {
+			self::assertSame('ADM-007', $activity['administrationId']);
+			self::assertArrayNotHasKey('_meta', $activity);
+		}
+
+		$besluiten = $this->savedOn(os: $os, schema: 'AlgemeenBelangBesluit');
+		self::assertSame(['Raadsbesluit 2023-184'], array_column($besluiten, 'reference'));
+		self::assertSame('ADM-007', $besluiten[0]['administrationId']);
 
 		$ikp = $this->savedOn(os: $os, schema: 'IntegralCostPrice');
 		self::assertCount(1, $ikp);
@@ -468,8 +477,8 @@ final class SettingsServiceSeedingTest extends TestCase {
 
 		$second = $service->seedWmoCommercialActivities(administrationId: 'ADM-007');
 		self::assertSame(0, $second['seeded']);
-		self::assertSame(2, $second['skipped']);
-		self::assertCount(2, $os->saved);
+		self::assertSame(6, $second['skipped']);
+		self::assertCount(6, $os->saved);
 
 	}//end testWmoSeedIsIdempotent()
 
