@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free deferred-tax arithmetic.
  *
@@ -87,7 +89,7 @@ class TaxCalculationHelper {
 	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

@@ -39,6 +39,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\Contracts\FidoQuarterInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * The Wet Fido figures of one quarter.
@@ -497,7 +498,7 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * @return int
 	 */
 	private function cents(mixed $value): int {
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 
 	}//end cents()
 
