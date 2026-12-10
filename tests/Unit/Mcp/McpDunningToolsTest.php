@@ -378,6 +378,25 @@ class McpDunningToolsTest extends TestCase {
 	}//end testResumeWithAnUnscopableStoreReadsAsNotFound()
 
 	/**
+	 * The gate's record check refuses an anonymous caller before looking at the record.
+	 *
+	 * @return void
+	 */
+	public function testRecordRefusalRefusesAnAnonymousCallerFirst(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn(null);
+		$context->expects($this->never())->method('canAccess');
+		$gate = new McpAdministrationGate($session, $context);
+
+		$this->assertSame(
+			McpResult::error(code: 'unauthorised', message: 'Not logged in'),
+			$gate->recordRefusal('adm-1', ['id' => 'pause-1', 'administrationId' => 'adm-1'], 'Pause not found')
+		);
+	}//end testRecordRefusalRefusesAnAnonymousCallerFirst()
+
+	/**
 	 * The outcome both surfaces must reach.
 	 *
 	 * @param bool            $signedIn  Whether a user is signed in.
