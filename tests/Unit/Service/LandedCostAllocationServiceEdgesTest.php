@@ -271,6 +271,26 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	}//end testZeroWeightSplitsEvenlyWithDefaultAccounts()
 
 	/**
+	 * A posting date without a readable year is booked in the first quarter of the current year.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePostingDateFallsBackToTheCurrentYear(): void {
+		$os = new InMemoryObjectServiceStub(data: ['StockMove' => [$this->move(id: 'mv-a', itemId: '', quantity: 1.0, unitCost: 5.0)]]);
+
+		$result = $this->makeService(objectService: $os)->allocate(
+			administrationId: 'adm-1',
+			receiptReference: 'R-9',
+			landedCostCents: 100,
+			postingDate: 'tbd'
+		);
+
+		self::assertTrue($result['allocated']);
+		self::assertSame(date('Y') . '-Q1', $result['posting']['transaction']['periodId']);
+
+	}//end testAnUnreadablePostingDateFallsBackToTheCurrentYear()
+
+	/**
 	 * Configured accounts are used verbatim (trimmed), and entity rows from
 	 * the engine are normalised through jsonSerialize().
 	 *
