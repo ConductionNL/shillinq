@@ -151,6 +151,19 @@ final class RenameMandateCommitmentKindsTest extends TestCase {
 	}//end testNonListShapesAreSkipped()
 
 	/**
+	 * A list that cannot be re-encoded is left alone rather than overwritten.
+	 *
+	 * `1e999` decodes to INF, which json_encode() refuses, so translating the
+	 * Dutch member beside it must not turn the cell into `false`/garbage.
+	 *
+	 * @return void
+	 */
+	public function testUnencodableListIsLeftAlone(): void {
+		self::assertNull($this->translate('["inkooporder",1e999]'));
+
+	}//end testUnencodableListIsLeftAlone()
+
+	/**
 	 * A numerically-keyed JSON object IS treated as a list, deliberately.
 	 *
 	 * `{"0":"inkooporder"}` and `["inkooporder"]` both decode to the same PHP

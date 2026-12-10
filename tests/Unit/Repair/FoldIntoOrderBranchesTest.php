@@ -307,4 +307,33 @@ final class FoldIntoOrderBranchesTest extends TestCase {
 		);
 
 	}//end testOddRowShapesAndUnparsableDates()
+
+	/**
+	 * A builder that cannot build an Order for a row (returns null) makes the
+	 * row count as failed, with a warning, and nothing is saved or marked seen.
+	 *
+	 * @return void
+	 */
+	public function testUnbuildableRowIsCountedFailed(): void {
+		$service = $this->objectService(['Subsidie' => [['id' => 's-1']]]);
+		$keys = [];
+		$builder = static function (array $src, string $migrationKey) use (&$keys): ?array {
+			$keys[] = $migrationKey;
+			return null;
+		};
+		$seen = [];
+
+		$method = new \ReflectionMethod(FoldIntoOrder::class, 'foldRows');
+		$counts = $method->invokeArgs(
+			$this->step([$this->createMock(IUser::class)]),
+			[$service, 'shillinq', $this->createMock(IUser::class), $this->output, 'Subsidie', $builder, &$seen]
+		);
+
+		self::assertSame(['migrated' => 0, 'skipped' => 0, 'failed' => 1], $counts);
+		self::assertCount(1, $keys);
+		self::assertSame([], $service->saved);
+		self::assertSame([], $seen);
+		self::assertSame(['W Shillinq: FoldIntoOrder — Subsidie "' . $keys[0] . '": could not build an Order record; skipping.'], $this->lines);
+
+	}//end testUnbuildableRowIsCountedFailed()
 }//end class
