@@ -340,4 +340,47 @@ final class VatReturnCheckServiceTest extends TestCase {
 		$foreign = ['jurisdiction' => 'DE', 'vatReturnFacts' => ['drafts' => ['Sales invoice 1']]];
 		self::assertSame([], RuleEngine::evaluate('BtwAangifte', ['id' => 'x'], $foreign));
 	}//end testTheGenericAuditWithoutFactsReportsNothing()
+	/**
+	 * Rows read as plain arrays under an empty register setting: a draft posted
+	 * outside the quarter and a tariff without a code are ignored, so the clean
+	 * quarter still passes every check.
+	 *
+	 * @return void
+	 */
+	public function testOutOfPeriodDraftsAndUncodedTariffsAreIgnored(): void {
+		$rows = $this->withEntry(
+			$this->posted([$this->sale(), $this->purchase()]),
+			'MEM-OLD',
+			[
+				['accountNumber' => '7200', 'side' => 'debit', 'amount' => 100.0],
+				['accountNumber' => '1230', 'side' => 'debit', 'amount' => 21.0],
+				['accountNumber' => '1600', 'side' => 'credit', 'amount' => 121.0],
+			],
+			'draft'
+		);
+		foreach ($rows['GLTransaction'] as $index => $transaction) {
+			if (($transaction['transactionNumber'] ?? '') === 'MEM-OLD') {
+				$rows['GLTransaction'][$index]['postingDate'] = '2026-01-15';
+			}
+		}
+
+		$rows['VatTariff'][] = ['id' => 'tariff-uncoded', 'rate' => 99];
+
+		$saved = [];
+		$store = new InMemoryObjectServiceStub($rows, $saved, false);
+		$prepared = (new VATReturnService(appConfig: $this->defaultsConfig(), logger: new NullLogger(), objectService: $store))
+			->createReturn(administrationId: 'adm-kb', period: 'quarter', periodYear: 2026, periodNumber: 3, regime: 'standard');
+
+		$appConfig = $this->createMock(\OCP\IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $key === 'register' ? '' : $default
+		);
+		$service = new VatReturnCheckService(objectService: $store, appConfig: $appConfig);
+
+		$checks = $service->run(returnId: (string)$prepared['id']);
+		self::assertCount(count(VatReturnChecks::RULE_IDS), $checks);
+		foreach ($checks as $check) {
+			self::assertTrue($check['passed'], $check['id'] . ': ' . implode(', ', $check['offenders']));
+		}
+	}//end testOutOfPeriodDraftsAndUncodedTariffsAreIgnored()
 }//end class
