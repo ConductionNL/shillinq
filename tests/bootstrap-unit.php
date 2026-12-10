@@ -122,6 +122,19 @@ if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
 	);
 }
 
+// OCP\DB\QueryBuilder\IExpressionBuilder's comparison constants reference
+// Doctrine\DBAL\Query\Expression\ExpressionBuilder, so mocking it (e.g. for
+// a query builder's expr()) needs the same constant-only stub; values mirror
+// doctrine/dbal.
+if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder', false) === false) {
+	eval(
+		'namespace Doctrine\\DBAL\\Query\\Expression; '
+		. 'class ExpressionBuilder { '
+		. "const EQ = '='; const NEQ = '<>'; const LT = '<'; const LTE = '<='; "
+		. "const GT = '>'; const GTE = '>='; }"
+	);
+}
+
 // OCP\Http\Client\IClient extends Psr\Http\Client\ClientInterface (since NC30+).
 // PSR-18 is not in composer.json (the real NC ships it at system level), so
 // declare a minimal stub so the OCP interface can be reflected in unit tests.
