@@ -225,6 +225,28 @@ class ReferencesAuditCommandTest extends TestCase {
 	}
 
 	/**
+	 * A satellite row with no payload (empty, or not an object at all) is
+	 * skipped: it is counted under no outcome and nothing is written for it.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutPayloadIsSkipped(): void {
+		$tester = $this->tester(
+			[[], 'junk', ['id' => 'p1', 'bsn' => '123', 'employee' => '']],
+			[['id' => 'e1', 'bsn' => '123']]
+		);
+
+		$tester->execute([]);
+
+		self::assertSame([], $this->writes);
+		self::assertStringContainsString(
+			'0 set, 0 dangling, 1 backfillable, 0 ambiguous, 0 unmatched, 0 written',
+			$tester->getDisplay()
+		);
+		self::assertSame(0, $tester->getStatusCode());
+	}
+
+	/**
 	 * A reference pointing at nothing is reported, and fails the command.
 	 *
 	 * @return void

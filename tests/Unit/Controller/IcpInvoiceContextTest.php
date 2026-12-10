@@ -156,6 +156,36 @@ final class IcpInvoiceContextTest extends TestCase {
 	}//end testNoCustomerAndNoSeller()
 
 	/**
+	 * A customer key no customer carries (as key or customer number) renders
+	 * with an empty customer rather than a near miss.
+	 *
+	 * @return void
+	 */
+	public function testUnmatchedCustomerKeyIsEmpty(): void {
+		$rows = [
+			'ARInvoice' => [['id' => 'INV-1', 'customerId' => 'C-404']],
+			'CustomerMaster' => [
+				['id' => 'C-1', 'customerNumber' => '404'],
+				['@self' => ['slug' => 'c-404x'], 'customerNumber' => 'C-4041'],
+			],
+		];
+
+		$seen = $this->render($rows, 'INV-1');
+
+		self::assertSame([], $seen['customer']);
+		self::assertSame($rows['ARInvoice'][0], $seen['invoice']);
+		self::assertSame(
+			[
+				'ARInvoice|{"filters":{"administrationId":"adm-1"}}',
+				'CustomerMaster|{"filters":{"administrationId":"adm-1"}}',
+				'Administration|{"filters":[]}',
+			],
+			$this->queries
+		);
+
+	}//end testUnmatchedCustomerKeyIsEmpty()
+
+	/**
 	 * An unknown invoice stops after the invoice query.
 	 *
 	 * @return void
