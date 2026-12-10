@@ -96,6 +96,27 @@ final class WebshopOrderInvoicerTest extends TestCase {
 	private array $validVatIds = [];
 
 	/**
+	 * Schema whose saves answer without an id.
+	 *
+	 * @var string
+	 */
+	private string $idlessSchema = '';
+
+	/**
+	 * Whether findAll() answers ObjectEntity rows instead of arrays.
+	 *
+	 * @var bool
+	 */
+	private bool $rowsAsEntities = false;
+
+	/**
+	 * App config values beyond the register.
+	 *
+	 * @var array<string,string>
+	 */
+	private array $settings = [];
+
+	/**
 	 * Seed the channel of theehandelvandijk.nl.
 	 *
 	 * @param array<string,mixed> $overrides Channel fields to change.
@@ -152,7 +173,16 @@ final class WebshopOrderInvoicerTest extends TestCase {
 				return $objectService;
 			}
 		);
-		$objectService->method('findAll')->willReturnCallback(fn (array $config = []): array => ($this->store[$this->schema] ?? []));
+		$objectService->method('findAll')->willReturnCallback(
+			function (array $config = []): array {
+				$rows = ($this->store[$this->schema] ?? []);
+				if ($this->rowsAsEntities === false) {
+					return $rows;
+				}
+
+				return array_map(static fn (array $row): ObjectEntity => (new ObjectEntity())->setObject($row), $rows);
+			}
+		);
 		$objectService->method('find')->willReturnCallback(
 			function (int|string $id): ?ObjectEntityInterface {
 				foreach (($this->store[$this->schema] ?? []) as $row) {
@@ -174,6 +204,10 @@ final class WebshopOrderInvoicerTest extends TestCase {
 				$uuid = $options->uuid;
 				$this->saves[] = [(string)$schema, $object, $uuid];
 				$saved = new ObjectEntity();
+				if ((string)$schema === $this->idlessSchema) {
+					return $saved->setObject($object);
+				}
+
 				$saved->setObject(['id' => ($uuid ?? strtolower((string)$schema) . '-' . count($this->saves))] + $object);
 				return $saved;
 			}
@@ -188,7 +222,7 @@ final class WebshopOrderInvoicerTest extends TestCase {
 
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? 'shillinq' : $default)
+			fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? 'shillinq' : ($this->settings[$key] ?? $default))
 		);
 
 		return new WebshopOrderInvoicer(
@@ -892,4 +926,91 @@ final class WebshopOrderInvoicerTest extends TestCase {
 
 		self::assertSame([], $this->transitionsRun);
 	}//end testTheListenerIgnoresOtherEvents()
+
+	/**
+	 * An order without a channel id names no known channel and is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderWithoutAChannelIdIsRefused(): void {
+		$this->seedChannel();
+
+		self::assertSame('refused', $this->invoicer()->handle(order: self::order(overrides: ['channelId' => '']), orderId: self::ORDER, today: '2026-11-12'));
+		self::assertSame('The order names a web shop channel shillinq does not know.', $this->savesOf(schema: 'WebshopOrder')[0][1]['refusalReason']);
+		self::assertSame([], $this->savesOf(schema: 'ARInvoice'));
+	}//end testAnOrderWithoutAChannelIdIsRefused()
+
+	/**
+	 * Each save that answers without an id stops the flow with an exception
+	 * naming what was saved.
+	 *
+	 * @return void
+	 */
+	public function testSavesWithoutAnIdAreRefused(): void {
+		$business = self::order(overrides: ['buyer' => ['type' => 'business', 'name' => 'P. de Vries', 'companyName' => 'Hotel De Linde', 'kvkNumber' => '12345678', 'email' => 'inkoop@hotel.nl']]);
+		$cases = [
+			'ARInvoice' => ['The web shop invoice was saved but OpenRegister answered without an id.', self::order()],
+			'CustomerMaster' => ['The web shop buyer was saved as a customer but OpenRegister answered without an id.', $business],
+		];
+		foreach ($cases as $schema => [$message, $order]) {
+			$this->saves = [];
+			$this->seedChannel();
+			$this->idlessSchema = $schema;
+			try {
+				$this->invoicer()->handle(order: $order, orderId: self::ORDER, today: '2026-11-12');
+				self::fail($schema . ' without an id was accepted');
+			} catch (RuntimeException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+
+			self::assertSame([], $this->savesOf(schema: 'WebshopOrder'), $schema);
+		}
+
+		$this->idlessSchema = 'JournalEntry';
+		$this->transitionsRun = [];
+		$order = $this->invoicedOrder();
+		try {
+			$this->invoicer()->settle(order: $order, orderId: self::ORDER);
+			self::fail('a receipt without an id was accepted');
+		} catch (RuntimeException $e) {
+			self::assertSame('The web shop receipt was saved but OpenRegister answered without an id.', $e->getMessage());
+		}
+
+		self::assertSame([], $this->transitionsRun);
+	}//end testSavesWithoutAnIdAreRefused()
+
+	/**
+	 * A configured receivables control account is credited instead of 1100.
+	 *
+	 * @return void
+	 */
+	public function testTheConfiguredReceivablesAccountIsCredited(): void {
+		$this->settings = ['ledger_ar_control_account' => ' 1300 '];
+		$order = $this->invoicedOrder();
+
+		self::assertSame('settled', $this->invoicer()->settle(order: $order, orderId: self::ORDER));
+
+		$journal = $this->savesOf(schema: 'JournalEntry')[0][1];
+		self::assertSame(
+			[['1290', 'debit', 22.85], ['1300', 'credit', 22.85]],
+			array_map(static fn (array $l): array => [$l['accountNumber'], $l['side'], $l['amount']], $journal['lines'])
+		);
+	}//end testTheConfiguredReceivablesAccountIsCredited()
+
+	/**
+	 * Rows rendered as entities are read through getObject(), keeping their id.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreReadWithTheirId(): void {
+		$this->seedChannel();
+		$this->rowsAsEntities = true;
+		$this->store['CustomerMaster'] = [['id' => 'cm-kvk', 'administrationId' => 'adm-1', 'kvkNumber' => '12345678']];
+		$order = self::order(overrides: ['buyer' => ['type' => 'business', 'name' => 'P. de Vries', 'companyName' => 'Hotel De Linde', 'kvkNumber' => '12345678', 'email' => 'inkoop@hotel.nl']]);
+
+		self::assertSame('invoiced', $this->invoicer()->handle(order: $order, orderId: self::ORDER, today: '2026-11-12'));
+
+		self::assertSame('cm-kvk', $this->savesOf(schema: 'ARInvoice')[0][1]['customerId']);
+		self::assertSame([], $this->savesOf(schema: 'CustomerMaster'));
+	}//end testEntityRowsAreReadWithTheirId()
 }
