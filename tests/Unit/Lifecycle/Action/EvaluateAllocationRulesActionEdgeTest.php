@@ -145,6 +145,28 @@ final class EvaluateAllocationRulesActionEdgeTest extends TestCase {
 	}//end testATransactionWithoutIdIsRefused()
 
 	/**
+	 * Without an active rule the transaction comes back unchanged and no line is written.
+	 *
+	 * @return void
+	 */
+	public function testNoActiveRuleReturnsTheTransactionUntouched(): void {
+		$action = $this->action([]);
+
+		$result = $action->execute(
+			new LifecycleActionContext(
+				objectData: self::TRANSACTION,
+				previousData: [],
+				parameters: [],
+				actionName: EvaluateAllocationRulesAction::class
+			)
+		);
+
+		self::assertSame(self::TRANSACTION, $result);
+		self::assertSame([], $this->store->savedOf('GLLine'));
+
+	}//end testNoActiveRuleReturnsTheTransactionUntouched()
+
+	/**
 	 * A fixed-amount rule books the amount off the source account and onto the project; a zero target adds no line.
 	 *
 	 * @return void
