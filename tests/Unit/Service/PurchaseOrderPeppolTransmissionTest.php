@@ -282,6 +282,24 @@ final class PurchaseOrderPeppolTransmissionTest extends TestCase {
 	}//end testAFailedPeppolDeliveryIsShownNotHidden()
 
 	/**
+	 * A rejection without a detail still shows a reason.
+	 *
+	 * @return void
+	 */
+	public function testARejectionWithoutDetailGetsADefaultReason(): void {
+		$po = array_merge($this->approvedPo(), ['dispatchChannel' => 'peppol', 'dispatchStatus' => 'pending']);
+		$saved = [];
+		$service = $this->buildService(data: ['PurchaseOrder' => [$po]], saved: $saved, adapter: $this->stubAdapter(participant: null, failOnSubmit: true), mailer: $this->stubMailer());
+
+		self::assertTrue($service->applyPeppolDeliveryStatus(purchaseOrderId: 'po-1', status: 'rejected', detail: '   '));
+
+		$persisted = $this->findSaved($saved, 'PurchaseOrder');
+		self::assertSame(['approved', 'failed', 'The Peppol delivery failed.'], [$persisted['statusCode'], $persisted['dispatchStatus'], $persisted['dispatchError']]);
+		self::assertSame([], $this->transitions);
+
+	}//end testARejectionWithoutDetailGetsADefaultReason()
+
+	/**
 	 * A status for an order without a Peppol dispatch, an unknown order or an
 	 * in-between status changes nothing.
 	 *
