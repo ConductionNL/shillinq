@@ -447,6 +447,26 @@ final class MigrateProductVendorMasterToPipelinqExportTest extends TestCase {
 		self::assertSame('MigrateProductVendorMasterToPipelinq: Contacts name+IBAN search failed: dav down', $this->warnings[0]);
 	}//end testAFailingNameAndIbanSearchIsNoMatch()
 	/**
+	 * A name+IBAN search that finds no contact at all is no match: the vendor gets the placeholder.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyNameAndIbanSearchIsNoMatch(): void {
+		$searches = [];
+		$uid = $this->resolve(
+			vendor: ['id' => 'v-8', 'name' => 'Acme', 'iban' => 'NL91ABNA0417164300'],
+			answers: function (string $p, array $props) use (&$searches): array {
+				$searches[] = [$p, $props];
+				return [];
+			}
+		);
+
+		self::assertSame('placeholder-contactsuid-v-8-' . date('Y'), $uid);
+		self::assertContains(['Acme', ['FN']], $searches);
+		self::assertStringContainsString('no NC Contact match for vendor "v-8"', $this->warnings[0]);
+	}//end testAnEmptyNameAndIbanSearchIsNoMatch()
+
+	/**
 	 * Name matches whose IBAN differs are no match: the vendor gets the placeholder.
 	 *
 	 * @return void

@@ -250,6 +250,29 @@ final class RenameDutchColumnsTest extends TestCase {
 	}//end testAFailedStatementIsNotCounted()
 
 	/**
+	 * A back-fill whose UPDATE fails is logged and not counted as back-filled.
+	 *
+	 * @return void
+	 */
+	public function testAFailedBackfillIsNotCounted(): void {
+		$db = $this->connection(['7'], ['oc_openregister_table_7_1'], ['oc_openregister_table_7_1' => ['bedrag', 'amount']], ['UPDATE']);
+		$this->logger->expects($this->once())
+			->method('warning')
+			->with(
+				'RenameDutchColumns: statement failed; leaving the column as it was.',
+				[
+					'sql' => 'UPDATE "oc_openregister_table_7_1" SET "amount" = "bedrag" WHERE "amount" IS NULL AND "bedrag" IS NOT NULL',
+					'exception' => 'column is locked',
+				]
+			);
+
+		(new RenameDutchColumns($db, $this->logger))->run($this->recordingOutput());
+
+		$this->assertSame([], $this->statements);
+		$this->assertSame(['RenameDutchColumns: 0 renamed, 0 back-filled, 0 refused, across 1 shard table(s).'], $this->info);
+	}//end testAFailedBackfillIsNotCounted()
+
+	/**
 	 * Without shillinq registers, or when they cannot be read, nothing is done.
 	 *
 	 * @return void
