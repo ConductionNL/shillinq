@@ -360,6 +360,20 @@ final class WithdrawalWithdrawTest extends TestCase {
 	}//end testABookingWithoutADepositHasNothingToRefund()
 
 	/**
+	 * A deposit that was never paid has nothing to refund either.
+	 *
+	 * @return void
+	 */
+	public function testAnUnpaidDepositHasNothingToRefund(): void {
+		$this->os->data['DepositPayment']['dep-1']['state'] = 'pending';
+		$this->deposits->expects($this->never())->method('initiateRefund');
+
+		$this->service()->withdraw('apt-1', 'portal', new DateTimeImmutable('2026-09-24T14:05:00+00:00'));
+
+		$this->assertSame(['none', 0], [$this->os->saved[0][2]['refundStatus'], $this->os->saved[0][2]['refundAmount']]);
+	}//end testAnUnpaidDepositHasNothingToRefund()
+
+	/**
 	 * An unwired service refuses to withdraw, and an unknown appointment is
 	 * not withdrawn online.
 	 *
