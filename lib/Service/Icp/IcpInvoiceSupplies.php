@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Icp;
 
 use OCA\Shillinq\Service\Tax\ReverseChargeNotice;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Turns posted sales invoices into ICP supply rows, the shape of an
@@ -254,7 +255,7 @@ class IcpInvoiceSupplies {
 		}
 
 		if ($cents === null) {
-			$cents = (int)round((float)($invoice['netAmount'] ?? 0) * 100);
+			$cents = Cents::of(amount: ($invoice['netAmount'] ?? 0));
 		}
 
 		if ((string)($invoice['invoiceTypeCode'] ?? '') === self::CREDIT_NOTE_CODE) {

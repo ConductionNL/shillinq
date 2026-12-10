@@ -49,6 +49,7 @@ use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Lifecycle precondition guards for AnnualReport opmaken and vaststellen.
@@ -230,8 +231,8 @@ class AnnualReportGuard {
 		$totalLiabilities = ($balanceSheet['totalLiabilities'] ?? null);
 		if ($totalAssets !== null && $totalLiabilities !== null) {
 			return [
-				(int)round((float)$totalAssets * 100),
-				(int)round((float)$totalLiabilities * 100),
+				Cents::of(amount: $totalAssets),
+				Cents::of(amount: $totalLiabilities),
 			];
 		}
 

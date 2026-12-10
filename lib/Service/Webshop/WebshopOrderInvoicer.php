@@ -44,6 +44,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Writes the invoice of a received web shop order, once per channel and shop order number.
@@ -417,8 +418,8 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		return [
 			'lines' => self::negatedLines(wanted: $wanted)['lines'],
-			'netCents' => (int)round((float)($invoice['netAmount'] ?? 0) * 100),
-			'vatCents' => (int)round((float)($invoice['vatAmount'] ?? 0) * 100),
+			'netCents' => Cents::of(amount: ($invoice['netAmount'] ?? 0)),
+			'vatCents' => Cents::of(amount: ($invoice['vatAmount'] ?? 0)),
 		];
 	}//end wholeCredit()
 
@@ -468,7 +469,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 		$vat   = 0;
 		foreach ($wanted as [$line, $quantity]) {
 			$invoiced = (float)($line['quantity'] ?? 1);
-			$netCents = (int)round((float)($line['netAmount'] ?? 0) * 100);
+			$netCents = Cents::of(amount: ($line['netAmount'] ?? 0));
 			if ($invoiced > 0.0 && $quantity < $invoiced) {
 				$netCents = (int)round($netCents * $quantity / $invoiced);
 			}

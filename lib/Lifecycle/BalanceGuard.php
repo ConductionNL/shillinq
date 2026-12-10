@@ -38,6 +38,7 @@ use OCA\Shillinq\Kernel\AppIdentity;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Lifecycle precondition guard for GLTransaction balance invariant.
@@ -94,7 +95,7 @@ class BalanceGuard {
 			$creditCents = 0;
 			foreach ($lines as $row) {
 				$line = self::lineOf(row: $row);
-				$cents = (int)round((float)($line['amount'] ?? 0) * 100);
+				$cents = Cents::of(amount: ($line['amount'] ?? 0));
 				if (($line['side'] ?? '') === 'debit') {
 					$debitCents += $cents;
 					continue;
@@ -162,8 +163,8 @@ class BalanceGuard {
 			return false;
 		}
 
-		$taxCents = (int)round((float)($object['taxAmount'] ?? 0) * 100);
-		$totalCents = (int)round((float)($object['totalAmount'] ?? 0) * 100);
+		$taxCents = Cents::of(amount: ($object['taxAmount'] ?? 0));
+		$totalCents = Cents::of(amount: ($object['totalAmount'] ?? 0));
 
 		if (($lineCents + $taxCents) === $totalCents) {
 			return true;
@@ -198,7 +199,7 @@ class BalanceGuard {
 				return null;
 			}
 
-			$lineCents += (int)round((float)$line['amount'] * 100);
+			$lineCents += Cents::of(amount: $line['amount']);
 		}
 
 		return $lineCents;
