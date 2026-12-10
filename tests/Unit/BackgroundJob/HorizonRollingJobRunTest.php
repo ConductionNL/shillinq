@@ -99,11 +99,12 @@ final class HorizonRollingJobRunTest extends TestCase {
 	 * @param array<int, array<int, mixed>|\Throwable> $pages     What each findAll call answers.
 	 * @param array<string, \Throwable>               $saveFails Uuids whose save throws.
 	 * @param bool                                    $system    Whether it offers runAsSystem.
+	 * @param bool                                    $plain     Whether findAll answers plain arrays instead of entities.
 	 *
 	 * @return object
 	 */
-	private function store(array $pages, array $saveFails = [], bool $system = false): object {
-		$store = new class($pages, $saveFails) {
+	private function store(array $pages, array $saveFails = [], bool $system = false, bool $plain = false): object {
+		$store = new class($pages, $saveFails, $plain) {
 			/** @var array<int, array<string, mixed>> */
 			public array $queries = [];
 
@@ -119,7 +120,7 @@ final class HorizonRollingJobRunTest extends TestCase {
 			 * @param array<int, array<int, mixed>|\Throwable> $pages     Pages.
 			 * @param array<string, \Throwable>               $saveFails Failing saves.
 			 */
-			public function __construct(private array $pages, private array $saveFails) {
+			public function __construct(private array $pages, private array $saveFails, private bool $plain = false) {
 			}
 
 			public function setRegister(string $register): void {
@@ -140,6 +141,10 @@ final class HorizonRollingJobRunTest extends TestCase {
 				$page = (array_shift($this->pages) ?? []);
 				if ($page instanceof \Throwable) {
 					throw $page;
+				}
+
+				if ($this->plain === true) {
+					return $page;
 				}
 
 				// OpenRegister answers entities; wrap each row as one.
@@ -254,6 +259,30 @@ final class HorizonRollingJobRunTest extends TestCase {
 		);
 		self::assertSame('Shillinq HorizonRollingJob: rolled 2 horizon(s), skipped 1, 0 error(s)', end($this->infos));
 	}//end testItRollsOnlyHorizonsNotYetOnThisMonday()
+
+	/**
+	 * A store answering plain object arrays (no entities) still rolls them instead of failing the fetch.
+	 *
+	 * @return void
+	 */
+	public function testPlainArrayRowsAreRolled(): void {
+		$store = $this->store(
+			pages: [[
+				['id' => 'h-1', 'horizonStart' => '2020-01-06', 'lifecycleState' => 'active'],
+				['id' => 'h-3', 'horizonStart' => self::monday()],
+			]],
+			plain: true
+		);
+
+		$this->runJob(objectService: $store);
+
+		self::assertSame(expected: ['h-1'], actual: array_column($store->saved, 3));
+		self::assertSame(expected: self::monday(), actual: $store->saved[0][0]['horizonStart']);
+		self::assertSame(
+			expected: 'Shillinq HorizonRollingJob: rolled 1 horizon(s), skipped 1, 0 error(s)',
+			actual: end($this->infos)
+		);
+	}//end testPlainArrayRowsAreRolled()
 
 	/**
 	 * A full page asks for the next page at the next offset; a short page ends the fetch.
