@@ -252,4 +252,45 @@ final class FxAtBookingResolverTest extends TestCase {
 		$this->assertSame(1, FxAtBookingResolver::toBaseCents(3, 0.4));
 
 	}//end testBaseCentsRoundHalfUp()
+
+	/**
+	 * A failing administration read falls back to EUR, and a row of another
+	 * pair that a lax query layer hands back is never used.
+	 *
+	 * @return void
+	 */
+	public function testAFailingReadIsEurAndAnotherPairsRowIsIgnored(): void {
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnCallback(
+			static function (string $register) use ($objects) {
+				return $objects;
+			}
+		);
+		$objects->method('setSchema')->willReturnCallback(
+			static function (string $schema) use ($objects) {
+				if ($schema === 'Administration') {
+					throw new \RuntimeException('database gone');
+				}
+
+				return $objects;
+			}
+		);
+		$objects->method('findAll')->willReturn(
+			[
+				['id' => 'fx-gbp', 'transactionCurrency' => 'GBP', 'baseCurrency' => 'EUR', 'date' => '2026-09-28', 'source' => 'ecb', 'rate' => 1.17],
+				['id' => 'fx-usd', 'transactionCurrency' => 'USD', 'baseCurrency' => 'EUR', 'date' => '2026-09-25', 'source' => 'ecb', 'rate' => 0.91],
+			]
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$appConfig->method('getValueInt')->willReturnCallback(static fn (string $app, string $key, int $default = 0): int => $default);
+		$resolver = new FxAtBookingResolver($objects, $appConfig);
+
+		$this->assertSame('EUR', $resolver->baseCurrencyFor('adm-1'));
+		$this->assertSame(
+			['rate' => 0.91, 'source' => 'ecb', 'date' => '2026-09-25'],
+			$resolver->resolve('USD', 'EUR', '2026-09-28', 'adm-1')
+		);
+
+	}//end testAFailingReadIsEurAndAnotherPairsRowIsIgnored()
 }//end class

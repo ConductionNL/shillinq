@@ -73,6 +73,13 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 	private bool $titleFails = false;
 
 	/**
+	 * Whether object repoints fail.
+	 *
+	 * @var bool
+	 */
+	private bool $objectsFail = false;
+
+	/**
 	 * The database double.
 	 *
 	 * @var IDBConnection&MockObject
@@ -249,6 +256,10 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 	private function update(object $state): int {
 		if ($this->titleFails === true && isset($state->set['title']) === true) {
 			throw new DbException('title column is locked');
+		}
+
+		if ($this->objectsFail === true && $state->table === 'openregister_objects') {
+			throw new DbException('objects table is locked');
 		}
 
 		$rows = $this->matching($state);
@@ -468,4 +479,29 @@ final class RenameCommitmentSchemasRenameTest extends TestCase {
 		);
 
 	}//end testName()
+	/**
+	 * Object rows that cannot be repointed are logged and the rename still stands.
+	 *
+	 * @return void
+	 */
+	public function testAFailedObjectRepointIsLogged(): void {
+		$this->registerSchemas = ['["7"]'];
+		$this->objectsFail = true;
+		$this->tables = [
+			'openregister_schemas' => [['id' => 7, 'slug' => 'OpdrachtUitvoering', 'title' => 'OpdrachtUitvoering']],
+			'openregister_objects' => [['id' => 1, 'schema' => 'OpdrachtUitvoering']],
+		];
+		$this->logger->expects($this->once())->method('warning')->with(
+			'RenameCommitmentSchemas: could not repoint slug-bearing object rows.',
+			['old' => 'OpdrachtUitvoering', 'exception' => 'objects table is locked']
+		);
+		$this->logger->expects($this->never())->method('info');
+
+		$this->runStep();
+
+		$this->assertSame(['7' => 'OrderFulfilment'], $this->column('openregister_schemas', 'slug'));
+		$this->assertSame(['1' => 'OpdrachtUitvoering'], $this->column('openregister_objects', 'schema'));
+		$this->assertSame('info: RenameCommitmentSchemas: renamed 1 of 8 schema slug(s).', end($this->said));
+
+	}//end testAFailedObjectRepointIsLogged()
 }//end class

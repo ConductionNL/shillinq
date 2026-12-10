@@ -252,4 +252,19 @@ final class PeriodChecklistServiceTest extends TestCase {
 		$this->assertSame([], $this->saved);
 
 	}//end testAnUnknownPeriodOrItemIsNotFound()
+
+	public function testAMalformedListIsReplacedAndJunkItemsDropped(): void {
+		$this->period['taskChecklistItems'] = 'corrupt';
+
+		$result = $this->service()->addItem('2026-09', 'ADM-001', 'bank', 'Bank', 'alice');
+
+		$this->assertSame(['item-1'], array_column($result['taskChecklistItems'], 'id'));
+
+		$this->period['taskChecklistItems'] = ['junk', ['id' => 'bank', 'category' => 'bank', 'description' => 'x', 'resolved' => false]];
+
+		$result = $this->service()->addItem('2026-09', 'ADM-001', 'vat', 'BTW', 'alice');
+
+		$this->assertSame(['bank', 'item-2'], array_column($result['taskChecklistItems'], 'id'));
+
+	}//end testAMalformedListIsReplacedAndJunkItemsDropped()
 }//end class

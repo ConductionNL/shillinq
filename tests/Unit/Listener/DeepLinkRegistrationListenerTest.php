@@ -318,4 +318,20 @@ final class DeepLinkRegistrationListenerTest extends TestCase {
 			}
 		};
 	}//end registry()
-}//end class
+
+	/**
+	 * A blank configured register slug falls back to 'shillinq' on every registration.
+	 *
+	 * @return void
+	 */
+	public function testBlankRegisterSlugFallsBackToShillinq(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$registry = $this->registry();
+
+		(new DeepLinkRegistrationListener($appConfig))->handle(new DeepLinkRegistrationEvent($registry));
+
+		self::assertNotEmpty($registry->registrations);
+		self::assertSame(['shillinq'], array_values(array_unique(array_column($registry->registrations, 'registerSlug'))));
+	}//end testBlankRegisterSlugFallsBackToShillinq()
+}

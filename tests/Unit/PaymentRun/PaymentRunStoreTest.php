@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Tests\Unit\PaymentRun;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\PaymentRun\PaymentRunStore;
+use OCP\AppFramework\Db\DoesNotExistException;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\NullLogger;
 use RuntimeException;
@@ -85,4 +86,36 @@ final class PaymentRunStoreTest extends TestCase {
 			actual: (new PaymentRunStore(objectService: $objects, logger: new NullLogger()))->save(run: ['id' => 'r1'])
 		);
 	}//end testARefusedSaveAnswersWhy()
+	/**
+	 * A found run answers its serialised payload, looked up in the PaymentRun schema.
+	 *
+	 * @return void
+	 */
+	public function testAFoundRunAnswersItsPayload(): void {
+		$stored = $this->createMock(originalClassName: ObjectEntityInterface::class);
+		$stored->method('jsonSerialize')->willReturn(['id' => 'r1', 'lifecycleState' => 'draft']);
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$objects->expects($this->once())->method('setSchema')->with('PaymentRun')->willReturnSelf();
+		$objects->expects($this->once())->method('find')->with('r1')->willReturn($stored);
+
+		$this->assertSame(
+			expected: ['id' => 'r1', 'lifecycleState' => 'draft'],
+			actual: (new PaymentRunStore(objectService: $objects, logger: new NullLogger()))->find(id: 'r1')
+		);
+	}//end testAFoundRunAnswersItsPayload()
+
+	/**
+	 * An id OpenRegister does not hold finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownIdFindsNothing(): void {
+		$objects = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('find')->willThrowException(new DoesNotExistException('gone'));
+
+		$this->assertNull(actual: (new PaymentRunStore(objectService: $objects, logger: new NullLogger()))->find(id: 'nope'));
+	}//end testAnUnknownIdFindsNothing()
 }//end class

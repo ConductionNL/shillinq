@@ -88,6 +88,10 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 					throw new \OCP\AppFramework\Db\DoesNotExistException('Did expect one result but found none');
 				}
 
+				if ($register === 'broken-register') {
+					throw new \RuntimeException('register mapper exploded');
+				}
+
 				return $this;
 			}
 
@@ -111,6 +115,10 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 			 * @return array<string, mixed>|null
 			 */
 			public function find(int|string $id): ?array {
+				if ((string)$id === 'zaak-forbidden') {
+					throw new \RuntimeException('not allowed to read');
+				}
+
 				foreach (($this->stored[$this->schema] ?? []) as $row) {
 					if ((string)($row['id'] ?? '') === (string)$id) {
 						return $row;
@@ -156,6 +164,21 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 			logger: $logger,
 		);
 	}//end controller()
+
+	/**
+	 * A register lookup that fails with anything but a miss is still no such object to the caller.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRegisterLookupIsNotFound(): void {
+		$controller = $this->controller(['Zaak' => [['id' => 'zaak-7', 'caseType' => 'bouwvergunning']], 'FeeSchedule' => [$this->schedule()]]);
+
+		$response = $controller->evaluate('broken-register', 'Zaak', 'zaak-7');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'No such object.'], $response->getData());
+		self::assertSame([], $this->saved);
+	}//end testAFailingRegisterLookupIsNotFound()
 
 	/**
 	 * A published schedule for building permits.
@@ -259,6 +282,20 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testAnUnknownRegisterIsNoSuchObject()
+
+	/**
+	 * A read the caller may not make is no such object, and nothing is raised.
+	 *
+	 * @return void
+	 */
+	public function testAReadTheCallerMayNotMakeIsNoSuchObject(): void {
+		$controller = $this->controller(['FeeSchedule' => [$this->schedule()], 'Zaak' => [['id' => 'zaak-forbidden']]]);
+
+		$response = $controller->evaluate('dossiq', 'Zaak', 'zaak-forbidden');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame([], $this->saved);
+	}//end testAReadTheCallerMayNotMakeIsNoSuchObject()
 
 	/**
 	 * The subject must be named in full.

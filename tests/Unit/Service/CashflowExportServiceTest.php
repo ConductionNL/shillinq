@@ -464,4 +464,38 @@ final class CashflowExportServiceTest extends TestCase {
 		self::assertStringContainsString('Kantoorhuur', $payload);
 
 	}//end testAHorizonWithoutAnIdHasNoWeeksOrCustomers()
-}//end class
+
+	/**
+	 * A horizon that names no administration gets no recurring-cost section and
+	 * the recurring schema is never queried.
+	 *
+	 * @return void
+	 */
+	public function testAHorizonWithoutAnAdministrationHasNoRecurringCosts(): void {
+		$schemas = [];
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnCallback(
+			function (string|int $schema) use (&$schemas, $objectService): ObjectServiceInterface {
+				$schemas[] = (string)$schema;
+				return $objectService;
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			static function () use (&$schemas): array {
+				if (end($schemas) === 'CashflowForecastHorizon') {
+					return [['horizonId' => '', 'rolledOn' => '2026-07-20T02:00:00Z', 'lifecycleState' => 'active']];
+				}
+
+				return [['description' => 'Kantoorhuur', 'amount' => 1000]];
+			}
+		);
+
+		$export = $this->subjectWith($objectService)->buildHorizonExport();
+
+		self::assertNotNull($export);
+		self::assertStringNotContainsString('Kantoorhuur', $export['payload']);
+		self::assertSame(['CashflowForecastHorizon'], array_values(array_unique($schemas)));
+
+	}//end testAHorizonWithoutAnAdministrationHasNoRecurringCosts()
+}

@@ -96,6 +96,7 @@ use OCP\IAppConfig;
 use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Books a source document into one balanced, posted GLTransaction.
@@ -1325,7 +1326,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return 0;
 		}
 
-		return (int)round((float)$amount * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 
 	/**

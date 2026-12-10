@@ -57,6 +57,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Executable AML / cash-handling / bank-integrity rule checks.
  *
@@ -1381,7 +1383,13 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		$deadline = CheckFields::parseDate(((int)$txn->format('Y') + 1) . '-01-31');
+		// Zero-padded and bounded: an unpadded '1-01-31' or '10000-01-31' parses as another year.
+		$deadlineYear = (int)$txn->format('Y') + 1;
+		if ($deadlineYear < 1 || $deadlineYear > 9999) {
+			return false;
+		}
+
+		$deadline = CheckFields::parseDate(sprintf('%04d-01-31', $deadlineYear));
 		if ($deadline === null) {
 			return false;
 		}
@@ -1590,7 +1598,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 				return false;
 			}
 
-			if ((int)round(((float)$entry['balance']) * 100) < 0) {
+			if (Cents::of(amount: $entry['balance']) < 0) {
 				return false;
 			}
 		}
@@ -1616,7 +1624,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return (int)round(((float)$o['countedAmount']) * 100) === (int)round(((float)$o['bookBalance']) * 100);
+		return Cents::of(amount: $o['countedAmount']) === Cents::of(amount: $o['bookBalance']);
 	}//end cashCountReconciled()
 
 	/**
@@ -1631,7 +1639,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return (int)round(((float)$o['runningBalance']) * 100) >= 0;
+		return Cents::of(amount: $o['runningBalance']) >= 0;
 	}//end cashBalanceNonNegative()
 
 	/**
@@ -1646,7 +1654,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return (int)round(((float)$o['zReportTotal']) * 100) === (int)round(((float)$o['recordedTakings']) * 100);
+		return Cents::of(amount: $o['zReportTotal']) === Cents::of(amount: (float)$o['recordedTakings']);
 	}//end zReportReconciled()
 
 	/*
@@ -1669,7 +1677,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		$matched = ((int)round(((float)$o['reconciledBalance']) * 100) === (int)round(((float)$o['closingBalance']) * 100));
+		$matched = (Cents::of(amount: $o['reconciledBalance']) === Cents::of(amount: $o['closingBalance']));
 		if ($matched === true) {
 			return true;
 		}

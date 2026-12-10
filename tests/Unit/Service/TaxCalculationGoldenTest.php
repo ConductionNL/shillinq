@@ -35,6 +35,7 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class TaxCalculationGoldenTest extends TestCase {
 

@@ -40,6 +40,7 @@ require_once __DIR__ . '/../InMemoryObjectService.php';
  * @uses   \OCA\Shillinq\Service\InventoryValuationStore
  * @uses   \OCA\Shillinq\Service\StockMoveValuationKey
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class ReceiptCostLayerBackfillTest extends TestCase {
 

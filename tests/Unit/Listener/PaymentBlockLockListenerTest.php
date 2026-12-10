@@ -130,6 +130,22 @@ final class PaymentBlockLockListenerTest extends TestCase {
 	}//end testOtherSchemasAreUntouched()
 
 	/**
+	 * Without a stored record every sent block field counts as a change and is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAStoredRecordStillRefusesABlock(): void {
+		$entity = new ObjectEntity();
+		$entity->setObject(['paymentBlocked' => true]);
+		$event = new ObjectUpdatingEvent($entity, null);
+
+		$this->listener(scope: new PaymentBlockWriteScope())->handle($event);
+
+		self::assertTrue($event->isPropagationStopped());
+		self::assertSame(['paymentBlocked'], $event->getErrors()['fields']);
+	}//end testAnUpdateWithoutAStoredRecordStillRefusesABlock()
+
+	/**
 	 * Build the listener.
 	 *
 	 * @param PaymentBlockWriteScope $scope   The write scope.

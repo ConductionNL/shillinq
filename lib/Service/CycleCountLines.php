@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Stateless snapshot-line and cent helpers for CycleCountService.
  *
@@ -108,7 +110,7 @@ final class CycleCountLines {
 			return ($value * 100);
 		}
 
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 	}//end cents()
 
 	/**

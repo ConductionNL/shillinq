@@ -50,6 +50,7 @@ use OCA\Shillinq\Kernel\Contracts\PeriodCloseAssistantServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use OCA\Shillinq\Util\ObjectRows;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Detects incomplete pre-close tasks and formats them as close-assistant flags.
@@ -175,7 +176,7 @@ class PeriodCloseAssistantService implements PeriodCloseAssistantServiceInterfac
 			$transactionId = (string)($line['transactionId'] ?? '');
 			if (isset($draftIds[$transactionId]) === true) {
 				$matchedTransactions[$transactionId] = true;
-				$totalCents += (int)round(((float)($line['amount'] ?? 0)) * 100);
+				$totalCents += Cents::of(amount: ($line['amount'] ?? 0));
 			}
 		}
 
@@ -285,7 +286,7 @@ class PeriodCloseAssistantService implements PeriodCloseAssistantServiceInterfac
 		foreach ($claims as $claim) {
 			$claim = (array)$claim;
 			$count++;
-			$totalCents += (int)round(((float)($claim['totalAmount'] ?? 0)) * 100);
+			$totalCents += Cents::of(amount: ($claim['totalAmount'] ?? 0));
 		}
 
 		return ['count' => $count, 'total' => ((float)$totalCents / 100)];

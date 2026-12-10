@@ -67,6 +67,21 @@ final class PaymentPlanServiceTest extends TestCase {
 	}//end testACafeAgreesSixMonthlyInstalments()
 
 	/**
+	 * A customer without a trade name is named by its legal name.
+	 *
+	 * @return void
+	 */
+	public function testACustomerWithoutTradeNameIsNamedByLegalName(): void {
+		$draft = $this->service()->draft(
+			['administrationId' => 'adm-hoekstra', 'customerId' => 'cust-other', 'invoiceIds' => ['ar-other'], 'instalmentCount' => 2, 'frequency' => 'monthly', 'firstDueDate' => '2026-11-01', 'graceDays' => 14],
+			'bookkeeper'
+		);
+
+		$this->assertSame('Ander B.V.', $draft['plan']['customerName']);
+		$this->assertSame(['ar-other'], $draft['plan']['invoiceIds']);
+	}//end testACustomerWithoutTradeNameIsNamedByLegalName()
+
+	/**
 	 * REQ-RPPL-001 and REQ-RPPL-002: activation pauses dunning of both invoices
 	 * until the last due date plus grace, stamps the plan and mails the schedule.
 	 *

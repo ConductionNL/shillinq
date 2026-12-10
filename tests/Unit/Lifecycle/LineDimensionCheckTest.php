@@ -65,6 +65,13 @@ final class LineDimensionCheckTest extends TestCase {
 	 */
 	private bool $storeFilters = true;
 
+	/**
+	 * Rows the store answers verbatim, ahead of the filtered DIMENSIONS.
+	 *
+	 * @var list<mixed>
+	 */
+	private array $rawRows = [];
+
 	public function testLinesWithoutCodesReadNothing(): void {
 		$this->check()->assertKnown(
 			lines: [['accountNumber' => '4500', 'costCenterCode' => ''], ['accountNumber' => '1000']],
@@ -148,6 +155,46 @@ final class LineDimensionCheckTest extends TestCase {
 		}
 	}//end testWithoutAnAdministrationEveryCodeIsRefused()
 
+	public function testANonArrayLineIsSkippedButStillCountsForTheLineNumber(): void {
+		$this->expectException(PostingRefusedException::class);
+		$this->expectExceptionMessage('Line 3: cost centre KP-1 does not exist or is not active in this administration');
+
+		$this->check()->assertKnown(
+			lines: ['not a line', ['costCenterCode' => 'CC-100'], ['costCenterCode' => 'KP-1']],
+			administrationId: 'adm-1',
+			postingDate: '2026-03-01'
+		);
+	}//end testANonArrayLineIsSkippedButStillCountsForTheLineNumber()
+
+	public function testAnUnknownPostingDateHoldsEveryValidityWindow(): void {
+		// PRJ-1 ends on 2026-06-30, but without a posting date its window holds.
+		$this->check()->assertKnown(lines: [['projectCode' => 'PRJ-1']], administrationId: 'adm-1', postingDate: '');
+
+		self::assertCount(1, $this->reads);
+	}//end testAnUnknownPostingDateHoldsEveryValidityWindow()
+
+	public function testSerialisableRowsAreReadAndNonArrayRowsIgnored(): void {
+		$this->rawRows = [
+			'garbage',
+			new class implements \JsonSerializable {
+				public function jsonSerialize(): array {
+					return ['code' => 'CC-OBJ', 'dimensionType' => 'cost-center', 'lifecycleState' => 'active', 'administrationId' => 'adm-1'];
+				}
+			},
+			new class implements \JsonSerializable {
+				public function jsonSerialize(): string {
+					return 'CC-STR';
+				}
+			},
+		];
+
+		$this->check()->assertKnown(lines: [['costCenterCode' => 'CC-OBJ']], administrationId: 'adm-1', postingDate: '2026-03-01');
+
+		$this->expectException(PostingRefusedException::class);
+		$this->expectExceptionMessage('Line 1: cost centre CC-STR does not exist or is not active in this administration');
+		$this->check()->assertKnown(lines: [['costCenterCode' => 'CC-STR']], administrationId: 'adm-1', postingDate: '2026-03-01');
+	}//end testSerialisableRowsAreReadAndNonArrayRowsIgnored()
+
 	/**
 	 * The check over DIMENSIONS, filtered as OpenRegister would on administration and lifecycle state.
 	 *
@@ -164,6 +211,10 @@ final class LineDimensionCheckTest extends TestCase {
 			function (array $config): array {
 				$this->reads[] = $config;
 				$filters = $config['filters'];
+				if ($this->rawRows !== []) {
+					return $this->rawRows;
+				}
+
 				if ($this->storeFilters === false) {
 					return self::DIMENSIONS;
 				}

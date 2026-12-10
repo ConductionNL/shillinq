@@ -440,4 +440,26 @@ final class VendorPerformanceAggregationEdgesTest extends TestCase {
 		);
 
 	}//end testAggregationLogsPersistAndQueryFailures()
+	/**
+	 * A non-numeric quantity reads as zero thousandths, so it matches an ordered zero.
+	 *
+	 * @return void
+	 */
+	public function testANonNumericQuantityReadsAsZero(): void {
+		$os = new InMemoryObjectServiceStub(
+			data: [
+				'GoodsReceiptLine' => [
+					['id' => 'l1', 'grnId' => 'g1', 'administrationId' => 'adm-1', 'poLineId' => 'pl-1', 'quantityReceived' => 'n/a'],
+					['id' => 'l2', 'grnId' => 'g1', 'administrationId' => 'adm-1', 'poLineId' => 'pl-2', 'quantityReceived' => 'n/a'],
+				],
+				'PurchaseOrderLine' => [
+					['id' => 'pl-1', 'administrationId' => 'adm-1', 'quantityOrdered' => 0],
+					['id' => 'pl-2', 'administrationId' => 'adm-1', 'quantityOrdered' => 1],
+				],
+			]
+		);
+
+		self::assertSame(5000, $this->makeService(objectService: $os)->computeQuantityAccuracyRate(grns: [['id' => 'g1']], administrationId: 'adm-1'));
+
+	}//end testANonNumericQuantityReadsAsZero()
 }//end class

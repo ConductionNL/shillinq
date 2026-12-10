@@ -48,6 +48,7 @@ use OCA\Shillinq\Lifecycle\EuExpenditureGuard;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Proposes and submits the declaration of an EU project's expenditure.
@@ -362,7 +363,7 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 	 * @return int
 	 */
 	private static function cents(mixed $value): int {
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 
 	}//end cents()
 

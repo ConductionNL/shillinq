@@ -267,6 +267,11 @@ final class ClassifiedSubjectCostSourceTest extends TestCase {
 
 		self::assertSame([$complete], (new SubjectCostSourceConfiguration($file))->sources());
 		self::assertSame([], (new SubjectCostSourceConfiguration($file . '-missing'))->sources());
+		foreach (['not json', '{"sources":"none"}', '[]'] as $malformed) {
+			file_put_contents($file, $malformed);
+			self::assertSame([], (new SubjectCostSourceConfiguration($file))->sources(), $malformed);
+		}
+
 		unlink($file);
 
 		$shipped = (new SubjectCostSourceConfiguration())->sources();

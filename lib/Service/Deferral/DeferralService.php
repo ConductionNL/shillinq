@@ -190,7 +190,11 @@ class DeferralService {
 		$posted = 0;
 		foreach ($this->scoped(schema: self::SCHEMA)->findAll(['filters' => $filters]) as $row) {
 			$schedule = ObjectIdentifier::recordWithId(candidate: $row);
-			if ($schedule === null || (string)($schedule['state'] ?? '') !== 'active') {
+			// A row without an id cannot be patched, so its releases would post again every night.
+			if ($schedule === null
+				|| trim((string)($schedule['id'] ?? '')) === ''
+				|| (string)($schedule['state'] ?? '') !== 'active'
+			) {
 				continue;
 			}
 
@@ -221,7 +225,7 @@ class DeferralService {
 				journal: self::journal(
 					schedule: $schedule,
 					number: 'VRV-' . substr(hash('sha256', (string)$schedule['id'] . '|' . (string)$release['periodId']), 0, 10),
-					date: (string)($release['periodEnd'] ?? $today),
+					date: (self::periodEnd(release: $release) ?? $today),
 					cents: (int)$release['amountCents'],
 					opening: false
 				)
@@ -239,6 +243,26 @@ class DeferralService {
 	}//end releaseSchedule()
 
 	/**
+	 * The last day of a release's period: its periodEnd, else the month end of a Y-m periodId.
+	 *
+	 * @param array<string,mixed> $release The release.
+	 *
+	 * @return string|null The date (Y-m-d), or null when the release names neither.
+	 */
+	private static function periodEnd(array $release): ?string {
+		$end = trim((string)($release['periodEnd'] ?? ''));
+		if ($end !== '') {
+			return $end;
+		}
+
+		if (preg_match('/^\d{4}-\d{2}$/', (string)($release['periodId'] ?? '')) === 1) {
+			return (new DateTimeImmutable((string)$release['periodId'] . '-01'))->format('Y-m-t');
+		}
+
+		return null;
+	}//end periodEnd()
+
+	/**
 	 * Whether a release has ended before today and has no entry yet.
 	 *
 	 * @param array<string,mixed> $release The release.
@@ -247,10 +271,7 @@ class DeferralService {
 	 * @return bool
 	 */
 	private static function isDue(array $release, string $today): bool {
-		$end = (string)($release['periodEnd'] ?? '');
-		if ($end === '' && preg_match('/^\d{4}-\d{2}$/', (string)($release['periodId'] ?? '')) === 1) {
-			$end = (new DateTimeImmutable((string)$release['periodId'] . '-01'))->format('Y-m-t');
-		}
+		$end = (string)(self::periodEnd(release: $release) ?? '');
 
 		return $end !== ''
 			&& $end < $today
