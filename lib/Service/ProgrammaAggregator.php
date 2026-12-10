@@ -30,6 +30,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure calculator that rolls up a Programma's totals from its Taakvelden.
  *
@@ -55,12 +57,12 @@ class ProgrammaAggregator {
 		$revenueCents = 0;
 		$expensesCents = 0;
 		foreach ($taskFields as $taskField) {
-			$revenueCents += (int)round(((float)($taskField['revenue'] ?? 0)) * 100);
-			$expensesCents += (int)round(((float)($taskField['expenses'] ?? 0)) * 100);
+			$revenueCents += Cents::of(amount: ($taskField['revenue'] ?? 0));
+			$expensesCents += Cents::of(amount: ($taskField['expenses'] ?? 0));
 		}
 
 		$balanceForCents = ($revenueCents - $expensesCents);
-		$movementsCents = (int)round($movementsReserves * 100);
+		$movementsCents = Cents::of(amount: $movementsReserves);
 		$balanceAfterCents = ($balanceForCents + $movementsCents);
 
 		return [

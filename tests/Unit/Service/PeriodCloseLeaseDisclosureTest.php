@@ -45,6 +45,7 @@ use RuntimeException;
 #[UsesClass(LeaseAmortizationCalculator::class)]
 #[UsesClass(\OCA\Shillinq\Kernel\Exception\PeriodCloseException::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 class PeriodCloseLeaseDisclosureTest extends TestCase {
 
 	/**

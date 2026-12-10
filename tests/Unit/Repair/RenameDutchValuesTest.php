@@ -656,4 +656,32 @@ final class RenameDutchValuesTest extends TestCase
         self::assertStringNotContainsString('openregister_table_', $pattern);
 
     }//end testShardTablePatternEscapesItsUnderscores()
+
+    /**
+     * The step names itself, and a shard table without columns is skipped.
+     *
+     * @return void
+     *
+     * @spec exclude Data migration for the Dutch-to-English vocabulary change.
+     */
+    public function testATableWithoutColumnsIsSkipped(): void
+    {
+        $log  = [];
+        $step = new RenameDutchValues(
+            $this->fakePort(
+                ['oc_openregister_table_1', 'oc_openregister_table_7'],
+                ['oc_openregister_table_7' => ['id', 'state']],
+                $log
+            ),
+            $this->decisions
+        );
+
+        self::assertSame('Translate stored shillinq Dutch enum values to English', $step->getName());
+
+        $step->run($this->createMock(IOutput::class));
+
+        self::assertNotSame([], $log);
+        self::assertSame(['oc_openregister_table_7'], array_values(array_unique(array_column($log, 'table'))));
+
+    }//end testATableWithoutColumnsIsSkipped()
 }//end class

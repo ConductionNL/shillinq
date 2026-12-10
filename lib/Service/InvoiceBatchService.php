@@ -44,6 +44,7 @@ use OCP\IL10N;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Writes one invoice per customer of a batch, idempotent per batch and customer.
@@ -396,7 +397,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$netCents = 0;
 		$perRate = [];
 		foreach ($lines as $line) {
-			$cents = (int)round(((float)$line['netAmount']) * 100);
+			$cents = Cents::of(amount: $line['netAmount']);
 			$netCents += $cents;
 			$key = (string)$line['vatRate'];
 			$perRate[$key] = (($perRate[$key] ?? 0) + $cents);

@@ -36,6 +36,7 @@ use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Guards BankReconciliation + BankReconciliationMatch lifecycle invariants.
@@ -413,7 +414,7 @@ class BankReconciliationGuard {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 
 	/**

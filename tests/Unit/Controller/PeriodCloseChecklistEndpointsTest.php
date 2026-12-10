@@ -198,6 +198,9 @@ final class PeriodCloseChecklistEndpointsTest extends TestCase {
 
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(['administration_id' => 'ADM-001'])->resolveItem('2026-09', 'bad id!')->getStatus());
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller(['administration_id' => 'ADM-001'])->reopenItem('../x', 'bank')->getStatus());
+		$reopen = $this->controller(['administration_id' => 'ADM-001'])->reopenItem('2026-09', 'bad id!');
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $reopen->getStatus());
+		$this->assertSame('item_id must be a valid identifier', $reopen->getData()['error'] ?? $reopen->getData()['message'] ?? null);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $this->controller([])->addItem('2026-09')->getStatus());
 
 	}//end testMalformedIdsAndAMissingAdministrationAre400()

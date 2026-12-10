@@ -35,6 +35,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Shillinq\Service\LedgerActuals
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class JointArrangementAllocationTest extends TestCase {
 
@@ -473,4 +474,36 @@ final class JointArrangementAllocationTest extends TestCase {
 		(new JointArrangementAllocationAction($this->allocation()))->execute(new LifecycleActionContext(objectData: ['id' => self::RUN], previousData: [], parameters: ['step' => 'post'], actionName: 'x'));
 
 	}//end testAnUnknownStepIsRefused()
+	/**
+	 * A period without postings proposes a zero total, split as zero per participant.
+	 *
+	 * @return void
+	 */
+	public function testAPeriodWithoutPostingsProposesNothingToSplit(): void {
+		$this->seed(['periodFrom' => '2025-01-01', 'periodTo' => '2025-03-31']);
+
+		$run = $this->allocation()->propose($this->get('GRAllocationRun', self::RUN));
+
+		$this->assertSame(0.0, $run['total']);
+		$this->assertSame([0.0, 0.0, 0.0], array_column($run['lines'], 'amount'));
+
+	}//end testAPeriodWithoutPostingsProposesNothingToSplit()
+
+	/**
+	 * A key without cost-cluster accounts proposes a zero total.
+	 *
+	 * @return void
+	 */
+	public function testAKeyWithoutClusterAccountsProposesNothingToSplit(): void {
+		$this->seed();
+		$key = $this->get('GRVerdeelsleutel', self::KEY);
+		$key['costClusterAccountNumbers'] = [' ', ''];
+		$this->store->setSchema('GRVerdeelsleutel')->saveObject($key);
+
+		$run = $this->allocation()->propose($this->get('GRAllocationRun', self::RUN));
+
+		$this->assertSame(0.0, $run['total']);
+		$this->assertSame([0.0, 0.0, 0.0], array_column($run['lines'], 'amount'));
+
+	}//end testAKeyWithoutClusterAccountsProposesNothingToSplit()
 }//end class

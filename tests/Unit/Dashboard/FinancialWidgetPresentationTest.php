@@ -104,6 +104,24 @@ class FinancialWidgetPresentationTest extends TestCase {
 	}//end testWidgetsShareOrderIconAndLinkButHaveTheirOwnTitle()
 
 	/**
+	 * Loading a widget reads no figures and resolves no administration: the
+	 * dashboard renders the API items itself.
+	 *
+	 * @return void
+	 */
+	public function testLoadingAWidgetDoesNoWork(): void {
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->expects($this->never())->method($this->anything());
+		$dashboard = $this->createMock(FinancialDashboardService::class);
+		$dashboard->expects($this->never())->method($this->anything());
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->expects($this->never())->method($this->anything());
+
+		(new CashPositionWidget($this->createMock(IL10N::class), $urls, $context, $dashboard))->load();
+
+	}//end testLoadingAWidgetDoesNoWork()
+
+	/**
 	 * A Dutch user sees a decimal comma and a spaced euro sign; others the
 	 * English form; negative amounts carry a leading minus either way.
 	 *

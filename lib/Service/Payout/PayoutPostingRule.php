@@ -33,6 +33,7 @@ use InvalidArgumentException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\PaymentRevenueAccountResolver;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Builds the journal entry of a provider payout.
@@ -215,7 +216,7 @@ class PayoutPostingRule {
 			return 0;
 		}
 
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 	}//end cents()
 
 	/**

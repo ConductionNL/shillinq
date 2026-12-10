@@ -58,6 +58,13 @@ final class FakeMultiPoObjectService {
 	private string $schema = '';
 
 	/**
+	 * Registers the fixture was pointed at, in order.
+	 *
+	 * @var list<string>
+	 */
+	public array $registers = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param array<string, list<array<string,mixed>>> $rows Seed rows per schema.
@@ -68,13 +75,14 @@ final class FakeMultiPoObjectService {
 	}//end __construct()
 
 	/**
-	 * Fluent register setter (single-register fixture — value ignored).
+	 * Fluent register setter (single-register fixture — value only recorded).
 	 *
 	 * @param string $register Register slug.
 	 *
 	 * @return self
 	 */
 	public function setRegister(string $register): self {
+		$this->registers[] = $register;
 		return $this;
 
 	}//end setRegister()
@@ -218,11 +226,13 @@ final class MultiPoConsolidationControllerTest extends TestCase {
 	/**
 	 * Build the controller over the current mocks.
 	 *
+	 * @param string $register The configured register slug.
+	 *
 	 * @return MultiPoConsolidationController
 	 */
-	private function controller(): MultiPoConsolidationController {
+	private function controller(string $register = 'shillinq'): MultiPoConsolidationController {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($register);
 
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
@@ -410,6 +420,39 @@ final class MultiPoConsolidationControllerTest extends TestCase {
 		self::assertSame($tuples, $data['candidates']);
 
 	}//end testCandidatesReturns200WithOrderedTuples()
+
+	/**
+	 * A RuntimeException while enumerating maps to 404 when it says "not found"
+	 * and to 400 otherwise; a blank register setting reads the `shillinq` register.
+	 *
+	 * @return void
+	 */
+	public function testCandidatesRuntimeExceptionsAreMapped(): void {
+		$this->objectService = new FakeMultiPoObjectService(
+			[
+				'SupplierInvoice' => [
+					['id' => 'inv-9', 'administrationId' => 'adm-1', 'lines' => [['lineNumber' => 1, 'productCode' => 'A']]],
+				],
+			]
+		);
+		$this->withParams(['administrationId' => 'adm-1', 'invoiceId' => 'inv-9', 'invoiceLineNumber' => 1]);
+		$this->consolidation->method('enumerateCandidateTuples')->willReturnOnConsecutiveCalls(
+			self::throwException(new \RuntimeException('Purchase order pol-1 not found')),
+			self::throwException(new \RuntimeException('Supplier mismatch'))
+		);
+		$controller = $this->controller('');
+
+		$notFound = $controller->candidates();
+		self::assertSame(Http::STATUS_NOT_FOUND, $notFound->getStatus());
+		self::assertSame(['error' => 'Purchase order pol-1 not found'], $notFound->getData());
+
+		$bad = $controller->candidates();
+		self::assertSame(Http::STATUS_BAD_REQUEST, $bad->getStatus());
+		self::assertSame(['error' => 'Supplier mismatch'], $bad->getData());
+
+		self::assertSame(['shillinq'], array_values(array_unique($this->objectService->registers)));
+
+	}//end testCandidatesRuntimeExceptionsAreMapped()
 
 	/**
 	 * candidates() requires a 1-based invoiceLineNumber — 0 is HTTP 400.

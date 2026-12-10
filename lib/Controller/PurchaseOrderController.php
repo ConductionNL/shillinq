@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\PurchaseOrderServiceInterface;
@@ -244,7 +245,7 @@ class PurchaseOrderController extends Controller {
 			$amount = 0.0;
 		}
 
-		$chain = $this->approvalTiers->rolesFor(cents: (int) round($amount * 100));
+		$chain = $this->approvalTiers->rolesFor(cents: Cents::of(amount: $amount));
 
 		return new JSONResponse(['chain' => $chain], Http::STATUS_OK);
 	}//end previewApprovalChain()

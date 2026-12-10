@@ -436,4 +436,36 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 		};
 
 	}//end magicLog()
-}//end class
+
+	/**
+	 * A non-string object id is unresolvable and denies without an audit read.
+	 *
+	 * @return void
+	 */
+	public function testNonStringObjectIdIsBlockedWithoutAuditRead(): void {
+		$this->container->expects($this->never())->method('get');
+
+		$result = $this->guard->check(['id' => 42], 'approve', 'alice');
+
+		self::assertFalse($result->isAllowed());
+		self::assertSame(FourEyesPaymentRunGuard::MESSAGE_NO_OBJECT, $result->getMessage());
+
+	}//end testNonStringObjectIdIsBlockedWithoutAuditRead()
+
+	/**
+	 * A create row whose user is not a string has no determinable actor (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testNonStringCreateActorIsIndeterminate(): void {
+		$this->container->method('get')->willReturn(
+			$this->objectServiceReturning([['action' => 'create', 'user' => 7]])
+		);
+
+		$result = $this->guard->check(['id' => 'pr-1'], 'approve', 'alice');
+
+		self::assertFalse($result->isAllowed());
+		self::assertSame(FourEyesPaymentRunGuard::MESSAGE_INDETERMINATE, $result->getMessage());
+
+	}//end testNonStringCreateActorIsIndeterminate()
+}

@@ -482,4 +482,30 @@ class EmuReportingServiceTest extends TestCase {
 		$tegen = ['sector' => 'S.1313', 'consolidationEMU' => 'internal-entity'];
 		self::assertSame('internal-entity', $this->service->resolveConsolidatieEmu(counterparty: $tegen));
 	}//end testResolveConsolidatieEmuExplicitOverrideWins()
+	/**
+	 * A S1313 sector code marks a fellow lower government, the same legal entity is internal, anything else external.
+	 *
+	 * @return void
+	 */
+	public function testResolveConsolidatieEmuFromSectorAndEntity(): void {
+		self::assertSame('intern-S1313', $this->service->resolveConsolidatieEmu(counterparty: ['kind' => 'S1313-gemeente']));
+		self::assertSame('internal-entity', $this->service->resolveConsolidatieEmu(counterparty: ['sector' => 'S.11', 'sameLegalEntity' => true]));
+		self::assertSame('extern', $this->service->resolveConsolidatieEmu(counterparty: ['sector' => 'S.11']));
+	}//end testResolveConsolidatieEmuFromSectorAndEntity()
+
+	/**
+	 * A balance-neutral adjustment contributes nothing to its CBS row.
+	 *
+	 * @return void
+	 */
+	public function testRenderCbsTussenregelsIgnoresNeutralAdjustments(): void {
+		$adjustments = [
+			['type' => 'elimination-depreciation', 'direction' => 'balance-increasing', 'amount' => 1000.0],
+			['type' => 'elimination-depreciation', 'direction' => 'balance-neutral', 'amount' => 500.0],
+		];
+
+		$rows = $this->service->renderCbsTussenregels(0.0, $adjustments, 0.0);
+
+		self::assertSame(1000.0, $rows[5]['amount']);
+	}//end testRenderCbsTussenregelsIgnoresNeutralAdjustments()
 }//end class

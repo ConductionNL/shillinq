@@ -105,6 +105,10 @@ final class PortalWithdrawalServiceTest extends TestCase {
 		);
 		$objects->method('find')->willReturnCallback(
 			function (int|string $id) use (&$schema): ?ObjectEntityInterface {
+				if ((string)$id === 'apt-boom') {
+					throw new \RuntimeException('register down');
+				}
+
 				$row = ($this->rows[$schema][(string)$id] ?? null);
 				if ($row === null) {
 					throw new \OCP\AppFramework\Db\DoesNotExistException('not found');
@@ -229,4 +233,17 @@ final class PortalWithdrawalServiceTest extends TestCase {
 		$this->assertFalse(PortalWithdrawalService::owns('cm-1', ['email' => ''], ['customerEmail' => '']));
 		$this->assertFalse(PortalWithdrawalService::owns('cm-1', null, ['customerId' => 'cm-2', 'customerEmail' => 'a@b.nl']));
 	}//end testOwnership()
+	/**
+	 * A lookup that fails answers an error and withdraws nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailedLookupAnswersAnError(): void {
+		$this->withdrawals->expects($this->never())->method($this->anything());
+
+		$this->assertSame(
+			['status' => 'error'],
+			$this->service()->withdrawForSubject(['audience' => 'customer', 'sub' => 'sub-visser'], 'apt-boom', new DateTimeImmutable('2026-11-20T10:00:00Z'))
+		);
+	}//end testAFailedLookupAnswersAnError()
 }//end class
