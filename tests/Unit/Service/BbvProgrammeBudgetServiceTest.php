@@ -686,4 +686,31 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 		$this->assertSame('31-12-2026', $shift->invoke($service, '31-12-2026', -1));
 		$this->assertSame('2025-04-01', $shift->invoke($service, '2026-04-01', -1));
 	}//end testNoActiveWindowAndUnparseableDatesAreLeftAlone()
+
+	/**
+	 * Budgets without a programme are left out of the per-programme totals,
+	 * and a programme's budgets add up.
+	 *
+	 * @return void
+	 */
+	public function testBudgetsWithoutAProgrammeAreLeftOut(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$reader = new BbvProgrammeBudgetReader(
+			appConfig: $appConfig,
+			logger: new NullLogger(),
+			objectService: new InMemoryObjectServiceStub([]),
+		);
+
+		$totals = $reader->budgetByProgramme(
+			[
+				['programmeStructure' => '', 'totalAmount' => 999.0],
+				['totalAmount' => 5.0],
+				['programmeStructure' => 'P-MOB', 'totalAmount' => 100.0],
+				['programmeStructure' => 'P-MOB', 'totalAmount' => 50.5],
+			]
+		);
+
+		self::assertSame(['P-MOB' => 150.5], $totals);
+	}//end testBudgetsWithoutAProgrammeAreLeftOut()
 }//end class
