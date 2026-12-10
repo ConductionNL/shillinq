@@ -557,4 +557,16 @@ final class OpenItemClearingServiceTest extends TestCase {
 		$this->assertSame([], $this->transitionsRun);
 
 	}//end testNothingIsReopenedWithoutAClearedGroup()
+	/**
+	 * A line without a (known) transaction falls back to its own administration.
+	 *
+	 * @return void
+	 */
+	public function testALineWithoutATransactionKeepsItsOwnAdministration(): void {
+		$this->store->saveObject(object: ['id' => 'l-loose', 'transactionId' => '', 'accountNumber' => '1950', 'side' => 'debit', 'amount' => 1.0, 'administrationId' => self::OTHER_ADMIN], options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'GLLine')));
+		$this->store->saveObject(object: ['id' => 'l-orphan', 'transactionId' => 'tx-gone', 'accountNumber' => '1950', 'side' => 'credit', 'amount' => 1.0, 'administrationId' => self::OTHER_ADMIN], options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'GLLine')));
+
+		$this->assertSame(self::OTHER_ADMIN, $this->service()->administrationOfLines(['l-loose', 'l-orphan']));
+
+	}//end testALineWithoutATransactionKeepsItsOwnAdministration()
 }//end class
