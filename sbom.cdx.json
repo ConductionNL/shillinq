@@ -19535,8 +19535,8 @@
     {
       "type": "library",
       "name": "sass",
-      "version": "1.105.0",
-      "bom-ref": "shillinq@0.2.1|sass@1.105.0",
+      "version": "1.109.0",
+      "bom-ref": "shillinq@0.2.1|sass@1.109.0",
       "licenses": [
         {
           "license": {
@@ -19544,15 +19544,15 @@
           }
         }
       ],
-      "purl": "pkg:npm/sass@1.105.0",
+      "purl": "pkg:npm/sass@1.109.0",
       "externalReferences": [
         {
-          "url": "https://registry.npmjs.org/sass/-/sass-1.105.0.tgz",
+          "url": "https://registry.npmjs.org/sass/-/sass-1.109.0.tgz",
           "type": "distribution",
           "hashes": [
             {
               "alg": "SHA-512",
-              "content": "e048d2b914f21bc338c915d76353d3f4e515e73cf6df10712646c8029ae884a1ea7fa1ce538302a44dd4def002fa23b5831a1b06311235b723f2b6004195a7c8"
+              "content": "b630a6f59f26bad250aa8b23a63aeea70754368e3b5f21fb978a2abd4452fc6cb3d5694178457e268d193b2865219ae6162fb6673d7de926bf6e45fc97594f47"
             }
           ],
           "comment": "as detected from npm-ls property \"resolved\" and property \"integrity\""
