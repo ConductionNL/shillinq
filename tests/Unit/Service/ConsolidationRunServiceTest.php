@@ -264,6 +264,39 @@ final class ConsolidationRunServiceTest extends TestCase {
 	}//end testAGroupOfTwoAdministrationsIsConsolidated()
 
 	/**
+	 * What the run cannot use is skipped, and the outcome is that of the
+	 * clean scenario: a balance row without an account, an account of an
+	 * unknown type, an elimination line that is no line or names no account,
+	 * a report of another period; an entity row is read through getObject().
+	 *
+	 * @return void
+	 */
+	public function testRowsTheRunCannotUseAreSkipped(): void {
+		$this->seedGroup();
+		$this->balances['adm-p@2026-10'][] = ['closingBalance' => 777.0, 'accountType' => 'assets'];
+		$this->balances['adm-p@2026-10'][] = self::row(account: '9999', type: 'memo', closing: 100.0);
+		$this->store['EliminationEntry'][0]['lines'][] = 'not a line';
+		$this->store['EliminationEntry'][0]['lines'][] = ['debit' => 500, 'credit' => 0];
+		$entity = $this->createStub(ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn($this->store['EliminationEntry'][0]);
+		$this->store['EliminationEntry'][0] = $entity;
+		array_unshift($this->store['ConsolidatedBalance'], ['id' => 'cb-9', 'consolidationPeriodId' => 'cp-9', 'state' => 'final']);
+
+		$outcome = $this->service()->run(
+			period: ['id' => 'cp-1', 'consolidationGroupId' => 'g-1', 'periodStart' => '2026-10-01', 'periodEnd' => '2026-10-31'],
+			asOf: new DateTimeImmutable('2026-11-05T10:00:00+00:00')
+		);
+
+		self::assertSame([688000.0, 0.0, 658000.0], [$outcome['totalAssets'], $outcome['totalLiabilities'], $outcome['totalEquity']]);
+		self::assertSame([2, 2, 17000.0], [$outcome['memberCount'], $outcome['eliminationCount'], $outcome['eliminationAmount']]);
+		[, $balance, $uuid] = $this->saved(schema: 'ConsolidatedBalance');
+		self::assertSame('cb-1', $uuid);
+		self::assertSame(['0800', '1000', '1300', '1600'], array_map('strval', array_column($balance['lines'], 'rapportageregelnummer')));
+		[, $income] = $this->saved(schema: 'ConsolidatedIncomeStatement');
+		self::assertSame(['7200', '8200'], array_map('strval', array_column($income['lines'], 'rapportageregelnummer')));
+	}//end testRowsTheRunCannotUseAreSkipped()
+
+	/**
 	 * A proportional member counts by its ownership percentage.
 	 *
 	 * @return void

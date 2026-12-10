@@ -849,4 +849,60 @@ final class SoftCloseExecutorTest extends TestCase {
 		);
 
 	}//end testAFailingStepStopsTheRunAndAFailingLeaseStepDoesNot()
+	/**
+	 * A trial-balance service without generate() is treated as generated;
+	 * an alert that cannot be persisted is logged and still reported.
+	 *
+	 * @return void
+	 */
+	public function testAMethodlessTrialBalanceAndAnAlertThatCannotBeSaved(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('has')->willReturnCallback(static fn (string $id): bool => $id === 'OCA\Shillinq\Service\TrialBalanceService');
+		$container->method('get')->willReturn(new \stdClass());
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+
+		$report = (new SoftCloseExecutor($container, $config, new NullLogger(), objectService: $objects))
+			->execute(administrationId: 'adm-1', periodId: 'Q1-2026', asOf: new DateTimeImmutable('2026-03-31T23:30:00+02:00'));
+		self::assertSame('completed', $report['status']);
+
+		$delegates = ['OCA\Shillinq\Service\Treasury\FxRevaluationService' => $this->throwing(method: 'reval', message: 'boom')];
+		$failing = $this->createMock(ContainerInterface::class);
+		$failing->method('has')->willReturnCallback(static fn (string $id): bool => isset($delegates[$id]));
+		$failing->method('get')->willReturnCallback(static fn (string $id): object => $delegates[$id]);
+		$refusing = $this->createMock(ObjectServiceInterface::class);
+		$refusing->method('setRegister')->willReturnSelf();
+		$refusing->method('setSchema')->willReturnSelf();
+		$refusing->expects(self::once())->method('saveObject')->willThrowException(new \RuntimeException('store down'));
+		$logged = [];
+		$logger = new class($logged) extends AbstractLogger {
+			/**
+			 * @param array<int,array{0:mixed,1:string,2:array<mixed>}> $lines Sink.
+			 */
+			public function __construct(private array &$lines) {
+			}
+
+			/**
+			 * @param mixed              $level   Level.
+			 * @param string|\Stringable $message Message.
+			 * @param array<mixed>       $context Context.
+			 *
+			 * @return void
+			 */
+			public function log($level, string|\Stringable $message, array $context = []): void {
+				$this->lines[] = [$level, (string)$message, $context];
+			}
+		};
+
+		$report = (new SoftCloseExecutor($failing, $config, $logger, objectService: $refusing))
+			->execute(administrationId: 'adm-1', periodId: '2026-03', asOf: new DateTimeImmutable('2026-03-15T10:00:00+00:00'));
+
+		self::assertSame('failed', $report['status']);
+		self::assertSame('Soft-close failed at step "fx-revaluation": boom', $report['alerts'][0]['message']);
+		self::assertContains(['error', 'SoftCloseExecutor: failed to persist ContinuousCloseAlert', ['exception' => 'store down']], $logged);
+
+	}//end testAMethodlessTrialBalanceAndAnAlertThatCannotBeSaved()
 }//end class

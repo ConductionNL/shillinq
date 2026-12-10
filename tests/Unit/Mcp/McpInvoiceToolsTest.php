@@ -314,6 +314,82 @@ class McpInvoiceToolsTest extends TestCase {
 	}//end testGenerateRecurring()
 
 	/**
+	 * The logger double.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
+	 * A draft the service refuses for another reason than a conflict is invalid; an unexpected failure is logged and generic.
+	 *
+	 * @return void
+	 */
+	public function testDraftRefusalWithoutConflictAndUnexpectedFailure(): void {
+		$tools = $this->tools(canAccess: true);
+		$this->billableLines->method('foreignLineIds')->willReturn([]);
+		$this->generation->method('draftInvoice')->willReturnOnConsecutiveCalls(
+			$this->throwException(new RuntimeException('No billable lines')),
+			$this->throwException(new \LogicException('db gone'))
+		);
+		$this->logger->expects($this->exactly(2))->method('error')->willReturnCallback(
+			function (string $message, array $context): void {
+				$this->assertContains([$message, $context], [
+					['Shillinq MCP: invoice draft refused', ['exception' => 'No billable lines']],
+					['Shillinq MCP: invoice draft failed', ['exception' => 'db gone']],
+				]);
+			}
+		);
+
+		$this->assertSame(McpResult::error(code: 'invalid_arguments', message: 'Unable to generate the invoice.'), $tools->draft(self::DRAFT));
+		$this->assertSame(McpResult::error(code: 'failed', message: 'Internal error'), $tools->draft(self::DRAFT));
+	}//end testDraftRefusalWithoutConflictAndUnexpectedFailure()
+
+	/**
+	 * render_pdf refuses an unknown invoice and answers a failed render generically.
+	 *
+	 * @return void
+	 */
+	public function testRenderPdfRefusesAnUnknownInvoiceAndAFailedRender(): void {
+		$this->records['BillableInvoice']['inv-1'] = ['id' => 'inv-1', 'administrationId' => 'adm-1'];
+		$tools = $this->tools(canAccess: true);
+		$this->pdf->expects($this->once())->method('generateHtml')->willThrowException(new \LogicException('no font'));
+		$this->logger->expects($this->once())->method('error')->with('Shillinq MCP: invoice render failed', ['exception' => 'no font']);
+
+		$this->assertSame('not_found', $tools->renderPdf(['administrationId' => 'adm-1', 'invoiceId' => 'inv-9'])['error']);
+		$this->assertSame(McpResult::error(code: 'failed', message: 'Internal error'), $tools->renderPdf(['administrationId' => 'adm-1', 'invoiceId' => 'inv-1']));
+	}//end testRenderPdfRefusesAnUnknownInvoiceAndAFailedRender()
+
+	/**
+	 * A recurring profile the generator refuses is invalid; an unexpected failure is generic.
+	 *
+	 * @return void
+	 */
+	public function testGenerateRecurringRefusalAndFailure(): void {
+		$this->records['RecurringInvoiceProfile'] = ['p-1' => ['id' => 'p-1', 'administrationId' => 'adm-1', 'status' => 'active']];
+		$tools = $this->tools(canAccess: true);
+		$this->recurring->method('generateForProfile')->willReturnOnConsecutiveCalls(
+			$this->throwException(new RuntimeException('No lines this period')),
+			$this->throwException(new \LogicException('db'))
+		);
+		$this->logger->expects($this->exactly(2))->method('error')->willReturnCallback(
+			function (string $message, array $context): void {
+				$this->assertContains([$message, $context], [
+					['Shillinq MCP: recurring invoice refused', ['exception' => 'No lines this period']],
+					['Shillinq MCP: invoice generate failed', ['exception' => 'db']],
+				]);
+			}
+		);
+		$args = ['administrationId' => 'adm-1', 'profileId' => 'p-1'];
+
+		$this->assertSame(
+			McpResult::error(code: 'invalid_arguments', message: 'The recurring-invoice profile cannot generate an invoice'),
+			$tools->generateRecurring($args)
+		);
+		$this->assertSame(McpResult::error(code: 'failed', message: 'Internal error'), $tools->generateRecurring($args));
+	}//end testGenerateRecurringRefusalAndFailure()
+
+	/**
 	 * The caller's session.
 	 *
 	 * @var IUserSession&MockObject
@@ -342,6 +418,7 @@ class McpInvoiceToolsTest extends TestCase {
 		$this->pdf = $this->createMock(InvoicePdfGeneratorInterface::class);
 		$this->eInvoices = $this->createMock(EInvoiceServiceInterface::class);
 		$this->recurring = $this->createMock(RecurringInvoiceGenerator::class);
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$user = $this->createMock(IUser::class);
 		$user->method('getUID')->willReturn('alice');
 		$this->session = $this->createMock(IUserSession::class);
@@ -357,7 +434,7 @@ class McpInvoiceToolsTest extends TestCase {
 			$this->eInvoices,
 			$this->recurring,
 			new DuckObjectServiceAdapter($this->store()),
-			$this->createMock(LoggerInterface::class)
+			$this->logger
 		);
 	}//end tools()
 
