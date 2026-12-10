@@ -54,7 +54,7 @@ class ZuidwaardFinanceTest extends TestCase {
 	}//end of()
 
 	/**
-	 * A sales invoice is worth its lines, with 21% VAT, and is due after its date.
+	 * A sales invoice is worth its lines, with each line's VAT rate (21%, or 0% for solar panels on homes).
 	 *
 	 * @return void
 	 */
@@ -62,12 +62,28 @@ class ZuidwaardFinanceTest extends TestCase {
 		foreach (self::of(objects: $this->objects(), schema: 'ARInvoice') as $key => $invoice) {
 			$data = $invoice['data'];
 			$net  = array_sum(array_column($data['invoiceLines'], 'netAmount'));
+			$vat  = array_sum(array_map(static fn (array $l): float => $l['netAmount'] * $l['vatRate'] / 100, $data['invoiceLines']));
 			$this->assertEqualsWithDelta(expected: $net, actual: $data['netAmount'], delta: 0.001, message: $key);
-			$this->assertEqualsWithDelta(expected: round($net * 0.21, 2), actual: $data['vatAmount'], delta: 0.001, message: $key);
+			$this->assertEqualsWithDelta(expected: round($vat, 2), actual: $data['vatAmount'], delta: 0.001, message: $key);
 			$this->assertEqualsWithDelta(expected: $data['netAmount'] + $data['vatAmount'], actual: $data['grossAmount'], delta: 0.001, message: $key);
 			$this->assertSame(expected: 'ADM-001', actual: $data['administrationId'], message: $key);
 		}
 	}//end testASalesInvoiceAddsUp()
+
+	/**
+	 * Board zuidwaard/LpFinance: VvE Parkzicht's 30% instalment after mounting its solar roof, EUR 8.940 at 0% VAT,
+	 * is ready to send today.
+	 *
+	 * @return void
+	 */
+	public function testParkzichtsInstalmentIsReadyToSend(): void {
+		$objects = $this->objects();
+		$invoice = $objects['zw-factuur-parkzicht-termijn']['data'];
+		$this->assertSame(expected: '{{object:zw-debiteur-parkzicht.id}}', actual: $invoice['customerId']);
+		$this->assertSame(expected: ['draft', '{{date:0}}'], actual: [$invoice['lifecycleState'], $invoice['invoiceDate']]);
+		$this->assertEqualsWithDelta(expected: 8940.0, actual: $invoice['grossAmount'], delta: 0.001);
+		$this->assertSame(expected: ['Z', 0], actual: [$invoice['invoiceLines'][0]['vatCategory'], $invoice['invoiceLines'][0]['vatRate']]);
+	}//end testParkzichtsInstalmentIsReadyToSend()
 
 	/**
 	 * A purchase order's totals, in cents, are the sum of its lines.
