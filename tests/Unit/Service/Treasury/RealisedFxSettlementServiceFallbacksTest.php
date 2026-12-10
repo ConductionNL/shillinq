@@ -353,6 +353,41 @@ final class RealisedFxSettlementServiceFallbacksTest extends TestCase {
 	}//end testAnUnknownAdministrationDefaultsToEur()
 
 	/**
+	 * An invoice without an administration revalues against EUR without reading any administration.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceWithoutAdministrationIsEurWithoutALookup(): void {
+		$store = new class([], $this->saved) extends InMemoryObjectServiceStub {
+			/**
+			 * Selecting the administration schema fails the test.
+			 *
+			 * @param string|int $schema The schema.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string|int $schema): static {
+				if ($schema === 'Administration') {
+					throw new RuntimeException('administration read');
+				}
+
+				return parent::setSchema($schema);
+
+			}//end setSchema()
+		};
+		$this->logger->expects(self::never())->method('warning');
+
+		$report = $this->service($store)->postRealisedFxOnSettlement(
+			invoice: self::invoice(['currency' => 'EUR', 'administrationId' => '']),
+			settlementRate: 1.0
+		);
+
+		self::assertFalse($report['posted']);
+		self::assertSame('same-currency', $report['reason']);
+
+	}//end testAnInvoiceWithoutAdministrationIsEurWithoutALookup()
+
+	/**
 	 * The posting names an invoice without an id by its `@self` id, else its
 	 * slug; blank account and register settings keep the documented defaults.
 	 *
