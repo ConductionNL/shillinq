@@ -256,6 +256,26 @@ final class WbsoAdministratieServiceTest extends TestCase {
 	}//end testExceededFlagSet()
 
 	/**
+	 * A negative hours entry is ignored rather than lowering the realisation.
+	 *
+	 * @return void
+	 */
+	public function testNegativeHoursAreIgnored(): void {
+		$service = $this->buildService(
+			[$this->decision('WBSO-1', 100.0, 'adm-a')],
+			[
+				$this->uur('WBSO-1', 4.0, 'confirmed', 'adm-a'),
+				$this->uur('WBSO-1', -3.0, 'confirmed', 'adm-a'),
+			]
+		);
+
+		$row = $service->realisatieSummary('adm-a')['data'][0];
+		self::assertSame(4.0, $row['realisedSoHours']);
+		self::assertSame(96.0, $row['remainingSoHours']);
+
+	}//end testNegativeHoursAreIgnored()
+
+	/**
 	 * Reads are scoped to the administration; other tenants' data never appears (REQ-WBSO-004).
 	 *
 	 * @return void

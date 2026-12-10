@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure arithmetic + classification helper for intercompany matching.
  *
@@ -47,7 +49,7 @@ class IntercompanyMatchingCalculator {
 	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function toCents(float $amount): int {
-		return (int)round($amount * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

@@ -45,6 +45,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\NrvWriteDownServiceInterface;
@@ -125,7 +126,7 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 			return $this->notWrittenDown(valuation: $valuation, message: 'NRV >= cost — no write-down (lower-of-cost-or-NRV never writes up)');
 		}
 
-		$writeDownCents = (int)round((($unitCost - $nrvPerUnit) * $quantity) * 100);
+		$writeDownCents = Cents::of(amount: ($unitCost - $nrvPerUnit) * $quantity);
 		if ($writeDownCents <= 0) {
 			return $this->notWrittenDown(valuation: $valuation, message: 'write-down rounds to zero — nothing to post');
 		}
@@ -253,7 +254,7 @@ class NrvWriteDownService implements NrvWriteDownServiceInterface {
 	 * @return array<string,mixed> The saved valuation.
 	 */
 	private function remarkToNrv(array $valuation, float $nrvPerUnit): array {
-		$newTotalCents           = (int)round(($nrvPerUnit * (float)($valuation['quantity'] ?? 0)) * 100);
+		$newTotalCents           = Cents::of(amount: $nrvPerUnit * (float)($valuation['quantity'] ?? 0));
 		$valuation['unitCost']   = round($nrvPerUnit, 4);
 		$valuation['totalValue'] = round(($newTotalCents / 100), 2);
 		$valuation['status']     = 'adjusted';

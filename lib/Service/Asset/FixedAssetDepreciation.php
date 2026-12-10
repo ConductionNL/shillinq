@@ -31,6 +31,7 @@ namespace OCA\Shillinq\Service\Asset;
 
 use DomainException;
 use OCA\Shillinq\Kernel\Contracts\FixedAssetDepreciationInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Revision, extra depreciation and the derived asset fields.
@@ -151,7 +152,7 @@ class FixedAssetDepreciation implements FixedAssetDepreciationInterface {
 			}
 
 			if ((string)($line['status'] ?? '') === DepreciationScheduleService::POSTED || (string)($line['periodEndDate'] ?? '') < $onDate) {
-				$depreciated += (int)round(((float)($line['depreciationAmount'] ?? 0)) * 100);
+				$depreciated += Cents::of(amount: ($line['depreciationAmount'] ?? 0));
 			}
 		}
 

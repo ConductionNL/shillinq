@@ -97,4 +97,21 @@ class RepostingEligibilityGuardTest extends TestCase {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
 		self::assertTrue($this->guard->canRepost(reasonCode: '', object: ['pain002ReasonCode' => 'AM04']));
 	}//end testReasonFromObject()
-}//end class
+
+	/**
+	 * An uncastable stored reason code is logged and denied (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testThrowingReasonLookupFailsClosedAndLogs(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'RepostingEligibilityGuard: repost check failed — denying (fail-closed)',
+			$this->callback(static fn (array $ctx): bool => $ctx['reasonCode'] === ''
+				&& str_contains($ctx['exception'], 'could not be converted to string'))
+		);
+		$guard = new RepostingEligibilityGuard($logger);
+		self::assertFalse($guard->canRepost('', ['pain002ReasonCode' => new \stdClass()]));
+
+	}//end testThrowingReasonLookupFailsClosedAndLogs()
+}

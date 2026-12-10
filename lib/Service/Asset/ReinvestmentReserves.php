@@ -35,6 +35,7 @@ use DomainException;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\ReinvestmentReservesInterface;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Form, apply and release reinvestment reserves.
@@ -443,7 +444,7 @@ class ReinvestmentReserves implements ReinvestmentReservesInterface {
 	 * @return int The cents.
 	 */
 	private static function cents(mixed $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 }//end class

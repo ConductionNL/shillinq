@@ -90,6 +90,14 @@ final class ChartOfAccountsChecksRegistryTest extends TestCase {
 			'PGC group 7 revenue'         => ['es-pgc-cuadro-cuentas', ['accountNumber' => '700', 'accountType' => 'revenue'], true],
 			'PGC group 2 liabilities'     => ['es-pgc-cuadro-cuentas', ['accountNumber' => '210', 'accountType' => 'liabilities'], false],
 			'PGC group 8 unlisted'        => ['es-pgc-cuadro-cuentas', ['accountNumber' => '800', 'accountType' => 'x'], true],
+			'PCG class 4 number'          => ['pcg-common-coa', ['accountNumber' => '411000'], true],
+			'PCG class 8 number'          => ['pcg-common-coa', ['accountNumber' => '890'], true],
+			'PCG class 9 number'          => ['pcg-common-coa', ['accountNumber' => '900'], false],
+			'PCG class 0 number'          => ['pcg-common-coa', ['accountNumber' => '0100'], false],
+			'PCG non-numeric number'      => ['pcg-common-coa', ['accountNumber' => '41A'], false],
+			'PCG class 6 revenue'         => ['pcg-class-6-charges', ['accountNumber' => '607', 'accountType' => 'revenue'], false],
+			'PCG class 6 expenses'        => ['pcg-class-6-charges', ['accountNumber' => '607', 'accountType' => 'expenses'], true],
+			'PCG class 6 rule, class 7'   => ['pcg-class-6-charges', ['accountNumber' => '707', 'accountType' => 'revenue'], true],
 		];
 
 	}//end accounts()

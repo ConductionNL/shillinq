@@ -50,6 +50,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\InventoryValuationReportServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -341,7 +342,7 @@ class InventoryValuationReportService implements InventoryValuationReportService
 		foreach ($this->rawReceipts(location: $window->location) as $move) {
 			$postedAt = $this->moveReplay()->postedAtOf(move: $move);
 			if ($postedAt !== '' && strcmp($postedAt, $window->fromCut) > 0 && strcmp($postedAt, $window->toCut) <= 0) {
-				$cents += (int)round(((float)($move['quantity'] ?? 0)) * ((float)($move['unitCost'] ?? 0)) * 100);
+				$cents += Cents::of(amount: ((float)($move['quantity'] ?? 0)) * ((float)($move['unitCost'] ?? 0)));
 			}
 		}
 

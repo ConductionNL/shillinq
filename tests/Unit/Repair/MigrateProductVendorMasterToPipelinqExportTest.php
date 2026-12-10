@@ -446,4 +446,45 @@ final class MigrateProductVendorMasterToPipelinqExportTest extends TestCase {
 		self::assertSame('placeholder-contactsuid-s-' . date('Y'), $uid);
 		self::assertSame('MigrateProductVendorMasterToPipelinq: Contacts name+IBAN search failed: dav down', $this->warnings[0]);
 	}//end testAFailingNameAndIbanSearchIsNoMatch()
+	/**
+	 * Name matches whose IBAN differs are no match: the vendor gets the placeholder.
+	 *
+	 * @return void
+	 */
+	public function testNameMatchesWithAnotherIbanAreNoMatch(): void {
+		$uid = $this->resolve(
+			vendor: ['id' => 'v-7', 'name' => 'Acme', 'iban' => 'NL91ABNA0417164300'],
+			answers: fn (string $p, array $props): array => match ($props) {
+				['FN'] => [['URI' => 'c-wrong', 'IBAN' => 'NL00BANK0000000000'], ['URI' => 'c-none']],
+				default => [],
+			}
+		);
+
+		self::assertSame('placeholder-contactsuid-v-7-' . date('Y'), $uid);
+	}//end testNameMatchesWithAnotherIbanAreNoMatch()
+
+	/**
+	 * Data that cannot be encoded as JSON aborts the export without marking it completed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnencodableExportAborts(): void {
+		$this->makeStep(store: $this->store(['Product' => [['sku' => "S-\xB1", 'id' => 'p-1', 'name' => "Bad \xB1 byte"]]]))->run($this->recordingOutput());
+
+		self::assertArrayNotHasKey('shillinq_pvm_export', $this->written);
+		self::assertArrayNotHasKey('shillinq_pvm_migration_status', $this->written);
+		self::assertContains('warning: MigrateProductVendorMasterToPipelinq: JSON encode failed — aborting.', $this->messages);
+	}//end testAnUnencodableExportAborts()
+
+	/**
+	 * The step names itself for the repair output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepIsNamed(): void {
+		self::assertSame(
+			'Export shillinq Product/VendorMaster to pipelinq ingest payload (shillinq-product-vendor-to-pipelinq)',
+			$this->makeStep(store: null)->getName()
+		);
+	}//end testTheStepIsNamed()
 }//end class

@@ -47,6 +47,7 @@ use Psr\Log\NullLogger;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class SoftCloseIntercompanyEliminationTest extends TestCase {
 

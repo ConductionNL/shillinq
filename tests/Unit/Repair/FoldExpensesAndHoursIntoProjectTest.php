@@ -484,4 +484,29 @@ class FoldExpensesAndHoursIntoProjectTest extends TestCase {
 
 		self::assertSame(['warning: Shillinq: expense/hours fold failed: engagement unavailable'], $this->messages);
 	}//end testAFailureIsAWarningNotAnException()
+	/**
+	 * A row that cannot be mapped is warned about and the other rows still fold.
+	 *
+	 * @return void
+	 */
+	public function testARowThatCannotBeMappedIsWarnedAndSkipped(): void {
+		$this->rows['engagement'] = [['id' => 'p1']];
+		$this->rows['PerDiem'] = [
+			['id' => 'd-bad', 'projectId' => 'p1', 'description' => new \stdClass()],
+			['id' => 'd1', 'projectId' => 'p1', 'allowanceAmount' => 10],
+		];
+		$this->rows['UrenRegistratie'] = [
+			['id' => 'h-bad', 'projectId' => 'p1', 'personId' => new \stdClass()],
+			['id' => 'h1', 'projectId' => 'p1', 'hours' => 2],
+		];
+
+		$this->runFold();
+
+		$warnings = array_values(array_filter($this->messages, static fn (string $m): bool => str_starts_with($m, 'warning: Shillinq: fold — ')));
+		self::assertCount(2, $warnings);
+		self::assertStringStartsWith('warning: Shillinq: fold — PerDiem row failed: ', $warnings[0]);
+		self::assertStringStartsWith('warning: Shillinq: fold — UrenRegistratie row failed: ', $warnings[1]);
+		self::assertSame(['d1'], array_column($this->savedProject('p1')['costLines'], 'sourceId'));
+		self::assertSame(['h1'], array_column($this->savedProject('p1')['hoursLines'], 'sourceId'));
+	}//end testARowThatCannotBeMappedIsWarnedAndSkipped()
 }//end class

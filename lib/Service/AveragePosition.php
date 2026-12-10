@@ -25,6 +25,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * A moving-average stock position (quantity at a unit cost).
  *
@@ -55,7 +57,7 @@ final class AveragePosition {
 	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md#req-inv-004-the-system-shall-compute-moving-average-valuation-on-each-inbound-receipt
 	 */
 	public function applyTo(array $valuation): array {
-		$totalCents = (int)round(($this->quantity * $this->unitCost) * 100);
+		$totalCents = Cents::of(amount: $this->quantity * $this->unitCost);
 		$valuation['quantity'] = round($this->quantity, 2);
 		$valuation['unitCost'] = $this->unitCost;
 		$valuation['totalValue'] = round(($totalCents / 100), 2);

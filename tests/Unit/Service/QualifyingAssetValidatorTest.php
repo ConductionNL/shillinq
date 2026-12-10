@@ -71,6 +71,23 @@ final class QualifyingAssetValidatorTest extends TestCase {
 	}//end testValidSoVerklaringIsValid()
 
 	/**
+	 * An S&O route without a verklaring number is refused as missing, not malformed.
+	 *
+	 * @return void
+	 */
+	public function testMissingSoVerklaringNumberIsRequired(): void {
+		$asset = [
+			'type' => 'software',
+			'accessTicket' => ['kind' => 'so_declaration'],
+		];
+		$result = $this->val->validateAccessTicket($asset, '2024-06-01');
+		self::assertFalse($result['valid']);
+		self::assertSame('invalid_access_ticket', $result['status']);
+		self::assertSame(['so_verklaring_nummer_required'], $result['errors']);
+
+	}//end testMissingSoVerklaringNumberIsRequired()
+
+	/**
 	 * A malformed S&O number is rejected (REQ-IBA-001 format S{jaar}/{6-cijfer}).
 	 *
 	 * @return void
@@ -153,4 +170,23 @@ final class QualifyingAssetValidatorTest extends TestCase {
 		self::assertContains('combinatie_requires_octrooi_or_kwekersrecht', $onlySo['errors']);
 
 	}//end testCombinatieRouteRequiresBoth()
+	/**
+	 * Kwekersrecht needs its number; other declared soorten pass on presence.
+	 *
+	 * @return void
+	 */
+	public function testKwekersrechtAndOtherSoorten(): void {
+		$missing = $this->val->validateAccessTicket(['type' => 'plant', 'accessTicket' => ['kind' => 'kwekersrecht']], '2024-06-01');
+		self::assertSame(['status' => 'invalid_access_ticket', 'valid' => false, 'errors' => ['kwekersrecht_nummer_required']], $missing);
+
+		$present = $this->val->validateAccessTicket(
+			['type' => 'plant', 'accessTicket' => ['kind' => 'kwekersrecht', 'plantBreedersRight_number' => 'KR-1']],
+			'2024-06-01'
+		);
+		self::assertTrue($present['valid']);
+
+		$other = $this->val->validateAccessTicket(['type' => 'x', 'accessTicket' => ['kind' => 'gebruiksmodel']]);
+		self::assertSame('valid', $other['status']);
+
+	}//end testKwekersrechtAndOtherSoorten()
 }//end class

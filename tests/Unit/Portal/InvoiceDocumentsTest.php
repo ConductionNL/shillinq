@@ -193,4 +193,29 @@ class InvoiceDocumentsTest extends TestCase {
 		);
 		$this->assertSame([], (new PortalContributionProvider())->invoiceDocuments(invoiceId: 'inv-1'));
 	}//end testTheInvoicesPageListsThePapersOfTheOpenInvoice()
+	/**
+	 * A dot-file keeps its whole name as title; a nameless file and one whose getters fail are left out.
+	 *
+	 * @return void
+	 */
+	public function testOddFilesAreTitledOrLeftOut(): void {
+		$calls    = [];
+		$dotFile  = $this->node(id: 21, name: '.pdf', mtime: mktime(12, 0, 0, 11, 7, 2026));
+		$nameless = $this->node(id: 22, name: '', mtime: mktime(12, 0, 0, 11, 7, 2026));
+		$broken   = new class {
+			public function getId(): int {
+				throw new RuntimeException('node gone');
+			}
+
+			public function getMimetype(): string {
+				return 'application/pdf';
+			}
+		};
+
+		$entries = (new InvoiceDocuments(container: $this->container(files: [$dotFile, $nameless, $broken], calls: $calls)))->forInvoice(invoiceId: 'inv-1');
+
+		$this->assertCount(1, $entries);
+		$this->assertSame('21', $entries[0]['id']);
+		$this->assertSame('.pdf', $entries[0]['title']);
+	}//end testOddFilesAreTitledOrLeftOut()
 }//end class

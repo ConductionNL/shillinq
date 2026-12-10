@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks
  * @uses   \OCA\Shillinq\Standards\Checks\GlTransactionLines
  * @uses   \OCA\Shillinq\Standards\Checks\CheckFields
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

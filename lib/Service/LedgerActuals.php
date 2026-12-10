@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Posting-month index and per-account monthly cents of GL actuals.
  *
@@ -115,7 +117,7 @@ final class LedgerActuals {
 	 * @return int The signed cents.
 	 */
 	private function signedCents(array $line): int {
-		$cents = (int)round(((float)($line['amount'] ?? 0)) * 100);
+		$cents = Cents::of(amount: ($line['amount'] ?? 0));
 		if ((string)($line['side'] ?? 'debit') === 'credit') {
 			return -$cents;
 		}

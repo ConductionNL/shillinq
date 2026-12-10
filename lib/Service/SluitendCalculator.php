@@ -31,6 +31,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure calculator for sluitend-flags, per-year sluitend and toezichtregime.
  *
@@ -202,7 +204,7 @@ class SluitendCalculator {
 	 * @return int The amount in integer cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

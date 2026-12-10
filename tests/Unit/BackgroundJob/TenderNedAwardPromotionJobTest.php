@@ -283,6 +283,27 @@ class TenderNedAwardPromotionJobTest extends TestCase {
 	}//end testUnresolvableListenerDropsTheBatchQuietly()
 
 	/**
+	 * A container entry that is not the listener contract drops the batch: a
+	 * look-alike object is never called.
+	 *
+	 * @return void
+	 */
+	public function testANonListenerEntryDropsTheBatch(): void {
+		$impostor = new class {
+			public int $calls = 0;
+
+			public function runDeferredPromotion(array $entry): void {
+				$this->calls++;
+			}
+		};
+
+		$this->job($impostor)->runForTest($this->context([$this->entry('u-6', 'TN-6')]));
+
+		$this->assertSame(0, $impostor->calls);
+
+	}//end testANonListenerEntryDropsTheBatch()
+
+	/**
 	 * An empty buffer is a no-op.
 	 *
 	 * @return void

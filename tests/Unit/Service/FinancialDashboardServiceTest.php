@@ -540,4 +540,28 @@ final class FinancialDashboardServiceTest extends TestCase {
 		$this->assertSame(1000.0, $result['current']['turnover']);
 
 	}//end testSummaryNeverReportsZeroHoursWhenHumaniqIsAbsent()
+	/**
+	 * A container that answers something other than the humaniq reader is no
+	 * humaniq: the hours are unavailable, not zero, and nothing is asked of it.
+	 *
+	 * @return void
+	 */
+	public function testSomethingElseThanTheHoursReaderMeansHoursAreUnavailable(): void {
+		$objectService = $this->buildObjectServiceStub($this->fixtureRecords());
+		$this->container->method('get')->willReturn($objectService);
+		$service = new FinancialDashboardService(
+			container: $this->container,
+			appConfig: $this->appConfig,
+			calculator: new FinancialSeriesCalculator(),
+			logger: $this->logger,
+		);
+
+		$result = $service->series('2026-02-01', '2026-04-30');
+
+		$this->assertSame('unavailable', $result['hoursSource']);
+		$this->assertSame([null, null, null], $result['billableHours']);
+		$this->assertSame([0.0, 1000.0, 0.0], $result['revenue']);
+		$this->assertSame([], $this->hourReads);
+
+	}//end testSomethingElseThanTheHoursReaderMeansHoursAreUnavailable()
 }//end class

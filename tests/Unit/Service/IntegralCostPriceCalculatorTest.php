@@ -171,4 +171,52 @@ final class IntegralCostPriceCalculatorTest extends TestCase {
 
 	}//end testComposeMonthlyVoorlopig()
 
+	/**
+	 * Non-array GL lines are skipped and credit lines reduce the sum.
+	 */
+	public function testSumDirectCostsSkipsNonArraysAndSubtractsCredits(): void {
+		$lines = [
+			'not-a-line',
+			['costCentre' => 'K1', 'costObject' => 'D1', 'accountKind' => 'payrollCost', 'amount' => 100.00],
+			['costCentre' => 'K1', 'costObject' => 'D1', 'accountKind' => 'payrollCost', 'amount' => -30.25],
+		];
+
+		self::assertSame(6975, $this->svc->sumDirectCosts($lines, 'K1', 'D1', 'payrollCost'));
+
+	}//end testSumDirectCostsSkipsNonArraysAndSubtractsCredits()
+
+	/**
+	 * A non-array ratios value yields no buckets; non-array entries are skipped and ratios are clamped.
+	 */
+	public function testDistributeOverheadHandlesBadRatiosAndClamps(): void {
+		self::assertSame([], $this->svc->distributeOverhead(1000, ['ratios' => 'bad'], 'D1'));
+
+		$buckets = $this->svc->distributeOverhead(
+			1000,
+			['verdeelsleutel' => ['junk', ['bucket' => 'ict', 'ratio' => -0.5], ['bucket' => 'huis', 'ratio' => 1.7]]],
+			'D1'
+		);
+		self::assertSame(['ict' => 0, 'huis' => 1000], $buckets);
+
+	}//end testDistributeOverheadHandlesBadRatiosAndClamps()
+
+	/**
+	 * Negative WACC, period fraction and mark-up rate are floored to zero.
+	 */
+	public function testNegativeRatesAreFlooredToZero(): void {
+		self::assertSame(0, $this->svc->calculateVermogenskosten(1_000_000, -0.05));
+		self::assertSame(0, $this->svc->calculateVermogenskosten(1_000_000, 0.05, -1.0));
+		self::assertSame(0, $this->svc->calculateProfitMarkup(1_000_000, -0.1));
+
+	}//end testNegativeRatesAreFlooredToZero()
+
+	/**
+	 * Without per-unit data or revenue the activity is non-compliant.
+	 */
+	public function testIsCompliantWithoutDataIsFalse(): void {
+		self::assertFalse($this->svc->isCompliant(null, null, 0));
+		self::assertFalse($this->svc->isCompliant(10.0, null, 0));
+
+	}//end testIsCompliantWithoutDataIsFalse()
+
 }//end class

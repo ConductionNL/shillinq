@@ -232,4 +232,20 @@ class InventoryValuationMethodGuardTest extends TestCase {
 
 	}//end testUniqueActiveSnapshotAllowsSelfMatch()
 
+	/**
+	 * A throw while checking fails closed and logs the error.
+	 *
+	 * @return void
+	 */
+	public function testCheckZeroStockFailsClosedOnThrow(): void {
+		$this->logger->method('info')->willThrowException(new \RuntimeException('log down'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'InventoryValuationMethodGuard: checkZeroStock failed — denying transition (fail-closed)',
+			['exception' => 'log down']
+		);
+
+		$this->assertFalse($this->guard->checkZeroStock(valuation: ['quantity' => 3]));
+
+	}//end testCheckZeroStockFailsClosedOnThrow()
+
 }//end class

@@ -32,6 +32,8 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * @covers \OCA\Shillinq\Service\PublicSector\SisaAppendix
  * @uses   \OCA\Shillinq\Service\LedgerActuals
  * @uses   \OCA\Shillinq\Support\RegisterSlug
+ * @uses   \OCA\Shillinq\Service\SettingsService
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class SisaAppendixTest extends TestCase {
 
@@ -178,4 +180,30 @@ final class SisaAppendixTest extends TestCase {
 		self::assertArrayHasKey('subsidieId', RegisterSchema::schema('GLLine')['properties']);
 
 	}//end testTheFieldsTheAppendixReadsAreDeclared()
-}//end class
+
+	/**
+	 * Rows OpenRegister hands back as entities are read through jsonSerialize().
+	 *
+	 * @return void
+	 */
+	public function testEntityShapedRowsAreReadLikeArrays(): void {
+		$store = new \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub(
+			data: [
+				'Subsidie' => [['id' => 'grant-d8', 'administrationId' => 'gem-1', 'direction' => 'incoming', 'subsidyNumber' => 'SUB-2026-D8', 'sisaRegulationCode' => 'D8']],
+				'GLTransaction' => [['id' => 'tx-1', 'administrationId' => 'gem-1', 'state' => 'posted', 'postingDate' => '2026-03-31']],
+				'GLLine' => [['id' => 'l-1', 'transactionId' => 'tx-1', 'subsidieId' => 'grant-d8', 'accountClass' => 'pnl', 'side' => 'debit', 'amount' => 250.0]],
+				'SisaIndicator' => [['id' => 'i-1', 'administrationId' => 'gem-1', 'grantId' => 'grant-d8', 'fiscalYear' => 2026, 'kind' => 'spending', 'indicatorCode' => 'D8/01', 'description' => 'Besteding (jaar T)']],
+			],
+			findAllRendersEntities: true
+		);
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+
+		$rows = (new SisaAppendix(appConfig: $config, objectService: $store, ledger: new LedgerActuals()))->forYear(administrationId: 'gem-1', fiscalYear: '2026');
+
+		self::assertSame('D8/01', $rows[0]['indicatorCode']);
+		self::assertSame(250.0, $rows[0]['value']);
+		self::assertSame('books', $rows[0]['source']);
+
+	}//end testEntityShapedRowsAreReadLikeArrays()
+}

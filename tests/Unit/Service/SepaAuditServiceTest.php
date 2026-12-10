@@ -415,4 +415,34 @@ final class SepaAuditServiceTest extends TestCase {
 
 	}//end testCsvCellsAreEscaped()
 
+	/**
+	 * A record that cannot be encoded as JSON (invalid UTF-8) is written as
+	 * an empty object instead of breaking the dossier.
+	 *
+	 * @return void
+	 */
+	public function testUnencodableRecordIsWrittenAsEmptyObject(): void {
+		$rows = [
+			'SepaMandate' => [
+				['id' => 'mandate-1', 'administrationId' => 'admin-A', 'mandateReference' => 'M-2026-002', 'debtorName' => "Caf\xE9"],
+			],
+			'RTransaction' => [],
+		];
+
+		$result = $this->svc('admin-A', $rows)->buildMandateDossier('mandate-1');
+
+		self::assertIsArray($result);
+		$tmp = tempnam(sys_get_temp_dir(), 'sepa-test-');
+		file_put_contents($tmp, $result['data']);
+		$zip = new ZipArchive();
+		self::assertTrue($zip->open($tmp) === true);
+		$mandate = $zip->getFromName('mandate.json');
+		$collections = $zip->getFromName('collections.json');
+		$zip->close();
+		unlink($tmp);
+
+		self::assertSame('{}', $mandate);
+		self::assertSame('[]', $collections);
+
+	}//end testUnencodableRecordIsWrittenAsEmptyObject()
 }//end class

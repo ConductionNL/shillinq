@@ -42,6 +42,7 @@ use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Computes the aged suspense / unmatched bank worklist for an administration.
@@ -224,7 +225,7 @@ class SuspenseAgeingService implements SuspenseAgeingServiceInterface {
 		$totalCents = 0;
 		foreach ($items as $item) {
 			$oldest = max($oldest, $item['daysOutstanding']);
-			$totalCents += abs((int)round($item['amount'] * 100));
+			$totalCents += abs(Cents::of(amount: $item['amount']));
 		}
 
 		return [
