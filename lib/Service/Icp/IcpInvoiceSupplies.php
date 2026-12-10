@@ -281,7 +281,7 @@ class IcpInvoiceSupplies {
 				continue;
 			}
 
-			$cents = (($cents ?? 0) + (int)round((float)($row[$amountKey] ?? 0) * 100));
+			$cents = (($cents ?? 0) + Cents::of(amount: (float)($row[$amountKey] ?? 0)));
 		}
 
 		return $cents;

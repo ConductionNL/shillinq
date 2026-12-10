@@ -110,7 +110,7 @@ class ProgrammabegrotingExporter {
 			$investmentCents += Cents::of(amount: ($investment['gross'] ?? 0));
 		}
 
-		$reserveCents = (int)round($reserveMovements * 100);
+		$reserveCents = Cents::of(amount: $reserveMovements);
 
 		// Nominal saldo, then add back capitalised investeringen and reserve
 		// mutations that are not EMU-relevant lasten.

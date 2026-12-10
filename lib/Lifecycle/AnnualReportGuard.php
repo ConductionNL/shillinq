@@ -259,7 +259,7 @@ class AnnualReportGuard {
 		$cents = 0;
 		foreach ($rubrieken as $section) {
 			if (is_array($section) === true && ($section['side'] ?? '') === $side) {
-				$cents += (int)round((float)($section['currentYear'] ?? 0) * 100);
+				$cents += Cents::of(amount: (float)($section['currentYear'] ?? 0));
 			}
 		}
 

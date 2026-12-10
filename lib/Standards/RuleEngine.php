@@ -565,7 +565,7 @@ final class RuleEngine {
 	 * @return bool True when equal at cent precision (avoids float-equality issues).
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return (int)round($a * 100) === (int)round($b * 100);
+		return Cents::of(amount: $a) === Cents::of(amount: $b);
 	}//end centsEqual()
 
 	/**

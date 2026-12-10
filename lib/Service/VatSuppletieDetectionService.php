@@ -765,7 +765,7 @@ class VatSuppletieDetectionService implements VatSuppletieDetectionServiceInterf
 	 * @return void
 	 */
 	private function postDeltaLine(VatCorrectionPostingRun $run, array $delta): void {
-		$amountCt = (int)round(abs((float)$delta['deltaVATAmount']) * 100);
+		$amountCt = Cents::of(amount: abs((float)$delta['deltaVATAmount']));
 		if ($amountCt <= 0) {
 			return;
 		}
