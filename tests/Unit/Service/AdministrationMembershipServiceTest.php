@@ -35,6 +35,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * Membership rows are written with a valid role, once per user and administration.
  *
  * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-12
+ *
+ * @covers \OCA\Shillinq\Service\AdministrationMembershipService
  */
 final class AdministrationMembershipServiceTest extends TestCase {
 
@@ -87,6 +89,45 @@ final class AdministrationMembershipServiceTest extends TestCase {
 	}//end testExistingMemberIsNotAddedAgain()
 
 	/**
+	 * A malformed validFrom / validUntil is refused before anything is read or written.
+	 *
+	 * @return void
+	 */
+	public function testMalformedDateIsRefused(): void {
+		$store = $this->store(existing: []);
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Dates are written as YYYY-MM-DD.');
+
+		try {
+			$this->service($store)->addMember('adm-a', 'bert', 'boekhouder', 'anna', ['validFrom' => '2026-11-01', 'validUntil' => '31-12-2026']);
+		} finally {
+			self::assertSame([], $store->saved);
+		}
+
+	}//end testMalformedDateIsRefused()
+
+	/**
+	 * A saved entity serialising to a non-array answers the membership as written,
+	 * and an empty register slug falls back to shillinq.
+	 *
+	 * @return void
+	 */
+	public function testNonArraySerialisationAnswersTheWrittenMembership(): void {
+		$store = $this->store(existing: []);
+		$store->serialised = 'opaque';
+		$store->register = '';
+
+		$result = $this->service($store)->addMember('adm-a', 'bert', 'inkijker', 'anna', ['mayCloseFiscalYear' => 'yes', 'mayPostJournalEntries' => null]);
+
+		self::assertSame(
+			['userId' => 'bert', 'administrationId' => 'adm-a', 'role' => 'inkijker', 'grantedBy' => 'anna', 'mayCloseFiscalYear' => false],
+			$result
+		);
+		self::assertSame(['shillinq', 'shillinq'], $store->registers);
+
+	}//end testNonArraySerialisationAnswersTheWrittenMembership()
+
+	/**
 	 * Build the service over a recording store.
 	 *
 	 * @param object $store The recording store: `existing` rows and a `saved` list.
@@ -95,22 +136,28 @@ final class AdministrationMembershipServiceTest extends TestCase {
 	 */
 	private function service(object $store): AdministrationMembershipService {
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setRegister')->willReturnCallback(
+			static function (string $register) use ($store, &$objects) {
+				$store->registers[] = $register;
+				return $objects;
+			}
+		);
 		$objects->method('setSchema')->willReturnSelf();
 		$objects->method('findAll')->willReturnCallback(static fn (): array => $store->existing);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions()) use ($store): ObjectEntityInterface {
+				$store->registers[] = $options->target->register;
 				$extend = $options->extend;
 				$register = $options->target->register;
 				$schema = $options->target->schema;
 				$store->saved[] = ['object' => $object, 'schema' => $schema];
 				$entity = $this->createMock(ObjectEntityInterface::class);
-				$entity->method('jsonSerialize')->willReturn($object);
+				$entity->method('jsonSerialize')->willReturn($store->serialised ?? $object);
 				return $entity;
 			}
 		);
 		$config = $this->createMock(IAppConfig::class);
-		$config->method('getValueString')->willReturn('shillinq');
+		$config->method('getValueString')->willReturn($store->register ?? 'shillinq');
 
 		return new AdministrationMembershipService(objectService: $objects, appConfig: $config);
 
@@ -127,6 +174,7 @@ final class AdministrationMembershipServiceTest extends TestCase {
 		$store = new \stdClass();
 		$store->existing = $existing;
 		$store->saved = [];
+		$store->registers = [];
 
 		return $store;
 

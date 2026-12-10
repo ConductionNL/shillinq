@@ -50,6 +50,13 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return LegesIntakeStepService The service.
 	 */
+	/**
+	 * What the register app setting answers.
+	 *
+	 * @var string
+	 */
+	private string $registerSetting = 'shillinq';
+
 	private function service(array $rows): LegesIntakeStepService {
 		$saved = &$this->saved;
 		$double = new class($rows, $saved) {
@@ -104,7 +111,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		};
 
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($this->registerSetting);
 		$objectService = new DuckObjectServiceAdapter(inner: $double);
 
 		return new LegesIntakeStepService(
@@ -382,6 +389,31 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
 		self::assertCount(1, $this->saved);
 	}//end testARequestOnAnotherCaseIsNotReused()
+
+	/**
+	 * Unusable and non-leges rows are not reused, the schedule's revenue
+	 * account travels onto the fresh request, and a blank register setting
+	 * still writes.
+	 *
+	 * @return void
+	 */
+	public function testMalformedRowsAreNotReusedAndTheRevenueAccountTravels(): void {
+		$this->registerSetting = '';
+		$noSubject = $this->standingRequest('authorized');
+		unset($noSubject['subject']);
+		$otherType = $this->standingRequest('authorized');
+		$otherType['requestType'] = 'subscription';
+
+		$service = $this->service(
+			['FeeSchedule' => [$this->schedule(['revenueAccount' => '8400'])], 'PaymentRequest' => ['junk', $noSubject, $otherType]]
+		);
+
+		$decision = $service->evaluate($this->context());
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertCount(1, $this->saved);
+		self::assertSame('8400', $this->saved[0]['revenueAccount']);
+	}//end testMalformedRowsAreNotReusedAndTheRevenueAccountTravels()
 
 	/**
 	 * A failed earlier attempt does not block a fresh one: the citizen gets a new

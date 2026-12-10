@@ -88,6 +88,10 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 					throw new \OCP\AppFramework\Db\DoesNotExistException('Did expect one result but found none');
 				}
 
+				if ($register === 'broken-register') {
+					throw new \RuntimeException('register mapper exploded');
+				}
+
 				return $this;
 			}
 
@@ -160,6 +164,21 @@ final class JourneyPaymentStepControllerTest extends TestCase {
 			logger: $logger,
 		);
 	}//end controller()
+
+	/**
+	 * A register lookup that fails with anything but a miss is still no such object to the caller.
+	 *
+	 * @return void
+	 */
+	public function testAFailingRegisterLookupIsNotFound(): void {
+		$controller = $this->controller(['Zaak' => [['id' => 'zaak-7', 'caseType' => 'bouwvergunning']], 'FeeSchedule' => [$this->schedule()]]);
+
+		$response = $controller->evaluate('broken-register', 'Zaak', 'zaak-7');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'No such object.'], $response->getData());
+		self::assertSame([], $this->saved);
+	}//end testAFailingRegisterLookupIsNotFound()
 
 	/**
 	 * A published schedule for building permits.
