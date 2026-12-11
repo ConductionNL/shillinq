@@ -152,6 +152,37 @@ namespace OCA\Shillinq\PaymentRun {
 		return FunctionShadow::call('is_array', $value);
 
 	}//end is_array()
+
+	/**
+	 * Shadow of glob() for the payment-run export (generator discovery).
+	 *
+	 * @param string $pattern The pattern.
+	 * @param int    $flags   The flags.
+	 *
+	 * @return array<int,string>|false
+	 */
+	function glob(string $pattern, int $flags = 0): array|false {
+		return FunctionShadow::call('glob', $pattern, $flags);
+
+	}//end glob()
+}
+
+namespace OCA\Shillinq\PaymentRun\Generator {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of stream_get_contents() for the payment-run generators.
+	 *
+	 * @param resource $stream The stream.
+	 * @param mixed    ...$rest The remaining arguments.
+	 *
+	 * @return string|false
+	 */
+	function stream_get_contents($stream, mixed ...$rest): string|false {
+		return FunctionShadow::call('stream_get_contents', $stream, ...$rest);
+
+	}//end stream_get_contents()
 }
 
 namespace OCA\Shillinq\Listener {
