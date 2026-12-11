@@ -36,8 +36,10 @@ use OCA\Shillinq\Listener\AnnualReportSignoffRequestListener;
 use OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener;
 use OCA\Shillinq\Listener\CommitmentMaterialisationListener;
 use OCA\Shillinq\Listener\CommitmentTransitionListener;
+use OCA\Shillinq\Listener\DeliveryDispatchListener;
 use OCA\Shillinq\Listener\FixedAssetDisposalListener;
 use OCA\Shillinq\Listener\IntercompanyLinkListener;
+use OCA\Shillinq\Listener\InvoiceCommitmentListener;
 use OCA\Shillinq\Listener\LeaseActivationListener;
 use OCA\Shillinq\Listener\OrderFulfilmentTransitionListener;
 use OCA\Shillinq\Listener\OssPaymentReconciliationListener;
@@ -68,8 +70,10 @@ use ReflectionMethod;
  * @covers \OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener
  * @covers \OCA\Shillinq\Listener\CommitmentMaterialisationListener
  * @covers \OCA\Shillinq\Listener\CommitmentTransitionListener
+ * @covers \OCA\Shillinq\Listener\DeliveryDispatchListener
  * @covers \OCA\Shillinq\Listener\FixedAssetDisposalListener
  * @covers \OCA\Shillinq\Listener\IntercompanyLinkListener
+ * @covers \OCA\Shillinq\Listener\InvoiceCommitmentListener
  * @covers \OCA\Shillinq\Listener\LeaseActivationListener
  * @covers \OCA\Shillinq\Listener\OrderFulfilmentTransitionListener
  * @covers \OCA\Shillinq\Listener\OssPaymentReconciliationListener
@@ -263,6 +267,25 @@ final class ListenerNonArrayPayloadTest extends TestCase {
 		);
 
 	}//end testHandlersSkipANonArrayPayload()
+
+	/**
+	 * A delivery transition and an approved supplier invoice whose payload is
+	 * not an array are skipped before the service is reached (the service is
+	 * left uninitialised, and the delivery listener's fail-soft catch would
+	 * log the resulting error).
+	 *
+	 * @return void
+	 */
+	public function testTransitionHandlersSkipANonArrayPayload(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::never())->method(self::anything());
+
+		self::listener(DeliveryDispatchListener::class, ['logger' => $logger])
+			->handle(self::transitioned('ship', 'shipped', 'Delivery'));
+		self::listener(InvoiceCommitmentListener::class, ['schemaResolver' => $this->resolver('SupplierInvoice'), 'logger' => $logger])
+			->handle(self::transitioned('approve', 'approved', 'SupplierInvoice'));
+
+	}//end testTransitionHandlersSkipANonArrayPayload()
 
 	/**
 	 * A created object whose payload is not an array has no status.

@@ -123,6 +123,18 @@ namespace OCA\Shillinq\Lifecycle {
 		return FunctionShadow::call('simplexml_load_string', $data, ...$rest);
 
 	}//end simplexml_load_string()
+
+	/**
+	 * Shadow of is_array() for the lifecycle guards (OR rows).
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	function is_array(mixed $value): bool {
+		return FunctionShadow::call('is_array', $value);
+
+	}//end is_array()
 }
 
 namespace OCA\Shillinq\PaymentRun {
@@ -140,6 +152,37 @@ namespace OCA\Shillinq\PaymentRun {
 		return FunctionShadow::call('is_array', $value);
 
 	}//end is_array()
+
+	/**
+	 * Shadow of glob() for the payment-run export (generator discovery).
+	 *
+	 * @param string $pattern The pattern.
+	 * @param int    $flags   The flags.
+	 *
+	 * @return array<int,string>|false
+	 */
+	function glob(string $pattern, int $flags = 0): array|false {
+		return FunctionShadow::call('glob', $pattern, $flags);
+
+	}//end glob()
+}
+
+namespace OCA\Shillinq\PaymentRun\Generator {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of stream_get_contents() for the payment-run generators.
+	 *
+	 * @param resource $stream The stream.
+	 * @param mixed    ...$rest The remaining arguments.
+	 *
+	 * @return string|false
+	 */
+	function stream_get_contents($stream, mixed ...$rest): string|false {
+		return FunctionShadow::call('stream_get_contents', $stream, ...$rest);
+
+	}//end stream_get_contents()
 }
 
 namespace OCA\Shillinq\Listener {
@@ -163,6 +206,39 @@ namespace OCA\Shillinq\Standards {
 
 	/**
 	 * Shadow of file_get_contents() for the rule catalogue (rules/*.json).
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(string $filename, mixed ...$rest): string|false {
+		return FunctionShadow::call('file_get_contents', $filename, ...$rest);
+
+	}//end file_get_contents()
+}
+
+namespace OCA\Shillinq\Receivables {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of libxml_get_errors() for the SEPA pain.008 validator.
+	 *
+	 * @return array<int,\LibXMLError>
+	 */
+	function libxml_get_errors(): array {
+		return FunctionShadow::call('libxml_get_errors');
+
+	}//end libxml_get_errors()
+}
+
+namespace OCA\Shillinq\Reporting\CostSource {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents() for the cost-source configuration.
+	 *
+	 * @param string $filename The path.
+	 * @param mixed  ...$rest  The remaining arguments.
 	 *
 	 * @return string|false
 	 */
