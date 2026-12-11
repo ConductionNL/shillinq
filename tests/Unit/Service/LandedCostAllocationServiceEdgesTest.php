@@ -271,25 +271,6 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	}//end testZeroWeightSplitsEvenlyWithDefaultAccounts()
 
 	/**
-	 * A receipt line whose posted date carries no year files the journal in
-	 * the first quarter of this year; the line's text is kept as the posting date.
-	 *
-	 * @return void
-	 */
-	public function testALineDateWithoutAYearFilesInThisYearsFirstQuarter(): void {
-		$move = $this->move(id: 'mv-a', itemId: '', quantity: 1.0, unitCost: 5.0);
-		unset($move['postedAt']);
-		$move['draftedAt'] = 'pending';
-		$os = new InMemoryObjectServiceStub(data: ['StockMove' => [$move]]);
-
-		$result = $this->makeService(objectService: $os)->allocate(administrationId: 'adm-1', receiptReference: 'R-9', landedCostCents: 100);
-
-		self::assertSame('pending', $result['posting']['transaction']['postingDate']);
-		self::assertSame(date('Y') . '-Q1', $result['posting']['transaction']['periodId']);
-
-	}//end testALineDateWithoutAYearFilesInThisYearsFirstQuarter()
-
-	/**
 	 * A posting date that is not a date is refused before anything is written,
 	 * instead of being stored as text with the period falling back to Q1.
 	 *

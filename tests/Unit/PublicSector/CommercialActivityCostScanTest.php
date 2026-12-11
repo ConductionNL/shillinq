@@ -31,6 +31,7 @@ use Psr\Container\ContainerInterface;
  * @uses   \OCA\Shillinq\Service\PublicSector\PublicSectorRecords
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Service\SettingsService
  */
 final class CommercialActivityCostScanTest extends TestCase {
 

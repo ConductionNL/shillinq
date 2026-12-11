@@ -25,6 +25,7 @@ require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 use OCA\Shillinq\Controller\AccountantPortalController;
 use OCA\Shillinq\Controller\AdministrationExportController;
 use OCA\Shillinq\Controller\BankStatementImportController;
+use OCA\Shillinq\Controller\BillingIntakeController;
 use OCA\Shillinq\Controller\DepositWebhookController;
 use OCA\Shillinq\Controller\ExtractionRequestController;
 use OCA\Shillinq\Controller\InvoiceApiController;
@@ -48,6 +49,7 @@ use ZipArchive;
  * @covers \OCA\Shillinq\Controller\AccountantPortalController
  * @covers \OCA\Shillinq\Controller\AdministrationExportController
  * @covers \OCA\Shillinq\Controller\BankStatementImportController
+ * @covers \OCA\Shillinq\Controller\BillingIntakeController
  * @covers \OCA\Shillinq\Controller\ExtractionRequestController
  * @covers \OCA\Shillinq\Controller\InvoiceApiController
  * @covers \OCA\Shillinq\Controller\PaymentRunController
@@ -119,6 +121,7 @@ final class ControllerBodyAndZipFaultTest extends TestCase {
 	 */
 	public static function bodyControllers(): array {
 		return [
+			'billing intake' => [BillingIntakeController::class],
 			'extraction request' => [ExtractionRequestController::class],
 			'invoice api' => [InvoiceApiController::class],
 			'supplier invoice import' => [SupplierInvoiceImportController::class],

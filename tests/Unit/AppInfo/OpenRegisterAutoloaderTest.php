@@ -116,6 +116,22 @@ class OpenRegisterAutoloaderTest extends TestCase {
 	}//end testReturnsFalseWhenDisabled()
 
 	/**
+	 * An enabled OpenRegister whose path holds no `lib/` registers nothing.
+	 *
+	 * @return void
+	 */
+	public function testReturnsFalseWhenAppPathHasNoLib(): void {
+		OpenRegisterAutoloader::unregister();
+		$appManager = $this->createMock(originalClassName: IAppManager::class);
+		$appManager->method('isEnabledForAnyone')->with('openregister')->willReturn(true);
+		$appManager->expects($this->once())->method('getAppPath')->with('openregister')->willReturn($this->appPath.'/lib/Fake/');
+
+		$this->assertFalse(condition: OpenRegisterAutoloader::register(appManager: $appManager));
+		$this->assertFalse(condition: class_exists('OCA\\OpenRegister\\Fake\\Probe'));
+
+	}//end testReturnsFalseWhenAppPathHasNoLib()
+
+	/**
 	 * Any failure is swallowed and reported as false.
 	 *
 	 * @return void

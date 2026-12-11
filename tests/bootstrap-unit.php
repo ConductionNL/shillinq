@@ -259,3 +259,8 @@ if (class_exists('OC', false) === false) {
 // resolved first, so a service call that ran during collection (a data
 // provider) before a test file required the shadows would never see them.
 require_once __DIR__ . '/Unit/Service/Support/ServiceFunctionShadow.php';
+
+// Pass-through function shadows for app namespaces (tests/Unit/Shadow): PHP
+// caches how an unqualified call resolves the first time it runs, so they are
+// declared here, before any test file or data provider can run app code.
+require_once __DIR__ . '/Unit/Shadow/AppFunctionShadows.php';
