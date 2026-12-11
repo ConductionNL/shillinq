@@ -253,3 +253,9 @@ if (class_exists('OC', false) === false) {
 // Unit tests run against the nextcloud/ocp stubs only (pure PHP, no full NC
 // environment). Integration tests that need the full Nextcloud bootstrap use
 // bootstrap.php / phpunit.xml instead.
+
+// The pass-through function shadows of the Service namespaces load before any
+// test file is collected: PHP binds an unqualified call to the function it
+// resolved first, so a service call that ran during collection (a data
+// provider) before a test file required the shadows would never see them.
+require_once __DIR__ . '/Unit/Service/Support/ServiceFunctionShadow.php';
