@@ -214,3 +214,36 @@ namespace OCA\Shillinq\Standards {
 
 	}//end file_get_contents()
 }
+
+namespace OCA\Shillinq\Receivables {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of libxml_get_errors() for the SEPA pain.008 validator.
+	 *
+	 * @return array<int,\LibXMLError>
+	 */
+	function libxml_get_errors(): array {
+		return FunctionShadow::call('libxml_get_errors');
+
+	}//end libxml_get_errors()
+}
+
+namespace OCA\Shillinq\Reporting\CostSource {
+
+	use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
+
+	/**
+	 * Shadow of file_get_contents() for the cost-source configuration.
+	 *
+	 * @param string $filename The path.
+	 * @param mixed  ...$rest  The remaining arguments.
+	 *
+	 * @return string|false
+	 */
+	function file_get_contents(string $filename, mixed ...$rest): string|false {
+		return FunctionShadow::call('file_get_contents', $filename, ...$rest);
+
+	}//end file_get_contents()
+}
