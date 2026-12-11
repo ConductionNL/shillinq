@@ -61,6 +61,13 @@ class PensionValuationPostingServiceTest extends TestCase {
 	private array $registers = [];
 
 	/**
+	 * Whether a saved entity serialises to its row (else to a string).
+	 *
+	 * @var boolean
+	 */
+	private bool $savesSerializeToArrays = true;
+
+	/**
 	 * The service over an in-memory object service.
 	 *
 	 * @param array<string, string> $config App-config values.
@@ -117,7 +124,7 @@ class PensionValuationPostingServiceTest extends TestCase {
 				$object['id'] = ($object['id'] ?? ($schema . '-' . count($this->saved)));
 				$this->saved[] = [$schema, $object];
 				$entity = $this->createMock(ObjectEntityInterface::class);
-				$entity->method('jsonSerialize')->willReturn($object);
+				$entity->method('jsonSerialize')->willReturn($this->savesSerializeToArrays === true ? $object : 'not-a-row');
 				return $entity;
 			}
 		);
@@ -321,4 +328,22 @@ class PensionValuationPostingServiceTest extends TestCase {
 		$this->assertNotSame([], $this->registers);
 		$this->assertSame(['shillinq'], array_values(array_unique($this->registers)));
 	}//end testEntityRowsAndABlankRegisterSettingStillBook()
+
+	/**
+	 * A saved transaction that does not serialise to a row reads as empty: the
+	 * entry is still posted, its lines and the movement carry an empty transaction id.
+	 *
+	 * @return void
+	 */
+	public function testASavedRowThatIsNotAnArrayReadsAsEmpty(): void {
+		$this->rows['PensionMovement'] = [$this->movement()];
+		$this->savesSerializeToArrays  = false;
+
+		$result = $this->service()->postForValuation($this->valuation());
+
+		$this->assertTrue($result['posted']);
+		$this->assertSame([], $result['transaction']);
+		$this->assertSame(['', '', ''], array_column($this->savedOf('GLLine'), 'transactionId'));
+		$this->assertSame([''], $this->savedOf('PensionMovement')[0]['linkedJournalEntries']);
+	}//end testASavedRowThatIsNotAnArrayReadsAsEmpty()
 }//end class

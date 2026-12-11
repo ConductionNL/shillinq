@@ -72,10 +72,11 @@ final class KorMonitorServiceTest extends TestCase {
 	 *
 	 * @param array<int,array<string,mixed>> $invoices ARInvoice records.
 	 * @param array<int,array<string,mixed>> $registrations KORRegistration records.
+	 * @param KorThresholdCalculator|null      $calculator    The calculator; the real one by default.
 	 *
 	 * @return KorMonitorService
 	 */
-	private function buildService(array $invoices, array $registrations): KorMonitorService {
+	private function buildService(array $invoices, array $registrations, ?KorThresholdCalculator $calculator = null): KorMonitorService {
 		$stub = new class($invoices, $registrations) {
 
 			/**
@@ -163,7 +164,7 @@ final class KorMonitorServiceTest extends TestCase {
 
 		return new KorMonitorService(
 			appConfig: $this->appConfig,
-			calculator: new KorThresholdCalculator(),
+			calculator: ($calculator ?? new KorThresholdCalculator()),
 			objectService: new DuckObjectServiceAdapter($stub),
 		);
 
@@ -357,4 +358,37 @@ final class KorMonitorServiceTest extends TestCase {
 		self::assertSame(1000.0, $status['currentRevenue']);
 		self::assertFalse($status['optOutPermitted']);
 	}//end testUnreadableRegistrationFallsBackToDefaultThresholdAndNoOptOut()
+
+	/**
+	 * The monthly breakdown keeps to the reported year, even for an invoice
+	 * the eligibility check let through from another year or without a date.
+	 *
+	 * @return void
+	 */
+	public function testTheMonthlyBreakdownKeepsToTheYear(): void {
+		$calculator = new class extends KorThresholdCalculator {
+
+			/**
+			 * Every KOR invoice counts, whatever its date.
+			 *
+			 * @param array<string,mixed> $invoice The invoice.
+			 * @param int                 $year    The year.
+			 *
+			 * @return bool
+			 */
+			public function isKorEligible(array $invoice, int $year): bool {
+				return ($invoice['vrijstellingsGrondslag'] ?? '') === 'KOR_ART25_OB';
+			}
+		};
+		$invoices   = [
+			$this->invoice('adm-1', 2000.00, '2026-03-10'),
+			$this->invoice('adm-1', 5000.00, '2025-12-10'),
+			$this->invoice('adm-1', 1000.00, ''),
+		];
+
+		$result = $this->buildService($invoices, [], $calculator)->status(administrationId: 'adm-1', year: 2026);
+
+		self::assertSame(['2026-03'], array_keys(array_filter($result['perMonth'])));
+		self::assertArrayNotHasKey('2025-12', $result['perMonth']);
+	}//end testTheMonthlyBreakdownKeepsToTheYear()
 }//end class

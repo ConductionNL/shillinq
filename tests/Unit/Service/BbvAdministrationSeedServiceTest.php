@@ -96,6 +96,13 @@ final class BbvAdministrationSeedServiceTest extends TestCase {
 	 *
 	 * @return void
 	 */
+	public function testAMappingFileWithoutRecordsFails(): void {
+		$service = $this->service(['data' => ['records' => []]]);
+
+		self::assertSame(['success' => false, 'message' => 'Seed file contains no records.'], $service->seedBbvAccountMappings('adm-1', 'municipality'));
+		self::assertSame(['success' => false, 'message' => 'Seed file contains no records.'], $service->seedBbvAccountMappings('adm-1', 'waterschap'));
+	}//end testAMappingFileWithoutRecordsFails()
+
 	public function testAnUnnumberedMappingRecordIsSkipped(): void {
 		$service = $this->service(['data' => ['records' => [['bbvTaakveld' => '0.1'], ['accountNumber' => '4000', 'bbvTaakveld' => '0.2']]]]);
 		$store = new class {

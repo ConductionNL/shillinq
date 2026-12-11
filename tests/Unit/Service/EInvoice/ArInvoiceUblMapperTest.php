@@ -22,7 +22,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\EInvoice;
 
+require_once __DIR__ . '/../Support/ServiceFunctionShadow.php';
+
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
+use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use SimpleXMLElement;
@@ -325,4 +328,29 @@ final class ArInvoiceUblMapperTest extends TestCase {
 		self::assertSame(1, substr_count($xml, '<cac:BillingReference>'));
 
 	}//end testMalformedListEntriesAreSkipped()
+
+	/**
+	 * A quantity whose formatted digits trim away entirely is written as 0,
+	 * never as an empty element.
+	 *
+	 * @return void
+	 */
+	public function testAQuantityThatFormatsToNothingIsWrittenAsZero(): void {
+		ServiceFunctionShadow::set(
+			ServiceFunctionShadow::EINVOICE,
+			'number_format',
+			static fn (float $num, int $decimals = 0, ?string $point = '.', ?string $thousands = ','): string => ($decimals === 4 && $num === 2.0)
+				? '-'
+				: \number_format($num, $decimals, $point, $thousands)
+		);
+		try {
+			$xml = (new ArInvoiceUblMapper())->toNlciusXml(arInvoice: $this->issuedInvoice());
+		} finally {
+			ServiceFunctionShadow::reset();
+		}
+
+		self::assertStringContainsString('<cbc:InvoicedQuantity unitCode="EA">0</cbc:InvoicedQuantity>', $xml);
+		self::assertStringContainsString('<cbc:InvoicedQuantity unitCode="EA">1</cbc:InvoicedQuantity>', $xml);
+
+	}//end testAQuantityThatFormatsToNothingIsWrittenAsZero()
 }//end class

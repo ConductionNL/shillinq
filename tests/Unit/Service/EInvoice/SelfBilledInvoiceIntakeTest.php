@@ -23,11 +23,14 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\EInvoice;
 
+require_once __DIR__ . '/../Support/ServiceFunctionShadow.php';
+
 use DateTime;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Service\EInvoice\SelfBilledInvoiceIntake;
 use OCA\Shillinq\Service\SupplierInvoiceService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\Files\File;
 use OCP\Files\IRootFolder;
@@ -518,6 +521,37 @@ final class SelfBilledInvoiceIntakeTest extends TestCase {
 		self::assertSame('Z', $this->rows['ARInvoice'][0]['invoiceLines'][0]['vatCategory']);
 
 	}//end testMissingDatesAndRatesAreFilledIn()
+
+	/**
+	 * A breakdown query that does not answer a list leaves the breakdown empty
+	 * while the rest of the invoice is still drafted.
+	 *
+	 * @return void
+	 */
+	public function testABreakdownQueryWithoutAListGivesNoBreakdown(): void {
+		ServiceFunctionShadow::set(
+			ServiceFunctionShadow::EINVOICE,
+			'is_array',
+			static function (mixed $value): bool {
+				$first = (\is_array($value) === true ? ($value[0] ?? null) : null);
+				if ($first instanceof \SimpleXMLElement && $first->getName() === 'TaxSubtotal') {
+					return false;
+				}
+
+				return \is_array($value);
+			}
+		);
+		try {
+			self::assertSame(['result' => 'drafted', 'id' => 'arinvoice-1'], $this->intake()->receive(data: self::received()));
+		} finally {
+			ServiceFunctionShadow::reset();
+		}
+
+		$invoice = $this->rows['ARInvoice'][0];
+		self::assertSame([], $invoice['vatBreakdown']);
+		self::assertSame([6000.0, 540.0, 6540.0], [$invoice['netAmount'], $invoice['vatAmount'], $invoice['grossAmount']]);
+
+	}//end testABreakdownQueryWithoutAListGivesNoBreakdown()
 
 	/**
 	 * A path that names a folder, or a blank file, is unreadable.

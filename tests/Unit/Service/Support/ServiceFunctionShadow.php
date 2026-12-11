@@ -54,6 +54,41 @@ namespace OCA\Shillinq\Tests\Unit\Service\Support {
 		public const SEED = 'Seed';
 
 		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\Treasury.
+		 */
+		public const TREASURY = 'Treasury';
+
+		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\Cbcr.
+		 */
+		public const CBCR = 'Cbcr';
+
+		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\Platform.
+		 */
+		public const PLATFORM = 'Platform';
+
+		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\Import.
+		 */
+		public const IMPORT = 'Import';
+
+		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\EInvoice.
+		 */
+		public const EINVOICE = 'EInvoice';
+
+		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\Booking.
+		 */
+		public const BOOKING = 'Booking';
+
+		/**
+		 * Namespace key for functions shadowed in OCA\Shillinq\Service\PurchaseOrder.
+		 */
+		public const PURCHASE_ORDER = 'PurchaseOrder';
+
+		/**
 		 * Overrides by "namespace\function"; each receives the call's arguments.
 		 *
 		 * @var array<string,callable>
@@ -286,6 +321,21 @@ namespace OCA\Shillinq\Service {
 		return ServiceFunctionShadow::call(ServiceFunctionShadow::SERVICE, 'gethostname');
 
 	}//end gethostname()
+
+	/**
+	 * Shadow of number_format() for the services.
+	 *
+	 * @param float  $num       The number.
+	 * @param int    $decimals  The decimals.
+	 * @param string $decPoint  The decimal point.
+	 * @param string $thousands The thousands separator.
+	 *
+	 * @return string
+	 */
+	function number_format(float $num, int $decimals = 0, ?string $decPoint = '.', ?string $thousands = ','): string {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::SERVICE, 'number_format', $num, $decimals, $decPoint, $thousands);
+
+	}//end number_format()
 }
 
 namespace OCA\Shillinq\Service\Seed {
@@ -316,4 +366,153 @@ namespace OCA\Shillinq\Service\Seed {
 		return ServiceFunctionShadow::call(ServiceFunctionShadow::SEED, 'file_get_contents', $filename, ...$rest);
 
 	}//end file_get_contents()
+}
+
+namespace OCA\Shillinq\Service\Treasury {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of sprintf() for the treasury services.
+	 *
+	 * @param string $format  The format.
+	 * @param mixed  ...$args The values.
+	 *
+	 * @return string
+	 */
+	function sprintf(string $format, mixed ...$args): string {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::TREASURY, 'sprintf', $format, ...$args);
+
+	}//end sprintf()
+}
+
+namespace OCA\Shillinq\Service\Cbcr {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of glob() for the CbC services.
+	 *
+	 * @param string $pattern The pattern.
+	 * @param int    $flags   The flags.
+	 *
+	 * @return array<int,string>|false
+	 */
+	function glob(string $pattern, int $flags = 0): array|false {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::CBCR, 'glob', $pattern, $flags);
+
+	}//end glob()
+
+	/**
+	 * Shadow of libxml_get_errors() for the CbC services.
+	 *
+	 * @return array<int,\LibXMLError>
+	 */
+	function libxml_get_errors(): array {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::CBCR, 'libxml_get_errors');
+
+	}//end libxml_get_errors()
+}
+
+namespace OCA\Shillinq\Service\Platform {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of glob() for the platform services.
+	 *
+	 * @param string $pattern The pattern.
+	 * @param int    $flags   The flags.
+	 *
+	 * @return array<int,string>|false
+	 */
+	function glob(string $pattern, int $flags = 0): array|false {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::PLATFORM, 'glob', $pattern, $flags);
+
+	}//end glob()
+}
+
+namespace OCA\Shillinq\Service\Import {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of simplexml_load_string() for the import services.
+	 *
+	 * @param string $data    The XML.
+	 * @param mixed  ...$rest The remaining arguments.
+	 *
+	 * @return \SimpleXMLElement|false
+	 */
+	function simplexml_load_string(string $data, mixed ...$rest): \SimpleXMLElement|false {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::IMPORT, 'simplexml_load_string', $data, ...$rest);
+
+	}//end simplexml_load_string()
+}
+
+namespace OCA\Shillinq\Service\EInvoice {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of is_array() for the e-invoice services.
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	function is_array(mixed $value): bool {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::EINVOICE, 'is_array', $value);
+
+	}//end is_array()
+
+	/**
+	 * Shadow of number_format() for the e-invoice services.
+	 *
+	 * @param float  $num       The number.
+	 * @param int    $decimals  The decimals.
+	 * @param string $decPoint  The decimal point.
+	 * @param string $thousands The thousands separator.
+	 *
+	 * @return string
+	 */
+	function number_format(float $num, int $decimals = 0, ?string $decPoint = '.', ?string $thousands = ','): string {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::EINVOICE, 'number_format', $num, $decimals, $decPoint, $thousands);
+
+	}//end number_format()
+}
+
+namespace OCA\Shillinq\Service\Booking {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of date_default_timezone_get() for the booking services.
+	 *
+	 * @return string
+	 */
+	function date_default_timezone_get(): string {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::BOOKING, 'date_default_timezone_get');
+
+	}//end date_default_timezone_get()
+}
+
+namespace OCA\Shillinq\Service\PurchaseOrder {
+
+	use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
+
+	/**
+	 * Shadow of number_format() for the purchase-order services.
+	 *
+	 * @param float  $num       The number.
+	 * @param int    $decimals  The decimals.
+	 * @param string $decPoint  The decimal point.
+	 * @param string $thousands The thousands separator.
+	 *
+	 * @return string
+	 */
+	function number_format(float $num, int $decimals = 0, ?string $decPoint = '.', ?string $thousands = ','): string {
+		return ServiceFunctionShadow::call(ServiceFunctionShadow::PURCHASE_ORDER, 'number_format', $num, $decimals, $decPoint, $thousands);
+
+	}//end number_format()
 }
