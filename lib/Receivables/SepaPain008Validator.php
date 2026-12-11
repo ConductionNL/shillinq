@@ -147,7 +147,8 @@ final class SepaPain008Validator implements SepaPain008ValidatorInterface {
 		// load (lib/base.php), which includes reading an XSD by its path. The
 		// pain.008.001.02 XSD is self-contained, it includes nothing.
 		$schema = (string)file_get_contents(self::schemaPath());
-		if ($document->loadXML($xml, LIBXML_NONET) === true) {
+		// DOMDocument::loadXML('') throws a ValueError rather than failing; an empty file is simply not valid.
+		if (trim($xml) !== '' && $document->loadXML($xml, LIBXML_NONET) === true) {
 			$valid = $document->schemaValidateSource($schema, LIBXML_NONET);
 		}
 

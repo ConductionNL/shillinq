@@ -572,10 +572,14 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 			return substr($postingDate, 0, 10);
 		}
 
+		// A line's date counts only when it is a real date: a 'pending' postedAt must not
+		// become the GL posting date (and land in this year's Q1).
 		foreach ($moves as $move) {
-			$posted = (string)($move['postedAt'] ?? ($move['draftedAt'] ?? ''));
-			if ($posted !== '') {
-				return substr($posted, 0, 10);
+			foreach ([($move['postedAt'] ?? ''), ($move['draftedAt'] ?? '')] as $candidate) {
+				$posted = (string)$candidate;
+				if (self::isDate(value: $posted) === true) {
+					return substr($posted, 0, 10);
+				}
 			}
 		}
 
