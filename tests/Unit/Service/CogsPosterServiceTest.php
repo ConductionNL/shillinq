@@ -27,7 +27,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\CogsPosterService;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCA\Shillinq\Tests\Unit\Service\Support\NonArrayPayloadEntity;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -251,4 +253,41 @@ final class CogsPosterServiceTest extends TestCase {
 		}
 
 	}//end testUndatedAndUnparsableMovesPostInTheCurrentYear()
+
+	/**
+	 * A saved row that does not serialise to an array reads as empty: the
+	 * transaction is still posted, its lines carry no transaction id.
+	 *
+	 * @return void
+	 */
+	public function testASavedRowThatIsNotAnArrayReadsAsEmpty(): void {
+		$saved   = [];
+		$objects = $this->createStub(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): NonArrayPayloadEntity {
+				$saved[] = $object;
+				return new NonArrayPayloadEntity(serialized: 'not an array', object: $object);
+			}
+		);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => (['cogs_account' => '5100', 'inventory_account' => '1300'][$key] ?? $default)
+		);
+		$service = new CogsPosterService(appConfig: $appConfig, logger: $this->createStub(LoggerInterface::class), objectService: $objects);
+
+		$result = $service->postCogs(
+			move: ['id' => 'mv-1', 'movementNumber' => 'SM-1', 'postedAt' => '2026-06-01T09:00:00Z', 'administrationId' => 'adm-1'],
+			valuation: ['id' => 'iv-1', 'status' => 'active', 'pendingCogs' => false],
+			cogsCents: 1000
+		);
+
+		self::assertTrue($result['posted']);
+		self::assertSame([], $result['transaction']);
+		self::assertGreaterThanOrEqual(3, count($saved));
+		self::assertSame('', $saved[1]['transactionId']);
+		self::assertSame('', $saved[2]['transactionId']);
+
+	}//end testASavedRowThatIsNotAnArrayReadsAsEmpty()
 }//end class
