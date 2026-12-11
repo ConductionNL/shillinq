@@ -334,10 +334,10 @@ class HorizonRollingJob extends TimedJob {
 	private static function horizonRows(iterable $entities): array {
 		$batch = [];
 		foreach ($entities as $entity) {
-			if (method_exists($entity, 'getObject') === true) {
-				$batch[] = $entity->getObject();
-			} elseif (is_array($entity) === true) {
+			if (is_array($entity) === true) {
 				$batch[] = $entity;
+			} elseif (is_object($entity) === true && method_exists($entity, 'getObject') === true) {
+				$batch[] = $entity->getObject();
 			}
 		}
 

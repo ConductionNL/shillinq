@@ -405,6 +405,40 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 	}//end testAnInvoiceNumberInTheObjectUriFindsTheInvoice()
 
 	/**
+	 * When find() throws for an id that is no uuid, as OpenRegister's does,
+	 * the invoice is still found by its invoice number.
+	 *
+	 * @return void
+	 */
+	public function testAFindThatThrowsFallsBackToTheInvoiceNumber(): void {
+		$store = new class extends \OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService {
+			/** @var list<string> */
+			public array $finds = [];
+
+			/**
+			 * OpenRegister's miss: find() throws.
+			 *
+			 * @param string $id The id.
+			 *
+			 * @return never
+			 */
+			public function find(string $id): never {
+				$this->finds[] = $id;
+				throw new \OCP\AppFramework\Db\DoesNotExistException('not a uuid');
+			}
+		};
+		$store->seed(schema: 'ARInvoice', rows: [['id' => self::INVOICE_ID, 'invoiceNumber' => '2026-0053', 'administrationId' => 'adm-1', 'deliveryStatus' => 'sent']]);
+
+		$this->listener(new DuckObjectServiceAdapter($store))->handle(
+			$this->deliveryStatus(data: ['objectUri' => 'openregister://shillinq/ARInvoice/2026-0053', 'status' => 'delivered'])
+		);
+
+		self::assertSame(['2026-0053'], $store->finds);
+		self::assertSame('delivered', $store->dump(schema: 'ARInvoice')[0]['deliveryStatus']);
+
+	}//end testAFindThatThrowsFallsBackToTheInvoiceNumber()
+
+	/**
 	 * A uuid that answers with an object of another schema is not an invoice:
 	 * OpenRegister retries a uuid missed in ARInvoice without the schema.
 	 *

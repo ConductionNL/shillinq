@@ -30,6 +30,7 @@ use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\DisposalJournalEmitter;
 use OCA\Shillinq\Service\FixedAssetDisposalService;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCA\Shillinq\Tests\Unit\Service\Support\NonArrayPayloadEntity;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -173,6 +174,29 @@ final class FixedAssetDisposalServiceEdgesTest extends TestCase {
 	}//end testOnlyLaterScheduleRowsPassNoBookValueAndAnUndatedHeaderTakesThisMonth()
 
 	/**
+	 * A saved row whose entity does not serialise to an array is read from
+	 * the entity's payload instead.
+	 *
+	 * @return void
+	 */
+	public function testASavedEntityThatDoesNotSerialiseIsReadFromItsPayload(): void {
+		$service = $this->service();
+		$this->store->serializeToNull = true;
+		$this->emitter->method('emit')->willReturn(
+			self::journal([['accountNumber' => '0200', 'side' => 'credit', 'amount' => 1000.0], ['accountNumber' => '0210', 'side' => 'debit', 'amount' => 1000.0]])
+		);
+		$this->emitter->method('linesBalance')->willReturn(true);
+
+		$result = $service->postDisposalJournal('adm-1', ['id' => 'fa-1', 'purchaseCost' => 1000, 'disposalDate' => '2026-06-30']);
+
+		self::assertTrue($result['posted']);
+		self::assertTrue($result['transaction']['fromGetObject']);
+		self::assertSame('2026-06', $result['transaction']['periodId']);
+		self::assertCount(2, $result['lines']);
+		self::assertSame([true, true], array_column($result['lines'], 'fromGetObject'));
+	}//end testASavedEntityThatDoesNotSerialiseIsReadFromItsPayload()
+
+	/**
 	 * A failing save is logged and refused; a failing schedule lookup is
 	 * logged and read as no schedule.
 	 *
@@ -231,6 +255,13 @@ class FailingDisposalStore extends InMemoryObjectServiceStub {
 	public bool $failSave = false;
 
 	/**
+	 * Whether a saved entity serialises to null instead of its row.
+	 *
+	 * @var bool
+	 */
+	public bool $serializeToNull = false;
+
+	/**
 	 * Find rows, or refuse.
 	 *
 	 * @param array<string, mixed> $config        The query.
@@ -271,6 +302,11 @@ class FailingDisposalStore extends InMemoryObjectServiceStub {
 			throw new RuntimeException('save refused');
 		}
 
-		return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+		$saved = parent::saveObject($object, $options, $_rbac, $_multitenancy);
+		if ($this->serializeToNull === true) {
+			return new NonArrayPayloadEntity(serialized: null, object: $saved->getObject() + ['fromGetObject' => true]);
+		}
+
+		return $saved;
 	}//end saveObject()
 }//end class

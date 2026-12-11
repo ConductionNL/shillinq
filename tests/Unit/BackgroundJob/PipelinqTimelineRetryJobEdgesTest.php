@@ -432,6 +432,30 @@ final class PipelinqTimelineRetryJobEdgesTest extends TestCase {
 	}//end testAPlainObjectIsReadAsItsProperties()
 
 	/**
+	 * An entity whose getObject() holds no array is read as its public properties.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityWithoutAnArrayPayloadIsReadAsItsProperties(): void {
+		$entity = new class extends \stdClass {
+			/**
+			 * @return mixed
+			 */
+			public function getObject(): mixed {
+				return null;
+			}
+		};
+		foreach (self::entry() as $key => $value) {
+			$entity->{$key} = $value;
+		}
+
+		$this->tick(['entryId' => 'entry-1'], self::store($entity));
+
+		self::assertCount(1, $this->published);
+		self::assertSame('contact-1', $this->published[0]->contactId());
+	}//end testAnEntityWithoutAnArrayPayloadIsReadAsItsProperties()
+
+	/**
 	 * A failing delete after a published retry is only a warning.
 	 *
 	 * @return void
