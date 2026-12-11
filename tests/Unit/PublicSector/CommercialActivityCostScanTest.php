@@ -211,4 +211,25 @@ final class CommercialActivityCostScanTest extends TestCase {
 		}
 
 	}//end testTheOtherChecksEachLogTheirAlert()
+
+	/**
+	 * An activity without a code is keyed by its id; one with neither is skipped.
+	 */
+	public function testAnActivityWithoutACodeIsKeyedByItsId(): void {
+		$prices = [];
+		for ($month = 1; $month <= 12; $month++) {
+			$prices[] = self::price('ca-nocode', sprintf('2026-%02d', $month), -150.0);
+		}
+
+		$scan = $this->scan(
+			[
+				'CommercialActivity' => [self::activity('', ['id' => 'ca-nocode']), self::activity('', ['id' => ''])],
+				'IntegralCostPrice'  => $prices,
+			]
+		);
+
+		$this->assertSame(['activities' => 1, 'alerts' => 1, 'alreadyOpen' => 0], $scan->run(self::TODAY));
+		$this->assertSame('ca-nocode', $this->alerts()[0]['commercialActivityId']);
+
+	}//end testAnActivityWithoutACodeIsKeyedByItsId()
 }//end class
