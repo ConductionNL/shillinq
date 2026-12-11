@@ -297,6 +297,28 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 	}//end testAnUnreadablePostingDateIsRefused()
 
 	/**
+	 * A line dated 'pending' does not become the posting date: the next real
+	 * date (its draftedAt, then another line's) is used instead.
+	 *
+	 * @return void
+	 */
+	public function testALineDateThatIsNotADateIsSkipped(): void {
+		$pending = $this->move(id: 'mv-a', itemId: '', quantity: 1.0, unitCost: 5.0) + ['postedAt' => 'pending', 'draftedAt' => 'tbd'];
+		$dated = $this->move(id: 'mv-b', itemId: '', quantity: 1.0, unitCost: 5.0) + ['postedAt' => 'pending', 'draftedAt' => '2026-08-14T10:00:00+00:00'];
+		$os = new InMemoryObjectServiceStub(data: ['StockMove' => [$pending, $dated]]);
+
+		$result = $this->makeService(objectService: $os)->allocate(
+			administrationId: 'adm-1',
+			receiptReference: 'R-9',
+			landedCostCents: 100
+		);
+
+		self::assertSame('2026-08-14', $result['posting']['transaction']['postingDate']);
+		self::assertSame('2026-Q3', $result['posting']['transaction']['periodId']);
+
+	}//end testALineDateThatIsNotADateIsSkipped()
+
+	/**
 	 * Configured accounts are used verbatim (trimmed), and entity rows from
 	 * the engine are normalised through jsonSerialize().
 	 *

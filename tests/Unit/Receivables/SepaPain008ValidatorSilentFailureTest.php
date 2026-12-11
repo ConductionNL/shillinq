@@ -67,4 +67,19 @@ final class SepaPain008ValidatorSilentFailureTest extends TestCase {
 		self::assertSame(['The file is not valid pain.008.001.02.'], $errors);
 
 	}//end testASilentSchemaFailureStillRefusesTheFile()
+
+	/**
+	 * An empty file is refused as not valid instead of throwing a ValueError from DOMDocument::loadXML().
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyFileIsRefusedNotThrown(): void {
+		$collections = [['endToEndId' => 'E2E-1', 'mandate' => ['mandateReference' => 'MR-1', 'debtorIban' => 'NL20INGB0001234567']]];
+		$creditor = ['name' => 'Voorbeeld B.V.', 'iban' => 'NL20INGB0001234567', 'creditorIdentifier' => 'NL98ZZZ999999999999'];
+
+		$errors = (new SepaPain008Validator())->errors(xml: '', collections: $collections, creditor: $creditor);
+
+		self::assertSame(['The file is not valid pain.008.001.02.'], $errors);
+
+	}//end testAnEmptyFileIsRefusedNotThrown()
 }//end class
