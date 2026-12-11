@@ -123,6 +123,18 @@ namespace OCA\Shillinq\Lifecycle {
 		return FunctionShadow::call('simplexml_load_string', $data, ...$rest);
 
 	}//end simplexml_load_string()
+
+	/**
+	 * Shadow of is_array() for the lifecycle guards (OR rows).
+	 *
+	 * @param mixed $value The value.
+	 *
+	 * @return bool
+	 */
+	function is_array(mixed $value): bool {
+		return FunctionShadow::call('is_array', $value);
+
+	}//end is_array()
 }
 
 namespace OCA\Shillinq\PaymentRun {
