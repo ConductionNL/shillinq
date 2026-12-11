@@ -44,4 +44,17 @@ final class DBAFlagGenerationJobCoverageTailTest extends TestCase {
 		$this->assertFalse($method->invoke($subject, [-500, -500]));
 		$this->assertTrue($method->invoke($subject, [1000, 1000, 1000]));
 	}
+
+	/**
+	 * Fewer than two dates have no interval, so no monthly cadence.
+	 *
+	 * @return void
+	 */
+	public function testNoIntervalIsNoMonthlyCadence(): void {
+		$subject = (new ReflectionClass(DBAFlagGenerationJob::class))->newInstanceWithoutConstructor();
+		$method  = new ReflectionMethod($subject, 'hasMonthlyCadence');
+		$this->assertFalse($method->invoke($subject, []));
+		$this->assertFalse($method->invoke($subject, [new \DateTimeImmutable('2026-01-01')]));
+		$this->assertTrue($method->invoke($subject, [new \DateTimeImmutable('2026-01-01'), new \DateTimeImmutable('2026-01-31')]));
+	}
 }

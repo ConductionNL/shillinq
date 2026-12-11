@@ -138,4 +138,23 @@ final class PaymentRequestLeafRegistrationListenerTest extends TestCase {
 			self::assertNull(actual: $leaves[$id]['provider'], message: $id);
 		}
 	}//end testPanelsMountOnThePanelSurfaces()
+
+	/**
+	 * Any other event registers nothing and asks no provider for anything.
+	 *
+	 * @return void
+	 */
+	public function testAForeignEventIsIgnored(): void {
+		$payments = $this->createMock(PaymentRequestLeafProviderInterface::class);
+		$payments->expects(self::never())->method(self::anything());
+		$contracts = $this->createMock(\OCA\Shillinq\Kernel\Contracts\ContractLeafProviderInterface::class);
+		$contracts->expects(self::never())->method(self::anything());
+		$documents = $this->createMock(\OCA\Shillinq\Kernel\Contracts\FinancialDocumentLeafProviderInterface::class);
+		$documents->expects(self::never())->method(self::anything());
+		$event = new \OCP\EventDispatcher\Event();
+
+		(new PaymentRequestLeafRegistrationListener(provider: $payments, contracts: $contracts, documents: $documents))->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAForeignEventIsIgnored()
 }//end class

@@ -74,4 +74,31 @@ final class InventoryScanControllerCoverageTailTest extends TestCase {
 			$response->getData()['results']
 		);
 	}//end testASessionWithoutUserAtTheRoleCheckIsRefused()
+
+	/**
+	 * A non-admin asking for a type without a role group holds no role and the
+	 * group manager is not asked for membership. scan() rejects unknown types
+	 * before the role check, so the private guard is called directly.
+	 *
+	 * @return void
+	 */
+	public function testATypeWithoutRoleGroupGrantsNoRole(): void {
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$groups = $this->createMock(IGroupManager::class);
+		$groups->expects(self::once())->method('isAdmin')->with('bob')->willReturn(false);
+		$groups->expects(self::never())->method('isInGroup');
+
+		$controller = new InventoryScanController(
+			$this->createMock(IRequest::class),
+			$session,
+			$groups,
+			$this->createMock(InventoryScanServiceInterface::class),
+			$this->createMock(AdministrationContextServiceInterface::class),
+			$this->createMock(LoggerInterface::class)
+		);
+		$method = new \ReflectionMethod($controller, 'userHasRole');
+
+		self::assertFalse($method->invoke($controller, 'bob', 'teleport'));
+	}//end testATypeWithoutRoleGroupGrantsNoRole()
 }//end class
