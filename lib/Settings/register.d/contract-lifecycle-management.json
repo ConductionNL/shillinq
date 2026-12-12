@@ -11,7 +11,7 @@
       "Contract": {
         "slug": "Contract",
         "icon": "FileSign",
-        "version": "0.1.0",
+        "version": "0.1.1",
         "title": "Contract",
         "description": "Generic contract master record covering every contract type (purchase, sales, service, subscription, lease, employment, other). CRUD goes through OpenRegister's generic object surface (ADR-022): no custom PHP model, no parallel table. The counterparty is referenced as a Nextcloud addressbook contact (counterpartyReference); no Party/Customer/Supplier schema is invented. Renewal terms are an embedded object (D3); renewalDecisionDate is a declared calculation. Documents are NC Files references (link, don't store). Lease contracts become a specialization by link via specializationReference → LeaseContract; generic records never duplicate lease accounting fields. Lifecycle and notifications are declarative.",
         "x-openregister-audit-trail": {
@@ -449,7 +449,14 @@
               ],
               "to": "renewed",
               "label": "Renew contract",
-              "description": "Renew the contract. Creates a linked successor Contract in draft carrying the renewal terms forward (startDate = predecessor endDate + 1 day, term = renewalTerms.renewalTermMonths), and sets predecessorContract / successorContract self-FKs on both records."
+              "description": "Renew the contract. Creates a linked successor Contract in draft carrying the renewal terms forward (startDate = predecessor endDate + 1 day, term = renewalTerms.renewalTermMonths), and sets predecessorContract / successorContract self-FKs on both records.",
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "OCA\\Shillinq\\Lifecycle\\Action\\RenewContractAction",
+                  "description": "Create the successor draft (contract number with a -R<n> suffix, startDate = endDate + 1 day, renewalTermMonths long) and set predecessorContract / successorContract on both records (RenewContractAction)."
+                }
+              ]
             }
           }
         },
