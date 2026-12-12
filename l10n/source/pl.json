@@ -1675,7 +1675,9 @@
             "{date} {person}: {hours} godzina po EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} godziny po EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} godzin po EUR {rate}, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Zaakceptowane pozycje",
+        "Accrual Amount": "Kwota rozliczenia międzyokresowego"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

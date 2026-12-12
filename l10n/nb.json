@@ -353,7 +353,8 @@
         "Cash position": "Likviditetsposisjon",
         "Turnover": "Omsetning",
         "Costs": "Kostnader",
-        "Hours": "Timer"
+        "Hours": "Timer",
+        "Accrual Amount": "Periodisert beløp"
     },
     "plurals": null
 }

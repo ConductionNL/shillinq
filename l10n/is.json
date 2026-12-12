@@ -365,7 +365,8 @@
         "Turnover": "Velta",
         "Costs": "Kostnaður",
         "Margin": "Framlegð",
-        "Hours": "Klukkustundir"
+        "Hours": "Klukkustundir",
+        "Accrual Amount": "Áfallin fjárhæð"
     },
     "plurals": null
 }

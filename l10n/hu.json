@@ -361,7 +361,8 @@
         "Turnover": "Forgalom",
         "Costs": "Költségek",
         "Margin": "Fedezet",
-        "Hours": "Órák"
+        "Hours": "Órák",
+        "Accrual Amount": "Elhatárolt összeg"
     },
     "plurals": null
 }

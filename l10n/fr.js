@@ -1605,7 +1605,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} facture est en cours d'envoi. Vous recevez une notification lorsque le lot est terminé.","{count} factures sont en cours d'envoi. Vous recevez une notification lorsque le lot est terminé."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Déclaration brouillon {period} : {count} ligne, total EUR {total}.","Déclaration brouillon {period} : {count} lignes, total EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person} : {hours} heure","{date} {person} : {hours} heures"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person} : {hours} heure à EUR {rate}, EUR {amount}","{date} {person} : {hours} heures à EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person} : {hours} heure à EUR {rate}, EUR {amount}","{date} {person} : {hours} heures à EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Lignes acceptées",
+        "Accrual Amount": "Montant de régularisation"
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1655,7 +1655,9 @@
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
             "{date} {person}: {hours} hora a EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Líneas aceptadas",
+        "Accrual Amount": "Importe devengado"
     },
     "plurals": null
 }

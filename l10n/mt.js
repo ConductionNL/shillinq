@@ -1572,7 +1572,9 @@ OC.L10N.register(
         "Everything Reporting & Compliance has already produced.": "Dak kollu li Rappurtar u konformità diġà pproduċa.",
         "What retention destroyed, and when.": "X'qerdet iż-żamma, u meta.",
         "Marketplace": "Ħanut",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installa reġistri, skemi u flussi ppubblikati minn organizzazzjonijiet oħra."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installa reġistri, skemi u flussi ppubblikati minn organizzazzjonijiet oħra.",
+        "Accepted lines": "Linji aċċettati",
+        "Accrual Amount": "Ammont akkumulat"
     },
     "nplurals=2; plural=(n != 1);"
 )

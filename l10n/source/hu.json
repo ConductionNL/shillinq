@@ -1654,7 +1654,9 @@
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
             "{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}",
             "{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Elfogadott sorok",
+        "Accrual Amount": "Elhatárolt összeg"
     },
     "plurals": null
 }

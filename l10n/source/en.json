@@ -6926,7 +6926,9 @@
         "The contract cannot be terminated: fill in the termination reason first.": "The contract cannot be terminated: fill in the termination reason first.",
         "the start date": "the start date",
         "the counterparty": "the counterparty",
-        "the contract owner": "the contract owner"
+        "the contract owner": "the contract owner",
+        "Accepted lines": "Accepted lines",
+        "Accrual Amount": "Accrual Amount"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

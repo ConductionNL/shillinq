@@ -361,7 +361,8 @@
         "VAT rate": "MwSt.-Satz",
         "Invoice number": "Rechnungsnummer",
         "Invoice layout": "Rechnungslayout",
-        "Document language": "Dokumentsprache"
+        "Document language": "Dokumentsprache",
+        "Accrual Amount": "Abgrenzungsbetrag"
     },
     "plurals": null
 }

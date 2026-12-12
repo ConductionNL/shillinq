@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Αποστέλλεται {count} τιμολόγιο. Θα λάβετε ειδοποίηση όταν ολοκληρωθεί η δέσμη.","Αποστέλλονται {count} τιμολόγια. Θα λάβετε ειδοποίηση όταν ολοκληρωθεί η δέσμη."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Πρόχειρη δήλωση {period}: {count} γραμμή, σύνολο EUR {total}.","Πρόχειρη δήλωση {period}: {count} γραμμές, σύνολο EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} ώρα","{date} {person}: {hours} ώρες"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ώρα προς EUR {rate}, EUR {amount}","{date} {person}: {hours} ώρες προς EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ώρα προς EUR {rate}, EUR {amount}","{date} {person}: {hours} ώρες προς EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Αποδεκτές γραμμές",
+        "Accrual Amount": "Ποσό δεδουλευμένων"
     },
     "nplurals=2; plural=(n != 1);"
 )

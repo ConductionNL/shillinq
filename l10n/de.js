@@ -1605,7 +1605,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} Rechnung wird versendet. Sie erhalten eine Benachrichtigung, wenn der Stapel fertig ist.","{count} Rechnungen werden versendet. Sie erhalten eine Benachrichtigung, wenn der Stapel fertig ist."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Entwurfsmeldung {period}: {count} Zeile, gesamt EUR {total}.","Entwurfsmeldung {period}: {count} Zeilen, gesamt EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} Stunde","{date} {person}: {hours} Stunden"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} Stunde zu EUR {rate}, EUR {amount}","{date} {person}: {hours} Stunden zu EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} Stunde zu EUR {rate}, EUR {amount}","{date} {person}: {hours} Stunden zu EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Akzeptierte Zeilen",
+        "Accrual Amount": "Abgrenzungsbetrag"
     },
     "nplurals=2; plural=(n != 1);"
 )

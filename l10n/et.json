@@ -360,7 +360,8 @@
         "Turnover": "Käive",
         "Costs": "Kulud",
         "Margin": "Marginaal",
-        "Hours": "Tunnid"
+        "Hours": "Tunnid",
+        "Accrual Amount": "Viitvõla summa"
     },
     "plurals": null
 }

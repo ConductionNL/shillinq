@@ -363,7 +363,8 @@
         "Turnover": "Apgrozījums",
         "Costs": "Izmaksas",
         "Margin": "Peļņa",
-        "Hours": "Stundas"
+        "Hours": "Stundas",
+        "Accrual Amount": "Uzkrājuma summa"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"

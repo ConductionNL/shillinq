@@ -1654,7 +1654,9 @@
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
             "{date} {person}: {hours} time à EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} timer à EUR {rate}, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Accepterede linjer",
+        "Accrual Amount": "Periodiseret beløb"
     },
     "plurals": null
 }

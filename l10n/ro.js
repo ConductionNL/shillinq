@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} factură se trimite. Veți primi o notificare când lotul este gata.","{count} facturi se trimit. Veți primi o notificare când lotul este gata.","{count} de facturi se trimit. Veți primi o notificare când lotul este gata."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Declarație ciornă {period}: {count} rând, total EUR {total}.","Declarație ciornă {period}: {count} rânduri, total EUR {total}.","Declarație ciornă {period}: {count} de rânduri, total EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} oră","{date} {person}: {hours} ore","{date} {person}: {hours} de ore"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} oră la EUR {rate}, EUR {amount}","{date} {person}: {hours} ore la EUR {rate}, EUR {amount}","{date} {person}: {hours} de ore la EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} oră la EUR {rate}, EUR {amount}","{date} {person}: {hours} ore la EUR {rate}, EUR {amount}","{date} {person}: {hours} de ore la EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Linii acceptate",
+        "Accrual Amount": "Suma angajamentului"
     },
     "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"
 )

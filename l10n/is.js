@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} reikningur er í sendingu. Þú færð tilkynningu þegar runan er tilbúin.","{count} reikningar eru í sendingu. Þú færð tilkynningu þegar runan er tilbúin."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Drög að skýrslu {period}: {count} lína, samtals EUR {total}.","Drög að skýrslu {period}: {count} línur, samtals EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} klukkustund","{date} {person}: {hours} klukkustundir"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} klukkustund á EUR {rate}, EUR {amount}","{date} {person}: {hours} klukkustundir á EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} klukkustund á EUR {rate}, EUR {amount}","{date} {person}: {hours} klukkustundir á EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Samþykktar línur",
+        "Accrual Amount": "Áfallin fjárhæð"
     },
     "nplurals=2; plural=(n != 1);"
 )

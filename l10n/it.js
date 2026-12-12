@@ -1593,7 +1593,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} fattura è in invio. Riceverai una notifica quando il lotto è completato.","{count} fatture sono in invio. Riceverai una notifica quando il lotto è completato."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Dichiarazione in bozza {period}: {count} riga, totale EUR {total}.","Dichiarazione in bozza {period}: {count} righe, totale EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} ora","{date} {person}: {hours} ore"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ora a EUR {rate}, EUR {amount}","{date} {person}: {hours} ore a EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ora a EUR {rate}, EUR {amount}","{date} {person}: {hours} ore a EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Righe accettate",
+        "Accrual Amount": "Importo di competenza"
     },
     "nplurals=2; plural=(n != 1);"
 )

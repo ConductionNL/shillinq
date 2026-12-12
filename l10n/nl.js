@@ -9040,7 +9040,9 @@ OC.L10N.register(
         "The contract cannot be terminated: fill in the termination reason first.": "Het contract kan niet worden beëindigd: vul eerst de reden van beëindiging in.",
         "the start date": "de startdatum",
         "the counterparty": "de wederpartij",
-        "the contract owner": "de contracteigenaar"
+        "the contract owner": "de contracteigenaar",
+        "Accepted lines": "Geaccepteerde regels",
+        "Accrual Amount": "Overlopend bedrag"
     },
     "nplurals=2; plural=(n != 1);"
 )

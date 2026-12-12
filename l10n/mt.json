@@ -356,7 +356,8 @@
         "Turnover": "Dħul",
         "Costs": "Spejjeż",
         "Margin": "Marġni",
-        "Hours": "Sigħat"
+        "Hours": "Sigħat",
+        "Accrual Amount": "Ammont akkumulat"
     },
     "plurals": null
 }

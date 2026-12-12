@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Šalje se {count} račun. Dobit ćete obavijest kad skupina bude gotova.","Šalju se {count} računa. Dobit ćete obavijest kad skupina bude gotova.","Šalje se {count} računa. Dobit ćete obavijest kad skupina bude gotova."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Nacrt prijave {period}: {count} redak, ukupno EUR {total}.","Nacrt prijave {period}: {count} retka, ukupno EUR {total}.","Nacrt prijave {period}: {count} redaka, ukupno EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} sat","{date} {person}: {hours} sata","{date} {person}: {hours} sati"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} sat po EUR {rate}, EUR {amount}","{date} {person}: {hours} sata po EUR {rate}, EUR {amount}","{date} {person}: {hours} sati po EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} sat po EUR {rate}, EUR {amount}","{date} {person}: {hours} sata po EUR {rate}, EUR {amount}","{date} {person}: {hours} sati po EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Prihvaćeni retci",
+        "Accrual Amount": "Iznos razgraničenja"
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

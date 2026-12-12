@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} faktura sendes. Du får et varsel når bunken er ferdig.","{count} fakturaer sendes. Du får et varsel når bunken er ferdig."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Utkast til oppgave {period}: {count} linje, totalt EUR {total}.","Utkast til oppgave {period}: {count} linjer, totalt EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} time","{date} {person}: {hours} timer"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} time à EUR {rate}, EUR {amount}","{date} {person}: {hours} timer à EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} time à EUR {rate}, EUR {amount}","{date} {person}: {hours} timer à EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Godkjente linjer",
+        "Accrual Amount": "Periodisert beløp"
     },
     "nplurals=2; plural=(n != 1);"
 )

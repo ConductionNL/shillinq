@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} faturë po dërgohet. Do të merrni një njoftim kur grupi të përfundojë.","{count} fatura po dërgohen. Do të merrni një njoftim kur grupi të përfundojë."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Deklaratë draft {period}: {count} rresht, gjithsej EUR {total}.","Deklaratë draft {period}: {count} rreshta, gjithsej EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} orë","{date} {person}: {hours} orë"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} orë me EUR {rate}, EUR {amount}","{date} {person}: {hours} orë me EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} orë me EUR {rate}, EUR {amount}","{date} {person}: {hours} orë me EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Rreshtat e pranuar",
+        "Accrual Amount": "Shuma e përllogaritur"
     },
     "nplurals=2; plural=(n != 1);"
 )

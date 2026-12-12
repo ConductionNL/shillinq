@@ -1655,7 +1655,9 @@
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": [
             "{date} {person}: {hours} час по EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} часа по EUR {rate}, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Приети редове",
+        "Accrual Amount": "Начислена сума"
     },
     "plurals": null
 }

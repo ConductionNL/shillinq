@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} lasku lähetetään. Saat ilmoituksen, kun erä on valmis.","{count} laskua lähetetään. Saat ilmoituksen, kun erä on valmis."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Ilmoitusluonnos {period}: {count} rivi, yhteensä EUR {total}.","Ilmoitusluonnos {period}: {count} riviä, yhteensä EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} tunti","{date} {person}: {hours} tuntia"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tunti hintaan EUR {rate}, EUR {amount}","{date} {person}: {hours} tuntia hintaan EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tunti hintaan EUR {rate}, EUR {amount}","{date} {person}: {hours} tuntia hintaan EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Hyväksytyt rivit",
+        "Accrual Amount": "Jaksotettu summa"
     },
     "nplurals=2; plural=(n != 1);"
 )
