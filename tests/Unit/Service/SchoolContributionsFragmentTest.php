@@ -204,8 +204,10 @@ final class SchoolContributionsFragmentTest extends TestCase {
 		self::assertSame($guard, $lifecycle['transitions']['decline-overdue']['requires']);
 		self::assertTrue(method_exists('OCA\\Shillinq\\Lifecycle\\VoluntaryDeclineGuard', 'requireVoluntary'));
 
-		self::assertStringContainsString("lifecycleState != 'declined'", $invoice['x-openregister-calculations']['isOverdue']['expression']);
-		self::assertStringContainsString("lifecycleState != 'paid'", $invoice['x-openregister-calculations']['isOverdue']['expression']);
+		// JSON-AST (OpenRegister reads a string expression as a literal).
+		$isOverdue = json_encode($invoice['x-openregister-calculations']['isOverdue']['expression']);
+		self::assertStringContainsString('{"ne":[{"prop":"lifecycleState"},{"lit":"declined"}]}', $isOverdue);
+		self::assertStringContainsString('{"ne":[{"prop":"lifecycleState"},{"lit":"paid"}]}', $isOverdue);
 	}//end testADeclinedContributionIsAClosedInvoice()
 
 	/**

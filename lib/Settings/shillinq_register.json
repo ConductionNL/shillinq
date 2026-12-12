@@ -22897,7 +22897,7 @@
       "x-openregister-calculations": {
         "projectedAfdrachtvermindering": {
           "description": "Berekent de geprojecteerde afdrachtvermindering loonheffing per urenstaat: aantalUren × sEnOUurloon × actueelAfdrachtPercentage (32% standaard / 40% starters per RvO 2026). Dit is de GEPROJECTEERDE waarde: de RvO-mededeling is de GEZAGHEBBENDE waarde voor de loonaangifte. Beide worden naast elkaar getoond met een reconciliatie-waarschuwing.",
-          "expression": "aantalUren * sEnOUurloon * (afdrachtType == 'starters' ? 0.40 : 0.32)",
+          "expression": {"*": [{"coalesce": [{"prop": "aantalUren"}, {"lit": 0}]}, {"coalesce": [{"prop": "sEnOUurloon"}, {"lit": 0}]}, {"if": [{"eq": [{"prop": "afdrachtType"}, {"lit": "starters"}]}, {"lit": 0.4}, {"lit": 0.32}]}]},
           "outputField": "projectedAfdrachtvermindering",
           "outputType": "number",
           "readOnly": true,

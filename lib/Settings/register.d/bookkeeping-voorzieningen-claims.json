@@ -494,7 +494,7 @@
         "x-openregister-calculations": {
           "closingBalance": {
             "description": "Roll-forward closing balance per IAS 37 §84. Sums every movement bucket; immutable once status=closed.",
-            "expression": "openingBalance + additions + additionsAcquired - usedDuringPeriod - releasedUnused + unwindingOfDiscount + effectOfChangeInDiscountRate + effectOfChangeInEstimate + translationDifferences",
+            "expression": {"+": [{"coalesce": [{"prop": "openingBalance"}, {"lit": 0}]}, {"coalesce": [{"prop": "additions"}, {"lit": 0}]}, {"coalesce": [{"prop": "additionsAcquired"}, {"lit": 0}]}, {"-": [{"coalesce": [{"prop": "usedDuringPeriod"}, {"lit": 0}]}]}, {"-": [{"coalesce": [{"prop": "releasedUnused"}, {"lit": 0}]}]}, {"coalesce": [{"prop": "unwindingOfDiscount"}, {"lit": 0}]}, {"coalesce": [{"prop": "effectOfChangeInDiscountRate"}, {"lit": 0}]}, {"coalesce": [{"prop": "effectOfChangeInEstimate"}, {"lit": 0}]}, {"coalesce": [{"prop": "translationDifferences"}, {"lit": 0}]}]},
             "target": "closingBalance"
           }
         },
