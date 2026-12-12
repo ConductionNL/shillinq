@@ -82,6 +82,7 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax quarterly statement SP
 		await expect(page).toHaveTitle(/shillinq/i, { timeout: 15_000 })
 	})
 
+	// @e2e app-administration::a-fragment-opens-its-tab
 	test('Vpb settings live on the admin page Corporate tax tab (ADR-079, change admin-settings-tabs)', async ({
 		page,
 	}) => {
@@ -91,5 +92,8 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax quarterly statement SP
 		await page.goto('/index.php/settings/admin/shillinq#vpb')
 		await expect(page.getByTestId('admin-section-vpb')).toBeVisible({ timeout: 30_000 })
 		await expect(page.getByLabel('Reminder days before a deadline')).toBeVisible()
+		// Only the open tab is mounted: the General and Exchange rates sections are not.
+		await expect(page.getByTestId('admin-section-configuration')).toHaveCount(0)
+		await expect(page.getByTestId('admin-section-exchange-rates')).toHaveCount(0)
 	})
 })

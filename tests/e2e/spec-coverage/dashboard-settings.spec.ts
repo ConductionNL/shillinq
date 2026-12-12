@@ -27,7 +27,7 @@ test.describe('shillinq spec-coverage — Dashboard & Settings', () => {
 	// to drop the dead `object.js` store. A broken bootstrap after that
 	// removal would surface here as a shillinq-origin console/page error.
 	/**
-	 * @e2e object-store-retirement::dashboard-boots-without-object-store
+	 * @e2e object-store-retirement::the-dashboard-page-appvue-boots-cleanly-without-the-object-store
 	 */
 	test('Dashboard — root SPA mounts with the Dashboard surface', async ({
 		page,
@@ -77,7 +77,7 @@ test.describe('shillinq spec-coverage — Dashboard & Settings', () => {
 	// function as the Dashboard test above, exercised via the platform admin
 	// settings surface instead of the in-app SPA.
 	/**
-	 * @e2e object-store-retirement::admin-settings-boots-without-object-store
+	 * @e2e object-store-retirement::the-admin-settings-page-adminrootvue-boots-cleanly-without-the-object-store
 	 */
 	test('Settings — the platform admin settings section mounts', async ({
 		page,
