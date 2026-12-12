@@ -28,11 +28,6 @@ remain visible behind the modal so the bookkeeper never loses their place.
 - **Then** the wizard emits `close`, the modal disappears
 - **And** the Financial overview is shown unchanged
 
-@e2e exclude The wizard modal and its launch button are net-new UI shipped in
-this change; the deep-e2e harness for the bank-statement flow is added in a
-follow-up slice. Component behaviour is covered by the vitest spec
-`tests/vitest/bankStatementWizard.spec.js`.
-
 ### Requirement: REQ-BSW-002 — Step 1: file format selection
 
 The wizard SHALL open with a format picker offering **CAMT.053 XML**, **MT940**
