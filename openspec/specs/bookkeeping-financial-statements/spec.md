@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping financial statements
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: financial statements — not browser-testable
 
 ### REQ-FS-001: Financial statements SHALL be declared as `BalanceSheet` + `TrialBalance` + `ConsolidatedReport` + `ConsolidationGroup` registers, not computed tables
 
@@ -41,6 +40,7 @@ reporting + consolidation. The `BalanceSheet` schema declares fields that
 T4's e-transmission capability will populate via additional calculations.
 
 #### Scenario: Reviewer confirms no parallel financial-report tables
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -49,6 +49,7 @@ T4's e-transmission capability will populate via additional calculations.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: GL posting materialises balance-sheet data
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** T2 is live and GL entries are posted for FY 2026
 - **WHEN** a balance sheet is drafted for FY 2026
@@ -74,12 +75,14 @@ The system SHALL satisfy this requirement: The `BalanceSheet` schema SHALL decla
 Schema.org annotation: `schema:Table`.
 
 #### Scenario: Schema validator accepts minimal balance sheet
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{reportDate:"2026-12-31", currency:"EUR", status:"draft", fiscalYearId:"fy-2026", administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass.
 
 #### Scenario: Balance-sheet totals are computed, not manual entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** GL entries totalling €150k assets, €50k liabilities, €100k equity
 - **WHEN** balance-sheet aggregation is run
@@ -101,6 +104,7 @@ The `draft → final` transition fires via OR's `ScheduledWorkflow` primitive
 action on fiscal-year close.
 
 #### Scenario: Closing fiscal period transitions draft statements to final
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a `draft` BalanceSheet for FY 2026 with GL entries posted
 - **WHEN** the operator closes FiscalYear 2026 or scheduled workflow ticks
@@ -109,6 +113,7 @@ action on fiscal-year close.
   **AND** the TrialBalance MUST also transition to `final`.
 
 #### Scenario: Published balance sheet is immutable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `published` BalanceSheet
 - **WHEN** an operator attempts to modify any field
@@ -138,6 +143,7 @@ The aggregation MUST be `x-openregister-aggregations` per ADR-031; no
 `BalanceSheetService.php`.
 
 #### Scenario: Assets = Liabilities + Equity validates balance-sheet equation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** GL entries with €200k assets, €80k liabilities, €120k equity
 - **WHEN** balance-sheet aggregation runs
@@ -174,6 +180,7 @@ The aggregation MUST be `x-openregister-aggregations` per ADR-031; no
 `TrialBalanceService.php`.
 
 #### Scenario: Trial balance verifies debits = credits
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** GL entries totalling €500k debits and €500k credits
 - **WHEN** trial-balance aggregation runs
@@ -181,6 +188,7 @@ The aggregation MUST be `x-openregister-aggregations` per ADR-031; no
   with their balances; **AND** the footer MUST confirm "Trial Balance Verified".
 
 #### Scenario: Trial balance flags imbalance with diagnostic
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** GL entries totalling €500k debits but €495k credits (€5k error)
 - **WHEN** trial-balance aggregation runs
@@ -217,6 +225,7 @@ consume OR's consolidation extension per ADR-022 via `x-openregister-lifecycle`
 or per ADR-031 exception via single-method `OCA\Shillinq\Consolidation\ConsolidationGuard`.
 
 #### Scenario: Consolidation group defines elimination rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a ConsolidationGroup with parent organization Acme BV and
   subsidiary Acme Services BV (70% ownership)
@@ -226,6 +235,7 @@ or per ADR-031 exception via single-method `OCA\Shillinq\Consolidation\Consolida
   **AND** the `consolidationMethod: full` MUST be set.
 
 #### Scenario: Consolidated report applies elimination rules
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Acme BV with €1M revenue and Acme Services BV with €300k revenue,
   of which €100k is inter-company
@@ -251,6 +261,7 @@ Publication MUST:
 No PHP publisher service in shillinq; symmetric to AP/AR pattern.
 
 #### Scenario: Reviewer confirms no parallel publisher service
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/Publisher*.php`,
@@ -260,6 +271,7 @@ No PHP publisher service in shillinq; symmetric to AP/AR pattern.
   as ADR-031 exception).
 
 #### Scenario: Published statement triggers stakeholder notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a `final` BalanceSheet
 - **WHEN** an operator transitions it to `published`
@@ -284,6 +296,7 @@ Per ADR-022, all pages MUST use shared OpenRegister components (CnIndexPage,
 CnDetailPage) and schema-driven forms. No custom pages.
 
 #### Scenario: Manifest validation passes with 4 new entries
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the updated manifest
 - **WHEN** `node tests/validate-manifest.js` runs

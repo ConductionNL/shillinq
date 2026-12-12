@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping intercompany elimina
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: intercompany elimination — not browser-testable
 
 
 ### Requirement: REQ-ICE-001: Intercompany-relatie definitie en onderhoud
@@ -47,12 +46,14 @@ Het systeem MOET een gebruiker (consolidatie-controller of accountant) in staat 
 Schema.org annotation: `schema:FinancialProduct` (IC-relatie als transactie-type).
 
 #### Scenario: IC-relatie aanmaken en koppelen
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** consolidatie-groep "Acme Group" met entiteiten Holding BV, Werk BV, Vastgoed BV
 - **WHEN** ik IntercompanyRelation aanmaak "Werk BV verkoopt diensten aan Holding BV" met type "sales-of-services", defaultAccountA = "8200 (Werk BV IC-omzet)", defaultAccountB = "4400 (Holding BV IC-inkopen)", toleranceAbsolute = €10, toleranceRelative = 0.5%
 - **THEN** de relatie wordt opgeslagen en gekoppeld aan de consolidatie-groep; toekomstige consolidatie-runs gebruiken deze als matching-instructie.
 
 #### Scenario: Dubbele relatie detectie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** er bestaat al een IntercompanyRelation voor hetzelfde paar entiteiten + relatie-type
 - **WHEN** gebruiker opslaat
@@ -88,12 +89,14 @@ Het systeem MOET in alle entiteit-administraties van een consolidatie-groep peri
 Schema.org annotation: `schema:FinancialProduct` (transactie).
 
 #### Scenario: Account-based detectie (hoge zekerheid)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Werk BV boekt een verkoopfactuur €100.000 op rekening "8200 - IC-omzet" met debiteur "Holding BV"
 - **WHEN** de scan loopt
 - **THEN** het systeem detecteert deze als intercompany-transactie, identificeert Holding BV als counterparty (op basis van debiteur-naam-match), koppelt aan de relevante `IntercompanyRelation`, en registreert een `IntercompanyTransaction` met confidence **high** en detectionMethod **account-based**.
 
 #### Scenario: Label-based detectie (gemiddelde zekerheid)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** een transactie zit op een gewone debiteur-rekening (1300) maar de debiteur-naam is "Holding BV"
 - **WHEN** de scan loopt
@@ -101,6 +104,7 @@ Schema.org annotation: `schema:FinancialProduct` (transactie).
 - **THEN** het systeem markeert detectionConfidence **medium**, detectionMethod **label-based**, en plaatst deze in een review-queue voor expliciete bevestiging door de gebruiker (zonder bevestiging wordt deze niet gebruikt voor matching).
 
 #### Scenario: Expliciete markering (hoge zekerheid)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** gebruiker markeert een transactie expliciet als "intercompany" in de boeking-interface
 - **WHEN** scan loopt
@@ -132,12 +136,14 @@ Het systeem MOET periodiek (per maand, kwartaal of jaareinde, configureerbaar) a
 Schema.org annotation: `schema:Thing` (match-record).
 
 #### Scenario: Perfecte match (delta = €0)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** periode januari-2025, IC-relatie "Werk BV → Holding BV sales-of-services" met aan Werk BV-zijde 3 verkoopfacturen totaal €100.000 en aan Holding BV-zijde 3 inkoopfacturen totaal €100.000
 - **WHEN** matching loopt
 - **THEN** het systeem aggregeert beide kanten, detecteert perfecte match (delta = €0), maakt een `IntercompanyMatch` met status **perfect-match** aan, en markeert alle 6 transacties als gematched.
 
 #### Scenario: Mismatch binnen tolerantie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** dezelfde periode maar Holding BV heeft slechts €75.000 ingeboekt (€25.000 nog niet door vakantie-achterstand)
 - **WHEN** matching loopt
@@ -145,6 +151,7 @@ Schema.org annotation: `schema:Thing` (match-record).
 - **THEN** het systeem detecteert mismatch, maakt een `IntercompanyMatch` aan, evalueert tolerantie (zie REQ-ICE-004), en bepaalt matchStatus.
 
 #### Scenario: Re-match na correctie
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** gebruiker voert een correctie door in een bron-administratie
 - **WHEN** matching opnieuw (re-match) voor dezelfde periode
@@ -173,6 +180,7 @@ Het systeem MOET configureerbare tolerantie-regels toepassen op gedetecteerde mi
 Schema.org annotation: `schema:Thing` (rule).
 
 #### Scenario: Binnen-tolerantie auto-resolve
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** IC-relatie met toleranceAbsolute €10, toleranceRelative 0.5%, en een match met mismatchAmount €7 op totaal €100.000 (0.007%)
 - **WHEN** matching loopt
@@ -180,12 +188,14 @@ Schema.org annotation: `schema:Thing` (rule).
 - **THEN** match wordt gestempeld **within-tolerance**, eliminatie wordt gegenereerd voor het gemeenschappelijke deel (€99.993), en de €7 mismatch wordt geboekt naar de fallback-rekening (restpost).
 
 #### Scenario: Buiten-tolerantie (manual queue)
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** dezelfde relatie maar mismatchAmount is €15 (>€10 absoluut)
 - **WHEN** matching loopt
 - **THEN** match wordt gestempeld **outside-tolerance**, eliminatie wordt NIET automatisch gegenereerd, matchStatus = **outside-tolerance**, en de mismatch komt in de exception-queue voor handmatige resolutie.
 
 #### Scenario: Periode-specifieke tolerantie-override
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** gebruiker wil een tolerantie-regel tijdelijk verlagen voor jaareinde (strenger)
 - **WHEN** ze een override-rule aanmaken voor periode december met toleranceAbsolute €1, toleranceRelative 0.1%
@@ -218,18 +228,21 @@ Het systeem MOET een gebruiker in staat stellen mismatches te classificeren op o
 Schema.org annotation: `schema:Thing` (exception-record).
 
 #### Scenario: Timing-difference resolutie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** mismatchAmount €25.000, oorzaak "timing-difference" (Werk BV factureerde per 31 dec, Holding BV ontving pas 5 jan)
 - **WHEN** gebruiker classificeert als timing-difference en kiest resolutie-actie **interim-elimination-with-reversal**
 - **THEN** het systeem genereert een eliminatie-journaalpost voor €25.000 in december (debet IC-omzet, credit transitorische post), en plant een tegenboeking voor januari (debet transitorische post, credit IC-inkopen), zodat het over twee periodes consistent verloopt. Status → **resolved**.
 
 #### Scenario: FX-translation resolutie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** mismatchAmount €1.200 (USD 1.293 vs EUR 1.200), oorzaak "fx-translation"
 - **WHEN** gebruiker classificeert als fx-translation
 - **THEN** het systeem boekt het verschil naar de FX-translation-restpost (CTA-component in eigen vermogen) in plaats van naar resultaat, documenteert de koersen, en markeert als **resolved**.
 
 #### Scenario: Transfer-pricing correctie-wizard
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** mismatchAmount €500, oorzaak "transfer-pricing-adjustment" (correctie nog niet doorgevoerd in bron)
 - **WHEN** gebruiker kiest resolutie-actie **source-correction-booking-wizard**
@@ -261,18 +274,21 @@ Het systeem MOET voor elke geslaagde match (perfecte match of binnen-tolerantie)
 Schema.org annotation: `schema:Thing` (journal-entry).
 
 #### Scenario: Omzet-eliminatie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** match Werk BV-omzet €100.000 ↔ Holding BV-inkopen €100.000, beide high-confidence
 - **WHEN** eliminatie wordt gegenereerd
 - **THEN** het systeem maakt eliminatie-journaalpost: debet "8200 - IC-omzet Werk BV" €100k, credit "4400 - IC-inkopen Holding BV" €100k. Journaal gelinkt aan match, regels traceerbaar naar bron-transacties.
 
 #### Scenario: Vorderingen/schulden-eliminatie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** match van intercompany-vorderingen en -schulden €25.000
 - **WHEN** eliminatie wordt gegenereerd
 - **THEN** journaalpost: debet "1610 - Schuld aan Werk BV (Holding BV)" €25k, credit "1310 - Vordering op Holding BV (Werk BV)" €25k. Geconsolideerde balans toont na eliminatie geen intercompany-saldo.
 
 #### Scenario: Lening met rente-eliminatie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** match van intercompany-lening (hoofdsom €500k, rente €25k)
 - **WHEN** eliminatie wordt gegenereerd
@@ -306,12 +322,14 @@ Het systeem MOET per intercompany-paartje (twee groepsentiteiten) per consolidat
 Schema.org annotation: `schema:FinancialProduct` (balance-view).
 
 #### Scenario: Counterparty-view openen
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** consolidatie-groep Acme Group met IC-relaties Werk BV ↔ Holding BV, Vastgoed BV ↔ Holding BV
 - **WHEN** ik de "Counterparty View" voor Werk BV ↔ Holding BV open
 - **THEN** het systeem toont: huidige openstaande vorderingen €X, schulden €Y, netto-positie €Z, totale omzet-stroom in periode €A, totale inkoop-stroom €B, aantal mismatches N. Per zijde drilldown naar individuele bron-transacties.
 
 #### Scenario: Collaborative exception-resolution
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** beide controllers (van Werk BV en Holding BV) bekijken dezelfde counterparty-view
 - **WHEN** er zich een mismatch voordoet
@@ -324,12 +342,14 @@ The system SHALL satisfy this requirement: Cross-period roll-forward en historis
 Het systeem MOET intercompany-saldi van periode tot periode roll-forward consistentie bewaken. Bij wijziging van vorige periodes MOET het systeem backdated-impact detecteren en cascading-impact wizard aanbieden.
 
 #### Scenario: Roll-forward verificatie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** matching voor Q1-2025 is definitief, eindstand intercompany-vordering Werk BV op Holding BV = €15.000
 - **WHEN** Q2-2025 matching start
 - **THEN** beginstand Q2 = €15.000 wordt geverifieerd tegen de openingsbalans van Werk BV in Q2; bij afwijking wordt een alert gegenereerd.
 
 #### Scenario: Cascading impact detectie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** er wordt een correctie geboekt op een Q1-transactie nadat Q2 al gematched is
 - **WHEN** het systeem deze backdated wijziging detecteert
@@ -342,12 +362,14 @@ The system SHALL satisfy this requirement: Multi-currency intercompany matching.
 Het systeem MOET intercompany-transacties tussen entiteiten met verschillende functionele valuta correct matchen door beide zijden naar gemeenschappelijke rapportage-valuta te converteren, en translatie-verschillen als CTA (niet als P&L-verschil) boeken.
 
 #### Scenario: EUR-USD matching op transactie-datum-koers
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Werk BV (EUR) heeft €100.000 verkocht aan US-Dochter (USD); US-Dochter heeft USD 108.500 ingeboekt
 - **WHEN** matching loopt met EUR als rapportage-valuta en transactie-datum-koers USD/EUR = 0,921
 - **THEN** het systeem vertaalt USD 108.500 naar EUR (€99.928), vergelijkt met €100.000, mismatchAmount €72 wordt geclassificeerd als **fx-translation** (te klein voor transfer-pricing), en geboekt naar CTA-restpost.
 
 #### Scenario: Balansdatum-koers-update
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** intercompany-saldo op balansdatum: Werk BV heeft EUR-vordering €25.000 op US-Dochter, US-Dochter heeft USD-schuld geboekt USD 27.100 (oude koers)
 - **WHEN** matching op balansdatum loopt met slotkoers USD/EUR = 0,925
@@ -360,18 +382,21 @@ The system SHALL satisfy this requirement: Performance en schaalbaarheid.
 Het systeem MOET matching kunnen uitvoeren voor groepen tot 50 entiteiten en 100.000 intercompany-transacties per periode binnen acceptabele tijd (target: <5 minuten voor typische maand-matching van 10-entiteiten-groep met 5.000 IC-transacties).
 
 #### Scenario: Maand-matching performance
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** consolidatie-groep met 12 entiteiten en gemiddeld 4.000 IC-transacties per maand
 - **WHEN** ik full matching voor januari draai
 - **THEN** het systeem voltooit in minder dan 5 minuten op standaard productie-hardware (4 vCPU, 8GB RAM).
 
 #### Scenario: Incremental re-match na correctie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** januari-matching is gedaan, nu correctie in één transactie
 - **WHEN** incremental re-match aanvraag
 - **THEN** het systeem detecteert wijzigde transacties, herberekent alleen relevante matches, voltooit in <30 seconden voor typische delta van 50-100 transacties.
 
 #### Scenario: Large-group parallel matching
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** consolidatie-groep met 40 entiteiten, 60.000 transacties per maand
 - **WHEN** full matching aanvraag

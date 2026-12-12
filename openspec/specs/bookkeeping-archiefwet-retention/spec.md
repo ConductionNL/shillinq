@@ -23,7 +23,6 @@ Records retention enforcement per Archiefwet 1995 and Selectielijst Gemeenten 20
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: data retention logic — not browser-testable
 
 ### Requirement: REQ-ARC-001: OR retention abstraction
 
@@ -32,6 +31,7 @@ The system SHALL satisfy this requirement: OR retention abstraction.
 This spec consumes OR's `x-openregister-lifecycle.retention` abstraction per ADR-022. Retention enforcement is entirely OR's responsibility; Shillinq only declares the retention rule references and seeds the rule definitions.
 
 #### Scenario: Retention enforcement delegated to OR
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Shillinq schema declares a retention rule reference via `x-openregister-lifecycle.retention`
 - **WHEN** a record bound to that schema reaches its retention deadline
@@ -48,6 +48,7 @@ The `RetentionRule` schema (defined in OR, seeded by Shillinq) SHALL include:
 - `legalBasis` (citation: "Archiefwet 1995 art. 5, Selectielijst 2020 §5.1.2")
 
 #### Scenario: RetentionRule record carries required fields
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `RetentionRule` schema is seeded by Shillinq into OR
 - **WHEN** a retention rule record is created
@@ -69,6 +70,7 @@ Every Shillinq schema (T1, T2, and all 9 other T3 schemas) MUST be mapped to a S
 | ... | ... | ... | ... |
 
 #### Scenario: Every schema mapped to a Selectielijst code
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the full set of Shillinq schemas (T1, T2, and all 9 T3 schemas)
 - **WHEN** the retention mapping table in this spec is reviewed
@@ -79,6 +81,7 @@ Every Shillinq schema (T1, T2, and all 9 other T3 schemas) MUST be mapped to a S
 The system SHALL ship `selectielijst-gemeenten-2020.json` with 30+ retention rules from Selectielijst Gemeenten 2020, each with selectielijstCode, description, retentionYears, disposition, legalBasis.
 
 #### Scenario: Selectielijst seed shipped and imported
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the app ships `selectielijst-gemeenten-2020.json`
 - **WHEN** the seed is imported into the `RetentionRule` register
@@ -89,6 +92,7 @@ The system SHALL ship `selectielijst-gemeenten-2020.json` with 30+ retention rul
 Every Shillinq schema MUST declare `x-openregister-lifecycle.retention: { rule: "selectielijst:5.1.2" }` (or other applicable rule code).
 
 #### Scenario: Schema declares retention rule reference
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Shillinq schema definition
 - **WHEN** the schema is inspected
@@ -99,6 +103,7 @@ Every Shillinq schema MUST declare `x-openregister-lifecycle.retention: { rule: 
 When OR's retention engine purges records, audit-trail-immutable hashes MUST be preserved per OR contract. Shillinq documents this expectation in the spec.
 
 #### Scenario: Audit hashes survive a purge
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** records that have been purged by OR's retention engine
 - **WHEN** the purge completes
@@ -123,6 +128,7 @@ The system SHALL satisfy this requirement: Operator retention override.
 Each `RetentionRule` record per administration MAY be overridden by the operator (e.g. local archiefverordening exceptions). Overrides carry audit citations of the local regulation.
 
 #### Scenario: Operator overrides a retention rule per administration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administration with a local archiefverordening exception
 - **WHEN** the operator overrides the `RetentionRule` record for that administration
@@ -136,6 +142,7 @@ The `src/manifest.json` SHALL declare:
 Visibility: all administrations.
 
 #### Scenario: Bewaartermijnen manifest entry present
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `src/manifest.json` for the app
 - **WHEN** the manifest is loaded for any administration
@@ -149,6 +156,7 @@ This spec SHALL cite:
 - AVG (GDPR) where anonymisation is required per art. 17
 
 #### Scenario: Legal citations present in the spec
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** this retention specification
 - **WHEN** its legal basis is reviewed
@@ -159,11 +167,13 @@ This spec SHALL cite:
 The `shillinq` register SHALL carry the schemas `RetentionPolicy`, `RetentionSchedule` and `DocumentRetention`, and SHALL declare them in its `schemas` list. Every default policy in `lib/Settings/seeds/retention-policies.json` SHALL be a valid `RetentionPolicy`, including the `slug` the seeder matches on, so seeding on install and on every repair run SHALL create each default once and SHALL NOT fail.
 
 #### Scenario: A fresh install seeds the three default policies
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a fresh instance with OpenRegister and shillinq
 - **WHEN** shillinq is enabled and its repair step runs
 - **THEN** `RetentionPolicy` SHALL hold `default-financial-5yr`, `tax-documents-7yr` and `general-admin-3yr`, and "retention policy seeding failed" SHALL NOT be logged
 
 #### Scenario: A second repair run seeds nothing
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the three default policies seeded
 - **WHEN** the repair step runs again
 - **THEN** no policy SHALL be created and all three SHALL be reported as skipped

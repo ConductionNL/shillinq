@@ -23,7 +23,6 @@ BTW Compensatiefonds (BCF) claim administration for Dutch municipalities. Munici
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: BCF VAT compensation — not browser-testable
 
 
 ### REQ-BCF-001: BcfClaim register
@@ -36,6 +35,7 @@ The `BcfClaim` schema SHALL track BCF submissions with:
 - `compensableVatByAccount` (aggregation, see REQ-BCF-005)
 
 #### Scenario: Track a BCF claim in the register
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente administration that needs to submit a BCF claim
 - **WHEN** a `BcfClaim` record is created for a given `periodYear` and `periodQuarter`
@@ -52,6 +52,7 @@ The `BcfClaim` schema MUST include:
 - `notes` (optional)
 
 #### Scenario: Reject a BcfClaim missing required fields
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BcfClaim` record being persisted
 - **WHEN** the record is saved without a `claimNumber`, `claimDate`, `submittedDate`, `settlementDate`, or `attachmentUri`
@@ -64,6 +65,7 @@ The system SHALL satisfy this requirement: Compensable VAT determination.
 A GL posting is compensable if the Account has a corresponding `BbvAccountMapping` entry with `bcfCompensable = true`.
 
 #### Scenario: Determine whether a GL posting is compensable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a GL posting against an Account
 - **WHEN** the system evaluates the posting for BCF compensation
@@ -74,6 +76,7 @@ A GL posting is compensable if the Account has a corresponding `BbvAccountMappin
 The `BcfClaim.totalClaimAmount` SHALL aggregate all GL postings for compensable accounts in the claim period, multiplied by the `BbvAccountMapping.compensablePercentage` (e.g. 100% for most VAT accounts, 0% for non-recoverable).
 
 #### Scenario: Aggregate compensable VAT for Q1 claim
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 GIVEN a gemeente administration with Q1 2026 GL data
 WHEN a BcfClaim is created for Q1 2026
@@ -84,6 +87,7 @@ THEN the totalClaimAmount = SUM of (GLLine.amount × BbvAccountMapping.compensab
 Each `BbvAccountMapping` SHALL carry a `compensablePercentage` field (0-100), allowing per-account granularity for partial-recovery scenarios.
 
 #### Scenario: Apply a partial compensable percentage
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BbvAccountMapping` for an account that is only partially recoverable
 - **WHEN** an operator sets its `compensablePercentage` to a value between 0 and 100 (e.g. 50)
@@ -97,6 +101,7 @@ The `BcfClaim.state` lifecycle SHALL declare three transitions:
 - `accepted → settled` (payment received)
 
 #### Scenario: Progress a claim through its lifecycle
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BcfClaim` in `draft` state
 - **WHEN** the claim is approved and submitted, then ACKed by the Fonds, then paid
@@ -111,6 +116,7 @@ The system SHALL declare an OR `ScheduledWorkflow` with cron `0 0 1 */3 *` that:
 - Tracks settlement status
 
 #### Scenario: Run the quarterly submission workflow
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a configured OR `ScheduledWorkflow` with cron `0 0 1 */3 *`
 - **WHEN** the cron fires at the start of a new quarter
@@ -134,6 +140,7 @@ Visibility: gemeente only.
 The `draft → submitted` transition MUST require approval via `x-openregister-lifecycle.requires.approval-workflow` if the claim amount exceeds an operator-configurable threshold.
 
 #### Scenario: Require approval for a high-value claim
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BcfClaim` in `draft` whose `totalClaimAmount` exceeds the operator-configurable threshold
 - **WHEN** a user attempts the `draft → submitted` transition

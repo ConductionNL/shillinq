@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping investeringsaftrek i
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: investeringsaftrek — not browser-testable
 
 ### REQ-INV-001: Asset categorisation at capitalisation
 
@@ -70,6 +69,7 @@ system SHALL provide a search UI keyed on omschrijving + category, and
 surface the most recent 3 years of lijsten for late filings.
 
 #### Scenario: Code resolved against opdrachtverlening year, not filing year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a code "251701" on Energielijst 2024 but REMOVED from
   Energielijst 2026
@@ -136,6 +136,7 @@ system SHALL show the marginal effect ("Deze investering verhoogt uw KIA
 met EUR 1.250") in the asset detail view.
 
 #### Scenario: Marginal KIA effect calculation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** current `kiaJaartotaal: EUR 65.000` and a new EUR 50k asset
 - **WHEN** the system recalculates KIA
@@ -206,6 +207,7 @@ This report SHALL be exportable as PDF and as XBRL-fragments suitable for
 inclusion in the SBR Vpb-aangifte rendered by `bookkeeping-vpb-corporate-tax`.
 
 #### Scenario: Bijlage Investeringsaftrek produced at boekjaarafsluiting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a boekjaar containing KIA, EIA, MIA and Vamil claims plus open RvO-beschikkingen
 - **WHEN** the boekjaar is closed
@@ -228,6 +230,7 @@ verliesverrekening across years. The system SHALL:
   foregone amount is lost.
 
 #### Scenario: Vrijwillige verlaging recorded with rationale
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an EIA-claim with a legal entitlement of EUR 20.000
 - **WHEN** the entrepreneur voluntarily reduces the claimed amount to EUR 12.000 with a rationale
@@ -257,6 +260,7 @@ The bijtelling is capped on a per-scheme basis: er kan nooit meer worden
 teruggepakt dan oorspronkelijk is afgetrokken.
 
 #### Scenario: Desinvesteringsbijtelling on early disposal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an asset with EIA-aftrek 40% × EUR 50.000 = EUR 20.000,
   claimed in 2026
