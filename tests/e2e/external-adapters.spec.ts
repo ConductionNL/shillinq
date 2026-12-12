@@ -39,7 +39,7 @@
  * @e2e integration-config-to-openconnector::a-provisioned-source-shows-its-slug-status
  * @e2e integration-config-to-openconnector::an-undeclared-source-falls-back-to-the-deep-link-prompt
  * @e2e integration-config-to-openconnector::openregister-unavailable-degrades-every-row-not-the-whole-page
- * @e2e integration-config-to-openconnector::every-row-s-deep-link-is-a-well-formed-url
+ * @e2e integration-config-to-openconnector::every-rows-deep-link-is-a-well-formed-url
  * @e2e integration-config-to-openconnector::no-test-file-references-a-removed-per-adapter-route
  */
 

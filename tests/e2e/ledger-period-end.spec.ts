@@ -50,10 +50,10 @@
  *
  * @e2e bookkeeping-period-close::a-controller-starts-closing-september
  * @e2e bookkeeping-period-close::a-bookkeeper-resolves-the-bank-item
- * @e2e bookkeeping-period-close::a-closed-period-s-items-are-read-only
+ * @e2e bookkeeping-period-close::a-closed-periods-items-are-read-only
  * @e2e bookkeeping-period-close::an-administrator-adds-a-task-to-the-template
  * @e2e bookkeeping-continuous-close::a-bookkeeper-spreads-an-annual-licence
- * @e2e bookkeeping-continuous-close::january-s-share-is-released-after-january-ends
+ * @e2e bookkeeping-continuous-close::januarys-share-is-released-after-january-ends
  * @e2e bookkeeping-continuous-close::the-energy-accrual-reaches-the-ledger
  */
 
