@@ -307,11 +307,11 @@ The `BbvTaakveld` catalogue for municipalities SHALL hold the 18 official 2023 W
 - GIVEN the municipal catalogue
 - WHEN code `6.73b` is read
 - THEN its `aggregatesUnder` is `6.72` and it is not deprecated
-- @e2e exclude seed data, asserted by PHPUnit
+- @e2e exclude pure data rule: taakveld catalogue contents shipped in the register JSON, asserted by PHPUnit; no page shows aggregatesUnder or the deprecated flag
 
 #### Scenario: A deprecated parent stays usable
 
 - GIVEN the municipal catalogue
 - WHEN code `6.72` is read
 - THEN it exists, is marked deprecated and has no `aggregatesUnder`
-- @e2e exclude seed data, asserted by PHPUnit
+- @e2e exclude pure data rule: taakveld catalogue contents shipped in the register JSON, asserted by PHPUnit; no page shows aggregatesUnder or the deprecated flag
