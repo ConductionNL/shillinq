@@ -250,8 +250,6 @@ purpose" convention).
 
 #### Scenario: The index page lists accounts
 
-@e2e exclude unbuilt UI: ChartOfAccounts page not present in v0.1.0 manifest (Dashboard + Settings only) — pending ChartOfAccounts manifest entry and build
-
 - **GIVEN** the manifest declares the Chart of Accounts pages
 - **WHEN** an operator opens `/index.php/apps/shillinq/chart-of-accounts`
 - **THEN** the page MUST render via `CnIndexPage` showing the
