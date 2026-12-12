@@ -13,6 +13,10 @@
  *    payment reference, which that mail carries, is asserted on the plan page.
  *  - With five instalments paid, recording the sixth (EUR 403.35) on the plan
  *    page completes the plan and both invoices show paid.
+ *  - A bank line naming the plan's reference is matched by hand on the
+ *    Unmatched bank lines page: the dialog's Payment plan tab offers the plan
+ *    as "Reference found", and confirming pays the first instalment, so the
+ *    oldest invoice shows EUR 403.33 paid and EUR 1,411.67 due.
  *  - On the Payment plans page the Due this month filter lists a plan with an
  *    instalment due this month, with its amount and whether it is paid, and
  *    leaves out a plan whose first instalment falls next month.
@@ -23,12 +27,14 @@
  * @e2e bookkeeping-credit-control-dunning::a-caf-agrees-six-monthly-instalments
  * @e2e bookkeeping-credit-control-dunning::the-last-instalment-clears-the-debt
  * @e2e bookkeeping-credit-control-dunning::the-credit-controller-reviews-this-months-instalments
+ * @e2e bookkeeping-credit-control-dunning::the-first-instalment-arrives-by-bank
  * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md
  */
 
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/index.php/apps/shillinq'
@@ -311,5 +317,65 @@ test.describe('payment plans in the browser', () => {
 		// Paid this month is the tick of a boolean column.
 		const paidThisMonth = row.getByRole('cell').nth(9)
 		await expect(paidThisMonth.locator('.cn-cell-renderer--boolean .cn-cell-renderer__icon--success')).toBeVisible()
+	})
+	// @e2e bookkeeping-credit-control-dunning::the-first-instalment-arrives-by-bank
+	test('a bank line naming the plan pays the first instalment from the match dialog', async ({ page, request }) => {
+		const payer = `Café De Haven ${UNIQUE_PREFIX}`
+		const { customerId, invoices } = await customerWithOverdueInvoices(or, payer, [1815, 605])
+		const firstDue = monthDate(0, 1)
+		const plan = await activePlan(request, customerId, invoices.map((invoice) => invoice.id), firstDue)
+		await or.create('BankStatementLine', {
+			lineId: `BL-${UNIQUE_PREFIX}-1`,
+			statementId: randomUUID(),
+			lineNumber: 1,
+			valueDate: firstDue,
+			amount: 403.33,
+			currency: 'EUR',
+			counterpartyName: payer,
+			remittanceInfo: `${plan.planNumber} termijn 1`,
+			status: 'unmatched',
+			administrationId: ADMINISTRATION,
+		})
+
+		await page.goto(`${APP}/bookkeeping/bank-lines/unmatched`)
+		await dismissDialogs(page)
+		const search = page.getByRole('searchbox').first()
+		if (await search.isVisible({ timeout: 30_000 }).catch(() => false)) {
+			await search.fill(UNIQUE_PREFIX)
+		}
+		const line = page.getByRole('row').filter({ hasText: payer }).first()
+		await expect(line).toBeVisible({ timeout: 30_000 })
+		await line.getByRole('button', { name: /actions/i }).click()
+		await page.getByRole('menuitem', { name: 'Match by hand' }).click()
+
+		const dialog = page.getByTestId('bank-line-match-modal')
+		await expect(dialog).toBeVisible({ timeout: 15_000 })
+		await dialog.getByTestId('bank-line-match-tab-plan').click()
+		const candidate = dialog.getByTestId(`bank-line-match-plan-${plan.planNumber}`)
+		await expect(candidate).toBeAttached({ timeout: 30_000 })
+		// The plan the remittance names is offered first and preselected.
+		const offer = dialog.locator('li').filter({ has: page.getByTestId(`bank-line-match-plan-${plan.planNumber}`) })
+		await expect(offer).toContainText(plan.planNumber)
+		await expect(offer).toContainText('EUR 403.33')
+		await expect(offer).toContainText('Reference found')
+		await expect(inputOf(candidate)).toBeChecked()
+		await dialog.getByTestId('bank-line-match-confirm').click()
+		await expect(dialog).toBeHidden({ timeout: 30_000 })
+
+		// The line has left the unmatched list.
+		await page.reload()
+		await dismissDialogs(page)
+		if (await search.isVisible({ timeout: 30_000 }).catch(() => false)) {
+			await search.fill(UNIQUE_PREFIX)
+		}
+		await expect(page.getByRole('row').filter({ hasText: payer })).toHaveCount(0, { timeout: 30_000 })
+
+		// The oldest invoice carries the instalment: EUR 403.33 paid, EUR 1,411.67 due.
+		await page.goto(`${APP}/bookkeeping/accounts-receivable/${invoices[0].id}`)
+		await dismissDialogs(page)
+		const main = page.locator('main')
+		await expect(main.getByText(invoices[0].number).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main).toContainText(/1[.,]?411[.,]67/, { timeout: 30_000 })
+		await expect(main).toContainText(/403[.,]33/)
 	})
 })
