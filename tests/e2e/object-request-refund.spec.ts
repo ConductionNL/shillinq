@@ -34,11 +34,11 @@
  * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/specs/object-payment-refunds-and-credit/spec.md
  * @spec openspec/changes/archive/2026-11-24-receivables-object-request-refund-and-credit/tasks.md#task-3.2
  *
- * @e2e object-payment-refunds-and-credit::larpinq-asks-for-a-refund-of-mila-s-paid-registration
- * @e2e object-payment-refunds-and-credit::another-app-cannot-refund-larpinq-s-request
- * @e2e object-payment-refunds-and-credit::a-treasurer-pays-mila-s-refund
- * @e2e object-payment-refunds-and-credit::joris-keeps-mila-s-payment-as-credit
- * @e2e object-payment-refunds-and-credit::joris-s-credit-pays-the-next-event
+ * @e2e object-payment-refunds-and-credit::larpinq-asks-for-a-refund-of-milas-paid-registration
+ * @e2e object-payment-refunds-and-credit::another-app-cannot-refund-larpinqs-request
+ * @e2e object-payment-refunds-and-credit::a-treasurer-pays-milas-refund
+ * @e2e object-payment-refunds-and-credit::joris-keeps-milas-payment-as-credit
+ * @e2e object-payment-refunds-and-credit::joriss-credit-pays-the-next-event
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'

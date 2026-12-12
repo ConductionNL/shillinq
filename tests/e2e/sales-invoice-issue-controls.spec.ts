@@ -49,7 +49,7 @@
  * @spec openspec/changes/archive/2026-11-24-sales-invoice-issue-controls/tasks.md#task-4.1
  *
  * @e2e bookkeeping-accounts-receivable-core::two-bookkeepers-issue-at-the-same-moment
- * @e2e bookkeeping-accounts-receivable-core::a-self-billed-invoice-keeps-the-customer-s-number
+ * @e2e bookkeeping-accounts-receivable-core::a-self-billed-invoice-keeps-the-customers-number
  * @e2e bookkeeping-accounts-receivable-core::a-deleted-draft-leaves-no-gap
  * @e2e bookkeeping-accounts-receivable-core::a-bookkeeper-tries-to-renumber-an-issued-invoice
  * @e2e bookkeeping-accounts-receivable-core::a-large-invoice-waits-for-approval
