@@ -27,7 +27,6 @@ the one verified adapter.
 - THEN the port calls `MolliePaymentAdapterInterface::createPayment()` with `method: 'ideal'`, the server-side amount/currency, and the app-config API key/test-mode
 - AND it returns the Mollie `checkoutUrl` + `paymentId`
 - AND when the bound adapter is dormant it returns a deferred outcome with no checkout URL and the endpoint responds `503`/`deferred` rather than a fabricated URL
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: A bearer-subject-scoped initiation endpoint returns a checkout URL for an owned invoice (REQ-SPPI-002)
 
@@ -52,7 +51,6 @@ downstream/OpenRegister failure without leaking internals.
 - GIVEN a POST to the portal payment initiation endpoint
 - WHEN the `X-Portal-Subject` header is absent, has `alg` other than `HS256`, has `iss` other than `portaliq`, has `use` other than `assertion`, is expired, or its signature does not match the shared secret, or no shared secret is configured
 - THEN the receiver responds `401` and performs no OpenRegister read, no PaymentRequest write and no PSP call
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 #### Scenario: A verified owning subject receives a checkout URL
 
@@ -60,7 +58,6 @@ downstream/OpenRegister failure without leaking internals.
 - WHEN the receiver processes the `pay` action
 - THEN it mints (or reuses a pending) `PaymentRequest` for that invoice, drives the provider port with `method: 'ideal'`, persists the `paymentIntentId`, and relays `{ checkoutUrl }`
 - AND a downstream/PSP/OpenRegister failure is relayed as `502` with no raw exception text
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: Ownership is server-derived and a non-owned invoice is unreachable (REQ-SPPI-003)
 
@@ -87,7 +84,6 @@ oracle), and MUST NOT call the PSP. A body-supplied `customerId` / `amount` /
 - THEN it fails closed with the identical not-authorised response for a foreign invoice, a non-payable invoice, and a non-existent id (no existence oracle)
 - AND the PSP is never called and no `PaymentRequest` is written
 - AND an `invoiceId` value that is a full URL or contains a path is rejected before any lookup
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: The charged amount is the server-side invoice amount (REQ-SPPI-004)
 
@@ -103,7 +99,6 @@ server-side outstanding amount.
 - AND a request body that also carries a smaller `amount`
 - WHEN the receiver mints the payment session
 - THEN the `PaymentRequest.amount` and the PSP payload amount are A (the server invoice amount), and the body `amount` is ignored entirely
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: The signature-verified webhook settles idempotently and writes a subject confirmation (REQ-SPPI-005)
 
@@ -122,7 +117,6 @@ by the caller: settlement reconciles the PSP event against the stored
 - THEN the `PaymentRequest` moves to captured/paid, the linked `ARInvoice.state` becomes `paid`, and a subject-safe `confirmationSummary` is written and exposed through the `paymentRequests` collection
 - AND a replayed webhook event is an idempotent no-op that does not double-settle or overwrite the confirmation
 - AND the settlement amount is reconciled from the stored `PaymentRequest`, never from a client-supplied amount
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: The customer manifest declares a pay action as a rowAction on open invoices (REQ-SPPI-006)
 
