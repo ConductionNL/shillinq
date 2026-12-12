@@ -236,17 +236,17 @@
         },
         "x-openregister-calculations": {
           "channelCount": {
-            "expression": "count(@self.channels)",
+            "expression": {"length": [{"prop": "channels"}]},
             "type": "integer",
             "description": "Number of channels configured for fallback. UI warns when 1 (no fallback)."
           },
           "recipientRuleCount": {
-            "expression": "count(@self.recipients)",
+            "expression": {"length": [{"prop": "recipients"}]},
             "type": "integer",
             "description": "Number of recipient rules configured."
           },
           "isReminder": {
-            "expression": "@self.triggerType == 'booking.reminder'",
+            "expression": {"eq": [{"prop": "triggerType"}, {"lit": "booking.reminder"}]},
             "type": "boolean",
             "description": "True when this is a time-based reminder trigger. The admin UI uses this to show / hide the reminderHoursBeforeStart field."
           },
@@ -443,7 +443,7 @@
         },
         "x-openregister-calculations": {
           "isDelivered": {
-            "expression": "@self.status == 'sent'",
+            "expression": {"eq": [{"prop": "status"}, {"lit": "sent"}]},
             "type": "boolean",
             "description": "True for successful dispatches. Drives the admin monitor 'delivered today' counter."
           },

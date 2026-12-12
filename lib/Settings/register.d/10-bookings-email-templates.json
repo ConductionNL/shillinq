@@ -109,7 +109,7 @@
             "description": "Plain-text fallback body with {{variableName}} placeholders replaced. Displayed when the client cannot render HTML."
           },
           "subjectLineLength": {
-            "expression": "length(@self.subjectLine)",
+            "expression": {"length": [{"prop": "subjectLine"}]},
             "type": "integer",
             "description": "Character count of the raw subject line. Validated against the 78-character cross-client limit (Task 12)."
           },
@@ -324,7 +324,7 @@
             "description": "Plain-text fallback with placeholders substituted."
           },
           "subjectLineLength": {
-            "expression": "length(@self.subjectLine)",
+            "expression": {"length": [{"prop": "subjectLine"}]},
             "type": "integer",
             "description": "Subject character count, validated against the 78-character limit."
           },
@@ -546,7 +546,7 @@
             "description": "Plain-text fallback with placeholders substituted."
           },
           "subjectLineLength": {
-            "expression": "length(@self.subjectLine)",
+            "expression": {"length": [{"prop": "subjectLine"}]},
             "type": "integer",
             "description": "Subject character count, validated against the 78-character limit."
           },
