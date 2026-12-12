@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 declare(strict_types=1);
 
 // Define that we're running PHPUnit.
@@ -29,6 +34,10 @@ foreach (spl_autoload_functions() as $loader) {
 		// When run inside a deployed NC tree with OpenRegister installed,
 		// base.php below provides the real classes and this entry is shadowed.
 		$loader[0]->addPsr4('OCA\\OpenRegister\\', __DIR__ . '/stubs/OpenRegister/');
+		// Integriq's connection-registry event (adopt-connection-registry).
+		// ConnectionReportService names it by string and sends it only when
+		// the class exists; the stub mirrors integriq's real constructor.
+		$loader[0]->addPsr4('OCA\\Integriq\\', __DIR__ . '/stubs/Integriq/');
 		break;
 	}
 }
@@ -95,6 +104,34 @@ if (class_exists('Doctrine\\DBAL\\ArrayParameterType', false) === false) {
 		. 'class ArrayParameterType { '
 		. 'const INTEGER = 101; const STRING = 102; '
 		. 'const ASCII = 103; const BINARY = 104; }'
+	);
+}
+
+// IQueryBuilder's PARAM_DATE / PARAM_BOOL constants reference
+// Doctrine\DBAL\Types\Types, and PHP resolves every constant of the interface
+// the first time any one of them (e.g. PARAM_STR_ARRAY) is read. Same
+// constant-only stub pattern; values mirror doctrine/dbal.
+if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
+	eval(
+		'namespace Doctrine\\DBAL\\Types; '
+		. 'class Types { '
+		. "const BOOLEAN = 'boolean'; const DATE_MUTABLE = 'date'; "
+		. "const DATE_IMMUTABLE = 'date_immutable'; const DATETIME_MUTABLE = 'datetime'; "
+		. "const DATETIME_IMMUTABLE = 'datetime_immutable'; const DATETIMETZ_MUTABLE = 'datetimetz'; "
+		. "const DATETIMETZ_IMMUTABLE = 'datetimetz_immutable'; const TIME_MUTABLE = 'time'; }"
+	);
+}
+
+// OCP\DB\QueryBuilder\IExpressionBuilder's comparison constants reference
+// Doctrine\DBAL\Query\Expression\ExpressionBuilder, so mocking it (e.g. for
+// a query builder's expr()) needs the same constant-only stub; values mirror
+// doctrine/dbal.
+if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder', false) === false) {
+	eval(
+		'namespace Doctrine\\DBAL\\Query\\Expression; '
+		. 'class ExpressionBuilder { '
+		. "const EQ = '='; const NEQ = '<>'; const LT = '<'; const LTE = '<='; "
+		. "const GT = '>'; const GTE = '>='; }"
 	);
 }
 
@@ -216,3 +253,14 @@ if (class_exists('OC', false) === false) {
 // Unit tests run against the nextcloud/ocp stubs only (pure PHP, no full NC
 // environment). Integration tests that need the full Nextcloud bootstrap use
 // bootstrap.php / phpunit.xml instead.
+
+// The pass-through function shadows of the Service namespaces load before any
+// test file is collected: PHP binds an unqualified call to the function it
+// resolved first, so a service call that ran during collection (a data
+// provider) before a test file required the shadows would never see them.
+require_once __DIR__ . '/Unit/Service/Support/ServiceFunctionShadow.php';
+
+// Pass-through function shadows for app namespaces (tests/Unit/Shadow): PHP
+// caches how an unqualified call resolves the first time it runs, so they are
+// declared here, before any test file or data provider can run app code.
+require_once __DIR__ . '/Unit/Shadow/AppFunctionShadows.php';

@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contract-lifecycle-management/specs/contract-lifecycle-management/spec.md
+ * @spec openspec/specs/contract-lifecycle-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -371,4 +371,209 @@ class ObligationTaskBridgeTest extends TestCase {
 
 		self::assertSame([], $this->bridge->listOpenObligationDeadlines());
 	}//end testListOpenObligationDeadlinesFailsSoft()
+	/**
+	 * A backend whose VTODO write throws degrades the whole call fail-closed
+	 * and logs the exception message.
+	 *
+	 * @return void
+	 */
+	public function testThrowingVtodoWriteDegradesFailClosed(): void {
+		$backend = new class {
+
+			/**
+			 * Always fail.
+			 *
+			 * @param string $name Object name.
+			 * @param string $calendarData Payload.
+			 *
+			 * @return string
+			 */
+			public function createFromString(string $name, string $calendarData): string {
+				throw new \RuntimeException('caldav down');
+			}//end createFromString()
+		};
+		$this->container->method('has')->willReturn(true);
+		$this->container->method('get')->willReturn($backend);
+		$this->logger->expects(self::once())->method('error')->with(
+			'ObligationTaskBridge: task creation failed — degrading fail-closed',
+			['exception' => 'caldav down']
+		);
+
+		$result = $this->bridge->createTaskForObligation(['title' => 'Renew', 'dueDate' => '2026-05-01']);
+
+		self::assertSame(
+			['taskUri' => null, 'taskLinkStatus' => 'failed', 'eventUri' => null, 'eventLinkStatus' => 'failed'],
+			$result
+		);
+	}//end testThrowingVtodoWriteDegradesFailClosed()
+
+	/**
+	 * A backend without a create-from-string seam yields no VTODO URI and no
+	 * VEVENT: both surfaces fail and the missing URI is logged.
+	 *
+	 * @return void
+	 */
+	public function testBackendWithoutWriteSeamFailsBothSurfaces(): void {
+		$this->container->method('has')->willReturn(true);
+		$this->container->method('get')->willReturn(new \stdClass());
+		$this->logger->expects(self::once())->method('warning')->with(
+			'ObligationTaskBridge: backend resolved but VTODO write returned no URI — fail-closed',
+			['title' => 'Renew']
+		);
+
+		$result = $this->bridge->createTaskForObligation(['title' => ' Renew ', 'dueDate' => '2026-05-01']);
+
+		self::assertSame(
+			['taskUri' => null, 'taskLinkStatus' => 'failed', 'eventUri' => null, 'eventLinkStatus' => 'failed'],
+			$result
+		);
+	}//end testBackendWithoutWriteSeamFailsBothSurfaces()
+
+	/**
+	 * A backend that returns its own URI keeps it; the VTODO carries the
+	 * escaped title and the attendee; an id-less obligation gets a hashed UID.
+	 *
+	 * @return void
+	 */
+	public function testBackendUriIsKeptAndIdlessObligationGetsHashedUid(): void {
+		$backend = new class {
+
+			/**
+			 * Every createFromString() call as [name, calendarData].
+			 *
+			 * @var array<int, array{0: string, 1: string}>
+			 */
+			public array $writes = [];
+
+			/**
+			 * Record a write and answer a URI.
+			 *
+			 * @param string $name Object name.
+			 * @param string $calendarData Payload.
+			 *
+			 * @return string
+			 */
+			public function createFromString(string $name, string $calendarData): string {
+				$this->writes[] = [$name, $calendarData];
+				return 'caldav://backend/' . count($this->writes);
+			}//end createFromString()
+		};
+		$this->container->method('has')->willReturn(true);
+		$this->container->method('get')->willReturn($backend);
+
+		$result = $this->bridge->createTaskForObligation(
+			['@self' => 'not-an-array', 'title' => 'Pay; now, please', 'dueDate' => '2026-05-01', 'responsible' => 'alice@example.org']
+		);
+
+		$hash = substr(hash('sha256', 'Pay; now, please|2026-05-01'), 0, 16);
+		self::assertSame('caldav://backend/1', $result['taskUri']);
+		self::assertSame('linked', $result['taskLinkStatus']);
+		self::assertSame('caldav://shillinq/deadlines/shillinq-contract-' . $hash . '.ics', $result['eventUri']);
+		self::assertStringContainsString("SUMMARY:Pay\\; now\\, please\r\n", $backend->writes[0][1]);
+		self::assertStringContainsString("DUE;VALUE=DATE:20260501\r\nATTENDEE:mailto:alice@example.org\r\n", $backend->writes[0][1]);
+		self::assertStringContainsString('UID:contract:' . $hash, $backend->writes[1][1]);
+	}//end testBackendUriIsKeptAndIdlessObligationGetsHashedUid()
+
+	/**
+	 * publishDeadlineEvent() without a title fails soft without touching the
+	 * container; a throwing backend is logged and fails soft too.
+	 *
+	 * @return void
+	 */
+	public function testPublishDeadlineEventFailsSoft(): void {
+		self::assertSame(
+			['eventUri' => null, 'eventLinkStatus' => 'failed'],
+			$this->bridge->publishDeadlineEvent(obligation: ['dueDate' => '2026-05-01'])
+		);
+
+		$backend = new class {
+
+			/**
+			 * Always fail.
+			 *
+			 * @param string $name Object name.
+			 * @param string $calendarData Payload.
+			 *
+			 * @return void
+			 */
+			public function createFromString(string $name, string $calendarData): void {
+				throw new \RuntimeException('calendar down');
+			}//end createFromString()
+		};
+		$this->container->method('has')->willReturn(true);
+		$this->container->method('get')->willReturn($backend);
+		$this->logger->expects(self::once())->method('error')->with(
+			'ObligationTaskBridge: deadline VEVENT publication failed — degrading fail-soft',
+			['exception' => 'calendar down']
+		);
+
+		self::assertSame(
+			['eventUri' => null, 'eventLinkStatus' => 'failed'],
+			$this->bridge->publishDeadlineEvent(obligation: ['id' => 'o-1', 'title' => 'T', 'dueDate' => '2026-05-01'])
+		);
+	}//end testPublishDeadlineEventFailsSoft()
+
+	/**
+	 * The configured register slug is used, non-array rows are skipped, and a
+	 * throwing store is logged and treated as empty.
+	 *
+	 * @return void
+	 */
+	public function testListOpenObligationDeadlinesUsesConfiguredRegister(): void {
+		$appConfig = new class {
+
+			/**
+			 * Answer the register setting.
+			 *
+			 * @param string $app App id.
+			 * @param string $key Key.
+			 * @param string $default Default.
+			 *
+			 * @return string
+			 */
+			public function getValueString(string $app, string $key, string $default): string {
+				return 'custom-reg';
+			}//end getValueString()
+		};
+		$this->container->method('get')->with('OCP\\IAppConfig')->willReturn($appConfig);
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->expects(self::once())->method('setRegister')->with('custom-reg')->willReturnSelf();
+		$objectService->method('setSchema')->with('ContractObligation')->willReturnSelf();
+		$objectService->method('findAll')->willReturn(['scalar-row', ['id' => 'o-2', 'title' => 'T', 'dueDate' => '2026-05-01', 'status' => 'overdue']]);
+		$bridge = new ObligationTaskBridge(container: $this->container, logger: $this->logger, objectService: $objectService);
+
+		$deadlines = $bridge->listOpenObligationDeadlines();
+
+		self::assertSame(
+			[['uid' => 'contract:o-2', 'category' => 'contract', 'summary' => 'T', 'dueDate' => '2026-05-01', 'source' => 'contract', 'objectId' => 'o-2']],
+			$deadlines
+		);
+	}//end testListOpenObligationDeadlinesUsesConfiguredRegister()
+
+	/**
+	 * A store that throws mid-query yields [] and a debug log.
+	 *
+	 * @return void
+	 */
+	public function testListOpenObligationDeadlinesSwallowsStoreFailure(): void {
+		$this->container->method('get')->willThrowException(new \RuntimeException('no config'));
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willThrowException(new \RuntimeException('store down'));
+		$messages = [];
+		$this->logger->method('debug')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$messages): void {
+				$messages[] = $message;
+			}
+		);
+		$bridge = new ObligationTaskBridge(container: $this->container, logger: $this->logger, objectService: $objectService);
+
+		self::assertSame([], $bridge->listOpenObligationDeadlines());
+		self::assertSame(
+			[
+				'ObligationTaskBridge: app config unavailable — defaulting register slug',
+				'ObligationTaskBridge: ContractObligation read unavailable — treating as empty',
+			],
+			$messages
+		);
+	}//end testListOpenObligationDeadlinesSwallowsStoreFailure()
 }//end class

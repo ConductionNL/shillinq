@@ -82,18 +82,14 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax quarterly statement SP
 		await expect(page).toHaveTitle(/shillinq/i, { timeout: 15_000 })
 	})
 
-	test('Vpb settings — mounts on /bookkeeping/vpb/settings (REQ-VPB-014, REQ-VPB-015)', async ({
+	test('Vpb settings live on the admin page Corporate tax tab (ADR-079, change admin-settings-tabs)', async ({
 		page,
 	}) => {
-		// The settings page hosts deadline-template configuration plus the
-		// tax-treatment tag configuration that drives the untagged-posting
-		// warning on the quarterly report. Smoke: route resolves, SPA
-		// stays mounted under /apps/shillinq.
-		await page.goto(APP + '/bookkeeping/vpb/settings')
-		await page.waitForLoadState('domcontentloaded')
-		await dismissWizard(page)
-
-		expect(page.url()).toContain('/apps/shillinq')
-		await expect(page).toHaveTitle(/shillinq/i, { timeout: 15_000 })
+		// The in-app Vpb settings page is retired: the deadline reminder days
+		// are set on /settings/admin/shillinq#vpb, and the old route no longer
+		// names a page.
+		await page.goto('/index.php/settings/admin/shillinq#vpb')
+		await expect(page.getByTestId('admin-section-vpb')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByLabel('Reminder days before a deadline')).toBeVisible()
 	})
 })

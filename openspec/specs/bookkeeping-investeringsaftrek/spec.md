@@ -16,8 +16,6 @@ This specification defines the requirements for bookkeeping investeringsaftrek i
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: investeringsaftrek — not browser-testable
-
 
 ### REQ-INV-001: Asset categorisation at capitalisation
 
@@ -71,6 +69,7 @@ system SHALL provide a search UI keyed on omschrijving + category, and
 surface the most recent 3 years of lijsten for late filings.
 
 #### Scenario: Code resolved against opdrachtverlening year, not filing year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a code "251701" on Energielijst 2024 but REMOVED from
   Energielijst 2026
@@ -137,6 +136,7 @@ system SHALL show the marginal effect ("Deze investering verhoogt uw KIA
 met EUR 1.250") in the asset detail view.
 
 #### Scenario: Marginal KIA effect calculation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** current `kiaJaartotaal: EUR 65.000` and a new EUR 50k asset
 - **WHEN** the system recalculates KIA
@@ -207,6 +207,7 @@ This report SHALL be exportable as PDF and as XBRL-fragments suitable for
 inclusion in the SBR Vpb-aangifte rendered by `bookkeeping-vpb-corporate-tax`.
 
 #### Scenario: Bijlage Investeringsaftrek produced at boekjaarafsluiting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a boekjaar containing KIA, EIA, MIA and Vamil claims plus open RvO-beschikkingen
 - **WHEN** the boekjaar is closed
@@ -229,6 +230,7 @@ verliesverrekening across years. The system SHALL:
   foregone amount is lost.
 
 #### Scenario: Vrijwillige verlaging recorded with rationale
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an EIA-claim with a legal entitlement of EUR 20.000
 - **WHEN** the entrepreneur voluntarily reduces the claimed amount to EUR 12.000 with a rationale
@@ -258,6 +260,7 @@ The bijtelling is capped on a per-scheme basis: er kan nooit meer worden
 teruggepakt dan oorspronkelijk is afgetrokken.
 
 #### Scenario: Desinvesteringsbijtelling on early disposal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an asset with EIA-aftrek 40% × EUR 50.000 = EUR 20.000,
   claimed in 2026
@@ -304,6 +307,58 @@ NV COS 4400N (overeengekomen specifieke werkzaamheden).
 - **GIVEN** a claim with a filed melding, an RvO-beschikking PDF, and a subsequent bezwaar
 - **WHEN** the auditor opens the claim's audit trail
 - **THEN** the system SHALL show the original melding, RvO-beschikking, afwijzingsgrond, bezwaar and finale uitspraak on one screen, each immutably logged with timestamp, user and full request/response payload
+
+### Requirement: An activated fixed asset gets its deduction eligibility (REQ-IDC-001)
+
+When a fixed asset becomes active, the app SHALL record for it whether it
+qualifies for KIA, EIA, MIA and Vamil, with the reason for each, and SHALL
+keep an override a bookkeeper has set.
+
+#### Scenario: A bookkeeper activates a delivery van
+
+- GIVEN a bookkeeper at Bakkerij De Korenaar with a fixed asset "Bestelbus" of EUR 32,000 acquired 2026-03-01
+- WHEN they activate the asset
+- THEN the asset's investment deduction tab shows KIA eligible with its reason
+- AND EIA, MIA and Vamil not eligible with the reason that no list code matched
+
+#### Scenario: An override survives a later change
+
+- GIVEN an asset whose KIA flag a bookkeeper overrode to not eligible with reason "privé gebruik"
+- WHEN the asset is updated again
+- THEN the KIA flag stays not eligible with that reason
+
+### Requirement: A year's deduction is calculated per scheme (REQ-IDC-002)
+
+The app SHALL calculate the investment deduction for a year per scheme from
+the eligible assets acquired in that year and the tables of that year,
+SHALL write them as draft claims without changing a claim already used in a
+tax return, and SHALL refuse a year for which no tables are loaded.
+
+#### Scenario: A bookkeeper calculates 2026
+
+- GIVEN KIA-eligible assets acquired in 2026 totalling EUR 64,000 and the 2026 KIA tiers
+- WHEN the bookkeeper chooses recalculate on the investment deductions page for 2026
+- THEN a draft KIA claim shows the deduction the 2026 tiers give for EUR 64,000
+- AND the heat pump has an EIA claim at its list percentage
+
+#### Scenario: A year without tables
+
+- GIVEN no KIA tiers are loaded for 2027
+- WHEN the bookkeeper recalculates 2027
+- THEN the app refuses and names the missing KIA tiers for 2027
+
+### Requirement: The deductions are visible per year (REQ-IDC-003)
+
+The app SHALL show a page listing the claims of a year with the total per
+scheme, reachable from the tax menu, and the notification deadline for an
+EIA or MIA asset.
+
+#### Scenario: A bookkeeper prepares the tax return
+
+- GIVEN calculated claims for 2026
+- WHEN the bookkeeper opens investment deductions from the tax menu
+- THEN the page lists the claims with totals for KIA and EIA
+- AND the heat pump row shows its notification deadline
 
 ## Data Model Additions
 

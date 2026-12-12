@@ -34,7 +34,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use DateTimeZone;
 use OCA\Shillinq\Controller\TimelineDeadLetterController;
 use OCA\Shillinq\BackgroundJob\PipelinqTimelineRetryJob;
-use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Service\RegisterLocation;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJobList;
@@ -42,6 +42,7 @@ use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Verifies the dead-letter dashboard endpoints.
@@ -131,7 +132,9 @@ final class TimelineDeadLetterControllerTest extends TestCase {
 			 *
 			 * @return array<string, mixed>
 			 */
-			public function saveObject(array $object, ?string $register = null, ?string $schema = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$effectiveSchema = ($schema ?? (string)$this->schema);
 				$id = (string)($object['id'] ?? ('row-' . count($this->store[$effectiveSchema] ?? [])));
 				$object['id'] = $id;
@@ -190,10 +193,10 @@ final class TimelineDeadLetterControllerTest extends TestCase {
 	/**
 	 * Settings stub with OR available.
 	 *
-	 * @return SettingsService
+	 * @return RegisterLocation
 	 */
-	private function settings(): SettingsService {
-		$settings = $this->createMock(SettingsService::class);
+	private function settings(): RegisterLocation {
+		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('isOpenRegisterAvailable')->willReturn(true);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
 
@@ -364,6 +367,49 @@ final class TimelineDeadLetterControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 
 	}//end testRetryUnknownIdReturns404()
+
+	/**
+	 * The id and payload helpers read nothing out of values that carry none,
+	 * and saveDead() keeps the caller's id when the row's own id is empty.
+	 *
+	 * @return void
+	 */
+	public function testHelpersFallBackWhenAValueCarriesNoIdOrPayload(): void {
+		$store = [];
+		$saves = [];
+		$added = [];
+		$objectService = $this->objectService($store, $saves);
+		$controller = $this->controller(objectService: $objectService, jobList: $this->jobList($added));
+		$call = static fn (string $name, mixed ...$args): mixed => (new \ReflectionMethod($controller, $name))->invoke($controller, ...$args);
+
+		self::assertNull($call('extractId', 42));
+		self::assertNull($call('extractId', new class {
+
+			/**
+			 * Empty id.
+			 *
+			 * @return string
+			 */
+			public function getId(): string {
+				return '';
+			}
+		}));
+		self::assertNull($call('toArray', 'scalar'));
+		self::assertNull($call('innerObjectOf', new class {
+
+			/**
+			 * Not an array.
+			 *
+			 * @return string
+			 */
+			public function getObject(): string {
+				return 'nope';
+			}
+		}));
+
+		self::assertSame('dl-9', $call('saveDead', $objectService, 'shillinq', ['id' => ''], 'dl-9'));
+		self::assertSame(['schema' => 'TimelineDeadLetter', 'object' => ['id' => '']], $saves[0]);
+	}//end testHelpersFallBackWhenAValueCarriesNoIdOrPayload()
 
 }//end class
 

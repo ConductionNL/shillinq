@@ -28,10 +28,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Guards the APInvoice match transition with conditional 3-way / 2-way logic.
@@ -62,12 +63,7 @@ class ThreeWayMatchGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		$slug = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($slug === '') {
-			return 'shillinq';
-		}
-
-		return $slug;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -111,8 +107,8 @@ class ThreeWayMatchGuard {
 		}
 
 		// Compare amounts in integer cents within a 1-cent tolerance.
-		$invoiceCents = (int)round(((float)($invoice['grossAmount'] ?? 0)) * 100);
-		$grCents = (int)round(((float)($goodsReceipt['grossAmount'] ?? 0)) * 100);
+		$invoiceCents = Cents::of(amount: ($invoice['grossAmount'] ?? 0));
+		$grCents = Cents::of(amount: ($goodsReceipt['grossAmount'] ?? 0));
 
 		return (abs($invoiceCents - $grCents) <= 1);
 	}//end matches()

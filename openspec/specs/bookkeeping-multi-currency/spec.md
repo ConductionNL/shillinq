@@ -20,9 +20,9 @@ status: done
 ## Purpose
 
 This specification defines the requirements for bookkeeping multi currency in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
+
 ## Requirements
 
-@e2e exclude pending playwright spec: currency balances index/detail pages are declared in src/manifest.d/bookkeeping-multi-currency.json (REQ-MC-005) but no Playwright spec ships in this change; the follow-up Playwright spec for this capability has NOT been written, so nothing covers these scenarios today.
 
 ### REQ-MC-001: Multi-currency bank account management SHALL be declared as `BankAccount.primaryCurrency` extension + `CurrencyBalance` register
 
@@ -335,7 +335,6 @@ produces a material revaluation movement per REQ-MC-006.
   orchestrator or "specific service" as the posting actor; this change
   attributes to the specific service that computed the revaluation)
 
-@e2e exclude pure backend: FX revaluation posting is nightly soft-close orchestration logic with no operator-facing UI in this change — not browser-testable; covered by PHPUnit (`tests/Unit/Service/Treasury/FxRevaluationServiceTest.php`, `tests/Unit/Service/SoftCloseExecutorTest.php`).
 
 ### Requirement: REQ-MC-010: Settlement of a foreign-currency AR invoice MUST post the realised FX gain/loss as a balanced GL entry
 
@@ -372,7 +371,60 @@ never conflate.
 - **WHEN** it settles
 - **THEN** no `GLTransaction` and no `RealisedFxPosting` are written, the settlement still succeeds, and the reason is reported
 
-@e2e exclude pure backend/ledger: realised-FX settlement posting is schema + service + balanced GL behaviour exercised by PHPUnit (`tests/Unit/Service/Treasury/RealisedFxSettlementServiceTest.php`) — not browser-testable.
+
+### Requirement: A foreign-currency line is booked at the rate of its date (REQ-BFX-001)
+
+When a transaction posts, every line whose currency differs from the
+administration's base currency SHALL be booked at the newest `FxRate` for
+that currency pair dated on or before the booking date. The posted
+`GLLine` SHALL carry the transaction amount and currency, the base amount
+and currency, the rate, its source and its date. An administration-scoped
+rate SHALL win over a shared one on the same date.
+
+#### Scenario: A bookkeeper posts a USD supplier invoice on a Sunday
+
+- GIVEN a USD to EUR rate of 0.9150 dated Friday 2026-09-25 and no later one
+- WHEN a bookkeeper posts a journal entry dated Sunday 2026-09-27 for USD 1,000.00
+- THEN the general ledger detail page shows the line at EUR 915.00 with rate 0.9150, source manual and rate date 2026-09-25
+
+### Requirement: No foreign-currency line posts without a usable rate (REQ-BFX-002)
+
+The posting SHALL be refused when no rate exists for the currency pair on
+or before the booking date, or when the newest one is older than the
+configured maximum age (five calendar days by default). The refusal MUST
+name the currency pair and the booking date and point to the FX rates page.
+
+#### Scenario: A GBP entry with a stale rate is refused
+
+- GIVEN the newest GBP to EUR rate is dated 2026-09-18
+- WHEN the bookkeeper posts a GBP entry dated 2026-09-27
+- THEN the post is refused with a message naming GBP to EUR and 2026-09-27
+- AND the entry stays unposted
+
+### Requirement: A rate typed on the entry wins and is recorded as manual (REQ-BFX-003)
+
+A journal entry line SHALL accept a rate and a reason. A line with a typed
+rate SHALL be booked at that rate with source manual, and a typed rate
+without a reason MUST be refused.
+
+#### Scenario: A bookkeeper books at the rate agreed with the bank
+
+- GIVEN a journal entry line of USD 20,000.00 with typed rate 0.9102 and reason Termijncontract ING 2026-114
+- WHEN the entry posts
+- THEN the ledger line shows EUR 18,204.00, rate 0.9102 and source manual
+
+### Requirement: The FX rates page says where rates come from (REQ-BFX-004)
+
+The FX rates page SHALL state whether rates arrive from the rates feed or
+are entered by hand, and SHALL show the date of the newest rate per
+currency pair.
+
+#### Scenario: A controller sees that rates are manual
+
+- GIVEN the rates feed is not connected
+- WHEN a controller opens the FX rates page
+- THEN it states that rates are entered by hand
+- AND it lists USD to EUR with newest date 2026-09-25
 
 ## Summary
 

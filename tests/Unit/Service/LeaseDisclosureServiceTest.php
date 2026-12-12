@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Service\LeaseAmortizationCalculator;
 use OCA\Shillinq\Service\LeaseDisclosureService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -131,7 +132,13 @@ final class LeaseDisclosureServiceTest extends TestCase {
 				return array_values(
 					array_filter(
 						$this->leases,
-						static fn (array $lease): bool => ($lease['administrationId'] ?? null) === $admin
+						static function (array|ObjectEntity $lease) use ($admin): bool {
+							if ($lease instanceof ObjectEntity) {
+								$lease = (array)$lease->getObject();
+							}
+
+							return ($lease['administrationId'] ?? null) === $admin;
+						}
 					)
 				);
 			}//end findAll()
@@ -189,6 +196,39 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertEqualsWithDelta(4.0, $table['weightedAverageIbrByClass']['vehicle'], 0.01);
 
 	}//end testAggregatesCapitalisedLease()
+
+	/**
+	 * findAll() hands back ObjectEntity rows: an active lease as an entity counts
+	 * like an array row. The filter kept arrays only, so a closed period's table
+	 * came out empty.
+	 *
+	 * @spec openspec/specs/bookkeeping-lease-disclosures/spec.md
+	 *
+	 * @return void
+	 */
+	public function testActiveLeaseAsObjectEntityCounts(): void {
+		$entity = new ObjectEntity();
+		$entity->setUuid('lease-entity-1');
+		$entity->setObject(
+			[
+				'assetClass' => 'vehicle',
+				'status' => 'active',
+				'classification' => 'IFRS16-capitalised',
+				'nonCancellableTermMonths' => 36,
+				'paymentFrequency' => 'monthly',
+				'paymentTiming' => 'in-arrears',
+				'basePaymentAmount' => 1000.0,
+				'ibrPercent' => 4.0,
+				'administrationId' => 'adm-e',
+				'extensionOptions' => [],
+			]
+		);
+
+		$table = $this->buildService([$entity])->generateForPeriod('adm-e', '2026');
+
+		self::assertEqualsWithDelta(36000.0, array_sum($table['maturityAnalysis']), 1.0);
+		self::assertEqualsWithDelta(12000.0, $table['maturityAnalysis']['lt1y'], 1.0);
+	}//end testActiveLeaseAsObjectEntityCounts()
 
 	/**
 	 * Exempt leases contribute straight-line expense, no RoU / liability (REQ-LE-003).
@@ -438,4 +478,167 @@ final class LeaseDisclosureServiceTest extends TestCase {
 		self::assertSame(1500.0, $payload['facts']['ifrs-full:InterestExpenseOnLeaseLiabilities']);
 
 	}//end testExportToXbrlSkeletonShape()
+
+	/**
+	 * Every export of a full, a sparse and an empty disclosure.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function exportGrid(): array {
+		$service = $this->buildService([]);
+		$full = [
+			'fiscalPeriod' => '2026 Q1 <draft>',
+			'administrationId' => 'adm-1',
+			'materializedAtPeriodClose' => 1,
+			'closingRouByClass' => ['vehicles' => 1234.5, 'real-estate' => '10', 'it, "equip"' => null],
+			'maturityAnalysis' => ['lt1y' => 100, 'gt5y' => 0],
+			'weightedAverageIbrByClass' => ['vehicles' => 4.25],
+			'totalRouAsset' => '99.9',
+			'totalRouAdditionsInPeriod' => 5,
+			'totalRouDisposalsInPeriod' => null,
+			'totalLeaseLiabilityCurrent' => 12.345,
+			'totalLeaseLiabilityNoncurrent' => '7',
+			'totalInterestExpense' => 1,
+			'totalShortTermLeaseExpense' => 2,
+			'totalVariableLeaseExpense' => 3,
+			'qualitativeNarrative' => "Line one & two\nLine \"three\"",
+		];
+		$sparse = ['fiscalPeriod' => '', 'materializedAtPeriodClose' => '0', 'qualitativeNarrative' => '', 'totalLowValueLeaseExpense' => 4];
+		$out = [];
+		foreach (['full' => $full, 'sparse' => $sparse, 'empty' => []] as $label => $disclosure) {
+			$out[$label] = [
+				'csv' => $service->exportToCSV($disclosure),
+				'html.en' => $service->exportDisclosureNoteToHtml($disclosure),
+				'html.nl' => $service->exportDisclosureNoteToHtml($disclosure, 'nl'),
+				'html.fr' => $service->exportDisclosureNoteToHtml($disclosure, 'fr'),
+				'pdf.nl' => $service->exportDisclosureNoteToPDF($disclosure, 'nl'),
+				'pdf.de' => $service->exportDisclosureNoteToPDF($disclosure, 'de'),
+				'xbrl' => $service->exportToXBRL($disclosure),
+			];
+		}
+
+		return $out;
+
+	}//end exportGrid()
+
+	/**
+	 * Pin every export against the golden fixture.
+	 *
+	 * @return void
+	 */
+	public function testExportsMatchTheGolden(): void {
+		$golden = (string)file_get_contents(__DIR__ . '/fixtures/lease-disclosure-exports-golden.json');
+		self::assertSame($golden, json_encode($this->exportGrid(), (JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_PRESERVE_ZERO_FRACTION)) . "\n");
+
+	}//end testExportsMatchTheGolden()
+
+	/**
+	 * Build the service over a mocked ObjectService.
+	 *
+	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface&MockObject $objectService The mock.
+	 * @param LoggerInterface|null                                           $logger        Optional logger.
+	 *
+	 * @return LeaseDisclosureService
+	 */
+	private function serviceOver(\OCA\OpenRegister\Contract\ObjectServiceInterface&MockObject $objectService, ?LoggerInterface $logger = null): LeaseDisclosureService {
+		return new LeaseDisclosureService(
+			appConfig: $this->appConfig,
+			calculator: new LeaseAmortizationCalculator(),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
+			objectService: $objectService,
+		);
+
+	}//end serviceOver()
+
+	/**
+	 * A failed lease read is logged and yields an empty disclosure rather
+	 * than an exception; scalar rows are dropped.
+	 *
+	 * @return void
+	 */
+	public function testReadFailureYieldsAnEmptyDisclosure(): void {
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->method('findAll')->willThrowException(new \RuntimeException('or down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')
+			->with('LeaseDisclosureService: failed to read leases for disclosure', ['administrationId' => 'adm-1', 'exception' => 'or down']);
+
+		$table = $this->serviceOver($objectService, $logger)->generateForPeriod('adm-1', '2026');
+
+		self::assertSame(0.0, array_sum($table['maturityAnalysis']));
+		self::assertSame(0.0, $table['totalLeaseLiabilityCurrent']);
+
+		$scalarRows = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$scalarRows->method('setRegister')->willReturnSelf();
+		$scalarRows->method('setSchema')->willReturnSelf();
+		$scalarRows->method('findAll')->willReturn(['not-a-row', 42]);
+		self::assertSame(0.0, array_sum($this->serviceOver($scalarRows)->generateForPeriod('adm-1', '2026')['maturityAnalysis']));
+
+	}//end testReadFailureYieldsAnEmptyDisclosure()
+
+	/**
+	 * Re-materialising a period reuses the id of the table stored for exactly
+	 * that administration and period (an entity row), skipping other rows.
+	 *
+	 * @return void
+	 */
+	public function testMaterialiseReplacesTheStoredTableOfThatPeriod(): void {
+		$stored = new class implements \JsonSerializable {
+			public function jsonSerialize(): array {
+				return ['@self' => ['id' => 'tbl-2026'], 'administrationId' => 'adm-1', 'fiscalPeriod' => '2026'];
+			}
+		};
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->method('findAll')->willReturnCallback(
+			static fn (array $params): array => isset($params['filters']['fiscalPeriod']) === true
+				? [['id' => 'tbl-other', 'administrationId' => 'adm-1', 'fiscalPeriod' => '2025'], 'junk', $stored]
+				: []
+		);
+		$objectService->expects(self::once())->method('saveObject')
+			->with(
+				self::callback(static fn (array $table): bool => $table['id'] === 'tbl-2026' && $table['fiscalPeriod'] === '2026'),
+				self::callback(static fn ($options): bool => $options->uuid === 'tbl-2026')
+			);
+
+		$table = $this->serviceOver($objectService)->materialiseForPeriod('adm-1', '2026');
+
+		self::assertSame('tbl-2026', $table['id']);
+		self::assertArrayHasKey('generatedAt', $table);
+
+	}//end testMaterialiseReplacesTheStoredTableOfThatPeriod()
+
+	/**
+	 * A lease with an unknown asset class counts under `other`, and a lease
+	 * that is neither capitalised nor exempt contributes nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored(): void {
+		$base = [
+			'status' => 'active',
+			'nonCancellableTermMonths' => 12,
+			'paymentFrequency' => 'monthly',
+			'paymentTiming' => 'in-arrears',
+			'basePaymentAmount' => 100.0,
+			'ibrPercent' => 5.0,
+			'extensionOptions' => [],
+		];
+		$service = $this->buildService([]);
+
+		$figures = $service->aggregateFromLeases(
+			[
+				$base + ['assetClass' => 'spaceship', 'classification' => 'IFRS16-capitalised'],
+				$base + ['assetClass' => 'vehicle', 'classification' => 'pending'],
+			]
+		);
+
+		self::assertEqualsWithDelta(5.0, $figures['weightedAverageIbrByClass']['other'], 0.01);
+		self::assertEqualsWithDelta(1200.0, array_sum($figures['maturityAnalysis']), 1.0);
+		self::assertSame(0.0, $figures['weightedAverageIbrByClass']['vehicle']);
+
+	}//end testUnknownClassFallsBackToOtherAndUnclassifiedLeasesAreIgnored()
 }//end class

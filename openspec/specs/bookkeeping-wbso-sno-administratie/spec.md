@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping wbso sno administrat
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: WBSO SNO admin — not browser-testable
 
 
 ### REQ-WBSO-001: The system SHALL declare an `SoProject` register for S&O-projecten with an RvO link
@@ -34,6 +33,7 @@ to `CostCenter` from T4-base), `status` (enum
 register — no PHP S&O service.
 
 #### Scenario: A toegekend S&O-project is registered
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an MKB with an RvO S&O-certificaat 2026/0001
 - **WHEN** an `SoProject` with `rvoProjectNummer: '2026/0001'`,
@@ -58,6 +58,7 @@ user OR to a `Detachering` record from REQ-DPA-002), `weekISO`
 ADR-022 on the `goedgekeurd` transition.
 
 #### Scenario: An uren-staat must be goedgekeurd before being afgesloten
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `SoUrenStaat` in `state: 'draft'`
 - **WHEN** an operator attempts the `afgesloten` transition
@@ -77,6 +78,7 @@ from an `x-openregister-aggregations` block that sums
 project. Per ADR-031, no PHP mededeling renderer.
 
 #### Scenario: Mededeling 2026-Q1 sums all goedgekeurde uren
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** 3 S&O-projecten with goedgekeurde uren-staten across
   weeks `2026-W01..W13`
@@ -95,6 +97,7 @@ hours data. Templates MUST follow RvO-conform layout; rendering
 MUST go through docudesk; no app-local renderer.
 
 #### Scenario: Jaarrapport bundles all four kwartaalmededelingen
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** four submitted kwartaalmededelingen for 2026
 - **WHEN** the jaarrapport 2026 is rendered
@@ -112,6 +115,7 @@ docudesk template output-channel declaration. No
 `lib/Service/RvoSubmissieClient.php`.
 
 #### Scenario: Mededeling upload flows via openconnector
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a generated docudesk mededeling document
 - **WHEN** the operator triggers the upload
@@ -131,6 +135,7 @@ for regular S&O and 40% for starters). The afdracht is a
 show both values for reconciliation.
 
 #### Scenario: Projected and RvO mededeling appear side by side in the hours detail view
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Q1 with €40 000 projected afdracht and an RvO
   mededeling returning €38 500
@@ -154,3 +159,29 @@ ADR-024 Tier-4, no bespoke Vue files.
 - **THEN** the four WBSO sub-pages MUST appear.
 - **WHEN** the flag is OFF
 - **THEN** the menu MUST NOT render.
+
+### REQ-WBSO-008: The Bookkeeping Transactions and Documents lists SHALL read the ledger and the financial documents
+
+`GET /api/v1/transactions` MUST list the administration's `GLTransaction`
+rows (number, journal type, posting date, description, the sum of the
+debit `GLLine` amounts, state) and `GET /api/v1/documents` the
+administration's quotes, invoices, payment requests and payouts in the row
+shape of the financial-documents panel. Neither reads a schema the register
+does not declare, and neither offers a write: postings go through the
+ledger and documents are issued in their own pages.
+
+#### Scenario: The transactions list shows a posted ledger entry
+
+- **GIVEN** a posted `GLTransaction` `MEM-2026-0007` dated 2026-03-31 with
+  debit lines of 100.00 and 25.50
+- **WHEN** a bookkeeper of that administration opens Bookkeeping > Transactions
+- **THEN** the row reads `MEM-2026-0007`, 2026-03-31, amount 125.50, status
+  posted
+- **AND** the page offers no create button.
+
+#### Scenario: The documents list shows an issued invoice
+
+- **GIVEN** an `ARInvoice` `INV-2026-0042` issued 2026-04-02
+- **WHEN** the caller filters Bookkeeping > Documents on type `invoice`
+- **THEN** the invoice is listed with its number, date and status and links
+  to its page.

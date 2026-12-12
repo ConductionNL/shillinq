@@ -16,7 +16,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/abstract-order-primitive/specs/order-primitive/spec.md
+ * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -29,7 +29,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Command;
 
 use OCA\Shillinq\Command\OrdersAuditCommand;
-use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Service\RegisterLocation;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -43,9 +43,9 @@ class OrdersAuditCommandTest extends TestCase {
 	/**
 	 * Settings service mock.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var RegisterLocation&MockObject
 	 */
-	private SettingsService&MockObject $settingsService;
+	private RegisterLocation&MockObject $settingsService;
 
 	/**
 	 * Container mock.
@@ -59,7 +59,7 @@ class OrdersAuditCommandTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->settingsService = $this->createMock(RegisterLocation::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->settingsService->method('getRegisterSlug')->willReturn('shillinq');
 
@@ -217,4 +217,43 @@ class OrdersAuditCommandTest extends TestCase {
 		self::assertSame(0, $exitCode);
 
 	}//end testPassesOnFreshTenantWithNoSourceRows()
+
+	/**
+	 * An Order read that fails counts as no migrated Orders, so the audit fails
+	 * rather than crashing.
+	 */
+	public function testAFailingOrderReadCountsAsNoneMigrated(): void {
+		$fakeOs = new class {
+			private string $schema = '';
+
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}
+
+			/**
+			 * @param array<string,mixed> $params
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params): array {
+				if ($this->schema === 'OrderPrimitive') {
+					throw new \RuntimeException('index offline');
+				}
+
+				return ((int)($params['offset'] ?? 0) === 0 && $this->schema === 'Subsidie') ? [['id' => 's1']] : [];
+			}
+		};
+		$this->container->method('get')->willReturn($fakeOs);
+
+		$tester = new CommandTester(new OrdersAuditCommand($this->settingsService, $this->container));
+
+		self::assertSame(1, $tester->execute([]));
+		self::assertMatchesRegularExpression('/Subsidie.*1.*0.*MISMATCH/', $tester->getDisplay());
+
+	}//end testAFailingOrderReadCountsAsNoneMigrated()
 }//end class

@@ -228,4 +228,102 @@ final class ChartOfAccountsCandidateServiceTest extends TestCase {
 		self::assertSame([], $service->activeCandidates(administrationId: 'adm-1'));
 
 	}//end testDegradesGracefullyWhenOrUnavailable()
-}//end class
+
+	/**
+	 * Pin the scoped query and the candidates over every row shape; and that
+	 * an empty administration reads nothing.
+	 *
+	 * @return void
+	 */
+	public function testScopedQueryAndCandidatesAreExact(): void {
+		$queries = [];
+		$store = new class($queries) {
+			public function __construct(private array &$queries) {
+			}
+
+			public function setRegister(string $register): self {
+				$this->queries[] = ['register', $register];
+				return $this;
+			}
+
+			public function setSchema(string $schema): self {
+				$this->queries[] = ['schema', $schema];
+				return $this;
+			}
+
+			public function findAll(array $config): array {
+				$this->queries[] = ['find', $config];
+				return [['accountNumber' => ' 4000 ', 'name' => 'Kosten'], ['accountNumber' => '8000'], ['accountNumber' => ' '], 'scalar', ['name' => 'no code'], ['accountNumber' => 1300, 'name' => null]];
+			}
+		};
+		$container = $this->createMock(\Psr\Container\ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+		$config = $this->createMock(\OCP\IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$service = new ChartOfAccountsCandidateService($container, $config, $this->createMock(\Psr\Log\LoggerInterface::class));
+
+		self::assertSame([], $service->activeCandidates(''));
+		self::assertSame([], $queries);
+		self::assertSame(
+			[['code' => '4000', 'label' => 'Kosten'], ['code' => '8000', 'label' => null], ['code' => '1300', 'label' => null]],
+			$service->activeCandidates('adm-1')
+		);
+		self::assertSame(
+			[['register', 'shillinq'], ['schema', 'Account'], ['find', ['filters' => ['administrationId' => 'adm-1', 'lifecycleState' => 'active'], 'limit' => 200]]],
+			$queries
+		);
+
+	}//end testScopedQueryAndCandidatesAreExact()
+
+	/**
+	 * A findAll() that answers something other than a list yields no candidates.
+	 *
+	 * @return void
+	 */
+	public function testANonListResultYieldsNoCandidates(): void {
+		$stub = new class {
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			/**
+			 * A non-list answer.
+			 *
+			 * @param array<string,mixed> $config Query.
+			 *
+			 * @return null
+			 */
+			public function findAll(array $config): mixed {
+				return null;
+			}
+		};
+		$this->container->method('get')->willReturn($stub);
+
+		$service = new ChartOfAccountsCandidateService(
+			container: $this->container,
+			appConfig: $this->appConfig,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		self::assertSame([], $service->activeCandidates(administrationId: 'adm-1'));
+
+	}//end testANonListResultYieldsNoCandidates()
+}

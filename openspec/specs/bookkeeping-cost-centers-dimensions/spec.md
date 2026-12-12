@@ -13,11 +13,10 @@ status: done
 
 This specification defines the requirements for bookkeeping cost centers dimensions in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: dimension registers, allocation rules and roll-up aggregation are schema + OR-relation-engine behaviour — not browser-testable
 
 ## Requirements
 
-### REQ-CC-001: The system SHALL store analytical dimensions as OpenRegister-managed registers declared in the app manifest
+### Requirement: REQ-CC-001: The system SHALL store analytical dimensions as OpenRegister-managed registers declared in the app manifest
 
 The system SHALL satisfy this requirement: The system SHALL store analytical dimensions as OpenRegister-managed registers declared in the app manifest.
 
@@ -32,6 +31,7 @@ PHP layer (per ADR-022 — consume OR's register abstraction rather
 than write a parallel dimension table).
 
 #### Scenario: Reviewer confirms no parallel dimension table
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -49,7 +49,7 @@ than write a parallel dimension table).
   form alongside the built-in cost-center and kostendrager
   dimensions, with no shillinq PHP edits.
 
-### REQ-CC-002: The `CostCenter` schema SHALL declare a fixed minimum field set with hierarchy
+### Requirement: REQ-CC-002: The `CostCenter` schema SHALL declare a fixed minimum field set with hierarchy
 
 The system SHALL satisfy this requirement: The `CostCenter` schema SHALL declare a fixed minimum field set with hierarchy.
 
@@ -68,6 +68,7 @@ distinction is semantic (per Dutch GAAP and accounting practice)
 and surfaces in the UI labels.
 
 #### Scenario: A cost-center hierarchy resolves via OR's relation engine
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** cost-center `KC-100 Sales` and child `KC-110 Sales NL`
 - **WHEN** the child's `parentCode` is set to `KC-100`
@@ -75,7 +76,7 @@ and surfaces in the UI labels.
   **AND** the segment P&L (per REQ-CC-005) MUST roll child amounts
   up to the parent.
 
-### REQ-CC-003: The `GLLine` schema SHALL carry optional dimension references additively
+### Requirement: REQ-CC-003: The `GLLine` schema SHALL carry optional dimension references additively
 
 The T1 `GLLine` schema MUST be extended additively with the
 following optional fields (the T1 `costCenter` field is the
@@ -95,19 +96,21 @@ register). Validation is declared via OR's relation engine, not
 written in PHP.
 
 #### Scenario: A line referencing a non-existent custom dimension key fails validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no `Campaign` register is registered
 - **WHEN** a `GLLine` is saved with `dimensions: {"campaign": "SUMMER2026"}`
 - **THEN** the save MUST fail with an "unknown dimension key" error.
 
 #### Scenario: A line referencing a missing dimension value fails validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `Campaign` register is registered but contains no
   record with `code: "SUMMER2026"`
 - **WHEN** a `GLLine` is saved with `dimensions: {"campaign": "SUMMER2026"}`
 - **THEN** the save MUST fail with an "unknown dimension value" error.
 
-### REQ-CC-004: Cost allocation rules SHALL be declared as schema metadata per ADR-031, not authored as service classes
+### Requirement: REQ-CC-004: Cost allocation rules SHALL be declared as schema metadata per ADR-031, not authored as service classes
 
 The system SHALL satisfy this requirement: Cost allocation rules SHALL be declared as schema metadata per ADR-031, not authored as service classes.
 
@@ -134,6 +137,7 @@ an OR `ScheduledWorkflow` evaluates the rule on its cadence (per
 ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
 
 #### Scenario: Reviewer confirms no allocation service
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -142,6 +146,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   declared.
 
 #### Scenario: A fixed-percentage rule fails validation when targets do not sum to 100
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `AllocationRule` schema
 - **WHEN** a rule is saved with `driver: fixed-percentage` and
@@ -150,6 +155,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   error.
 
 #### Scenario: A per-posting rule splits a line on post
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an active `AllocationRule` matching source account
   `4900` with `driver: fixed-percentage`, targets
@@ -160,7 +166,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   cost-center-tagged lines splitting €500/€500, keeping the
   transaction balanced.
 
-### REQ-CC-005: The system SHALL expose a segment P&L derived from dimension-tagged GL lines via `x-openregister-aggregations`
+### Requirement: REQ-CC-005: The system SHALL expose a segment P&L derived from dimension-tagged GL lines via `x-openregister-aggregations`
 
 The system SHALL satisfy this requirement: The system SHALL expose a segment P&L derived from dimension-tagged GL lines via `x-openregister-aggregations`.
 
@@ -181,6 +187,7 @@ No PHP `SegmentReportService.getByDimension()` aggregates from
 ledger lines — the aggregation is declarative.
 
 #### Scenario: Aggregation rolls dimension amounts up to a parent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** posted lines tagged `KC-110 Sales NL` and `KC-120 Sales BE`
   (both children of `KC-100 Sales`)
@@ -188,7 +195,7 @@ ledger lines — the aggregation is declarative.
 - **THEN** the result MUST include the sum of both children's
   amounts under `KC-100`.
 
-### REQ-CC-006: Cost centers and other dimensions SHALL be reachable through the shillinq manifest navigation
+### Requirement: REQ-CC-006: Cost centers and other dimensions SHALL be reachable through the shillinq manifest navigation
 
 `src/manifest.json` MUST declare navigation entries (under
 `Bookkeeping > Dimensions`) with `type: index` + `type: detail`
@@ -200,6 +207,7 @@ page. All pages MUST be rendered by the generic
 components — no bespoke Vue files (per ADR-024 Tier-4).
 
 #### Scenario: A newly registered custom dimension appears in the nav after manifest reload
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the operator adds a `Campaign` dimension register and
   a corresponding manifest entry
@@ -207,7 +215,7 @@ components — no bespoke Vue files (per ADR-024 Tier-4).
 - **THEN** the `Bookkeeping > Dimensions > Campaign` entry MUST
   appear with no PHP / Vue edits.
 
-### REQ-CC-007: This capability SHALL pre-position `time-per-cost-center` as the data shape WBSO (T4-specialized) will consume
+### Requirement: REQ-CC-007: This capability SHALL pre-position `time-per-cost-center` as the data shape WBSO (T4-specialized) will consume
 
 The fields and aggregations declared here MUST be sufficient for a
 later T4-specialized WBSO capability to derive `hours-per-project`
@@ -219,6 +227,7 @@ per fiscal year. This requirement names a downstream dependency;
 it does not require any WBSO code in this capability.
 
 #### Scenario: A WBSO-style projection query works without changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a hypothetical `TimeEntry` register tagged by
   `projectCode`
@@ -227,3 +236,82 @@ it does not require any WBSO code in this capability.
   `Project.fiscalYearId`
 - **THEN** the join MUST resolve cleanly using the dimension shape
   declared here, with no schema changes required.
+
+### Requirement: An administration keeps posting restrictions (REQ-LBR-004)
+
+Shillinq SHALL provide a `PostingRestriction` schema per administration with
+`accountPattern`, `costCenterCode`, `projectCode`, `reason`, `validFrom`,
+`validTo` and a lifecycle, and a settings page to list, add and retire
+restrictions.
+
+
+#### Scenario: A controller adds a restriction
+
+- GIVEN a controller on the posting restrictions settings page of Gemeente Voorbeeld
+- WHEN they add account pattern 4600, cost centre KP-100, project P-2026-014 with a reason and save
+- THEN the restriction is listed as active with its reason
+
+### Requirement: A blocked combination cannot be posted (REQ-LBR-005)
+
+When a journal entry or a general ledger transaction made by a person is
+posted, the post guard MUST refuse it if a line's account starts with an
+active restriction's `accountPattern` and the line's cost centre and project
+match the restriction's (an empty value on the restriction matches any),
+on the posting date. The refusal SHALL name the restriction's reason.
+
+
+#### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN the active restriction for 4600, KP-100 and P-2026-014
+- WHEN a bookkeeper posts a journal entry with a line on 4600 for cost centre KP-100 and project P-2026-014
+- THEN the post is refused with the reason "Sportakkoord-subsidies lopen via Sociaal Domein, niet via bestuursondersteuning"
+
+#### Scenario: The same line on the allowed cost centre posts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN the same restriction
+- WHEN the line is on cost centre KP-300 Sociaal Domein
+- THEN the entry posts
+
+### Requirement: A ledger line carries a signed amount (REQ-RSR-001)
+
+`GLLine` SHALL declare `signedAmount`, equal to `amount` for a credit line and
+to minus `amount` for a debit line.
+
+#### Scenario: A cost line is negative
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+
+- GIVEN a posted debit line of EUR 3,000 on 4100 Huisvesting
+- WHEN its signed amount is read
+- THEN it is minus EUR 3,000
+
+### Requirement: Only posted profit and loss lines count in a segment result (REQ-RSR-002)
+
+When a transaction posts, each of its lines SHALL be stamped with its
+account class and as counting in results. When a transaction is reversed,
+its lines and the lines of the transaction it reverses SHALL stop counting.
+Segment aggregations MUST include only lines of class `pnl` that count.
+
+#### Scenario: A bank line and a draft are left out
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
+
+
+- GIVEN posted lines for KP-300 of EUR 40,000 credit on 8200, EUR 25,000 debit on 4000, EUR 3,000 debit on 4100 and EUR 40,000 debit on bank account 1100, and a draft line of EUR 5,000 debit on 4000
+- WHEN the segment result for KP-300 in September 2026 is read
+- THEN it is EUR 12,000
+
+### Requirement: The segment dashboard shows revenue, costs and result (REQ-RSR-003)
+
+The segment dashboard SHALL show, per segment of the chosen type (cost
+centre, cost object, project, analytical dimension) and for the chosen
+period, the revenue, the costs and the result.
+
+#### Scenario: A manager reads Sociaal Domein's September
+
+- @e2e tests/e2e/reporting-segment-results.spec.ts
+
+- GIVEN a manager on the segment P&L dashboard with segment type cost centre and period September 2026
+- WHEN the table loads
+- THEN the row for KP-300 Sociaal Domein shows revenue EUR 40,000, costs EUR 28,000 and result EUR 12,000

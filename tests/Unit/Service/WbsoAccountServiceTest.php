@@ -188,6 +188,91 @@ final class WbsoAccountServiceTest extends TestCase {
 	}//end testGetAccountsByAdministration()
 
 	/**
+	 * OpenRegister's findAll() hands back entities; the service reads them as
+	 * payload arrays (this answered 500 with 'Cannot use object of type
+	 * ObjectEntity as array' on a live instance).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-26
+	 */
+	public function testEntityRowsAreReadAsPayloads(): void {
+		$entity = static fn (array $payload): \JsonSerializable => new class($payload) implements \JsonSerializable {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<string,mixed> $payload The entity's payload.
+			 */
+			public function __construct(private array $payload) {
+			}
+
+			/**
+			 * The payload, as an ObjectEntity renders it.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->payload;
+			}
+		};
+		$rows = [
+			$entity(['accountNumber' => '1000', 'administrationId' => 'adm-1']),
+			$entity(['accountNumber' => '1010', 'parentAccountNumber' => '1000', 'administrationId' => 'adm-1']),
+		];
+		$stub = new class($rows) {
+			/**
+			 * Constructor.
+			 *
+			 * @param array<int,\JsonSerializable> $rows The entities findAll() answers.
+			 */
+			public function __construct(private array $rows) {
+			}
+
+			/**
+			 * Fluent.
+			 *
+			 * @param string $r Register.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $r): static {
+				return $this;
+			}
+
+			/**
+			 * Fluent.
+			 *
+			 * @param string $s Schema.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $s): static {
+				return $this;
+			}
+
+			/**
+			 * Entities, as OpenRegister's findAll() answers them.
+			 *
+			 * @param array<string,mixed> $params Query.
+			 *
+			 * @return array<int,\JsonSerializable>
+			 */
+			public function findAll(array $params = []): array {
+				return $this->rows;
+			}
+		};
+		$service = new WbsoAccountService(appConfig: $this->appConfig, objectService: new DuckObjectServiceAdapter(inner: $stub));
+
+		$tree = $service->getAccountHierarchy(administrationId: 'adm-1');
+
+		self::assertCount(expectedCount: 1, haystack: $tree);
+		self::assertSame(expected: '1000', actual: $tree[0]['accountNumber']);
+		self::assertSame(expected: '1010', actual: $tree[0]['children'][0]['accountNumber']);
+		$account = $service->getAccountByNumber(administrationId: 'adm-1', accountNumber: '1010');
+		self::assertSame(expected: '1010', actual: $account['accountNumber']);
+	}//end testEntityRowsAreReadAsPayloads()
+
+	/**
 	 * Hierarchy builds parent → children tree.
 	 *
 	 * @return void
@@ -354,4 +439,60 @@ final class WbsoAccountServiceTest extends TestCase {
 		self::assertSame('assets', $row['accountType']);
 
 	}//end testUpdateAccountMergesFields()
+
+	/**
+	 * Rows without an account number are skipped, a missing account resolves
+	 * to null, and the resolved account carries its children.
+	 *
+	 * @return void
+	 */
+	public function testLookupSkipsUnnumberedRowsAndResolvesChildren(): void {
+		$service = $this->buildService([
+			['name' => 'No number', 'administrationId' => 'adm-1'],
+			['accountNumber' => '1', 'name' => 'Top', 'administrationId' => 'adm-1'],
+			['accountNumber' => '1000', 'parentAccountNumber' => '1', 'name' => 'Kas', 'administrationId' => 'adm-1'],
+		]);
+
+		$tree = $service->buildHierarchy([['name' => 'No number'], ['accountNumber' => '1', 'name' => 'Top']]);
+		self::assertCount(1, $tree);
+		self::assertSame('1', $tree[0]['accountNumber']);
+
+		self::assertNull($service->getAccountByNumber(administrationId: 'adm-1', accountNumber: '9999'));
+
+		$top = $service->getAccountByNumber(administrationId: 'adm-1', accountNumber: '1');
+		self::assertNull($top['parent']);
+		self::assertSame(['1000'], array_column($top['children'], 'accountNumber'));
+	}//end testLookupSkipsUnnumberedRowsAndResolvesChildren()
+
+	/**
+	 * Updating an unknown account is refused.
+	 *
+	 * @return void
+	 */
+	public function testUpdateUnknownAccountIsRefused(): void {
+		$service = $this->buildService([]);
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Account not found');
+		$service->updateAccount(administrationId: 'adm-1', accountNumber: '1000', payload: ['name' => 'X']);
+	}//end testUpdateUnknownAccountIsRefused()
+
+	/**
+	 * A missing required field and an unknown status are refused.
+	 *
+	 * @return void
+	 */
+	public function testValidationRejectsMissingFieldAndUnknownStatus(): void {
+		$service = $this->buildService([]);
+		try {
+			$service->validatePayload(['accountNumber' => '1000', 'name' => '', 'accountType' => 'assets', 'administrationId' => 'adm-1']);
+			self::fail('Empty name accepted');
+		} catch (InvalidArgumentException $e) {
+			self::assertSame('name is required', $e->getMessage());
+		}
+
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('status must be one of: active, blocked, archived');
+		$service->validatePayload(['accountNumber' => '1000', 'name' => 'Kas', 'accountType' => 'assets', 'administrationId' => 'adm-1', 'status' => 'gone']);
+	}//end testValidationRejectsMissingFieldAndUnknownStatus()
 }//end class

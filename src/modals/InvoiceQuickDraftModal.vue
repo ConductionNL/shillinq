@@ -23,7 +23,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Quick draft invoice')"
 		size="normal"
@@ -95,8 +95,33 @@
 				<div
 					v-for="(line, idx) in form.lines"
 					:key="idx"
-					class="iqd__line"
+					class="iqd__line-block"
 					data-testid="iqd-line">
+					<div v-if="productChoices.length > 0" class="iqd__line iqd__line--product">
+						<NcSelect
+							:modelValue="productOptionFor(line)"
+							:options="productChoices"
+							:inputLabel="t('shillinq', 'Product')"
+							:placeholder="t('shillinq', 'Pick a product (optional)')"
+							:filterable="true"
+							label="display"
+							trackBy="value"
+							class="iqd__input--product"
+							data-testid="iqd-line-product"
+							@update:modelValue="(o) => onProductSelected(line, o)" />
+						<NcSelect
+							v-if="variantChoicesFor(line).length > 0"
+							:modelValue="variantOptionFor(line)"
+							:options="variantChoicesFor(line)"
+							:inputLabel="t('shillinq', 'Variant')"
+							:placeholder="t('shillinq', 'Pick a variant')"
+							label="display"
+							trackBy="value"
+							class="iqd__input--variant"
+							data-testid="iqd-line-variant"
+							@update:modelValue="(o) => onVariantSelected(line, o)" />
+					</div>
+					<div class="iqd__line">
 					<input
 						v-model="line.description"
 						type="text"
@@ -141,6 +166,7 @@
 						@click="removeLine(idx)">
 						×
 					</button>
+					</div>
 				</div>
 				<button
 					type="button"
@@ -185,37 +211,62 @@
 				{{ saving ? t('shillinq', 'Saving…') : t('shillinq', 'Save draft') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import GlAccountPicker from '../components/BudgetBBVMapping/GlAccountPicker.vue'
 import {
-	buildInvoicePayload,
+	applyProductToLine,
+	applyQuickDraftPrefs,
+	applyVariantToLine,
+	buildQuickDraftRequest,
 	computeTotals,
+	customerTerms,
 	defaultDraftLine,
 	dueDateFromTerms,
 	loadQuickDraftPrefs,
+	productOptions,
 	saveQuickDraftPrefs,
+	startingCustomerOption,
+	variantOptions,
 } from './invoiceQuickDraft.js'
 
 const REGISTER_SLUG = 'shillinq'
-const AR_SCHEMA = 'ARInvoice'
 const CUSTOMER_SCHEMA = 'CustomerMaster'
 
 export default {
 	name: 'InvoiceQuickDraftModal',
-	components: { NcDialog, NcButton, NcSelect, GlAccountPicker },
+	components: { CnDialog, NcButton, NcSelect, GlAccountPicker },
 	props: {
 		open: {
 			type: Boolean,
 			default: false,
+		},
+
+		/**
+		 * Where the dialog was opened from. `customer` on a customer's detail
+		 * page starts the draft with that customer selected (REQ-IQD-009).
+		 */
+		from: {
+			type: String,
+			default: '',
+		},
+
+		/**
+		 * The starting customer's object id. On a customer page the route's
+		 * id is used when it is not given, as AgreePaymentPlanModal does.
+		 */
+		objectId: {
+			type: String,
+			default: '',
 		},
 	},
 
@@ -224,8 +275,8 @@ export default {
 		return {
 			loadingCustomers: false,
 			customers: [],
+			productChoices: [],
 			selectedCustomer: null,
-			administrationId: '',
 			saving: false,
 			error: '',
 			vatOptions: [
@@ -288,10 +339,17 @@ export default {
 			// mounted with `open` already true (the manifest open-modal action
 			// passes props.open=true, so a false→true transition never fires).
 			immediate: true,
+			/**
+			 * Reset the form and load customers and products when the dialog opens.
+			 *
+			 * @param {boolean} next Whether the dialog is open now.
+			 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+			 */
 			handler(next) {
 				if (next === true) {
 					this.reset()
-					this.fetchCustomers()
+					this.fetchCustomers().then(() => this.selectStartingCustomer())
+					this.fetchProducts()
 				}
 			},
 		},
@@ -355,31 +413,108 @@ export default {
 					?? response.data
 					?? []
 				this.customers = Array.isArray(rows) ? rows : []
-			} catch (e) {
+			} catch {
 				this.customers = []
 			} finally {
 				this.loadingCustomers = false
 			}
-			this.fetchAdministrationId()
 		},
 
 		/**
-		 * Load the configured administration id. The ARInvoice schema
-		 * requires administrationId, so the quick draft sources it from the
-		 * app settings rather than asking the operator for it.
+		 * Load the products a line can be picked from (pipelinq's product
+		 * master through shillinq's catalogue). Without products, or when the
+		 * catalogue does not answer, lines are typed by hand as before.
 		 *
-		 * @spec openspec/specs/shillinq-invoice-quick-draft/spec.md
 		 * @return {Promise<void>}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
 		 */
-		async fetchAdministrationId() {
+		async fetchProducts() {
 			try {
-				const { data } = await axios.get(
-					generateUrl('/apps/shillinq/api/settings'),
-				)
-				this.administrationId =
-					data?.administration_id ?? data?.administrationId ?? ''
-			} catch (e) {
-				this.administrationId = ''
+				const response = await axios.get(generateUrl('/apps/shillinq/api/inventory/products'))
+				this.productChoices = productOptions(response.data)
+			} catch {
+				this.productChoices = []
+			}
+		},
+
+		/**
+		 * The option of the product a line was picked from, or null.
+		 *
+		 * @param {object} line The draft line.
+		 * @return {object|null}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		productOptionFor(line) {
+			if (!line.productId) return null
+			return this.productChoices.find((o) => o.value === String(line.productId)) || null
+		},
+
+		/**
+		 * The variant options of a line's product.
+		 *
+		 * @param {object} line The draft line.
+		 * @return {Array<object>}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		variantChoicesFor(line) {
+			return variantOptions(this.productOptionFor(line)?.product)
+		},
+
+		/**
+		 * The option of the variant a line names by its code, or null.
+		 *
+		 * @param {object} line The draft line.
+		 * @return {object|null}
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		variantOptionFor(line) {
+			return this.variantChoicesFor(line).find((o) => o.value === String(line.sellersItemId)) || null
+		},
+
+		/**
+		 * @param {object} line The draft line.
+		 * @param {object|null} option The picked product option.
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		onProductSelected(line, option) {
+			applyProductToLine(line, option?.product || null)
+		},
+
+		/**
+		 * @param {object} line The draft line.
+		 * @param {object|null} option The picked variant option.
+		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
+		 */
+		onVariantSelected(line, option) {
+			applyVariantToLine(line, this.productOptionFor(line)?.product || null, option?.variant || null)
+		},
+
+		/**
+		 * The customer the dialog starts with: the record of the customer page
+		 * it was opened on, else none.
+		 *
+		 * @return {string} The object id, or ''.
+		 * @spec openspec/changes/archive/2026-11-25-sales-quick-draft-from-any-page/specs/shillinq-invoice-quick-draft/spec.md#requirement-the-quick-draft-opens-from-every-page-of-the-app-req-iqd-009
+		 */
+		startingCustomerRef() {
+			if (this.from !== 'customer') {
+				return ''
+			}
+			return String(this.objectId || this.$route?.params?.id || '')
+		},
+
+		/**
+		 * Select the starting customer once the customer list has loaded,
+		 * through the same path as a choice by hand, so its GL account, stored
+		 * preferences and due date follow.
+		 *
+		 * @return {void}
+		 * @spec openspec/changes/archive/2026-11-25-sales-quick-draft-from-any-page/specs/shillinq-invoice-quick-draft/spec.md#requirement-the-quick-draft-opens-from-every-page-of-the-app-req-iqd-009
+		 */
+		selectStartingCustomer() {
+			const option = startingCustomerOption(this.customerOptions, this.startingCustomerRef())
+			if (option !== null) {
+				this.onCustomerSelected(option)
 			}
 		},
 
@@ -396,19 +531,7 @@ export default {
 				this.form.glAccount = String(customer.defaultGlAccount)
 			}
 			// Apply last-used per-customer preferences (REQ-IQD-004).
-			const prefs = loadQuickDraftPrefs(option.value)
-			if (prefs) {
-				if (prefs.glAccount) this.form.glAccount = String(prefs.glAccount)
-				const line = this.form.lines[0]
-				if (line) {
-					if (prefs.description && !line.description)
-						line.description = prefs.description
-					if (prefs.unitPrice && !line.unitPrice)
-						line.unitPrice = prefs.unitPrice
-					if (prefs.vatCode !== undefined && prefs.vatCode !== null)
-						line.vatRate = prefs.vatCode
-				}
-			}
+			applyQuickDraftPrefs(this.form, loadQuickDraftPrefs(option.value))
 			this.recomputeDueDate(customer)
 		},
 
@@ -421,8 +544,8 @@ export default {
 				customerOrEvent && customerOrEvent.customerId
 					? customerOrEvent
 					: this.selectedCustomer?.customer
-			const terms = customer?.paymentTerms || 'net30'
-			this.form.dueDate = dueDateFromTerms(this.form.invoiceDate, terms)
+			// The customer's own payment term (sales-invoice-sending REQ-SIS-005).
+			this.form.dueDate = dueDateFromTerms(this.form.invoiceDate, customerTerms(customer))
 		},
 
 		/**
@@ -460,25 +583,20 @@ export default {
 			this.saving = true
 			this.error = ''
 			try {
-				const payload = buildInvoicePayload({
-					customerId: this.selectedCustomer.value,
-					invoiceDate: this.form.invoiceDate,
-					dueDate: this.form.dueDate,
-					reference: this.form.reference,
-					glAccount: this.form.glAccount,
-					administrationId: this.administrationId,
-					lines: this.form.lines,
-				})
 				const response = await axios.post(
-					generateUrl(
-						`/apps/openregister/api/objects/${REGISTER_SLUG}/${AR_SCHEMA}`,
-					),
-					payload,
+					generateUrl('/apps/shillinq/api/ar-invoices/quick-drafts'),
+					buildQuickDraftRequest({
+						customerId: this.selectedCustomer.value,
+						invoiceDate: this.form.invoiceDate,
+						dueDate: this.form.dueDate,
+						reference: this.form.reference,
+						glAccount: this.form.glAccount,
+						lines: this.form.lines,
+					}),
 				)
-				const created = response.data?.object ?? response.data ?? {}
-				const invoiceId = created.id ?? created.uuid ?? ''
-				const invoiceNumber =
-					created.invoiceNumber || payload.invoiceNumber || ''
+				const created = response.data ?? {}
+				const invoiceId = created.id ?? ''
+				const invoiceNumber = created.invoiceNumber ?? ''
 
 				// Persist per-customer preferences for next time (REQ-IQD-004).
 				const firstLine = this.form.lines[0] || {}
@@ -500,8 +618,7 @@ export default {
 				this.$emit('close')
 			} catch (e) {
 				this.error =
-					e?.response?.data?.error
-					|| e?.response?.data?.message
+					e?.response?.data?.message
 					|| e?.message
 					|| t('shillinq', 'Failed to create draft invoice.')
 				showError(this.error)
@@ -560,6 +677,20 @@ export default {
 	display: flex;
 	gap: 6px;
 	align-items: center;
+}
+
+.iqd__line-block {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+}
+
+.iqd__input--product {
+	flex: 3;
+}
+
+.iqd__input--variant {
+	flex: 2;
 }
 
 .iqd__input--desc {

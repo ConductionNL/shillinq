@@ -3,6 +3,9 @@
 /**
  * Vpb Berekening Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ADR-031 exception-path calculation fallbacks for the Vpb (vennootschapsbelasting)
  * registers of the bookkeeping-vpb-mkb change (T3). The declarative
  * x-openregister-calculations metadata on the VpbAangifte and Voorvoegingsverlies
@@ -33,19 +36,18 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/bookkeeping-vpb-mkb/specs/bookkeeping-vpb-mkb/spec.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pure fiscal calculation fallbacks for the Vpb registers.
@@ -126,8 +128,8 @@ class VpbBerekeningGuard {
 		$tarief2 = (float)($rate['tarief2'] ?? 0);
 		$grens = (float)($rate['taxableAmountThreshold'] ?? 0);
 
-		$taxableCents = (int)round($taxable * 100);
-		$grensCents = (int)round($grens * 100);
+		$taxableCents = Cents::of(amount: $taxable);
+		$grensCents = Cents::of(amount: $grens);
 
 		$schijf1Cents = min($taxableCents, $grensCents);
 		$schijf2Cents = max(0, ($taxableCents - $grensCents));
@@ -200,10 +202,10 @@ class VpbBerekeningGuard {
 	private function resolveTariefcatalogus(int $taxYear): ?array {
 		$register = $this->resolveRegister();
 
-		$records = $this->objectService
+		$records = ObjectRows::all(rows: $this->objectService
 			->setRegister($register)
 			->setSchema('VpbTariefcatalogus')
-			->findAll(['filters' => ['taxYear' => $taxYear]]);
+			->findAll(['filters' => ['taxYear' => $taxYear]]));
 
 		foreach ($records as $record) {
 			if (is_array($record) === true) {
@@ -220,11 +222,6 @@ class VpbBerekeningGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

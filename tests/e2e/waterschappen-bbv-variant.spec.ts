@@ -403,7 +403,8 @@ test.describe('BBV mapping detail — edit flow', () => {
 			{
 				headers: { 'OCS-APIRequest': 'true' },
 				data: {
-					glAccountNumber: '4200',
+					// An account of the seeded chart: BbvAllocationValidationListener refuses one the administration does not hold (422).
+					glAccountNumber: '4000',
 					programmeCode: 'P01',
 					allocationPercentage: 100,
 					fiscalYear: new Date().getFullYear(),
@@ -412,7 +413,7 @@ test.describe('BBV mapping detail — edit flow', () => {
 				},
 			},
 		)
-		expect(created.ok()).toBeTruthy()
+		expect(created.ok(), await created.text()).toBeTruthy()
 		const id = (await created.json())?.id
 		expect(id, 'the seeded mapping must come back with an id').toBeTruthy()
 

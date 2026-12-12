@@ -88,10 +88,11 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	 *
 	 * @param array<int,array<string,mixed>> $inventoryStock Seed InventoryStock rows.
 	 * @param array<int,array<string,mixed>> $inventoryLot Seed InventoryLot rows.
+	 * @param bool $withEngine Whether the container offers the TransitionEngine.
 	 *
 	 * @return void
 	 */
-	private function setUpService(array $inventoryStock = [], array $inventoryLot = []): void {
+	private function setUpService(array $inventoryStock = [], array $inventoryLot = [], bool $withEngine = true): void {
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -174,20 +175,23 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 			/**
 			 * Update an existing object by id.
 			 *
-			 * @param string $id Object id.
-			 * @param array<string,mixed> $object Patched payload.
-			 * @param string|null $register Ignored.
-			 * @param string|null $schema Ignored.
+			 * Mirrors OpenRegister's ObjectServiceInterface::updateObject parameter
+			 * names, so a named-argument call that the real service refuses fails here too.
+			 *
+			 * @param string $objectId Object id.
+			 * @param array<string,mixed> $data Patched payload.
+			 * @param bool $_rbac Ignored.
+			 * @param bool $_multitenancy Ignored.
 			 *
 			 * @return array<string,mixed>
 			 */
-			public function updateObject(string $id, array $object, ?string $register = null, ?string $schema = null): array {
-				$object['id'] = $id;
-				if (isset($this->store->stockMoves[$id]) === true) {
-					$this->store->stockMoves[$id] = $object;
+			public function updateObject(string $objectId, array $data, bool $_rbac = true, bool $_multitenancy = true): array {
+				$data['id'] = $objectId;
+				if (isset($this->store->stockMoves[$objectId]) === true) {
+					$this->store->stockMoves[$objectId] = $data;
 				}
 
-				return $object;
+				return $data;
 			}//end updateObject()
 
 			/**
@@ -294,7 +298,7 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 
 		$objectService = $this->fakeObjectService;
 		$this->container->method('has')->willReturnCallback(
-			static fn (string $class): bool => $class === 'OCA\\OpenRegister\\Service\\Lifecycle\\TransitionEngine'
+			static fn (string $class): bool => $withEngine === true && $class === 'OCA\\OpenRegister\\Service\\Lifecycle\\TransitionEngine'
 		);
 		$this->container->method('get')->willReturnCallback(
 			static function (string $class) use ($objectService, $fakeTransitionEngine): object {
@@ -325,7 +329,7 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryCreatesPostedIssueMoveForStockTrackedLine(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 20, 'reservedQuantity' => 0],
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-1', 'quantityOnHand' => 20, 'quantityReserved' => 0],
 			]
 		);
 
@@ -347,6 +351,36 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 		self::assertSame('sku-a', $result['moves'][0]['itemId']);
 
 	}//end testIssueForDeliveryCreatesPostedIssueMoveForStockTrackedLine()
+
+	/**
+	 * Without the TransitionEngine the draft is posted through the object
+	 * service's own updateObject(objectId, data) and still comes back posted.
+	 *
+	 * @return void
+	 */
+	public function testIssueForDeliveryPostsThroughUpdateObjectWithoutTheTransitionEngine(): void {
+		$this->setUpService(
+			inventoryStock: [
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-1', 'quantityOnHand' => 20, 'quantityReserved' => 0],
+			],
+			withEngine: false
+		);
+
+		$result = $this->service->issueForDelivery(
+			delivery: [
+				'id' => 'dn-1',
+				'administrationId' => 'adm-1',
+				'lines' => [
+					['orderLineReference' => 'sol-1', 'productReference' => 'sku-a', 'quantityShipped' => 5],
+				],
+			]
+		);
+
+		self::assertSame(1, $result['issued']);
+		self::assertSame('posted', $result['moves'][0]['lifecycleState']);
+		self::assertTrue($result['moves'][0]['locked']);
+
+	}//end testIssueForDeliveryPostsThroughUpdateObjectWithoutTheTransitionEngine()
 
 	/**
 	 * A line whose product has no InventoryStock row is skipped as a
@@ -381,7 +415,7 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryIsIdempotentOnReprocess(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 20, 'reservedQuantity' => 0],
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-1', 'quantityOnHand' => 20, 'quantityReserved' => 0],
 			]
 		);
 
@@ -411,7 +445,7 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testReverseForDeliveryCancelsIssuedMoves(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 20, 'reservedQuantity' => 0],
+				['productSku' => 'sku-a', 'administrationId' => 'adm-1', 'locationCode' => 'loc-1', 'quantityOnHand' => 20, 'quantityReserved' => 0],
 			]
 		);
 
@@ -440,10 +474,26 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryBlocksQuarantinedLot(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'productId' => 'prod-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 50, 'reservedQuantity' => 0],
+				[
+					'productSku' => 'sku-a',
+					'productId' => 'prod-a',
+					'administrationId' => 'adm-1',
+					'locationCode' => 'loc-1',
+					'quantityOnHand' => 50,
+					'quantityReserved' => 0,
+				],
 			],
 			inventoryLot: [
-				['id' => 'lot-q', 'lotNumber' => 'LOT-Q-001', 'productId' => 'prod-a', 'productSku' => 'sku-a', 'administrationId' => 'adm-1', 'quantity' => 50, 'lotStatus' => 'quarantined', 'expiryDate' => '2027-01-15'],
+				[
+					'id' => 'lot-q',
+					'lotNumber' => 'LOT-Q-001',
+					'productId' => 'prod-a',
+					'productSku' => 'sku-a',
+					'administrationId' => 'adm-1',
+					'quantity' => 50,
+					'lotStatus' => 'quarantined',
+					'expiryDate' => '2027-01-15',
+				],
 			]
 		);
 
@@ -475,10 +525,26 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryBlocksLotMarkedExpired(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'productId' => 'prod-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 50, 'reservedQuantity' => 0],
+				[
+					'productSku' => 'sku-a',
+					'productId' => 'prod-a',
+					'administrationId' => 'adm-1',
+					'locationCode' => 'loc-1',
+					'quantityOnHand' => 50,
+					'quantityReserved' => 0,
+				],
 			],
 			inventoryLot: [
-				['id' => 'lot-e', 'lotNumber' => 'LOT-E-001', 'productId' => 'prod-a', 'productSku' => 'sku-a', 'administrationId' => 'adm-1', 'quantity' => 50, 'lotStatus' => 'expired', 'expiryDate' => '2026-06-15'],
+				[
+					'id' => 'lot-e',
+					'lotNumber' => 'LOT-E-001',
+					'productId' => 'prod-a',
+					'productSku' => 'sku-a',
+					'administrationId' => 'adm-1',
+					'quantity' => 50,
+					'lotStatus' => 'expired',
+					'expiryDate' => '2026-06-15',
+				],
 			]
 		);
 
@@ -509,10 +575,26 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryBlocksActiveLotPastExpiryDate(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'productId' => 'prod-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 50, 'reservedQuantity' => 0],
+				[
+					'productSku' => 'sku-a',
+					'productId' => 'prod-a',
+					'administrationId' => 'adm-1',
+					'locationCode' => 'loc-1',
+					'quantityOnHand' => 50,
+					'quantityReserved' => 0,
+				],
 			],
 			inventoryLot: [
-				['id' => 'lot-pastexp', 'lotNumber' => 'LOT-PX-001', 'productId' => 'prod-a', 'productSku' => 'sku-a', 'administrationId' => 'adm-1', 'quantity' => 50, 'lotStatus' => 'active', 'expiryDate' => '2026-06-15'],
+				[
+					'id' => 'lot-pastexp',
+					'lotNumber' => 'LOT-PX-001',
+					'productId' => 'prod-a',
+					'productSku' => 'sku-a',
+					'administrationId' => 'adm-1',
+					'quantity' => 50,
+					'lotStatus' => 'active',
+					'expiryDate' => '2026-06-15',
+				],
 			]
 		);
 
@@ -543,10 +625,26 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryDispatchesFromSellableLot(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'productId' => 'prod-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 50, 'reservedQuantity' => 0],
+				[
+					'productSku' => 'sku-a',
+					'productId' => 'prod-a',
+					'administrationId' => 'adm-1',
+					'locationCode' => 'loc-1',
+					'quantityOnHand' => 50,
+					'quantityReserved' => 0,
+				],
 			],
 			inventoryLot: [
-				['id' => 'lot-ok', 'lotNumber' => 'LOT-OK-001', 'productId' => 'prod-a', 'productSku' => 'sku-a', 'administrationId' => 'adm-1', 'quantity' => 50, 'lotStatus' => 'active', 'expiryDate' => '2027-01-15'],
+				[
+					'id' => 'lot-ok',
+					'lotNumber' => 'LOT-OK-001',
+					'productId' => 'prod-a',
+					'productSku' => 'sku-a',
+					'administrationId' => 'adm-1',
+					'quantity' => 50,
+					'lotStatus' => 'active',
+					'expiryDate' => '2027-01-15',
+				],
 			]
 		);
 
@@ -580,11 +678,36 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 	public function testIssueForDeliveryPrefersSellableLotOverQuarantinedSibling(): void {
 		$this->setUpService(
 			inventoryStock: [
-				['sku' => 'sku-a', 'productId' => 'prod-a', 'administrationId' => 'adm-1', 'locationId' => 'loc-1', 'quantity' => 50, 'reservedQuantity' => 0],
+				[
+					'productSku' => 'sku-a',
+					'productId' => 'prod-a',
+					'administrationId' => 'adm-1',
+					'locationCode' => 'loc-1',
+					'quantityOnHand' => 50,
+					'quantityReserved' => 0,
+				],
 			],
 			inventoryLot: [
-				['id' => 'lot-bad', 'lotNumber' => 'LOT-BAD-001', 'productId' => 'prod-a', 'productSku' => 'sku-a', 'administrationId' => 'adm-1', 'quantity' => 100, 'lotStatus' => 'quarantined', 'expiryDate' => '2027-01-15'],
-				['id' => 'lot-good', 'lotNumber' => 'LOT-GOOD-001', 'productId' => 'prod-a', 'productSku' => 'sku-a', 'administrationId' => 'adm-1', 'quantity' => 10, 'lotStatus' => 'active', 'expiryDate' => '2027-02-01'],
+				[
+					'id' => 'lot-bad',
+					'lotNumber' => 'LOT-BAD-001',
+					'productId' => 'prod-a',
+					'productSku' => 'sku-a',
+					'administrationId' => 'adm-1',
+					'quantity' => 100,
+					'lotStatus' => 'quarantined',
+					'expiryDate' => '2027-01-15',
+				],
+				[
+					'id' => 'lot-good',
+					'lotNumber' => 'LOT-GOOD-001',
+					'productId' => 'prod-a',
+					'productSku' => 'sku-a',
+					'administrationId' => 'adm-1',
+					'quantity' => 10,
+					'lotStatus' => 'active',
+					'expiryDate' => '2027-02-01',
+				],
 			]
 		);
 

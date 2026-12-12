@@ -1,5 +1,10 @@
 <?php
 
+/**
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Standards;
@@ -46,6 +51,13 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Shillinq\Standards\Checks\SustainabilityChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @uses \OCA\Shillinq\Standards\Checks\VatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\CheckFields
+ * @uses \OCA\Shillinq\Standards\Checks\GlTransactionLines
+ * @uses \OCA\Shillinq\Standards\Checks\InvoiceParts
+ * @uses \OCA\Shillinq\Standards\Checks\VatReturnChecks
+ * @uses \OCA\Shillinq\Standards\Checks\CbcrChecks
+ * @uses \OCA\Shillinq\Standards\Checks\GirChecks
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 class RuleEngineTest extends TestCase {
 
@@ -254,6 +266,12 @@ class RuleEngineTest extends TestCase {
 		$this->assertNotContains('en16931-br-cl-03', $goodIds);
 		$this->assertNotContains('en16931-br-dec-14', $goodIds);
 
+		// The code list is upper case: a lower-case or padded code is not on it.
+		foreach (['eur', ' EUR', 'Eur'] as $currency) {
+			$ids = array_map(static fn (Violation $v): string => $v->ruleId, RuleEngine::evaluate('ARInvoice', array_merge($base, ['currency' => $currency])));
+			$this->assertContains(needle: 'en16931-br-cl-03', haystack: $ids, message: 'currency "' . $currency . '" flagged');
+		}
+
 	}//end testCurrencyAndDecimalChecks()
 
 	/**
@@ -299,4 +317,31 @@ class RuleEngineTest extends TestCase {
 
 	}//end testViolationForHydratesFromCatalogue()
 
+	/**
+	 * A predicate that throws on a malformed field counts as a violation; a
+	 * non-array journal line fails completeness; a non-numeric line allowance
+	 * fails BR-41.
+	 *
+	 * @return void
+	 */
+	public function testMalformedValuesAreViolationsNotCrashes(): void {
+		$ok = array_merge((RuleEngine::providerSeedSpecs()['GLTransaction'] ?? []), [
+			'transactionNumber' => new \stdClass(),
+			'postingDate' => '2026-06-21',
+			'sourceReference' => 'DOC-J-100',
+			'lines' => [
+				['accountNumber' => '8000', 'amount' => 100, 'side' => 'credit'],
+				'not a line',
+			],
+		]);
+		$ids = array_map(static fn (Violation $v): string => $v->ruleId, RuleEngine::evaluate('GLTransaction', $ok));
+		$this->assertContains('gl-sequential-journal-numbering', $ids, 'a throwing predicate is a violation');
+		$this->assertContains('gl-completeness-timeliness', $ids, 'a non-array line is incomplete');
+
+		$invoice = self::compliantInvoice();
+		$invoice['invoiceLines'][0]['lineAllowances'] = [['amount' => 'ten', 'reasonText' => 'Discount']];
+		$invoiceIds = array_map(static fn (Violation $v): string => $v->ruleId, RuleEngine::evaluate('ARInvoice', $invoice));
+		$this->assertContains('en16931-br-41', $invoiceIds);
+		$this->assertNotContains('en16931-br-42', $invoiceIds);
+	}//end testMalformedValuesAreViolationsNotCrashes()
 }//end class

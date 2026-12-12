@@ -3,16 +3,10 @@
 /**
  * WBSO Transaction Service
  *
- * Server-side helpers for the Transaction register declared by the
- * bookkeeping-financial-administration spec (REQ-WBSO-002 / REQ-WBSO-008).
- * Wraps OpenRegister's ObjectService and enforces:
- *  - state-machine transitions (draft → posted; posted → reversed);
- *  - amount + fiscal-year validation;
- *  - reversal sibling creation with audit-trail linkage.
- *
- * GL line-item posting itself is deferred to tier-2
- * `bookkeeping-general-ledger` (REQ-WBSO-008 Posting); this service only
- * manages the Transaction-level state machine.
+ * The Bookkeeping > Transactions list reads the ledger: the administration's
+ * GLTransaction rows, each with the sum of its debit GLLine amounts. The
+ * register holds no separate Transaction schema, and postings go through the
+ * ledger's own balanced posting path, so this service only reads.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -23,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-24
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -33,299 +27,223 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
-use InvalidArgumentException;
-use OCA\Shillinq\AppInfo\Application;
-use OCP\IAppConfig;
-use OCP\IUserSession;
-use RuntimeException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\WbsoTransactionServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectIdentifier;
+use OCP\IAppConfig;
 
 /**
- * Transaction-register helper service (REQ-WBSO-002 / REQ-WBSO-008).
+ * Reads ledger transactions in the Transactions list shape.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-24
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.1
  */
-class WbsoTransactionService {
-
+class WbsoTransactionService implements WbsoTransactionServiceInterface {
 	/**
-	 * Allowed transactionType values.
+	 * The journal type of a GLTransaction that names none.
 	 *
-	 * @var array<int,string>
+	 * @var string
 	 */
-	public const ALLOWED_TYPES = ['invoice', 'receipt', 'journal-entry', 'credit-note', 'debit-note'];
+	private const DEFAULT_TYPE = 'manual';
 
 	/**
-	 * Allowed status values.
+	 * Rows per page.
 	 *
-	 * @var array<int,string>
+	 * @var integer
 	 */
-	public const ALLOWED_STATES = ['draft', 'posted', 'reversed'];
+	private const PAGE = 200;
 
 	/**
-	 * Construct the service.
+	 * A ceiling on pages, so a store that ignores `offset` cannot loop forever.
 	 *
-	 * @param IAppConfig $appConfig App config (register slug).
-	 * @param IUserSession $userSession Authenticated session (used to record createdBy).
-	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
+	 * @var integer
+	 */
+	private const MAX_PAGES = 50;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig $appConfig App config, for the register slug.
+	 * @param ObjectServiceInterface $objectService OpenRegister object service.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IUserSession $userSession,
 		private readonly ObjectServiceInterface $objectService,
 	) {
 	}//end __construct()
 
 	/**
-	 * List transactions for an administration, optionally filtered.
+	 * The administration's ledger transactions, filtered.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param array<string,mixed> $filters Optional filters: status, type, dateFrom, dateTo.
+	 * @param array<string,string> $filters Optional status, type, dateFrom, dateTo.
 	 *
-	 * @return array<int,array<string,mixed>>
+	 * @return array<int,array<string,mixed>> Rows in the list shape.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.1
 	 */
 	public function listTransactions(string $administrationId, array $filters = []): array {
-		$transactions = $this->objectService
-			->setRegister($this->register())
-			->setSchema('Transaction')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
-
-		return array_values(
+		$transactions = array_values(
 			array_filter(
-				$transactions,
-				static function (array $row) use ($filters): bool {
-					if (isset($filters['status']) === true && $filters['status'] !== ''
-						&& (string)($row['status'] ?? '') !== (string)$filters['status']
-					) {
-						return false;
-					}
-
-					if (isset($filters['type']) === true && $filters['type'] !== ''
-						&& (string)($row['transactionType'] ?? '') !== (string)$filters['type']
-					) {
-						return false;
-					}
-
-					$date = (string)($row['transactionDate'] ?? '');
-					if (isset($filters['dateFrom']) === true && $filters['dateFrom'] !== '' && $date < (string)$filters['dateFrom']) {
-						return false;
-					}
-
-					if (isset($filters['dateTo']) === true && $filters['dateTo'] !== '' && $date > (string)$filters['dateTo']) {
-						return false;
-					}
-
-					return true;
-				}
+				$this->all(schema: 'GLTransaction', filters: ['administrationId' => $administrationId]),
+				static fn (array $row): bool => self::matches(row: self::shape(transaction: $row, amount: null), filters: $filters)
 			)
+		);
+
+		$amounts = $this->debitTotals(transactions: $transactions);
+
+		return array_map(
+			static fn (array $row): array => self::shape(transaction: $row, amount: ($amounts[(string)($row['id'] ?? '')] ?? null)),
+			$transactions
 		);
 
 	}//end listTransactions()
 
 	/**
-	 * Fetch a single transaction by id within an administration scope.
+	 * One ledger transaction of the administration, by id or number.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param string $transactionId Transaction id or transactionNumber.
+	 * @param string $transactionId The id or transactionNumber.
 	 *
-	 * @return array<string,mixed>|null
+	 * @return array<string,mixed>|null The row, null when the administration has none such.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.1
 	 */
 	public function getTransaction(string $administrationId, string $transactionId): ?array {
-		$transactions = $this->listTransactions(administrationId: $administrationId);
-		foreach ($transactions as $row) {
-			$id = (string)($row['id'] ?? '');
-			$number = (string)($row['transactionNumber'] ?? '');
-			if ($id === $transactionId || $number === $transactionId) {
+		foreach ($this->listTransactions(administrationId: $administrationId) as $row) {
+			if ($row['id'] === $transactionId || $row['transactionNumber'] === $transactionId) {
 				return $row;
 			}
 		}
 
 		return null;
+
 	}//end getTransaction()
 
 	/**
-	 * Create a draft transaction (REQ-WBSO-002).
+	 * Per transaction id: the sum of its debit line amounts. Lines are read
+	 * once per fiscal period the transactions fall in, not once per row.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param array<string,mixed> $payload Transaction fields.
+	 * @param array<int,array<string,mixed>> $transactions The transactions.
 	 *
-	 * @return array<string,mixed> Persisted record.
-	 *
-	 * @throws InvalidArgumentException When validation fails.
+	 * @return array<string,float>
 	 */
-	public function createTransaction(string $administrationId, array $payload): array {
-		$payload['administrationId'] = $administrationId;
-		$payload['status'] = 'draft';
-		$payload['createdAt'] = $payload['createdAt'] ?? (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$payload['createdBy'] = $payload['createdBy'] ?? $this->currentUserId();
-
-		$this->validateTransactionPayload(payload: $payload);
-
-
-		// ADR-084: saveObject() returns an ObjectEntityInterface, not the array
-		// this method declares — returning it raised a TypeError on every call.
-		return (array)$this->objectService
-			->setRegister($this->register())
-			->setSchema('Transaction')
-			->saveObject($payload)
-			->jsonSerialize();
-
-	}//end createTransaction()
-
-	/**
-	 * Post a draft transaction (REQ-WBSO-008 Posting).
-	 *
-	 * GL line-item posting is deferred to tier-2; this method only flips the
-	 * state to `posted` so the audit trail and immutability rules engage.
-	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $transactionId Transaction to post.
-	 *
-	 * @return array<string,mixed> The posted record.
-	 *
-	 * @throws InvalidArgumentException|RuntimeException
-	 */
-	public function postTransaction(string $administrationId, string $transactionId): array {
-		$existing = $this->getTransaction(administrationId: $administrationId, transactionId: $transactionId);
-		if ($existing === null) {
-			throw new InvalidArgumentException('Transaction not found');
+	private function debitTotals(array $transactions): array {
+		$ids = [];
+		$periods = [];
+		foreach ($transactions as $row) {
+			$ids[(string)($row['id'] ?? '')] = true;
+			$periods[(string)($row['periodId'] ?? '')] = true;
 		}
 
-		if ((string)($existing['status'] ?? '') !== 'draft') {
-			throw new RuntimeException('Transaction must be in draft state to post');
-		}
+		unset($ids[''], $periods['']);
 
-		$existing['status'] = 'posted';
-		$existing['postedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
+		$totals = [];
+		foreach (array_keys($periods) as $periodId) {
+			foreach ($this->all(schema: 'GLLine', filters: ['periodId' => (string)$periodId]) as $line) {
+				$transactionId = (string)($line['transactionId'] ?? '');
+				if (isset($ids[$transactionId]) === false || ($line['side'] ?? '') !== 'debit' || is_numeric($line['amount'] ?? null) === false) {
+					continue;
+				}
 
-
-		// ADR-084: see createTransaction() — the contract returns an entity.
-		return (array)$this->objectService
-			->setRegister($this->register())
-			->setSchema('Transaction')
-			->saveObject($existing)
-			->jsonSerialize();
-
-	}//end postTransaction()
-
-	/**
-	 * Reverse a posted transaction (REQ-WBSO-008 Reversal).
-	 *
-	 * Creates a new Transaction record with `status=reversed`, the same
-	 * amount (the audit trail records that this is a counter-entry), a
-	 * description prefixed by `"Reversal of "`, and `reversalOfTransactionId`
-	 * pointing to the original. The original record remains untouched in
-	 * `posted` per REQ-WBSO-004 (immutability).
-	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $transactionId Original transaction id.
-	 * @param string $reason Free-text reason captured at reverse-time.
-	 *
-	 * @return array<string,mixed> The newly-created reversal record.
-	 *
-	 * @throws InvalidArgumentException|RuntimeException
-	 */
-	public function reverseTransaction(string $administrationId, string $transactionId, string $reason): array {
-		$existing = $this->getTransaction(administrationId: $administrationId, transactionId: $transactionId);
-		if ($existing === null) {
-			throw new InvalidArgumentException('Transaction not found');
-		}
-
-		if ((string)($existing['status'] ?? '') !== 'posted') {
-			throw new RuntimeException('Only posted transactions can be reversed');
-		}
-
-		if (trim($reason) === '') {
-			throw new InvalidArgumentException('Reversal reason is required');
-		}
-
-		$reversal = [
-			'transactionNumber' => (string)$existing['transactionNumber'] . '-REV',
-			'transactionType' => 'credit-note',
-			'transactionDate' => (new DateTimeImmutable())->format('Y-m-d'),
-			'amount' => (float)($existing['amount'] ?? 0.0),
-			'description' => 'Reversal of ' . ((string)($existing['description'] ?? '')),
-			'status' => 'reversed',
-			'administrationId' => $administrationId,
-			'createdAt' => (new DateTimeImmutable())->format(DateTimeInterface::ATOM),
-			'createdBy' => $this->currentUserId(),
-			'reversalOfTransactionId' => (string)($existing['id'] ?? $existing['transactionNumber']),
-			'reversalReason' => $reason,
-		];
-
-
-		// ADR-084: see createTransaction() — the contract returns an entity.
-		return (array)$this->objectService
-			->setRegister($this->register())
-			->setSchema('Transaction')
-			->saveObject($reversal)
-			->jsonSerialize();
-
-	}//end reverseTransaction()
-
-	/**
-	 * Validate the create payload (REQ-WBSO-002).
-	 *
-	 * @param array<string,mixed> $payload Transaction fields.
-	 *
-	 * @return void
-	 *
-	 * @throws InvalidArgumentException
-	 */
-	public function validateTransactionPayload(array $payload): void {
-		$required = ['transactionNumber', 'transactionType', 'transactionDate', 'amount', 'description', 'administrationId'];
-		foreach ($required as $field) {
-			if (isset($payload[$field]) === false || $payload[$field] === '') {
-				throw new InvalidArgumentException(sprintf('%s is required', $field));
+				$totals[$transactionId] = round(($totals[$transactionId] ?? 0.0) + (float)$line['amount'], 2);
 			}
 		}
 
-		if (in_array((string)$payload['transactionType'], self::ALLOWED_TYPES, true) === false) {
-			throw new InvalidArgumentException('transactionType must be one of: ' . implode(', ', self::ALLOWED_TYPES));
-		}
+		return $totals;
 
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$payload['transactionDate']) !== 1) {
-			throw new InvalidArgumentException('transactionDate must be ISO-8601 (YYYY-MM-DD)');
-		}
-
-		$amount = $payload['amount'];
-		if (is_numeric($amount) === false || (float)$amount < 0.0) {
-			throw new InvalidArgumentException('amount must be a non-negative number');
-		}
-
-		// Enforce two-decimal precision.
-		if (round((float)$amount, 2) !== (float)$amount) {
-			throw new InvalidArgumentException('amount must be rounded to two decimals');
-		}
-
-	}//end validateTransactionPayload()
+	}//end debitTotals()
 
 	/**
-	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
+	 * A GLTransaction in the list shape.
+	 *
+	 * @param array<string,mixed> $transaction The GLTransaction.
+	 * @param float|null $amount The debit total, null when no line was found.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function shape(array $transaction, ?float $amount): array {
+		$type = (string)($transaction['journalType'] ?? '');
+		if ($type === '') {
+			$type = self::DEFAULT_TYPE;
+		}
+
+		return [
+			'id' => (string)($transaction['id'] ?? ''),
+			'transactionNumber' => (string)($transaction['transactionNumber'] ?? ''),
+			'transactionType' => $type,
+			'transactionDate' => substr((string)($transaction['postingDate'] ?? ''), 0, 10),
+			'description' => (string)($transaction['description'] ?? ''),
+			'amount' => $amount,
+			'currency' => (string)($transaction['currency'] ?? ''),
+			'status' => (string)($transaction['state'] ?? ''),
+			'periodId' => (string)($transaction['periodId'] ?? ''),
+		];
+
+	}//end shape()
+
+	/**
+	 * Whether a row passes the status, type and date filters.
+	 *
+	 * @param array<string,mixed> $row The row in the list shape.
+	 * @param array<string,string> $filters The filters.
+	 *
+	 * @return bool
+	 */
+	private static function matches(array $row, array $filters): bool {
+		$wanted = [
+			'status' => (string)($filters['status'] ?? ''),
+			'transactionType' => (string)($filters['type'] ?? ''),
+		];
+		foreach ($wanted as $field => $value) {
+			if ($value !== '' && $row[$field] !== $value) {
+				return false;
+			}
+		}
+
+		$from = (string)($filters['dateFrom'] ?? '');
+		$until = (string)($filters['dateTo'] ?? '');
+
+		return ($from === '' || $row['transactionDate'] >= $from) && ($until === '' || $row['transactionDate'] <= $until);
+
+	}//end matches()
+
+	/**
+	 * Every object of a schema that matches the filters, page by page.
+	 *
+	 * @param string $schema The schema.
+	 * @param array<string,string> $filters The filters.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function all(string $schema, array $filters): array {
+		$scoped = $this->objectService->setRegister($this->register())->setSchema($schema);
+
+		$kept = [];
+		for ($page = 0; $page < self::MAX_PAGES; $page++) {
+			$rows = $scoped->findAll(['filters' => $filters, 'limit' => self::PAGE, 'offset' => ($page * self::PAGE)]);
+			foreach ($rows as $row) {
+				$record = ObjectIdentifier::recordWithId(candidate: $row);
+				if ($record !== null) {
+					$kept[] = $record;
+				}
+			}
+
+			if (count($rows) < self::PAGE) {
+				break;
+			}
+		}
+
+		return $kept;
+
+	}//end all()
+
+	/**
+	 * The register slug.
 	 *
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
-
-	/**
-	 * Resolve the active Nextcloud user id, or 'system' when unauthenticated.
-	 *
-	 * @return string
-	 */
-	private function currentUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'system';
-		}
-
-		return $user->getUID();
-	}//end currentUserId()
 }//end class

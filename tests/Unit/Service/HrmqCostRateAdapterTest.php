@@ -65,6 +65,7 @@ class HrmqCostRateServiceStub {
  * structural test below pins that no hrmq type appears in the constructor.
  *
  * @covers \OCA\Shillinq\Service\HrmqCostRateAdapter
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
 class HrmqCostRateAdapterTest extends TestCase {
 
@@ -90,9 +91,23 @@ class HrmqCostRateAdapterTest extends TestCase {
 			}
 
 			/**
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			/**
 			 * @return mixed The stubbed row.
 			 */
-			public function find(string $id, string $register, string $schema): mixed {
+			public function find(string $id): mixed {
 				if (array_key_exists($id, $this->objects) === false) {
 					throw new RuntimeException('not found');
 				}
@@ -103,8 +118,9 @@ class HrmqCostRateAdapterTest extends TestCase {
 			/**
 			 * @return array<int, mixed> The stubbed contracts.
 			 */
-			public function findAll(string $register, string $schema, array $filters = []): array {
-				return $this->contracts;
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				$employee = (string)($config['filters']['employee'] ?? '');
+				return array_values(array_filter($this->contracts, static fn (array $row): bool => $row['employee'] === $employee));
 			}
 		};
 
@@ -144,6 +160,35 @@ class HrmqCostRateAdapterTest extends TestCase {
 		$rates = $this->adapter($service, ['alice' => ['id' => 'alice']])->ratesFor(['alice']);
 
 		self::assertSame(['alice' => 6250], $rates);
+	}
+
+	/**
+	 * Hrmq receives the person's own active contract, read with OpenRegister's findAll signature.
+	 *
+	 * @return void
+	 */
+	public function testHrmqReceivesThePersonsActiveContract(): void {
+		$service = new class {
+			/**
+			 * The contract hrmq was given.
+			 *
+			 * @var array<string, mixed>|null
+			 */
+			public ?array $contract = null;
+
+			/**
+			 * @return array<string, mixed> The resolved rate.
+			 */
+			public function resolve(array $employee, ?array $contract, string $period, array $extraAdditions): array {
+				$this->contract = $contract;
+				return ['totalCentsPerHour' => 6250];
+			}
+		};
+		$contracts = [['id' => 'c-bob', 'employee' => 'bob'], ['id' => 'c-alice', 'employee' => 'alice']];
+
+		$this->adapter($service, ['alice' => ['id' => 'alice']], $contracts)->ratesFor(['alice']);
+
+		self::assertSame('c-alice', $service->contract['id'] ?? null);
 	}
 
 	/**
@@ -265,4 +310,202 @@ class HrmqCostRateAdapterTest extends TestCase {
 
 		self::assertArrayNotHasKey('alice', $rates);
 	}
+
+	/**
+	 * Pin the whole rate map and every hrmq call over duplicates, blanks,
+	 * unknown people, refusals, unusable totals and every row shape.
+	 *
+	 * @return void
+	 */
+	public function testRateMapAndHrmqCallsAreExact(): void {
+		$service = new class {
+			/**
+			 * Every resolve() call.
+			 *
+			 * @var array<int,array<int,mixed>>
+			 */
+			public array $calls = [];
+
+			/**
+			 * @return array<string, mixed> The resolved rate.
+			 */
+			public function resolve(array $employee, ?array $contract, string $period, array $extraAdditions): array {
+				$this->calls[] = [$employee, $contract, $period, $extraAdditions];
+				return match ((string)($employee['id'] ?? '')) {
+					'refuse' => throw new RuntimeException('no basis'),
+					'neg' => ['totalCentsPerHour' => -1],
+					'float' => ['totalCentsPerHour' => 12.5],
+					'zero' => ['totalCentsPerHour' => 0],
+					'none' => [],
+					default => ['totalCentsPerHour' => 100 + count($this->calls)],
+				};
+			}
+		};
+		$serialised = new class {
+			public function jsonSerialize(): array {
+				return ['id' => 'ser'];
+			}
+		};
+		$wrappedOnly = new class {
+			public function jsonSerialize(): string {
+				return 'x';
+			}
+
+			public function getObject(): array {
+				return ['id' => 'wrap'];
+			}
+		};
+		$objects = [
+			'alice' => ['id' => 'alice'],
+			'refuse' => ['id' => 'refuse'],
+			'neg' => ['id' => 'neg'],
+			'float' => ['id' => 'float'],
+			'zero' => ['id' => 'zero'],
+			'none' => ['id' => 'none'],
+			'ser' => $serialised,
+			'wrap' => $wrappedOnly,
+			'scalar' => 'not-a-row',
+		];
+		$contracts = [['id' => 'c-alice', 'employee' => 'alice'], ['id' => 'c-wrap', 'employee' => 'wrap']];
+		$additions = [['code' => 'pension']];
+
+		$rates = $this->adapter($service, $objects, $contracts)->ratesFor(
+			['alice', ' alice', 'alice', '', '  ', 'ghost', 'refuse', 'neg', 'float', 'zero', 'none', 'ser', 'wrap', 'scalar'],
+			'2026-03',
+			$additions
+		);
+
+		self::assertSame(['alice' => 102, 'zero' => 0, 'ser' => 108, 'wrap' => 109], $rates);
+		self::assertSame(
+			[
+				[['id' => 'alice'], ['id' => 'c-alice', 'employee' => 'alice'], '2026-03', $additions],
+				[['id' => 'alice'], ['id' => 'c-alice', 'employee' => 'alice'], '2026-03', $additions],
+				[['id' => 'refuse'], null, '2026-03', $additions],
+				[['id' => 'neg'], null, '2026-03', $additions],
+				[['id' => 'float'], null, '2026-03', $additions],
+				[['id' => 'zero'], null, '2026-03', $additions],
+				[['id' => 'none'], null, '2026-03', $additions],
+				[['id' => 'ser'], null, '2026-03', $additions],
+				[['id' => 'wrap'], ['id' => 'c-wrap', 'employee' => 'wrap'], '2026-03', $additions],
+			],
+			$service->calls
+		);
+
+	}//end testRateMapAndHrmqCallsAreExact()
+	/**
+	 * The register is the first candidate the ObjectService accepts; when
+	 * none does, the newest name is assumed. The answer is cached.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterIsTheFirstThatAnswers(): void {
+		$probed = [];
+		$objectService = new class($probed) {
+			/**
+			 * @param array<int,string> $probed Every slug probed.
+			 * @param array<int,string> $accept Slugs accepted.
+			 */
+			public function __construct(public array &$probed, public array $accept = ['hrmq']) {
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				$this->probed[] = $register;
+				if (in_array($register, $this->accept, true) === false) {
+					throw new RuntimeException('no register ' . $register);
+				}
+
+				return $this;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$adapter = new HrmqCostRateAdapter($container, new NullLogger());
+
+		self::assertSame('hrmq', $adapter->registerSlug());
+		self::assertSame('hrmq', $adapter->registerSlug());
+		self::assertSame(['humaniq', 'hrmq'], $probed);
+
+		$objectService->accept = [];
+		$probed = [];
+		$fresh = new HrmqCostRateAdapter($container, new NullLogger());
+		self::assertSame('humaniq', $fresh->registerSlug());
+		self::assertSame(['humaniq', 'hrmq'], $probed);
+	}//end testTheRegisterIsTheFirstThatAnswers()
+
+	/**
+	 * A contract read that fails prices the person without a contract; an
+	 * Employee whose payload is no array is not priced at all.
+	 *
+	 * @return void
+	 */
+	public function testAFailedContractReadAndAnUnreadableEmployee(): void {
+		$service = new class {
+			/**
+			 * Every resolve() call.
+			 *
+			 * @var array<int,array<int,mixed>>
+			 */
+			public array $calls = [];
+
+			/**
+			 * @return array<string, mixed> The resolved rate.
+			 */
+			public function resolve(array $employee, ?array $contract, string $period, array $extraAdditions): array {
+				$this->calls[] = [$employee, $contract];
+				return ['totalCentsPerHour' => 4100];
+			}
+		};
+		$odd = new class {
+			public function getObject(): string {
+				return 'not a payload';
+			}
+		};
+		$objectService = new class(['carol' => ['id' => 'carol'], 'odd' => $odd]) {
+			/**
+			 * @param array<string,mixed> $objects Rows by id.
+			 */
+			public function __construct(private array $objects) {
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			/**
+			 * @return mixed The row.
+			 */
+			public function find(string $id): mixed {
+				return $this->objects[$id];
+			}
+
+			/**
+			 * @return array<int,mixed> Never: the contract store is down.
+			 */
+			public function findAll(array $config = []): array {
+				throw new RuntimeException('contracts unavailable');
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => (str_contains($id, 'ObjectService') === true ? $objectService : $service)
+		);
+
+		$rates = (new HrmqCostRateAdapter($container, new NullLogger()))->ratesFor(['carol', 'odd']);
+
+		self::assertSame(['carol' => 4100], $rates);
+		self::assertSame([[['id' => 'carol'], null]], $service->calls);
+	}//end testAFailedContractReadAndAnUnreadableEmployee()
 }

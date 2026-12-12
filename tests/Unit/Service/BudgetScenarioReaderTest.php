@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-scenarios/specs/budget-scenarios/spec.md#req-bsc-007
+ * @spec openspec/changes/archive/2026-11-24-budget-scenarios/specs/budget-scenarios/spec.md#req-bsc-007
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -258,4 +258,26 @@ final class BudgetScenarioReaderTest extends TestCase {
 		$this->assertSame(5, $decorator->findAllCalls);
 
 	}//end testCallCountDoesNotScaleWithDataVolume()
+
+	/**
+	 * resolveAnnualBudgetIds() answers the ids of that administration's
+	 * budgets for that year — from `id` or `@self.id` — and skips id-less rows.
+	 *
+	 * @return void
+	 */
+	public function testResolveAnnualBudgetIdsReadsIdOrSelfId(): void {
+		$data = $this->fixture();
+		$data['AnnualBudget'] = [
+			['id' => 'ab-1', 'administrationId' => 'adm-1', 'fiscalYear' => 2027],
+			['@self' => ['id' => 'ab-2'], 'administrationId' => 'adm-1', 'fiscalYear' => 2027],
+			['administrationId' => 'adm-1', 'fiscalYear' => 2027],
+			['id' => 'ab-other-year', 'administrationId' => 'adm-1', 'fiscalYear' => 2026],
+			['id' => 'ab-other-adm', 'administrationId' => 'adm-2', 'fiscalYear' => 2027],
+		];
+		[$reader, $decorator] = $this->buildReader($data);
+
+		$this->assertSame(['ab-1', 'ab-2'], $reader->resolveAnnualBudgetIds('adm-1', 2027));
+		$this->assertSame(1, $decorator->findAllCalls);
+
+	}//end testResolveAnnualBudgetIdsReadsIdOrSelfId()
 }//end class

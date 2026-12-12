@@ -27,6 +27,7 @@ use OCA\Shillinq\Service\HrmqCostRateAdapter;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Symfony\Component\Console\Tester\CommandTester;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectPatch;
 
 /**
  * The audit reports, and only ever writes an unambiguous match.
@@ -125,13 +126,14 @@ class ReferencesAuditCommandTest extends TestCase {
 			 * @return array<string, mixed> The patch, echoed.
 			 */
 			public function patchObject(
-				string $objectId,
-				array $data,
-				?string $register = null,
-				?string $schema = null,
+				ObjectPatch $patch,
 				bool $_rbac = true,
-				bool $_multitenancy = true,
+				bool $_multitenancy = true
 			): array {
+				$objectId = $patch->objectId;
+				$data = $patch->data;
+				$register = $patch->target->register;
+				$schema = $patch->target->schema;
 				$this->test->writes[] = ['id' => $objectId, 'data' => $data];
 				return $data;
 			}
@@ -220,6 +222,28 @@ class ReferencesAuditCommandTest extends TestCase {
 
 		self::assertSame([], $this->writes);
 		self::assertStringContainsString('1 unmatched', $tester->getDisplay());
+	}
+
+	/**
+	 * A satellite row with no payload (empty, or not an object at all) is
+	 * skipped: it is counted under no outcome and nothing is written for it.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutPayloadIsSkipped(): void {
+		$tester = $this->tester(
+			[[], 'junk', ['id' => 'p1', 'bsn' => '123', 'employee' => '']],
+			[['id' => 'e1', 'bsn' => '123']]
+		);
+
+		$tester->execute([]);
+
+		self::assertSame([], $this->writes);
+		self::assertStringContainsString(
+			'0 set, 0 dangling, 1 backfillable, 0 ambiguous, 0 unmatched, 0 written',
+			$tester->getDisplay()
+		);
+		self::assertSame(0, $tester->getStatusCode());
 	}
 
 	/**

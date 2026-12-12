@@ -30,6 +30,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests the orchestrating intercompany matching service.
@@ -289,6 +290,73 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 	}//end testRollForwardNoPriorPeriod()
 
 	/**
+	 * An explicitly marked line without a counterparty name or description
+	 * names no counterparty.
+	 *
+	 * @return void
+	 */
+	public function testClassifyDetectionWithoutAnyNameNamesNoCounterparty(): void {
+		$svc    = $this->service($this->buildStub());
+		$result = $svc->classifyDetection(['glAccount' => '1300', 'description' => '  '], ['8200'], ['Holding BV' => 'ent-h'], true);
+
+		self::assertSame('explicitly-marked', $result['detectionMethod']);
+		self::assertNull($result['counterpartyEntityId']);
+
+	}//end testClassifyDetectionWithoutAnyNameNamesNoCounterparty()
+
+	/**
+	 * A roll-forward check whose lookup fails denies consistency (fail-closed)
+	 * and is logged.
+	 *
+	 * @return void
+	 */
+	public function testRollForwardLookupFailureDeniesConsistency(): void {
+		$failing = new class {
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Always fails.
+			 *
+			 * @param array<string,mixed> $config Query.
+			 *
+			 * @return array<mixed>
+			 *
+			 * @throws \RuntimeException Always.
+			 */
+			public function findAll(array $config = []): array {
+				throw new \RuntimeException('register offline');
+			}//end findAll()
+		};
+		$this->logger->expects(self::once())->method('error')->with(
+			'IntercompanyMatchingService: roll-forward check failed — denying consistency (fail-closed)',
+			['relationId' => 'rel1', 'exception' => 'register offline']
+		);
+
+		self::assertFalse($this->service($failing)->isRollForwardConsistent('rel1', 'q1', 'q2'));
+
+	}//end testRollForwardLookupFailureDeniesConsistency()
+
+	/**
 	 * Build a recording ObjectService stub.
 	 *
 	 * @param array<mixed> $relations IntercompanyRelation rows for findAll.
@@ -408,7 +476,9 @@ final class IntercompanyMatchingServiceTest extends TestCase {
 			 *
 			 * @return array<string,mixed>
 			 */
-			public function saveObject(array $object, ?string $register = null, ?string $schema = null): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register;
+				$schema = $options->target->schema;
 				$this->savedSchemas[] = ($schema ?? $this->schema);
 				return $object;
 			}//end saveObject()

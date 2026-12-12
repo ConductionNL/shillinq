@@ -74,22 +74,112 @@
 				"register": "shillinq",
 				"schema": "CashPool",
 				"_note": "MASTER archetype — a cash pool is the header record for a notional/zero-balancing sweep structure; its real substance is the member accounts. Native shillinq detail contract: config.aggregations[] surface the minimum-cash-policy currency KPI; config.fields[] render the pool configuration (type, master account, interest rate/allocation, sweep frequency/time); config.relatedCollections[] show the participating accounts (CashPoolMembership, FK poolId=@objectId) — the pool's line items. KEY+TOKEN: the prop is `relatedCollections` (a `relatedLists` block lands in $attrs and renders nothing), and the token is `@objectId`, NOT `@self.id` — `@self.id` is not a token the resolver knows (see nextcloud-vue utils/resolveFilterTokens.js), so it passed through unresolved and the widget skipped the query entirely. CashPool has no flat business key in its payload, so poolId holds the pool's OpenRegister UUID; and the sidebar carries an audit-trail tab for the immutable sweep-config history. NO comms/files — a cash pool is treasury plumbing, not correspondence.",
-				"aggregations": [
-					{ "id": "minimumCashPolicy", "title": "Minimum cash policy", "field": "minimumCashPolicy", "metric": "value", "format": "currency" }
+				"widgets": [
+					{
+						"id": "kpi-minimumCashPolicy",
+						"title": "Minimum cash policy",
+						"type": "stat",
+						"content": {
+							"label": "Minimum cash policy",
+							"objectField": "minimumCashPolicy",
+							"format": {
+								"style": "currency",
+								"currencyField": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"type",
+								"masterAccount",
+								"currency",
+								"dailyInterestRate",
+								"interestAllocationMethod",
+								"sweepFrequency",
+								"sweepTime",
+								"minimumCashPolicy",
+								"state",
+								"administrationId",
+								"notes"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"type": {
+									"order": 2,
+									"label": "Type"
+								},
+								"masterAccount": {
+									"order": 3,
+									"label": "Master account"
+								},
+								"currency": {
+									"order": 4,
+									"label": "Currency"
+								},
+								"dailyInterestRate": {
+									"order": 5,
+									"label": "Daily interest rate"
+								},
+								"interestAllocationMethod": {
+									"order": 6,
+									"label": "Interest allocation"
+								},
+								"sweepFrequency": {
+									"order": 7,
+									"label": "Sweep frequency"
+								},
+								"sweepTime": {
+									"order": 8,
+									"label": "Sweep time"
+								},
+								"minimumCashPolicy": {
+									"order": 9,
+									"label": "Minimum cash policy"
+								},
+								"state": {
+									"order": 10,
+									"label": "Status"
+								},
+								"administrationId": {
+									"order": 11,
+									"label": "Administration"
+								},
+								"notes": {
+									"order": 12,
+									"label": "Notes"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "type", "label": "Type", "type": "string" },
-					{ "key": "masterAccount", "label": "Master account", "type": "string" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "dailyInterestRate", "label": "Daily interest rate", "type": "number" },
-					{ "key": "interestAllocationMethod", "label": "Interest allocation", "type": "string" },
-					{ "key": "sweepFrequency", "label": "Sweep frequency", "type": "string" },
-					{ "key": "sweepTime", "label": "Sweep time", "type": "string" },
-					{ "key": "minimumCashPolicy", "label": "Minimum cash policy", "type": "number" },
-					{ "key": "state", "label": "Status", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "notes", "label": "Notes", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-minimumCashPolicy",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"relatedCollections": [
 					{ "title": "Member accounts", "register": "shillinq", "schema": "CashPoolMembership", "filter": { "poolId": "@objectId" }, "columns": [
@@ -141,24 +231,122 @@
 				"register": "shillinq",
 				"schema": "IntercompanyLoan",
 				"_note": "TRANSACTION/instrument archetype — an intercompany loan is a principal-bearing agreement between two group administrations with a transfer-pricing basis. Native shillinq detail contract: config.aggregations[] surface the principal currency KPI so the exposure reads first; config.fields[] render the loan terms (lender/borrower, rate type/fixed rate/reference+spread, dates, IFRS classification, TP document); config.relatedCollections[] show the drawdowns/repayments (IntercompanyTransaction, FK loanId=@objectId — the prop is `relatedCollections`, and `@self.id` is not a resolver token so it never resolved; IntercompanyLoan carries no flat business key, so loanId holds the loan's OpenRegister UUID); the sidebar carries a file-references tab for the transfer-pricing documentation and an audit-trail tab for the immutable term/state history. NO comms.",
-				"aggregations": [
-					{ "id": "principal", "title": "Principal", "field": "principal", "metric": "value", "format": "currency" }
+				"widgets": [
+					{
+						"id": "kpi-principal",
+						"title": "Principal",
+						"type": "stat",
+						"content": {
+							"label": "Principal",
+							"objectField": "principal",
+							"format": {
+								"style": "currency",
+								"currencyField": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"lenderAdministrationId",
+								"borrowerAdministrationId",
+								"principal",
+								"currency",
+								"rateType",
+								"fixedRate",
+								"referenceRate",
+								"spread",
+								"startDate",
+								"maturityDate",
+								"transferPricingDocumentReference",
+								"ifrsClassification",
+								"state"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"lenderAdministrationId": {
+									"order": 2,
+									"label": "Lender"
+								},
+								"borrowerAdministrationId": {
+									"order": 3,
+									"label": "Borrower"
+								},
+								"principal": {
+									"order": 4,
+									"label": "Principal"
+								},
+								"currency": {
+									"order": 5,
+									"label": "Currency"
+								},
+								"rateType": {
+									"order": 6,
+									"label": "Rate type"
+								},
+								"fixedRate": {
+									"order": 7,
+									"label": "Fixed rate"
+								},
+								"referenceRate": {
+									"order": 8,
+									"label": "Reference rate"
+								},
+								"spread": {
+									"order": 9,
+									"label": "Spread"
+								},
+								"startDate": {
+									"order": 10,
+									"label": "Start date"
+								},
+								"maturityDate": {
+									"order": 11,
+									"label": "Maturity date"
+								},
+								"transferPricingDocumentReference": {
+									"order": 12,
+									"label": "Transfer pricing document"
+								},
+								"ifrsClassification": {
+									"order": 13,
+									"label": "IFRS classification"
+								},
+								"state": {
+									"order": 14,
+									"label": "Status"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "lenderAdministrationId", "label": "Lender", "type": "string" },
-					{ "key": "borrowerAdministrationId", "label": "Borrower", "type": "string" },
-					{ "key": "principal", "label": "Principal", "type": "number" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "rateType", "label": "Rate type", "type": "string" },
-					{ "key": "fixedRate", "label": "Fixed rate", "type": "number" },
-					{ "key": "referenceRate", "label": "Reference rate", "type": "string" },
-					{ "key": "spread", "label": "Spread", "type": "number" },
-					{ "key": "startDate", "label": "Start date", "type": "string" },
-					{ "key": "maturityDate", "label": "Maturity date", "type": "string" },
-					{ "key": "transferPricingDocumentReference", "label": "Transfer pricing document", "type": "string" },
-					{ "key": "ifrsClassification", "label": "IFRS classification", "type": "string" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-principal",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"relatedCollections": [
 					{ "title": "Loan movements", "register": "shillinq", "schema": "IntercompanyTransaction", "filter": { "loanId": "@objectId" }, "columns": [
@@ -213,24 +401,140 @@
 				"register": "shillinq",
 				"schema": "FXContract",
 				"_note": "TRANSACTION/instrument archetype — an FX contract is a single forward/swap deal with a counterparty bank and a hedge designation. Native shillinq detail contract: config.aggregations[] surface the buy-amount and sell-amount currency KPIs so the two legs read first; config.fields[] render the deal terms (counterparty, instrument, currencies/amounts, trade/value/settlement dates, contract rate, hedge designation, state); the sidebar carries a file-references tab for signed confirmations and an audit-trail tab for the immutable state/designation history. NO comms — a deal ticket is not a conversation.",
-				"aggregations": [
-					{ "id": "buyAmount", "title": "Buy amount", "field": "buyAmount", "metric": "value", "format": "currency" },
-					{ "id": "sellAmount", "title": "Sell amount", "field": "sellAmount", "metric": "value", "format": "currency" }
+				"widgets": [
+					{
+						"id": "kpi-buyAmount",
+						"title": "Buy amount",
+						"type": "stat",
+						"content": {
+							"label": "Buy amount",
+							"objectField": "buyAmount",
+							"format": {
+								"style": "currency",
+								"currencyField": "buyCurrency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "kpi-sellAmount",
+						"title": "Sell amount",
+						"type": "stat",
+						"content": {
+							"label": "Sell amount",
+							"objectField": "sellAmount",
+							"format": {
+								"style": "currency",
+								"currencyField": "sellCurrency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"counterpartyBank",
+								"counterpartyReference",
+								"instrumentType",
+								"buyCurrency",
+								"buyAmount",
+								"sellCurrency",
+								"sellAmount",
+								"tradeDate",
+								"valueDate",
+								"settlementDate",
+								"contractRate",
+								"hedgeDesignation",
+								"state"
+							],
+							"overrides": {
+								"counterpartyBank": {
+									"order": 1,
+									"label": "Counterparty bank"
+								},
+								"counterpartyReference": {
+									"order": 2,
+									"label": "Counterparty reference"
+								},
+								"instrumentType": {
+									"order": 3,
+									"label": "Instrument type"
+								},
+								"buyCurrency": {
+									"order": 4,
+									"label": "Buy currency"
+								},
+								"buyAmount": {
+									"order": 5,
+									"label": "Buy amount"
+								},
+								"sellCurrency": {
+									"order": 6,
+									"label": "Sell currency"
+								},
+								"sellAmount": {
+									"order": 7,
+									"label": "Sell amount"
+								},
+								"tradeDate": {
+									"order": 8,
+									"label": "Trade date"
+								},
+								"valueDate": {
+									"order": 9,
+									"label": "Value date"
+								},
+								"settlementDate": {
+									"order": 10,
+									"label": "Settlement date"
+								},
+								"contractRate": {
+									"order": 11,
+									"label": "Contract rate"
+								},
+								"hedgeDesignation": {
+									"order": 12,
+									"label": "Hedge designation"
+								},
+								"state": {
+									"order": 13,
+									"label": "Status"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "counterpartyBank", "label": "Counterparty bank", "type": "string" },
-					{ "key": "counterpartyReference", "label": "Counterparty reference", "type": "string" },
-					{ "key": "instrumentType", "label": "Instrument type", "type": "string" },
-					{ "key": "buyCurrency", "label": "Buy currency", "type": "string" },
-					{ "key": "buyAmount", "label": "Buy amount", "type": "number" },
-					{ "key": "sellCurrency", "label": "Sell currency", "type": "string" },
-					{ "key": "sellAmount", "label": "Sell amount", "type": "number" },
-					{ "key": "tradeDate", "label": "Trade date", "type": "string" },
-					{ "key": "valueDate", "label": "Value date", "type": "string" },
-					{ "key": "settlementDate", "label": "Settlement date", "type": "string" },
-					{ "key": "contractRate", "label": "Contract rate", "type": "number" },
-					{ "key": "hedgeDesignation", "label": "Hedge designation", "type": "string" },
-					{ "key": "state", "label": "Status", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-buyAmount",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-sellAmount",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -256,39 +560,162 @@
 					{
 						"id": "forecast-base",
 						"title": "Base scenario closing cash",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "EUR (week 13)", "variant": "primary" }
+						"type": "stat",
+						"content": {
+							"label": "Base scenario closing cash",
+							"icon": "Calendar",
+							"caption": "week 13, all pools",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "sum",
+								"field": "closingCash",
+								"filter": {
+									"scenario": "base",
+									"forecastWeek": 13
+								}
+							}
+						}
 					},
 					{
 						"id": "forecast-downside",
 						"title": "Downside scenario",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "EUR (week 13)", "variant": "warning" }
+						"type": "stat",
+						"content": {
+							"label": "Downside scenario",
+							"icon": "Calendar",
+							"caption": "week 13, all pools",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "sum",
+								"field": "closingCash",
+								"filter": {
+									"scenario": "downside",
+									"forecastWeek": 13
+								}
+							}
+						}
 					},
 					{
 						"id": "forecast-stress",
 						"title": "Stress scenario",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "EUR (week 13)", "variant": "error" }
+						"type": "stat",
+						"content": {
+							"label": "Stress scenario",
+							"icon": "Calendar",
+							"caption": "week 13, all pools",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "sum",
+								"field": "closingCash",
+								"filter": {
+									"scenario": "stress",
+									"forecastWeek": 13
+								}
+							}
+						}
 					},
 					{
 						"id": "forecast-alerts",
 						"title": "Variance alerts",
-						"type": "stats-block",
-						"iconClass": "icon-error",
-						"props": { "count": 0, "countLabel": "weeks below policy", "variant": "default" }
+						"type": "stat",
+						"content": {
+							"label": "Variance alerts",
+							"icon": "TrendingDown",
+							"caption": "weeks more than EUR 50K below the prior forecast",
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"metric": "count",
+								"filter": {
+									"scenario": "base",
+									"varianceVsPriorForecast": {
+										"lt": -50000
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
+						}
 					},
 					{
 						"id": "forecast-weeks",
 						"title": "13-week rolling forecast",
-						"type": "list-block",
-						"dataSource": {
-							"register": "shillinq",
-							"schema": "CashForecast",
-							"sort": "forecastWeek"
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "CashForecast",
+								"filter": {
+									"scenario": "base"
+								},
+								"order": {
+									"forecastWeek": "asc"
+								},
+								"limit": 13
+							},
+							"emptyText": "No forecast generated yet.",
+							"columns": [
+								{
+									"key": "forecastWeek",
+									"label": "Week"
+								},
+								{
+									"key": "weekStartDate",
+									"label": "Week start",
+									"formatter": "date"
+								},
+								{
+									"key": "openingCash",
+									"label": "Opening cash",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "closingCash",
+									"label": "Closing cash",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								},
+								{
+									"key": "varianceVsPriorForecast",
+									"label": "Variance vs prior",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 0
+									}
+								}
+							]
 						}
 					}
 				],
@@ -311,39 +738,155 @@
 					{
 						"id": "group-cash-position",
 						"title": "Group cash position",
-						"type": "stats-block",
-						"iconClass": "icon-folder",
-						"props": { "count": 0, "countLabel": "EUR (net of pending sweeps)", "variant": "primary" }
+						"type": "stat",
+						"content": {
+							"label": "Group cash position",
+							"icon": "CashMultiple",
+							"format": { "style": "currency", "currency": "EUR", "decimals": 2 },
+							"endpointSource": { "url": "/apps/shillinq/api/v1/cash-position" },
+							"valueField": "total",
+							"clickRoute": "BankAccounts"
+						}
+					},
+					{
+						"id": "cash-by-account",
+						"title": "Cash per bank account",
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"endpointSource": { "url": "/apps/shillinq/api/v1/cash-position", "responsePath": "accounts" },
+							"emptyText": "No bank accounts yet.",
+							"columns": [
+								{ "key": "accountName", "label": "Account" },
+								{ "key": "iban", "label": "IBAN" },
+								{ "key": "ledgerAccountNumber", "label": "Ledger account" },
+								{ "key": "ledgerBalance", "label": "Ledger balance", "formatter": "currency", "formatterOptions": { "currency": "EUR", "decimals": 2 } },
+								{ "key": "bankBalance", "label": "Bank balance", "formatter": "currency", "formatterOptions": { "currency": "EUR", "decimals": 2 } },
+								{ "key": "bankBalanceDate", "label": "Bank balance on" }
+							]
+						}
 					},
 					{
 						"id": "fx-exposure",
 						"title": "FX exposure",
-						"type": "stats-block",
-						"iconClass": "icon-category-monitoring",
-						"props": { "count": 0, "countLabel": "EUR unrealised", "variant": "warning" }
+						"type": "stat",
+						"content": {
+							"label": "FX exposure",
+							"icon": "CurrencyEur",
+							"caption": "unrealised, all currencies",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 0
+							},
+							"source": {
+								"register": "shillinq",
+								"schema": "FXPosition",
+								"metric": "sum",
+								"field": "unrealisedPL"
+							}
+						}
 					},
 					{
 						"id": "liquidity-runway",
 						"title": "Liquidity runway",
-						"type": "stats-block",
-						"iconClass": "icon-calendar",
-						"props": { "count": 0, "countLabel": "weeks of cash", "variant": "success" }
+						"type": "stat",
+						"content": {
+							"label": "Liquidity runway",
+							"icon": "Calendar",
+							"caption": "weeks of cash, shortest pool measured in the last 7 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "LiquidityKPI",
+								"metric": "min",
+								"field": "forecastRunwayWeeks",
+								"filter": {
+									"measurementDate": {
+										"gte": "@today-7d"
+									}
+								}
+							},
+							"format": {
+								"decimals": 1
+							}
+						}
 					},
 					{
 						"id": "days-cash-on-hand",
 						"title": "Days cash on hand",
-						"type": "stats-block",
-						"iconClass": "icon-checkmark",
-						"props": { "count": 0, "countLabel": "days", "variant": "default" }
+						"type": "stat",
+						"content": {
+							"label": "Days cash on hand",
+							"icon": "CashMultiple",
+							"caption": "days, shortest pool measured in the last 7 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "LiquidityKPI",
+								"metric": "min",
+								"field": "daysCashOnHandDays",
+								"filter": {
+									"measurementDate": {
+										"gte": "@today-7d"
+									}
+								}
+							},
+							"format": {
+								"decimals": 0
+							}
+						}
 					},
 					{
 						"id": "fx-positions",
 						"title": "FX positions by currency",
-						"type": "list-block",
-						"dataSource": {
-							"register": "shillinq",
-							"schema": "FXPosition",
-							"sort": "foreignCurrency"
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "FXPosition",
+								"order": {
+									"foreignCurrency": "asc"
+								},
+								"limit": 20
+							},
+							"emptyText": "No open FX positions.",
+							"columns": [
+								{
+									"key": "foreignCurrency",
+									"label": "Currency"
+								},
+								{
+									"key": "position",
+									"label": "Position"
+								},
+								{
+									"key": "spotRate",
+									"label": "Spot rate"
+								},
+								{
+									"key": "fairValue",
+									"label": "Fair value",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "unrealisedPL",
+									"label": "Unrealised P/L",
+									"formatter": "currency",
+									"formatterOptions": {
+										"currency": "EUR",
+										"decimals": 2
+									}
+								},
+								{
+									"key": "lastUpdated",
+									"label": "Last valued",
+									"formatter": "datetime"
+								}
+							]
 						}
 					}
 				],
@@ -352,7 +895,8 @@
 					{ "id": "lg-fx", "widgetId": "fx-exposure", "gridX": 3, "gridY": 0, "gridWidth": 3, "gridHeight": 2 },
 					{ "id": "lg-runway", "widgetId": "liquidity-runway", "gridX": 6, "gridY": 0, "gridWidth": 3, "gridHeight": 2 },
 					{ "id": "lg-dcoh", "widgetId": "days-cash-on-hand", "gridX": 9, "gridY": 0, "gridWidth": 3, "gridHeight": 2 },
-					{ "id": "lg-positions", "widgetId": "fx-positions", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 4 }
+					{ "id": "lg-cash-accounts", "widgetId": "cash-by-account", "gridX": 0, "gridY": 2, "gridWidth": 12, "gridHeight": 4 },
+					{ "id": "lg-positions", "widgetId": "fx-positions", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 4 }
 				]
 			}
 		}

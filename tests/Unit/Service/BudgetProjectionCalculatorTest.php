@@ -21,7 +21,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-projection-engine/specs/budget-projection-engine/spec.md
+ * @spec openspec/specs/budget-projection-engine/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -515,4 +515,17 @@ final class BudgetProjectionCalculatorTest extends TestCase {
 		$this->assertSame(-3, $calculator->monthOffset('2027-02', '2026-11'));
 
 	}//end testMonthOffsetCountsAcrossYearBoundary()
+
+	/**
+	 * A group without members has no history to project from.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyGroupIsUnprojectable(): void {
+		$this->assertSame(
+			['kind' => 'unprojectable', 'reason' => 'no-history', 'validSteps' => 0],
+			(new BudgetProjectionCalculator())->groupProjected([])
+		);
+
+	}//end testAnEmptyGroupIsUnprojectable()
 }//end class

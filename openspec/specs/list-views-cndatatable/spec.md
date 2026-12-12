@@ -38,11 +38,9 @@ concern, not record-list widgets, and MUST NOT be forced onto CnDataTable.
 
 - **WHEN** each of the five migrated views renders
 - **THEN** none contains a hand-rolled `<table><thead><tbody>` record list, and each renders through `CnDataTable`
-- @e2e exclude structural assertion across five components — covered by vitest component tests asserting CnDataTable is the list renderer
 
 #### Scenario: Detail/line-item tables are left unchanged
 
 - **WHEN** a single-record detail view with a fixed-shape line-item table renders (e.g. `PurchaseOrderDetail.vue`)
 - **THEN** its embedded table is unchanged and is NOT converted to CnDataTable
-- @e2e exclude exemption assertion — covered by vitest / code review
 

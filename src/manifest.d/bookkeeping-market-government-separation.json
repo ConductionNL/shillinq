@@ -96,26 +96,124 @@
 				"register": "shillinq",
 				"schema": "CommercialActivity",
 				"_note": "FINANCIAL / MASTER archetype (native CnDetailPage). A commercial activity is the master record a municipality must ring-fence under the Wet Markt & Overheid. Native contract only: fields[] lead with the activity data (turnover, cost method, exemption). The compliance ledgers hanging off it are surfaced as relatedCollections — IntegralCostPrice, ActivityCostAllocation and AlertLog, all FK commercialActivityId=@object.code (see _relatedCollectionsNote) — so an officer walks from the master to its cost-recovery evidence. NO comms. Sidebar carries a file-references tab (the cost model and exemption ruling are real source documents) and an audit-trail tab for the immutable change log. lifecycleActions on because the activity moves through states (active / exempted / ended).",
-				"fields": [
-					{ "key": "code", "label": "Code", "type": "string" },
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "governingBody", "label": "Bestuursorgaan", "type": "string" },
-					{ "key": "organisatieonderdeel", "label": "Department", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "marktsegment", "label": "Market Segment", "type": "string" },
-					{ "key": "concurrenten", "label": "Competitors", "type": "array" },
-					{ "key": "afnemers", "label": "Customers", "type": "array" },
-					{ "key": "startDate", "label": "Start Date", "type": "string" },
-					{ "key": "endDate", "label": "End Date", "type": "string" },
-					{ "key": "costPriceMethod", "label": "Cost-Price Method", "type": "string" },
-					{ "key": "costCentreCode", "label": "Cost Center", "type": "string" },
-					{ "key": "costObjectCode", "label": "Cost Object", "type": "string" },
-					{ "key": "isExempted", "label": "Is Exempted", "type": "boolean" },
-					{ "key": "exemptionDecisionId", "label": "Exemption Decision", "type": "string" },
-					{ "key": "annualRevenue", "label": "Annual Turnover", "type": "number" },
-					{ "key": "acmReport", "label": "ACM Notification", "type": "object" },
-					{ "key": "lastReviewedAt", "label": "Last Reviewed", "type": "string" },
-					{ "key": "state", "label": "State", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"code",
+								"name",
+								"governingBody",
+								"organisatieonderdeel",
+								"description",
+								"marktsegment",
+								"concurrenten",
+								"afnemers",
+								"startDate",
+								"endDate",
+								"costPriceMethod",
+								"costCentreCode",
+								"costObjectCode",
+								"isExempted",
+								"exemptionDecisionId",
+								"annualRevenue",
+								"acmReport",
+								"lastReviewedAt",
+								"state"
+							],
+							"overrides": {
+								"code": {
+									"order": 1,
+									"label": "Code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"governingBody": {
+									"order": 3,
+									"label": "Bestuursorgaan"
+								},
+								"organisatieonderdeel": {
+									"order": 4,
+									"label": "Department"
+								},
+								"description": {
+									"order": 5,
+									"label": "Description"
+								},
+								"marktsegment": {
+									"order": 6,
+									"label": "Market Segment"
+								},
+								"concurrenten": {
+									"order": 7,
+									"label": "Competitors"
+								},
+								"afnemers": {
+									"order": 8,
+									"label": "Customers"
+								},
+								"startDate": {
+									"order": 9,
+									"label": "Start Date"
+								},
+								"endDate": {
+									"order": 10,
+									"label": "End Date"
+								},
+								"costPriceMethod": {
+									"order": 11,
+									"label": "Cost-Price Method"
+								},
+								"costCentreCode": {
+									"order": 12,
+									"label": "Cost Center"
+								},
+								"costObjectCode": {
+									"order": 13,
+									"label": "Cost Object"
+								},
+								"isExempted": {
+									"order": 14,
+									"label": "Is Exempted"
+								},
+								"exemptionDecisionId": {
+									"order": 15,
+									"label": "Exemption Decision"
+								},
+								"annualRevenue": {
+									"order": 16,
+									"label": "Annual Turnover"
+								},
+								"acmReport": {
+									"order": 17,
+									"label": "ACM Notification"
+								},
+								"lastReviewedAt": {
+									"order": 18,
+									"label": "Last Reviewed"
+								},
+								"state": {
+									"order": 19,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 11
+					}
 				],
 				"lifecycleActions": true,
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.code`, NOT `@objectId` — SEED-PROVEN. lib/Settings/seeds/commercial-activities/integral-cost-price-example-q1-2026.json stores `\"commercialActivityId\": \"MO-SP-015\"`, and the activity it points at is seeded in sportaccommodaties-gemeente.json with the flat payload field `\"code\": \"MO-SP-015\"`. So the children reference the activity by its flat `code` business key, and a UUID filter would match zero rows. Note the IntegralCostPrice schema's own `example` ('ca-mo-sp-014') is STALE and disagrees with the seeded data — the seed is authoritative here.",
@@ -219,23 +317,109 @@
 				"register": "shillinq",
 				"schema": "IntegralCostPrice",
 				"_note": "FINANCIAL / COST-REPORT archetype (native CnDetailPage). An integral cost price is the periodic calculation proving a commercial activity charges at least full cost (no cross-subsidy). Native contract only: fields[] carry the money outcome (total cost, unit cost, margin, applied tariff, compliant flag, sign-off). Sidebar has a file-references tab (the supporting cost model is a real source document) and an audit-trail tab for the sign-off history. lifecycleActions on (draft / signed / final). NO comms, NO relatedLists — a cost calculation is a leaf artefact with no children.",
-				"fields": [
-					{ "key": "commercialActivityId", "label": "Activity", "type": "string" },
-					{ "key": "period", "label": "Period", "type": "string" },
-					{ "key": "calculatedOn", "label": "Calculated At", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "componenten", "label": "Components", "type": "object" },
-					{ "key": "totalCost", "label": "Total Cost", "type": "number" },
-					{ "key": "soldUnits", "label": "Units Sold", "type": "number" },
-					{ "key": "unitLabel", "label": "Unit", "type": "string" },
-					{ "key": "costPricePerUnit", "label": "Cost per Unit", "type": "number" },
-					{ "key": "appliedRate", "label": "Applied Tariff", "type": "number" },
-					{ "key": "marge", "label": "Margin", "type": "number" },
-					{ "key": "margePercentage", "label": "Margin %", "type": "number" },
-					{ "key": "compliant", "label": "Compliant", "type": "boolean" },
-					{ "key": "definitiefSignedBy", "label": "Signed By", "type": "string" },
-					{ "key": "definitiefSignedAt", "label": "Signed At", "type": "string" },
-					{ "key": "notes", "label": "Notes", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"commercialActivityId",
+								"period",
+								"calculatedOn",
+								"status",
+								"componenten",
+								"totalCost",
+								"soldUnits",
+								"unitLabel",
+								"costPricePerUnit",
+								"appliedRate",
+								"marge",
+								"margePercentage",
+								"compliant",
+								"definitiefSignedBy",
+								"definitiefSignedAt",
+								"notes"
+							],
+							"overrides": {
+								"commercialActivityId": {
+									"order": 1,
+									"label": "Activity"
+								},
+								"period": {
+									"order": 2,
+									"label": "Period"
+								},
+								"calculatedOn": {
+									"order": 3,
+									"label": "Calculated At"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								},
+								"componenten": {
+									"order": 5,
+									"label": "Components"
+								},
+								"totalCost": {
+									"order": 6,
+									"label": "Total Cost"
+								},
+								"soldUnits": {
+									"order": 7,
+									"label": "Units Sold"
+								},
+								"unitLabel": {
+									"order": 8,
+									"label": "Unit"
+								},
+								"costPricePerUnit": {
+									"order": 9,
+									"label": "Cost per Unit"
+								},
+								"appliedRate": {
+									"order": 10,
+									"label": "Applied Tariff"
+								},
+								"marge": {
+									"order": 11,
+									"label": "Margin"
+								},
+								"margePercentage": {
+									"order": 12,
+									"label": "Margin %"
+								},
+								"compliant": {
+									"order": 13,
+									"label": "Compliant"
+								},
+								"definitiefSignedBy": {
+									"order": 14,
+									"label": "Signed By"
+								},
+								"definitiefSignedAt": {
+									"order": 15,
+									"label": "Signed At"
+								},
+								"notes": {
+									"order": 16,
+									"label": "Notes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 9
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "IntegralCostPrices",
@@ -292,18 +476,84 @@
 				"register": "shillinq",
 				"schema": "ActivityCostAllocation",
 				"_note": "FINANCIAL / TRANSACTION archetype (native CnDetailPage). A cost allocation splits one journal-entry line across commercial activities using a distribution rule — a posting, not a conversation, so NO comms. Native contract only: fields[] carry the split (original amount, splits array, distribution rule, manual-override object, posting date, materialised flag). Audit-trail sidebar tab holds the immutable posting history. lifecycleActions on (proposed / posted). No file-references — an allocation carries no source doc of its own; no relatedLists — it is itself a child line of a journal entry.",
-				"fields": [
-					{ "key": "journalEntryId", "label": "Journal Entry", "type": "string" },
-					{ "key": "commercialActivityId", "label": "Activity", "type": "string" },
-					{ "key": "glLineId", "label": "GL Line", "type": "string" },
-					{ "key": "originalAmount", "label": "Original Amount", "type": "number" },
-					{ "key": "splits", "label": "Splits", "type": "array" },
-					{ "key": "verdeelsleutel", "label": "Distribution Rule", "type": "string" },
-					{ "key": "automaticApplied", "label": "Applied Automatically", "type": "boolean" },
-					{ "key": "handmatigeOverride", "label": "Manual Override", "type": "object" },
-					{ "key": "postingDate", "label": "Posting Date", "type": "string" },
-					{ "key": "materialised", "label": "Posted to Ledger", "type": "boolean" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"journalEntryId",
+								"commercialActivityId",
+								"glLineId",
+								"originalAmount",
+								"splits",
+								"verdeelsleutel",
+								"automaticApplied",
+								"handmatigeOverride",
+								"postingDate",
+								"materialised",
+								"status"
+							],
+							"overrides": {
+								"journalEntryId": {
+									"order": 1,
+									"label": "Journal Entry"
+								},
+								"commercialActivityId": {
+									"order": 2,
+									"label": "Activity"
+								},
+								"glLineId": {
+									"order": 3,
+									"label": "GL Line"
+								},
+								"originalAmount": {
+									"order": 4,
+									"label": "Original Amount"
+								},
+								"splits": {
+									"order": 5,
+									"label": "Splits"
+								},
+								"verdeelsleutel": {
+									"order": 6,
+									"label": "Distribution Rule"
+								},
+								"automaticApplied": {
+									"order": 7,
+									"label": "Applied Automatically"
+								},
+								"handmatigeOverride": {
+									"order": 8,
+									"label": "Manual Override"
+								},
+								"postingDate": {
+									"order": 9,
+									"label": "Posting Date"
+								},
+								"materialised": {
+									"order": 10,
+									"label": "Posted to Ledger"
+								},
+								"status": {
+									"order": 11,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "ActivityCostAllocations",
@@ -351,22 +601,104 @@
 				"register": "shillinq",
 				"schema": "AlgemeenBelangBesluit",
 				"_note": "FINANCIAL-ADJACENT / DECISION-DOCUMENT archetype (native CnDetailPage). An algemeen-belangbesluit is the formal council decision that exempts a commercial activity from the Wet Markt & Overheid cost rules — a published document with legal artefacts (DROP verification, ACM notification, Gemeenteblad publication). Native contract only: fields[] carry the decision data; a file-references sidebar tab holds the decision PDF and publication proof; an audit-trail tab records the adoption/publication chain. lifecycleActions on (draft / adopted / published / expired). NO comms — it is a published decision, not a conversation.",
-				"fields": [
-					{ "key": "reference", "label": "Reference", "type": "string" },
-					{ "key": "governingBody", "label": "Bestuursorgaan", "type": "string" },
-					{ "key": "determinationDate", "label": "Adopted On", "type": "string" },
-					{ "key": "publicationMunicipalGazette", "label": "Gemeenteblad Reference", "type": "string" },
-					{ "key": "publicationDate", "label": "Published On", "type": "string" },
-					{ "key": "dropVerification", "label": "DROP Verification", "type": "object" },
-					{ "key": "notificationAcm", "label": "ACM Notification", "type": "object" },
-					{ "key": "betreftActiviteiten", "label": "Activities Covered", "type": "array" },
-					{ "key": "publicInterestCategories", "label": "Public Interest Categories", "type": "array" },
-					{ "key": "rationale", "label": "Reasoning", "type": "string" },
-					{ "key": "evaluationCadence", "label": "Evaluation Cadence", "type": "string" },
-					{ "key": "nextEvaluation", "label": "Next Evaluation", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "objectionTermElapsed", "label": "Bezwaar Period Expired", "type": "boolean" },
-					{ "key": "councilDecisionId", "label": "Raadsbesluit ID", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"reference",
+								"governingBody",
+								"determinationDate",
+								"publicationMunicipalGazette",
+								"publicationDate",
+								"dropVerification",
+								"notificationAcm",
+								"betreftActiviteiten",
+								"publicInterestCategories",
+								"rationale",
+								"evaluationCadence",
+								"nextEvaluation",
+								"status",
+								"objectionTermElapsed",
+								"councilDecisionId"
+							],
+							"overrides": {
+								"reference": {
+									"order": 1,
+									"label": "Reference"
+								},
+								"governingBody": {
+									"order": 2,
+									"label": "Bestuursorgaan"
+								},
+								"determinationDate": {
+									"order": 3,
+									"label": "Adopted On"
+								},
+								"publicationMunicipalGazette": {
+									"order": 4,
+									"label": "Gemeenteblad Reference"
+								},
+								"publicationDate": {
+									"order": 5,
+									"label": "Published On"
+								},
+								"dropVerification": {
+									"order": 6,
+									"label": "DROP Verification"
+								},
+								"notificationAcm": {
+									"order": 7,
+									"label": "ACM Notification"
+								},
+								"betreftActiviteiten": {
+									"order": 8,
+									"label": "Activities Covered"
+								},
+								"publicInterestCategories": {
+									"order": 9,
+									"label": "Public Interest Categories"
+								},
+								"rationale": {
+									"order": 10,
+									"label": "Reasoning"
+								},
+								"evaluationCadence": {
+									"order": 11,
+									"label": "Evaluation Cadence"
+								},
+								"nextEvaluation": {
+									"order": 12,
+									"label": "Next Evaluation"
+								},
+								"status": {
+									"order": 13,
+									"label": "Status"
+								},
+								"objectionTermElapsed": {
+									"order": 14,
+									"label": "Bezwaar Period Expired"
+								},
+								"councilDecisionId": {
+									"order": 15,
+									"label": "Raadsbesluit ID"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 9
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "PublicInterestDecisions",
@@ -423,21 +755,99 @@
 				"register": "shillinq",
 				"schema": "ACMReport",
 				"_note": "FINANCIAL / COMPLIANCE-REPORT archetype (native CnDetailPage). An ACM report is the periodic filing to the competition authority summarising every commercial activity and its cost compliance — a signed, submitted document. Native contract only: fields[] carry the report data (activiteiten and abbList arrays, summary, manual-override count, sign/submit metadata). A file-references sidebar tab holds the signed report and Gemeenteblad publication; an audit-trail tab records the sign/submit chain. lifecycleActions on (draft / signed / submitted). NO comms — the report is submitted to ACM, not discussed.",
-				"fields": [
-					{ "key": "period", "label": "Period", "type": "string" },
-					{ "key": "format", "label": "Format", "type": "string" },
-					{ "key": "generatedAt", "label": "Generated At", "type": "string" },
-					{ "key": "activiteiten", "label": "Activities", "type": "array" },
-					{ "key": "summary", "label": "Summary", "type": "string" },
-					{ "key": "manualOverrides", "label": "Manual Override Count", "type": "number" },
-					{ "key": "abbList", "label": "ABB Decisions", "type": "array" },
-					{ "key": "signatory", "label": "Signed By", "type": "string" },
-					{ "key": "signedOn", "label": "Signed At", "type": "string" },
-					{ "key": "signatureFingerprint", "label": "Signature Fingerprint", "type": "string" },
-					{ "key": "sentInAcm", "label": "Submitted to ACM", "type": "boolean" },
-					{ "key": "sentInAcmOn", "label": "Submitted At", "type": "string" },
-					{ "key": "publicationMunicipalGazette", "label": "Gemeenteblad Publication", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"format",
+								"generatedAt",
+								"activiteiten",
+								"summary",
+								"manualOverrides",
+								"abbList",
+								"signatory",
+								"signedOn",
+								"signatureFingerprint",
+								"sentInAcm",
+								"sentInAcmOn",
+								"publicationMunicipalGazette",
+								"status"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"format": {
+									"order": 2,
+									"label": "Format"
+								},
+								"generatedAt": {
+									"order": 3,
+									"label": "Generated At"
+								},
+								"activiteiten": {
+									"order": 4,
+									"label": "Activities"
+								},
+								"summary": {
+									"order": 5,
+									"label": "Summary"
+								},
+								"manualOverrides": {
+									"order": 6,
+									"label": "Manual Override Count"
+								},
+								"abbList": {
+									"order": 7,
+									"label": "ABB Decisions"
+								},
+								"signatory": {
+									"order": 8,
+									"label": "Signed By"
+								},
+								"signedOn": {
+									"order": 9,
+									"label": "Signed At"
+								},
+								"signatureFingerprint": {
+									"order": 10,
+									"label": "Signature Fingerprint"
+								},
+								"sentInAcm": {
+									"order": 11,
+									"label": "Submitted to ACM"
+								},
+								"sentInAcmOn": {
+									"order": 12,
+									"label": "Submitted At"
+								},
+								"publicationMunicipalGazette": {
+									"order": 13,
+									"label": "Gemeenteblad Publication"
+								},
+								"status": {
+									"order": 14,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "AcmReports",
@@ -494,16 +904,74 @@
 				"register": "shillinq",
 				"schema": "AlertLog",
 				"_note": "FINANCIAL / EXCEPTION archetype (native CnDetailPage). A cross-subsidy alert flags a suspected breach of the cost-recovery rule on a commercial activity — a case-like exception record worked in-app. Native contract only: fields[] carry the finding (type, severity, assignment, escalation, resolution notes, detector context). An audit-trail sidebar tab records escalation/resolution. lifecycleActions on (open / escalated / resolved). NO comms, NO files (system-raised), NO relatedLists — the alert links back to its activity via commercialActivityId which the officer follows from the field.",
-				"fields": [
-					{ "key": "alertType", "label": "Type", "type": "string" },
-					{ "key": "commercialActivityId", "label": "Activity", "type": "string" },
-					{ "key": "severity", "label": "Severity", "type": "string" },
-					{ "key": "generatedAt", "label": "Raised At", "type": "string" },
-					{ "key": "assignedTo", "label": "Assigned To", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "escalatedAt", "label": "Escalated At", "type": "string" },
-					{ "key": "resolutionNotes", "label": "Resolution Notes", "type": "string" },
-					{ "key": "detectionContext", "label": "Detector Context", "type": "object" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"alertType",
+								"commercialActivityId",
+								"severity",
+								"generatedAt",
+								"assignedTo",
+								"status",
+								"escalatedAt",
+								"resolutionNotes",
+								"detectionContext"
+							],
+							"overrides": {
+								"alertType": {
+									"order": 1,
+									"label": "Type"
+								},
+								"commercialActivityId": {
+									"order": 2,
+									"label": "Activity"
+								},
+								"severity": {
+									"order": 3,
+									"label": "Severity"
+								},
+								"generatedAt": {
+									"order": 4,
+									"label": "Raised At"
+								},
+								"assignedTo": {
+									"order": 5,
+									"label": "Assigned To"
+								},
+								"status": {
+									"order": 6,
+									"label": "Status"
+								},
+								"escalatedAt": {
+									"order": 7,
+									"label": "Escalated At"
+								},
+								"resolutionNotes": {
+									"order": 8,
+									"label": "Resolution Notes"
+								},
+								"detectionContext": {
+									"order": 9,
+									"label": "Detector Context"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"lifecycleActions": true,
 				"indexRoute": "CrossSubsidyAlerts",
@@ -551,16 +1019,74 @@
 				"register": "shillinq",
 				"schema": "WMOAuditLog",
 				"_note": "FINANCIAL / AUDIT-ENTRY archetype (native CnDetailPage). A WMO audit-log row is itself an immutable change record — the whole page IS the evidence, so it is deliberately fields-only: event fields plus the before/after object payloads. NO KPIs, NO comms, NO files, and NO audit-trail sidebar tab (that would be an audit of the audit). No relatedLists — a single, focused evidentiary read.",
-				"fields": [
-					{ "key": "eventType", "label": "Event Type", "type": "string" },
-					{ "key": "entityId", "label": "Entity ID", "type": "string" },
-					{ "key": "entityType", "label": "Entity Type", "type": "string" },
-					{ "key": "userId", "label": "User", "type": "string" },
-					{ "key": "timestamp", "label": "Timestamp", "type": "string" },
-					{ "key": "beforeValues", "label": "Before", "type": "object" },
-					{ "key": "afterValues", "label": "After", "type": "object" },
-					{ "key": "reason", "label": "Reason", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"eventType",
+								"entityId",
+								"entityType",
+								"userId",
+								"timestamp",
+								"beforeValues",
+								"afterValues",
+								"reason",
+								"status"
+							],
+							"overrides": {
+								"eventType": {
+									"order": 1,
+									"label": "Event Type"
+								},
+								"entityId": {
+									"order": 2,
+									"label": "Entity ID"
+								},
+								"entityType": {
+									"order": 3,
+									"label": "Entity Type"
+								},
+								"userId": {
+									"order": 4,
+									"label": "User"
+								},
+								"timestamp": {
+									"order": 5,
+									"label": "Timestamp"
+								},
+								"beforeValues": {
+									"order": 6,
+									"label": "Before"
+								},
+								"afterValues": {
+									"order": 7,
+									"label": "After"
+								},
+								"reason": {
+									"order": 8,
+									"label": "Reason"
+								},
+								"status": {
+									"order": 9,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"indexRoute": "WmoAuditLog"
 			}
@@ -594,14 +1120,64 @@
 				"register": "shillinq",
 				"schema": "MarketBenchmark",
 				"_note": "FINANCIAL / REFERENCE-DATA archetype (native CnDetailPage). A market benchmark is a single reference price used to sanity-check a commercial activity's tariff against competitors — a small evidence point. Native contract only: fields[] carry the benchmark (amount, source, competitor, unit, notes) with an audit-trail sidebar tab for provenance. NO comms, NO files, NO relatedLists — a benchmark is a leaf reference row.",
-				"fields": [
-					{ "key": "commercialActivityId", "label": "Activity", "type": "string" },
-					{ "key": "referenceDate", "label": "Reference Date", "type": "string" },
-					{ "key": "source", "label": "Source", "type": "string" },
-					{ "key": "amount", "label": "Amount", "type": "number" },
-					{ "key": "unit", "label": "Unit", "type": "string" },
-					{ "key": "competitorName", "label": "Competitor", "type": "string" },
-					{ "key": "notes", "label": "Notes", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"commercialActivityId",
+								"referenceDate",
+								"source",
+								"amount",
+								"unit",
+								"competitorName",
+								"notes"
+							],
+							"overrides": {
+								"commercialActivityId": {
+									"order": 1,
+									"label": "Activity"
+								},
+								"referenceDate": {
+									"order": 2,
+									"label": "Reference Date"
+								},
+								"source": {
+									"order": 3,
+									"label": "Source"
+								},
+								"amount": {
+									"order": 4,
+									"label": "Amount"
+								},
+								"unit": {
+									"order": 5,
+									"label": "Unit"
+								},
+								"competitorName": {
+									"order": 6,
+									"label": "Competitor"
+								},
+								"notes": {
+									"order": 7,
+									"label": "Notes"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "MarketBenchmarks",
 				"sidebarProps": {

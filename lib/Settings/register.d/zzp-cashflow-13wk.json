@@ -179,27 +179,6 @@
             }
           }
         },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
-          }
-        },
         "x-openregister-aggregations": {
           "countByLifecycleState": {
             "field": "lifecycleState",
@@ -431,27 +410,6 @@
             "title": "Administration ID"
           }
         },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
-          }
-        },
         "x-openregister-aggregations": {
           "inflowsArByWeek": {
             "field": "inflows_ar_geprognosticeerd",
@@ -586,27 +544,6 @@
             "title": "Administration ID"
           }
         },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
-          }
-        },
         "x-openregister-aggregations": {
           "projectedReceiptsByWeek": {
             "field": "outstandingAmount",
@@ -709,27 +646,6 @@
             "description": "FK to the administration (tenant scope).",
             "example": "adm-consultancy-nl",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
           }
         },
         "x-openregister-aggregations": {
@@ -889,44 +805,25 @@
             "description": "Operator-supplied annual indexation rate (e.g. 2.5 for 2.5%), consumed when indexationRule = CPI_PAST_YEAR; null means the rate is not yet known and CPI_PAST_YEAR indexation cannot be computed until it is supplied (budget-known-costs). Additive, optional field.",
             "example": 2.5,
             "title": "CPI Rate Percent"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "enum": [
+              "active",
+              "suspended",
+              "ended"
+            ],
+            "default": "active",
+            "nullable": true,
+            "description": "Whether the item is expanded into the forecast: active, suspended (payment pause) or ended. Written by the suspend, resume and end transitions; direction (IN/OUT) is a plain field, not a lifecycle state.",
+            "example": "active",
+            "title": "Lifecycle State"
           }
         },
         "x-openregister-lifecycle": {
-          "field": "direction",
-          "initialState": "OUT",
-          "states": {
-            "IN": {
-              "label": "Inflow",
-              "description": "Recurring money coming in."
-            },
-            "OUT": {
-              "label": "Outflow",
-              "description": "Recurring money going out."
-            }
-          },
+          "field": "lifecycleState",
           "preconditions": {
             "save": "OCA\\Shillinq\\Guard\\CashflowRecurringGuard::validateOnSave"
-          }
-        },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
           }
         },
         "x-openregister-aggregations": {
@@ -1003,27 +900,6 @@
             "description": "FK to the administration (tenant scope).",
             "example": "adm-consultancy-nl",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
           }
         },
         "x-openregister-aggregations": {
@@ -1220,27 +1096,6 @@
             "title": "Administration ID"
           }
         },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
-          }
-        },
         "x-openregister-aggregations": {
           "countByHorizon": {
             "field": "horizonId",
@@ -1376,25 +1231,6 @@
             "description": "FK to the administration (tenant scope).",
             "example": "adm-consultancy-nl",
             "title": "Administration ID"
-          }
-        },
-        "x-openregister-rbac": {
-          "roles": {
-            "cashflow-manager": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "bookkeeper": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            }
           }
         },
         "x-openregister-aggregations": {

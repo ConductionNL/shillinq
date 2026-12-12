@@ -141,4 +141,35 @@ final class LeaseContractGuardTest extends TestCase {
 		];
 
 	}//end validLease()
-}//end class
+
+	/**
+	 * A blank (empty-string) required field fails like a missing one (REQ-LC-004).
+	 *
+	 * @return void
+	 */
+	public function testBlankRequiredFieldFails(): void {
+		$lease = $this->validLease();
+		$lease['paymentCurrency'] = '';
+		self::assertFalse($this->guard->guardActivation('lease-1', $lease));
+
+	}//end testBlankRequiredFieldFails()
+
+	/**
+	 * An exception inside the checks is logged and fails closed.
+	 *
+	 * @return void
+	 */
+	public function testThrowingCheckFailsClosedAndLogs(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'LeaseContractGuard: activation guard failed closed',
+			$this->callback(static fn (array $ctx): bool => $ctx['leaseContractId'] === 'lease-9'
+				&& str_contains($ctx['exception'], 'could not be converted to string'))
+		);
+		$guard = new LeaseContractGuard($logger);
+		$lease = $this->validLease();
+		$lease['classification'] = new \stdClass();
+		self::assertFalse($guard->guardActivation('lease-9', $lease));
+
+	}//end testThrowingCheckFailsClosedAndLogs()
+}

@@ -47,7 +47,6 @@ service.
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: Wet Fido treasury — not browser-testable
 
 
 ### Requirement: REQ-FDO-001 Treasurystatuut adoption & enforcement
@@ -82,6 +81,7 @@ vastgestelde begroting per 1 januari, where percentage varies by organisatie-typ
 Current exposure MUST be recomputed every banking day.
 
 #### Scenario: Kasgeldlimiet 3-maands rolling average berekening 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente has vastgestelde begroting €200M (per 1-1-2026), kasgeldlimiet
   percentage 8.5%, thus ceiling = €17M
@@ -108,6 +108,7 @@ refuse to record a new lening whose forward-looking per-year exposure would brea
 the 20% norm in any of the next 4 years.
 
 #### Scenario: Rente-risico 4-jaars projectie bij nieuwe lening
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a provincie has uitstaande vaste schuld €500M per 1-1-2026, thus
   rente-risiconorm ceiling = €100M per-year
@@ -132,6 +133,7 @@ counterparty rating meets the RUDDO-minimum (single-A long-term per recognised
 rating agencies). Speculative derivatives are never recorded.
 
 #### Scenario: RUDDO hedging-only validatie bij derivaat-entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente has a recorded IRS on a floating-rate lening €10M at Euribor
   + 2.5%, maturing 2028-06-30, currently marked-to-market at €150K unrealised loss
@@ -160,6 +162,7 @@ effect is the same. Sweep failures are logged in the audit trail; the treasurer 
 alerted.
 
 #### Scenario: Schatkistbankieren daily sweep en drempelbedrag
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a waterschap has begrotingstotaal €150M, thus drempelbedrag = max(0.75% ×
   €150M, €1M) = €1.125M
@@ -188,6 +191,7 @@ treasury mutations that quarter, limiet-status snapshots, and any breaches or
 overrides.
 
 #### Scenario: Kwartaalrapportage Q4 2025 generatie & ondertekening
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente completes Q4 2025 (31-12-2025) with:
   - 3 new leningen recorded (€2M, €1.5M, €0.8M)
@@ -222,6 +226,7 @@ status, projected liquidity position, schatkistbankieren expectations, and summa
 of treasury strategy & risks per BBV Article 13.
 
 #### Scenario: Treasury-paragraph jaarrekening 2026 auto-populatie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente closing jaarrekening 2025 (per 2026-05-15 BBV deadline) with:
   - Final kasgeldlimiet status: € 16.8M exposure vs €17M ceiling (no breach)
@@ -280,6 +285,7 @@ organisation's organisationType. If Wet Fido percentages change via formal wets-
 the table can be updated without code-deploy.
 
 #### Scenario: FidoNormcatalogus lookup bij gemeenschappelijke regeling
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a newly-configured gemeenschappelijke regeling (type GR-waterkwaliteit)
 - **WHEN** the concerncontroller sets up the first kasgeldlimiet record
@@ -299,3 +305,23 @@ cycle. Architecture reviewer confirms ADR-022 + ADR-031 compliance (no app-local
 calculation service; no app-local document storage; limiet-math declarative; rapportage
 aggregation-driven; manifest carries navigation). No source code changes outside
 `openspec/changes/bookkeeping-wet-fido-treasury/`.
+
+### Requirement: The cash limit is computed (REQ-FDO-010)
+
+The app SHALL compute, for a quarter, the cash limit from the budget total and the statutory percentage, the average net floating debt, and the headroom.
+
+#### Scenario: A treasurer computes the third quarter
+
+- GIVEN a budget total of EUR 100,000,000 and an average net floating debt of EUR 6,000,000 in 2026-Q3
+- WHEN the treasurer chooses compute on the 2026-Q3 quarterly report
+- THEN the cash limit reads EUR 8,500,000 and the headroom EUR 2,500,000
+
+### Requirement: The interest risk norm is shown on the dashboard (REQ-FDO-011)
+
+The app SHALL compute the interest risk norm for the year against the refinancing and rate revisions of long-term loans, and SHALL show it with the cash limit on the treasury dashboard.
+
+#### Scenario: A treasurer reads the dashboard
+
+- GIVEN loans refinancing EUR 12,000,000 in 2026 and a norm of EUR 20,000,000
+- WHEN the treasurer opens the treasury dashboard
+- THEN the interest risk norm shows EUR 8,000,000 of room

@@ -34,18 +34,22 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\Shillinq\Kernel\Contracts\IcpFilingServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use RuntimeException;
 use ZipArchive;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
 /**
  * Owns the ICP filing write path: corrections, audit-export bundles, outage scan.
  *
  * @spec openspec/specs/bookkeeping-icp-opgaaf/spec.md
  */
-class IcpFilingService {
+class IcpFilingService implements IcpFilingServiceInterface {
 	/**
 	 * Construct the service with OpenRegister's ObjectService injected
 	 * (ADR-083 rule 1).
@@ -211,10 +215,10 @@ class IcpFilingService {
 			}
 		}
 
-		$validations = $this->objectService
+		$validations = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('ViesValidation')
-			->findAll(['filters' => ['administrationId' => $administrationId, 'outage' => true]]);
+			->findAll(['filters' => ['administrationId' => $administrationId, 'outage' => true]]));
 
 		$pending = [];
 		foreach ($validations as $validation) {
@@ -254,10 +258,10 @@ class IcpFilingService {
 			}
 		}
 
-		$validations = $this->objectService
+		$validations = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('ViesValidation')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		$map = [];
 		foreach ($validations as $validation) {
@@ -304,8 +308,7 @@ class IcpFilingService {
 		try {
 			$this->objectService->saveObject(
 				object: $return,
-				register: $this->register(),
-				schema: 'IcpOpgaaf',
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'IcpOpgaaf'))
 			);
 
 			return true;
@@ -321,11 +324,6 @@ class IcpFilingService {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
 }//end class

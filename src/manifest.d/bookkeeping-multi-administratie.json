@@ -85,7 +85,11 @@
 					{ "key": "backupSchedule", "label": "Backup", "sortable": true }
 				],
 				"defaultSort": "administrationCode",
-				"detailRoute": "AdministratieDetail"
+				"detailRoute": "AdministratieDetail",
+				"_boardNote": "Board ShAdministrations: title and the count line under it, as the other index pages.",
+				"showTitle": true,
+				"countSubtitle": "{total} administrations under one login, switch at the top of every page",
+				"showCount": false
 			}
 		},
 		{
@@ -97,29 +101,178 @@
 				"register": "shillinq",
 				"schema": "Administration",
 				"_note": "MASTER record (the legal entity/administration that scopes every other object via administrationId). The body pairs the fiscal identity + consolidation settings with the two child registers most tied to this entity: who has access (AdministrationMembership) and the intercompany entries it participates in. This is the setup + governance view for one administration. No comms leaves (a company file is not a correspondent). Audit trail sidebar records fiscal-year/consolidation config changes.",
-				"fields": [
-					{ "key": "administrationCode", "label": "Administration code", "type": "string" },
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "legalForm", "label": "Legal form", "type": "string" },
-					{ "key": "kvkNumber", "label": "KvK number", "type": "string" },
-					{ "key": "rsin", "label": "RSIN", "type": "string" },
-					{ "key": "vatNumber", "label": "BTW number", "type": "string" },
-					{ "key": "payrollTaxNumber", "label": "Payroll tax number", "type": "string" },
-					{ "key": "parentAdministrationId", "label": "Parent administration", "type": "string" },
-					{ "key": "childAdministrationIds", "label": "Child administrations", "type": "array" },
-					{ "key": "consolidateIntoId", "label": "Consolidate into", "type": "string" },
-					{ "key": "consolidationMethod", "label": "Consolidation method", "type": "string" },
-					{ "key": "fiscalUnitVpbId", "label": "Fiscal unit (Vpb)", "type": "string" },
-					{ "key": "fiscalUnitVatId", "label": "Fiscal unit (BTW)", "type": "string" },
-					{ "key": "fiscalYearStartMonth", "label": "Fiscal year start month", "type": "number" },
-					{ "key": "nonCalendarFiscalYear", "label": "Non-calendar fiscal year", "type": "boolean" },
-					{ "key": "presentationCurrency", "label": "Presentation currency", "type": "string" },
-					{ "key": "vatRegime", "label": "BTW regime", "type": "string" },
-					{ "key": "vatFilingFrequency", "label": "BTW filing frequency", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "backupSchedule", "label": "Backup schedule", "type": "string" },
-					{ "key": "dataRetentionYears", "label": "Data retention (years)", "type": "number" },
-					{ "key": "defaultLanguage", "label": "Default language", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"administrationCode",
+								"name",
+								"legalForm",
+								"kvkNumber",
+								"rsin",
+								"vatNumber",
+								"payrollTaxNumber",
+								"parentAdministrationId",
+								"childAdministrationIds",
+								"consolidateIntoId",
+								"consolidationMethod",
+								"fiscalUnitVpbId",
+								"fiscalUnitVatId",
+								"fiscalYearStartMonth",
+								"nonCalendarFiscalYear",
+								"presentationCurrency",
+								"vatRegime",
+								"vatFilingFrequency",
+								"status",
+								"backupSchedule",
+								"dataRetentionYears",
+								"defaultLanguage",
+								"dunningEnabled",
+								"mileageAccount",
+								"perDiemAccount",
+								"expensePayableAccount"
+							],
+							"overrides": {
+								"administrationCode": {
+									"order": 1,
+									"label": "Administration code"
+								},
+								"name": {
+									"order": 2,
+									"label": "Name"
+								},
+								"legalForm": {
+									"order": 3,
+									"label": "Legal form"
+								},
+								"kvkNumber": {
+									"order": 4,
+									"label": "KvK number"
+								},
+								"rsin": {
+									"order": 5,
+									"label": "RSIN"
+								},
+								"vatNumber": {
+									"order": 6,
+									"label": "BTW number"
+								},
+								"payrollTaxNumber": {
+									"order": 7,
+									"label": "Payroll tax number"
+								},
+								"parentAdministrationId": {
+									"order": 8,
+									"label": "Parent administration"
+								},
+								"childAdministrationIds": {
+									"order": 9,
+									"label": "Child administrations"
+								},
+								"consolidateIntoId": {
+									"order": 10,
+									"label": "Consolidate into"
+								},
+								"consolidationMethod": {
+									"order": 11,
+									"label": "Consolidation method"
+								},
+								"fiscalUnitVpbId": {
+									"order": 12,
+									"label": "Fiscal unit (Vpb)"
+								},
+								"fiscalUnitVatId": {
+									"order": 13,
+									"label": "Fiscal unit (BTW)"
+								},
+								"fiscalYearStartMonth": {
+									"order": 14,
+									"label": "Fiscal year start month"
+								},
+								"nonCalendarFiscalYear": {
+									"order": 15,
+									"label": "Non-calendar fiscal year"
+								},
+								"presentationCurrency": {
+									"order": 16,
+									"label": "Presentation currency"
+								},
+								"vatRegime": {
+									"order": 17,
+									"label": "BTW regime"
+								},
+								"vatFilingFrequency": {
+									"order": 18,
+									"label": "BTW filing frequency"
+								},
+								"status": {
+									"order": 19,
+									"label": "Status"
+								},
+								"backupSchedule": {
+									"order": 20,
+									"label": "Backup schedule"
+								},
+								"dataRetentionYears": {
+									"order": 21,
+									"label": "Data retention (years)"
+								},
+								"defaultLanguage": {
+									"order": 22,
+									"label": "Default language"
+								},
+								"dunningEnabled": {
+									"order": 23,
+									"label": "Automatic payment reminders"
+								},
+								"mileageAccount": {
+									"order": 24,
+									"label": "Mileage account"
+								},
+								"perDiemAccount": {
+									"order": 25,
+									"label": "Per diem account"
+								},
+								"expensePayableAccount": {
+									"order": 26,
+									"label": "Expense payable account"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 14
+					}
+				],
+				"headerActions": [
+					{
+						"id": "switch-on-reminders",
+						"label": "Switch on reminders",
+						"type": "handler",
+						"handler": "openDunningSwitchOn",
+						"icon": "BellRingOutline",
+						"description": "See which reminder each overdue invoice gets in the first run, then switch daily reminders on.",
+						"visibleWhen": { "field": "dunningEnabled", "op": "neq", "value": true }
+					},
+					{
+						"id": "save-as-template",
+						"label": "Save as template",
+						"type": "handler",
+						"handler": "openSaveAdministrationTemplate",
+						"icon": "FileReplaceOutline",
+						"description": "Let other administrations start from this chart of accounts. Postings, relations and balances are not copied."
+					}
 				],
 				"relatedObjects": [
 					{
@@ -196,15 +349,69 @@
 				"register": "shillinq",
 				"schema": "AdministrationMembership",
 				"_note": "ACCESS CONFIG row (who may do what in one administration). A pure authorization record — the body is the grant itself (user, role, ledger restriction, post/close rights, validity window). No children, no comms. Audit trail sidebar is essential here: a change to who may post journal entries or close a fiscal year is a segregation-of-duties event that must be traceable.",
-				"fields": [
-					{ "key": "userId", "label": "User", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" },
-					{ "key": "role", "label": "Role", "type": "string" },
-					{ "key": "ledgerAccessRestriction", "label": "Ledger restriction", "type": "array" },
-					{ "key": "mayPostJournalEntries", "label": "May post journal entries", "type": "boolean" },
-					{ "key": "mayCloseFiscalYear", "label": "May close fiscal year", "type": "boolean" },
-					{ "key": "validFrom", "label": "Valid from", "type": "string" },
-					{ "key": "validUntil", "label": "Valid until", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"userId",
+								"administrationId",
+								"role",
+								"ledgerAccessRestriction",
+								"mayPostJournalEntries",
+								"mayCloseFiscalYear",
+								"validFrom",
+								"validUntil"
+							],
+							"overrides": {
+								"userId": {
+									"order": 1,
+									"label": "User"
+								},
+								"administrationId": {
+									"order": 2,
+									"label": "Administration"
+								},
+								"role": {
+									"order": 3,
+									"label": "Role"
+								},
+								"ledgerAccessRestriction": {
+									"order": 4,
+									"label": "Ledger restriction"
+								},
+								"mayPostJournalEntries": {
+									"order": 5,
+									"label": "May post journal entries"
+								},
+								"mayCloseFiscalYear": {
+									"order": 6,
+									"label": "May close fiscal year"
+								},
+								"validFrom": {
+									"order": 7,
+									"label": "Valid from"
+								},
+								"validUntil": {
+									"order": 8,
+									"label": "Valid until"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "AdministratieLidmaatschappen",
 				"sidebarProps": {
@@ -259,21 +466,99 @@
 				"register": "shillinq",
 				"schema": "IntercompanyJournalEntry",
 				"_note": "TRANSACTION (a mirrored booking between two administrations). The body carries both legs — source/target administration and their journal-entry references — plus amount, BTW treatment and the elimination settings that drive consolidation. The variance field is the reconciliation check. It links to journal entries by id rather than owning child lines, so no object-list. No comms. Audit trail sidebar is the immutable posting record.",
-				"fields": [
-					{ "key": "intercompanyNumber", "label": "IC number", "type": "string" },
-					{ "key": "date", "label": "Date", "type": "string" },
-					{ "key": "kind", "label": "Kind", "type": "string" },
-					{ "key": "sourceAdministrationId", "label": "Source administration", "type": "string" },
-					{ "key": "destinationAdministrationId", "label": "Target administration", "type": "string" },
-					{ "key": "sourceJournalEntryId", "label": "Source journal entry", "type": "string" },
-					{ "key": "destinationJournalEntryId", "label": "Target journal entry", "type": "string" },
-					{ "key": "amount", "label": "Amount", "type": "number" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "vatTreatment", "label": "BTW treatment", "type": "string" },
-					{ "key": "eliminateOnConsolidation", "label": "Eliminate on consolidation", "type": "boolean" },
-					{ "key": "eliminationAccount", "label": "Elimination account", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "varianceAmount", "label": "Variance", "type": "number" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"intercompanyNumber",
+								"date",
+								"kind",
+								"sourceAdministrationId",
+								"destinationAdministrationId",
+								"sourceJournalEntryId",
+								"destinationJournalEntryId",
+								"amount",
+								"currency",
+								"vatTreatment",
+								"eliminateOnConsolidation",
+								"eliminationAccount",
+								"status",
+								"varianceAmount"
+							],
+							"overrides": {
+								"intercompanyNumber": {
+									"order": 1,
+									"label": "IC number"
+								},
+								"date": {
+									"order": 2,
+									"label": "Date"
+								},
+								"kind": {
+									"order": 3,
+									"label": "Kind"
+								},
+								"sourceAdministrationId": {
+									"order": 4,
+									"label": "Source administration"
+								},
+								"destinationAdministrationId": {
+									"order": 5,
+									"label": "Target administration"
+								},
+								"sourceJournalEntryId": {
+									"order": 6,
+									"label": "Source journal entry"
+								},
+								"destinationJournalEntryId": {
+									"order": 7,
+									"label": "Target journal entry"
+								},
+								"amount": {
+									"order": 8,
+									"label": "Amount"
+								},
+								"currency": {
+									"order": 9,
+									"label": "Currency"
+								},
+								"vatTreatment": {
+									"order": 10,
+									"label": "BTW treatment"
+								},
+								"eliminateOnConsolidation": {
+									"order": 11,
+									"label": "Eliminate on consolidation"
+								},
+								"eliminationAccount": {
+									"order": 12,
+									"label": "Elimination account"
+								},
+								"status": {
+									"order": 13,
+									"label": "Status"
+								},
+								"varianceAmount": {
+									"order": 14,
+									"label": "Variance"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"indexRoute": "IntercompanyBoekingen",
 				"sidebarProps": {
@@ -325,14 +610,64 @@
 				"register": "shillinq",
 				"schema": "ConsolidationMapping",
 				"_note": "CONFIG record (the ruleset that maps a subsidiary's accounts into the parent when consolidating). The body is the mapping definition — source/target administration, the rules array, the intercompany elimination account and the currency-translation method that governs FX on consolidation. No transactions of its own, no comms. Audit trail sidebar matters because a mapping change silently alters every future consolidation.",
-				"fields": [
-					{ "key": "name", "label": "Name", "type": "string" },
-					{ "key": "sourceAdministrationId", "label": "Source administration", "type": "string" },
-					{ "key": "destinationAdministrationId", "label": "Target administration", "type": "string" },
-					{ "key": "rules", "label": "Mapping rules", "type": "array" },
-					{ "key": "intercompanyEliminationAccount", "label": "IC elimination account", "type": "string" },
-					{ "key": "currencyTranslationMethod", "label": "Currency translation method", "type": "string" },
-					{ "key": "validFrom", "label": "Valid from", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"sourceAdministrationId",
+								"destinationAdministrationId",
+								"rules",
+								"intercompanyEliminationAccount",
+								"currencyTranslationMethod",
+								"validFrom"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"sourceAdministrationId": {
+									"order": 2,
+									"label": "Source administration"
+								},
+								"destinationAdministrationId": {
+									"order": 3,
+									"label": "Target administration"
+								},
+								"rules": {
+									"order": 4,
+									"label": "Mapping rules"
+								},
+								"intercompanyEliminationAccount": {
+									"order": 5,
+									"label": "IC elimination account"
+								},
+								"currencyTranslationMethod": {
+									"order": 6,
+									"label": "Currency translation method"
+								},
+								"validFrom": {
+									"order": 7,
+									"label": "Valid from"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"indexRoute": "ConsolidatieMappings",
 				"sidebarProps": {
@@ -386,21 +721,99 @@
 				"register": "shillinq",
 				"schema": "AdministrationMigration",
 				"_note": "TRANSACTION with a paper trail (an asset transfer between administrations). The body shows both legs, the book/market values transferred, the result impact and the fiscal/legal basis that justifies the transfer. A Documents tab surfaces the underlying agreements/valuations (documentIds file references) because an asset transfer must be substantiated, and the audit trail sidebar records the posting. No comms leaves.",
-				"fields": [
-					{ "key": "migrationNumber", "label": "Number", "type": "string" },
-					{ "key": "date", "label": "Date", "type": "string" },
-					{ "key": "kind", "label": "Kind", "type": "string" },
-					{ "key": "sourceAdministrationId", "label": "Source administration", "type": "string" },
-					{ "key": "destinationAdministrationId", "label": "Target administration", "type": "string" },
-					{ "key": "objectIds", "label": "Transferred objects", "type": "array" },
-					{ "key": "bookValueTransferred", "label": "Book value", "type": "number" },
-					{ "key": "marketValueTransferred", "label": "Market value", "type": "number" },
-					{ "key": "resultImpact", "label": "Impact on result", "type": "number" },
-					{ "key": "fiscalTreatment", "label": "Fiscal treatment", "type": "string" },
-					{ "key": "legalBasis", "label": "Legal basis", "type": "string" },
-					{ "key": "sourceJournalEntryId", "label": "Source journal entry", "type": "string" },
-					{ "key": "destinationJournalEntryId", "label": "Target journal entry", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"migrationNumber",
+								"date",
+								"kind",
+								"sourceAdministrationId",
+								"destinationAdministrationId",
+								"objectIds",
+								"bookValueTransferred",
+								"marketValueTransferred",
+								"resultImpact",
+								"fiscalTreatment",
+								"legalBasis",
+								"sourceJournalEntryId",
+								"destinationJournalEntryId",
+								"status"
+							],
+							"overrides": {
+								"migrationNumber": {
+									"order": 1,
+									"label": "Number"
+								},
+								"date": {
+									"order": 2,
+									"label": "Date"
+								},
+								"kind": {
+									"order": 3,
+									"label": "Kind"
+								},
+								"sourceAdministrationId": {
+									"order": 4,
+									"label": "Source administration"
+								},
+								"destinationAdministrationId": {
+									"order": 5,
+									"label": "Target administration"
+								},
+								"objectIds": {
+									"order": 6,
+									"label": "Transferred objects"
+								},
+								"bookValueTransferred": {
+									"order": 7,
+									"label": "Book value"
+								},
+								"marketValueTransferred": {
+									"order": 8,
+									"label": "Market value"
+								},
+								"resultImpact": {
+									"order": 9,
+									"label": "Impact on result"
+								},
+								"fiscalTreatment": {
+									"order": 10,
+									"label": "Fiscal treatment"
+								},
+								"legalBasis": {
+									"order": 11,
+									"label": "Legal basis"
+								},
+								"sourceJournalEntryId": {
+									"order": 12,
+									"label": "Source journal entry"
+								},
+								"destinationJournalEntryId": {
+									"order": 13,
+									"label": "Target journal entry"
+								},
+								"status": {
+									"order": 14,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
 				],
 				"indexRoute": "AdministratieMigraties",
 				"sidebarProps": {

@@ -29,13 +29,19 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Repair;
 
 use OCA\Shillinq\Repair\RematerialiseConvertedCalculations;
-use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCP\App\IAppManager;
+use OCP\IAppConfig;
+use OCP\IGroup;
+use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests for RematerialiseConvertedCalculations.
@@ -78,9 +84,9 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 	/**
 	 * Settings service mock.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var RegisterLocation&MockObject
 	 */
-	private SettingsService&MockObject $settingsService;
+	private RegisterLocation&MockObject $settingsService;
 
 	/**
 	 * Container mock.
@@ -111,12 +117,26 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 	private object $fakeObjectService;
 
 	/**
+	 * App config values written through the IAppConfig mock, keyed by config key.
+	 *
+	 * @var array<string,string>
+	 */
+	private array $appConfigValues = [];
+
+	/**
+	 * The installed shillinq version the IAppManager mock reports.
+	 *
+	 * @var string
+	 */
+	private string $installedVersion = '0.5.6';
+
+	/**
 	 * Setup test fixtures.
 	 *
 	 * @return void
 	 */
 	protected function setUp(): void {
-		$this->settingsService = $this->createMock(SettingsService::class);
+		$this->settingsService = $this->createMock(RegisterLocation::class);
 		$this->container = $this->createMock(ContainerInterface::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
 		$this->output = $this->createMock(IOutput::class);
@@ -268,6 +288,80 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 	}//end testFindAllFailureOnOneSchemaDoesNotBlockOthers()
 
 	/**
+	 * A clean run records the installed version as the done-marker.
+	 *
+	 * @return void
+	 */
+	public function testCleanRunRecordsTheInstalledVersion(): void {
+		$step = $this->makeStep(rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]]);
+
+		$step->run($this->output);
+
+		self::assertSame('0.5.6', $this->appConfigValues[RematerialiseConvertedCalculations::DONE_VERSION_KEY] ?? null);
+
+	}//end testCleanRunRecordsTheInstalledVersion()
+
+	/**
+	 * A second repair on the same installed version re-saves nothing.
+	 *
+	 * @return void
+	 */
+	public function testSecondRunOnTheSameVersionResavesNothing(): void {
+		$this->appConfigValues[RematerialiseConvertedCalculations::DONE_VERSION_KEY] = '0.5.6';
+		$step = $this->makeStep(rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]]);
+
+		$step->run($this->output);
+
+		self::assertSame([], $this->fakeObjectService->saves);
+		self::assertSame([], $this->fakeObjectService->schemasQueried);
+
+	}//end testSecondRunOnTheSameVersionResavesNothing()
+
+	/**
+	 * Control: after an upgrade (a different installed version) the step re-saves again.
+	 *
+	 * @return void
+	 */
+	public function testANewVersionResavesAgain(): void {
+		$this->appConfigValues[RematerialiseConvertedCalculations::DONE_VERSION_KEY] = '0.5.5';
+		$step = $this->makeStep(rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]]);
+
+		$step->run($this->output);
+
+		self::assertCount(1, $this->fakeObjectService->saves);
+		self::assertSame('0.5.6', $this->appConfigValues[RematerialiseConvertedCalculations::DONE_VERSION_KEY]);
+
+	}//end testANewVersionResavesAgain()
+
+	/**
+	 * A run with a failed save leaves the marker unset, so the next repair retries.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSaveLeavesTheMarkerUnset(): void {
+		$step = $this->makeStep(rowsBySchema: ['ZzpDeduction' => [['id' => 'zd-fail']]], failIds: ['zd-fail']);
+
+		$step->run($this->output);
+
+		self::assertArrayNotHasKey(RematerialiseConvertedCalculations::DONE_VERSION_KEY, $this->appConfigValues);
+
+	}//end testAFailedSaveLeavesTheMarkerUnset()
+
+	/**
+	 * A schema that could not be listed leaves the marker unset, so the next repair retries.
+	 *
+	 * @return void
+	 */
+	public function testAFailedListingLeavesTheMarkerUnset(): void {
+		$step = $this->makeStep(rowsBySchema: [], failFindAllSchemas: ['FixedAsset']);
+
+		$step->run($this->output);
+
+		self::assertArrayNotHasKey(RematerialiseConvertedCalculations::DONE_VERSION_KEY, $this->appConfigValues);
+
+	}//end testAFailedListingLeavesTheMarkerUnset()
+
+	/**
 	 * Build a RematerialiseConvertedCalculations step wired to a fake
 	 * ObjectService that returns the given per-schema fixture rows and
 	 * records every saveObject call.
@@ -275,6 +369,7 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 	 * @param array<string,list<array<string,mixed>>> $rowsBySchema Fixture rows keyed by schema.
 	 * @param list<string> $failIds Object ids whose saveObject() throws.
 	 * @param list<string> $failFindAllSchemas Schemas whose findAll() throws.
+	 * @param IGroupManager|null $groupManager Group manager the container serves, or none.
 	 *
 	 * @return RematerialiseConvertedCalculations The repair step under test.
 	 */
@@ -282,6 +377,7 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 		array $rowsBySchema,
 		array $failIds = [],
 		array $failFindAllSchemas = [],
+		?IGroupManager $groupManager = null,
 	): RematerialiseConvertedCalculations {
 		$this->fakeObjectService = new class($rowsBySchema, $failIds, $failFindAllSchemas) {
 
@@ -414,32 +510,138 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 			 */
 			public function saveObject(
 				array $object,
-				string $register = '',
-				string $schema = '',
+				ObjectSaveOptions $options = new ObjectSaveOptions(),
 				bool $_rbac = true,
-				bool $_multitenancy = true,
-				mixed $currentUser = null,
+				bool $_multitenancy = true
 			): void {
+				$register = $options->target->register ?? '';
+				$schema = $options->target->schema ?? '';
+				$currentUser = $options->actor->currentUser;
 				$id = (string)($object['id'] ?? '');
 				if (in_array($id, $this->failIds, true) === true) {
 					throw new \RuntimeException('saveObject failed for ' . $id);
 				}
 
-				$this->saves[] = ['object' => $object, 'register' => $register, 'schema' => $schema];
+				$this->saves[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'currentUser' => $currentUser];
 			}//end saveObject()
 		};
 
+		$fake = $this->fakeObjectService;
 		$this->container
 			->method('get')
-			->with('OCA\OpenRegister\Service\ObjectService')
-			->willReturn($this->fakeObjectService);
+			->willReturnCallback(
+				static function (string $id) use ($fake, $groupManager): object {
+					if ($id === IGroupManager::class && $groupManager !== null) {
+						return $groupManager;
+					}
+
+					if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+						return $fake;
+					}
+
+					throw new \RuntimeException('Unexpected container lookup: ' . $id);
+				}
+			);
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			fn (string $app, string $key, string $default = ''): string => ($this->appConfigValues[$key] ?? $default)
+		);
+		$appConfig->method('setValueString')->willReturnCallback(
+			function (string $app, string $key, string $value): bool {
+				$this->appConfigValues[$key] = $value;
+				return true;
+			}
+		);
+		$appManager = $this->createMock(IAppManager::class);
+		$appManager->method('getAppVersion')->willReturn($this->installedVersion);
 
 		return new RematerialiseConvertedCalculations(
-			settingsService: $this->settingsService,
+			registerLocation: $this->settingsService,
 			logger: $this->logger,
 			container: $this->container,
 			objectService: new DuckObjectServiceAdapter($this->fakeObjectService),
+			appConfig: $appConfig,
+			appManager: $appManager,
 		);
 
 	}//end makeStep()
+	/**
+	 * The first admin-group member is passed as the acting user of every
+	 * re-save, so the write has folder access.
+	 *
+	 * @return void
+	 */
+	public function testResavesActAsTheFirstAdminUser(): void {
+		$first = $this->createMock(IUser::class);
+		$second = $this->createMock(IUser::class);
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn([$first, $second]);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects(self::once())->method('get')->with('admin')->willReturn($group);
+
+		$step = $this->makeStep(
+			rowsBySchema: ['FixedAsset' => [['id' => 'fa-1'], ['id' => 'fa-2']]],
+			groupManager: $groupManager
+		);
+		$step->run($this->output);
+
+		self::assertCount(2, $this->fakeObjectService->saves);
+		foreach ($this->fakeObjectService->saves as $save) {
+			self::assertSame($first, $save['currentUser']);
+		}
+
+	}//end testResavesActAsTheFirstAdminUser()
+
+	/**
+	 * Without an admin group, or with an empty one, the re-saves still run,
+	 * session-less.
+	 *
+	 * @return void
+	 */
+	public function testMissingOrEmptyAdminGroupResavesWithoutActor(): void {
+		$emptyGroup = $this->createMock(IGroup::class);
+		$emptyGroup->method('getUsers')->willReturn([]);
+
+		foreach ([null, $emptyGroup] as $group) {
+			$groupManager = $this->createMock(IGroupManager::class);
+			$groupManager->method('get')->with('admin')->willReturn($group);
+			$this->appConfigValues = [];
+			$this->container = $this->createMock(ContainerInterface::class);
+
+			$step = $this->makeStep(
+				rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]],
+				groupManager: $groupManager
+			);
+			$step->run($this->output);
+
+			self::assertCount(1, $this->fakeObjectService->saves);
+			self::assertNull($this->fakeObjectService->saves[0]['currentUser']);
+		}
+
+	}//end testMissingOrEmptyAdminGroupResavesWithoutActor()
+
+	/**
+	 * A failure outside the per-schema loop (here: resolving the register)
+	 * is logged and warned, never thrown, and leaves the marker unset.
+	 *
+	 * @return void
+	 */
+	public function testUnexpectedFailureIsWarnedAndSwallowed(): void {
+		$this->settingsService = $this->createMock(RegisterLocation::class);
+		$this->settingsService->method('getRegisterSlug')->willThrowException(new \RuntimeException('no register'));
+		$this->output->expects(self::once())
+			->method('warning')
+			->with('Shillinq: calc rematerialisation failed: no register');
+		$this->logger->expects(self::once())
+			->method('warning')
+			->with('Shillinq: RematerialiseConvertedCalculations failed', ['exception' => 'no register']);
+
+		$step = $this->makeStep(rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]]);
+		$step->run($this->output);
+
+		self::assertSame([], $this->fakeObjectService->saves);
+		self::assertSame([], $this->appConfigValues);
+
+	}//end testUnexpectedFailureIsWarnedAndSwallowed()
 }//end class

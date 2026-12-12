@@ -32,7 +32,7 @@ use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\RecurringSeriesService;
-use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SlotService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICacheFactory;
@@ -64,7 +64,7 @@ final class RecurringSeriesServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$container = $this->createMock(ContainerInterface::class);
-		$settings = $this->createMock(SettingsService::class);
+		$settings = $this->createMock(RegisterLocation::class);
 		$cacheFactory = $this->createMock(ICacheFactory::class);
 		$time = $this->createMock(ITimeFactory::class);
 		$logger = $this->createMock(LoggerInterface::class);
@@ -74,7 +74,7 @@ final class RecurringSeriesServiceTest extends TestCase {
 
 		$slotService = new SlotService(
 			container: $container,
-			settings: $settings,
+			registerLocation: $settings,
 			cacheFactory: $cacheFactory,
 			time: $time,
 			logger: $logger,
@@ -269,4 +269,78 @@ final class RecurringSeriesServiceTest extends TestCase {
 		self::assertSame('unavailable', $plan['skipped'][0]['reason']);
 
 	}//end testPlanSeriesSkipsOutOfHoursOccurrence()
+	/**
+	 * A series without a start, a positive duration or a rule is refused.
+	 *
+	 * @return void
+	 */
+	public function testPlanSeriesRequiresStartDurationAndRule(): void {
+		$complete = [
+			'startTime' => '2030-01-07T09:00:00Z',
+			'durationMinutes' => 60,
+			'recurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO;COUNT=1',
+		];
+
+		foreach (['startTime' => '', 'durationMinutes' => 0, 'recurrenceRule' => ''] as $field => $blank) {
+			try {
+				$this->service->planSeries(seriesDef: array_merge($complete, [$field => $blank]));
+				self::fail('Expected an InvalidArgumentException for a blank ' . $field);
+			} catch (InvalidArgumentException $e) {
+				self::assertSame('planSeries requires startTime, durationMinutes and recurrenceRule', $e->getMessage());
+			}
+		}
+
+	}//end testPlanSeriesRequiresStartDurationAndRule()
+
+	/**
+	 * Empty and value-less rule segments, and an `RRULE:` prefix, are ignored.
+	 *
+	 * @return void
+	 */
+	public function testExpandIgnoresMalformedRuleSegments(): void {
+		$occ = $this->service->expandRule(
+			rrule: ' RRULE:FREQ=DAILY;;BOGUS;COUNT=2 ',
+			seriesStart: new DateTimeImmutable('2030-01-01T09:00:00Z', new DateTimeZone('UTC')),
+		);
+
+		$dates = array_map(static fn (DateTimeImmutable $d): string => $d->format('Y-m-d'), $occ);
+		self::assertSame(['2030-01-01', '2030-01-02'], $dates);
+
+	}//end testExpandIgnoresMalformedRuleSegments()
+
+	/**
+	 * Malformed existing appointments (not a list, not a row, or missing a
+	 * start or end) are ignored instead of blocking occurrences.
+	 *
+	 * @return void
+	 */
+	public function testMalformedExistingAppointmentsAreIgnored(): void {
+		$def = [
+			'seriesId' => 'series-3',
+			'serviceId' => 'svc-yoga',
+			'resourceId' => 'res-a',
+			'startTime' => '2030-01-07T09:00:00Z',
+			'durationMinutes' => 60,
+			'recurrenceRule' => 'FREQ=WEEKLY;BYDAY=MO;COUNT=2',
+			'openingTime' => '09:00',
+			'closingTime' => '17:00',
+		];
+
+		$notAList = $this->service->planSeries(seriesDef: $def + ['existingAppointments' => 'busy']);
+		self::assertCount(2, $notAList['generated']);
+
+		$rows = $this->service->planSeries(
+			seriesDef: $def + [
+				'existingAppointments' => [
+					'2030-01-07T09:00:00Z',
+					['startTime' => '2030-01-07T09:00:00Z'],
+					['endTime' => '2030-01-14T10:00:00Z'],
+					['startTime' => '2030-01-14T09:00:00Z', 'endTime' => '2030-01-14T10:00:00Z'],
+				],
+			]
+		);
+		self::assertSame(['2030-01-07T09:00:00Z'], array_column($rows['generated'], 'startTime'));
+		self::assertSame(['2030-01-14T09:00:00Z'], array_column($rows['skipped'], 'startTime'));
+
+	}//end testMalformedExistingAppointmentsAreIgnored()
 }//end class

@@ -3,13 +3,11 @@
 /**
  * WBSO Document Service
  *
- * Server-side helpers for the Document register declared by the
- * bookkeeping-financial-administration spec (REQ-WBSO-003 / REQ-WBSO-007 /
- * REQ-WBSO-009). Enforces:
- *  - draft → filed transitions (requires fileReference);
- *  - filed → archived transitions (gated by the seven-year retention
- *    boundary or manual approval);
- *  - audit-trail population (createdBy / filedAt / archivedAt).
+ * The Bookkeeping > Documents list reads the administration's financial
+ * documents (quotes, invoices, payment requests, payouts) in the row shape
+ * the financial-documents panel already uses. The register holds no
+ * separate Document schema; documents are issued in their own pages and
+ * kept under the Archiefwet retention schedule, so this service only reads.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -20,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-25
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -30,315 +28,173 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use DateTimeImmutable;
-use DateTimeInterface;
 use InvalidArgumentException;
-use OCA\Shillinq\AppInfo\Application;
-use OCP\IAppConfig;
-use OCP\IUserSession;
-use RuntimeException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\FinancialDocumentRowsInterface;
+use OCA\Shillinq\Kernel\Contracts\WbsoDocumentServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectIdentifier;
+use OCP\IAppConfig;
 
 /**
- * Document-register helper service (REQ-WBSO-003 / REQ-WBSO-007 / REQ-WBSO-009).
+ * Reads financial documents in the Documents list shape.
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-25
- *
- * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Pre-existing debt (issue
- *     #506): changing this signature would ripple to callers; deferred.
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
  */
-class WbsoDocumentService {
-
+class WbsoDocumentService implements WbsoDocumentServiceInterface {
 	/**
-	 * Seven calendar years in days (REQ-WBSO-009).
-	 *
-	 * @var int
-	 */
-	public const RETENTION_DAYS = 2557;
-
-	/**
-	 * Allowed document types.
+	 * The document types a list can be filtered on.
 	 *
 	 * @var array<int,string>
 	 */
-	public const ALLOWED_TYPES = ['invoice', 'receipt', 'contract', 'tax-form', 'bank-statement', 'memo'];
+	public const TYPES = ['quote', 'invoice', 'credit-note', 'payment-request', 'payout'];
 
 	/**
-	 * Allowed lifecycle states.
+	 * Rows per page.
 	 *
-	 * @var array<int,string>
+	 * @var integer
 	 */
-	public const ALLOWED_STATES = ['draft', 'filed', 'archived'];
+	private const PAGE = 200;
 
 	/**
-	 * Construct the service.
+	 * A ceiling on pages, so a store that ignores `offset` cannot loop forever.
 	 *
-	 * @param IAppConfig $appConfig App config (register slug).
-	 * @param IUserSession $userSession Authenticated session (createdBy).
-	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
+	 * @var integer
+	 */
+	private const MAX_PAGES = 50;
+
+	/**
+	 * Constructor.
+	 *
+	 * @param IAppConfig $appConfig App config, for the register slug.
+	 * @param ObjectServiceInterface $objectService OpenRegister object service.
+	 * @param FinancialDocumentRowsInterface $rows The one row shape of a financial document.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly IUserSession $userSession,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly FinancialDocumentRowsInterface $rows,
 	) {
 	}//end __construct()
 
 	/**
-	 * Return every document for an administration.
+	 * The administration's financial documents in the list shape.
 	 *
 	 * @param string $administrationId Administration scope.
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
 	 */
 	public function getDocumentsByAdministration(string $administrationId): array {
-		return $this->objectService
-			->setRegister($this->register())
-			->setSchema('Document')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+		$documents = [];
+		foreach (FinancialDocumentFinder::SCHEMAS as $schema) {
+			foreach ($this->all(schema: $schema, administrationId: $administrationId) as $document) {
+				$documents[] = $this->shape(row: $this->rows->row(schema: $schema, document: $document));
+			}
+		}
+
+		return $documents;
 
 	}//end getDocumentsByAdministration()
 
 	/**
-	 * Filter documents by type.
+	 * The administration's financial documents of one type.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param string $type documentType to filter on.
+	 * @param string $type One of self::TYPES.
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @throws InvalidArgumentException When the type is not one of self::TYPES.
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
 	 */
 	public function getDocumentsByType(string $administrationId, string $type): array {
-		if (in_array($type, self::ALLOWED_TYPES, true) === false) {
-			throw new InvalidArgumentException('Unknown documentType');
+		if (in_array($type, self::TYPES, true) === false) {
+			throw new InvalidArgumentException('type must be one of: ' . implode(', ', self::TYPES));
 		}
 
-		$documents = $this->getDocumentsByAdministration(administrationId: $administrationId);
 		return array_values(
 			array_filter(
-				$documents,
-				static fn (array $row): bool => ((string)($row['documentType'] ?? '') === $type)
+				$this->getDocumentsByAdministration(administrationId: $administrationId),
+				static fn (array $row): bool => $row['documentType'] === $type
 			)
 		);
 
 	}//end getDocumentsByType()
 
 	/**
-	 * Fetch one document by id within the administration.
+	 * One financial document of the administration, by id or number.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param string $documentId Document id or documentNumber.
+	 * @param string $documentId The id or document number.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
 	 */
 	public function getDocument(string $administrationId, string $documentId): ?array {
-		$documents = $this->getDocumentsByAdministration(administrationId: $administrationId);
-		foreach ($documents as $row) {
-			if ((string)($row['id'] ?? '') === $documentId
-				|| (string)($row['documentNumber'] ?? '') === $documentId
-			) {
+		foreach ($this->getDocumentsByAdministration(administrationId: $administrationId) as $row) {
+			if ($row['id'] === $documentId || ($row['documentNumber'] !== '' && $row['documentNumber'] === $documentId)) {
 				return $row;
 			}
 		}
 
 		return null;
+
 	}//end getDocument()
 
 	/**
-	 * Create a draft document (REQ-WBSO-003).
+	 * A financial-document row in the list shape.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param array<string,mixed> $payload Document fields.
+	 * @param array<string,mixed> $row The row FinancialDocumentRows gives.
 	 *
-	 * @return array<string,mixed> Persisted record.
+	 * @return array<string,mixed>
 	 */
-	public function createDocument(string $administrationId, array $payload): array {
-		$payload['administrationId'] = $administrationId;
-		$payload['status'] = 'draft';
-		$payload['createdAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$payload['createdBy'] = $this->currentUserId();
+	private function shape(array $row): array {
+		return [
+			'id' => (string)$row['id'],
+			'documentNumber' => (string)$row['number'],
+			'documentType' => (string)$row['kind'],
+			'documentDate' => (string)$row['issuedOn'],
+			'status' => (string)$row['status'],
+			'amount' => $row['amount'],
+			'currency' => (string)$row['currency'],
+			'fileReference' => (string)$row['path'],
+		];
 
-		$this->validateDocumentPayload(payload: $payload);
-
-
-		// ADR-084: saveObject() returns an ObjectEntityInterface, not the array
-		// this method declares — returning it raised a TypeError on every call.
-		return (array)$this->objectService
-			->setRegister($this->register())
-			->setSchema('Document')
-			->saveObject($payload)
-			->jsonSerialize();
-
-	}//end createDocument()
+	}//end shape()
 
 	/**
-	 * Transition draft → filed (REQ-WBSO-007).
+	 * Every document of a schema in the administration, page by page.
 	 *
-	 * Requires the document to carry a non-empty `fileReference` (the
-	 * docudesk URI pointing at the uploaded file). The caller is responsible
-	 * for the upload itself; this method finalises the bookkeeping side.
+	 * @param string $schema The schema.
+	 * @param string $administrationId The administration.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $documentId Document to file.
-	 * @param string $approver Nextcloud user id of the approving user.
-	 *
-	 * @return array<string,mixed> Updated record.
+	 * @return array<int,array<string,mixed>>
 	 */
-	public function fileDocument(string $administrationId, string $documentId, string $approver): array {
-		$document = $this->getDocument(administrationId: $administrationId, documentId: $documentId);
-		if ($document === null) {
-			throw new InvalidArgumentException('Document not found');
-		}
+	private function all(string $schema, string $administrationId): array {
+		$scoped = $this->objectService->setRegister(RegisterSlug::of(config: $this->appConfig))->setSchema($schema);
 
-		if ((string)($document['status'] ?? '') !== 'draft') {
-			throw new RuntimeException('Document must be in draft state to be filed');
-		}
+		$kept = [];
+		for ($page = 0; $page < self::MAX_PAGES; $page++) {
+			$rows = $scoped->findAll(
+				['filters' => ['administrationId' => $administrationId], 'limit' => self::PAGE, 'offset' => ($page * self::PAGE)]
+			);
+			foreach ($rows as $row) {
+				$record = ObjectIdentifier::recordWithId(candidate: $row);
+				if ($record !== null && (string)($record['id'] ?? '') !== '') {
+					$kept[] = $record;
+				}
+			}
 
-		if (trim((string)($document['fileReference'] ?? '')) === '') {
-			throw new RuntimeException('fileReference is required to file a document');
-		}
-
-		if (trim($approver) === '') {
-			throw new InvalidArgumentException('Approver user id is required');
-		}
-
-		$document['status'] = 'filed';
-		$document['filedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$document['filedBy'] = $approver;
-
-
-		// ADR-084: see createDocument() — the contract returns an entity.
-		return (array)$this->objectService
-			->setRegister($this->register())
-			->setSchema('Document')
-			->saveObject($document)
-			->jsonSerialize();
-
-	}//end fileDocument()
-
-	/**
-	 * Transition filed → archived (REQ-WBSO-009).
-	 *
-	 * Requires the document to have been in `filed` for at least seven years,
-	 * OR an explicit `$allowEarly=true` (admin override).
-	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $documentId Document to archive.
-	 * @param string $reason Free-text reason from the auditor / admin.
-	 * @param bool $allowEarly Admin override; when true the seven-year gate is skipped.
-	 *
-	 * @return array<string,mixed> Updated record.
-	 */
-	public function archiveDocument(
-		string $administrationId,
-		string $documentId,
-		string $reason,
-		bool $allowEarly = false,
-	): array {
-		$document = $this->getDocument(administrationId: $administrationId, documentId: $documentId);
-		if ($document === null) {
-			throw new InvalidArgumentException('Document not found');
-		}
-
-		if ((string)($document['status'] ?? '') !== 'filed') {
-			throw new RuntimeException('Only filed documents can be archived');
-		}
-
-		if ($allowEarly === false) {
-			$filedAt = (string)($document['filedAt'] ?? $document['documentDate'] ?? '');
-			if ($this->isRetentionElapsed(filedAt: $filedAt) === false) {
-				throw new RuntimeException(
-					'Documents must have been filed for at least seven years before archival'
-				);
+			if (count($rows) < self::PAGE) {
+				break;
 			}
 		}
 
-		$document['status'] = 'archived';
-		$document['archivedAt'] = (new DateTimeImmutable())->format(DateTimeInterface::ATOM);
-		$document['archivalReason'] = $reason;
+		return $kept;
 
-
-		// ADR-084: see createDocument() — the contract returns an entity.
-		return (array)$this->objectService
-			->setRegister($this->register())
-			->setSchema('Document')
-			->saveObject($document)
-			->jsonSerialize();
-
-	}//end archiveDocument()
-
-	/**
-	 * Pure helper: has the seven-year retention boundary elapsed?
-	 *
-	 * @param string $filedAt ISO-8601 timestamp the document was filed.
-	 *
-	 * @return bool
-	 */
-	public function isRetentionElapsed(string $filedAt): bool {
-		if ($filedAt === '') {
-			return false;
-		}
-
-		try {
-			$filed = new DateTimeImmutable($filedAt);
-		} catch (\Throwable) {
-			return false;
-		}
-
-		$boundary = $filed->modify('+' . self::RETENTION_DAYS . ' days');
-
-		return $boundary <= (new DateTimeImmutable());
-	}//end isRetentionElapsed()
-
-	/**
-	 * Validate the create payload.
-	 *
-	 * @param array<string,mixed> $payload Document fields.
-	 *
-	 * @return void
-	 */
-	public function validateDocumentPayload(array $payload): void {
-		$required = ['documentType', 'documentNumber', 'documentDate', 'administrationId'];
-		foreach ($required as $field) {
-			if (isset($payload[$field]) === false || $payload[$field] === '') {
-				throw new InvalidArgumentException(sprintf('%s is required', $field));
-			}
-		}
-
-		if (in_array((string)$payload['documentType'], self::ALLOWED_TYPES, true) === false) {
-			throw new InvalidArgumentException('documentType must be one of: ' . implode(', ', self::ALLOWED_TYPES));
-		}
-
-		if (preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$payload['documentDate']) !== 1) {
-			throw new InvalidArgumentException('documentDate must be ISO-8601 (YYYY-MM-DD)');
-		}
-
-	}//end validateDocumentPayload()
-
-	/**
-	 * Resolve the configured OpenRegister register slug, defaulting to 'shillinq'.
-	 *
-	 * @return string
-	 */
-	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
-	}//end register()
-
-	/**
-	 * Resolve the current user id, falling back to 'system'.
-	 *
-	 * @return string
-	 */
-	private function currentUserId(): string {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			return 'system';
-		}
-
-		return $user->getUID();
-	}//end currentUserId()
+	}//end all()
 }//end class

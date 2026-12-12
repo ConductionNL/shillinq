@@ -4,6 +4,9 @@
  * Unit tests for BbvProgrammeBudgetService + BbvProgrammeBudgetReader — the
  * OpenRegister half of the provincies-BBV Compliance Dashboard (#866/#862).
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ## What these tests are pointed at
  *
  * Not "does the arithmetic add up" — {@see BbvProgrammeBudgetCalculatorTest}
@@ -31,9 +34,6 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bookkeeping-provincies-bbv-variant/spec.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -65,6 +65,13 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 	private array $accessible = ['adm-prov-zh'];
 
 	/**
+	 * Whether the faked fiscal-year resolver finds no active window.
+	 *
+	 * @var boolean
+	 */
+	private bool $windowless = false;
+
+	/**
 	 * Build the subject over a seeded in-memory OpenRegister.
 	 *
 	 * @param array<string,array<int,array<string,mixed>>> $rows Schema slug => rows.
@@ -81,13 +88,13 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 			->willReturnCallback(fn (): array => $this->accessible);
 
 		$fiscalYearContext = $this->createMock(FiscalYearContextService::class);
-		$fiscalYearContext->method('resolveActiveWindow')->willReturn(
-			[
+		$fiscalYearContext->method('resolveActiveWindow')->willReturnCallback(
+			fn (string $administrationId): ?array => ($this->windowless === true ? null : [
 				'fiscalYear' => $fiscalYear,
 				'startDate' => sprintf('%d-01-01', $fiscalYear),
 				'endDate' => sprintf('%d-12-31', $fiscalYear),
 				'administrationId' => 'adm-prov-zh',
-			]
+			])
 		);
 
 		return new BbvProgrammeBudgetService(
@@ -606,4 +613,104 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 		$this->assertSame(600000.0, $envelope['trend']['cumulativeSpend'][2]);
 		$this->assertSame(600000.0, $envelope['trend']['cumulativeSpend'][11]);
 	}//end testTrendCoversTheWindowAndCarriesThePostedMonth()
+
+	/**
+	 * Golden: the full envelope for a spread of filter combinations and the GL
+	 * line facets, with the
+	 * wall clock masked. Regenerate with BBV_PROGRAMME_GOLDEN_WRITE=1.
+	 *
+	 * @return void
+	 */
+	public function testEnvelopesMatchGolden(): void {
+		$golden = __DIR__.'/fixtures/bbv-programme-budget-envelope.golden.json';
+		$service = $this->subject($this->seed());
+		$cases = [
+			'default' => $service->programmeBudgetVsActuals(),
+			'priorYear' => $service->programmeBudgetVsActuals(fiscalYear: 2025),
+			'filtered' => $service->programmeBudgetVsActuals(
+				fiscalYear: 2026,
+				programmes: ['mobiliteit', 'water'],
+				statuses: ['approved']
+			),
+			'noneSelected' => $service->programmeBudgetVsActuals(programmes: []),
+			'empty' => $this->subject([])->programmeBudgetVsActuals(),
+		];
+		$facets = $service->glLineFacets();
+		foreach ($cases as $name => $envelope) {
+			$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $envelope['generatedAt']);
+			$cases[$name]['generatedAt'] = '<masked>';
+		}
+
+		if (getenv('BBV_PROGRAMME_GOLDEN_WRITE') === '1') {
+			file_put_contents($golden, json_encode($cases + ['facets' => $facets], (JSON_PRETTY_PRINT | JSON_PRESERVE_ZERO_FRACTION))."\n");
+		}
+
+		$expected = json_decode((string) file_get_contents($golden), true, 512, JSON_THROW_ON_ERROR);
+		$this->assertSame(json_encode($expected, JSON_PRESERVE_ZERO_FRACTION), json_encode($cases + ['facets' => $facets], JSON_PRESERVE_ZERO_FRACTION));
+	}//end testEnvelopesMatchGolden()
+
+	/**
+	 * No accessible administration yields empty facets, and an account
+	 * without a type or number is left out of the account-type facet.
+	 *
+	 * @return void
+	 */
+	public function testFacetsAreEmptyWithoutAccessAndSkipIncompleteAccounts(): void {
+		$rows = $this->seed();
+		$rows['Account'][] = ['accountNumber' => '9999', 'accountType' => '', 'administrationId' => 'adm-prov-zh'];
+		$rows['Account'][] = ['accountNumber' => '', 'accountType' => 'revenue', 'administrationId' => 'adm-prov-zh'];
+		$facets = $this->subject($rows)->glLineFacets();
+		$this->assertSame(['assets', 'expenses'], array_values(array_unique(array_column($facets['accountTypes'], 'value'))));
+
+		$this->accessible = [];
+		$this->assertSame(
+			['accountTypes' => [], 'programmes' => [], 'assignmentStatuses' => []],
+			$this->subject($this->seed())->glLineFacets()
+		);
+	}//end testFacetsAreEmptyWithoutAccessAndSkipIncompleteAccounts()
+
+	/**
+	 * Without any active fiscal-year window there is no window, and an
+	 * unparseable date is not shifted.
+	 *
+	 * @return void
+	 */
+	public function testNoActiveWindowAndUnparseableDatesAreLeftAlone(): void {
+		$this->windowless = true;
+		$service = $this->subject($this->seed());
+
+		$resolve = new \ReflectionMethod($service, 'resolveWindow');
+		$this->assertNull($resolve->invoke($service, ['adm-prov-zh', 'adm-other'], 2025));
+
+		$shift = new \ReflectionMethod($service, 'shiftYear');
+		$this->assertSame('31-12-2026', $shift->invoke($service, '31-12-2026', -1));
+		$this->assertSame('2025-04-01', $shift->invoke($service, '2026-04-01', -1));
+	}//end testNoActiveWindowAndUnparseableDatesAreLeftAlone()
+
+	/**
+	 * Budgets without a programme are left out of the per-programme totals,
+	 * and a programme's budgets add up.
+	 *
+	 * @return void
+	 */
+	public function testBudgetsWithoutAProgrammeAreLeftOut(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$reader = new BbvProgrammeBudgetReader(
+			appConfig: $appConfig,
+			logger: new NullLogger(),
+			objectService: new InMemoryObjectServiceStub([]),
+		);
+
+		$totals = $reader->budgetByProgramme(
+			[
+				['programmeStructure' => '', 'totalAmount' => 999.0],
+				['totalAmount' => 5.0],
+				['programmeStructure' => 'P-MOB', 'totalAmount' => 100.0],
+				['programmeStructure' => 'P-MOB', 'totalAmount' => 50.5],
+			]
+		);
+
+		self::assertSame(['P-MOB' => 150.5], $totals);
+	}//end testBudgetsWithoutAProgrammeAreLeftOut()
 }//end class

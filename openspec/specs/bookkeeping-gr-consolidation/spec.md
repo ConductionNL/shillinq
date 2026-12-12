@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping gr consolidation in 
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: GR consolidation — not browser-testable
 
 
 ### REQ-GRC-001: The system SHALL declare a `GRDeelnemer` register identifying each deelnemer of a gemeenschappelijke regeling
@@ -30,6 +29,7 @@ GR), `actief` (boolean, default true). Per ADR-022 / ADR-024 —
 declarative register, no PHP model class.
 
 #### Scenario: Adding a deelnemer with quotum-aandeel
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a GR administration
 - **WHEN** a `GRDeelnemer` with `deelnemerNaam: 'Gemeente
@@ -38,6 +38,7 @@ declarative register, no PHP model class.
   in the consolidated view.
 
 #### Scenario: Aandeel out of range is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** a `GRDeelnemer` with `aandeel: 1.20` is saved
@@ -55,6 +56,7 @@ the chosen `verdelingsType`). Multiple sleutels MAY apply to the
 same cost cluster, sequenced by `lineNumber`.
 
 #### Scenario: A custom verdeelsleutel apportions an indirect cost cluster
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a GR with three deelnemers (aandelen 0.4 / 0.4 / 0.2)
 - **AND** a `GRVerdeelsleutel` with `verdelingsType: 'vast-
@@ -75,6 +77,7 @@ clause (`WHERE eliminationFlag = false`), not as application-side
 filtering.
 
 #### Scenario: Eliminated line is excluded from consolidated trial balance
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a GL line with `eliminationFlag: true` posted to an
   inter-GR account
@@ -97,6 +100,7 @@ Both MUST be expressible as `x-openregister-aggregations` blocks
 on the GL data; per ADR-031, no PHP consolidation service.
 
 #### Scenario: Doorbelasting view sums to the GR's eigen kosten
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a posted period with €1 000 000 aan toe te rekenen
   kosten in the GR
@@ -118,6 +122,7 @@ materialisation MUST be triggered by the GR's period-close
 lifecycle transition (per T3 `bookkeeping-period-close`).
 
 #### Scenario: Cross-administration doorbelasting posts on GR period close
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a GR met deelnemer `Gemeente Voorbeeld` met
   `administrationId: 'adm-voorbeeld'`
@@ -143,3 +148,25 @@ no bespoke Vue files.
 - **WHEN** the flag is ON
 - **THEN** Deelnemers, Verdeelsleutels, en de Consolidated view
   MUST be available onder Bookkeeping.
+
+### Requirement: An allocation run splits a key's costs over the participants (REQ-GRC-007)
+
+The app SHALL propose, for a key and a period, one line per active participant with its share of the costs posted on the key's cost clusters, and the lines SHALL add up to the total to the cent.
+
+#### Scenario: A controller splits the shared service costs
+
+- GIVEN three active participants with shares 50, 30 and 20 percent and EUR 100,000.01 posted on the key's cost clusters in the first quarter
+- WHEN the controller proposes an allocation run for that key and quarter
+- THEN a draft run shows EUR 50,000.01, EUR 30,000.00 and EUR 20,000.00
+- AND the lines add up to EUR 100,000.01
+
+### Requirement: A confirmed run invoices the participants (REQ-GRC-008)
+
+The app SHALL lock a confirmed run and SHALL write one draft contribution invoice per participant line, and SHALL refuse a second run for the same key and period.
+
+#### Scenario: A controller invoices the participants
+
+- GIVEN a confirmed allocation run with three lines
+- WHEN the controller chooses invoice participants
+- THEN three draft invoices exist, one per participant, each naming the run
+- AND proposing the same key and quarter again is refused with the confirmed run named

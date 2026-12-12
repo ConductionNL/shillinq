@@ -2,6 +2,9 @@
 /**
  * l10n extraction / drift check.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Scans the frontend source for translation calls — t('<app>', '...'),
  * n('<app>', '...', '...', n) and the $t/$n template variants — and asserts
  * every literal source string is present as a key in l10n/en.json.
@@ -30,9 +33,6 @@
  *   L10N_APP_ID   override the app id (default: package.json "name")
  *   L10N_SRC_DIR  override the source dir to scan (default: src)
  *   L10N_FILE     override the en.json path (default: l10n/en.json)
- *
- * SPDX-License-Identifier: EUPL-1.2
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  */
 
 'use strict'
@@ -58,7 +58,7 @@ if (!appId) {
 }
 
 const srcDir = path.join(ROOT, process.env.L10N_SRC_DIR || 'src')
-const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/en.json')
+const enFile = path.join(ROOT, process.env.L10N_FILE || 'l10n/source/en.json')
 
 if (!fs.existsSync(srcDir)) {
 	console.error(`l10n-check: source dir not found: ${srcDir}`)
@@ -164,7 +164,7 @@ console.log(`l10n-check [${appId}]: scanned ${files.length} files, `
 	+ `${Object.keys(translations).length} keys in en.json`)
 
 if (missing.length === 0) {
-	console.log('l10n-check: OK — every used translation key is present in l10n/en.json')
+	console.log('l10n-check: OK — every used translation key is present in l10n/source/en.json')
 	process.exit(0)
 }
 
@@ -187,7 +187,7 @@ if (WRITE) {
 }
 
 console.error(`\nl10n-check: FAIL — ${missing.length} translation key(s) used in source `
-	+ 'but MISSING from l10n/en.json:')
+	+ 'but MISSING from l10n/source/en.json:')
 for (const { key, locations } of missing.sort((a, b) => a.key.localeCompare(b.key))) {
 	console.error(`  • ${JSON.stringify(key)}`)
 	for (const loc of locations.slice(0, 5)) {
@@ -197,6 +197,6 @@ for (const { key, locations } of missing.sort((a, b) => a.key.localeCompare(b.ke
 		console.error(`      … +${locations.length - 5} more`)
 	}
 }
-console.error('\nAdd the missing source strings to l10n/en.json (key === English source), '
+console.error('\nAdd the missing source strings to l10n/source/en.json (key === English source), '
 	+ 'or run `node tests/l10n/check-l10n.js --write` to extract them automatically.')
 process.exit(1)

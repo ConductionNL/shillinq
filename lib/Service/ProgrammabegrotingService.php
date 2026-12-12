@@ -32,16 +32,18 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\AppInfo\Application;
-use OCP\IAppConfig;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\ProgrammabegrotingServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
+use OCP\IAppConfig;
 
 /**
  * Reads programmabegroting data and produces sluitend-status and exports.
  *
  * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-30
  */
-class ProgrammabegrotingService {
+class ProgrammabegrotingService implements ProgrammabegrotingServiceInterface {
 	/**
 	 * Construct the service with lazy DI of OpenRegister's ObjectService.
 	 *
@@ -172,7 +174,7 @@ class ProgrammabegrotingService {
 	private function fetchMany(string $schema, array $filters): array {
 		$register = $this->resolveRegister();
 
-		$rows = $this->objectService->setRegister($register)->setSchema($schema)->findAll(['filters' => $filters]);
+		$rows = ObjectRows::all(rows: $this->objectService->setRegister($register)->setSchema($schema)->findAll(['filters' => $filters]));
 		$result = [];
 		foreach ($rows as $row) {
 			if (is_array($row) === true) {
@@ -189,11 +191,6 @@ class ProgrammabegrotingService {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

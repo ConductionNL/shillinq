@@ -31,7 +31,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Pipelinq;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
-use OCA\Shillinq\Service\Pipelinq\TimelineEventDto;
+use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -155,4 +155,23 @@ final class TimelineEventDtoTest extends TestCase {
 
 	}//end invalidFieldsProvider()
 
+	/**
+	 * A mutable timestamp renders in UTC too, and is not changed by rendering.
+	 *
+	 * @return void
+	 */
+	public function testAMutableTimestampRendersInUtc(): void {
+		$when = new \DateTime('2026-06-06T12:34:56+02:00');
+		$dto = new TimelineEventDto(
+			type: TimelineEventDto::TYPE_BOOKING_CREATED,
+			externalId: 'booking-abc-124',
+			timestamp: $when,
+			contactId: 'pl-contact-42',
+			metadata: []
+		);
+
+		self::assertSame('2026-06-06T10:34:56Z', $dto->toPayload()['timestamp']);
+		self::assertSame('+02:00', $when->format('P'));
+
+	}//end testAMutableTimestampRendersInUtc()
 }//end class

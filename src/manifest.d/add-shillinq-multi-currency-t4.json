@@ -18,13 +18,6 @@
 					"icon": "CurrencyUsd",
 					"route": "FXRates",
 					"order": 28
-				},
-				{
-					"id": "FxRatesAdmin",
-					"label": "FX Rates (Admin)",
-					"icon": "CogOutline",
-					"route": "FxRatesAdmin",
-					"order": 29
 				}
 			]
 		}
@@ -53,7 +46,20 @@
 					{ "key": "baseCurrency", "label": "To currency" },
 					{ "key": "source", "label": "Source" }
 				],
-				"detailRoute": "FXRateDetail"
+				"detailRoute": "FXRateDetail",
+				"_note": "banking-fx-at-booking REQ-BFX-004: the count line says whether rates arrive from the feed or are typed, and the footer names the newest rate date per currency pair. Both come from /api/fx-rates/feed-status, which reads FxRate with the viewer's own register access.",
+				"countValues": {
+					"feedStatus": {
+						"endpoint": "/index.php/apps/shillinq/api/fx-rates/feed-status",
+						"path": "statusLine"
+					},
+					"newestRates": {
+						"endpoint": "/index.php/apps/shillinq/api/fx-rates/feed-status",
+						"path": "newestLine"
+					}
+				},
+				"countText": "{shown} of {total} rates · {feedStatus}",
+				"footerNote": "{newestRates}"
 			}
 		},
 		{
@@ -65,16 +71,74 @@
 				"register": "shillinq",
 				"schema": "FxRate",
 				"_note": "REFERENCE-DATA record (one FX rate observation: a currency pair on an effective date). The body is the full provenance of the rate — pair, effective date, source, rate and inverse rate, plus any manual-override reason and the ingestion timestamp — because in multi-currency accounting every conversion must be defensible against a specific, dated, sourced rate. A leaf with no children and no comms. The audit trail sidebar is decisive for a manually overridden rate: it records who changed a number that revalues balances.",
-				"fields": [
-					{ "key": "transactionCurrency", "label": "Transaction currency", "type": "string" },
-					{ "key": "baseCurrency", "label": "Base currency", "type": "string" },
-					{ "key": "date", "label": "Effective date", "type": "date" },
-					{ "key": "source", "label": "Source", "type": "string" },
-					{ "key": "rate", "label": "Rate (transaction → base)", "type": "number" },
-					{ "key": "inverseRate", "label": "Inverse rate (base → transaction)", "type": "number" },
-					{ "key": "manualOverrideReason", "label": "Manual override reason", "type": "text" },
-					{ "key": "ingestedAt", "label": "Ingested at", "type": "date-time" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"transactionCurrency",
+								"baseCurrency",
+								"date",
+								"source",
+								"rate",
+								"inverseRate",
+								"manualOverrideReason",
+								"ingestedAt",
+								"administrationId"
+							],
+							"overrides": {
+								"transactionCurrency": {
+									"order": 1,
+									"label": "Transaction currency"
+								},
+								"baseCurrency": {
+									"order": 2,
+									"label": "Base currency"
+								},
+								"date": {
+									"order": 3,
+									"label": "Effective date"
+								},
+								"source": {
+									"order": 4,
+									"label": "Source"
+								},
+								"rate": {
+									"order": 5,
+									"label": "Rate (transaction → base)"
+								},
+								"inverseRate": {
+									"order": 6,
+									"label": "Inverse rate (base → transaction)"
+								},
+								"manualOverrideReason": {
+									"order": 7,
+									"label": "Manual override reason"
+								},
+								"ingestedAt": {
+									"order": 8,
+									"label": "Ingested at"
+								},
+								"administrationId": {
+									"order": 9,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"indexRoute": "FXRates",
 				"sidebarProps": {
@@ -98,14 +162,6 @@
 					]
 				}
 			}
-		},
-		{
-			"id": "FxRatesAdmin",
-			"route": "/bookkeeping/multi-currency/fx-rates/admin",
-			"type": "custom",
-			"title": "FX Rates (Admin)",
-			"component": "FxRatesAdmin",
-			"_note": "Operator overlay on top of the declarative FxRate grid: an import-status strip that reads /api/admin/fx-rate-import-status for the last FxRateImportJob run timestamp and the TreasuryRateAdapter dormancy flag. Those two values come from job/adapter state, not from any FxRate object, so `type: index` — whose whole surface is rows of one register/schema — has nowhere to put them. The rate list itself stays declarative on the FxRates page; this page exists only for the cron-health header."
 		}
 	]
 }

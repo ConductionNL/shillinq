@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\AdministrationExportController;
+use OCA\Shillinq\Kernel\Contracts\XafAuditfileGeneratorInterface;
 use OCA\Shillinq\Reporting\Generator\XafAuditfileGenerator;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCP\AppFramework\Http;
@@ -154,7 +155,7 @@ final class AdministrationExportControllerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturnCallback(
 			static function ($id) use ($generator, $emptyObjectService) {
-				if ($id === XafAuditfileGenerator::class) {
+				if (($id === XafAuditfileGenerator::class || $id === XafAuditfileGeneratorInterface::class)) {
 					return $generator;
 				}
 
@@ -237,6 +238,21 @@ final class AdministrationExportControllerTest extends TestCase {
 		$response = $this->controller(false, '')->exportXaf('WERK-secret');
 		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}//end testForbiddenAdministrationMasked404()
+
+	/**
+	 * The DI container builds the controller by its constructor types: an
+	 * untyped request argument made every call, anonymous included, a 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-multi-administratie/spec.md
+	 */
+	public function testTheRequestArgumentIsTypedForTheContainer(): void {
+		$parameter = (new \ReflectionMethod(AdministrationExportController::class, '__construct'))->getParameters()[0];
+
+		self::assertSame('request', $parameter->getName());
+		self::assertSame(IRequest::class, (string)$parameter->getType());
+	}//end testTheRequestArgumentIsTypedForTheContainer()
 
 	/**
 	 * An anonymous request is rejected with 401.

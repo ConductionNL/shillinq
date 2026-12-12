@@ -33,6 +33,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\Booking\TransactionalGuard;
 use OCA\Shillinq\Service\ConflictDetectionService;
+use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SettingsService;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -49,9 +50,9 @@ class ConflictDetectionServiceTest extends TestCase {
 	/**
 	 * SettingsService stub.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var RegisterLocation&MockObject
 	 */
-	private SettingsService&MockObject $settings;
+	private RegisterLocation&MockObject $settings;
 
 	/**
 	 * Transactional guard stub.
@@ -82,7 +83,7 @@ class ConflictDetectionServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->settings = $this->createMock(SettingsService::class);
+		$this->settings = $this->createMock(RegisterLocation::class);
 		$this->guard = $this->createMock(TransactionalGuard::class);
 
 		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
@@ -304,4 +305,55 @@ class ConflictDetectionServiceTest extends TestCase {
 		$this->assertSame('bk-001', $conflicts[0]['bookingId']);
 	}//end testUtcOverlapAcrossOffsets()
 
+	/**
+	 * Inside a transaction lockResource delegates the row lock to the guard.
+	 *
+	 * @return void
+	 */
+	public function testLockResourceDelegatesToGuardInsideTransaction(): void {
+		$guard = $this->createMock(TransactionalGuard::class);
+		$guard->method('inTransaction')->willReturn(true);
+		$guard->expects($this->once())->method('lockResourceRow')->with('res-001')->willReturn(false);
+		$this->guard = $guard;
+
+		self::assertFalse($this->buildService()->lockResource('res-001'));
+	}//end testLockResourceDelegatesToGuardInsideTransaction()
+
+	/**
+	 * toArray() reads a getObject() payload when jsonSerialize() yields no
+	 * array, casts other objects, and maps scalars to an empty array.
+	 *
+	 * @return void
+	 */
+	public function testToArrayFallsBackToGetObjectThenCast(): void {
+		$method = new \ReflectionMethod(ConflictDetectionService::class, 'toArray');
+		$service = $this->buildService();
+
+		$entity = new class {
+
+			/**
+			 * Non-array serialisation.
+			 *
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'x';
+			}
+
+			/**
+			 * Payload.
+			 *
+			 * @return array<string,string>
+			 */
+			public function getObject(): array {
+				return ['id' => 'b-1'];
+			}
+		};
+		self::assertSame(['id' => 'b-1'], $method->invoke($service, $entity));
+
+		$plain = new \stdClass();
+		$plain->id = 'b-2';
+		self::assertSame(['id' => 'b-2'], $method->invoke($service, $plain));
+		self::assertSame([], $method->invoke($service, 'scalar'));
+	}//end testToArrayFallsBackToGetObjectThenCast()
 }//end class

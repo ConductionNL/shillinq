@@ -30,6 +30,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Asserts the yearly aggregate contract.
@@ -182,7 +183,9 @@ final class PayrollJaaropgaveServiceTest extends TestCase {
 			 *
 			 * @return array<string,mixed>
 			 */
-			public function saveObject(array $object, string $register = '', string $schema = ''): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register ?? '';
+				$schema = $options->target->schema ?? '';
 				$object['@self'] = ['register' => $register, 'schema' => $schema];
 				$this->saved[] = $object;
 				return $object;
@@ -302,4 +305,43 @@ final class PayrollJaaropgaveServiceTest extends TestCase {
 	// caller. The cumulatieven invariant itself is still asserted, on the
 	// payload the live path actually produces, by
 	// testBouwJaaropgaveFlagsCumulatievenMismatch above.
+
+	/**
+	 * An employee without payslips gets an all-zero statement, and the zero
+	 * basis is logged with identifiers only.
+	 *
+	 * @return void
+	 */
+	public function testBouwJaaropgaveFromZeroPayslipsIsLogged(): void {
+		$this->logger->expects($this->once())->method('warning')->with(
+			'Jaaropgave built from zero payslips — the annual statement will be all-zero.',
+			['administrationId' => 'adm-1', 'employeeId' => 'wn-404', 'year' => 2026]
+		);
+		$saved = [];
+		$service = $this->buildService(data: $this->dataset(), saved: $saved);
+
+		$statement = $service->bouwJaaropgave(administrationId: 'adm-1', employeeId: 'wn-404', year: 2026);
+
+		$this->assertSame(0, $statement['aantalPerioden']);
+		$this->assertEqualsWithDelta(0.0, $statement['fiscaalLoonJTD'], 0.005);
+
+	}//end testBouwJaaropgaveFromZeroPayslipsIsLogged()
+
+	/**
+	 * A payslip whose period id encodes no year is not filtered out by year.
+	 *
+	 * @return void
+	 */
+	public function testAPayslipWithoutAYearInItsPeriodIsKept(): void {
+		$data = $this->dataset();
+		$data['LoonStrook'][0]['periodId'] = 'periode-januari';
+		$this->logger->expects($this->never())->method('warning');
+		$saved = [];
+		$service = $this->buildService(data: $data, saved: $saved);
+
+		$statement = $service->bouwJaaropgave(administrationId: 'adm-1', employeeId: 'wn-1', year: 2026);
+
+		$this->assertSame(3, $statement['aantalPerioden']);
+
+	}//end testAPayslipWithoutAYearInItsPeriodIsKept()
 }//end class

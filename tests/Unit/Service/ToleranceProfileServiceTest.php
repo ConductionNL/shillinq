@@ -4,6 +4,9 @@
  * Unit tests for ToleranceProfileService (slice 06 of
  * bookkeeping-purchase-order-3way).
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Covers REQ-PO3W-006 (configurable tolerance profiles) + REQ-PO3W-004
  * (the "more permissive" rule):
  *  - getApplicableProfile() resolves the most-specific scope
@@ -30,10 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-purchase-order-3way-06-matching-engine/tasks.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
  */
 
 declare(strict_types=1);
@@ -411,4 +411,63 @@ final class ToleranceProfileServiceTest extends TestCase {
 		self::assertFalse($service->evaluateDateVariance(deltaDays: -5, profile: $profile));
 
 	}//end testEvaluateDateVarianceComparesAbsoluteDays()
+	/**
+	 * Without a profile only an exact match passes, and an unusable quantity
+	 * or date tolerance passes nothing but an exact match.
+	 *
+	 * @return void
+	 */
+	public function testMissingOrUnusableTolerancesPassOnlyExactMatches(): void {
+		$service = $this->buildService(profiles: []);
+
+		self::assertFalse($service->evaluateWithinTolerance(expectedCents: 1000, actualCents: 1001, profile: null));
+		self::assertFalse($service->evaluateQuantityVariance(expectedThousandths: 1000, actualThousandths: 1001, profile: ['quantityTolerancePercentage' => 'n/a']));
+		self::assertFalse($service->evaluateQuantityVariance(expectedThousandths: 1000, actualThousandths: 1001, profile: ['quantityTolerancePercentage' => -1]));
+		self::assertFalse($service->evaluateDateVariance(deltaDays: 1, profile: null));
+		self::assertFalse($service->evaluateDateVariance(deltaDays: 1, profile: ['dateToleranceDays' => -2]));
+		self::assertFalse($service->evaluateDateVariance(deltaDays: 1, profile: []));
+		self::assertTrue($service->evaluateDateVariance(deltaDays: 0, profile: null));
+
+	}//end testMissingOrUnusableTolerancesPassOnlyExactMatches()
+
+	/**
+	 * Without an administration no profile applies and nothing is queried.
+	 *
+	 * @return void
+	 */
+	public function testNoAdministrationMeansNoProfile(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects(self::never())->method('get');
+		$service = new ToleranceProfileService(
+			container: $container,
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		self::assertNull($service->getApplicableProfile(administrationId: '', candidate: ['supplierId' => 'sup-1']));
+
+	}//end testNoAdministrationMeansNoProfile()
+
+	/**
+	 * A failing query is logged and means no profile.
+	 *
+	 * @return void
+	 */
+	public function testAFailingQueryMeansNoProfile(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('or down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'ToleranceProfileService: failed to query OpenRegister',
+			['schema' => 'ToleranceProfile', 'exception' => 'or down']
+		);
+		$service = new ToleranceProfileService(
+			container: $container,
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $logger,
+		);
+
+		self::assertNull($service->getApplicableProfile(administrationId: 'adm-1', candidate: ['supplierId' => 'sup-1']));
+
+	}//end testAFailingQueryMeansNoProfile()
 }//end class

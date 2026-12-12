@@ -26,7 +26,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Import bank statement')"
 		size="normal"
@@ -108,7 +108,7 @@
 			<div v-else class="bsw__step" data-testid="bsw-step-3">
 				<p v-if="importing" class="bsw__heading" data-testid="bsw-importing">
 					{{
-						t('shillinq', 'Importing {count} transactions', {
+						n('shillinq', 'Importing {count} transaction', 'Importing {count} transactions', result ? result.transactionCount : 0, {
 							count: result ? result.transactionCount : '…',
 						})
 					}}
@@ -116,7 +116,7 @@
 				<template v-else-if="result">
 					<p class="bsw__heading" data-testid="bsw-summary">
 						{{
-							t('shillinq', 'Importing {count} transactions', {
+							n('shillinq', 'Importing {count} transaction', 'Importing {count} transactions', result.transactionCount, {
 								count: result.transactionCount,
 							})
 						}}
@@ -128,7 +128,7 @@
 						</li>
 						<li data-testid="bsw-unmatched">
 							{{ result.unmatchedCount }}
-							{{ t('shillinq', 'unmatched — require manual review') }}
+							{{ t('shillinq', 'unmatched: require manual review') }}
 						</li>
 					</ul>
 				</template>
@@ -167,16 +167,17 @@
 				{{ t('shillinq', 'Import and review matches') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import GlAccountPicker from '../components/BudgetBBVMapping/GlAccountPicker.vue'
 import {
 	buildImportPayload,
@@ -188,7 +189,7 @@ import {
 
 export default {
 	name: 'BankStatementWizard',
-	components: { NcDialog, NcButton, NcSelect, GlAccountPicker },
+	components: { CnDialog, NcButton, NcSelect, GlAccountPicker },
 	props: {
 		open: {
 			type: Boolean,
@@ -273,6 +274,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 		/** @spec openspec/specs/shillinq-bank-statement-wizard/spec.md */
 		reset() {
 			this.step = 1

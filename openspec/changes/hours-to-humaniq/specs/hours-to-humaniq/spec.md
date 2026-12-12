@@ -12,11 +12,11 @@ base, and shillinq supplies the ledger-derived additions and the booking.
 
 #### Scenario: `UrenRegistratie` no longer declares a domain subject
 
-- **GIVEN** the shillinq register fragments
+- **GIVEN** the shillinq register fragments after the schema-prune runbook
+  step (`design.md` section 4) has run
 - **WHEN** `lib/Settings/register.d/uren-domain-subject-link.json` is looked up
 - **THEN** the file does not exist
 - **AND** no fragment declares `subjectApp` or `subjectId` on `UrenRegistratie`
-- @e2e exclude verified by file-existence and a static grep over the register
   fragments. A removed schema field has no browser surface of its own.
 
 #### Scenario: A case shows hours booked in humaniq

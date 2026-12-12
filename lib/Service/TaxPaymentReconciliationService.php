@@ -29,9 +29,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\AppInfo\Application;
-use OCP\IAppConfig;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\TaxPaymentReconciliationServiceInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
+use OCP\IAppConfig;
 
 /**
  * Reconciles a Vpb payment record against the general ledger (REQ-VPB-008).
@@ -44,7 +46,20 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  *
  * @spec openspec/changes/bookkeeping-vpb-corporate-tax/tasks.md#task-18
  */
-class TaxPaymentReconciliationService {
+class TaxPaymentReconciliationService implements TaxPaymentReconciliationServiceInterface {
+	/**
+	 * The answer for a payment that is not found in the administration.
+	 *
+	 * @var array<string,mixed>
+	 */
+	private const NO_PAYMENT = [
+		'matched' => false,
+		'paymentAmount' => 0.0,
+		'glAmount' => 0.0,
+		'variance' => 0.0,
+		'glLineCount' => 0,
+	];
+
 	/**
 	 * Construct the service with lazy DI of OpenRegister's ObjectService.
 	 *
@@ -72,27 +87,10 @@ class TaxPaymentReconciliationService {
 	public function reconcile(string $administrationId, string $paymentId): array {
 		$payment = $this->findPayment(administrationId: $administrationId, paymentId: $paymentId);
 		if ($payment === null) {
-			return [
-				'matched' => false,
-				'paymentAmount' => 0.0,
-				'glAmount' => 0.0,
-				'variance' => 0.0,
-				'glLineCount' => 0,
-			];
+			return self::NO_PAYMENT;
 		}
 
-		$account = (string)($payment['linkedGLAccount'] ?? '');
-		$paymentDate = (string)($payment['paymentDate'] ?? '');
-		$periodId = $this->periodFromDate(date: $paymentDate);
-
-		$glCents = 0;
-		$count = 0;
-		if ($account !== '' && $periodId !== '') {
-			[$glCents, $count] = $this->glMovementForAccount(
-				periodId: $periodId,
-				accountNumber: $account
-			);
-		}
+		[$glCents, $count] = $this->paymentGlMovement(payment: $payment);
 
 		$paymentCents = $this->calculator->toCents(amount: ($payment['amount'] ?? 0));
 		$varianceCents = ($glCents - $paymentCents);
@@ -106,6 +104,28 @@ class TaxPaymentReconciliationService {
 		];
 
 	}//end reconcile()
+
+	/**
+	 * The GL movement in cents and its line count on the payment's account in
+	 * the payment's period; none without an account or a period.
+	 *
+	 * @param array<string,mixed> $payment The tax payment.
+	 *
+	 * @return array{0:int,1:int}
+	 */
+	private function paymentGlMovement(array $payment): array {
+		$account = (string)($payment['linkedGLAccount'] ?? '');
+		$periodId = $this->periodFromDate(date: (string)($payment['paymentDate'] ?? ''));
+		if ($account === '' || $periodId === '') {
+			return [0, 0];
+		}
+
+		return $this->glMovementForAccount(
+			periodId: $periodId,
+			accountNumber: $account
+		);
+
+	}//end paymentGlMovement()
 
 	/**
 	 * Derive the quarterly period identifier (e.g. 2025-Q2) from an ISO date.
@@ -140,10 +160,10 @@ class TaxPaymentReconciliationService {
 	 * @return array{0:int,1:int} [summed cents, matched line count].
 	 */
 	private function glMovementForAccount(string $periodId, string $accountNumber): array {
-		$lines = $this->objectService
+		$lines = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('GLLine')
-			->findAll(['filters' => ['periodId' => $periodId, 'accountNumber' => $accountNumber]]);
+			->findAll(['filters' => ['periodId' => $periodId, 'accountNumber' => $accountNumber]]));
 
 		$cents = 0;
 		$count = 0;
@@ -172,10 +192,10 @@ class TaxPaymentReconciliationService {
 	 * @return array<string,mixed>|null The payment record, or null when absent.
 	 */
 	private function findPayment(string $administrationId, string $paymentId): ?array {
-		$payments = $this->objectService
+		$payments = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->register())
 			->setSchema('TaxPaymentTracking')
-			->findAll(['filters' => ['administrationId' => $administrationId]]);
+			->findAll(['filters' => ['administrationId' => $administrationId]]));
 
 		foreach ($payments as $payment) {
 			$id = (string)($payment['id'] ?? ($payment['@self']['id'] ?? ''));
@@ -194,11 +214,6 @@ class TaxPaymentReconciliationService {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
 }//end class

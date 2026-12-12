@@ -14,7 +14,6 @@ status: done
 This specification defines the requirements for bookkeeping subsidie verantwoording in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 ## Requirements
 
-@e2e exclude pure backend/compliance: subsidie verantwoording — not browser-testable
 
 ### REQ-SUB-001: The system SHALL administer grants/subsidies as an OpenRegister-managed `Subsidie` register
 
@@ -30,6 +29,7 @@ Statutory basis: Algemene wet bestuursrecht (Awb) afdeling 4.2
 (subsidies) + VNG ASV-model 2022.
 
 #### Scenario: Reviewer confirms no parallel storage
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `subsidie_`,
@@ -64,6 +64,7 @@ The system SHALL satisfy this requirement: The `Subsidie` schema SHALL declare a
 | `repaymentPlanId` | string | No | FK to a `RepaymentInstallment` parent record if a settlement plan applies |
 
 #### Scenario: A minimal aanvraag validates
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** an object with `administrationId: "gem-a"`, `direction:
@@ -92,6 +93,7 @@ Per ADR-031 anti-pattern list, shillinq MUST NOT author a
 `SubsidieLifecycleService`.
 
 #### Scenario: A direct `aanvraag → uitbetaald` skip fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `Subsidie` in `state: "aanvraag"`
 - **WHEN** the operator attempts to transition directly to
@@ -109,6 +111,7 @@ Default policy: subsidie-coordinator initiates, manager approves
 (dual control). Per ADR-022, no app-local approval table.
 
 #### Scenario: Verlening without approval fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `Subsidie` in `aanvraag` whose administration
   requires manager approval on verlening
@@ -130,6 +133,7 @@ The journal entry MUST be created in `state: "pending"` —
 operator approval still gates the post (per T1 REQ-JE-008).
 
 #### Scenario: Uitbetaling materialises a pending journal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `Subsidie` transitions `vastgesteld → uitbetaald` for
   an outgoing grant of €15.000
@@ -157,6 +161,7 @@ Awb article and gives reviewers a citation table for compliance
 audits.
 
 #### Scenario: The seed parses and validates
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `asv-model-lifecycle.json`
 - **WHEN** parsed as JSON
@@ -189,6 +194,7 @@ The `RepaymentInstallment` schema MUST declare:
 | `journalEntryId` | string | No | Back-reference to the T1 journal entry posting the receipt |
 
 #### Scenario: A terugvordering with 6-month plan creates 6 instalments
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `Subsidie` is in `teruggevorderd` for €6.000 with a
   6-month repayment plan
@@ -197,6 +203,7 @@ The `RepaymentInstallment` schema MUST declare:
   `installmentNumber` 1..6 and `amount: 1000` each.
 
 #### Scenario: An overdue instalment auto-flags
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** an instalment with `dueDate: "2026-03-15"` and
   `state: "scheduled"`
@@ -238,12 +245,14 @@ lifecycle engine using `vaststellingDate` (or `paidDate` of the
 last instalment if a repayment plan applies).
 
 #### Scenario: A historical subsidie remains queryable for 10 years
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a subsidie vastgesteld in 2015 with no terugvordering
 - **WHEN** queried in 2024 (within 10-year retention)
 - **THEN** the record MUST be returned with full audit trail.
 
 #### Scenario: A subsidie past retention is archived per OR's lifecycle
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a subsidie vastgesteld in 2010
 - **WHEN** OR's retention engine sweeps after 2020-12-31
@@ -283,15 +292,16 @@ resolving recipients through a role name (`finance-officer`,
 where `RoleFallbackResolver` implements the original resolver-then-fallback
 NC-group semantics in PHP.
 
-@e2e exclude declarative notification config: JSON register fragment + PHP resolver class, asserted via unit test + JSON-schema validation, not UI
 
 #### Scenario: SubsidieVerantwoording notification rules pass OpenRegister's annotation validator
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the `SubsidieVerantwoording` and `AuditorStatement` schemas in `lib/Settings/register.d/bookkeeping-subsidie-verantwoording.json`
 - **WHEN** `OCA\OpenRegister\Service\Notification\NotificationAnnotationValidator` validates every `x-openregister-notifications` rule on both schemas
 - **THEN** validation MUST pass with zero `notification-no-recipients` / `notification-recipient-malformed` / `notification-bad-recipient-kind` errors
 
 #### Scenario: Finance officer is notified when a report is submitted
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a `SubsidieVerantwoording` object in state `draft`
 - **WHEN** an operator transitions it to `submitted` (the `submit` lifecycle action)
@@ -328,21 +338,23 @@ A null or unparseable `awardDate` MUST resolve `isOverdue` to `false`
 `now`-dependent `isOverdue` live without an object write) excludes
 already-finalised records.
 
-@e2e exclude declarative schema + calc config: JSON register fragment, asserted via unit test (schema-shape assertions + a functional mirror-evaluator against the retired job's original test matrix), not UI
 
 #### Scenario: A non-final report more than 90 days past award is flagged overdue
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a `SubsidieVerantwoording` object with `status: draft` (or `submitted`/`approved`) and `awardDate` more than 90 days before the evaluation instant
 - **WHEN** `x-openregister-calculations.daysSinceAward` and `.isOverdue` are evaluated (at save time by `CalculationOnSaveListener`, or by `TemporalCalculationSweepJob`'s hourly sweep for an untouched object)
 - **THEN** `isOverdue` MUST materialise to `true`
 
 #### Scenario: A final report is never overdue regardless of age
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `SubsidieVerantwoording` object with `status: final` and any `awardDate`, however old
 - **WHEN** `isOverdue` is evaluated
 - **THEN** `isOverdue` MUST materialise to `false`
 
 #### Scenario: A record with no awardDate is never overdue
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `SubsidieVerantwoording` object with `awardDate` null or absent (e.g. a pre-existing record created before this field existed)
 - **WHEN** `isOverdue` is evaluated
@@ -358,15 +370,16 @@ recipient resolution declaratively (ADR-031). A record with no assigned
 `approverUserId` MUST resolve to zero recipients (matching the job's
 original fail-closed behaviour), not an error.
 
-@e2e exclude declarative notification config: JSON register fragment, asserted via unit test (schema-shape assertions against NotificationAnnotationValidator's documented shape rules), not UI
 
 #### Scenario: The assigned approver is reminded daily while a report remains overdue
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a `SubsidieVerantwoording` object with `isOverdue: true` and a non-empty `approverUserId`
 - **WHEN** `ScheduledNotificationJob` evaluates the `onOverdue` rule's `filter` against the object's stored data
 - **THEN** `AnnotationNotificationDispatcher` MUST dispatch the notification to the `approverUserId` user, re-firing again after each subsequent `intervalSec` while the object still matches the filter
 
 #### Scenario: An overdue record with no assigned approver receives no notification
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a `SubsidieVerantwoording` object with `isOverdue: true` and an empty/absent `approverUserId`
 - **WHEN** `ScheduledNotificationJob` evaluates the `onOverdue` rule
@@ -381,11 +394,33 @@ appear as a channel value anywhere in this fragment — it is not recognised
 by `NotificationAnnotationValidator` or `AnnotationNotificationDispatcher`,
 so a rule declaring it never renders an in-app Nextcloud notification.
 
-@e2e exclude declarative notification config: JSON register fragment, asserted via unit test (regression lock grepping the raw fragment + validating every declared channel), not UI
 
 #### Scenario: No notification rule in this fragment uses the invalid "in-app" channel string
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** every `x-openregister-notifications` rule declared on `SubsidieVerantwoording` and `AuditorStatement` in `lib/Settings/register.d/bookkeeping-subsidie-verantwoording.json`
 - **WHEN** each rule's `channels` array is checked against `VALID_CHANNELS`
 - **THEN** every declared channel MUST be one of `nc-notification`, `email`, `activity`, `webhook`, `talk`, `web-push`, and none MUST be the string `"in-app"`
 
+### Requirement: Determining a grant settles the difference (REQ-SUBV-011)
+
+The app SHALL, when a grant is determined, record the determined amount, compute the difference with the amount paid out, and write a draft reclaim invoice for a grant given or a draft payable for a grant received.
+
+#### Scenario: A grants officer determines a grant below what was paid
+
+- GIVEN a grant given to a sports club with EUR 10,000 paid out
+- WHEN the grants officer determines it at EUR 8,500 on the grant page
+- THEN the grant shows EUR 1,500 reclaimed
+- AND a draft invoice of EUR 1,500 to the sports club names the grant
+
+### Requirement: The accountability report is generated from the grant (REQ-SUBV-012)
+
+The app SHALL generate the accountability report of a grant from its page and SHALL ask for an auditor statement when the granted amount requires one.
+
+#### Scenario: A grants officer generates the report
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN a grant of EUR 150,000
+- WHEN the grants officer chooses generate report
+- THEN a report is stored for the grant
+- AND an auditor statement is marked as required

@@ -35,10 +35,12 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Lifecycle precondition guard for the SegregatedLedger close transition.
@@ -92,12 +94,12 @@ class SegregatedLedgerGuard {
 			if (array_key_exists('reconciliationVariance', $ledger) === true
 				&& $ledger['reconciliationVariance'] !== null
 			) {
-				$varianceCents = (int)round((float)$ledger['reconciliationVariance'] * 100);
+				$varianceCents = Cents::of(amount: (float)$ledger['reconciliationVariance']);
 				return $varianceCents === 0;
 			}
 
-			$regularCents = (int)round((float)($ledger['regularGlBalanceEur'] ?? 0.0) * 100);
-			$euCents = (int)round((float)($ledger['euAdministrationBalanceEur'] ?? 0.0) * 100);
+			$regularCents = Cents::of(amount: ($ledger['regularGlBalanceEur'] ?? 0));
+			$euCents = Cents::of(amount: ($ledger['euAdministrationBalanceEur'] ?? 0));
 			return $regularCents === $euCents;
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -126,10 +128,10 @@ class SegregatedLedgerGuard {
 			return null;
 		}
 
-		$ledgers = $this->objectService
+		$ledgers = ObjectRows::all(rows: $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('SegregatedLedger')
-			->findAll(['filters' => ['id' => $segregatedLedgerId], 'limit' => 1]);
+			->findAll(['filters' => ['id' => $segregatedLedgerId], 'limit' => 1]));
 
 		foreach ($ledgers as $ledger) {
 			if (is_array($ledger) === true) {
@@ -146,11 +148,6 @@ class SegregatedLedgerGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

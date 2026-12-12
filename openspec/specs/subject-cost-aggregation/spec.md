@@ -48,7 +48,6 @@ Hours SHALL be returned whether or not a cost could be computed.
 - **WHEN** the subject is aggregated
 - **THEN** the cost is null, `complete` is false, the unpriced person is named,
   and the total hours still cover both
-- @e2e exclude pure aggregation policy, asserted by PHPUnit
 
 ### Requirement: Money is integer and rounded once per person
 
@@ -63,7 +62,6 @@ person and 999 when each row is rounded first.
 - **GIVEN** three rows of one-third hour for the same person at 1000 cents/hour
 - **WHEN** the subject is aggregated
 - **THEN** the cost is exactly 1000 cents
-- @e2e exclude arithmetic, asserted by PHPUnit
 
 ### Requirement: Unusable hours are rejected rather than coerced
 
@@ -82,7 +80,6 @@ owns it.
 - **WHEN** the subject is aggregated
 - **THEN** only the valid row appears in the breakdown, the cost is complete,
   and no person was invented by coercion
-- @e2e exclude input validation, asserted by PHPUnit
 
 ### Requirement: A subject cost is reachable over HTTP
 
@@ -145,10 +142,8 @@ as one that is not there.
 - **GIVEN** an hour set for one subject in which one row has no administration
 - **WHEN** the subject is aggregated
 - **THEN** that row is absent from the total and `unscopedRowsExcluded` is 1
-- @e2e exclude scoping arithmetic, asserted by PHPUnit
 
 #### Scenario: An administration the caller cannot reach is masked
 - **GIVEN** an authenticated caller and an administration they do not belong to
 - **WHEN** they request that administration by id
 - **THEN** the response is 404
-- @e2e exclude authorisation branch, asserted by PHPUnit

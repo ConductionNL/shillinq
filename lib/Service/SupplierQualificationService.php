@@ -29,7 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
@@ -73,6 +74,28 @@ class SupplierQualificationService {
 	 * @spec openspec/specs/procurement-governance/spec.md
 	 */
 	public function registerSupplier(string $administrationId, array $payload): array {
+		$this->assertAccessible(administrationId: $administrationId);
+		$identity = $this->supplierIdentity(payload: $payload);
+		$this->assertNoDuplicate(administrationId: $administrationId, taxId: $identity['taxId'], iban: $identity['iban']);
+
+		$record = ['administrationId' => $administrationId] + $identity + [
+			'requiredDocuments' => $this->normaliseDocuments(rawDocuments: (array)($payload['requiredDocuments'] ?? [])),
+			'statusCode' => 'draft',
+		];
+
+		return $this->saveObject(schema: 'SupplierQualification', object: $record);
+	}//end registerSupplier()
+
+	/**
+	 * Refuse an empty administration, and mask one the user cannot access as not found (ADR-005).
+	 *
+	 * @param string $administrationId Administration (tenant) scope.
+	 *
+	 * @return void
+	 *
+	 * @throws RuntimeException When the administration is empty or not accessible.
+	 */
+	private function assertAccessible(string $administrationId): void {
 		if ($administrationId === '') {
 			throw new RuntimeException('administrationId is required');
 		}
@@ -81,7 +104,18 @@ class SupplierQualificationService {
 			// Mask as not-found per ADR-005 (avoid disclosing other tenants).
 			throw new RuntimeException('Administration not found');
 		}
+	}//end assertAccessible()
 
+	/**
+	 * The trimmed supplier id, name, tax id and IBAN; the id and name are required.
+	 *
+	 * @param array<string,mixed> $payload The registration payload.
+	 *
+	 * @return array{supplierId: string, supplierName: string, taxId: string, iban: string}
+	 *
+	 * @throws RuntimeException When the id or name is missing.
+	 */
+	private function supplierIdentity(array $payload): array {
 		$supplierId = trim((string)($payload['supplierId'] ?? ''));
 		if ($supplierId === '') {
 			throw new RuntimeException('supplierId is required');
@@ -92,23 +126,13 @@ class SupplierQualificationService {
 			throw new RuntimeException('supplierName is required');
 		}
 
-		$taxId = trim((string)($payload['taxId'] ?? ''));
-		$iban = trim((string)($payload['iban'] ?? ''));
-
-		$this->assertNoDuplicate(administrationId: $administrationId, taxId: $taxId, iban: $iban);
-
-		$record = [
-			'administrationId' => $administrationId,
+		return [
 			'supplierId' => $supplierId,
 			'supplierName' => $supplierName,
-			'taxId' => $taxId,
-			'iban' => $iban,
-			'requiredDocuments' => $this->normaliseDocuments(rawDocuments: (array)($payload['requiredDocuments'] ?? [])),
-			'statusCode' => 'draft',
+			'taxId' => trim((string)($payload['taxId'] ?? '')),
+			'iban' => trim((string)($payload['iban'] ?? '')),
 		];
-
-		return $this->saveObject(schema: 'SupplierQualification', object: $record);
-	}//end registerSupplier()
+	}//end supplierIdentity()
 
 	/**
 	 * Qualify a draft supplier once every required document is provided and
@@ -138,7 +162,7 @@ class SupplierQualificationService {
 		}
 
 		if ($this->documentsValid(record: $record) === false) {
-			throw new RuntimeException('Cannot qualify — a required document is missing or expired.');
+			throw new RuntimeException('Cannot qualify: a required document is missing or expired.');
 		}
 
 		$record['statusCode'] = 'qualified';
@@ -275,10 +299,10 @@ class SupplierQualificationService {
 	 */
 	private function findOne(string $schema, array $filters): ?array {
 		try {
-			$rows = $this->objectService
+			$rows = ObjectRows::all(rows: $this->objectService
 				->setRegister($this->register())
 				->setSchema($schema)
-				->findAll(['filters' => $filters]);
+				->findAll(['filters' => $filters]));
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'SupplierQualificationService: failed to query OpenRegister',
@@ -302,11 +326,6 @@ class SupplierQualificationService {
 	 * @return string
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
 }//end class

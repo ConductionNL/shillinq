@@ -3,6 +3,9 @@
 /**
  * GL Reversal Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Lifecycle precondition shared by the `void` transitions of
  * ExpenseClaimEntry, APInvoice, and ARInvoice (T1 REQ-GL-004:
  * "the materialised GLTransaction MUST already be reversed"). ADR-031
@@ -34,19 +37,17 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/missing-lifecycle-guards/tasks.md#task-2
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
+use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Util\ObjectRows;
 
 /**
  * Guards `void` transitions — the object's `glTransactionId` must resolve to
@@ -105,7 +106,8 @@ class GLReversalGuard {
 				return false;
 			}
 
-			$transaction = (array)$found[0];
+			// OpenRegister hands back entity rows; a bare (array) cast reads none of their fields.
+			$transaction = (ObjectRows::all(rows: $found)[0] ?? []);
 			return (string)($transaction['state'] ?? '') === 'reversed';
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -123,11 +125,6 @@ class GLReversalGuard {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end register()
 }//end class

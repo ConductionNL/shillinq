@@ -15,3 +15,9 @@ export const CnDataTable = { name: 'CnDataTable', render: () => null }
 // tests/vitest/budgetTrendChart.spec.js), never the template, so this stub
 // only needs to be a valid (empty) Vue component option object.
 export const CnChartWidget = { name: 'CnChartWidget', render: () => null }
+
+// The objects-changed signal an index page reloads on; a no-op in node.
+export const dispatchObjectsChanged = () => true
+
+// leges-at-intake 2.2 registers shillinq's `payment` journey step renderer.
+export const registerJourneyPaymentRenderer = () => () => {}

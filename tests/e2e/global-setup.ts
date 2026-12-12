@@ -40,6 +40,7 @@ const INFO_XML = path.join(APP_ROOT, 'appinfo', 'info.xml')
  * `@conduction/nextcloud-vue/…/CnAppRoot`.
  */
 const WALKTHROUGH_SEEN_KEY = 'cn-walkthrough-seen:shillinq'
+const SUPPORT_DIALOG_KEY = 'cn-support-dialog-shown:shillinq'
 
 /**
  * Ensure the webpack bundle exists before specs hit `/apps/shillinq/`.
@@ -219,6 +220,34 @@ async function markSetupWizardDismissed(page: Page): Promise<void> {
 	)
 }
 
+/**
+ * Stand the first-open support note down for every spec.
+ *
+ * CnAppRoot mounts `CnSupportDialog` ("Support Shillinq") on a user's first
+ * open. It asks the app's `/api/preferences/support-dialog-seen` first and,
+ * when that does not answer, falls back to the `cn-support-dialog-shown:<appId>`
+ * localStorage flag. A fresh profile has neither, so the modal covers the shell
+ * and the first click of every UI spec waits out its timeout (seen live on
+ * tax-investment-deduction-claims, 30 Nov 2026). Seeding the flag here makes it
+ * travel with the storage state, like the walkthrough and setup-wizard keys.
+ *
+ * @param page The authenticated page whose storage state is about to be captured.
+ */
+async function markSupportDialogSeen(page: Page): Promise<void> {
+	const readBack = await page.evaluate((key) => {
+		window.localStorage.setItem(key, '1')
+		return window.localStorage.getItem(key)
+	}, SUPPORT_DIALOG_KEY)
+	if (readBack !== '1') {
+		throw new Error(
+			`Failed to seed ${SUPPORT_DIALOG_KEY}: read back ${JSON.stringify(readBack)}. `
+				+ 'The support note would render over the shell and intercept pointer events for the whole run.',
+		)
+	}
+
+	console.log(`[playwright globalSetup] ${SUPPORT_DIALOG_KEY} = 1 (support note will not auto-open)`)
+}
+
 async function ensureNextcloudReachable(baseURL: string): Promise<void> {
 	const ctx = await request.newContext()
 	try {
@@ -294,6 +323,7 @@ export default async function globalSetup(config: FullConfig): Promise<void> {
 	// key travels with the storage state into every spec's context.
 	await markWalkthroughSeen(page)
 	await markSetupWizardDismissed(page)
+	await markSupportDialogSeen(page)
 
 	// Persist the storage state so individual specs reuse the session.
 	await context.storageState({ path: STORAGE_STATE })

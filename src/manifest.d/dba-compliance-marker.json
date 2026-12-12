@@ -40,7 +40,7 @@
 					{"key": "arbeidSubtotaal", "label": "Personal service", "sortable": true},
 					{"key": "financieelSubtotaal", "label": "Financial risk", "sortable": true},
 					{"key": "totalScore", "label": "Total score", "sortable": true},
-					{"key": "interpretatie", "label": "Risk band", "sortable": true}
+					{"key": "interpretation", "label": "Risk band", "sortable": true}
 				],
 				"defaultSort": "filledOn",
 				"detailRoute": "DBAIntakeDetail"
@@ -55,20 +55,116 @@
 				"_note": "DBA intake is a scored assessment REPORT (gezag / persoonlijke arbeid / financieel risico / Deliveroo criteria) that produces the total risk score and interpretation for one assignment. Body leads with the score fields; KPI surfaces the total score and max, and the parent assignment is linked so the assessor can jump back to the engagement. No comms — a compliance record; audit trail in a sidebar tab.",
 				"register": "shillinq",
 				"schema": "DBAIntake",
-				"aggregations": [
-					{"id": "totalScore", "title": "Total score", "field": "totalScore", "metric": "value"},
-					{"id": "maxScore", "title": "Max score", "field": "maxScore", "metric": "value"}
+				"widgets": [
+					{
+						"id": "kpi-totalScore",
+						"title": "Total score",
+						"type": "stat",
+						"content": {
+							"label": "Total score",
+							"objectField": "totalScore",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							}
+						}
+					},
+					{
+						"id": "kpi-maxScore",
+						"title": "Max score",
+						"type": "stat",
+						"content": {
+							"label": "Max score",
+							"objectField": "maxScore",
+							"format": {
+								"style": "decimal",
+								"decimals": 0
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"assignmentId",
+								"filledOn",
+								"gezagSubtotaal",
+								"arbeidSubtotaal",
+								"financieelSubtotaal",
+								"deliverooSubtotaal",
+								"totalScore",
+								"interpretation",
+								"state"
+							],
+							"overrides": {
+								"assignmentId": {
+									"order": 1,
+									"label": "Assignment"
+								},
+								"filledOn": {
+									"order": 2,
+									"label": "Filled in"
+								},
+								"gezagSubtotaal": {
+									"order": 3,
+									"label": "Authority/control"
+								},
+								"arbeidSubtotaal": {
+									"order": 4,
+									"label": "Personal service"
+								},
+								"financieelSubtotaal": {
+									"order": 5,
+									"label": "Financial risk"
+								},
+								"deliverooSubtotaal": {
+									"order": 6,
+									"label": "Deliveroo criteria"
+								},
+								"totalScore": {
+									"order": 7,
+									"label": "Total score"
+								},
+								"interpretation": {
+									"order": 8,
+									"label": "Risk band"
+								},
+								"state": {
+									"order": 9,
+									"label": "State"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{"key": "assignmentId", "label": "Assignment", "type": "string"},
-					{"key": "filledOn", "label": "Filled in", "type": "string"},
-					{"key": "gezagSubtotaal", "label": "Authority/control", "type": "number"},
-					{"key": "arbeidSubtotaal", "label": "Personal service", "type": "number"},
-					{"key": "financieelSubtotaal", "label": "Financial risk", "type": "number"},
-					{"key": "deliverooSubtotaal", "label": "Deliveroo criteria", "type": "number"},
-					{"key": "totalScore", "label": "Total score", "type": "number"},
-					{"key": "interpretatie", "label": "Risk band", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"}
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-totalScore",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "kpi-2",
+						"widgetId": "kpi-maxScore",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 6,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.assignmentId`, NOT `@objectId` — this is a SIBLING relation, not a parent/child one: both DBAIntake and DBARisicoflag carry a flat `assignmentId` FK onto the same third object (DBAOpdracht, example 'dba-opdr-2026-0042'). `@objectId` would resolve to the intake's own UUID and match zero flags.",
 				"relatedCollections": [
@@ -117,15 +213,69 @@
 				"_note": "Risk flag is a single detected DBA-risk signal against an assignment — its type, severity, detection moment, legal basis (fiscaleBron), suggested action and resolution memo. A compact alert record: the body shows the flag detail and resolution, with a link back to the parent assignment. No comms; the audit trail sidebar tab records who acknowledged/resolved the flag.",
 				"register": "shillinq",
 				"schema": "DBARisicoflag",
-				"fields": [
-					{"key": "assignmentId", "label": "Assignment", "type": "string"},
-					{"key": "type", "label": "Flag type", "type": "string"},
-					{"key": "ernst", "label": "Severity", "type": "string"},
-					{"key": "detectieMoment", "label": "Detected", "type": "string"},
-					{"key": "fiscalSource", "label": "Legal basis", "type": "string"},
-					{"key": "actionSuggestion", "label": "Suggested action", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "resolutieMemo", "label": "Resolution memo", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"assignmentId",
+								"type",
+								"ernst",
+								"detectieMoment",
+								"fiscalSource",
+								"actionSuggestion",
+								"status",
+								"resolutieMemo"
+							],
+							"overrides": {
+								"assignmentId": {
+									"order": 1,
+									"label": "Assignment"
+								},
+								"type": {
+									"order": 2,
+									"label": "Flag type"
+								},
+								"ernst": {
+									"order": 3,
+									"label": "Severity"
+								},
+								"detectieMoment": {
+									"order": 4,
+									"label": "Detected"
+								},
+								"fiscalSource": {
+									"order": 5,
+									"label": "Legal basis"
+								},
+								"actionSuggestion": {
+									"order": 6,
+									"label": "Suggested action"
+								},
+								"status": {
+									"order": 7,
+									"label": "Status"
+								},
+								"resolutieMemo": {
+									"order": 8,
+									"label": "Resolution memo"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"indexRoute": "DBARisicoflags",

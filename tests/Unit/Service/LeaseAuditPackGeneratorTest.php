@@ -31,6 +31,7 @@ use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Tests the audit-pack index manifest the Phase-2 docudesk pipeline will turn
@@ -175,7 +176,9 @@ final class LeaseAuditPackGeneratorTest extends TestCase {
 			 *
 			 * @return array<string,mixed>
 			 */
-			public function saveObject(array $object, string $register = '', string $schema = ''): array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$register = $options->target->register ?? '';
+				$schema = $options->target->schema ?? '';
 				return $object;
 			}//end saveObject()
 		};
@@ -279,4 +282,44 @@ final class LeaseAuditPackGeneratorTest extends TestCase {
 		self::assertNull($pack);
 
 	}//end testOutOfScopeLeaseReturnsNull()
+
+	/**
+	 * Unreadable reassessment events are logged and the pack is built without them; evidence that is not a list counts as none.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableEventsAndMalformedEvidenceYieldEmptySections(): void {
+		$lease  = ['@self' => ['slug' => 'lease-v', 'id' => 'lease-v'], 'administrationId' => 'adm-1', 'ibrEvidenceDocuments' => 'doc-1'];
+		$schema = '';
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnCallback(
+			static function (string $slug) use (&$schema, $objects): object {
+				$schema = $slug;
+				return $objects;
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			static function () use (&$schema, $lease): array {
+				if ($schema === 'LeaseReassessmentEvent') {
+					throw new \RuntimeException('events table missing');
+				}
+
+				return [$lease];
+			}
+		);
+		$schedule = $this->createMock(LeasePaymentScheduleService::class);
+		$schedule->expects($this->once())->method('buildSchedule')->with('lease-v', 'adm-1')->willReturn([]);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'LeaseAuditPackGenerator: failed to read reassessment events',
+			['sourceLease' => 'lease-v', 'exception' => 'events table missing']
+		);
+		$generator = new LeaseAuditPackGenerator(appConfig: $this->appConfig, scheduleService: $schedule, logger: $logger, objectService: $objects);
+
+		$pack = $generator->generate('lease-v', 'adm-1', 'operator-1');
+
+		self::assertSame([], $pack['reassessmentEvents']);
+		self::assertSame([], $pack['ibrEvidence']);
+	}//end testUnreadableEventsAndMalformedEvidenceYieldEmptySections()
 }//end class
