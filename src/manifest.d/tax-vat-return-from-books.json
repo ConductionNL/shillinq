@@ -256,7 +256,7 @@
 					]
 				},
 				"documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/year-end",
-				"actions": [
+				"headerActions": [
 					{
 						"id": "check-fiscal-year-vat",
 						"label": "Check fiscal year",
