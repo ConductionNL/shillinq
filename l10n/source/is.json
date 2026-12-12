@@ -1656,7 +1656,19 @@
             "{date} {person}: {hours} klukkustundir á EUR {rate}, EUR {amount}"
         ],
         "Accepted lines": "Samþykktar línur",
-        "Accrual Amount": "Áfallin fjárhæð"
+        "Accrual Amount": "Áfallin fjárhæð",
+        "The return is submitted.": "Skýrslan hefur verið send inn.",
+        "The return is a draft again.": "Skýrslan er aftur drög.",
+        "The return could not be changed.": "Ekki tókst að breyta skýrslunni.",
+        "The confirmation is recorded.": "Staðfestingin er skráð.",
+        "The return is final.": "Skýrslan er endanleg.",
+        "Submit": "Senda inn",
+        "Record confirmation": "Skrá staðfestingu",
+        "Finalize": "Ljúka",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Keyrðu prófanirnar og sendu skýrsluna inn. Misheppnuð prófun eða skortur á innsendingartengingu er nefnd og skýrslan verður áfram drög.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Gerðu innsendu skýrsluna aftur að drögum og byggðu línur hennar upp á nýtt úr bókhaldinu.",
+        "Record that the Belastingdienst confirmed receipt.": "Skráðu að Belastingdienst hafi staðfest móttöku.",
+        "Make the confirmed return final; it can no longer be changed.": "Gerðu staðfestu skýrsluna endanlega; þá er ekki lengur hægt að breyta henni."
     },
     "plurals": null
 }

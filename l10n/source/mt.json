@@ -1578,7 +1578,19 @@
         "Marketplace": "Ħanut",
         "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Installa reġistri, skemi u flussi ppubblikati minn organizzazzjonijiet oħra.",
         "Accepted lines": "Linji aċċettati",
-        "Accrual Amount": "Ammont akkumulat"
+        "Accrual Amount": "Ammont akkumulat",
+        "The return is submitted.": "Id-dikjarazzjoni ġiet sottomessa.",
+        "The return is a draft again.": "Id-dikjarazzjoni hija abbozz għal darb'oħra.",
+        "The return could not be changed.": "Id-dikjarazzjoni ma setgħetx tinbidel.",
+        "The confirmation is recorded.": "Il-konferma ġiet irreġistrata.",
+        "The return is final.": "Id-dikjarazzjoni hija finali.",
+        "Submit": "Issottometti",
+        "Record confirmation": "Irreġistra l-konferma",
+        "Finalize": "Iffinalizza",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Ħaddem il-kontrolli u ssottometti d-dikjarazzjoni. Kontroll li falla jew konnessjoni ta' sottomissjoni nieqsa tissemma u d-dikjarazzjoni tibqa' abbozz.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Erġa' agħmel id-dikjarazzjoni sottomessa abbozz u erġa' ibni l-linji tagħha mill-kotba.",
+        "Record that the Belastingdienst confirmed receipt.": "Irreġistra li l-Belastingdienst ikkonferma li rċieva.",
+        "Make the confirmed return final; it can no longer be changed.": "Agħmel id-dikjarazzjoni kkonfermata finali; ma tistax tinbidel aktar."
     },
     "plurals": null
 }

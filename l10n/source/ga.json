@@ -1579,7 +1579,19 @@
         "Marketplace": "Siopa",
         "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Suiteáil cláir, scéimeanna agus sruthanna a d'fhoilsigh eagraíochtaí eile.",
         "Accepted lines": "Línte glactha",
-        "Accrual Amount": "Méid fabhraithe"
+        "Accrual Amount": "Méid fabhraithe",
+        "The return is submitted.": "Tá an tuairisceán curtha isteach.",
+        "The return is a draft again.": "Is dréacht arís é an tuairisceán.",
+        "The return could not be changed.": "Níorbh fhéidir an tuairisceán a athrú.",
+        "The confirmation is recorded.": "Tá an deimhniú taifeadta.",
+        "The return is final.": "Tá an tuairisceán críochnaitheach.",
+        "Submit": "Cuir isteach",
+        "Record confirmation": "Taifead deimhniú",
+        "Finalize": "Críochnaigh",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Rith na seiceálacha agus comhdaigh an tuairisceán. Ainmnítear seiceáil a theip nó nasc comhdaithe atá in easnamh, agus fanann an tuairisceán ina dhréacht.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Déan dréacht arís den tuairisceán a cuireadh isteach agus atóg a línte ó na leabhair.",
+        "Record that the Belastingdienst confirmed receipt.": "Taifead gur dheimhnigh an Belastingdienst go bhfuarthas é.",
+        "Make the confirmed return final; it can no longer be changed.": "Déan an tuairisceán deimhnithe críochnaitheach; ní féidir é a athrú ina dhiaidh sin."
     },
     "plurals": null
 }

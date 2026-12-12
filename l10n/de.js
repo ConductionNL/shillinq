@@ -1607,7 +1607,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} Stunde","{date} {person}: {hours} Stunden"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} Stunde zu EUR {rate}, EUR {amount}","{date} {person}: {hours} Stunden zu EUR {rate}, EUR {amount}"],
         "Accepted lines": "Akzeptierte Zeilen",
-        "Accrual Amount": "Abgrenzungsbetrag"
+        "Accrual Amount": "Abgrenzungsbetrag",
+        "The return is submitted.": "Die Erklärung ist eingereicht.",
+        "The return is a draft again.": "Die Erklärung ist wieder ein Entwurf.",
+        "The return could not be changed.": "Die Erklärung konnte nicht geändert werden.",
+        "The confirmation is recorded.": "Die Bestätigung ist erfasst.",
+        "The return is final.": "Die Erklärung ist endgültig.",
+        "Submit": "Einreichen",
+        "Record confirmation": "Bestätigung erfassen",
+        "Finalize": "Abschließen",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Führen Sie die Prüfungen aus und reichen Sie die Erklärung ein. Eine fehlgeschlagene Prüfung oder eine fehlende Übermittlungsverbindung wird genannt, und die Erklärung bleibt ein Entwurf.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Machen Sie die eingereichte Erklärung wieder zu einem Entwurf und bauen Sie ihre Zeilen aus der Buchhaltung neu auf.",
+        "Record that the Belastingdienst confirmed receipt.": "Erfassen Sie, dass die Belastingdienst den Eingang bestätigt hat.",
+        "Make the confirmed return final; it can no longer be changed.": "Machen Sie die bestätigte Erklärung endgültig; danach kann sie nicht mehr geändert werden."
     },
     "nplurals=2; plural=(n != 1);"
 )

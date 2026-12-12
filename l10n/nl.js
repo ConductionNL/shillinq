@@ -9042,7 +9042,16 @@ OC.L10N.register(
         "the counterparty": "de wederpartij",
         "the contract owner": "de contracteigenaar",
         "Accepted lines": "Geaccepteerde regels",
-        "Accrual Amount": "Overlopend bedrag"
+        "Accrual Amount": "Overlopend bedrag",
+        "The return is submitted.": "De aangifte is ingediend.",
+        "The return is a draft again.": "De aangifte is weer een concept.",
+        "The return could not be changed.": "De aangifte kon niet worden gewijzigd.",
+        "The confirmation is recorded.": "De bevestiging is vastgelegd.",
+        "The return is final.": "De aangifte is definitief.",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Voer de controles uit en dien de aangifte in. Een mislukte controle of een ontbrekende indienverbinding wordt genoemd en de aangifte blijft een concept.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Maak de ingediende aangifte weer een concept en bouw de regels opnieuw op uit de boekhouding.",
+        "Record that the Belastingdienst confirmed receipt.": "Leg vast dat de Belastingdienst de ontvangst heeft bevestigd.",
+        "Make the confirmed return final; it can no longer be changed.": "Maak de bevestigde aangifte definitief; daarna kan zij niet meer worden gewijzigd."
     },
     "nplurals=2; plural=(n != 1);"
 )

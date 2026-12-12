@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} tunti","{date} {person}: {hours} tuntia"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tunti hintaan EUR {rate}, EUR {amount}","{date} {person}: {hours} tuntia hintaan EUR {rate}, EUR {amount}"],
         "Accepted lines": "Hyväksytyt rivit",
-        "Accrual Amount": "Jaksotettu summa"
+        "Accrual Amount": "Jaksotettu summa",
+        "The return is submitted.": "Ilmoitus on lähetetty.",
+        "The return is a draft again.": "Ilmoitus on taas luonnos.",
+        "The return could not be changed.": "Ilmoitusta ei voitu muuttaa.",
+        "The confirmation is recorded.": "Vahvistus on kirjattu.",
+        "The return is final.": "Ilmoitus on lopullinen.",
+        "Submit": "Lähetä",
+        "Record confirmation": "Kirjaa vahvistus",
+        "Finalize": "Viimeistele",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Suorita tarkistukset ja lähetä ilmoitus. Epäonnistunut tarkistus tai puuttuva lähetysyhteys mainitaan, ja ilmoitus pysyy luonnoksena.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Palauta lähetetty ilmoitus luonnokseksi ja muodosta sen rivit uudelleen kirjanpidosta.",
+        "Record that the Belastingdienst confirmed receipt.": "Kirjaa, että Belastingdienst on vahvistanut vastaanoton.",
+        "Make the confirmed return final; it can no longer be changed.": "Tee vahvistetusta ilmoituksesta lopullinen; sitä ei voi enää muuttaa."
     },
     "nplurals=2; plural=(n != 1);"
 )

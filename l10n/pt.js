@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} hora","{date} {person}: {hours} horas"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hora a EUR {rate}, EUR {amount}","{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"],
         "Accepted lines": "Linhas aceites",
-        "Accrual Amount": "Montante acrescido"
+        "Accrual Amount": "Montante acrescido",
+        "The return is submitted.": "A declaração foi submetida.",
+        "The return is a draft again.": "A declaração voltou a ser um rascunho.",
+        "The return could not be changed.": "Não foi possível alterar a declaração.",
+        "The confirmation is recorded.": "A confirmação está registada.",
+        "The return is final.": "A declaração é definitiva.",
+        "Submit": "Submeter",
+        "Record confirmation": "Registar confirmação",
+        "Finalize": "Finalizar",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Execute as verificações e submeta a declaração. Uma verificação falhada ou uma ligação de submissão em falta é indicada e a declaração continua um rascunho.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Volte a tornar a declaração submetida um rascunho e reconstrua as suas linhas a partir da contabilidade.",
+        "Record that the Belastingdienst confirmed receipt.": "Registe que a Belastingdienst confirmou a receção.",
+        "Make the confirmed return final; it can no longer be changed.": "Torne definitiva a declaração confirmada; deixa de poder ser alterada."
     },
     "nplurals=2; plural=(n != 1);"
 )

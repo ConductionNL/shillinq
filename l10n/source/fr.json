@@ -1669,7 +1669,19 @@
             "{date} {person} : {hours} heures à EUR {rate}, EUR {amount}"
         ],
         "Accepted lines": "Lignes acceptées",
-        "Accrual Amount": "Montant de régularisation"
+        "Accrual Amount": "Montant de régularisation",
+        "The return is submitted.": "La déclaration est soumise.",
+        "The return is a draft again.": "La déclaration est de nouveau un brouillon.",
+        "The return could not be changed.": "La déclaration n'a pas pu être modifiée.",
+        "The confirmation is recorded.": "La confirmation est enregistrée.",
+        "The return is final.": "La déclaration est définitive.",
+        "Submit": "Soumettre",
+        "Record confirmation": "Enregistrer la confirmation",
+        "Finalize": "Finaliser",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Exécutez les contrôles et déposez la déclaration. Un contrôle en échec ou une connexion de dépôt manquante est indiqué et la déclaration reste un brouillon.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Remettez la déclaration soumise en brouillon et reconstruisez ses lignes à partir de la comptabilité.",
+        "Record that the Belastingdienst confirmed receipt.": "Enregistrez que la Belastingdienst a confirmé la réception.",
+        "Make the confirmed return final; it can no longer be changed.": "Rendez la déclaration confirmée définitive ; elle ne peut plus être modifiée."
     },
     "plurals": null
 }

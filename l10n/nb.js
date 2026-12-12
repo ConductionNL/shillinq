@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} time","{date} {person}: {hours} timer"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} time à EUR {rate}, EUR {amount}","{date} {person}: {hours} timer à EUR {rate}, EUR {amount}"],
         "Accepted lines": "Godkjente linjer",
-        "Accrual Amount": "Periodisert beløp"
+        "Accrual Amount": "Periodisert beløp",
+        "The return is submitted.": "Oppgaven er sendt inn.",
+        "The return is a draft again.": "Oppgaven er et utkast igjen.",
+        "The return could not be changed.": "Oppgaven kunne ikke endres.",
+        "The confirmation is recorded.": "Bekreftelsen er registrert.",
+        "The return is final.": "Oppgaven er endelig.",
+        "Submit": "Send inn",
+        "Record confirmation": "Registrer bekreftelse",
+        "Finalize": "Gjør endelig",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Kjør kontrollene og send inn oppgaven. En mislykket kontroll eller en manglende innsendingsforbindelse nevnes, og oppgaven forblir et utkast.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Gjør den innsendte oppgaven til et utkast igjen og bygg linjene på nytt fra regnskapet.",
+        "Record that the Belastingdienst confirmed receipt.": "Registrer at Belastingdienst har bekreftet mottaket.",
+        "Make the confirmed return final; it can no longer be changed.": "Gjør den bekreftede oppgaven endelig; den kan da ikke lenger endres."
     },
     "nplurals=2; plural=(n != 1);"
 )

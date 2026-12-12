@@ -1595,7 +1595,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} ora","{date} {person}: {hours} ore"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ora a EUR {rate}, EUR {amount}","{date} {person}: {hours} ore a EUR {rate}, EUR {amount}"],
         "Accepted lines": "Righe accettate",
-        "Accrual Amount": "Importo di competenza"
+        "Accrual Amount": "Importo di competenza",
+        "The return is submitted.": "La dichiarazione è stata presentata.",
+        "The return is a draft again.": "La dichiarazione è di nuovo una bozza.",
+        "The return could not be changed.": "Impossibile modificare la dichiarazione.",
+        "The confirmation is recorded.": "La conferma è registrata.",
+        "The return is final.": "La dichiarazione è definitiva.",
+        "Submit": "Presenta",
+        "Record confirmation": "Registra conferma",
+        "Finalize": "Finalizza",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Esegui i controlli e presenta la dichiarazione. Un controllo non superato o una connessione di invio mancante viene indicato e la dichiarazione resta una bozza.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Riporta la dichiarazione presentata a bozza e ricostruisci le sue righe dalla contabilità.",
+        "Record that the Belastingdienst confirmed receipt.": "Registra che la Belastingdienst ha confermato la ricezione.",
+        "Make the confirmed return final; it can no longer be changed.": "Rendi definitiva la dichiarazione confermata; non potrà più essere modificata."
     },
     "nplurals=2; plural=(n != 1);"
 )

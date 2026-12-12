@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} tund","{date} {person}: {hours} tundi"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tund hinnaga EUR {rate}, EUR {amount}","{date} {person}: {hours} tundi hinnaga EUR {rate}, EUR {amount}"],
         "Accepted lines": "Aktsepteeritud read",
-        "Accrual Amount": "Viitvõla summa"
+        "Accrual Amount": "Viitvõla summa",
+        "The return is submitted.": "Deklaratsioon on esitatud.",
+        "The return is a draft again.": "Deklaratsioon on taas mustand.",
+        "The return could not be changed.": "Deklaratsiooni ei saanud muuta.",
+        "The confirmation is recorded.": "Kinnitus on salvestatud.",
+        "The return is final.": "Deklaratsioon on lõplik.",
+        "Submit": "Esita",
+        "Record confirmation": "Salvesta kinnitus",
+        "Finalize": "Kinnita lõplikult",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Käivitage kontrollid ja esitage deklaratsioon. Ebaõnnestunud kontroll või puuduv esitamisühendus nimetatakse ja deklaratsioon jääb mustandiks.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Muutke esitatud deklaratsioon uuesti mustandiks ja koostage selle read raamatupidamisest uuesti.",
+        "Record that the Belastingdienst confirmed receipt.": "Salvestage, et Belastingdienst kinnitas kättesaamist.",
+        "Make the confirmed return final; it can no longer be changed.": "Muutke kinnitatud deklaratsioon lõplikuks; seda ei saa enam muuta."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} orë","{date} {person}: {hours} orë"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} orë me EUR {rate}, EUR {amount}","{date} {person}: {hours} orë me EUR {rate}, EUR {amount}"],
         "Accepted lines": "Rreshtat e pranuar",
-        "Accrual Amount": "Shuma e përllogaritur"
+        "Accrual Amount": "Shuma e përllogaritur",
+        "The return is submitted.": "Deklarata u dorëzua.",
+        "The return is a draft again.": "Deklarata është përsëri draft.",
+        "The return could not be changed.": "Deklarata nuk mund të ndryshohej.",
+        "The confirmation is recorded.": "Konfirmimi u regjistrua.",
+        "The return is final.": "Deklarata është përfundimtare.",
+        "Submit": "Dorëzo",
+        "Record confirmation": "Regjistro konfirmimin",
+        "Finalize": "Përfundo",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Ekzekuto kontrollet dhe dorëzo deklaratën. Një kontroll i dështuar ose një lidhje dorëzimi që mungon emërtohet dhe deklarata mbetet draft.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Ktheje deklaratën e dorëzuar përsëri në draft dhe rindërto rreshtat e saj nga librat.",
+        "Record that the Belastingdienst confirmed receipt.": "Regjistro që Belastingdienst konfirmoi marrjen.",
+        "Make the confirmed return final; it can no longer be changed.": "Bëje përfundimtare deklaratën e konfirmuar; ajo nuk mund të ndryshohet më."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} ώρα","{date} {person}: {hours} ώρες"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} ώρα προς EUR {rate}, EUR {amount}","{date} {person}: {hours} ώρες προς EUR {rate}, EUR {amount}"],
         "Accepted lines": "Αποδεκτές γραμμές",
-        "Accrual Amount": "Ποσό δεδουλευμένων"
+        "Accrual Amount": "Ποσό δεδουλευμένων",
+        "The return is submitted.": "Η δήλωση υποβλήθηκε.",
+        "The return is a draft again.": "Η δήλωση είναι ξανά πρόχειρο.",
+        "The return could not be changed.": "Δεν ήταν δυνατή η αλλαγή της δήλωσης.",
+        "The confirmation is recorded.": "Η επιβεβαίωση καταχωρίστηκε.",
+        "The return is final.": "Η δήλωση είναι οριστική.",
+        "Submit": "Υποβολή",
+        "Record confirmation": "Καταχώριση επιβεβαίωσης",
+        "Finalize": "Οριστικοποίηση",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Εκτελέστε τους ελέγχους και υποβάλετε τη δήλωση. Ένας αποτυχημένος έλεγχος ή μια σύνδεση υποβολής που λείπει αναφέρεται και η δήλωση παραμένει πρόχειρο.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Κάντε τη δήλωση που υποβλήθηκε ξανά πρόχειρο και ξαναχτίστε τις γραμμές της από τα βιβλία.",
+        "Record that the Belastingdienst confirmed receipt.": "Καταχωρίστε ότι η Belastingdienst επιβεβαίωσε την παραλαβή.",
+        "Make the confirmed return final; it can no longer be changed.": "Κάντε οριστική την επιβεβαιωμένη δήλωση· δεν μπορεί πλέον να αλλάξει."
     },
     "nplurals=2; plural=(n != 1);"
 )

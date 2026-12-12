@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}"],
         "Accepted lines": "Приети редове",
-        "Accrual Amount": "Начислена сума"
+        "Accrual Amount": "Начислена сума",
+        "The return is submitted.": "Декларацията е подадена.",
+        "The return is a draft again.": "Декларацията отново е чернова.",
+        "The return could not be changed.": "Декларацията не можа да бъде променена.",
+        "The confirmation is recorded.": "Потвърждението е записано.",
+        "The return is final.": "Декларацията е окончателна.",
+        "Submit": "Подаване",
+        "Record confirmation": "Записване на потвърждение",
+        "Finalize": "Приключване",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Изпълнете проверките и подайте декларацията. Неуспешна проверка или липсваща връзка за подаване се посочва и декларацията остава чернова.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Върнете подадената декларация в чернова и изградете отново редовете ѝ от счетоводството.",
+        "Record that the Belastingdienst confirmed receipt.": "Запишете, че Belastingdienst е потвърдила получаването.",
+        "Make the confirmed return final; it can no longer be changed.": "Направете потвърдената декларация окончателна; след това тя не може да бъде променяна."
     },
     "nplurals=2; plural=(n != 1);"
 )

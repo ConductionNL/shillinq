@@ -6928,7 +6928,19 @@
         "the counterparty": "the counterparty",
         "the contract owner": "the contract owner",
         "Accepted lines": "Accepted lines",
-        "Accrual Amount": "Accrual Amount"
+        "Accrual Amount": "Accrual Amount",
+        "The return is submitted.": "The return is submitted.",
+        "The return is a draft again.": "The return is a draft again.",
+        "The return could not be changed.": "The return could not be changed.",
+        "The confirmation is recorded.": "The confirmation is recorded.",
+        "The return is final.": "The return is final.",
+        "Submit": "Submit",
+        "Record confirmation": "Record confirmation",
+        "Finalize": "Finalize",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Make the submitted return a draft again and rebuild its lines from the books.",
+        "Record that the Belastingdienst confirmed receipt.": "Record that the Belastingdienst confirmed receipt.",
+        "Make the confirmed return final; it can no longer be changed.": "Make the confirmed return final; it can no longer be changed."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} saat","{date} {person}: {hours} saat"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}","{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}"],
         "Accepted lines": "Kabul edilen satırlar",
-        "Accrual Amount": "Tahakkuk tutarı"
+        "Accrual Amount": "Tahakkuk tutarı",
+        "The return is submitted.": "Beyanname gönderildi.",
+        "The return is a draft again.": "Beyanname yeniden taslak.",
+        "The return could not be changed.": "Beyanname değiştirilemedi.",
+        "The confirmation is recorded.": "Onay kaydedildi.",
+        "The return is final.": "Beyanname kesinleşti.",
+        "Submit": "Gönder",
+        "Record confirmation": "Onayı kaydet",
+        "Finalize": "Kesinleştir",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Kontrolleri çalıştırın ve beyannameyi gönderin. Başarısız bir kontrol veya eksik bir gönderim bağlantısı belirtilir ve beyanname taslak olarak kalır.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Gönderilen beyannameyi yeniden taslak yapın ve satırlarını defterlerden yeniden oluşturun.",
+        "Record that the Belastingdienst confirmed receipt.": "Belastingdienst'in alındığını onayladığını kaydedin.",
+        "Make the confirmed return final; it can no longer be changed.": "Onaylanan beyannameyi kesinleştirin; artık değiştirilemez."
     },
     "nplurals=2; plural=(n != 1);"
 )

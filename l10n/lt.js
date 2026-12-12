@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} valanda","{date} {person}: {hours} valandos","{date} {person}: {hours} valandų"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} valanda po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandos po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandų po EUR {rate}, EUR {amount}"],
         "Accepted lines": "Priimtos eilutės",
-        "Accrual Amount": "Kaupimo suma"
+        "Accrual Amount": "Kaupimo suma",
+        "The return is submitted.": "Deklaracija pateikta.",
+        "The return is a draft again.": "Deklaracija vėl yra juodraštis.",
+        "The return could not be changed.": "Deklaracijos pakeisti nepavyko.",
+        "The confirmation is recorded.": "Patvirtinimas užregistruotas.",
+        "The return is final.": "Deklaracija galutinė.",
+        "Submit": "Pateikti",
+        "Record confirmation": "Užregistruoti patvirtinimą",
+        "Finalize": "Užbaigti",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Paleiskite patikras ir pateikite deklaraciją. Nepavykusi patikra ar trūkstamas pateikimo ryšys įvardijamas, o deklaracija lieka juodraštis.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Paverskite pateiktą deklaraciją vėl juodraščiu ir iš naujo sudarykite jos eilutes iš apskaitos.",
+        "Record that the Belastingdienst confirmed receipt.": "Užregistruokite, kad Belastingdienst patvirtino gavimą.",
+        "Make the confirmed return final; it can no longer be changed.": "Padarykite patvirtintą deklaraciją galutine; jos nebegalima keisti."
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

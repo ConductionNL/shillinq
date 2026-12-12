@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} godzina","{date} {person}: {hours} godziny","{date} {person}: {hours} godzin"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} godzina po EUR {rate}, EUR {amount}","{date} {person}: {hours} godziny po EUR {rate}, EUR {amount}","{date} {person}: {hours} godzin po EUR {rate}, EUR {amount}"],
         "Accepted lines": "Zaakceptowane pozycje",
-        "Accrual Amount": "Kwota rozliczenia międzyokresowego"
+        "Accrual Amount": "Kwota rozliczenia międzyokresowego",
+        "The return is submitted.": "Deklaracja została złożona.",
+        "The return is a draft again.": "Deklaracja jest ponownie wersją roboczą.",
+        "The return could not be changed.": "Nie udało się zmienić deklaracji.",
+        "The confirmation is recorded.": "Potwierdzenie zostało zapisane.",
+        "The return is final.": "Deklaracja jest ostateczna.",
+        "Submit": "Złóż",
+        "Record confirmation": "Zapisz potwierdzenie",
+        "Finalize": "Zatwierdź ostatecznie",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Uruchom kontrole i złóż deklarację. Nieudana kontrola lub brak połączenia do składania zostaje wskazany, a deklaracja pozostaje wersją roboczą.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Przywróć złożoną deklarację do wersji roboczej i odtwórz jej pozycje z ksiąg.",
+        "Record that the Belastingdienst confirmed receipt.": "Zapisz, że Belastingdienst potwierdził odbiór.",
+        "Make the confirmed return final; it can no longer be changed.": "Zatwierdź potwierdzoną deklarację jako ostateczną; nie można jej już zmienić."
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} óra","{date} {person}: {hours} óra"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}","{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}"],
         "Accepted lines": "Elfogadott sorok",
-        "Accrual Amount": "Elhatárolt összeg"
+        "Accrual Amount": "Elhatárolt összeg",
+        "The return is submitted.": "A bevallás benyújtva.",
+        "The return is a draft again.": "A bevallás ismét piszkozat.",
+        "The return could not be changed.": "A bevallást nem sikerült módosítani.",
+        "The confirmation is recorded.": "A visszaigazolás rögzítve.",
+        "The return is final.": "A bevallás végleges.",
+        "Submit": "Benyújtás",
+        "Record confirmation": "Visszaigazolás rögzítése",
+        "Finalize": "Véglegesítés",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Futtassa az ellenőrzéseket, és nyújtsa be a bevallást. A sikertelen ellenőrzés vagy a hiányzó beküldési kapcsolat meg van nevezve, és a bevallás piszkozat marad.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Tegye a benyújtott bevallást ismét piszkozattá, és építse újra a sorait a könyvelésből.",
+        "Record that the Belastingdienst confirmed receipt.": "Rögzítse, hogy a Belastingdienst visszaigazolta az átvételt.",
+        "Make the confirmed return final; it can no longer be changed.": "Véglegesítse a visszaigazolt bevallást; ezután már nem módosítható."
     },
     "nplurals=2; plural=(n != 1);"
 )

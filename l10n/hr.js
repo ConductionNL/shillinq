@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} sat","{date} {person}: {hours} sata","{date} {person}: {hours} sati"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} sat po EUR {rate}, EUR {amount}","{date} {person}: {hours} sata po EUR {rate}, EUR {amount}","{date} {person}: {hours} sati po EUR {rate}, EUR {amount}"],
         "Accepted lines": "Prihvaćeni retci",
-        "Accrual Amount": "Iznos razgraničenja"
+        "Accrual Amount": "Iznos razgraničenja",
+        "The return is submitted.": "Prijava je podnesena.",
+        "The return is a draft again.": "Prijava je ponovno nacrt.",
+        "The return could not be changed.": "Prijavu nije bilo moguće promijeniti.",
+        "The confirmation is recorded.": "Potvrda je zabilježena.",
+        "The return is final.": "Prijava je konačna.",
+        "Submit": "Podnesi",
+        "Record confirmation": "Zabilježi potvrdu",
+        "Finalize": "Zaključi",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Pokrenite provjere i podnesite prijavu. Neuspjela provjera ili nedostajuća veza za podnošenje se navodi i prijava ostaje nacrt.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Vratite podnesenu prijavu u nacrt i ponovno izgradite njezine retke iz knjiga.",
+        "Record that the Belastingdienst confirmed receipt.": "Zabilježite da je Belastingdienst potvrdio primitak.",
+        "Make the confirmed return final; it can no longer be changed.": "Učinite potvrđenu prijavu konačnom; nakon toga se više ne može mijenjati."
     },
     "nplurals=3; plural=n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2;"
 )

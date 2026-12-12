@@ -1594,7 +1594,19 @@ OC.L10N.register(
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} stundu","{date} {person}: {hours} stunda","{date} {person}: {hours} stundas"],
         "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} stundu pa EUR {rate}, EUR {amount}","{date} {person}: {hours} stunda pa EUR {rate}, EUR {amount}","{date} {person}: {hours} stundas pa EUR {rate}, EUR {amount}"],
         "Accepted lines": "Pieņemtās rindas",
-        "Accrual Amount": "Uzkrājuma summa"
+        "Accrual Amount": "Uzkrājuma summa",
+        "The return is submitted.": "Deklarācija ir iesniegta.",
+        "The return is a draft again.": "Deklarācija atkal ir melnraksts.",
+        "The return could not be changed.": "Deklarāciju nevarēja mainīt.",
+        "The confirmation is recorded.": "Apstiprinājums ir reģistrēts.",
+        "The return is final.": "Deklarācija ir galīga.",
+        "Submit": "Iesniegt",
+        "Record confirmation": "Reģistrēt apstiprinājumu",
+        "Finalize": "Pabeigt",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Palaidiet pārbaudes un iesniedziet deklarāciju. Neizdevusies pārbaude vai trūkstošs iesniegšanas savienojums tiek nosaukts, un deklarācija paliek melnraksts.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Padariet iesniegto deklarāciju atkal par melnrakstu un no jauna izveidojiet tās rindas no grāmatvedības.",
+        "Record that the Belastingdienst confirmed receipt.": "Reģistrējiet, ka Belastingdienst ir apstiprinājis saņemšanu.",
+        "Make the confirmed return final; it can no longer be changed.": "Padariet apstiprināto deklarāciju galīgu; pēc tam to vairs nevar mainīt."
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

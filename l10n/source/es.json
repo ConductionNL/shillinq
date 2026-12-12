@@ -1657,7 +1657,19 @@
             "{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"
         ],
         "Accepted lines": "Líneas aceptadas",
-        "Accrual Amount": "Importe devengado"
+        "Accrual Amount": "Importe devengado",
+        "The return is submitted.": "La declaración se ha presentado.",
+        "The return is a draft again.": "La declaración vuelve a ser un borrador.",
+        "The return could not be changed.": "No se pudo modificar la declaración.",
+        "The confirmation is recorded.": "La confirmación está registrada.",
+        "The return is final.": "La declaración es definitiva.",
+        "Submit": "Presentar",
+        "Record confirmation": "Registrar confirmación",
+        "Finalize": "Finalizar",
+        "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Ejecute las comprobaciones y presente la declaración. Se indica una comprobación fallida o una conexión de presentación que falta, y la declaración sigue siendo un borrador.",
+        "Make the submitted return a draft again and rebuild its lines from the books.": "Vuelva a convertir la declaración presentada en un borrador y reconstruya sus líneas a partir de la contabilidad.",
+        "Record that the Belastingdienst confirmed receipt.": "Registre que la Belastingdienst confirmó la recepción.",
+        "Make the confirmed return final; it can no longer be changed.": "Haga definitiva la declaración confirmada; ya no se podrá modificar."
     },
     "plurals": null
 }
