@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping ifrs15 revenue in th
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: IFRS 15 revenue recognition — not browser-testable
 
 ### Requirement: REQ-IFRS15-001 — Five-step revenue recognition model SHALL be implemented as ten core registers with explicit revenue contract, PO, transaction-price, and allocation structure
 

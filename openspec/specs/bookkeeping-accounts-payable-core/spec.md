@@ -14,7 +14,6 @@ This specification defines the requirements for bookkeeping accounts payable cor
 
 ## Requirements
 
-@e2e exclude pure backend/schema: AP register declarations, schema constraints, SEPA XML generation — not browser-testable
 
 ### REQ-AP-001: Accounts payable SHALL be declared as `Payee` + `APTransaction` + `DunningNotice` registers, not duplicates of GL
 
@@ -39,6 +38,7 @@ capability ships internal AP posting + dunning + aging. Manual vendor invoice
 upload (PDF/attachment) is the T2 intake path.
 
 #### Scenario: Reviewer confirms no parallel AP table
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `ap_transaction`,
@@ -46,6 +46,7 @@ upload (PDF/attachment) is the T2 intake path.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: GLLine sub-ledger ref resolves to a real APTransaction
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** T2 is live and `APTransaction INV-V-2026-0001` is posted
 - **WHEN** the materialised `GLLine` is inspected
@@ -160,6 +161,7 @@ not a shillinq `*Job` PHP class).
   transaction.
 
 #### Scenario: Overdue transition fires automatically
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** an `issued` AP invoice with `dueDate: 2026-04-30` and no payment
   match
@@ -201,6 +203,7 @@ ADR-031's exception path applies: a single-method `OCA\Shillinq\Lifecycle\APGuar
 MAY ship, documented as a temporary fallback pending OR's extension stabilisation.
 
 #### Scenario: Dunning schedule follows OR policy configuration
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** an `overdue` AP invoice and an OR dunning-workflow policy configured
   for reminder-1 at +14 days
@@ -365,6 +368,7 @@ Seed data is idempotent — re-importing via `ConfigurationService::importFromAp
 with `force: false` MUST skip existing objects matched by slug.
 
 #### Scenario: Seed data loads on app install
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** a fresh Nextcloud instance with shillinq installed
 - **WHEN** the repair step runs `ConfigurationService::importFromApp('shillinq', ...)`
@@ -448,6 +452,7 @@ per-leaf route registration is added.
 - **AND** no legacy `Vendors` / `AccountsPayable` / `APAging` / `PaymentRuns` base leaves appear.
 
 #### Scenario: Orphaned legacy AP page definitions removed
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **WHEN** `src/manifest.json` is inspected after this change
 - **THEN** the legacy `Vendors`, `AccountsPayable`, `APAging`, and `PaymentRuns` page definitions are absent
@@ -508,6 +513,7 @@ No existing notification rule SHALL be clobbered (the schema declared none befor
   notification in the background, and a click opens the resolved AP invoice deeplink
 
 #### Scenario: Overdue sweep notifies on unpaid past-due invoices
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **WHEN** the daily `overdue` scheduled rule (`intervalSec 86400`) runs and an `APTransaction`
   has `dueDate` before now and `state` not in `[paid, written-off, voided]`

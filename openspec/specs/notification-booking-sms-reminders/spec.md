@@ -19,7 +19,6 @@ SMS dispatch on booking lifecycle events.
 
 ## Data Model
 
-@e2e exclude unbuilt UI: SMS reminder channel management pages not yet implemented
 
 
 ### BookingSmsReminderChannel
@@ -163,6 +162,7 @@ channel.
 The system SHALL satisfy this requirement: Retry logic for failed SMS sends.
 
 #### Scenario: Retry on SMS delivery failure
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 **GIVEN** a channel with `retryCount: 3` and `retryIntervalSeconds: 300`,
 **WHEN** SMS dispatch fails (provider API error, network timeout),
@@ -327,6 +327,7 @@ Unauthorized users see permission denied message.
 A scheduled job SHALL hand each due SMS reminder to the provider configured on the channel. With no provider configured the channel SHALL show that it is not connected instead of reporting a send.
 
 #### Scenario: A reminder SMS is handed to the provider
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** an SMS channel with a configured provider and an appointment whose reminder is due
 - **WHEN** the job runs

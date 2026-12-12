@@ -15,7 +15,6 @@ Lease accounting covers the recognition of Right-of-Use (RoU) assets and lease l
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: IFRS 16 lease accounting — not browser-testable
 
 
 ### REQ-LA-001: When a lease transitions to `active`, the system SHALL generate the opening RoU asset and lease liability

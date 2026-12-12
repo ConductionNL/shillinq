@@ -16,7 +16,6 @@ Add extended CBS (Centraal Bureau voor de Statistiek) statistical file exports b
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: CBS data export — not browser-testable
 
 
 ### REQ-CBSE-001: Iv3-detail aggregation

@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping waterschappen bbv va
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: waterschappen BBV variant — not browser-testable
 
 
 ### REQ-WSB-001: The system SHALL support a `bbvVariant: 'waterschap'` overlay on the existing BBV-compliance register
@@ -81,6 +80,7 @@ muskusratbestrijding, etc.). Seed loading MUST be idempotent on
 repair-step re-run per the T1 pattern (REQ-CoA-007).
 
 #### Scenario: Seed file validates and seeds idempotently
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** a fresh waterschap install
 - **WHEN** the repair step runs

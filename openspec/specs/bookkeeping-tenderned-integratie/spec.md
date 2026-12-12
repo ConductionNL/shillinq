@@ -15,7 +15,6 @@ TenderNed Integratie enables Shillinq to automatically import publicly awarded p
 
 ## Requirements
 
-@e2e exclude pure backend/integration: TenderNed connector — not browser-testable
 
 
 ### Requirement: REQ-001: Manual TenderNed dossier import
@@ -56,6 +55,7 @@ The system SHALL satisfy this requirement: Automatic gunning trigger on status c
 - Audit-trail entry recorded (system user: openconnector, action: auto-promote, from-status: concept, to-status: active)
 
 #### Scenario: Auto-promote an obligation on detected award
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** a TenderNedAanbesteding with `status: open` where the organization is the winning leverancier or the aanbestedende dienst
 - **WHEN** the openconnector polling job detects the dossier status change to `gegund` with contract value ≥ €1
@@ -226,6 +226,7 @@ Then the Verplichting status → active
 ```
 
 #### Scenario 2: Automatic award detection triggers obligation creation
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 ```gherkin
 Given a TenderNed dossier: "2025-EU-99999", status: open, gemeente is aanbestedende dienst

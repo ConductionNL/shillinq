@@ -26,7 +26,6 @@ readable capability within Shillinq. It covers:
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: BADO control protocol — not browser-testable
 
 
 ### REQ-001: Protocol authoring and uniqueness
