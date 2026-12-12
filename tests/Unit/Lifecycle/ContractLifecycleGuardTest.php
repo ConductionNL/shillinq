@@ -181,5 +181,21 @@ class ContractLifecycleGuardTest extends TestCase {
 		self::assertSame('NL:The contract cannot be terminated: fill in the termination reason first.', $guard->requireTerminationReasonRefusal([]));
 		self::assertSame('', $guard->requireTerminationReasonRefusal(['terminationReason' => 'Opgezegd']));
 		self::assertSame('NL:The contract cannot be activated: fill in NL:the contract owner first.', $guard->canActivateRefusal(['startDate' => '2026-01-01', 'counterpartyReference' => 'c']));
+		self::assertSame(
+			'NL:The contract cannot be activated: fill in NL:the start date, NL:the counterparty first.',
+			$guard->canActivateRefusal(['contractOwner' => 'anna'])
+		);
 	}//end testTerminationRefusalIsTranslated()
+
+	/**
+	 * Without a translator the termination refusal is plain English.
+	 *
+	 * @return void
+	 */
+	public function testTerminationRefusalIsEnglishWithoutTranslator(): void {
+		self::assertSame(
+			'The contract cannot be terminated: fill in the termination reason first.',
+			$this->guard->requireTerminationReasonRefusal(['terminationReason' => '  '])
+		);
+	}//end testTerminationRefusalIsEnglishWithoutTranslator()
 }//end class

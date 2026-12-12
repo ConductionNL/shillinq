@@ -128,6 +128,60 @@ final class RegisterRequiresGuardAdapterTest extends TestCase {
 		self::assertFalse($result->isAllowed());
 
 	}//end testFailsClosedWhenWrappedMethodThrows()
+
+	/**
+	 * A denied check shows the guard's own refusal when it names something; a
+	 * blank or throwing explainer falls back to the registered message.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/contract-lifecycle-management/spec.md
+	 */
+	public function testRefusalExplainerNamesTheReasonOrFallsBack(): void {
+		$guard = new class {
+			public function canNamed(array $object): bool {
+				return false;
+			}//end canNamed()
+
+			public function canNamedRefusal(array $object): string {
+				return '  Fill in the owner first.  ';
+			}//end canNamedRefusal()
+
+			public function canBlank(array $object): bool {
+				return false;
+			}//end canBlank()
+
+			public function canBlankRefusal(array $object): string {
+				return '   ';
+			}//end canBlankRefusal()
+
+			public function canBroken(array $object): bool {
+				return false;
+			}//end canBroken()
+
+			public function canBrokenRefusal(array $object): string {
+				throw new \RuntimeException('explainer failed');
+			}//end canBrokenRefusal()
+		};
+
+		$messages = [];
+		foreach (['canNamed', 'canBlank', 'canBroken'] as $method) {
+			$adapter = new RegisterRequiresGuardAdapter(
+				guard: $guard,
+				method: $method,
+				denyMessage: 'Precondition not met.',
+				logger: $this->createMock(LoggerInterface::class),
+			);
+			$result = $adapter->check(['id' => 'obj-1'], 'activate', 'user-1');
+			self::assertFalse($result->isAllowed());
+			$messages[$method] = $result->getMessage();
+		}
+
+		self::assertSame(
+			['canNamed' => 'Fill in the owner first.', 'canBlank' => 'Precondition not met.', 'canBroken' => 'Precondition not met.'],
+			$messages
+		);
+	}//end testRefusalExplainerNamesTheReasonOrFallsBack()
 	/**
 	 * A guard method whose first parameter is a string id gets the object's id
 	 * and the object (`canVoid(string $journalEntryId, ?array $object)`), and a
