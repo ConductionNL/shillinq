@@ -304,7 +304,6 @@ the administration tracks until resolved.
   marked `routed-to-suspense`.
 
 #### Scenario: Suspense balance is visible in trial balance
-@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** five unmatched lines totalling €250 routed to the
   suspense account over a period

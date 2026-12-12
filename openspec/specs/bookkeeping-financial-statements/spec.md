@@ -179,7 +179,6 @@ The aggregation MUST be `x-openregister-aggregations` per ADR-031; no
 `TrialBalanceService.php`.
 
 #### Scenario: Trial balance verifies debits = credits
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** GL entries totalling €500k debits and €500k credits
 - **WHEN** trial-balance aggregation runs

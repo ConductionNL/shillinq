@@ -380,7 +380,6 @@ Detail pages expose full count detail (lines, reasons, notes, GL audit trail).
   MUST be available.
 
 #### Scenario: Variance report aggregates by reason code
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** five counts with variances distributed across `DMG`, `OBS`, and `ERR-COUNT`
 - **WHEN** the variance report is opened
