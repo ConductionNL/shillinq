@@ -6921,7 +6921,12 @@
         "Recognised rate": "Recognised rate",
         "The hourly rate that applied on the day the hour was worked.": "The hourly rate that applied on the day the hour was worked.",
         "Ledger posting": "Ledger posting",
-        "The ledger transaction the hour was posted in.": "The ledger transaction the hour was posted in."
+        "The ledger transaction the hour was posted in.": "The ledger transaction the hour was posted in.",
+        "The contract cannot be activated: fill in %s first.": "The contract cannot be activated: fill in %s first.",
+        "The contract cannot be terminated: fill in the termination reason first.": "The contract cannot be terminated: fill in the termination reason first.",
+        "the start date": "the start date",
+        "the counterparty": "the counterparty",
+        "the contract owner": "the contract owner"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
