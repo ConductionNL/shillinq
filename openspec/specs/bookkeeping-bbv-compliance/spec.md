@@ -31,14 +31,12 @@ Tenants met `bbv_compliance=true` mogen geen grootboekrekening aanmaken of muter
 - **THEN** faalt de write met `ValidationError("REQ-BBV-001: rgs_decentraal_rekening verplicht bij bbv_compliance=true")`
 
 #### Scenario: Onbekende RGS-code wordt geweigerd
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** actieve RGS-decentraal versie `2025-v1.0` is geladen
 - **WHEN** een import-job poogt rekening `1500` te koppelen aan rgs-code `D.OnbekendeCode`
 - **THEN** faalt de import met `ValidationError("REQ-BBV-001: rgs_decentraal_code 'D.OnbekendeCode' bestaat niet in versie 2025-v1.0")` en wordt de rij naar de error-bin geschreven
 
 #### Scenario: Massa-mapping via referentienummer
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een tenant migreert een legacy decade-grootboekschema
 - **WHEN** de admin de auto-map functie start met optie `match-on=referentienummer`
@@ -273,7 +271,6 @@ The system SHALL satisfy this requirement: Jaarrekening-export PDF/A en XBRL.
 De vastgestelde jaarrekening wordt aangeleverd in twee formaten: (a) een leesbaar PDF/A-3 document met alle programma's, paragrafen, balans, overzicht baten/lasten, kasstroomoverzicht en toelichtingen (voor raad/PS/AB en publicatie op overheid.nl), en (b) een XBRL-instance conform de Iv3-taxonomie voor aanlevering aan CBS. PDF wordt opgebouwd uit register-templates met dynamische tabellen; XBRL via dezelfde aggregaties als REQ-BBV-006.
 
 #### Scenario: Vastgestelde jaarrekening publiceren
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** raad heeft jaarrekening 2025 vastgesteld 2026-06-26
 - **WHEN** admin klikt "Definitief publiceren"

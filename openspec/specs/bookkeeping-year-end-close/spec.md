@@ -28,7 +28,7 @@ side-effects (opening-balance journal, retained-earnings transfer,
 dimensional rollover) MUST be declared on the transition.
 
 #### Scenario: Reviewer confirms no year-end-close service
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -85,7 +85,6 @@ declarative — emitted via the lifecycle's CloudEvent consumed by
 the OR engine — not by a PHP `transferRetainedEarnings()` method.
 
 #### Scenario: A profitable year credits retained earnings
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` with revenue closing balance €100,000
   and expense closing balance €70,000 (net profit €30,000)
@@ -164,7 +163,6 @@ re-opening MUST be recorded as a CloudEvent and surfaced in the
 admin notifications stream.
 
 #### Scenario: A non-admin role cannot reopen a closed year
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` in state `closed`
 - **AND** an authenticated operator with `bookkeeper` role

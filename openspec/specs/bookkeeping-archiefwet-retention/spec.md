@@ -92,7 +92,7 @@ The system SHALL ship `selectielijst-gemeenten-2020.json` with 30+ retention rul
 Every Shillinq schema MUST declare `x-openregister-lifecycle.retention: { rule: "selectielijst:5.1.2" }` (or other applicable rule code).
 
 #### Scenario: Schema declares retention rule reference
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a Shillinq schema definition
 - **WHEN** the schema is inspected
@@ -128,7 +128,6 @@ The system SHALL satisfy this requirement: Operator retention override.
 Each `RetentionRule` record per administration MAY be overridden by the operator (e.g. local archiefverordening exceptions). Overrides carry audit citations of the local regulation.
 
 #### Scenario: Operator overrides a retention rule per administration
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administration with a local archiefverordening exception
 - **WHEN** the operator overrides the `RetentionRule` record for that administration
@@ -167,13 +166,13 @@ This spec SHALL cite:
 The `shillinq` register SHALL carry the schemas `RetentionPolicy`, `RetentionSchedule` and `DocumentRetention`, and SHALL declare them in its `schemas` list. Every default policy in `lib/Settings/seeds/retention-policies.json` SHALL be a valid `RetentionPolicy`, including the `slug` the seeder matches on, so seeding on install and on every repair run SHALL create each default once and SHALL NOT fail.
 
 #### Scenario: A fresh install seeds the three default policies
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 - **GIVEN** a fresh instance with OpenRegister and shillinq
 - **WHEN** shillinq is enabled and its repair step runs
 - **THEN** `RetentionPolicy` SHALL hold `default-financial-5yr`, `tax-documents-7yr` and `general-admin-3yr`, and "retention policy seeding failed" SHALL NOT be logged
 
 #### Scenario: A second repair run seeds nothing
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 - **GIVEN** the three default policies seeded
 - **WHEN** the repair step runs again
 - **THEN** no policy SHALL be created and all three SHALL be reported as skipped

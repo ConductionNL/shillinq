@@ -34,7 +34,7 @@ respecteren altijd de actieve administratie-context.
   user's accessible administraties.
 
 #### Scenario: Masked 404 on unauthorized administratie access
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - **GIVEN** een gebruiker zonder toegang tot administratie PRIVAAT-001
 - **WHEN** deze een ID van een journaalpost van PRIVAAT-001 probeert te benaderen
@@ -43,7 +43,7 @@ respecteren altijd de actieve administratie-context.
   administratie en data te maskeren).
 
 #### Scenario: Validation failure without administratie FK
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - **GIVEN** een poging een journaalpost te boeken zonder geldig `administratie`-veld
   (null, empty, or non-existent UUID)
@@ -239,7 +239,7 @@ The system SHALL satisfy this requirement: Per-administratie backup en data-expo
 Iedere administratie moet onafhankelijk geback-upt en geëxporteerd kunnen worden.
 
 #### Scenario: Full administratie export in Auditfile XAF
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - **GIVEN** een accountant wil de jaarcijfers van klant WERK-001 over 2026 archiveren
 - **WHEN** deze een full-export aanvraagt (via UI or API: administratie-scoped)
@@ -321,7 +321,6 @@ kunnen cross-administratie rapportages opvragen.
   are excluded even if user has access elsewhere.
 
 #### Scenario: Consolidated audit query for holding-controller
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** dezelfde vraag door een holding-controller met toegang tot WERK-001,
   WERK-002 en BEHEER-001

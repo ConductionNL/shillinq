@@ -28,7 +28,7 @@ The inventory stock snapshot MUST be declared as a register (per ADR-024) with t
 - **THEN** the response MUST list the `InventoryStock` records, paginated per OR's standard list contract, with no app-side controller in the call path.
 
 #### Scenario: Reviewer confirms no parallel storage
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the app's codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or `appinfo/info.xml` table declarations naming `inventory_stock` / `stock_levels` / `warehouse_inventory`
@@ -91,7 +91,6 @@ The four quantity fields — on-hand, reserved, in-transit, available — MUST b
 - **available** — derived: on-hand minus reserved (the quantity available for new allocations).
 
 #### Scenario: Warehouse operator interprets stock at a glance
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record: `quantityOnHand: 100, quantityReserved: 25, quantityInTransit: 10`
 - **WHEN** the operator views the record
@@ -134,7 +133,6 @@ Every `InventoryStock` record MUST carry a `location` FK pointing to a Location 
 - **THEN** the save MUST succeed; the FK constraint MUST be enforced.
 
 #### Scenario: Different locations have independent stock for the same product
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** product `LAPTOP-DELL-XPS13` has stock records in both `Amsterdam Warehouse` and `Rotterdam Warehouse`
 - **WHEN** an operator queries stock for `LAPTOP-DELL-XPS13` by location
@@ -156,7 +154,6 @@ FIFO, weighted-average, or other costing variance calculations are performed dow
 - **THEN** the record MUST carry `unitCost: 45.00` (exact method for recording cost TBD in StockMove implementation).
 
 #### Scenario: Cost is used for valuation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record: `quantityOnHand: 100, unitCost: 45.00`
 - **WHEN** an accountant calculates inventory asset value
@@ -192,7 +189,7 @@ The repair step or migration MUST seed initial `InventoryStock` records for real
 Seed data MUST reference products from the `inventory-product-catalog` seed (laptops, toner, packaging, notebooks, USB drives) and locations from the `budget-planning-control` seed (warehouses in major Dutch cities).
 
 #### Scenario: Initial seed populates stock levels
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** a fresh install with the inventory tracking module
 - **WHEN** the repair step runs
@@ -206,7 +203,7 @@ Seed data MUST reference products from the `inventory-product-catalog` seed (lap
 - **THEN** the response MUST include records with varying `quantityReserved` (some zero, some non-zero) and `quantityInTransit` (some zero, some non-zero) to demonstrate the state model.
 
 #### Scenario: Repair re-run does not duplicate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** stock levels are seeded and an operator has added a custom stock record
 - **WHEN** the repair step is re-run
@@ -270,7 +267,6 @@ The `lastRestockDate` field records the timestamp of the most recent stock movem
 - **THEN** `lastRestockDate` MUST be set to 2026-05-20.
 
 #### Scenario: Manual adjustment updates last restock date
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a physical inventory count finds a discrepancy
 - **WHEN** an operator adjusts the stock level manually

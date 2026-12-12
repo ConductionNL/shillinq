@@ -36,7 +36,7 @@ client > blended default). No PHP rate-calculation service; lookup is
 declarative aggregation per REQ-RATE-005.
 
 #### Scenario: Reviewer confirms no parallel rate table
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -70,7 +70,6 @@ The system SHALL satisfy this requirement: The `RateCardTemplate` schema SHALL d
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Minimal rate-card template is valid
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{templateId:"RCT-2026-001", name:"Consulting Rates", tierStructure:["user","role","project","client","blended"], currency:"EUR", administrationId:"adm-1", lifecycleState:"active", createdAt:"2026-01-01T00:00:00Z"}` is saved
@@ -128,7 +127,6 @@ The system SHALL satisfy this requirement: The `RateSchedule` schema SHALL decla
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Tier-specific rate is correctly stored
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{scheduleId:"RS-001", versionId:"RCV-001", tier:"user", entityId:"user-alice", rate:130, unit:"hourly", effectiveDate:"2026-02-01", administrationId:"adm-1", status:"active"}` is saved
@@ -158,7 +156,6 @@ Rate lookup aggregation (no PHP service) MUST:
 5. If no match found, return error or configured fallback rate
 
 #### Scenario: User rate overrides role rate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** role="Senior" (€120/hour) and user="Alice"
   (€130/hour), both effective on 2026-02-15
@@ -167,7 +164,7 @@ Rate lookup aggregation (no PHP service) MUST:
 - **THEN** rate MUST be €130/hour (user tier wins).
 
 #### Scenario: Project rate overrides client default
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** client="Acme" (€85/hour) and project="Acme Migration"
   (€95/hour), both effective on 2026-02-15
@@ -309,7 +306,6 @@ The application MUST allow querying historical rates:
   the resolved rate at invoice-creation time.
 
 #### Scenario: Historical rate audit is available
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an invoice line created on 2026-02-15 at rate €130/hour
 - **WHEN** the operator queries historical rates for that invoice
@@ -361,7 +357,6 @@ using the `RateCardVersion` effective on the hour's date and the first active
 resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 
 #### Scenario: A personal rate wins over the role rate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN rate card Standaard 2026 with role senior at EUR 120 and user Alice at EUR 130
 - AND Alice is assigned to project Renovatie Kade 12 with billing role senior and that rate card
@@ -370,7 +365,6 @@ resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 - AND a RateRecord records tier user and the schedule of Alice's rate
 
 #### Scenario: The role rate applies when the person has no personal rate
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN Bram is assigned to the same project with billing role senior and has no user-tier schedule
 - WHEN Bram's 4.5 hours are resolved
@@ -384,7 +378,6 @@ resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 - THEN the rate is EUR 95 from the client tier
 
 #### Scenario: A rate change mid-month prices each hour by its own date
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN Alice's user rate is EUR 130 until 15 October 2026 and EUR 135 from 16 October
 - WHEN her hours of 15 and 16 October are resolved
@@ -464,7 +457,6 @@ billing model is time and material. Each written line SHALL keep the rate in
 - THEN its lines total EUR 1,320 and carry rateApplied 130 and 120
 
 #### Scenario: A later rate change leaves a drafted line alone
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the draft above exists
 - WHEN Alice's user rate changes to EUR 140 from 1 October 2026

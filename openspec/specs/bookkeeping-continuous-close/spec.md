@@ -37,7 +37,6 @@ in hard-closed, audited, or locked stages unless actor has
 override privilege.
 
 #### Scenario: Soft-closed period rejects regular posting, allows accrual reversal
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period March is soft-closed as of 17 March
 - **WHEN** a user attempts to post a regular GL transaction dated 18 March
@@ -45,7 +44,6 @@ override privilege.
 - **AND** a user with accrual-reversal privilege attempting to reverse the rent accrual MUST succeed
 
 #### Scenario: Hard-closed period rejects posting unless override
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period March is hard-closed on 4 April
 - **WHEN** a user attempts to post an invoice dated 29 March
@@ -53,7 +51,6 @@ override privilege.
 - **AND** if a controller overrides and posts to March, the posting MUST be flagged as a "post-close exception" for audit trail
 
 #### Scenario: Locked period allows no posting
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period March is locked (year-end sign-off)
 - **WHEN** any user attempts to post any transaction
@@ -78,7 +75,7 @@ soft-close completes but flux analysis runs on-demand during
 business hours (separate, non-blocking).
 
 #### Scenario: Soft-close job runs 17 March; posts pro-rata accruals
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** administratie NL-001, period March, 17 days elapsed
 - **WHEN** soft-close job runs at 00:30 on 17 March
@@ -179,7 +176,6 @@ Each task definition MUST carry:
 - SLA breach: if completion > dueBefore, escalate to period owner
 
 #### Scenario: Period opens; checklist is auto-instantiated
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period April opens
 - **WHEN** period transitions to "open" state
@@ -187,7 +183,6 @@ Each task definition MUST carry:
 - **AND** all tasks MUST be in "pending" state with their template owners assigned
 
 #### Scenario: Task dependency enforced
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** "Period reconciled" task depends on "Bank rec completed"
 - **WHEN** a user marks "Period reconciled" as done
@@ -308,7 +303,7 @@ or unexplained), the system MUST generate a `FluxNarrative` that:
 5. Exportable formats: PDF (1-page summary + detail), Markdown (for wiki/email), JSON (for board-pack embedding)
 
 #### Scenario: Flux narrative for March 2026; 5 material items
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a latency or caching property not observable in the page
 
 | Account | Budget | Actual | Variance | Explanation |
 |---|---|---|---|---|
@@ -354,7 +349,7 @@ The system MUST collect and publish `CloseMetrics` per administratie, tracked ov
 Trend over 12 months; dashboard to be implemented separately.
 
 #### Scenario: Close quality report for January 2026
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a latency or caching property not observable in the page
 
 - Time-to-close: 4 days (2 days faster than prior year)
 - Post-close adjustments: 2 entries (EUR 8K)

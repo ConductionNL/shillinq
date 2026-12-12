@@ -35,7 +35,7 @@ at warehouse level MUST return aggregated quantities from all bins under that wa
 (via OR's aggregation extension or SUM query over location hierarchy).
 
 #### Scenario: Reviewer confirms no parallel warehouse table in PHP
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `warehouse`, `warehouse_*`,
@@ -142,7 +142,6 @@ On inter-warehouse transfer (if `inventory-stock-movement-ledger` is present):
 - **THEN** validation MUST fail with "In-transit location must not have a parent".
 
 #### Scenario: In-transit stock visibility
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** InventoryStock with 50 units in location "IN-TRANSIT-W01-W02"
 - **WHEN** operator queries in-transit inventory
@@ -259,7 +258,6 @@ Location changes are scoped per administration (operator can only change locatio
 in their administration).
 
 #### Scenario: Location code change is logged
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location with code="W-01"
 - **WHEN** operator changes code to "W-01-OLD"
@@ -267,7 +265,6 @@ in their administration).
   previousState={code: "W-01"}, timestamp, operator ID.
 
 #### Scenario: Administrator scope isolation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location scoped to administration "adm-1"
 - **WHEN** user from administration "adm-2" attempts to edit
@@ -289,7 +286,6 @@ all child locations (via hierarchy traversal).
 - **THEN** locationId MUST reference bin location (not zone or warehouse).
 
 #### Scenario: Aggregation query for warehouse-level visibility
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** InventoryStock records scoped to multiple bins under warehouse "W-01"
 - **WHEN** operator queries stock level for "W-01"

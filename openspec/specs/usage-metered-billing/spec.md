@@ -34,7 +34,7 @@ and `ratingMethod` (`flat` | `graduated`), plus `unitPriceCents` (flat) or a
 null = unbounded), a `vatRate`, and an optional `glRevenueAccount`.
 
 #### Scenario: UsageRatePlan declares the pricing contract
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 - **GIVEN** `lib/Settings/register.d/usage-metered-billing.json`
 - **WHEN** the `UsageRatePlan` schema is inspected
 - **THEN** `resourceType`, `unit`, `ratingMethod`, `tiers` and `vatRate` are declared, and the seed `objects` include a graduated `api_calls` plan
@@ -84,7 +84,7 @@ invoiced` (with an `invoiceId` set on the `invoiced` state) so a reading is
 never double-billed.
 
 #### Scenario: MeterReading lifecycle is declared
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 - **GIVEN** the `MeterReading` schema
 - **WHEN** its `x-openregister-lifecycle` is inspected
 - **THEN** it declares states `unrated`, `rated` and `invoiced` on the `status` field

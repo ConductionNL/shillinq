@@ -31,7 +31,7 @@ PHP layer (per ADR-022 — consume OR's register abstraction rather
 than write a parallel dimension table).
 
 #### Scenario: Reviewer confirms no parallel dimension table
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -137,7 +137,7 @@ an OR `ScheduledWorkflow` evaluates the rule on its cadence (per
 ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
 
 #### Scenario: Reviewer confirms no allocation service
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -261,7 +261,6 @@ on the posting date. The refusal SHALL name the restriction's reason.
 
 
 #### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the active restriction for 4600, KP-100 and P-2026-014
 - WHEN a bookkeeper posts a journal entry with a line on 4600 for cost centre KP-100 and project P-2026-014
