@@ -15,7 +15,6 @@ Automated reporting pipeline for Dutch decentrale overheden under Wet Houdbare O
 
 ## Data Model
 
-@e2e exclude pure backend/compliance: EMU reporting — not browser-testable
 
 
 ### EMUReport
@@ -120,6 +119,7 @@ The system SHALL satisfy this requirement: REQ-EMU-001 Kwartaal-EMU-saldo aangif
 Het systeem MOET per kwartaal automatisch een conceptaangifte EMU-saldo genereren binnen 5 werkdagen na het einde van het kwartaal, op basis van het BBV-grootboek over de betreffende periode.
 
 #### Scenario: Concept-aangifte Q2 verschijnt op 5 juli
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een gemeente met een bijgewerkt grootboek tot en met 30 juni 2026
 - **WHEN** de scheduler op 5 juli 2026 om 06:00 draait
@@ -129,6 +129,7 @@ Het systeem MOET per kwartaal automatisch een conceptaangifte EMU-saldo generere
 - **AND** is een notificatie verzonden naar de concerncontroller
 
 #### Scenario: Heropenen na BBV-naverwerking
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een ingediende EMU-rapportage Q1 met `status="ingediend"`
 - **WHEN** een grootboekmutatie met `boekdatum` in Q1 alsnog wordt verwerkt (bijv. memoriaalboeking voorgaand boekjaar)
@@ -142,6 +143,7 @@ The system SHALL satisfy this requirement: REQ-EMU-002 Accrual-naar-kas conversi
 Het systeem MOET het BBV saldo van baten en lasten correct converteren naar EMU-kassaldo door de in artikel 3 Wet Hof en de CBS-instructie EMU-enquête voorgeschreven adjustments toe te passen. Elke adjustment MOET traceerbaar zijn naar de bron-grootboekmutatie of de toegepaste macroregel.
 
 #### Scenario: Afschrijving wordt geëlimineerd, investering wordt toegevoegd
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een BBV-jaarrekening met EUR 5,2M afschrijvingslast en EUR 8,7M bruto investeringen MVA
 - **WHEN** het systeem het EMU-saldo berekent
@@ -150,6 +152,7 @@ Het systeem MOET het BBV saldo van baten en lasten correct converteren naar EMU-
 - **AND** is het netto effect op het EMU-saldo EUR −3,5M t.o.v. BBV-saldo
 
 #### Scenario: Voorzieningendotatie pensioen wethouders
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** een dotatie van EUR 450K aan voorziening pensioenverplichtingen wethouders zonder kasuitstroom
 - **WHEN** de conversie draait
@@ -163,6 +166,7 @@ The system SHALL satisfy this requirement: REQ-EMU-003 EMU-saldo per CBS-templat
 Het berekende EMU-saldo MOET worden gepresenteerd in het exacte format van de CBS-enquête EMU (kwartaalenquête overheidsfinanciën decentrale overheden), inclusief alle verplichte tussenregels.
 
 #### Scenario: Indeling volgt CBS-template kwartaal-EMU 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een berekend EMU-saldo
 - **WHEN** de gebruiker de aangifte exporteert
@@ -176,6 +180,7 @@ The system SHALL satisfy this requirement: REQ-EMU-004 EMU-schuld berekenen volg
 Het systeem MOET de bruto EMU-schuld berekenen conform Eurostat ESA2010 classificatie: alle uitstaande schuld in de categorieën AF.2 (deposito's, alleen indien negatief schatkistbankieren), AF.3 (obligaties en overige effecten) en AF.4 (leningen) tegen nominale waarde, ultimo periode.
 
 #### Scenario: Schatkistbankieren rekening-courant negatief
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een gemeente met op 30 juni 2026 een negatief saldo schatkistbankieren van EUR 2,1M (rood staan)
 - **WHEN** EMU-schuld wordt berekend
@@ -183,6 +188,7 @@ Het systeem MOET de bruto EMU-schuld berekenen conform Eurostat ESA2010 classifi
 - **AND** verschijnt het op de `DebtPosition` lijst met `instrument="schatkistbankieren-rekeningcourant"`
 
 #### Scenario: Derivaten tellen niet mee
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een renteswap met negatieve marktwaarde EUR 800K
 - **WHEN** EMU-schuld wordt berekend
@@ -196,6 +202,7 @@ The system SHALL satisfy this requirement: REQ-EMU-005 Intercompany-eliminatie v
 Bij gemeenschappelijke regelingen (GR) en verbonden partijen die binnen de overheidssector S.1313 (lokale overheid) vallen, MOET het systeem onderlinge transacties en schuldposities elimineren om dubbeltelling in geconsolideerde EMU-rapportage te voorkomen.
 
 #### Scenario: Bijdrage aan Veiligheidsregio wordt geëlimineerd op koepelniveau
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Gemeente Voorbeeldam betaalt EUR 3,4M bijdrage aan Veiligheidsregio Brabant-Zuid (een GR binnen sector S.1313)
 - **WHEN** de geconsolideerde EMU-rapportage van de regio wordt opgesteld
@@ -209,6 +216,7 @@ The system SHALL satisfy this requirement: REQ-EMU-006 Automatische CBS XBRL-ind
 Het systeem MOET de definitieve EMU-aangifte kunnen indienen via de SBR-/CBS XBRL-koppeling, met digitale ondertekening door de daartoe bevoegde functionaris, en de bevestigingsrespons opslaan.
 
 #### Scenario: Succesvolle SBR-indiening met PKIoverheid certificaat
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een geaccordeerde concept-aangifte en een geldig PKIoverheid services-server certificaat
 - **WHEN** de concerncontroller "Indienen bij CBS" kiest
@@ -218,6 +226,7 @@ Het systeem MOET de definitieve EMU-aangifte kunnen indienen via de SBR-/CBS XBR
 - **AND** verandert `status` naar `"ingediend"`
 
 #### Scenario: Indiening faalt door schemavalidatie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een aangifte met ontbrekende verplichte regel (bijv. geen waarde voor "mutatie reserves")
 - **WHEN** de XBRL wordt aangeboden bij Digipoort
@@ -232,6 +241,7 @@ The system SHALL satisfy this requirement: REQ-EMU-007 Vergelijking met vastgest
 Het systeem MOET het berekende EMU-saldo per kwartaal automatisch vergelijken met de voor dat jaar/kwartaal vastgestelde meerjarenraming (begroting), en zowel absolute als procentuele afwijking weergeven.
 
 #### Scenario: Q2 EMU-saldo wijkt 27,8% af van begroot
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een begroot kwartaalsaldo Q2 2026 van EUR −1,8M en een gerealiseerd saldo van EUR −2,3M
 - **WHEN** de vergelijking draait
@@ -245,6 +255,7 @@ The system SHALL satisfy this requirement: REQ-EMU-008 Afwijkingsalert bij overs
 Het systeem MOET een alert genereren wanneer het EMU-saldo over een lopend jaar de individuele referentiewaarde (de "EMU-norm" per decentrale overheid, jaarlijks vastgesteld door het Rijk) dreigt te overschrijden, of wanneer de gezamenlijke ruimte voor de sector dreigt te worden uitgenut.
 
 #### Scenario: Cumulatief EMU-tekort overschrijdt 80% van individuele norm
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een gemeente met individuele EMU-referentiewaarde EUR 8,5M tekort
 - **AND** een cumulatief tekort t/m Q3 van EUR 7,1M (= 83,5%)
@@ -259,6 +270,7 @@ The system SHALL satisfy this requirement: REQ-EMU-009 Reconciliatie tussen EMU-
 Het systeem MOET een sluitende aansluiting tonen tussen de EMU-aangifte over een boekjaar en de definitieve BBV-jaarrekening, waarbij elk verschil herleidbaar is tot een individuele `EMUAdjustment` of een gedocumenteerde macroregel.
 
 #### Scenario: Aansluitcontrole geslaagd voor jaarrekening 2025
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een BBV-jaarrekening 2025 met saldo baten/lasten EUR 4,2M positief
 - **AND** vier kwartaal-EMU-aangiften die optellen tot EMU-saldo EUR −2,3M
@@ -273,6 +285,7 @@ The system SHALL satisfy this requirement: REQ-EMU-010 IV3-classificatie als ged
 Het systeem MOET alle `CashFlowItem`-records classificeren volgens de IV3-taxonomie (hoofdstuk, functie, categorie), zodanig dat de IV3-kwartaalaangifte aan CBS en de EMU-aangifte vanuit hetzelfde geclassificeerde dataset worden gegenereerd.
 
 #### Scenario: Eén grootboekmutatie voedt zowel IV3 als EMU
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een factuurbetaling van EUR 820K aan BAM voor brede school MFA Centrum
 - **WHEN** de boeking wordt vastgelegd
@@ -287,6 +300,7 @@ The system SHALL satisfy this requirement: REQ-EMU-011 Periodieke synchronisatie
 Het systeem MOET dagelijks (of bij elke kwartaalafsluiting verplicht) de uitstaande positie op de schatkistbankieren-rekeningcourant en deposito's bij het Ministerie van Financiën inlezen, om de `DebtPosition`-records voor sector-Rijk transacties accuraat te houden.
 
 #### Scenario: Dagelijkse import van schatkistbankieren-saldo
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een actieve koppeling met de Agentschap-portaal API
 - **WHEN** de dagelijkse synchronisatietaak draait om 02:00
@@ -301,6 +315,7 @@ The system SHALL satisfy this requirement: REQ-EMU-012 Audit-trail en bewaarplic
 Alle EMU-rapportages, adjustments, CBS-bevestigingen en wijzigingen MOETEN voor de wettelijke bewaartermijn (10 jaar voor financiële administratie decentrale overheden conform Archiefwet 1995) onveranderbaar worden bewaard, met volledige audit-trail wie wat wanneer wijzigde.
 
 #### Scenario: Accountant raadpleegt aangifte uit 2020
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** een accountantscontrole in 2026 die de EMU-aangifte over 2020 wil verifiëren
 - **WHEN** de accountant het rapport opent

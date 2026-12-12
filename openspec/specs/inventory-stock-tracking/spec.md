@@ -13,7 +13,6 @@ status: done
 
 This specification defines the requirements for inventory stock tracking in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: stock-movement ledger, valuation and reservation logic are schema + service behaviour — not browser-testable
 
 ## Requirements
 
@@ -22,12 +21,14 @@ This specification defines the requirements for inventory stock tracking in the 
 The inventory stock snapshot MUST be declared as a register (per ADR-024) with the `InventoryStock` schema as the canonical entity. No custom PHP model, no custom database table, no parallel storage. The register is exposed through OpenRegister's generic CRUD HTTP surface; the app adds no per-app endpoint.
 
 #### Scenario: Operator inspects stock levels via the OpenRegister API
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** the inventory stock-tracking is installed and the repair step has seeded initial stock levels
 - **WHEN** an authenticated operator calls `GET /index.php/apps/openregister/api/objects/[app]/InventoryStock`
 - **THEN** the response MUST list the `InventoryStock` records, paginated per OR's standard list contract, with no app-side controller in the call path.
 
 #### Scenario: Reviewer confirms no parallel storage
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the app's codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or `appinfo/info.xml` table declarations naming `inventory_stock` / `stock_levels` / `warehouse_inventory`
@@ -53,24 +54,28 @@ The `InventoryStock` schema MUST declare the following fields with the typing be
 OpenRegister's built-in fields (`id`, `uuid`, `version`, `createdAt`, `updatedAt`, `owner`, `auditTrail`, `relations`, …) are not redeclared per `adr-000-data-model.md`'s top-of-file note.
 
 #### Scenario: Schema validator accepts a minimal stock record
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `InventoryStock` schema is loaded
 - **WHEN** an object `{product: "prod-laptop", location: "loc-amsterdam", quantityOnHand: 15, status: "active", organizationId: "org-1"}` is validated
 - **THEN** validation MUST pass.
 
 #### Scenario: Schema validator rejects a missing product or location
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** an object with `product: null` is validated
 - **THEN** validation MUST fail with a required-field error.
 
 #### Scenario: quantityAvailable is computed correctly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record with `quantityOnHand: 100` and `quantityReserved: 25`
 - **WHEN** the record is retrieved
 - **THEN** the response MUST include `quantityAvailable: 75` (computed on-the-fly, not stored).
 
 #### Scenario: Uniqueness constraint on (product, location, organizationId)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** organization `org-1` has a stock record for product `LAPTOP-001` in location `Amsterdam Warehouse`
 - **WHEN** attempting to create another record in `org-1` for the same (product, location) pair
@@ -86,12 +91,14 @@ The four quantity fields — on-hand, reserved, in-transit, available — MUST b
 - **available** — derived: on-hand minus reserved (the quantity available for new allocations).
 
 #### Scenario: Warehouse operator interprets stock at a glance
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record: `quantityOnHand: 100, quantityReserved: 25, quantityInTransit: 10`
 - **WHEN** the operator views the record
 - **THEN** the operator MUST understand: "I have 100 units here, 25 are spoken for, 10 more are coming; I can allocate 75 new units".
 
 #### Scenario: In-transit quantity does not double-count
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a transfer of 10 units from Amsterdam to Rotterdam
 - **WHEN** the transfer is in-transit
@@ -102,12 +109,14 @@ The four quantity fields — on-hand, reserved, in-transit, available — MUST b
 Every `InventoryStock` record MUST carry a `product` FK pointing to a Product record from the `inventory-product-catalog` spec. Product deletion is handled per OR's referential integrity rules (typically: prevent deletion if child records exist, or cascade soft-delete to `discontinued`).
 
 #### Scenario: Stock record references a valid product
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a product `LAPTOP-DELL-XPS13` exists in the Product register
 - **WHEN** creating a stock record with `product: "LAPTOP-DELL-XPS13"`
 - **THEN** the save MUST succeed; the FK constraint MUST be enforced.
 
 #### Scenario: Attempting to reference a non-existent product fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no product with ID `invalid-prod-xyz` exists
 - **WHEN** attempting to create a stock record with `product: "invalid-prod-xyz"`
@@ -118,12 +127,14 @@ Every `InventoryStock` record MUST carry a `product` FK pointing to a Product re
 Every `InventoryStock` record MUST carry a `location` FK pointing to a Location entity from the budget-planning-control spec. Locations represent physical warehouses, distribution centers, stores, or other holding sites. The operator defines location master data via Location CRUD; InventoryStock is scoped by location.
 
 #### Scenario: Stock record references a valid location
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a location `Amsterdam Warehouse` exists in the Location register
 - **WHEN** creating a stock record with `location: "Amsterdam Warehouse"`
 - **THEN** the save MUST succeed; the FK constraint MUST be enforced.
 
 #### Scenario: Different locations have independent stock for the same product
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** product `LAPTOP-DELL-XPS13` has stock records in both `Amsterdam Warehouse` and `Rotterdam Warehouse`
 - **WHEN** an operator queries stock for `LAPTOP-DELL-XPS13` by location
@@ -138,12 +149,14 @@ The `unitCost` field on `InventoryStock` records the **standard or average cost 
 FIFO, weighted-average, or other costing variance calculations are performed downstream in the financial-reporting tier; this spec declares the snapshot cost only.
 
 #### Scenario: Cost is recorded from a purchase receipt
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a purchase order for 50 units of `TONER-HP-CF283A` at 45.00 EUR per unit is received
 - **WHEN** the receipt creates an InventoryStock record (or updates existing)
 - **THEN** the record MUST carry `unitCost: 45.00` (exact method for recording cost TBD in StockMove implementation).
 
 #### Scenario: Cost is used for valuation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record: `quantityOnHand: 100, unitCost: 45.00`
 - **WHEN** an accountant calculates inventory asset value
@@ -166,6 +179,7 @@ The uniqueness constraint (REQ-IST-002) includes `organizationId`: different org
 The `quantityAvailable` field is **computed and read-only**: `quantityOnHand - quantityReserved`. It MUST NOT be stored; it MUST be calculated on every retrieval to ensure consistency.
 
 #### Scenario: Available quantity reflects current state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record with `quantityOnHand: 100` and `quantityReserved: 25`
 - **WHEN** the reservation is updated to `quantityReserved: 30`
@@ -178,18 +192,21 @@ The repair step or migration MUST seed initial `InventoryStock` records for real
 Seed data MUST reference products from the `inventory-product-catalog` seed (laptops, toner, packaging, notebooks, USB drives) and locations from the `budget-planning-control` seed (warehouses in major Dutch cities).
 
 #### Scenario: Initial seed populates stock levels
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a fresh install with the inventory tracking module
 - **WHEN** the repair step runs
 - **THEN** the `InventoryStock` register MUST contain ~10–15 seed records across 3 locations (Amsterdam, Rotterdam, Utrecht) with realistic Dutch product names and quantities.
 
 #### Scenario: Seed data includes mixed states
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the seeded data
 - **WHEN** querying stock records
 - **THEN** the response MUST include records with varying `quantityReserved` (some zero, some non-zero) and `quantityInTransit` (some zero, some non-zero) to demonstrate the state model.
 
 #### Scenario: Repair re-run does not duplicate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** stock levels are seeded and an operator has added a custom stock record
 - **WHEN** the repair step is re-run
@@ -226,12 +243,14 @@ Every `InventoryStock` record carries a `status` field (active/discontinued) tha
 The `status` MUST be populated at `InventoryStock` creation time (from Product.status) and updated if the product is later marked discontinued. Enforcement is delegated to the application layer or downstream specs.
 
 #### Scenario: Active stock is visible by default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record for an active product
 - **WHEN** querying with filter `status: "active"`
 - **THEN** the record MUST be returned.
 
 #### Scenario: Discontinued stock is retained for history
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a product is marked `discontinued`
 - **WHEN** related stock records are updated to `status: "discontinued"`
@@ -244,12 +263,14 @@ The system SHALL satisfy this requirement: Last restock date MUST be set on rece
 The `lastRestockDate` field records the timestamp of the most recent stock movement (receipt, adjustment, or transfer IN) that increased `quantityOnHand`. This supports "aging" queries (e.g., "which locations haven't received stock in 30 days?") and replenishment planning.
 
 #### Scenario: Receipt updates last restock date
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a purchase receipt for a product on 2026-05-20
 - **WHEN** the receipt updates InventoryStock (via downstream StockMove posting)
 - **THEN** `lastRestockDate` MUST be set to 2026-05-20.
 
 #### Scenario: Manual adjustment updates last restock date
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a physical inventory count finds a discrepancy
 - **WHEN** an operator adjusts the stock level manually
@@ -266,6 +287,7 @@ Application-level validation (deferred to implementation) SHOULD prevent:
 Enforcement is application-level, not schema-level (the schema allows negative numbers for edge cases like returns or adjustments). Concrete validation rules are defined in the implementing cycle's tests.
 
 #### Scenario: Overly aggressive reservation is prevented
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a stock record with `quantityOnHand: 50`
 - **WHEN** the implementing app attempts to set `quantityReserved: 75` (no current validation)
