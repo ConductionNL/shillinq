@@ -35,7 +35,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200/400', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));"
+									"pm.test('status 200/400', () => pm.expect(pm.response.code).to.be.oneOf([200, 400]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"object\");",
+									"});"
 								]
 							}
 						}
@@ -446,7 +455,22 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b).to.have.property(\"_calendar\");",
+									"    pm.expect(b).to.have.property(\"_contacts\");",
+									"    pm.expect(b).to.have.property(\"_deck\");",
+									"    pm.expect(b).to.have.property(\"_mail\");",
+									"    pm.expect(b).to.have.property(\"_notes\");",
+									"    pm.expect(b).to.have.property(\"_talk\");",
+									"    pm.expect(b).to.have.property(\"_todos\");",
+									"    pm.expect(b).to.have.property(\"application\");",
+									"    pm.expect(b).to.have.property(\"authorization\");",
+									"    pm.expect(b).to.have.property(\"configuration\");",
+									"});"
 								]
 							}
 						}
@@ -1400,7 +1424,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1442,7 +1473,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -1691,7 +1729,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -2419,7 +2464,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -2918,7 +2970,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -3072,7 +3131,14 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));"
+									"pm.test('status 401', () => pm.expect(pm.response.code).to.be.oneOf([401]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 401) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('object');",
+									"    pm.expect(b.error || b.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b[\"message\"]).to.be.a(\"string\");",
+									"});"
 								]
 							}
 						}
@@ -3966,7 +4032,11 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200/204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"pm.test('status 200/204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 204) { return; }",
+									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"application/json\");",
+									"});"
 								]
 							}
 						}
@@ -4012,7 +4082,12 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200/204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"pm.test('status 200/204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('array');",
+									"});"
 								]
 							}
 						}
@@ -4058,7 +4133,12 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200/204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));"
+									"pm.test('status 200/204', () => pm.expect(pm.response.code).to.be.oneOf([200, 204]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.be.an('array');",
+									"});"
 								]
 							}
 						}
@@ -4175,7 +4255,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
+									"});"
 								]
 							}
 						}
@@ -4221,7 +4310,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));"
+									"pm.test('status 200/404', () => pm.expect(pm.response.code).to.be.oneOf([200, 404]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
+									"});"
 								]
 							}
 						}
@@ -4267,7 +4365,16 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));"
+									"pm.test('status 200', () => pm.expect(pm.response.code).to.be.oneOf([200]));",
+									"pm.test(\"the body has the recorded shape\", function () {",
+									"    if (pm.response.code !== 200) { return; }",
+									"    const b = pm.response.json();",
+									"    pm.expect(b.ocs.meta).to.be.an('object');",
+									"    pm.expect(b.ocs.meta.status).to.eql(\"ok\");",
+									"    pm.expect(b.ocs.meta.statuscode).to.eql(200);",
+									"    pm.expect(b.ocs.meta.message).to.be.a('string').and.not.empty;",
+									"    pm.expect(b.ocs.data).to.be.an(\"array\");",
+									"});"
 								]
 							}
 						}
