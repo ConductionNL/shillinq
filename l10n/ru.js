@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Отправляется {count} счёт. Вы получите уведомление, когда пакет будет готов.","Отправляется {count} счёта. Вы получите уведомление, когда пакет будет готов.","Отправляется {count} счетов. Вы получите уведомление, когда пакет будет готов."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Черновик декларации {period}: {count} строка, итого EUR {total}.","Черновик декларации {period}: {count} строки, итого EUR {total}.","Черновик декларации {period}: {count} строк, итого EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа","{date} {person}: {hours} часов"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}","{date} {person}: {hours} часов по EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}","{date} {person}: {hours} часов по EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Принятые строки",
+        "Accrual Amount": "Начисленная сумма"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

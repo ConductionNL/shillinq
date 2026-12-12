@@ -358,7 +358,8 @@
         "Turnover": "Faturação",
         "Costs": "Custos",
         "Margin": "Margem",
-        "Hours": "Horas"
+        "Hours": "Horas",
+        "Accrual Amount": "Montante acrescido"
     },
     "plurals": null
 }

@@ -355,7 +355,8 @@
         "Turnover": "Fatturato",
         "Costs": "Costi",
         "Margin": "Margine",
-        "Hours": "Ore"
+        "Hours": "Ore",
+        "Accrual Amount": "Importo di competenza"
     },
     "plurals": null
 }

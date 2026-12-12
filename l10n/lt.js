@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Siunčiama {count} sąskaita. Gausite pranešimą, kai paketas bus baigtas.","Siunčiamos {count} sąskaitos. Gausite pranešimą, kai paketas bus baigtas.","Siunčiama {count} sąskaitų. Gausite pranešimą, kai paketas bus baigtas."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Deklaracijos juodraštis {period}: {count} eilutė, iš viso EUR {total}.","Deklaracijos juodraštis {period}: {count} eilutės, iš viso EUR {total}.","Deklaracijos juodraštis {period}: {count} eilučių, iš viso EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} valanda","{date} {person}: {hours} valandos","{date} {person}: {hours} valandų"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} valanda po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandos po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandų po EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} valanda po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandos po EUR {rate}, EUR {amount}","{date} {person}: {hours} valandų po EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Priimtos eilutės",
+        "Accrual Amount": "Kaupimo suma"
     },
     "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

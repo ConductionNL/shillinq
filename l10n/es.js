@@ -1593,7 +1593,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Se está enviando {count} factura. Recibirá una notificación cuando el lote termine.","Se están enviando {count} facturas. Recibirá una notificación cuando el lote termine."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Declaración en borrador {period}: {count} línea, total EUR {total}.","Declaración en borrador {period}: {count} líneas, total EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} hora","{date} {person}: {hours} horas"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hora a EUR {rate}, EUR {amount}","{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} hora a EUR {rate}, EUR {amount}","{date} {person}: {hours} horas a EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Líneas aceptadas",
+        "Accrual Amount": "Importe devengado"
     },
     "nplurals=2; plural=(n != 1);"
 )

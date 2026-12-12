@@ -353,7 +353,8 @@
         "Turnover": "Qarkullim",
         "Costs": "Kosto",
         "Margin": "Marzh",
-        "Hours": "Orë"
+        "Hours": "Orë",
+        "Accrual Amount": "Shuma e përllogaritur"
     },
     "plurals": null
 }

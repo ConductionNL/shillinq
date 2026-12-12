@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} számla küldése folyamatban. Értesítést kapsz, ha a köteg elkészült.","{count} számla küldése folyamatban. Értesítést kapsz, ha a köteg elkészült."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Bevallásvázlat {period}: {count} sor, összesen EUR {total}.","Bevallásvázlat {period}: {count} sor, összesen EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} óra","{date} {person}: {hours} óra"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}","{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}","{date} {person}: {hours} óra EUR {rate} áron, EUR {amount}"],
+        "Accepted lines": "Elfogadott sorok",
+        "Accrual Amount": "Elhatárolt összeg"
     },
     "nplurals=2; plural=(n != 1);"
 )

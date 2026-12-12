@@ -361,7 +361,8 @@
         "Turnover": "Liikevaihto",
         "Costs": "Kustannukset",
         "Margin": "Kate",
-        "Hours": "Tunnit"
+        "Hours": "Tunnit",
+        "Accrual Amount": "Jaksotettu summa"
     },
     "plurals": null
 }

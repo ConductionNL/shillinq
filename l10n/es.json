@@ -362,7 +362,8 @@
         "Turnover": "Facturación",
         "Costs": "Costes",
         "Margin": "Margen",
-        "Hours": "Horas"
+        "Hours": "Horas",
+        "Accrual Amount": "Importe devengado"
     },
     "plurals": null
 }

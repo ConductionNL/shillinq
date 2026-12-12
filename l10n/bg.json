@@ -365,7 +365,8 @@
         "Turnover": "Оборот",
         "Costs": "Разходи",
         "Margin": "Марж",
-        "Hours": "Часове"
+        "Hours": "Часове",
+        "Accrual Amount": "Начислена сума"
     },
     "plurals": null
 }

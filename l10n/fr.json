@@ -353,7 +353,8 @@
         "VAT rate": "Taux de TVA",
         "Invoice number": "Numéro de facture",
         "Invoice layout": "Mise en page de la facture",
-        "Document language": "Langue du document"
+        "Document language": "Langue du document",
+        "Accrual Amount": "Montant de régularisation"
     },
     "plurals": null
 }

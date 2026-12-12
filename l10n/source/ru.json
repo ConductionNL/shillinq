@@ -1675,7 +1675,9 @@
             "{date} {person}: {hours} час по EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} часа по EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} часов по EUR {rate}, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Принятые строки",
+        "Accrual Amount": "Начисленная сумма"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"

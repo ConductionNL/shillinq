@@ -360,7 +360,8 @@
         "Turnover": "Ciro",
         "Costs": "Maliyetler",
         "Margin": "Marj",
-        "Hours": "Saatler"
+        "Hours": "Saatler",
+        "Accrual Amount": "Tahakkuk tutarı"
     },
     "plurals": null
 }

@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} fatura gönderiliyor. Toplu iş bittiğinde bildirim alırsınız.","{count} fatura gönderiliyor. Toplu iş bittiğinde bildirim alırsınız."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Taslak beyan {period}: {count} satır, toplam EUR {total}.","Taslak beyan {period}: {count} satır, toplam EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} saat","{date} {person}: {hours} saat"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}","{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}","{date} {person}: EUR {rate} ücretle {hours} saat, EUR {amount}"],
+        "Accepted lines": "Kabul edilen satırlar",
+        "Accrual Amount": "Tahakkuk tutarı"
     },
     "nplurals=2; plural=(n != 1);"
 )

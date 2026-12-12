@@ -1675,7 +1675,9 @@
             "{date} {person}: {hours} oră la EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} ore la EUR {rate}, EUR {amount}",
             "{date} {person}: {hours} de ore la EUR {rate}, EUR {amount}"
-        ]
+        ],
+        "Accepted lines": "Linii acceptate",
+        "Accrual Amount": "Suma angajamentului"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n==1?0:(((n%100>19)||((n%100==0)&&(n!=0)))?2:1));"

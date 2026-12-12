@@ -348,7 +348,8 @@
         "Cash position": "Kasseposition",
         "Turnover": "Omsætning",
         "Costs": "Omkostninger",
-        "Hours": "Timer"
+        "Hours": "Timer",
+        "Accrual Amount": "Periodiseret beløb"
     },
     "plurals": null
 }

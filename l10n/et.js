@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["{count} arve saadetakse. Saad teate, kui pakk on valmis.","{count} arvet saadetakse. Saad teate, kui pakk on valmis."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Mustanddeklaratsioon {period}: {count} rida, kokku EUR {total}.","Mustanddeklaratsioon {period}: {count} rida, kokku EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} tund","{date} {person}: {hours} tundi"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tund hinnaga EUR {rate}, EUR {amount}","{date} {person}: {hours} tundi hinnaga EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} tund hinnaga EUR {rate}, EUR {amount}","{date} {person}: {hours} tundi hinnaga EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Aktsepteeritud read",
+        "Accrual Amount": "Viitvõla summa"
     },
     "nplurals=2; plural=(n != 1);"
 )
