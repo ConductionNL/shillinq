@@ -11681,6 +11681,7 @@
                         "type": "string"
                     }
                 ],
+                "lifecycleActions": true,
                 "indexRoute": "ExpenseClaims",
                 "sidebarProps": {
                     "tabs": [
