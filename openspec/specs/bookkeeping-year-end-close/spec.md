@@ -13,7 +13,6 @@ status: done
 
 This specification defines the requirements for bookkeeping year end close in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: year-end close postings, reversals and lock behaviour are schema + service + ledger behaviour — not browser-testable
 
 ## Requirements
 
@@ -29,6 +28,7 @@ side-effects (opening-balance journal, retained-earnings transfer,
 dimensional rollover) MUST be declared on the transition.
 
 #### Scenario: Reviewer confirms no year-end-close service
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -59,6 +59,7 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `createdAt`,
 `updatedAt`, `owner`, `auditTrail`) are not redeclared.
 
 #### Scenario: Year numbers are unique per administration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `FiscalYear` record exists for `yearNumber: 2026,
   administrationId: adm-1`
@@ -84,6 +85,7 @@ declarative — emitted via the lifecycle's CloudEvent consumed by
 the OR engine — not by a PHP `transferRetainedEarnings()` method.
 
 #### Scenario: A profitable year credits retained earnings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` with revenue closing balance €100,000
   and expense closing balance €70,000 (net profit €30,000)
@@ -94,6 +96,7 @@ the OR engine — not by a PHP `transferRetainedEarnings()` method.
   `closingJournalId` field MUST point at the new entry.
 
 #### Scenario: A loss-making year debits retained earnings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` with revenue €70,000 and expense
   €100,000 (net loss €30,000)
@@ -114,6 +117,7 @@ REQ-YEC-003). The next-year `FiscalYear` record MUST be auto-created
 in state `open` if it does not yet exist.
 
 #### Scenario: Opening-balance journal carries only balance-sheet accounts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` closing with assets €500,000,
   liabilities €200,000, equity €300,000
@@ -134,6 +138,7 @@ lifecycle action emits CloudEvents consumed by the dimension
 registers — no PHP `RolloverService`.
 
 #### Scenario: Archived cost centers do not appear in the new year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** cost centers `KC-100 (active)`, `KC-200 (archived)`,
   `KC-300 (blocked)` at year-end
@@ -159,6 +164,7 @@ re-opening MUST be recorded as a CloudEvent and surfaced in the
 admin notifications stream.
 
 #### Scenario: A non-admin role cannot reopen a closed year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` in state `closed`
 - **AND** an authenticated operator with `bookkeeper` role
@@ -168,6 +174,7 @@ admin notifications stream.
   remain `closed`.
 
 #### Scenario: An admin reopening without a reason fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an admin operator and a closed year
 - **WHEN** the transition is attempted with no `reopenReason`
@@ -175,6 +182,7 @@ admin notifications stream.
   error.
 
 #### Scenario: A successful reopen emits two reversing journals
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an admin operator with a valid reason and a closed
   fiscal year `2026` (closing journal `JE-7001`, opening journal in

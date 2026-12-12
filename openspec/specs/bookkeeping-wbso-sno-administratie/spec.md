@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping wbso sno administrat
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: WBSO SNO admin — not browser-testable
 
 
 ### REQ-WBSO-001: The system SHALL declare an `SoProject` register for S&O-projecten with an RvO link
@@ -34,6 +33,7 @@ to `CostCenter` from T4-base), `status` (enum
 register — no PHP S&O service.
 
 #### Scenario: A toegekend S&O-project is registered
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an MKB with an RvO S&O-certificaat 2026/0001
 - **WHEN** an `SoProject` with `rvoProjectNummer: '2026/0001'`,
@@ -58,6 +58,7 @@ user OR to a `Detachering` record from REQ-DPA-002), `weekISO`
 ADR-022 on the `goedgekeurd` transition.
 
 #### Scenario: An uren-staat must be goedgekeurd before being afgesloten
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `SoUrenStaat` in `state: 'draft'`
 - **WHEN** an operator attempts the `afgesloten` transition
@@ -77,6 +78,7 @@ from an `x-openregister-aggregations` block that sums
 project. Per ADR-031, no PHP mededeling renderer.
 
 #### Scenario: Mededeling 2026-Q1 sums all goedgekeurde uren
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** 3 S&O-projecten with goedgekeurde uren-staten across
   weeks `2026-W01..W13`
@@ -95,6 +97,7 @@ hours data. Templates MUST follow RvO-conform layout; rendering
 MUST go through docudesk; no app-local renderer.
 
 #### Scenario: Jaarrapport bundles all four kwartaalmededelingen
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** four submitted kwartaalmededelingen for 2026
 - **WHEN** the jaarrapport 2026 is rendered
@@ -112,6 +115,7 @@ docudesk template output-channel declaration. No
 `lib/Service/RvoSubmissieClient.php`.
 
 #### Scenario: Mededeling upload flows via openconnector
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a generated docudesk mededeling document
 - **WHEN** the operator triggers the upload
@@ -131,6 +135,7 @@ for regular S&O and 40% for starters). The afdracht is a
 show both values for reconciliation.
 
 #### Scenario: Projected and RvO mededeling appear side by side in the hours detail view
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Q1 with €40 000 projected afdracht and an RvO
   mededeling returning €38 500
