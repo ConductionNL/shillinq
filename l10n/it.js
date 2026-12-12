@@ -1598,7 +1598,6 @@ OC.L10N.register(
         "Accrual Amount": "Importo di competenza",
         "The return is submitted.": "La dichiarazione è stata presentata.",
         "The return is a draft again.": "La dichiarazione è di nuovo una bozza.",
-        "The return could not be changed.": "Impossibile modificare la dichiarazione.",
         "The confirmation is recorded.": "La conferma è registrata.",
         "The return is final.": "La dichiarazione è definitiva.",
         "Submit": "Presenta",

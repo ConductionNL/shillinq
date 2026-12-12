@@ -9045,7 +9045,6 @@ OC.L10N.register(
         "Accrual Amount": "Overlopend bedrag",
         "The return is submitted.": "De aangifte is ingediend.",
         "The return is a draft again.": "De aangifte is weer een concept.",
-        "The return could not be changed.": "De aangifte kon niet worden gewijzigd.",
         "The confirmation is recorded.": "De bevestiging is vastgelegd.",
         "The return is final.": "De aangifte is definitief.",
         "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Voer de controles uit en dien de aangifte in. Een mislukte controle of een ontbrekende indienverbinding wordt genoemd en de aangifte blijft een concept.",

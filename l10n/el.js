@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Ποσό δεδουλευμένων",
         "The return is submitted.": "Η δήλωση υποβλήθηκε.",
         "The return is a draft again.": "Η δήλωση είναι ξανά πρόχειρο.",
-        "The return could not be changed.": "Δεν ήταν δυνατή η αλλαγή της δήλωσης.",
         "The confirmation is recorded.": "Η επιβεβαίωση καταχωρίστηκε.",
         "The return is final.": "Η δήλωση είναι οριστική.",
         "Submit": "Υποβολή",

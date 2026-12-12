@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Tahakkuk tutarı",
         "The return is submitted.": "Beyanname gönderildi.",
         "The return is a draft again.": "Beyanname yeniden taslak.",
-        "The return could not be changed.": "Beyanname değiştirilemedi.",
         "The confirmation is recorded.": "Onay kaydedildi.",
         "The return is final.": "Beyanname kesinleşti.",
         "Submit": "Gönder",

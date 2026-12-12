@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Elhatárolt összeg",
         "The return is submitted.": "A bevallás benyújtva.",
         "The return is a draft again.": "A bevallás ismét piszkozat.",
-        "The return could not be changed.": "A bevallást nem sikerült módosítani.",
         "The confirmation is recorded.": "A visszaigazolás rögzítve.",
         "The return is final.": "A bevallás végleges.",
         "Submit": "Benyújtás",

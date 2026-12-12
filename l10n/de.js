@@ -1610,7 +1610,6 @@ OC.L10N.register(
         "Accrual Amount": "Abgrenzungsbetrag",
         "The return is submitted.": "Die Erklärung ist eingereicht.",
         "The return is a draft again.": "Die Erklärung ist wieder ein Entwurf.",
-        "The return could not be changed.": "Die Erklärung konnte nicht geändert werden.",
         "The confirmation is recorded.": "Die Bestätigung ist erfasst.",
         "The return is final.": "Die Erklärung ist endgültig.",
         "Submit": "Einreichen",

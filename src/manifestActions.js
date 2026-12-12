@@ -67,13 +67,7 @@ import {
 	checkCustomerVatNumber,
 	checkSupplierVatNumber,
 } from './utils/vatNumberCheck.js'
-import {
-	finalizeVatReturn,
-	openPrepareVatReturn,
-	recordVatReturnConfirmation,
-	reopenVatReturn,
-	submitVatReturn,
-} from './utils/vatReturnActions.js'
+import { openPrepareVatReturn } from './utils/vatReturnActions.js'
 import {
 	checkVatFiscalYearCorrections,
 	checkVatReturnForCorrections,
@@ -153,12 +147,6 @@ export const manifestActions = Object.freeze({
 	openSaveAdministrationTemplate,
 	// tax-vat-return-from-books 2.3: Prepare return on BTW returns.
 	openPrepareVatReturn,
-	// bookkeeping-vat-btw-filing: Submit, Reopen, Record confirmation and
-	// Finalize on a BTW return.
-	submitVatReturn,
-	reopenVatReturn,
-	recordVatReturnConfirmation,
-	finalizeVatReturn,
 	// sales-quote-and-order-to-invoice 2.1: Create sales order on a quote,
 	// Invoice order on a sales order.
 	createSalesOrderFromQuote,

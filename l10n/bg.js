@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Начислена сума",
         "The return is submitted.": "Декларацията е подадена.",
         "The return is a draft again.": "Декларацията отново е чернова.",
-        "The return could not be changed.": "Декларацията не можа да бъде променена.",
         "The confirmation is recorded.": "Потвърждението е записано.",
         "The return is final.": "Декларацията е окончателна.",
         "Submit": "Подаване",

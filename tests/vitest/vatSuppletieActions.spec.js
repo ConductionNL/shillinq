@@ -203,7 +203,7 @@ describe('tax-vat-position-and-suppletie', () => {
 		expect(boxes.content.actions[0].handler).toBe('openVatPositionLines')
 		expect(reports.pageFilters[0]).toMatchObject({ key: 'vatPeriod', type: 'quarter' })
 
-		const check = page('VATReturnDetail').config.actions.find((a) => a.id === 'check-corrections')
+		const check = page('VATReturnDetail').config.headerActions.find((a) => a.id === 'check-corrections')
 		expect(check.handler).toBe('checkVatReturnForCorrections')
 
 		const correction = page('BtwCorrectieDetail').config

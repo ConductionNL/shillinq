@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Iznos razgraničenja",
         "The return is submitted.": "Prijava je podnesena.",
         "The return is a draft again.": "Prijava je ponovno nacrt.",
-        "The return could not be changed.": "Prijavu nije bilo moguće promijeniti.",
         "The confirmation is recorded.": "Potvrda je zabilježena.",
         "The return is final.": "Prijava je konačna.",
         "Submit": "Podnesi",

@@ -1610,7 +1610,6 @@ OC.L10N.register(
         "Accrual Amount": "Montant de régularisation",
         "The return is submitted.": "La déclaration est soumise.",
         "The return is a draft again.": "La déclaration est de nouveau un brouillon.",
-        "The return could not be changed.": "La déclaration n'a pas pu être modifiée.",
         "The confirmation is recorded.": "La confirmation est enregistrée.",
         "The return is final.": "La déclaration est définitive.",
         "Submit": "Soumettre",

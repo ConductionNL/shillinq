@@ -1598,7 +1598,6 @@ OC.L10N.register(
         "Accrual Amount": "Importe devengado",
         "The return is submitted.": "La declaración se ha presentado.",
         "The return is a draft again.": "La declaración vuelve a ser un borrador.",
-        "The return could not be changed.": "No se pudo modificar la declaración.",
         "The confirmation is recorded.": "La confirmación está registrada.",
         "The return is final.": "La declaración es definitiva.",
         "Submit": "Presentar",

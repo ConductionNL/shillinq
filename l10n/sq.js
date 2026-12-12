@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Shuma e përllogaritur",
         "The return is submitted.": "Deklarata u dorëzua.",
         "The return is a draft again.": "Deklarata është përsëri draft.",
-        "The return could not be changed.": "Deklarata nuk mund të ndryshohej.",
         "The confirmation is recorded.": "Konfirmimi u regjistrua.",
         "The return is final.": "Deklarata është përfundimtare.",
         "Submit": "Dorëzo",

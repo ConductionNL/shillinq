@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Periodisert beløp",
         "The return is submitted.": "Oppgaven er sendt inn.",
         "The return is a draft again.": "Oppgaven er et utkast igjen.",
-        "The return could not be changed.": "Oppgaven kunne ikke endres.",
         "The confirmation is recorded.": "Bekreftelsen er registrert.",
         "The return is final.": "Oppgaven er endelig.",
         "Submit": "Send inn",

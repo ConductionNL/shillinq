@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Kaupimo suma",
         "The return is submitted.": "Deklaracija pateikta.",
         "The return is a draft again.": "Deklaracija vėl yra juodraštis.",
-        "The return could not be changed.": "Deklaracijos pakeisti nepavyko.",
         "The confirmation is recorded.": "Patvirtinimas užregistruotas.",
         "The return is final.": "Deklaracija galutinė.",
         "Submit": "Pateikti",

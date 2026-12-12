@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Kwota rozliczenia międzyokresowego",
         "The return is submitted.": "Deklaracja została złożona.",
         "The return is a draft again.": "Deklaracja jest ponownie wersją roboczą.",
-        "The return could not be changed.": "Nie udało się zmienić deklaracji.",
         "The confirmation is recorded.": "Potwierdzenie zostało zapisane.",
         "The return is final.": "Deklaracja jest ostateczna.",
         "Submit": "Złóż",

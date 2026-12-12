@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Suma angajamentului",
         "The return is submitted.": "Declarația a fost depusă.",
         "The return is a draft again.": "Declarația este din nou o ciornă.",
-        "The return could not be changed.": "Declarația nu a putut fi modificată.",
         "The confirmation is recorded.": "Confirmarea este înregistrată.",
         "The return is final.": "Declarația este definitivă.",
         "Submit": "Depune",

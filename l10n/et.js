@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Viitvõla summa",
         "The return is submitted.": "Deklaratsioon on esitatud.",
         "The return is a draft again.": "Deklaratsioon on taas mustand.",
-        "The return could not be changed.": "Deklaratsiooni ei saanud muuta.",
         "The confirmation is recorded.": "Kinnitus on salvestatud.",
         "The return is final.": "Deklaratsioon on lõplik.",
         "Submit": "Esita",

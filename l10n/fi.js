@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Jaksotettu summa",
         "The return is submitted.": "Ilmoitus on lähetetty.",
         "The return is a draft again.": "Ilmoitus on taas luonnos.",
-        "The return could not be changed.": "Ilmoitusta ei voitu muuttaa.",
         "The confirmation is recorded.": "Vahvistus on kirjattu.",
         "The return is final.": "Ilmoitus on lopullinen.",
         "Submit": "Lähetä",

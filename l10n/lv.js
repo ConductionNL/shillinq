@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Uzkrājuma summa",
         "The return is submitted.": "Deklarācija ir iesniegta.",
         "The return is a draft again.": "Deklarācija atkal ir melnraksts.",
-        "The return could not be changed.": "Deklarāciju nevarēja mainīt.",
         "The confirmation is recorded.": "Apstiprinājums ir reģistrēts.",
         "The return is final.": "Deklarācija ir galīga.",
         "Submit": "Iesniegt",

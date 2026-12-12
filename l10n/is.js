@@ -1597,7 +1597,6 @@ OC.L10N.register(
         "Accrual Amount": "Áfallin fjárhæð",
         "The return is submitted.": "Skýrslan hefur verið send inn.",
         "The return is a draft again.": "Skýrslan er aftur drög.",
-        "The return could not be changed.": "Ekki tókst að breyta skýrslunni.",
         "The confirmation is recorded.": "Staðfestingin er skráð.",
         "The return is final.": "Skýrslan er endanleg.",
         "Submit": "Senda inn",

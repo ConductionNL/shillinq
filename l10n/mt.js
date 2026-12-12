@@ -1577,7 +1577,6 @@ OC.L10N.register(
         "Accrual Amount": "Ammont akkumulat",
         "The return is submitted.": "Id-dikjarazzjoni ġiet sottomessa.",
         "The return is a draft again.": "Id-dikjarazzjoni hija abbozz għal darb'oħra.",
-        "The return could not be changed.": "Id-dikjarazzjoni ma setgħetx tinbidel.",
         "The confirmation is recorded.": "Il-konferma ġiet irreġistrata.",
         "The return is final.": "Id-dikjarazzjoni hija finali.",
         "Submit": "Issottometti",
