@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Lifecycle\Action;
 
+use ArrayObject;
 use DateTime;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectEntityInterface;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * REQ-CLM-002 scenario "Renewal creates a linked successor draft".
  *
  * @covers \OCA\Shillinq\Lifecycle\Action\RenewContractAction
+ * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  */
 final class RenewContractActionTest extends TestCase {
 
@@ -118,6 +120,27 @@ final class RenewContractActionTest extends TestCase {
 		self::assertSame('2026-12-12', $successor['startDate']);
 		self::assertNull($successor['endDate']);
 	}//end testSuccessorWithoutEndDateOrTerm()
+
+	/**
+	 * A malformed @self block is ignored: the successor points at the payload's uuid.
+	 *
+	 * @return void
+	 */
+	public function testMalformedSelfBlockFallsBackToUuid(): void {
+		$saved = [];
+		$contract = [
+			'uuid' => 'contract-uuid-3',
+			'@self' => new ArrayObject(['id' => 'not-the-contract']),
+			'contractNumber' => 'C-3',
+			'endDate' => '2026-12-31',
+		];
+
+		$this->action(saved: $saved)->execute(new LifecycleActionContext($contract, [], [], RenewContractAction::class));
+
+		self::assertCount(1, $saved);
+		self::assertSame('contract-uuid-3', $saved[0]['object']['predecessorContract']);
+		self::assertSame('2027-01-01', $saved[0]['object']['startDate']);
+	}//end testMalformedSelfBlockFallsBackToUuid()
 
 	/**
 	 * The renewal suffix counts up along the chain.
