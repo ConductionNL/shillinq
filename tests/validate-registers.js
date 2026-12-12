@@ -264,6 +264,37 @@ function recordSchemaDefinition(entry, { def, fp }) {
 	}
 }
 
+/**
+ * Every schema the register files define must be named in a register's
+ * `schemas` list. OpenRegister treats a named register as a boundary: a
+ * schema that no register lists is created on import but belongs to no
+ * register, and every `objects/shillinq/<slug>` call answers 403/500
+ * ("Schema slug ... is not carried by register"). 38 fragment schemas
+ * (PaymentPlan, FieldRequirement, AdministrationTemplate, ...) were missing
+ * from 000-register-declaration.json this way (12 Dec 2026).
+ *
+ * @param {object} registry The collected schemas, keyed by components.schemas key.
+ * @return {boolean} True when every schema is listed.
+ */
+function checkEverySchemaInARegister(registry) {
+	const listed = new Set()
+	for (const fp of registerSourceFiles()) {
+		const regs = (loadJson(fp).components || {}).registers || {}
+		for (const reg of Object.values(regs)) {
+			for (const slug of (reg && Array.isArray(reg.schemas) ? reg.schemas : []))
+				listed.add(slug)
+		}
+	}
+	const missing = Object.keys(registry).filter((slug) => !listed.has(slug)).sort()
+	if (missing.length === 0) {
+		console.log('[validate-registers] PASS — every schema is listed in a register (components.registers.*.schemas)')
+		return true
+	}
+	console.error(`[validate-registers] FAIL — ${missing.length} schema(s) are listed in no register; add them to lib/Settings/register.d/000-register-declaration.json:`)
+	for (const slug of missing) console.error(`  - ${slug}`)
+	return false
+}
+
 function collectSchemas() {
 	const registry = {}
 	for (const fp of registerSourceFiles()) {
@@ -1169,6 +1200,7 @@ function main() {
 	const aggregationPlaceholdersOk = checkAggregationPlaceholders(registry)
 	const aggregationMetricsOk = checkAggregationMetrics(registry)
 	const aggregationGroupByOk = checkAggregationGroupByShape(registry)
+	const everySchemaListedOk = checkEverySchemaInARegister(registry)
 
 	if (offenders.length === 0) {
 		if (
@@ -1180,6 +1212,7 @@ function main() {
 			|| aggregationPlaceholdersOk === false
 			|| aggregationMetricsOk === false
 			|| aggregationGroupByOk === false
+			|| everySchemaListedOk === false
 		)
 			process.exit(1)
 		console.log(
