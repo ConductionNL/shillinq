@@ -1577,7 +1577,9 @@
         "Everything Reporting & Compliance has already produced.": "Gach rud atá táirgthe cheana ag Tuairisciú & comhlíonadh.",
         "What retention destroyed, and when.": "Cad a scrios an coinneáil, agus cathain.",
         "Marketplace": "Siopa",
-        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Suiteáil cláir, scéimeanna agus sruthanna a d'fhoilsigh eagraíochtaí eile."
+        "Install finance configurations that other organisations have published: a chart of accounts, a reporting layout, or the flows behind them.": "Suiteáil cláir, scéimeanna agus sruthanna a d'fhoilsigh eagraíochtaí eile.",
+        "Accepted lines": "Línte glactha",
+        "Accrual Amount": "Méid fabhraithe"
     },
     "plurals": null
 }

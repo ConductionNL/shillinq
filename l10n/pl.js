@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Wysyłana jest {count} faktura. Dostaniesz powiadomienie, gdy wsad będzie gotowy.","Wysyłane są {count} faktury. Dostaniesz powiadomienie, gdy wsad będzie gotowy.","Wysyłanych jest {count} faktur. Dostaniesz powiadomienie, gdy wsad będzie gotowy."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Robocza deklaracja {period}: {count} wiersz, razem EUR {total}.","Robocza deklaracja {period}: {count} wiersze, razem EUR {total}.","Robocza deklaracja {period}: {count} wierszy, razem EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} godzina","{date} {person}: {hours} godziny","{date} {person}: {hours} godzin"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} godzina po EUR {rate}, EUR {amount}","{date} {person}: {hours} godziny po EUR {rate}, EUR {amount}","{date} {person}: {hours} godzin po EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} godzina po EUR {rate}, EUR {amount}","{date} {person}: {hours} godziny po EUR {rate}, EUR {amount}","{date} {person}: {hours} godzin po EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Zaakceptowane pozycje",
+        "Accrual Amount": "Kwota rozliczenia międzyokresowego"
     },
     "nplurals=3; plural=(n==1 ? 0 : n%10>=2 && n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);"
 )

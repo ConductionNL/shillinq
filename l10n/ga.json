@@ -315,7 +315,8 @@
         "Turnover": "Láimhdeachas",
         "Costs": "Costais",
         "Margin": "Corrlaigh",
-        "Hours": "Uaireanta"
+        "Hours": "Uaireanta",
+        "Accrual Amount": "Méid fabhraithe"
     },
     "plurals": null
 }

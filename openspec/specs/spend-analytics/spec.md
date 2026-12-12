@@ -49,13 +49,11 @@ where `total` equals the sum of `groups[*].amount`.
 - **GIVEN** APTransactions V1 = {100 issued, 50 paid}, V2 = {200 overdue, 999 draft}, V3 = {40 voided}
 - **WHEN** the supplier view is computed
 - **THEN** the groups SHALL be V1 = 150 and V2 = 200 (draft and voided excluded), and `total` SHALL be 350
-- @e2e exclude Correct-totals arithmetic over a known set; verified by unit test asserting exact numbers, no browser flow.
 
 #### Scenario: Spend-by-category sums debit AP expense postings per GL account
 - **GIVEN** GLLines: 4000 debit ap {60, 40}, 4100 debit ap {25}, 1600 credit ap {125}, 4000 debit ar {500}
 - **WHEN** the category view is computed
 - **THEN** the groups SHALL be 4000 = 100 and 4100 = 25 (the credit line and the AR-sub-ledger line excluded), and `total` SHALL be 125
-- @e2e exclude Correct-totals arithmetic over a known set; verified by unit test asserting exact numbers, no browser flow.
 
 ### Requirement: REQ-SPA-003 — The system SHALL expose the spend views over a validated read-only REST endpoint
 

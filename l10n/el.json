@@ -364,7 +364,8 @@
         "Turnover": "Κύκλος Εργασιών",
         "Costs": "Κόστη",
         "Margin": "Περιθώριο",
-        "Hours": "Ώρες"
+        "Hours": "Ώρες",
+        "Accrual Amount": "Ποσό δεδουλευμένων"
     },
     "plurals": null
 }

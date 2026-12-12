@@ -1926,7 +1926,13 @@
         "Tagged by": "Gelabeld via",
         "Tagged at": "Gelabeld op",
         "Recognised rate": "Erkend tarief",
-        "Ledger posting": "Grootboekboeking"
+        "Ledger posting": "Grootboekboeking",
+        "The contract cannot be activated: fill in %s first.": "Het contract kan niet worden geactiveerd: vul eerst %s in.",
+        "The contract cannot be terminated: fill in the termination reason first.": "Het contract kan niet worden beëindigd: vul eerst de reden van beëindiging in.",
+        "the start date": "de startdatum",
+        "the counterparty": "de wederpartij",
+        "the contract owner": "de contracteigenaar",
+        "Accrual Amount": "Overlopend bedrag"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

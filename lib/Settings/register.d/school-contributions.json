@@ -175,7 +175,7 @@
         },
         "x-openregister-calculations": {
           "isOverdue": {
-            "expression": "dueDate < today() && lifecycleState != 'paid' && lifecycleState != 'written-off' && lifecycleState != 'declined'"
+            "expression": {"and": [{"ne": [{"prop": "dueDate"}, {"lit": null}]}, {"lt": [{"prop": "dueDate"}, {"formatDate": [{"now": []}, "Y-m-d"]}]}, {"ne": [{"prop": "lifecycleState"}, {"lit": "paid"}]}, {"ne": [{"prop": "lifecycleState"}, {"lit": "written-off"}]}, {"ne": [{"prop": "lifecycleState"}, {"lit": "declined"}]}]}
           }
         }
       }

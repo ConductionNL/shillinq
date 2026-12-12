@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Изпраща се {count} фактура. Ще получите известие, когато партидата е готова.","Изпращат се {count} фактури. Ще получите известие, когато партидата е готова."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Чернова на декларация {period}: {count} ред, общо EUR {total}.","Чернова на декларация {period}: {count} реда, общо EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} час","{date} {person}: {hours} часа"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} час по EUR {rate}, EUR {amount}","{date} {person}: {hours} часа по EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Приети редове",
+        "Accrual Amount": "Начислена сума"
     },
     "nplurals=2; plural=(n != 1);"
 )

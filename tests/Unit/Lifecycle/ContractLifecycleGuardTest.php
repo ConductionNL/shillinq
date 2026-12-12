@@ -23,6 +23,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\ContractLifecycleGuard;
+use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
+use OCA\Shillinq\Lifecycle\RequiresGuardRegistration;
+use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
@@ -139,4 +142,60 @@ class ContractLifecycleGuardTest extends TestCase {
 		self::assertFalse($this->guard->requireTerminationReason(['terminationReason' => '']));
 		self::assertFalse($this->guard->requireTerminationReason(['terminationReason' => '   ']));
 	}//end testRequireTerminationReasonFalseWhenMissingOrEmpty()
+	/**
+	 * A refused activation names the missing fields (REQ-CLM-002 "field-level validation message").
+	 *
+	 * @return void
+	 */
+	public function testActivationRefusalNamesTheMissingFields(): void {
+		$adapter = new RegisterRequiresGuardAdapter(
+			guard: $this->guard,
+			method: 'canActivate',
+			denyMessage: RequiresGuardRegistration::DENY_MESSAGE,
+			logger: $this->logger,
+		);
+
+		$result = $adapter->check(['startDate' => '2026-01-01', 'counterpartyReference' => 'contact-9'], 'activate', 'anna');
+
+		self::assertFalse($result->isAllowed());
+		self::assertSame('The contract cannot be activated: fill in the contract owner first.', $result->getMessage());
+		self::assertSame(
+			'The contract cannot be activated: fill in the start date, the counterparty, the contract owner first.',
+			$this->guard->canActivateRefusal([])
+		);
+		self::assertSame('', $this->guard->canActivateRefusal(['startDate' => '2026-01-01', 'counterpartyReference' => 'c', 'contractOwner' => 'anna']));
+	}//end testActivationRefusalNamesTheMissingFields()
+
+	/**
+	 * A refused termination says the reason is missing, translated when a translator is given.
+	 *
+	 * @return void
+	 */
+	public function testTerminationRefusalIsTranslated(): void {
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, array $parameters = []): string => 'NL:'.vsprintf($text, $parameters)
+		);
+		$guard = new ContractLifecycleGuard(logger: $this->logger, l10n: $l10n);
+
+		self::assertSame('NL:The contract cannot be terminated: fill in the termination reason first.', $guard->requireTerminationReasonRefusal([]));
+		self::assertSame('', $guard->requireTerminationReasonRefusal(['terminationReason' => 'Opgezegd']));
+		self::assertSame('NL:The contract cannot be activated: fill in NL:the contract owner first.', $guard->canActivateRefusal(['startDate' => '2026-01-01', 'counterpartyReference' => 'c']));
+		self::assertSame(
+			'NL:The contract cannot be activated: fill in NL:the start date, NL:the counterparty first.',
+			$guard->canActivateRefusal(['contractOwner' => 'anna'])
+		);
+	}//end testTerminationRefusalIsTranslated()
+
+	/**
+	 * Without a translator the termination refusal is plain English.
+	 *
+	 * @return void
+	 */
+	public function testTerminationRefusalIsEnglishWithoutTranslator(): void {
+		self::assertSame(
+			'The contract cannot be terminated: fill in the termination reason first.',
+			$this->guard->requireTerminationReasonRefusal(['terminationReason' => '  '])
+		);
+	}//end testTerminationRefusalIsEnglishWithoutTranslator()
 }//end class

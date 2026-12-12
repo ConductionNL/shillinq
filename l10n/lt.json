@@ -364,7 +364,8 @@
         "Turnover": "Apyvarta",
         "Costs": "Sąnaudos",
         "Margin": "Marža",
-        "Hours": "Valandos"
+        "Hours": "Valandos",
+        "Accrual Amount": "Kaupimo suma"
     },
     "plurals": null,
     "pluralForm": "nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && (n%100<10 || n%100>=20) ? 1 : 2);"

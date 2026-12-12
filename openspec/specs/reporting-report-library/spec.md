@@ -26,8 +26,6 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 
 ## Requirements
 
-@e2e exclude after-the-fact spec of shipped behaviour; no e2e test is added in a docs-only round
-
 ### Requirement: The catalogue SHALL list every standard report in one place, grouped by category
 
 `ReportCatalogue::all()` MUST be the single list of report types. Each entry MUST carry an `id`, a `label`, a `category`, a `kind` (`data` or `document`), the `formats` offered to the user, a `description` and, for document reports, a `templateId`. `ReportCatalogue::CATEGORIES` MUST define the categories and their display order: tax filings, statements, ledger and balances, audit files, public sector, and compliance. `GET /api/reporting/types` MUST return the categories and the entries grouped under them, and MUST answer 401 to a request without a logged-in user. The Reporting & compliance overview (`/reporting-compliance`) MUST show each entry as a card under its category, with a category filter and a free-text search.

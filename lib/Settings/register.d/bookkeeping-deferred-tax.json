@@ -139,12 +139,12 @@
         "x-openregister-calculations": {
           "temporaryDifference": {
             "operation": "expression",
-            "expression": "commercialCarryingAmount - taxCarryingAmount",
+            "expression": {"-": [{"prop": "commercialCarryingAmount"}, {"prop": "taxCarryingAmount"}]},
             "target": "temporaryDifference"
           },
           "deferredTaxBalance": {
             "operation": "expression",
-            "expression": "round(temporaryDifference * taxRate / 10000)",
+            "expression": {"round": [{"/": [{"*": [{"prop": "temporaryDifference"}, {"prop": "taxRate"}]}, 10000]}]},
             "target": "deferredTaxBalance"
           }
         },
@@ -275,7 +275,7 @@
         "x-openregister-calculations": {
           "remainingAmount": {
             "operation": "expression",
-            "expression": "originalAmount - utilisedAmount",
+            "expression": {"-": [{"prop": "originalAmount"}, {"prop": "utilisedAmount"}]},
             "target": "remainingAmount"
           }
         },
@@ -427,7 +427,7 @@
         "x-openregister-calculations": {
           "statutoryTaxExpense": {
             "operation": "expression",
-            "expression": "round(profitBeforeTax * statutoryRate / 10000)",
+            "expression": {"round": [{"/": [{"*": [{"prop": "profitBeforeTax"}, {"prop": "statutoryRate"}]}, 10000]}]},
             "target": "statutoryTaxExpense"
           },
           "effectiveTaxExpense": {
@@ -588,12 +588,12 @@
         "x-openregister-calculations": {
           "recognisedInPL": {
             "operation": "expression",
-            "expression": "originatedInPeriod + reversedInPeriod + rateChangeAdjustment + acquiredViaBusinessCombination",
+            "expression": {"+": [{"prop": "originatedInPeriod"}, {"prop": "reversedInPeriod"}, {"prop": "rateChangeAdjustment"}, {"prop": "acquiredViaBusinessCombination"}]},
             "target": "recognisedInPL"
           },
           "closingBalance": {
             "operation": "expression",
-            "expression": "openingBalance + originatedInPeriod + reversedInPeriod + rateChangeAdjustment + acquiredViaBusinessCombination + translationAdjustment + recognisedInOCI",
+            "expression": {"+": [{"prop": "openingBalance"}, {"prop": "originatedInPeriod"}, {"prop": "reversedInPeriod"}, {"prop": "rateChangeAdjustment"}, {"prop": "acquiredViaBusinessCombination"}, {"prop": "translationAdjustment"}, {"prop": "recognisedInOCI"}]},
             "target": "closingBalance"
           }
         },
@@ -706,7 +706,7 @@
         "x-openregister-calculations": {
           "netDtaDtlPosition": {
             "operation": "expression",
-            "expression": "dtlTotal - dtaTotal",
+            "expression": {"-": [{"prop": "dtlTotal"}, {"prop": "dtaTotal"}]},
             "target": "netDtaDtlPosition"
           }
         },

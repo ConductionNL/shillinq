@@ -240,12 +240,12 @@
         "x-openregister-calculations": {
           "floatPrecisionAware": {
             "description": "Tag indicating the asset's depreciation calculations honour the Nextcloud System Settings Float Precision value. The DepreciationCalculator queries the setting at calculation time via SettingsService:getFloatPrecision; fallback is 2 decimal places (Dutch accounting standard).",
-            "expression": "true",
+            "expression": {"lit": true},
             "dependsOn": []
           },
           "yearsElapsed": {
             "description": "Computed years elapsed since acquisitionDate. Drives the yearly auto-fire of depreciation-expense GL postings via the FixedAssets monthly-depreciation ScheduledWorkflow (Phase 4b of InitializeSettings).",
-            "expression": "monthsElapsed(@self.acquisitionDate) / 12",
+            "expression": {"if": [{"eq": [{"prop": "acquisitionDate"}, {"lit": null}]}, {"lit": null}, {"/": [{"monthsElapsed": [{"now": []}, {"prop": "acquisitionDate"}]}, {"lit": 12}]}]},
             "dependsOn": [
               "acquisitionDate"
             ]

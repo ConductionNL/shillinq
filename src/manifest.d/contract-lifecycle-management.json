@@ -63,16 +63,14 @@
 					{"key": "counterpartyReference", "label": "Counterparty"},
 					{"key": "costCenter", "label": "Cost center"}
 				],
-				"smartFilters": [
+				"quickFilters": [
+					{"label": "All", "filter": {}, "default": true},
 					{
-						"id": "expiringSoon",
 						"label": "Expiring soon",
-						"description": "Default smart filter showing contracts inside the renewal-decision window: status active or expiring, and a renewalDecisionDate within 30 days or already past.",
+						"_note": "Contracts inside the renewal-decision window: status active or expiring, and a renewalDecisionDate within 30 days or already past (REQ-CLM-008).",
 						"filter": {
-							"all": [
-								{"field": "status", "operator": "in", "values": ["active", "expiring"]},
-								{"field": "renewalDecisionDate", "operator": "withinDays", "value": 30}
-							]
+							"status": ["active", "expiring"],
+							"renewalDecisionDate": {"lte": "@today+30d"}
 						}
 					}
 				],
@@ -115,10 +113,21 @@
 				"lifecycleActions": true,
 				"indexRoute": "Contracts",
 				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"icon": "FileSign",
+						"content": {
+							"columns": 2,
+							"include": ["contractNumber", "title", "contractType", "direction", "counterpartyReference", "contractOwner", "startDate", "endDate", "renewalDecisionDate", "totalContractValue", "currency", "status", "terminationReason", "predecessorContract", "successorContract", "specializationReference"]
+						}
+					},
 					{ "id": "contract-decisions", "type": "integration", "integrationId": "decidesk-decisions", "title": "Besluitvorming", "icon": "Gavel" }
 				],
 				"layout": [
-					{ "id": "1", "widgetId": "contract-decisions", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 4 }
+					{ "id": "1", "widgetId": "details", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 8 },
+					{ "id": "2", "widgetId": "contract-decisions", "gridX": 0, "gridY": 8, "gridWidth": 12, "gridHeight": 4 }
 				],
 				"relatedCollections": [
 					{

@@ -1592,7 +1592,9 @@ OC.L10N.register(
         "_{count} invoice is being sent. You get a notification when the batch is done._::_{count} invoices are being sent. You get a notification when the batch is done._": ["Tiek sūtīts {count} rēķinu. Saņemsi paziņojumu, kad pakete būs gatava.","Tiek sūtīts {count} rēķins. Saņemsi paziņojumu, kad pakete būs gatava.","Tiek sūtīti {count} rēķini. Saņemsi paziņojumu, kad pakete būs gatava."],
         "_Draft statement {period}: {count} line, total EUR {total}._::_Draft statement {period}: {count} lines, total EUR {total}._": ["Deklarācijas melnraksts {period}: {count} rindu, kopā EUR {total}.","Deklarācijas melnraksts {period}: {count} rinda, kopā EUR {total}.","Deklarācijas melnraksts {period}: {count} rindas, kopā EUR {total}."],
         "_{date} {person}: {hours} hour_::_{date} {person}: {hours} hours_": ["{date} {person}: {hours} stundu","{date} {person}: {hours} stunda","{date} {person}: {hours} stundas"],
-        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} stundu pa EUR {rate}, EUR {amount}","{date} {person}: {hours} stunda pa EUR {rate}, EUR {amount}","{date} {person}: {hours} stundas pa EUR {rate}, EUR {amount}"]
+        "_{date} {person}: {hours} hour at EUR {rate}, EUR {amount}_::_{date} {person}: {hours} hours at EUR {rate}, EUR {amount}_": ["{date} {person}: {hours} stundu pa EUR {rate}, EUR {amount}","{date} {person}: {hours} stunda pa EUR {rate}, EUR {amount}","{date} {person}: {hours} stundas pa EUR {rate}, EUR {amount}"],
+        "Accepted lines": "Pieņemtās rindas",
+        "Accrual Amount": "Uzkrājuma summa"
     },
     "nplurals=3; plural=(n==0 ? 0 : n%10==1 && n%100!=11 ? 1 : 2);"
 )

@@ -546,19 +546,19 @@
         ],
         "x-openregister-calculations": {
           "expectedValue": {
-            "expression": "expectedQuantity * unitCost",
+            "expression": {"*": [{"prop": "expectedQuantity"}, {"prop": "unitCost"}]},
             "description": "Book value of the in-scope inventory snapshot for this line."
           },
           "countedValue": {
-            "expression": "countedQuantity * unitCost",
+            "expression": {"*": [{"prop": "countedQuantity"}, {"prop": "unitCost"}]},
             "description": "Physical value at count date. Null when countedQuantity is null."
           },
           "quantityVariance": {
-            "expression": "countedQuantity - expectedQuantity",
+            "expression": {"-": [{"prop": "countedQuantity"}, {"prop": "expectedQuantity"}]},
             "description": "Signed unit variance."
           },
           "valueVariance": {
-            "expression": "countedValue - expectedValue",
+            "expression": {"-": [{"prop": "countedValue"}, {"prop": "expectedValue"}]},
             "description": "Signed cash variance."
           },
           "requiresReason": {

@@ -9035,7 +9035,14 @@ OC.L10N.register(
         "Recognised rate": "Erkend tarief",
         "The hourly rate that applied on the day the hour was worked.": "Het uurtarief dat gold op de dag dat het uur is gewerkt.",
         "Ledger posting": "Grootboekboeking",
-        "The ledger transaction the hour was posted in.": "De grootboektransactie waarin het uur is geboekt."
+        "The ledger transaction the hour was posted in.": "De grootboektransactie waarin het uur is geboekt.",
+        "The contract cannot be activated: fill in %s first.": "Het contract kan niet worden geactiveerd: vul eerst %s in.",
+        "The contract cannot be terminated: fill in the termination reason first.": "Het contract kan niet worden beëindigd: vul eerst de reden van beëindiging in.",
+        "the start date": "de startdatum",
+        "the counterparty": "de wederpartij",
+        "the contract owner": "de contracteigenaar",
+        "Accepted lines": "Geaccepteerde regels",
+        "Accrual Amount": "Overlopend bedrag"
     },
     "nplurals=2; plural=(n != 1);"
 )
