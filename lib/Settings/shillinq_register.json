@@ -7626,7 +7626,7 @@
                     {
                       "/": [
                         {
-                          "prop": "@aggregate.billable"
+                          "coalesce": [{"prop": "@aggregate.billable"}, {"lit": 0}]
                         },
                         {
                           "max": [
