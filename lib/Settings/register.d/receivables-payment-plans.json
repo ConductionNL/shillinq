@@ -234,6 +234,19 @@
             "type": "string",
             "title": "Administration",
             "description": "The administration the plan belongs to."
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "draft",
+              "active",
+              "completed",
+              "broken",
+              "cancelled"
+            ],
+            "default": "draft",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
@@ -454,6 +467,18 @@
             "type": "string",
             "title": "Administration",
             "description": "The administration the plan belongs to."
+          },
+          "state": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "pending",
+              "due",
+              "paid",
+              "missed"
+            ],
+            "default": "pending",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
