@@ -108,6 +108,15 @@
             "example": "2026-12-31",
             "title": "End Date"
           },
+          "renewalDecisionDate": {
+            "type": "string",
+            "format": "date",
+            "readOnly": true,
+            "nullable": true,
+            "description": "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.",
+            "example": "2026-10-02",
+            "title": "Renewal Decision Date"
+          },
           "renewalTerms": {
             "type": "object",
             "description": "Embedded renewal terms (D3: not a separate schema). Drives the renewal-decision window and the renew transition.",
@@ -362,10 +371,32 @@
         },
         "x-openregister-calculations": {
           "renewalDecisionDate": {
-            "description": "Computed renewal/notice decision date: endDate minus renewalTerms.noticePeriodDays. Declared so the scheduled renewal notification rule and the repository 'decide by' column read one real field (no PHP recomputation service).",
-            "expression": "endDate - renewalTerms.noticePeriodDays days",
-            "target": "renewalDecisionDate",
-            "type": "date"
+            "materialise": true,
+            "targetField": "renewalDecisionDate",
+            "type": "string",
+            "format": "date",
+            "expression": {
+              "dateAdd": {
+                "date": {
+                  "prop": "endDate"
+                },
+                "amount": {
+                  "*": [
+                    {
+                      "coalesce": [
+                        {
+                          "prop": "renewalTerms.noticePeriodDays"
+                        },
+                        0
+                      ]
+                    },
+                    -1
+                  ]
+                },
+                "unit": "days"
+              }
+            },
+            "description": "Computed renewal/notice decision date: endDate minus renewalTerms.noticePeriodDays, so the scheduled renewal notification rule, the expiring transition and the repository 'decide by' column and Expiring soon filter read one real field (no PHP recomputation service). JSON-AST: dateAdd(endDate, -coalesce(noticePeriodDays, 0), days)."
           }
         },
         "x-openregister-lifecycle": {
