@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping multi administratie 
 
 ## Requirements
 
-@e2e exclude pure backend/schema: multi-administration setup — not browser-testable
 
 ### REQ-MA-001: Administratie-isolatie van alle financiële data
 
@@ -25,6 +24,7 @@ Geen enkele financiële entiteit mag zonder `administratie`-veld bestaan; querie
 respecteren altijd de actieve administratie-context.
 
 #### Scenario: User in context WERK-001 queries journaalposten
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een gebruiker met toegang tot administraties WERK-001 en BEHEER-001
 - **WHEN** deze in context WERK-001 een journaalpost-query doet (filter by
@@ -34,6 +34,7 @@ respecteren altijd de actieve administratie-context.
   user's accessible administraties.
 
 #### Scenario: Masked 404 on unauthorized administratie access
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een gebruiker zonder toegang tot administratie PRIVAAT-001
 - **WHEN** deze een ID van een journaalpost van PRIVAAT-001 probeert te benaderen
@@ -42,6 +43,7 @@ respecteren altijd de actieve administratie-context.
   administratie en data te maskeren).
 
 #### Scenario: Validation failure without administratie FK
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een poging een journaalpost te boeken zonder geldig `administratie`-veld
   (null, empty, or non-existent UUID)
@@ -57,6 +59,7 @@ Iedere administratie heeft een eigen chart-of-accounts en eigen boekjaar-cyclus,
 onafhankelijk van andere administraties.
 
 #### Scenario: Independent year-end closings
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administratie WERK-001 met boekjaar jan-dec en BEHEER-001 met afwijkend
   boekjaar jul-jun
@@ -67,6 +70,7 @@ onafhankelijk van andere administraties.
   per-administratie.
 
 #### Scenario: Schema validation per administratie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administratie A op chart-of-accounts "RGS 3.5" (Account 1000–9999) en
   administratie B op een custom schema (Account 1000–7999)
@@ -76,6 +80,7 @@ onafhankelijk van andere administraties.
   schema) with validation error.
 
 #### Scenario: Template-based administratie creation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een organisatie wil een nieuw rekeningschema toevoegen voor een nieuwe
   BV
@@ -93,6 +98,7 @@ Een gebruiker kan tot meerdere administraties toegang hebben met verschillende r
 per administratie. In-session switching is mogelijk zonder re-login.
 
 #### Scenario: Administratie-switcher UI available to multi-access user
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een controller met rol `controller` in WERK-001 en `inkijker` in
   BEHEER-001
@@ -102,6 +108,7 @@ per administratie. In-session switching is mogelijk zonder re-login.
   session context updates; all subsequent queries filter by new administratie.
 
 #### Scenario: Role-based access control per administratie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** dezelfde controller actief in WERK-001 met rol `controller`
 - **WHEN** deze een journaalpost wil boeken
@@ -111,6 +118,7 @@ per administratie. In-session switching is mogelijk zonder re-login.
   mag_journaalposten_boeken=false for role inkijker).
 
 #### Scenario: Bulk user assignment for accounting firm
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een accountantskantoor met 50 klanten
 - **WHEN** een nieuwe medewerker toegang krijgt tot 12 specifieke klanten
@@ -126,6 +134,7 @@ Een intercompany-boeking moet automatisch in beide administraties dezelfde mutat
 spiegelen.
 
 #### Scenario: Automatic mirrored posting on intercompany creation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administratie WERK boekt een management fee van 25.000 EUR aan BEHEER
   (journaalpost in WERK: Dr. 6300 / Cr. 2000)
@@ -136,6 +145,7 @@ spiegelen.
   both posts created with status `concept`.
 
 #### Scenario: Status tracking and reconciliation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** de tegenkant nog niet bevestigd is (status=`concept`)
 - **WHEN** één van de twee partijen de boeking wijzigt (amount, account)
@@ -154,6 +164,7 @@ Iedere dochteradministratie kan haar grootboekrekeningen mappen naar de
 moederrekeningen voor consolidatiedoeleinden, met eliminatie van intercompany-mutaties.
 
 #### Scenario: Account mapping for consolidation export
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een mapping waarin rekeningen 4310 en 4311 van WERK beide naar 4300 in
   BEHEER worden geconsolideerd (ConsolidatieMapping rule: 4310→4300, 4311→4300)
@@ -163,6 +174,7 @@ moederrekeningen voor consolidatiedoeleinden, met eliminatie van intercompany-mu
   geconsolideerde rapportage.
 
 #### Scenario: Intercompany elimination on consolidation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een intercompany-stroom van 25.000 EUR met `geconsolideerd_elimineren=true`
   (both income in BEHEER 8200 and expense in WERK 6300)
@@ -172,6 +184,7 @@ moederrekeningen voor consolidatiedoeleinden, met eliminatie van intercompany-mu
   `eliminatie_rekening`).
 
 #### Scenario: Multi-currency consolidation with FX reserve
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een dochter in vreemde valuta (USD met EUR-functionele valuta)
 - **WHEN** consolidatie wordt gegenereerd
@@ -188,6 +201,7 @@ Een vast actief, een contract of een werknemer moet van administratie A naar
 administratie B kunnen worden overgedragen met behoud van historie.
 
 #### Scenario: Fixed asset transfer with P&L impact
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een vast actief in WERK-001 met boekwaarde 87.000 EUR
 - **WHEN** deze wordt overgedragen aan WERK-002 met overdrachtswaarde 92.000 EUR
@@ -198,6 +212,7 @@ administratie B kunnen worden overgedragen met behoud van historie.
   grondslag (notariële akte) vastlegt.
 
 #### Scenario: Employee transfer with accrued reserves
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een werknemer wordt per 1 september overgedragen van WERK-001 naar
   WERK-002
@@ -209,6 +224,7 @@ administratie B kunnen worden overgedragen met behoud van historie.
   employee GL balances.
 
 #### Scenario: Migration rollback
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een migratie wordt geannuleerd voordat beide kanten zijn geboekt (status
   = voorbereid)
@@ -223,6 +239,7 @@ The system SHALL satisfy this requirement: Per-administratie backup en data-expo
 Iedere administratie moet onafhankelijk geback-upt en geëxporteerd kunnen worden.
 
 #### Scenario: Full administratie export in Auditfile XAF
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een accountant wil de jaarcijfers van klant WERK-001 over 2026 archiveren
 - **WHEN** deze een full-export aanvraagt (via UI or API: administratie-scoped)
@@ -231,6 +248,7 @@ Iedere administratie moet onafhankelijk geback-upt en geëxporteerd kunnen worde
   XAF-formaat; data isolation is enforced (no cross-administratie data in export).
 
 #### Scenario: Administratie archival and data retention
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een klant zegt het contract op
 - **WHEN** diens administratie wordt geëxporteerd en gearchiveerd
@@ -241,6 +259,7 @@ Iedere administratie moet onafhankelijk geback-upt en geëxporteerd kunnen worde
   fail.
 
 #### Scenario: Per-administratie incremental backup
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** backup-schema `dagelijks` voor administratie WERK-001
 - **WHEN** het backup-tijdvenster wordt bereikt
@@ -256,6 +275,7 @@ Administraties die fiscaal in één eenheid zitten moeten dit kunnen aanduiden v
 correcte BTW- en VPB-rapportage.
 
 #### Scenario: VPB fiscal unit consolidation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administraties WERK en BEHEER zitten in fiscale eenheid VPB (linked via
   Administratie.fiscale_eenheid_vpb = BEHEER-uuid)
@@ -265,6 +285,7 @@ correcte BTW- en VPB-rapportage.
   implement the consolidation logic.
 
 #### Scenario: BTW fiscal unit (no intercompany VAT)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administraties WERK en BEHEER in fiscale eenheid BTW (linked via
   Administratie.fiscale_eenheid_btw = BEHEER-uuid)
@@ -274,6 +295,7 @@ correcte BTW- en VPB-rapportage.
   BTW-aangifte wordt ingediend (logic deferred to `bookkeeping-vat-return` spec).
 
 #### Scenario: Fiscal unit change mid-year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een administratie verlaat de fiscale eenheid per 1 juli
 - **WHEN** de wijziging wordt geregistreerd (Administratie.fiscale_eenheid_vpb set
@@ -290,6 +312,7 @@ Audit-logs zijn per administratie, maar gebruikers met multi-administratie-toega
 kunnen cross-administratie rapportages opvragen.
 
 #### Scenario: Audit query filtered by active administratie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een audit-vraag "alle journaalposten geboekt door gebruiker X over Q1 2026"
 - **WHEN** deze in administratie WERK-001 wordt gesteld (filtered by
@@ -298,6 +321,7 @@ kunnen cross-administratie rapportages opvragen.
   are excluded even if user has access elsewhere.
 
 #### Scenario: Consolidated audit query for holding-controller
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** dezelfde vraag door een holding-controller met toegang tot WERK-001,
   WERK-002 en BEHEER-001
@@ -315,6 +339,7 @@ Het aanmaken van een nieuwe administratie moet binnen 5 minuten kunnen met sensi
 defaults via wizard.
 
 #### Scenario: KvK pre-fill on new administratie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een accountant maakt een nieuwe BV-administratie aan via wizard
 - **WHEN** deze KvK-nummer invult (e.g., "12345678")
@@ -323,6 +348,7 @@ defaults via wizard.
   adjusts as needed.
 
 #### Scenario: Template selection for boekklaar setup
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** de wizard biedt template-keuze (e.g. "BV met loonadministratie en BTW
   maandaangifte")
@@ -333,6 +359,7 @@ defaults via wizard.
   in ~3 minutes.
 
 #### Scenario: Holding-werkmij template chain
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een holding wordt aangemaakt met al een bestaande werkmaatschappij in het
   systeem
@@ -369,24 +396,28 @@ Per the REQ-MA-007 scenario the full export MUST be deliverable as a ZIP bundlin
 the XAF document plus the administration's attached NC-Files documents.
 
 #### Scenario: Full administration export produces a valid, namespaced XAF 3.2 file
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an accountant requests the full export of administration `WERK-001` for financial year 2026 (via UI or API, administration-scoped)
 - **WHEN** the XAF export runs
 - **THEN** it returns an XAF document under the `http://www.auditfiles.nl/XAF/3.2` namespace containing the `header`, `company`, `generalLedger`, `customersSuppliers`, and `transactions` blocks assembled from `WERK-001`'s `Account`, `Payee`/customer, `GLTransaction`, and `GLLine` data
 
 #### Scenario: XAF is not SAF-T
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **WHEN** the `xaf` export is generated
 - **THEN** it declares the Dutch XAF 3.2 namespace `http://www.auditfiles.nl/XAF/3.2`, NOT the OECD SAF-T namespace `urn:OECD:StandardAuditFile-Tax:2.00`
 - **AND** the pre-existing `SaftReportGenerator` remains available and unchanged as the separate OECD SAF-T surface
 
 #### Scenario: Administration data isolation in the export
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two administrations `WERK-001` and `WERK-002` with data in the same register
 - **WHEN** the XAF export runs for `WERK-001`
 - **THEN** every account, relation, and journal line in the file has `administrationId == WERK-001` and no `WERK-002` row appears
 
 #### Scenario: The exportScope descriptor resolves to real bytes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `AdministrationController::exportScope()` returns `{ format: 'xaf-3.2', ... }`
 - **WHEN** the streaming administration-export route for that scope is called
@@ -503,6 +534,7 @@ MUST NOT be overwritten, and the run SHALL record what it added, updated and
 skipped.
 
 #### Scenario: Version 2 adds an account to both clients
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN Bakkerij Jansen and Kapsalon Mooi follow Kantoor De Boer MKB and Kapsalon Mooi renamed 8050
 - WHEN the office saves version 2 with 4160 Scholingskosten

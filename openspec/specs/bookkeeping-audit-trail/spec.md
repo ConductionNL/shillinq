@@ -24,7 +24,6 @@ This specification defines the requirements for bookkeeping audit trail in the S
 
 ## Requirements
 
-@e2e exclude pure backend/data: audit hash chain, immutable log — not browser-testable
 
 ### Requirement: REQ-AT-001: Every bookkeeping register SHALL declare `x-openregister-audit: true`
 
@@ -47,6 +46,7 @@ No app-local audit table (`lib/Db/Audit*`, `lib/Service/Audit*`,
 anti-pattern list).
 
 #### Scenario: Every bookkeeping register carries the audit flag
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `lib/Settings/shillinq_register.json` is loaded
 - **WHEN** each of the 15 registers listed above is inspected
@@ -54,6 +54,7 @@ anti-pattern list).
   OR-canonical equivalent).
 
 #### Scenario: Reviewer confirms no app-local audit infrastructure
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/Audit*`, `lib/Service/Audit*`, or
@@ -72,6 +73,7 @@ timestamp. Hash-chain integrity is OR's responsibility; shillinq makes
 no additional assertions on the hash chain.
 
 #### Scenario: FiscalPeriod close transition produces an audit event
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** `FiscalPeriod` `2026-01` transitions from `open` to `closing`
 - **WHEN** the OR audit-log endpoint is queried for the period's UUID
@@ -79,6 +81,7 @@ no additional assertions on the hash chain.
   the actor's UUID, and a timestamp.
 
 #### Scenario: APInvoice `approved → posted` transition produces an audit event
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** `APInvoice` `INK-2026-0001` transitions from `approved` to
   `posted`
@@ -147,6 +150,7 @@ any code that deletes or purges audit trail records. The audit trail
 is read-only from shillinq's perspective.
 
 #### Scenario: Shillinq contains no audit purge route or service
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the shillinq codebase and `appinfo/routes.php`
 - **WHEN** scanned for route paths containing `/audit/purge`,

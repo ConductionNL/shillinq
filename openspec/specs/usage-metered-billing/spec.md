@@ -11,7 +11,6 @@ status: done
   pure `UsageRatingCalculator`, and a `usage` billing model on the existing
   `InvoiceGenerationService` pipeline (REQ-UMB-001..004).
 
-@e2e exclude pure backend/billing: meter rating and invoice-line generation are schema + service + pipeline behaviour exercised by PHPUnit (`tests/Unit/Service/UsageRatingCalculatorTest.php`, `tests/Unit/Service/MeteredInvoiceGenerationTest.php`) — not browser-testable.
 
 ## Purpose
 
@@ -35,6 +34,7 @@ and `ratingMethod` (`flat` | `graduated`), plus `unitPriceCents` (flat) or a
 null = unbounded), a `vatRate`, and an optional `glRevenueAccount`.
 
 #### Scenario: UsageRatePlan declares the pricing contract
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** `lib/Settings/register.d/usage-metered-billing.json`
 - **WHEN** the `UsageRatePlan` schema is inspected
 - **THEN** `resourceType`, `unit`, `ratingMethod`, `tiers` and `vatRate` are declared, and the seed `objects` include a graduated `api_calls` plan
@@ -49,11 +49,13 @@ all remaining volume. Tiers supplied out of order MUST be normalised ascending
 first.
 
 #### Scenario: Graduated tiers price each slice at its own rate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a plan with tiers `[{upTo:1000,5},{upTo:10000,3},{upTo:null,2}]`
 - **WHEN** a quantity of 12500 is rated
 - **THEN** the cost is `1000x5 + 9000x3 + 2500x2 = 37000` cents
 
 #### Scenario: Flat rating multiplies quantity by unit price
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a plan with `ratingMethod: "flat"` and `unitPriceCents: 5`
 - **WHEN** a quantity of 100 is rated
 - **THEN** the cost is 500 cents
@@ -70,6 +72,7 @@ persistence path every other billing model uses — no separate invoicing code
 path.
 
 #### Scenario: A metered reading rates and lands on a drafted invoice
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a 12500-call `MeterReading` linked to the graduated `api_calls` plan
 - **WHEN** `draftInvoice()` is called with `billingModel: "usage"`
 - **THEN** exactly one `BillableInvoiceLine` of `sourceType: "usage"` is persisted with `costAmount` €370.00 and `vatAmount` €77.70, and the `BillableInvoice.netAmount` is €370.00
@@ -81,6 +84,7 @@ invoiced` (with an `invoiceId` set on the `invoiced` state) so a reading is
 never double-billed.
 
 #### Scenario: MeterReading lifecycle is declared
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** the `MeterReading` schema
 - **WHEN** its `x-openregister-lifecycle` is inspected
 - **THEN** it declares states `unrated`, `rated` and `invoiced` on the `status` field

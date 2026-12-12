@@ -20,7 +20,6 @@ This specification defines the requirements for bookkeeping continuous close in 
 
 ## Requirements
 
-@e2e exclude pure backend: soft-close flux logic — not browser-testable
 
 ### Requirement: REQ-CLS-001: Period lifecycle SHALL enforce stage transitions and posting restrictions per stage
 
@@ -38,6 +37,7 @@ in hard-closed, audited, or locked stages unless actor has
 override privilege.
 
 #### Scenario: Soft-closed period rejects regular posting, allows accrual reversal
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period March is soft-closed as of 17 March
 - **WHEN** a user attempts to post a regular GL transaction dated 18 March
@@ -45,6 +45,7 @@ override privilege.
 - **AND** a user with accrual-reversal privilege attempting to reverse the rent accrual MUST succeed
 
 #### Scenario: Hard-closed period rejects posting unless override
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period March is hard-closed on 4 April
 - **WHEN** a user attempts to post an invoice dated 29 March
@@ -52,6 +53,7 @@ override privilege.
 - **AND** if a controller overrides and posts to March, the posting MUST be flagged as a "post-close exception" for audit trail
 
 #### Scenario: Locked period allows no posting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period March is locked (year-end sign-off)
 - **WHEN** any user attempts to post any transaction
@@ -76,6 +78,7 @@ soft-close completes but flux analysis runs on-demand during
 business hours (separate, non-blocking).
 
 #### Scenario: Soft-close job runs 17 March; posts pro-rata accruals
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administratie NL-001, period March, 17 days elapsed
 - **WHEN** soft-close job runs at 00:30 on 17 March
@@ -89,6 +92,7 @@ business hours (separate, non-blocking).
 - **AND** period is marked soft-closed with timestamp 06:45
 
 #### Scenario: Soft-close job fails on FX revaluation; alert routed to CFO
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** administratie has 5 open FX positions
 - **WHEN** soft-close job runs and treasury module returns HTTP 500
@@ -119,6 +123,7 @@ Reversals MUST be posted with contra-entry type (reversing entry)
 per IAS 8.
 
 #### Scenario: Fixed-amount rent accrual; daily execution; reverse 1st-of-month
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** rule: rent accrual, EUR 12,000/month to 4001-rent contra 2100-accrued-rent
 - **WHEN** soft-close job runs 17 March
@@ -127,6 +132,7 @@ per IAS 8.
 - **AND** when 1 April arrives, the reversing entry MUST post automatically
 
 #### Scenario: Percentage-of-revenue utilities; reverse on invoice receipt
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** rule: utilities, 3% of month-to-date revenue
 - **WHEN** soft-close runs 17 March and MTD revenue = EUR 450,000
@@ -135,6 +141,7 @@ per IAS 8.
 - **AND** when utilities invoice posts, system MUST auto-match + post reversal
 
 #### Scenario: Contract-lookup interest; daily execution; straight-line
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** rule: interest, 5% annual on EUR 100,000 loan, 365-day year
 - **WHEN** soft-close runs daily
@@ -172,6 +179,7 @@ Each task definition MUST carry:
 - SLA breach: if completion > dueBefore, escalate to period owner
 
 #### Scenario: Period opens; checklist is auto-instantiated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** period April opens
 - **WHEN** period transitions to "open" state
@@ -179,6 +187,7 @@ Each task definition MUST carry:
 - **AND** all tasks MUST be in "pending" state with their template owners assigned
 
 #### Scenario: Task dependency enforced
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** "Period reconciled" task depends on "Bank rec completed"
 - **WHEN** a user marks "Period reconciled" as done
@@ -186,6 +195,7 @@ Each task definition MUST carry:
 - **AND** if not done, MUST refuse with error "Prerequisite task 'Bank rec completed' not yet done"
 
 #### Scenario: SLA escalation on overdue task
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** "Flux analysis reviewed" task due before end-of-period+5 = 5 April
 - **WHEN** 6 April arrives and task is still pending
@@ -212,6 +222,7 @@ Materiality thresholds per `MaterialityPolicy` register:
 - Special lower thresholds for cash + tax + revenue
 
 #### Scenario: COGS variance +180K vs budget (15% adverse); auto-explain volume/price/mix/FX
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** COGS budget EUR 1.2M; actual EUR 1.38M; variance +EUR 180K / +15%
 - **WHEN** flux analysis runs
@@ -224,6 +235,7 @@ Materiality thresholds per `MaterialityPolicy` register:
 - **AND** mark variance as "explained" if all components below materiality threshold
 
 #### Scenario: Cash variance +EUR 50K; immaterial
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** cash account threshold: EUR 100 absolute or 0.5% of balance
 - **WHEN** cash balance variance = +EUR 50K but balance = EUR 10M
@@ -231,6 +243,7 @@ Materiality thresholds per `MaterialityPolicy` register:
 - **AND** variance marked "immaterial" per tie-break rule (max of absolute/percentage)
 
 #### Scenario: Tax provision variance +EUR 500; highly-material
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** tax account threshold: EUR 50 absolute or 0.1% of balance
 - **WHEN** tax provision variance = +EUR 500
@@ -264,6 +277,7 @@ For each `FluxItem` classified as "material" or above:
      - Include "unexplained flux item" in close-quality KPIs
 
 #### Scenario: Salaries variance +12% explained by 4 new hires in March
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** salaries budget EUR 50K; actual EUR 56K; variance +EUR 6K / +12%
 - **WHEN** flux analysis decomposes variance
@@ -272,6 +286,7 @@ For each `FluxItem` classified as "material" or above:
 - **AND** mark as "auto-explained"; no owner escalation
 
 #### Scenario: Freight variance +EUR 8K; 50% explained by volume; 50% unexplained
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** freight budget EUR 20K; actual EUR 28K; variance +EUR 8K
 - **WHEN** auto-explanation decomposes: volume +50% = +EUR 4K; remainder +EUR 4K unattributed
@@ -293,6 +308,7 @@ or unexplained), the system MUST generate a `FluxNarrative` that:
 5. Exportable formats: PDF (1-page summary + detail), Markdown (for wiki/email), JSON (for board-pack embedding)
 
 #### Scenario: Flux narrative for March 2026; 5 material items
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 | Account | Budget | Actual | Variance | Explanation |
 |---|---|---|---|---|
@@ -338,6 +354,7 @@ The system MUST collect and publish `CloseMetrics` per administratie, tracked ov
 Trend over 12 months; dashboard to be implemented separately.
 
 #### Scenario: Close quality report for January 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - Time-to-close: 4 days (2 days faster than prior year)
 - Post-close adjustments: 2 entries (EUR 8K)
@@ -360,6 +377,7 @@ posting, and generated JournalEntry MUST carry:
 - Reversal/correction workflow: original entry preserved; reversal posted as separate entry with audit link
 
 #### Scenario: Automated accrual posting is auditable and reversible
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a soft-close run posts an automated accrual via `SoftCloseExecutor`
 - **WHEN** an auditor inspects the resulting `AutoAccrualPosting`

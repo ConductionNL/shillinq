@@ -13,7 +13,6 @@ status: done
 
 This specification defines the requirements for bookkeeping cost centers dimensions in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: dimension registers, allocation rules and roll-up aggregation are schema + OR-relation-engine behaviour — not browser-testable
 
 ## Requirements
 
@@ -32,6 +31,7 @@ PHP layer (per ADR-022 — consume OR's register abstraction rather
 than write a parallel dimension table).
 
 #### Scenario: Reviewer confirms no parallel dimension table
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -68,6 +68,7 @@ distinction is semantic (per Dutch GAAP and accounting practice)
 and surfaces in the UI labels.
 
 #### Scenario: A cost-center hierarchy resolves via OR's relation engine
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** cost-center `KC-100 Sales` and child `KC-110 Sales NL`
 - **WHEN** the child's `parentCode` is set to `KC-100`
@@ -95,12 +96,14 @@ register). Validation is declared via OR's relation engine, not
 written in PHP.
 
 #### Scenario: A line referencing a non-existent custom dimension key fails validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no `Campaign` register is registered
 - **WHEN** a `GLLine` is saved with `dimensions: {"campaign": "SUMMER2026"}`
 - **THEN** the save MUST fail with an "unknown dimension key" error.
 
 #### Scenario: A line referencing a missing dimension value fails validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `Campaign` register is registered but contains no
   record with `code: "SUMMER2026"`
@@ -134,6 +137,7 @@ an OR `ScheduledWorkflow` evaluates the rule on its cadence (per
 ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
 
 #### Scenario: Reviewer confirms no allocation service
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -142,6 +146,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   declared.
 
 #### Scenario: A fixed-percentage rule fails validation when targets do not sum to 100
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `AllocationRule` schema
 - **WHEN** a rule is saved with `driver: fixed-percentage` and
@@ -150,6 +155,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   error.
 
 #### Scenario: A per-posting rule splits a line on post
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an active `AllocationRule` matching source account
   `4900` with `driver: fixed-percentage`, targets
@@ -181,6 +187,7 @@ No PHP `SegmentReportService.getByDimension()` aggregates from
 ledger lines — the aggregation is declarative.
 
 #### Scenario: Aggregation rolls dimension amounts up to a parent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** posted lines tagged `KC-110 Sales NL` and `KC-120 Sales BE`
   (both children of `KC-100 Sales`)
@@ -200,6 +207,7 @@ page. All pages MUST be rendered by the generic
 components — no bespoke Vue files (per ADR-024 Tier-4).
 
 #### Scenario: A newly registered custom dimension appears in the nav after manifest reload
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the operator adds a `Campaign` dimension register and
   a corresponding manifest entry
@@ -219,6 +227,7 @@ per fiscal year. This requirement names a downstream dependency;
 it does not require any WBSO code in this capability.
 
 #### Scenario: A WBSO-style projection query works without changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a hypothetical `TimeEntry` register tagged by
   `projectCode`
@@ -252,12 +261,14 @@ on the posting date. The refusal SHALL name the restriction's reason.
 
 
 #### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the active restriction for 4600, KP-100 and P-2026-014
 - WHEN a bookkeeper posts a journal entry with a line on 4600 for cost centre KP-100 and project P-2026-014
 - THEN the post is refused with the reason "Sportakkoord-subsidies lopen via Sociaal Domein, niet via bestuursondersteuning"
 
 #### Scenario: The same line on the allowed cost centre posts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same restriction
 - WHEN the line is on cost centre KP-300 Sociaal Domein
@@ -269,6 +280,7 @@ on the posting date. The refusal SHALL name the restriction's reason.
 to minus `amount` for a debit line.
 
 #### Scenario: A cost line is negative
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 
 - GIVEN a posted debit line of EUR 3,000 on 4100 Huisvesting
@@ -283,6 +295,7 @@ its lines and the lines of the transaction it reverses SHALL stop counting.
 Segment aggregations MUST include only lines of class `pnl` that count.
 
 #### Scenario: A bank line and a draft are left out
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 
 - GIVEN posted lines for KP-300 of EUR 40,000 credit on 8200, EUR 25,000 debit on 4000, EUR 3,000 debit on 4100 and EUR 40,000 debit on bank account 1100, and a draft line of EUR 5,000 debit on 4000

@@ -23,7 +23,6 @@ This specification defines the requirements for bookkeeping accounts receivable 
 
 ## Requirements
 
-@e2e exclude pure backend/schema: AR register declarations, schema constraints, dunning logic — not browser-testable
 
 ### REQ-AR-001: The system SHALL store customer masters, AR invoices, and dunning records as OpenRegister-managed registers
 
@@ -33,6 +32,7 @@ classes, no custom DB tables, no app-local dunning tables (per ADR-022
 anti-pattern list). OR's generic CRUD HTTP surface exposes all three.
 
 #### Scenario: Reviewer confirms no parallel AR storage
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `ar_invoice`,
@@ -61,6 +61,7 @@ The system SHALL satisfy this requirement: The `CustomerMaster` schema SHALL dec
 | `ublDebtorRef` | string | No | UBL 2.1 AccountingCustomerParty ID (declared for T4 Peppol outbound) |
 
 #### Scenario: Schema validator accepts a minimal CustomerMaster
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `CustomerMaster` schema is loaded
 - **WHEN** an object `{customerId: "DEB-0001", legalName: "Klant B.V.", email: "facturen@klant.nl", administrationId: "adm-1", lifecycleState: "active"}` is validated
@@ -89,6 +90,7 @@ The system SHALL satisfy this requirement: The `ARInvoice` schema SHALL declare 
 | `ublRef` | string | No | UBL 2.1 document reference (declared for T4 Peppol BIS 3.0 outbound) |
 
 #### Scenario: Schema validator accepts a minimal ARInvoice
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `ARInvoice` schema
 - **WHEN** an object with required fields and `lifecycleState: "draft"` is validated
@@ -119,6 +121,7 @@ auto-transition MAY be deferred to manual operator action with a
 visual indicator only.
 
 #### Scenario: Issuing an AR invoice materialises a GL transaction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `ARInvoice` `2026-0042` in state `draft`, `grossAmount: 1210`,
   `customerId: "DEB-0001"`, `periodId: "2026-01"`
@@ -128,6 +131,7 @@ visual indicator only.
   EUR 1.210; **AND** `ARInvoice.glTransactionId` MUST be set.
 
 #### Scenario: Written-off invoice posts a compensating GL entry
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `ARInvoice` in state `overdue` with outstanding balance
   EUR 500
@@ -161,6 +165,7 @@ given invoice and writes `DunningRecord` objects declaratively. The
 guard is removed when OR's extension lands; the spec is shape-neutral.
 
 #### Scenario: Overdue invoice triggers dunning at configured cadence
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `ARInvoice` `2026-0042` in state `overdue` with due date
   14 days ago and `CustomerMaster.dunningPolicyRef` pointing to a
@@ -171,6 +176,7 @@ guard is removed when OR's extension lands; the spec is shape-neutral.
   notification abstraction.
 
 #### Scenario: Reviewer confirms no app-local dunning table
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `dunning_*`
@@ -190,6 +196,7 @@ records for the customer — NOT as a PHP service. If `creditLimit`
 is null or 0, the check is skipped.
 
 #### Scenario: Invoice issuance blocked when credit limit would be exceeded
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `CustomerMaster` `DEB-0001` with `creditLimit: 5000`
 - **AND** outstanding AR balance (sum of `issued` + `overdue` invoices)
@@ -215,6 +222,7 @@ The system SHALL satisfy this requirement: The `DunningRecord` schema SHALL decl
 | `status` | enum | Yes | One of `pending`, `sent`, `responded`, `escalated`, `withdrawn` |
 
 #### Scenario: Schema validator accepts a minimal DunningRecord
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `DunningRecord` schema
 - **WHEN** an object with required fields is validated
@@ -230,6 +238,7 @@ Per ADR-031, the AR aging report MUST be declared as an
 (`paid`, `written-off`) are included.
 
 #### Scenario: AR aging shows outstanding invoices per customer per bucket
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** 2 outstanding invoices for customer `DEB-0001`: one 15
   days overdue (EUR 1.000) and one 50 days overdue (EUR 2.000)
@@ -246,6 +255,7 @@ MUST NOT be implemented in T2 — it is explicitly deferred to T4.
 The spec is shape-neutral for which format T4 selects.
 
 #### Scenario: UBL ref field exists but is unused in T2
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `ARInvoice` in state `issued`
 - **WHEN** the object is inspected
@@ -266,6 +276,7 @@ The spec is shape-neutral for which format T4 selects.
 No bespoke Vue components are authored (per ADR-024).
 
 #### Scenario: AR manifest entries exist and validate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `src/manifest.json` is loaded
 - **WHEN** `node tests/validate-manifest.js` is run
@@ -304,6 +315,7 @@ The delivery sub-lifecycle MUST NOT alter the accounting `lifecycleState`
 `deliveryStatus`.
 
 #### Scenario: Schema validator accepts an ARInvoice with a delivery status
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN the `ARInvoice` schema after this delta
 - WHEN an object with required AR fields plus `deliveryStatus: "queued"`,
@@ -311,12 +323,14 @@ The delivery sub-lifecycle MUST NOT alter the accounting `lifecycleState`
 - THEN validation MUST pass
 
 #### Scenario: Existing invoices remain valid without the new field
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a pre-existing `ARInvoice` object with no `deliveryStatus`
 - WHEN it is loaded and re-validated
 - THEN validation MUST pass and `deliveryStatus` MUST be treated as `not-sent`
 
 #### Scenario: Delivery sub-lifecycle is independent of accounting state
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN an `ARInvoice` in `lifecycleState: paid` and `deliveryStatus: sent`
 - WHEN a delivery-status event advances `deliveryStatus` to `delivered`
@@ -377,6 +391,7 @@ deducted it.
 
 
 #### Scenario: A second final invoice tries the same deduction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the down payment deducted on issued invoice 2026-0587
 - WHEN a bookkeeper issues another draft that also deducts it
@@ -400,9 +415,9 @@ The UBL of a down-payment invoice SHALL carry invoice type code 386, and the UBL
 of a final invoice SHALL carry the deduction lines as negative lines at their
 VAT category and rate and a billing reference to each down-payment invoice.
 
-@e2e exclude the UBL document is rendered server side, asserted by ArInvoiceUblMapperTest::testAFinalInvoiceCarriesTheDeductionAndTheBillingReference
 
 #### Scenario: A municipality receives the final invoice over Peppol
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a final invoice to Gemeente Voorbeeld deducting one down payment
 - WHEN it is sent as an e-invoice
@@ -476,6 +491,7 @@ carries `sending.sentAt` SHALL be skipped unless the user asked to resend.
 - AND the batch result lists the already-sent invoice as skipped
 
 #### Scenario: The same batch is not sent twice
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a send batch that finished
 - WHEN the bookkeeper selects the same invoices and chooses Send selected without resend
@@ -491,6 +507,7 @@ batch and customer, each invoice's due date SHALL follow that customer's
 send the created invoices in the same action.
 
 #### Scenario: A consultancy bills its maintenance contract to three customers
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a bookkeeper who selects Bakkerij De Korenaar B.V. (14 days), Gemeente Voorbeeld (30 days) and Stichting Buurthuis De Linde (21 days) and one line Onderhoudscontract oktober 2026 of EUR 250 excl. 21 percent VAT dated 2026-10-01
 - WHEN they create the batch with issue and send
@@ -498,6 +515,7 @@ send the created invoices in the same action.
 - AND each is sent according to its customer's delivery method
 
 #### Scenario: A retried batch writes nothing twice
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a batch create that wrote invoices for two of three customers before the connection dropped
 - WHEN the same batch is submitted again
@@ -579,6 +597,7 @@ when none matches. A consumer order SHALL be booked on the channel's collective
 debtor with the buyer's name and address on the invoice.
 
 #### Scenario: A returning business buyer is recognised
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN customer Lunchroom De Theepot with VAT id NL000099997B57
 - WHEN an order arrives from a business buyer with that VAT id
@@ -594,6 +613,7 @@ whose route cannot be determined MUST be refused, not invoiced at the Dutch
 rate.
 
 #### Scenario: A consumer in Belgium
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN order 100232 from a consumer in Antwerpen with prices including VAT
 - WHEN the order is invoiced
