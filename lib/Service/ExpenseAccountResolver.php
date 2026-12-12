@@ -212,7 +212,11 @@ final class ExpenseAccountResolver {
 			return $this->missing(reason: "The claim belongs to no administration, so it has no {$purpose} account.");
 		}
 
-		$administration = ObjectIdentifier::findOne(scoped: $this->scoped(schema: 'Administration'), id: $administrationId, fallbackProperty: 'administrationCode');
+		$administration = ObjectIdentifier::findOne(
+			scoped: $this->scoped(schema: 'Administration'),
+			id: $administrationId,
+			fallbackProperty: 'administrationCode'
+		);
 		if ($administration === null) {
 			return $this->missing(reason: "The administration '{$administrationId}' does not exist, so it has no {$purpose} account.");
 		}
