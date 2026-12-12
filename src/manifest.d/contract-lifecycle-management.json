@@ -63,16 +63,14 @@
 					{"key": "counterpartyReference", "label": "Counterparty"},
 					{"key": "costCenter", "label": "Cost center"}
 				],
-				"smartFilters": [
+				"quickFilters": [
+					{"label": "All", "filter": {}, "default": true},
 					{
-						"id": "expiringSoon",
 						"label": "Expiring soon",
-						"description": "Default smart filter showing contracts inside the renewal-decision window: status active or expiring, and a renewalDecisionDate within 30 days or already past.",
+						"_note": "Contracts inside the renewal-decision window: status active or expiring, and a renewalDecisionDate within 30 days or already past (REQ-CLM-008).",
 						"filter": {
-							"all": [
-								{"field": "status", "operator": "in", "values": ["active", "expiring"]},
-								{"field": "renewalDecisionDate", "operator": "withinDays", "value": 30}
-							]
+							"status": ["active", "expiring"],
+							"renewalDecisionDate": {"lte": "@today+30d"}
 						}
 					}
 				],
