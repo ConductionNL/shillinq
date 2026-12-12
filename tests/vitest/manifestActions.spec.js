@@ -53,6 +53,17 @@ vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
 // list is read from its computed properties, never rendered.
 vi.mock('@nextcloud/vue/components/NcLoadingIcon', () => ({ default: {} }))
 vi.mock('@nextcloud/vue/components/NcButton', () => ({ default: {} }))
+// CnPageRenderer imports CnActionButtons (NcButton/NcActionLink and their
+// stylesheets) and preloadWidgetRenderers since nextcloud-vue 2.312.0-dev.125;
+// the dispatch lookup never renders or preloads.
+vi.mock(
+	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnActionButtons/CnActionButtons.vue.js',
+	() => ({ default: {} }),
+)
+vi.mock(
+	'../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/preloadWidgetRenderers.js',
+	() => ({ pageWidgetDefs: () => [], preloadWidgetRenderers: () => Promise.resolve() }),
+)
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',
 	() => ({ default: {} }),
