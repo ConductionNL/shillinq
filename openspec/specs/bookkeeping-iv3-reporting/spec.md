@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping iv3 reporting in the
 
 ## Requirements
 
-@e2e exclude unbuilt UI: IV3 reporting pages not yet implemented
 
 
 ### Requirement: REQ-IV3-001: The system SHALL produce a quarterly Informatie voor Derden (IV3) export to CBS for municipal administrations
@@ -240,21 +239,18 @@ For a quarter the Iv3 report SHALL show, per taakveld, the cost of the hours boo
 - WHEN the controller opens the Iv3 report for Q3
 - THEN the case cost section shows one row 6.71 with 2 cases and EUR 1,500.00
 - AND the CSV holds the same row
-- @e2e exclude report arithmetic, asserted by PHPUnit; the page is covered by the live task
 
 #### Scenario: An unpriced hour withholds the cost, not the case
 
 - GIVEN a case on `8.3` with hours by a person who has no cost rate
 - WHEN the Iv3 report for the quarter is generated
 - THEN the case is listed as incomplete with its hours and adds nothing to the 8.3 cost
-- @e2e exclude aggregation policy, asserted by PHPUnit
 
 #### Scenario: Case costs do not change the ledger totals
 
 - GIVEN a quarter with GL lines and case costs
 - WHEN the report is generated with and without the dossiq source
 - THEN the GL lasten and baten per taakveld are identical
-- @e2e exclude report arithmetic, asserted by PHPUnit
 
 ### Requirement: A cost source is configuration and an absent app is shown, not zero (REQ-IV3-011)
 
@@ -265,7 +261,6 @@ A cost source SHALL be declared as configuration: the app, register and schema o
 - GIVEN Shillinq without dossiq
 - WHEN the controller opens the Iv3 report
 - THEN the case cost section says "Zaakkosten per taakveld komen uit Dossiq. Dossiq is niet geïnstalleerd." and shows no amount
-- @e2e exclude degraded state, asserted by PHPUnit and the live task
 
 ### Requirement: The same case cost source is grouped per case type per period (REQ-IV3-012)
 
@@ -277,25 +272,21 @@ Shillinq SHALL offer a report "Zaakkosten per zaaktype" that groups the cost of 
 - WHEN the controller opens "Zaakkosten per zaaktype" for Q3
 - THEN the report shows a row "Omgevingsvergunning" with 2 cases and EUR 1,250.00 and a row "Bezwaar" with 1 case and EUR 400.00
 - AND the total of EUR 1,650.00 equals the total of the case cost section of the Iv3 report for Q3
-- @e2e exclude report arithmetic, asserted by PHPUnit; the page is covered by the live task
 
 #### Scenario: A case with an incomplete cost is listed, not summed
 
 - GIVEN in Q3 a case of type "Bezwaar" with hours by a person who has no cost rate, next to a case of the same type costing EUR 400.00
 - WHEN the report for Q3 is generated
 - THEN the row "Bezwaar" shows EUR 400.00, counts the hours of both cases and lists the first case as incomplete
-- @e2e exclude aggregation policy, asserted by PHPUnit
 
 #### Scenario: A missing app is named, not shown as zero
 
 - GIVEN Shillinq without dossiq, or without humaniq
 - WHEN the controller opens "Zaakkosten per zaaktype"
 - THEN the report says "Zaakkosten per zaaktype komen uit Dossiq. Dossiq is niet geïnstalleerd." or "Uren komen uit Humaniq. Humaniq is niet geïnstalleerd." and shows no amount, not EUR 0.00
-- @e2e exclude degraded state, asserted by PHPUnit and the live task
 
 #### Scenario: The grouping exports to CSV
 
 - GIVEN the report for Q3 with the rows "Omgevingsvergunning" and "Bezwaar" and one incomplete case
 - WHEN the controller exports it to CSV
 - THEN the CSV holds one line per case type with period, type, number of cases, hours, cost and number of incomplete cases, and the same totals as the page
-- @e2e exclude export format, asserted by PHPUnit

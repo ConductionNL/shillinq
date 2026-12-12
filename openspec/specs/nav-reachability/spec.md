@@ -41,7 +41,6 @@ any other approximation of the merge semantics.
   with a non-zero code
 - **THEN** the check does NOT attempt any structural-lint or re-implemented
   fallback
-- @e2e exclude verified by code inspection of `resolveBuildManifestModule()`'s candidate-list + `process.exit(1)` fail-closed path in `tests/validate-nav-reachability.js`, a Node-level branch, not a browser flow
 
 ### Requirement: REQ-NAVR-002 — Reachability MUST be computed by the defined menu-plus-link-field relation
 
@@ -61,7 +60,6 @@ NOT be treated as page links.
   "Dashboard"` and a page with `id: "Dashboard"`
 - **WHEN** reachability is computed
 - **THEN** `Dashboard` is in the reachable set
-- @e2e exclude verified by the `computeReachable()` unit tests in `tests/vitest/validateNavReachability.spec.js` and by the CLI's own run against the real 595-page manifest; a pure-function check, not a browser flow
 
 #### Scenario: A detail page reachable via its index's `detailRoute`
 
@@ -70,7 +68,6 @@ NOT be treated as page links.
 - **WHEN** reachability is computed
 - **THEN** `InvoiceDetail` is in the reachable set even though no menu node
   names it directly
-- @e2e exclude verified by the LINK_FIELDS transitive-closure logic in `computeReachable()`, exercised against the real manifest's `detailRoute` chains; a pure-function check, not a browser flow
 
 #### Scenario: An index page reachable via its detail's `indexRoute`
 
@@ -78,7 +75,6 @@ NOT be treated as page links.
   `config.indexRoute` is `Foo`
 - **WHEN** reachability is computed
 - **THEN** `Foo` is in the reachable set
-- @e2e exclude verified by the LINK_FIELDS transitive-closure logic in `computeReachable()`, exercised against the real manifest's `indexRoute` chains; a pure-function check, not a browser flow
 
 #### Scenario: A page with no menu entry and no inbound link is orphaned
 
@@ -86,7 +82,6 @@ NOT be treated as page links.
   any depth, and no other page's `config` names `Ghost` in any link field
 - **WHEN** reachability is computed
 - **THEN** `Ghost` appears in the orphan list
-- @e2e exclude verified directly by the `Ghost` fixture assertion in `tests/vitest/validateNavReachability.spec.js`; a node-level fixture test, not a browser flow
 
 ### Requirement: REQ-NAVR-003 — A checked-in, reason-bearing ratchet baseline MUST gate only NEW orphans
 
@@ -106,7 +101,6 @@ justified exception — not a bulk suppression of a fresh regression.
   `tests/nav-reachability-baseline.json` with a non-empty reason
 - **WHEN** the check runs
 - **THEN** the check exits 0 for this id's contribution to the result
-- @e2e exclude verified by the `diffBaseline` unit test in `tests/vitest/validateNavReachability.spec.js` and by the real `npm run check:nav-reachability` PASS run against the 40-entry baseline; a node-level check, not a browser flow
 
 #### Scenario: A new orphan not in the baseline fails the build
 
@@ -125,7 +119,6 @@ justified exception — not a bulk suppression of a fresh regression.
 - **THEN** the check prints a warning naming `NowReachable` as a stale
   baseline entry
 - **THEN** this warning alone does not cause a non-zero exit
-- @e2e exclude verified by the `diffBaseline` unit test and by a live control run (added a fake exception for reachable page `Dashboard`, confirmed WARN + exit 0, then restored); a node-level check, not a browser flow
 
 ### Requirement: REQ-NAVR-004 — Failure output MUST name the orphaned page id and attribute the cause to a menu-layout stage
 
@@ -153,7 +146,6 @@ The reported cause MUST be one of: no menu entry in any base/fragment
 - **WHEN** the check runs and finds `NeverLinked` newly orphaned
 - **THEN** the failure output attributes the cause as "no menu entry in any
   base/fragment `menu[]`", not to `relocations`/`removals`/`settingsSection`
-- @e2e exclude verified by the `attributeCause` unit test asserting the `Ghost` fixture page is attributed `'no menu entry in any base/fragment menu[]'`, not `'removals'`; a node-level check, not a browser flow
 
 ### Requirement: REQ-NAVR-005 — A negative-fixture test MUST prove the check can fail
 
@@ -207,7 +199,6 @@ it in CI the same way those siblings run.
   inspected
 - **THEN** it includes `"check:nav-reachability"` alongside the existing
   manifest-related legs
-- @e2e exclude verified by inspecting `.github/workflows/code-quality.yml`'s `frontend-checks` array and parsing the YAML; a workflow-config check, not a browser flow
 
 ### Requirement: REQ-NAVR-007 — Non-goals
 
@@ -225,4 +216,3 @@ crossref` (gate 30). This gate is additive and app-local; it complements gate
   `src/menu-layout.json` are unchanged
 - **THEN** only `tests/`, `package.json`, and `.github/workflows/code-
   quality.yml` are touched
-- @e2e exclude verified by `git status`/`git diff` on `src/manifest.json`, `src/manifest.d/*.json`, and `src/menu-layout.json` showing no changes; a diff-inspection check, not a browser flow

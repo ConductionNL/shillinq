@@ -287,7 +287,6 @@ survive that consolidation:
   re-pointing ONE file; kind-keyed consumers (pipelinq, the OR resolver, the
   handoff engine) MUST require no change.
 
-@e2e exclude structural/architectural constraint on config placement; asserted by grep-style checks in verification, not a runtime UI flow
 
 #### Scenario: Consolidation re-points the marker, consumers unchanged
 

@@ -201,7 +201,6 @@ cluster.
 - **GIVEN** the effective manifest built by the shared `buildManifest` pipeline
 - **WHEN** this change is applied
 - **THEN** `manifest.menu.length` SHALL be unchanged and the new page SHALL appear as a child of `ReportingCompliance`
-- @e2e exclude a property of the BUILT manifest, not of a browser session: the effective manifest is assembled by `@conduction/nextcloud-vue`'s `buildManifest(base, fragments, menuLayout)` and the count is asserted by `tests/validate-nav-reachability.js`, which runs that exact pipeline (51 top-level entries before and after). A Playwright spec could only observe the entries the nav happens to render, which is a weaker statement, and would pass against a stale bundle.
 
 ### Requirement: REQ-SPA-007 — A spend view that did not answer SHALL be rendered as unavailable, never as a zero
 
@@ -249,4 +248,3 @@ caller belongs to no administration rather than rendering four empty views.
 - **GIVEN** the context endpoint returns no administrations
 - **WHEN** the page loads
 - **THEN** it SHALL say the caller is a member of no administration, and SHALL NOT issue a spend request or render any figure
-- @e2e exclude reachable only by stripping every `AdministrationMembership` from the signed-in user, which is shared state that every other spec in `tests/e2e/` reads — the state discipline that lets this suite run at `workers: 1`. Enforced instead by `tests/vitest/spendAnalyticsPanel.spec.js`'s "no administration leaves the panel in its 'none' state and dispatches no spend request", which asserts both halves (the state AND that no `/analytics/spend` request is issued) and was proven to fail when the guard is removed.

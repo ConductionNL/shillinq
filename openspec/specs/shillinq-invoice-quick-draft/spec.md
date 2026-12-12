@@ -105,7 +105,6 @@ times unit price, rounded to cents), `vatRate` and `vatCategory` (`S` above zero
 - WHEN the payload is built
 - THEN `invoiceLines` holds one line with `lineId` "1", `itemName` "Consulting", `netPrice` 100, `netAmount` 200, `vatRate` 21, `vatCategory` S and `unitCode` C62
 - AND the payload has no `lines` key, and the totals are net 200, VAT 42, gross 242
-- @e2e exclude payload builder; covered by `tests/vitest/invoiceQuickDraft.spec.js` "builds a draft ARInvoice whose lines are the declared invoiceLines"
 
 ### Requirement: REQ-IQD-007: The quick draft SHALL write only declared fields, its reference and line account included
 
@@ -120,7 +119,6 @@ ARInvoice SHALL declare `customerReference` and a `glAccount` on each
 - WHEN the payload is built
 - THEN `customerReference` is `PO-42`, each line's `glAccount` is `8000`
 - AND every key is declared on the effective ARInvoice register
-- @e2e exclude payload builder; covered by `tests/vitest/invoiceQuickDraft.spec.js`
 
 ### Requirement: REQ-IQD-008: Quick drafts saved before ARInvoice 0.16.0 SHALL get their reference and line accounts from their audit trail
 
@@ -149,7 +147,6 @@ NOT be written. An audit trail that cannot be read SHALL skip that draft only.
 - GIVEN a quick draft whose audit trail cannot be read and a generated invoice that fits its profile
 - WHEN the repair step runs
 - THEN only the generated invoice is saved and no warning is written
-- @e2e exclude repair step; covered by `BackfillArInvoiceProvenanceTest::testAnUnreadableAuditSkipsOnlyThatDraft`
 
 ### Requirement: The quick draft opens from every page of the app (REQ-IQD-009)
 
@@ -202,14 +199,12 @@ invoice SHALL carry a line's item code as `cac:Item/cac:SellersItemIdentificatio
 - WHEN a bookkeeper picks Werkshirt on a quick-draft line and then the variant XL
 - THEN the line reads "Werkshirt, XL" at 24.50 with item code WS-XL
 - AND the saved draft's line carries `productId` of Werkshirt and `sellersItemId` WS-XL
-- @e2e exclude picker and payload logic; covered by `tests/vitest/invoiceQuickDraftProductVariant.spec.js` and `tests/Unit/Service/Sales/QuickDraftInvoiceLineTest.php` "picked product"
 
 #### Scenario: A variant without its own price takes the product's
 
 - GIVEN variant M (WS-M) of Werkshirt has no price
 - WHEN the bookkeeper picks it
 - THEN the line's unit price is the product's 20.00
-- @e2e exclude price fallback; covered by `tests/vitest/invoiceQuickDraftProductVariant.spec.js` and `tests/Unit/Service/ProductCatalogServiceTest.php::testMasterProductsListTheirSaleableVariants`
 
 #### Scenario: The e-invoice names the item code
 

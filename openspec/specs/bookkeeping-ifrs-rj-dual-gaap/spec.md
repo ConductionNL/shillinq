@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping ifrs rj dual gaap in
 
 ## Requirements
 
-@e2e exclude unbuilt UI: IFRS/RJ dual GAAP pages not yet implemented
 
 
 ### Requirement: REQ-DGAAP-001: Dual GAAP reporting SHALL be declared via six register schemas and parallel GL materialisation

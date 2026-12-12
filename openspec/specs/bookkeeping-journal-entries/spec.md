@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping journal entries in t
 
 ## Requirements
 
-@e2e exclude unbuilt UI: journal entry index/detail pages not yet implemented
 
 
 ### REQ-JE-001: The system SHALL store journal entries as a `JournalEntry` register, distinct from the GL transactions they materialise
@@ -315,7 +314,6 @@ Shillinq SHALL register a lifecycle action handler under the name
 with one `GLLine` per entry line, set the entry's `glTransactionId`, and
 MUST refuse the transition when debit does not equal credit.
 
-@e2e exclude posting is the lifecycle action's behaviour, asserted by MaterialiseGlTransactionActionTest::testABalancedJournalEntryPostsOneTransaction and ::testARepeatedRunDoesNotPostTwice
 
 #### Scenario: A bookkeeper posts a journal entry without approval
 
@@ -335,7 +333,6 @@ A `JournalEntry` that humaniq writes for an approved payroll run SHALL post
 through the same handler as any other journal entry, without a
 payroll-specific path in shillinq.
 
-@e2e exclude the humaniq hand-off needs both apps on one instance; the entry posts through the same handler, asserted by MaterialiseGlTransactionActionTest, and the live check is owed (tasks.md 4.2)
 
 #### Scenario: The September payroll lands in the ledger
 
@@ -352,7 +349,6 @@ name a source schema whose mapper another change owes, and a declaration on
 a schema without a mapper MUST fail loudly. A transaction the handler writes
 SHALL carry the same posting stamps as an entry posted from the ledger page.
 
-@e2e exclude declarations are register data, asserted by PostingPathDeclarationsTest and MaterialiseGlTransactionActionTest::testAnExpenseClaimIsRefusedUntilItsAccountsResolve
 
 #### Scenario: A stock issue books its cost of goods sold once
 

@@ -60,7 +60,6 @@ derivation.
 - **WHEN** the `0 → 0` step (index 3→4) is evaluated
 - **THEN** it is included in the growth-rate average as `g = 0`
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testZeroToZeroStepIncluded`
 
 #### Scenario: A step starting from zero is excluded; a step ending at zero is not
@@ -71,7 +70,6 @@ derivation.
 - **THEN** `0 → 500` is excluded (division by zero from a zero base) and
   `500 → 0` is included as `g = -1.0` (a fully computable -100% rate)
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testZeroBaseStepExcluded` and
 `testNonZeroToZeroStepIncluded`
 
@@ -83,7 +81,6 @@ derivation.
 - **THEN** it is excluded from the growth-rate average — the surrounding
   same-signed steps still contribute normally
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testSignFlipStepExcluded`
 
 #### Scenario: A single outlier month is trimmed, not allowed to dominate
@@ -95,7 +92,6 @@ derivation.
   single lowest remaining value, and `ḡ` is the mean of the remaining 9
   steps — not skewed toward the +80% outlier
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testOutlierIsTrimmedAboveFiveSteps`
 
 #### Scenario: Fewer than five included steps are never trimmed
@@ -104,7 +100,6 @@ derivation.
 - **WHEN** the growth rate is computed
 - **THEN** all 4 contribute to the mean; none are dropped
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testNoTrimBelowFiveSteps`
 
 ### Requirement: REQ-BPE-003 — A month with no GL data at all MUST shorten the trailing window, never be treated as a zero value
@@ -128,7 +123,6 @@ and half-year granularity simultaneously).
   month) real metric values, producing at most 2–3 pairwise steps — never
   a 12-value window with the missing 8–9 months represented as `0`
 
-@e2e exclude pure-calculator / reader boundary logic — verified by
 `BudgetProjectionReaderTest::testWindowShortensToEarliestPostedTransaction`
 
 #### Scenario: Monthly bucketing uses `postingDate`, not `periodId`
@@ -139,7 +133,6 @@ and half-year granularity simultaneously).
 - **THEN** it is bucketed under `2026-03`, not spread or mis-keyed against
   the quarterly `periodId` string
 
-@e2e exclude reader bucketing logic — verified by
 `BudgetProjectionReaderTest::testBucketsByPostingDateNotPeriodId`
 
 ### Requirement: REQ-BPE-004 — Below a minimum of 3 valid growth steps, an account MUST be reported unprojectable, never a fabricated rate
@@ -158,7 +151,6 @@ a projected value of zero.
 - **THEN** the result is `{ kind: "unprojectable", reason:
   "insufficient-data", validSteps: 2 }`, and no `amount` field is present
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testBelowMinimumStepsIsUnprojectable`
 
 #### Scenario: Exactly three valid steps is projectable
@@ -168,7 +160,6 @@ a projected value of zero.
 - **THEN** the result is `{ kind: "projected", amount: <int>, rate: <float>,
   validSteps: 3 }`
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testExactlyMinimumStepsProjects`
 
 ### Requirement: REQ-BPE-005 — A projected month MUST be computed by compounding the single mean growth rate forward from the last actual value
@@ -185,7 +176,6 @@ fiscal year, matching `BudgetLine`'s 12 monthly slots).
 - **WHEN** the projected value for offset `k=3` is computed
 - **THEN** it equals `round(10000 × 1.02³) = round(10612.08) = 10612` cents
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testExtrapolationCompoundsSingleRate`
 
 ### Requirement: REQ-BPE-006 — A period with actuals MUST always show actuals; projection MUST only fill periods with no actual, per account
@@ -207,7 +197,6 @@ earliest data (REQ-BPE-003). No month is ever both.
 - **THEN** the first account shows `"actual"` for `2026-05` and the
   second shows `"projected"` for `2026-05` — the seam is per-account
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testSeamIsPerAccountNotGlobal`
 
 #### Scenario: An actual is never overridden by a projected value
@@ -219,7 +208,6 @@ earliest data (REQ-BPE-003). No month is ever both.
 - **WHEN** the seam is resolved for that month
 - **THEN** the result is `"actual"`, never `"projected"`
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testSeamNeverOverridesAnActual`
 
 ### Requirement: REQ-BPE-007 — A `LedgerGroup`'s projected series MUST be the sum of its resolved member accounts' own projections, never an independent fit of the group's aggregate history
@@ -243,7 +231,6 @@ member is `"unprojectable"` for that month.
   for that month — no group-level growth rate is computed from a summed
   historical series
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testGroupSumsMemberProjections`
 
 #### Scenario: A partially unprojectable group still returns a value, tagged
@@ -255,7 +242,6 @@ member is `"unprojectable"` for that month.
   result carries `partial: true` rather than being withheld or silently
   treating the unprojectable member's contribution as `0` without a flag
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testPartialGroupTaggedNotWithheld`
 
 ### Requirement: REQ-BPE-008 — Both trend (per-period) and cumulative variants MUST be available, with an account-type-dependent cumulative rule
@@ -279,7 +265,6 @@ months, which would double-count the carried balance).
   7)`, continuing the same running total the actual months built, with no
   reset or gap at the seam
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testFlowCumulativeIsRunningSumAcrossSeam`
 
 #### Scenario: A stock account's cumulative series equals its trend series
@@ -289,7 +274,6 @@ months, which would double-count the carried balance).
 - **THEN** `cumulative(month N) == trend(month N)` for every month — the
   closing balances are not summed across months
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetProjectionCalculatorTest::testStockCumulativeEqualsTrend`
 
 ### Requirement: REQ-BPE-009 — Reads MUST be batched into a fixed, small query count independent of account, group, or month count
@@ -336,7 +320,6 @@ All store access (§`REQ-BPE-009`) MUST live exclusively in
   OpenRegister store-access type — every test in
   `BudgetProjectionCalculatorTest` instantiates it with no mocks
 
-@e2e exclude structural/architectural requirement — verified by code
 inspection and by `BudgetProjectionCalculatorTest` requiring no store
 mocks
 
@@ -359,5 +342,4 @@ patch `AggregationAnnotationValidator` (foundation/openregister scope).
   `BudgetProjectionCalculator`, `BudgetProjectionService`, and their
   PHPUnit coverage
 
-@e2e exclude negative/scope-boundary requirement — verified by diff
 inspection

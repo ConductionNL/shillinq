@@ -283,7 +283,6 @@ resolving recipients through a role name (`finance-officer`,
 where `RoleFallbackResolver` implements the original resolver-then-fallback
 NC-group semantics in PHP.
 
-@e2e exclude declarative notification config: JSON register fragment + PHP resolver class, asserted via unit test + JSON-schema validation, not UI
 
 #### Scenario: SubsidieVerantwoording notification rules pass OpenRegister's annotation validator
 
@@ -328,7 +327,6 @@ A null or unparseable `awardDate` MUST resolve `isOverdue` to `false`
 `now`-dependent `isOverdue` live without an object write) excludes
 already-finalised records.
 
-@e2e exclude declarative schema + calc config: JSON register fragment, asserted via unit test (schema-shape assertions + a functional mirror-evaluator against the retired job's original test matrix), not UI
 
 #### Scenario: A non-final report more than 90 days past award is flagged overdue
 
@@ -358,7 +356,6 @@ recipient resolution declaratively (ADR-031). A record with no assigned
 `approverUserId` MUST resolve to zero recipients (matching the job's
 original fail-closed behaviour), not an error.
 
-@e2e exclude declarative notification config: JSON register fragment, asserted via unit test (schema-shape assertions against NotificationAnnotationValidator's documented shape rules), not UI
 
 #### Scenario: The assigned approver is reminded daily while a report remains overdue
 
@@ -381,7 +378,6 @@ appear as a channel value anywhere in this fragment — it is not recognised
 by `NotificationAnnotationValidator` or `AnnotationNotificationDispatcher`,
 so a rule declaring it never renders an in-app Nextcloud notification.
 
-@e2e exclude declarative notification config: JSON register fragment, asserted via unit test (regression lock grepping the raw fragment + validating every declared channel), not UI
 
 #### Scenario: No notification rule in this fragment uses the invalid "in-app" channel string
 

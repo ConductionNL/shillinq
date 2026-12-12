@@ -20,7 +20,6 @@ This specification defines the requirements for bookkeeping treasury ihb in the 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: treasury IHB entries page not yet implemented
 
 ### Requirement: REQ-IHB-001: Cash pools SHALL be declared as `CashPool` + `CashPoolMembership` registers with type discriminator (notional | zero-balance | target-balance)
 
@@ -378,7 +377,6 @@ fixed value.
 - THEN Group cash position shows EUR 334,300.00
 - AND the cash per bank account table shows EUR 84,300.00 for ING and EUR 250,000.00 for Rabobank with their bank balance dates
 
-@e2e exclude the arithmetic is asserted by CashPositionByAccountTest::testPerAccountAndCombined
 
 #### Scenario: A liquid account without a bank account still counts
 

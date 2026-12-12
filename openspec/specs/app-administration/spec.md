@@ -45,7 +45,6 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Operator reads current settings
 
-@e2e exclude REST API contract: covered by PHPUnit SettingsControllerTest — not browser-observable
 
 - **GIVEN** shillinq is installed
 - **WHEN** an authenticated user calls `GET /apps/shillinq/api/settings`
@@ -54,7 +53,6 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Operator updates a managed key
 
-@e2e exclude REST API contract: covered by PHPUnit SettingsControllerTest — not browser-observable
 
 - **GIVEN** an authenticated request to `POST /apps/shillinq/api/settings`
   with `{ "register": "shillinq" }`
@@ -64,7 +62,6 @@ fails with a 500 (`ReflectionException`) rather than a 404.
 
 #### Scenario: Canonical PUT write reaches the kept controller
 
-@e2e exclude REST API contract: covered by PHPUnit SettingsControllerWriteTest — not browser-observable
 
 - **GIVEN** the canonical AppHost route table routes
   `PUT /apps/shillinq/api/settings` to `settings#update` and shillinq ships
@@ -87,7 +84,6 @@ message rather than throwing.
 
 #### Scenario: Operator forces a configuration re-import
 
-@e2e exclude REST API contract: covered by PHPUnit SettingsControllerTest::testLoadReturnsConfigurationResult — not browser-observable
 
 - **GIVEN** OpenRegister is installed and `shillinq_register.json` is present
 - **WHEN** the operator triggers the `load` action
@@ -96,7 +92,6 @@ message rather than throwing.
 
 #### Scenario: Re-import attempted without OpenRegister
 
-@e2e exclude REST API contract: requires uninstalling OpenRegister mid-test; covered by PHPUnit SettingsControllerTest — not browser-testable
 
 - **GIVEN** OpenRegister is not installed
 - **WHEN** the `load` action runs
@@ -111,7 +106,6 @@ suitable for liveness probes and uptime monitors.
 
 #### Scenario: Monitor probes health
 
-@e2e exclude REST API liveness probe: HTTP-level check only, no DOM interaction. The endpoint is no longer served by this app: appinfo/routes.php returns \OCA\OpenRegister\AppHost\Routes::standard(), and the AppHost adoption deleted the app-local health controller and its PHPUnit class. The contract now belongs to OpenRegister's AppHost, and NOTHING in this repository tests it
 
 - **GIVEN** the app is running
 - **WHEN** any client calls the health endpoint
@@ -148,7 +142,6 @@ flags derived from the response.
 
 #### Scenario: Shell fetches objects for a registered type
 
-@e2e exclude Pinia store unit-test territory: verifies JS store logic (HTTP interception), not DOM rendering — covered by Vitest unit tests
 
 - **GIVEN** the object store is configured and a type is registered with
   its register + schema
@@ -159,7 +152,6 @@ flags derived from the response.
 
 #### Scenario: Shell fetches an unregistered type
 
-@e2e exclude Pinia store unit-test territory: verifies warning emission + no-op fetch logic, not DOM rendering — covered by Vitest unit tests
 
 - **GIVEN** the object store is configured
 - **WHEN** the shell calls `fetchObjects` with a type that was never
@@ -188,7 +180,6 @@ exercises. `max-version` is unchanged (`34`).
   info.xml description text
 - **THEN** all six denote EUPL-1.2 (the info.xml `<licence>` is `eupl`, not
   `agpl`)
-- @e2e exclude static manifest metadata, not browser-observable — verified by inspection of appinfo/info.xml
 
 #### Scenario: Declared minimum Nextcloud version matches the tested floor
 
@@ -196,7 +187,6 @@ exercises. `max-version` is unchanged (`34`).
   CI `nextcloud-test-refs` and `openspec/app-config.json` `cicd.nextcloudRefs`
 - **THEN** `min-version` is `31` — the lowest Nextcloud major CI actually tests —
   and no version below the tested floor is claimed as supported
-- @e2e exclude static manifest metadata, not browser-observable — verified by inspection of appinfo/info.xml and CI config
 
 #### Scenario: No behavioural change accompanies the manifest correction
 
@@ -204,7 +194,6 @@ exercises. `max-version` is unchanged (`34`).
   (31–34) after the manifest correction
 - **THEN** the app installs, enables, and runs exactly as before — the change is
   metadata-only, with no schema, route, service, or UI difference
-- @e2e exclude install-time metadata behaviour, covered by CI install on stable31/32/33
 
 ### Requirement: A required field can be switched off (REQ-RFS-001)
 
@@ -230,7 +219,6 @@ with a switch that writes `enabled` at once.
 - WHEN an administrator opens the Required fields tab
 - THEN two rows are listed, the first switched on and the second off
 
-@e2e exclude list contents are covered by FieldRequirementListenerTest::testTheListHoldsActiveRequirementsSwitchedOnAndOff and FieldRequirementControllerTest; the widget wiring by tests/vitest/adminSettingsTabs.spec.js
 
 ### Requirement: An administrator chooses which own record types show (REQ-CRT-001)
 
@@ -324,7 +312,6 @@ The shillinq admin page MUST be one `CnAdminSettingsShell` with the board look a
 - THEN a reminder MUST go out, and none MUST go out 7 days before
 
 #### Scenario: Days that are not days are refused
-@e2e exclude Asserted in tests/Unit/Service/SettingsServiceTest.php and ReminderDaysTest.php.
 - GIVEN the reminder days "7,next week"
 - WHEN an administrator saves them
 - THEN the save MUST be refused and nothing MUST be stored

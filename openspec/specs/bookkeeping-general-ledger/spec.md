@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping general ledger in th
 
 ## Requirements
 
-@e2e exclude unbuilt UI: GL index/detail pages not yet implemented
 
 ### REQ-GL-001: The system SHALL store general-ledger postings as a header (`GLTransaction`) plus N balanced lines (`GLLine`)
 
@@ -355,7 +354,6 @@ Shillinq SHALL register a lifecycle action handler under the name
 `GLTransaction` completes when its `requires` guard passes. The transition
 MUST NOT abort because the declared action has no handler.
 
-@e2e exclude the post runs in the GLTransaction.post guard and actions, asserted through the real adapter by PostingGuardsThroughAdapterTest::testAMemorialEntryAsTheLedgerPageSendsItPosts, PostingStampsTest and StampPostingActionTest; the Post button is nextcloud-vue's generic lifecycle action
 
 #### Scenario: A bookkeeper posts a balanced memorial entry
 
@@ -388,7 +386,6 @@ matches a line of the transaction. It SHALL write nothing when no rule
 matches, and it SHALL NOT append the same rule's lines twice for one
 transaction.
 
-@e2e exclude allocation runs in a lifecycle action, asserted by EvaluateAllocationRulesActionTest
 
 #### Scenario: A rent allocation splits a posted cost over two departments
 
@@ -409,7 +406,6 @@ A transaction whose date falls in any `FiscalYear` in state `open` SHALL
 post through the same path, with no limit on how many fiscal years are open
 at once.
 
-@e2e exclude any open fiscal year posts through the same guard, asserted by EvaluateAllocationRulesActionTest and PostingGuardsThroughAdapterTest; no year limit exists in the path
 
 #### Scenario: A bookkeeper books a late invoice in last year while this year is open
 
@@ -423,7 +419,6 @@ When an AR invoice is issued, shillinq SHALL write one balanced general ledger
 transaction debiting the receivables control account for the invoice total
 and crediting revenue and VAT per line.
 
-@e2e exclude posting is the lifecycle action's behaviour, asserted by MaterialiseGlTransactionActionTest::testAnIssuedSalesInvoiceBooksReceivablesRevenueAndVat
 
 #### Scenario: A bookkeeper issues an invoice and it reaches the ledger
 

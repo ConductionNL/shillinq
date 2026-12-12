@@ -88,7 +88,6 @@ change MUST NOT declare a second dated-cost primitive.
 - **THEN** the delta is applied to March 2027 only for that `LedgerGroup`;
   every other month is unaffected by this modifier
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetScenarioEvaluatorTest::testLedgerAmountDeltaAppliesToSingleMonth`
 
 ### Requirement: REQ-BSC-004 — Two modifiers in the same scenario MUST NOT target the same `CashflowRecurring` row with overlapping effective windows
@@ -120,7 +119,6 @@ verified by PHPUnit against `BudgetScenarioModifierGuard`
 - **THEN** both modifiers' effects are present in the result, independent
   of the order they are evaluated in
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetScenarioEvaluatorTest::testIndependentModifiersSumOrderIndependently`
 
 ### Requirement: REQ-BSC-005 — Scenario evaluation MUST be non-destructive: no `BudgetLine` is ever written by this change
@@ -152,7 +150,6 @@ evaluated by constructing an in-memory, hypothetical copy of the targeted
 - **THEN** every `(ledgerGroupId, month)` cell's `scenario` value equals
   its `base` value, and `delta` is `0` everywhere
 
-@e2e exclude pure-calculator arithmetic — verified by
 `BudgetScenarioEvaluatorTest::testZeroModifiersEqualsBase`
 
 ### Requirement: REQ-BSC-006 — A `RECURRING_END`/`RECURRING_AMOUNT_CHANGE` modifier's evaluated effect MUST use the identical arithmetic `budget-known-costs` uses for real generation
@@ -307,5 +304,4 @@ beyond the one leaf named in REQ-BSC-009. It MUST NOT write
   `BudgetScenarioModifier`, the guard, the promoter, the evaluator, the
   reader, and the pages named in REQ-BSC-008
 
-@e2e exclude negative/scope-boundary requirement — verified by diff
 inspection

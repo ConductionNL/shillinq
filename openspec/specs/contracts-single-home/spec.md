@@ -56,7 +56,6 @@ overlay pattern used by `semantic-invoice-consume.json`.
 - **WHEN** `node tests/validate-registers.js` runs
 - **THEN** the same-slug collision check MUST pass for both slugs
 
-@e2e exclude static register-fragment validation with no browser-observable behaviour; enforced by `node tests/validate-registers.js` on every PR, not a runtime UI flow
 
 ### Requirement: Contract pages render after the un-merge
 

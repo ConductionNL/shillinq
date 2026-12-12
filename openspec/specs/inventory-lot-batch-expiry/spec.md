@@ -15,7 +15,6 @@ This specification defines the requirements for inventory lot batch expiry in th
 
 ## Requirements
 
-@e2e exclude unbuilt UI: lot/batch expiry pages not yet implemented
 
 
 ### Requirement: REQ-LOT-001: The system SHALL store inventory lots as an OpenRegister-managed `InventoryLot` register

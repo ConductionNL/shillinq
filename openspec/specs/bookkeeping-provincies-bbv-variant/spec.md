@@ -20,7 +20,6 @@ This specification defines the requirements for bookkeeping provincies bbv varia
 
 ## Requirements
 
-@e2e exclude unbuilt UI: BBV variant pages not yet implemented
 
 ### Requirement: REQ-BBC-001 — BBV Compliance Dashboard SHALL display budget health by programme with traffic-light status
 
@@ -63,7 +62,6 @@ containing:
   - Spent: €600,000
   - Remaining: €200,000 (20% — Green status)
 
-@e2e exclude unbuilt UI: BBV variant pages not yet implemented (pre-existing
 exclusion carried over from this spec's own file, unaffected by this delta)
 
 #### Scenario: Overspend triggers red status
@@ -74,7 +72,6 @@ exclusion carried over from this spec's own file, unaffected by this delta)
 - **THEN** status MUST be 🔴 Red (50k overspend); Remaining field MUST
   display as negative (-€50,000).
 
-@e2e exclude unbuilt UI: BBV variant pages not yet implemented
 
 ### Requirement: REQ-BBC-002 — Dashboard filters SHALL support programme, fiscal year, and compliance status
 
@@ -103,7 +100,6 @@ MUST show no data (not all programmes).
 - **THEN** KPI cards MUST show only 2026 `cultuur` budget vs. actuals; other
   programmes hidden.
 
-@e2e exclude unbuilt UI: BBV variant pages not yet implemented
 
 ### Requirement: REQ-BBC-003 — Dashboard SHALL surface exception alerts for overspent programmes
 

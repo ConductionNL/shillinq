@@ -346,7 +346,6 @@ administration's advances account and credit VAT payable, and MUST NOT post to
 a revenue account. The advances account SHALL default to 2310 Vooruitontvangen
 bedragen in an administration seeded from the RGS template.
 
-@e2e exclude posting is the lifecycle action's behaviour, asserted by MaterialiseGlTransactionActionTest::testADownPaymentIsBookedAsAnAdvanceNotAsRevenue
 
 #### Scenario: The balance sheet shows the advance
 
@@ -376,7 +375,6 @@ deducted on another invoice, or when the deductions exceed the invoice's total.
 On issue each deducted down payment SHALL record the final invoice that
 deducted it.
 
-@e2e exclude the refusal runs in the issue transition, asserted by DownPaymentServiceTest::testADownPaymentDeductedElsewhereIsRefusedOnIssue and DownPaymentGuardTest::testTheCheckRefusesASecondDeductionNamingTheFirstInvoice
 
 #### Scenario: A second final invoice tries the same deduction
 

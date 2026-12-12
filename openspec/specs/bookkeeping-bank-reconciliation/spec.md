@@ -424,7 +424,6 @@ ADR-031 the evaluator is an exception (1) — OpenRegister's `candidateMatches`
 aggregation has no dry-run-an-unsaved-rule primitive; the service is read-only and
 bound to the REQ-BR-005 predicate vocabulary (not a generic rule engine).
 
-@e2e exclude backend/data: predicate evaluation over statement lines is service + data behaviour, asserted via PHPUnit, not the browser
 
 #### Scenario: Dry-run preview matches the right transactions and none of the wrong ones
 
@@ -466,7 +465,6 @@ at `GET /api/v1/bank-rules/suggestions`. Per ADR-031 the suggestion service is a
 permitted domain heuristic that only PROPOSES — it persists nothing (the accept
 endpoint does the single OpenRegister write, ADR-022).
 
-@e2e exclude backend/data: history grouping + threshold + proposal materialisation are service + data behaviour, asserted via PHPUnit, not the browser
 
 #### Scenario: Repeated categorisation suggests a rule after K repeats but does not apply it
 
@@ -585,7 +583,6 @@ unmatched for a person to resolve.
 - THEN the invoice shows state paid
 - AND its reconciliation match names system:bankfeed and the exact amount and reference as the reason
 
-@e2e exclude asserted by BankfeedIntakeServiceTest::testAmbiguousPaymentWaits
 
 #### Scenario: An ambiguous payment waits for a person
 
@@ -610,7 +607,6 @@ payouts on the tab.
 - WHEN a bookkeeper opens the Provider payouts tab on the receivables page
 - THEN the payout is listed first with the amount paid out, the fees, 14 matched and 1 open
 
-@e2e exclude the tab is manifest config, covered by tests/vitest/receivablesBoard.spec.js; the record and its counts by ProviderPayoutSchemaTest
 
 #### Scenario: A payout without its provider is refused
 
@@ -618,7 +614,6 @@ payouts on the tab.
 - WHEN the payout names no provider or no amount paid out
 - THEN the register refuses it
 
-@e2e exclude schema validation, covered by ProviderPayoutSchemaTest::testAPayoutWithoutProviderOrAmountIsRefused
 
 ### Requirement: A payout integriq reports is recorded with its transactions (REQ-RPPO-001)
 

@@ -373,28 +373,24 @@ the XAF document plus the administration's attached NC-Files documents.
 - **GIVEN** an accountant requests the full export of administration `WERK-001` for financial year 2026 (via UI or API, administration-scoped)
 - **WHEN** the XAF export runs
 - **THEN** it returns an XAF document under the `http://www.auditfiles.nl/XAF/3.2` namespace containing the `header`, `company`, `generalLedger`, `customersSuppliers`, and `transactions` blocks assembled from `WERK-001`'s `Account`, `Payee`/customer, `GLTransaction`, and `GLLine` data
-- @e2e exclude byte-stream export contract, covered by PHPUnit generator + route tests — not browser-observable
 
 #### Scenario: XAF is not SAF-T
 
 - **WHEN** the `xaf` export is generated
 - **THEN** it declares the Dutch XAF 3.2 namespace `http://www.auditfiles.nl/XAF/3.2`, NOT the OECD SAF-T namespace `urn:OECD:StandardAuditFile-Tax:2.00`
 - **AND** the pre-existing `SaftReportGenerator` remains available and unchanged as the separate OECD SAF-T surface
-- @e2e exclude format-identity assertion, covered by PHPUnit — not browser-observable
 
 #### Scenario: Administration data isolation in the export
 
 - **GIVEN** two administrations `WERK-001` and `WERK-002` with data in the same register
 - **WHEN** the XAF export runs for `WERK-001`
 - **THEN** every account, relation, and journal line in the file has `administrationId == WERK-001` and no `WERK-002` row appears
-- @e2e exclude data-scoping assertion, covered by PHPUnit — not browser-observable
 
 #### Scenario: The exportScope descriptor resolves to real bytes
 
 - **GIVEN** `AdministrationController::exportScope()` returns `{ format: 'xaf-3.2', ... }`
 - **WHEN** the streaming administration-export route for that scope is called
 - **THEN** it responds with the generated XAF 3.2 file (and, for a full export, a ZIP bundling the XAF plus the administration's attached documents) rather than only the descriptor
-- @e2e exclude REST export contract, covered by PHPUnit controller test — not browser-observable
 
 ### Requirement: An administration has a jurisdiction (REQ-LFL-001)
 

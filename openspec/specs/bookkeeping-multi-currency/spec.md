@@ -23,7 +23,6 @@ This specification defines the requirements for bookkeeping multi currency in th
 
 ## Requirements
 
-@e2e exclude pending playwright spec: currency balances index/detail pages are declared in src/manifest.d/bookkeeping-multi-currency.json (REQ-MC-005) but no Playwright spec ships in this change; the follow-up Playwright spec for this capability has NOT been written, so nothing covers these scenarios today.
 
 ### REQ-MC-001: Multi-currency bank account management SHALL be declared as `BankAccount.primaryCurrency` extension + `CurrencyBalance` register
 
@@ -336,7 +335,6 @@ produces a material revaluation movement per REQ-MC-006.
   orchestrator or "specific service" as the posting actor; this change
   attributes to the specific service that computed the revaluation)
 
-@e2e exclude pure backend: FX revaluation posting is nightly soft-close orchestration logic with no operator-facing UI in this change — not browser-testable; covered by PHPUnit (`tests/Unit/Service/Treasury/FxRevaluationServiceTest.php`, `tests/Unit/Service/SoftCloseExecutorTest.php`).
 
 ### Requirement: REQ-MC-010: Settlement of a foreign-currency AR invoice MUST post the realised FX gain/loss as a balanced GL entry
 
@@ -373,7 +371,6 @@ never conflate.
 - **WHEN** it settles
 - **THEN** no `GLTransaction` and no `RealisedFxPosting` are written, the settlement still succeeds, and the reason is reported
 
-@e2e exclude pure backend/ledger: realised-FX settlement posting is schema + service + balanced GL behaviour exercised by PHPUnit (`tests/Unit/Service/Treasury/RealisedFxSettlementServiceTest.php`) — not browser-testable.
 
 ### Requirement: A foreign-currency line is booked at the rate of its date (REQ-BFX-001)
 
