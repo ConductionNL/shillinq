@@ -107,7 +107,7 @@ test.describe('contract-lifecycle-management in the browser', () => {
 		await page.getByRole('menuitem', { name: 'Terminate contract' }).click()
 		const response = await refused
 		expect(response.status(), 'the step is refused').toBeGreaterThanOrEqual(400)
-		await expect(page.getByText('This step is not allowed: a check it requires did not pass.').first()).toBeVisible()
+		await expect(page.getByText('The contract cannot be terminated: fill in the termination reason first.').first()).toBeVisible()
 
 		expect((await or.get('Contract', id)).status, 'no state change is persisted').toBe('active')
 		expect((await or.get('Contract', id)).terminationReason ?? '').toBe('')
