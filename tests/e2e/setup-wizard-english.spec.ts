@@ -259,7 +259,9 @@ test.describe('Setup wizard — English source text (REQ-SWE-005)', () => {
 		await restoreCiSeedBaseline(resolveBaseURL())
 	})
 
-	test('the wizard gates the shell and walks all 8 steps in English @e2e REQ-SWE-001 REQ-SWE-005', async ({
+	// @e2e setup-wizard-english::every-wizard-step-renders-english-source-text
+	// @e2e setup-wizard-english::the-wizard-shows-english-copy-on-a-genuinely-first-run-instance
+	test('the wizard gates the shell and walks all 8 steps in English (REQ-SWE-001, REQ-SWE-005)', async ({
 		page,
 	}) => {
 		// `playwright.config.ts`'s suite-wide per-test `timeout` is 60_000ms,
