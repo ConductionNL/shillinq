@@ -40,7 +40,7 @@ reporting + consolidation. The `BalanceSheet` schema declares fields that
 T4's e-transmission capability will populate via additional calculations.
 
 #### Scenario: Reviewer confirms no parallel financial-report tables
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -113,7 +113,6 @@ action on fiscal-year close.
   **AND** the TrialBalance MUST also transition to `final`.
 
 #### Scenario: Published balance sheet is immutable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `published` BalanceSheet
 - **WHEN** an operator attempts to modify any field
@@ -261,7 +260,7 @@ Publication MUST:
 No PHP publisher service in shillinq; symmetric to AP/AR pattern.
 
 #### Scenario: Reviewer confirms no parallel publisher service
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/Publisher*.php`,

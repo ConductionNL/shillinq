@@ -69,7 +69,6 @@ system SHALL provide a search UI keyed on omschrijving + category, and
 surface the most recent 3 years of lijsten for late filings.
 
 #### Scenario: Code resolved against opdrachtverlening year, not filing year
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a code "251701" on Energielijst 2024 but REMOVED from
   Energielijst 2026

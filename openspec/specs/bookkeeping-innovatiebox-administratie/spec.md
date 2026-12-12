@@ -52,7 +52,6 @@ The system MUST declare a `QualifyingAsset` register with:
 For `type: 'combinatie'`, both `so_verklaring_nummer` AND (`octrooi_nummer` OR `kwekersrecht_nummer`) MUST be present.
 
 #### Scenario: S&O-route asset is registered with RVO certificate validation
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an administration with a valid S&O-verklaring S2024/001234 (van 2024-01-01, tot 2024-12-31)
 - **WHEN** a `QualifyingAsset` with `type: 'software'`, `toegangsticket.soort: 'so_verklaring'`, `toegangsticket.so_verklaring_nummer: 'S2024/001234'` is saved
@@ -272,7 +271,6 @@ Per Belastingdienst practice, innovatiebox positions MUST be defensible under au
 - Provide export for Belastingdienst: SBR/XBRL + PDF + CSV of all calculations per year
 
 #### Scenario: VSO-locked year prevents amendment without audit record
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year 2024 signed off in VSO 2024-001 (Belastingdienst approval)
 - **WHEN** user attempts to change `IBProfitAttribution.kwalificerende_winst_voor_nexus` for 2024

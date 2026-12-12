@@ -34,7 +34,7 @@ is declarative or (if conditional logic required) guarded by a single exception-
 method.
 
 #### Scenario: No parallel inventory-count table exists
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or `appinfo/info.xml` declarations naming 
@@ -72,7 +72,6 @@ The system SHALL satisfy this requirement: The `InventoryCycleCount` schema SHAL
 Schema.org annotation: `schema:InventoryCount` (custom extension).
 
 #### Scenario: Schema validator accepts a minimal full-count
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{countId:"CC-2026-05-00001", countDate:"2026-05-20", initiatedBy:"user-1", 
@@ -119,7 +118,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
   `InventoryStock.quantity` for that SKU; no line SHALL remain without an expected quantity.
 
 #### Scenario: Variance fields null until count is entered
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a cycle count line at creation with `expectedQuantity: 50` and no counted input
 - **WHEN** the line is inspected
@@ -127,7 +126,6 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
   all be null; `requiresReason` MUST be false.
 
 #### Scenario: Schema rejects negative quantities
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** attempting to enter `countedQuantity: -5`
@@ -233,7 +231,6 @@ No PHP service implements state transitions. Per ADR-031, the lifecycle is decla
 the schema (or guarded by a single-method exception if conditional logic is required).
 
 #### Scenario: Submitting a count creates line-item snapshot
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `InventoryCycleCount` in state `draft` for a full count
 - **WHEN** the supervisor submits it

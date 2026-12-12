@@ -32,7 +32,7 @@ classes, no custom DB tables, no app-local dunning tables (per ADR-022
 anti-pattern list). OR's generic CRUD HTTP surface exposes all three.
 
 #### Scenario: Reviewer confirms no parallel AR storage
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `ar_invoice`,
@@ -131,7 +131,6 @@ visual indicator only.
   EUR 1.210; **AND** `ARInvoice.glTransactionId` MUST be set.
 
 #### Scenario: Written-off invoice posts a compensating GL entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `ARInvoice` in state `overdue` with outstanding balance
   EUR 500
@@ -176,7 +175,7 @@ guard is removed when OR's extension lands; the spec is shape-neutral.
   notification abstraction.
 
 #### Scenario: Reviewer confirms no app-local dunning table
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `dunning_*`
@@ -196,7 +195,6 @@ records for the customer — NOT as a PHP service. If `creditLimit`
 is null or 0, the check is skipped.
 
 #### Scenario: Invoice issuance blocked when credit limit would be exceeded
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `CustomerMaster` `DEB-0001` with `creditLimit: 5000`
 - **AND** outstanding AR balance (sum of `issued` + `overdue` invoices)
@@ -255,7 +253,7 @@ MUST NOT be implemented in T2 — it is explicitly deferred to T4.
 The spec is shape-neutral for which format T4 selects.
 
 #### Scenario: UBL ref field exists but is unused in T2
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** an `ARInvoice` in state `issued`
 - **WHEN** the object is inspected
@@ -391,7 +389,6 @@ deducted it.
 
 
 #### Scenario: A second final invoice tries the same deduction
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the down payment deducted on issued invoice 2026-0587
 - WHEN a bookkeeper issues another draft that also deducts it
@@ -491,7 +488,6 @@ carries `sending.sentAt` SHALL be skipped unless the user asked to resend.
 - AND the batch result lists the already-sent invoice as skipped
 
 #### Scenario: The same batch is not sent twice
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a send batch that finished
 - WHEN the bookkeeper selects the same invoices and chooses Send selected without resend

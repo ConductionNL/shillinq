@@ -37,7 +37,7 @@ No custom database tables. Per ADR-022, all four consume OR's
 audit-trail-immutable abstraction.
 
 #### Scenario: Reviewer confirms no parallel bank-rec storage
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -46,7 +46,7 @@ audit-trail-immutable abstraction.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: All four registers carry audit-on
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** the four bank-rec schemas are inspected
@@ -73,7 +73,6 @@ balance polling) are **explicitly deferred to T4**. T2 declares
 the registers + import flow only.
 
 #### Scenario: CAMT.053 import produces a BankStatement + lines
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a valid CAMT.053 XML file containing 25 transactions
 - **WHEN** an operator uploads it via the manifest's "Import
@@ -85,7 +84,6 @@ the registers + import flow only.
   URI persisted in `sourceDocumentUri`.
 
 #### Scenario: MT940 import produces equivalent output
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an MT940 statement covering the same 25 transactions
 - **WHEN** the operator uploads it
@@ -160,7 +158,7 @@ Each rule MUST declare:
 | `lifecycleState` | enum | Yes | One of `active`, `disabled`, `archived` |
 
 #### Scenario: Reviewer confirms no rule-engine service
-@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/*Match*.php`,
@@ -264,7 +262,6 @@ and `targetRefs: array<string>` with N×M cardinality.
   invoice MUST transition per REQ-AP-008 / REQ-AR-007.
 
 #### Scenario: Multi-line aggregate match
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** three bank lines of €100, €200, €700 with the same
   customer reference and an AR invoice for €1 000 from the same
@@ -332,7 +329,6 @@ Per ADR-031, no PHP service implements transitions; the lifecycle
 is declared in the schema. Audit per ADR-022.
 
 #### Scenario: Reconcile fails with unmatched lines
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BankStatement` with 25 lines of which 23 are
   matched and 2 are still unmatched (not routed to suspense)
@@ -375,7 +371,6 @@ overlap shapes, a thin lifecycle precondition on
   the existing statement.
 
 #### Scenario: Overlapping-period import fails
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `BankStatement BS-001` covers `2026-04-01` to `2026-04-30`
   on bank account `NL00ABNA0123456789`
@@ -404,7 +399,6 @@ the lines grid needs specialised affordances; bespoke Vue is
 out of scope).
 
 #### Scenario: Bank reconciliation index lists statements
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the manifest declares the Bank Reconciliation pages
 - **WHEN** an operator opens
@@ -538,7 +532,6 @@ remainder.
 
 
 #### Scenario: A part payment is recorded as partial
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an unmatched credit line of EUR 1,000.00 and open sales invoice VF-2026-0901 of EUR 1,500.00
 - WHEN the bookkeeper selects VF-2026-0901 and confirms
@@ -632,7 +625,6 @@ payouts on the tab.
 
 
 #### Scenario: A payout without its provider is refused
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a bookkeeper records a payout
 - WHEN the payout names no provider or no amount paid out

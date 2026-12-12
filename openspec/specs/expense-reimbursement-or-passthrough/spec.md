@@ -26,7 +26,6 @@ values `reimbursable | pass-through`. The field is immutable after claim
 submission. Per ADR-031, the enum is purely declarative; no PHP service logic.
 
 #### Scenario: Expense is marked reimbursable
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `Expense` for travel mileage €50.00
 - **WHEN** the operator selects `settlementMode: reimbursable`
@@ -34,7 +33,6 @@ submission. Per ADR-031, the enum is purely declarative; no PHP service logic.
   SEPA notification.
 
 #### Scenario: Expense is marked pass-through
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `Expense` for a meal €35.00 for a client project
 - **WHEN** the operator selects `settlementMode: pass-through` and links to
@@ -43,7 +41,6 @@ submission. Per ADR-031, the enum is purely declarative; no PHP service logic.
   account.
 
 #### Scenario: Settlement mode is immutable after submission
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `ExpenseClaim` in state `submitted`
 - **WHEN** operator attempts to change `settlementMode` from `reimbursable` to
@@ -77,7 +74,6 @@ ADR-000).
   `markupAmountCalculated: 100.00 × 1.15 = 115.00`.
 
 #### Scenario: Customer AR account is required for pass-through
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pass-through expense with missing `passthrough DebitAccountCode`
 - **WHEN** operator attempts to submit the claim
@@ -109,7 +105,6 @@ The `ExpenseClaim` schema MUST be extended with:
   110.00 = 150.25`.
 
 #### Scenario: Mixed-mode claim is rejected
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a claim with `settlementMode: null` (mixed reimbursable and
   pass-through)
@@ -181,7 +176,6 @@ Schema.org annotation: `schema:Offer`.
 - **THEN** Rule B MUST be matched; markup=10% applied.
 
 #### Scenario: Percentage vs. fixed-amount rules
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two rules:
   - Rule X: markupType=percentage, markupValue=0.15 (15%)
@@ -240,7 +234,6 @@ Per T1 REQ-JE-007, the GL entry is balanced and immutable; audit trail records
 the settlement mode on the entry.
 
 #### Scenario: Reimbursable claim materialises GL entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a reimbursable `ExpenseClaim` for €500 (2 cost centres: €300 + €200)
   in `approved` state
@@ -250,7 +243,6 @@ the settlement mode on the entry.
   - Credit: cost-centre-A €300 + cost-centre-B €200
 
 #### Scenario: Pass-through claim materialises AR GL entry
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pass-through `ExpenseClaim` for customer CUST-123, total €115
   (€100 cost + €15 markup)
@@ -260,7 +252,7 @@ the settlement mode on the entry.
   - Credit: cost-centre-A €100 + revenue-deferral €15
 
 #### Scenario: GL entry is immutable; settlement mode is recorded
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a posted claim with `glReimbursableTransactionId` or
   `glPassThroughTransactionId`
@@ -338,7 +330,6 @@ Once a claim is submitted (or posted), the `markupRateApplied` and
 Future changes to `PassThroughMarkupRule` do NOT affect historical claims.
 
 #### Scenario: Markup rule change applies only to new claims
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** existing rule: customer CUST-123, markup 15%
 - **WHEN** operator submits claim with CUST-123 expense
@@ -347,7 +338,7 @@ Future changes to `PassThroughMarkupRule` do NOT affect historical claims.
 - **THEN** the historical claim retains 15%; new claims use 20%.
 
 #### Scenario: GL entry carries locked markup for traceability
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a posted pass-through claim
 - **WHEN** the GL entry is inspected
@@ -363,7 +354,6 @@ submitted, the existing GL entry MUST be reversed per T1 REQ-GL-004 before a new
 GL entry is created with the updated mode.
 
 #### Scenario: Reversing GL entry on settlement-mode change
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a posted reimbursable claim with GL entry GL-123
 - **WHEN** operator changes settlement mode to pass-through and re-posts

@@ -491,7 +491,6 @@ MUST be refused for an invoice with a line linked to a purchase order.
 - AND the general ledger shows 4300 debit EUR 1,000.00, input VAT debit EUR 210.00 and the creditor credit EUR 1,210.00
 
 #### Scenario: An order-backed invoice keeps the three-way match
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a received invoice whose line links to purchase order PO-2026-031
 - WHEN the bookkeeper presses Book without order
@@ -568,7 +567,6 @@ button MUST say so and the order MUST NOT be marked sent.
 - THEN the order shows state sent by email to inkoop@example.nl
 
 #### Scenario: Without a mail channel nothing is claimed
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN an instance without integriq
 - WHEN the buyer opens an approved order
@@ -639,7 +637,6 @@ when its amount reaches a tier of that chain. Below the lowest tier the
 match itself approves it. A payment run SHALL only take approved invoices.
 
 #### Scenario: A large matched invoice waits for the controller
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a supplier invoice of EUR 18,547 matched within tolerance and a chain with a controller tier from EUR 10,000
 - WHEN the match completes
