@@ -114,7 +114,7 @@ async function connectionRows(request: APIRequestContext): Promise<any[]> {
 
 test.describe('Shillinq: Integrations', () => {
 	/**
-	 * @e2e openspec/changes/archive/2026-11-24-platform-integration-catalogue/specs/integration-catalogue/spec.md#scenario-an-instance-without-integriq
+	 * @e2e integration-catalogue::an-instance-without-integriq
 	 */
 	test('without integriq, the page says integrations come from Integriq', async ({ page }) => {
 		const state = await openIntegrations(page)
