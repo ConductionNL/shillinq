@@ -48,7 +48,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Import bill')"
 		size="normal"
@@ -149,20 +149,21 @@
 				</p>
 
 				<p
-					v-if="isDraftReview"
+					v-if="isImportReview"
+					class="bim__hint"
+					data-testid="bim-import-hint">
+					{{
+						t(
+							'shillinq',
+							'The invoice stays a draft until you save it. Discard removes it.',
+						)
+					}}
+				</p>
+				<p
+					v-else-if="isDraftReview"
 					class="bim__hint"
 					data-testid="bim-review-hint">
-					{{
-						requiresReview
-							? t(
-									'shillinq',
-									'Some fields have low confidence — please review before confirming.',
-								)
-							: t(
-									'shillinq',
-									'Extraction confidence is high. Review and confirm.',
-								)
-					}}
+					{{ reviewHint }}
 				</p>
 
 				<div class="bim__field">
@@ -319,8 +320,20 @@
 		</div>
 
 		<template #actions>
+			<NcButton
+				v-if="step === 'review' && isDraftReview"
+				variant="tertiary"
+				:disabled="busy"
+				data-testid="bim-discard"
+				@click="onDiscard">
+				{{ t('shillinq', 'Discard') }}
+			</NcButton>
 			<NcButton :disabled="busy" data-testid="bim-cancel" @click="onClose">
-				{{ t('shillinq', 'Cancel') }}
+				{{
+					step === 'review' && isDraftReview
+						? t('shillinq', 'Keep as draft')
+						: t('shillinq', 'Cancel')
+				}}
 			</NcButton>
 			<NcButton
 				v-if="step === 'review'"
@@ -331,24 +344,30 @@
 				{{ busy ? t('shillinq', 'Saving…') : t('shillinq', 'Save') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import GlAccountPicker from '../components/BudgetBBVMapping/GlAccountPicker.vue'
 import FieldConfidenceBadge from '../components/FieldConfidenceBadge.vue'
+import {
+	draftReviewHint,
+	requestExtraction,
+	suggestGlAccount,
+} from '../utils/extractionDraftApi.js'
 import {
 	buildImportFormData,
 	canSaveReview,
 	confidenceForField,
+	confirmPayloadFromForm,
 	detectFormat,
-	glAccountSuggestionSummary,
 	hasKnownExtractionId,
 	importErrorMessage,
 	isDeferredPdf,
@@ -366,7 +385,7 @@ const SUPPLIER_INVOICE_SCHEMA = 'SupplierInvoice'
 
 export default {
 	name: 'BillImportModal',
-	components: { NcDialog, NcButton, GlAccountPicker, FieldConfidenceBadge },
+	components: { CnDialog, NcButton, GlAccountPicker, FieldConfidenceBadge },
 	props: {
 		open: {
 			type: Boolean,
@@ -399,9 +418,23 @@ export default {
 			return isExtractionDraft(this.importedRecord)
 		},
 
+		/**
+		 * A draft from an uploaded file rather than from an extraction.
+		 *
+		 * @spec openspec/specs/shillinq-bill-import-modal/spec.md
+		 */
+		isImportReview() {
+			return this.isDraftReview && !this.importedRecord?.fieldConfidence
+		},
+
 		/** @spec openspec/specs/receipt-extraction-consume/spec.md */
 		requiresReview() {
 			return requiresExplicitReview(this.importedRecord)
+		},
+
+		/** @spec openspec/specs/receipt-extraction-consume/spec.md */
+		reviewHint() {
+			return draftReviewHint(this.requiresReview)
 		},
 
 		/** @spec openspec/specs/receipt-extraction-consume/spec.md */
@@ -543,16 +576,10 @@ export default {
 				return
 			}
 
-			try {
-				const response = await axios.post(
-					generateUrl(
-						`/apps/shillinq/api/v1/extraction/drafts/${this.importedRecord.id}/suggest-account?schema=${SUPPLIER_INVOICE_SCHEMA}`,
-					),
-				)
-				this.glSuggestion = glAccountSuggestionSummary(response.data)
-			} catch (e) {
-				this.glSuggestion = null
-			}
+			this.glSuggestion = await suggestGlAccount(
+				this.importedRecord.id,
+				SUPPLIER_INVOICE_SCHEMA,
+			)
 		},
 
 		/**
@@ -577,20 +604,11 @@ export default {
 			this.busy = true
 			this.error = ''
 			try {
-				await axios.post(
-					generateUrl('/apps/shillinq/api/v1/extraction/request'),
-					{
-						documentUri: this.importedRecord.sourceDocumentUri,
-						docType: 'supplier-invoice',
-						id: this.importedRecord.id ?? '',
-					},
-				)
-				showSuccess(
-					t(
-						'shillinq',
-						'Extraction requested. The draft will update once docudesk responds.',
-					),
-				)
+				await requestExtraction({
+					documentUri: this.importedRecord.sourceDocumentUri,
+					docType: 'supplier-invoice',
+					id: this.importedRecord.id ?? '',
+				})
 			} catch (e) {
 				this.error = importErrorMessage(e)
 				showError(this.error)
@@ -672,65 +690,62 @@ export default {
 		},
 
 		/**
-		 * REQ-BIM-003/004 (manual UBL/CSV import) OR, for an extraction draft
-		 * (REQ-RXC-004), commits any operator corrections through the
-		 * ExtractionRequestController confirm proxy — which records
-		 * `humanCorrected` provenance server-side — instead of creating a
-		 * second SupplierInvoice record.
+		 * Confirm the imported or extracted draft through the confirm
+		 * endpoint, which writes only the corrected fields and records them
+		 * as human-corrected (REQ-BIM-003/004, REQ-RXC-004).
 		 *
 		 * @spec openspec/specs/shillinq-bill-import-modal/spec.md
 		 * @spec openspec/specs/receipt-extraction-consume/spec.md
 		 */
 		async onSave() {
 			if (!this.canSave || this.busy) return
+			const id = this.importedRecord?.id
+			if (!this.isDraftReview || !id) {
+				this.error = t('shillinq', 'This invoice is already confirmed.')
+				return
+			}
 			this.busy = true
 			this.error = ''
 			try {
-				const record = { ...(this.importedRecord || {}) }
-				record.supplierId = this.form.supplier
-				record.invoiceNumber = this.form.invoiceNumber
-				record.invoiceDate = this.form.invoiceDate
-				record.glAccount = this.form.glAccount
-				record.totalInclVat = Math.round(
-					(Number(this.form.amount) || 0) * 100,
+				const response = await axios.put(
+					generateUrl(
+						`/apps/shillinq/api/v1/extraction/drafts/${encodeURIComponent(id)}?schema=${SUPPLIER_INVOICE_SCHEMA}`,
+					),
+					confirmPayloadFromForm(this.form),
 				)
-				record.totalVat = Math.round(
-					(Number(this.form.vatAmount) || 0) * 100,
-				)
-				record.statusCode = record.statusCode || 'received'
-
-				let created
-				if (this.isDraftReview && record.id) {
-					// REQ-RXC-004: commit the correction on the existing draft —
-					// never fabricates a duplicate SupplierInvoice.
-					const response = await axios.put(
-						generateUrl(
-							`/apps/shillinq/api/v1/extraction/drafts/${record.id}?schema=${SUPPLIER_INVOICE_SCHEMA}`,
-						),
-						{
-							supplierId: record.supplierId,
-							invoiceNumber: record.invoiceNumber,
-							invoiceDate: record.invoiceDate,
-							glAccount: record.glAccount,
-							totalInclVat: record.totalInclVat,
-							totalVat: record.totalVat,
-						},
-					)
-					created = response.data?.record ?? response.data ?? {}
-				} else {
-					const response = await axios.post(
-						generateUrl(
-							`/apps/openregister/api/objects/${REGISTER_SLUG}/${SUPPLIER_INVOICE_SCHEMA}`,
-						),
-						record,
-					)
-					created = response.data?.object ?? response.data ?? {}
-				}
+				const confirmed = response.data?.record ?? response.data ?? {}
 
 				showSuccess(t('shillinq', 'Bill imported.'))
 				// REQ-BIM-004: refresh the payables widget without navigation.
 				emit('cn:widget:refresh', refreshEventPayload())
-				this.$emit('imported', { id: created.id ?? created.uuid ?? '' })
+				this.$emit('imported', { id: confirmed.id ?? id })
+				this.$emit('close')
+			} catch (e) {
+				this.error = importErrorMessage(e)
+				showError(this.error)
+			} finally {
+				this.busy = false
+			}
+		},
+
+		/**
+		 * Delete the imported invoice while it is still a draft.
+		 *
+		 * @spec openspec/specs/shillinq-bill-import-modal/spec.md
+		 */
+		async onDiscard() {
+			const id = this.importedRecord?.id
+			if (this.busy || !id) return
+			this.busy = true
+			this.error = ''
+			try {
+				await axios.delete(
+					generateUrl(
+						`/apps/shillinq/api/v1/supplier-invoices/${encodeURIComponent(id)}/draft`,
+					),
+				)
+				showSuccess(t('shillinq', 'Import discarded.'))
+				emit('cn:widget:refresh', refreshEventPayload())
 				this.$emit('close')
 			} catch (e) {
 				this.error = importErrorMessage(e)

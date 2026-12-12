@@ -27,7 +27,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\CogsPosterService;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCA\Shillinq\Tests\Unit\Service\Support\NonArrayPayloadEntity;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -139,6 +141,11 @@ final class CogsPosterServiceTest extends TestCase {
 		self::assertSame('1300', $credit['accountNumber']);
 		self::assertSame(445.0, (float)$credit['amount']);
 
+		// REQ-GLS-001: both COGS legs carry the parent's administration.
+		self::assertSame('adm-1', $txnRows[0]['administrationId']);
+		self::assertSame('adm-1', $debit['administrationId']);
+		self::assertSame('adm-1', $credit['administrationId']);
+
 	}//end testBalancedTransactionWhenAccountsConfigured()
 
 	/**
@@ -213,4 +220,74 @@ final class CogsPosterServiceTest extends TestCase {
 
 	}//end testZeroCogsIsNoop()
 
+
+	/**
+	 * A move without a usable date posts on today, in this year's quarter and
+	 * transaction-number year; the number falls back to the move id.
+	 *
+	 * @return void
+	 */
+	public function testUndatedAndUnparsableMovesPostInTheCurrentYear(): void {
+		$year = date('Y');
+		$quarter = sprintf('%s-Q%d', $year, (int)ceil((int)date('n') / 3));
+		foreach ([['id' => 'mv-undated'], ['id' => 'mv-bogus', 'postedAt' => 'unknown']] as $extra) {
+			$os = new InMemoryObjectService();
+			$service = $this->makeService(os: $os, config: ['cogs_account' => '5100', 'inventory_account' => '1300']);
+			$move = $extra + ['itemId' => 'HP-1', 'quantity' => 1.0, 'administrationId' => 'adm-1'];
+
+			$result = $service->postCogs(move: $move, valuation: ['id' => 'iv-1'], cogsCents: 100);
+
+			self::assertTrue($result['posted'], $extra['id']);
+			$txn = $os->setSchema('GLTransaction')->findAll()[0];
+			self::assertSame('COGS-' . $year . '-' . $extra['id'], $txn['transactionNumber'], $extra['id']);
+			// An unparsable date has month 0, which clamps to the first quarter.
+			$expectedPeriod = $quarter;
+			if (isset($extra['postedAt']) === true) {
+				$expectedPeriod = $year . '-Q1';
+			}
+
+			self::assertSame($expectedPeriod, $txn['periodId'], $extra['id']);
+			if (isset($extra['postedAt']) === false) {
+				self::assertSame(date('Y-m-d'), $txn['postingDate']);
+			}
+		}
+
+	}//end testUndatedAndUnparsableMovesPostInTheCurrentYear()
+
+	/**
+	 * A saved row that does not serialise to an array reads as empty: the
+	 * transaction is still posted, its lines carry no transaction id.
+	 *
+	 * @return void
+	 */
+	public function testASavedRowThatIsNotAnArrayReadsAsEmpty(): void {
+		$saved   = [];
+		$objects = $this->createStub(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved): NonArrayPayloadEntity {
+				$saved[] = $object;
+				return new NonArrayPayloadEntity(serialized: 'not an array', object: $object);
+			}
+		);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => (['cogs_account' => '5100', 'inventory_account' => '1300'][$key] ?? $default)
+		);
+		$service = new CogsPosterService(appConfig: $appConfig, logger: $this->createStub(LoggerInterface::class), objectService: $objects);
+
+		$result = $service->postCogs(
+			move: ['id' => 'mv-1', 'movementNumber' => 'SM-1', 'postedAt' => '2026-06-01T09:00:00Z', 'administrationId' => 'adm-1'],
+			valuation: ['id' => 'iv-1', 'status' => 'active', 'pendingCogs' => false],
+			cogsCents: 1000
+		);
+
+		self::assertTrue($result['posted']);
+		self::assertSame([], $result['transaction']);
+		self::assertGreaterThanOrEqual(3, count($saved));
+		self::assertSame('', $saved[1]['transactionId']);
+		self::assertSame('', $saved[2]['transactionId']);
+
+	}//end testASavedRowThatIsNotAnArrayReadsAsEmpty()
 }//end class

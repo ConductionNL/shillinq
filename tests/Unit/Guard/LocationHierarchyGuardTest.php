@@ -14,6 +14,9 @@
  *
  * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-7
  * @spec openspec/changes/inventory-multi-warehouse/tasks.md#task-18
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -223,6 +226,22 @@ class LocationHierarchyGuardTest extends TestCase {
 		self::assertSame(expected: 'W-01', actual: $path);
 
 	}//end testBuildPathForWarehouseIsCodeOnly()
+
+	/**
+	 * A parent missing from the administration ends the path at the last known
+	 * location, and validates as a depth of one.
+	 *
+	 * @return void
+	 */
+	public function testAMissingParentEndsThePath(): void {
+		$orphan = ['id' => 'b99', 'locationCode' => 'B-99', 'parentLocationId' => 'z-gone'];
+
+		self::assertSame(expected: 'B-99', actual: $this->guard->buildPath(location: $orphan, allLocations: $this->locations));
+
+		$this->logger->expects(self::once())->method('debug')->with(self::anything(), ['parentLocationId' => 'z-gone', 'computedDepth' => 1]);
+		$this->guard->validateDepth(parentLocationId: 'z-gone', allLocations: $this->locations);
+
+	}//end testAMissingParentEndsThePath()
 
 	// -------------------------------------------------------------------------
 	// computeDepth.

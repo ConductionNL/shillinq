@@ -3,8 +3,8 @@
 /**
  * Unit tests for WbsoTransactionService.
  *
- * Covers REQ-WBSO-002 (schema validation), REQ-WBSO-008 (post/reverse state
- * machine), and REQ-WBSO-005 (audit-trail-immutable preconditions).
+ * The Transactions list reads GLTransaction rows of the administration, each
+ * with the sum of its debit GLLine amounts (REQ-WBSO-008).
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Service
@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-32
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.1
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -25,389 +25,178 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use InvalidArgumentException;
 use OCA\Shillinq\Service\WbsoTransactionService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
-use OCP\IUser;
-use OCP\IUserSession;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use RuntimeException;
 
 /**
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-32
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.1
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class WbsoTransactionServiceTest extends TestCase {
-
 	/**
-	 * Container mock.
+	 * The in-memory store: schema => rows, and the reads it served.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var object
 	 */
-	private ContainerInterface&MockObject $container;
+	private object $store;
 
 	/**
-	 * App-config mock.
+	 * Build the service over an in-memory store.
 	 *
-	 * @var IAppConfig&MockObject
-	 */
-	private IAppConfig&MockObject $appConfig;
-
-	/**
-	 * User-session mock.
-	 *
-	 * @var IUserSession&MockObject
-	 */
-	private IUserSession&MockObject $userSession;
-
-	/**
-	 * Set up fixtures.
-	 *
-	 * @return void
-	 */
-	protected function setUp(): void {
-		parent::setUp();
-		$this->container = $this->createMock(ContainerInterface::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->appConfig->method('getValueString')->willReturn('shillinq');
-		$this->userSession = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('alice');
-		$this->userSession->method('getUser')->willReturn($user);
-	}//end setUp()
-
-	/**
-	 * Build a service over an in-memory OR stub.
-	 *
-	 * @param array<int,array<string,mixed>> $rows Initial transactions.
+	 * @param array<string,array<int,array<string,mixed>>> $rows Per schema the rows.
 	 *
 	 * @return WbsoTransactionService
 	 */
-	private function buildService(array $rows): WbsoTransactionService {
-		$stub = new class($rows) {
+	private function service(array $rows): WbsoTransactionService {
+		$this->store = new class($rows) {
+			/**
+			 * The schema set last.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
 
 			/**
-			 * Backing rows.
+			 * The reads served, as "schema filters".
 			 *
-			 * @var array<int,array<string,mixed>>
+			 * @var array<int,string>
 			 */
-			public array $rows;
-
-			/**
-			 * Last saved.
-			 *
-			 * @var array<string,mixed>|null
-			 */
-			public ?array $lastSaved = null;
+			public array $reads = [];
 
 			/**
 			 * Constructor.
 			 *
-			 * @param array<int,array<string,mixed>> $rows Rows.
+			 * @param array<string,array<int,array<string,mixed>>> $rows Per schema the rows.
 			 */
-			public function __construct(array $rows) {
-				$this->rows = $rows;
+			public function __construct(public array $rows) {
 			}
 
 			/**
 			 * Fluent.
 			 *
-			 * @param string $r Register.
+			 * @param string $register Register.
 			 *
 			 * @return static
 			 */
-			public function setRegister(string $r): static {
+			public function setRegister(string $register): static {
 				return $this;
 			}
 
 			/**
 			 * Fluent.
 			 *
-			 * @param string $s Schema.
+			 * @param string $schema Schema.
 			 *
 			 * @return static
 			 */
-			public function setSchema(string $s): static {
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
 				return $this;
 			}
 
 			/**
-			 * findAll.
+			 * The rows of the schema that match the filters.
 			 *
-			 * @param array<string,mixed> $p Params.
+			 * @param array<string,mixed> $query Query.
 			 *
 			 * @return array<int,array<string,mixed>>
 			 */
-			public function findAll(array $p = []): array {
-				$filters = ($p['filters'] ?? []);
-				if ($filters === []) {
-					return $this->rows;
-				}
-
-				return array_values(array_filter(
-					$this->rows,
-					static function (array $row) use ($filters): bool {
-						foreach ($filters as $k => $v) {
-							if (($row[$k] ?? null) !== $v) {
-								return false;
-							}
-						}
-						return true;
-					}
-				));
-			}
-
-			/**
-			 * Save passthrough.
-			 *
-			 * @param array<string,mixed> $object Object.
-			 *
-			 * @return array<string,mixed>
-			 */
-			public function saveObject(array $object): array {
-				$this->lastSaved = $object;
-				// Update existing or insert.
-				if (isset($object['id']) === true) {
-					foreach ($this->rows as $idx => $row) {
-						if (($row['id'] ?? null) === $object['id']) {
-							$this->rows[$idx] = $object;
-							return $object;
-						}
-					}
-				}
-
-				$this->rows[] = $object;
-
-				return $object;
+			public function findAll(array $query = []): array {
+				$filters = ($query['filters'] ?? []);
+				$this->reads[] = $this->schema . ' ' . json_encode($filters);
+				return array_values(
+					array_filter(
+						($this->rows[$this->schema] ?? []),
+						static fn (array $row): bool => array_intersect_assoc($filters, $row) === $filters
+					)
+				);
 			}
 		};
 
-		$this->container->method('get')->willReturn($stub);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
 
-		return new WbsoTransactionService(
-			appConfig: $this->appConfig,
-			userSession: $this->userSession,
-			objectService: new DuckObjectServiceAdapter($stub),
-		);
+		return new WbsoTransactionService(appConfig: $appConfig, objectService: new DuckObjectServiceAdapter($this->store));
 
-	}//end buildService()
+	}//end service()
 
 	/**
-	 * Creating a transaction yields draft state.
+	 * Two transactions of adm-1, one of adm-2, and their lines.
 	 *
-	 * @return void
+	 * @return array<string,array<int,array<string,mixed>>>
 	 */
-	public function testCreateTransactionIsDraft(): void {
-		$service = $this->buildService([]);
-		$row = $service->createTransaction(
-			administrationId: 'adm-1',
-			payload: [
-				'transactionNumber' => 'INV-1',
-				'transactionType' => 'invoice',
-				'transactionDate' => '2026-01-15',
-				'amount' => 1500.00,
-				'description' => 'Test',
-			]
-		);
-
-		self::assertSame('draft', $row['status']);
-		self::assertSame('alice', $row['createdBy']);
-
-	}//end testCreateTransactionIsDraft()
-
-	/**
-	 * Negative amount rejected.
-	 *
-	 * @return void
-	 */
-	public function testCreateRejectsNegativeAmount(): void {
-		$service = $this->buildService([]);
-
-		$this->expectException(InvalidArgumentException::class);
-		$service->createTransaction(
-			administrationId: 'adm-1',
-			payload: [
-				'transactionNumber' => 'INV-1',
-				'transactionType' => 'invoice',
-				'transactionDate' => '2026-01-15',
-				'amount' => -1.0,
-				'description' => 'Bad',
-			]
-		);
-
-	}//end testCreateRejectsNegativeAmount()
-
-	/**
-	 * Unknown transactionType rejected.
-	 *
-	 * @return void
-	 */
-	public function testCreateRejectsUnknownType(): void {
-		$service = $this->buildService([]);
-
-		$this->expectException(InvalidArgumentException::class);
-		$service->createTransaction(
-			administrationId: 'adm-1',
-			payload: [
-				'transactionNumber' => 'BAD-1',
-				'transactionType' => 'unknown-type',
-				'transactionDate' => '2026-01-15',
-				'amount' => 1.00,
-				'description' => 'Bad',
-			]
-		);
-
-	}//end testCreateRejectsUnknownType()
-
-	/**
-	 * post() transitions draft → posted.
-	 *
-	 * @return void
-	 */
-	public function testPostTransition(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'tx-1',
-				'transactionNumber' => 'INV-1',
-				'transactionType' => 'invoice',
-				'transactionDate' => '2026-01-15',
-				'amount' => 100.00,
-				'description' => 'Test',
-				'status' => 'draft',
-				'administrationId' => 'adm-1',
+	private static function ledger(): array {
+		return [
+			'GLTransaction' => [
+				['id' => 'tx-1', 'transactionNumber' => 'MEM-2026-0007', 'postingDate' => '2026-03-31T00:00:00+00:00', 'periodId' => '2026-Q1', 'currency' => 'EUR', 'description' => 'Accrual', 'state' => 'posted', 'administrationId' => 'adm-1'],
+				['id' => 'tx-2', 'transactionNumber' => 'BNK-2026-0001', 'postingDate' => '2026-04-02', 'periodId' => '2026-Q2', 'currency' => 'EUR', 'description' => 'Bank', 'state' => 'draft', 'journalType' => 'bank', 'administrationId' => 'adm-1'],
+				['id' => 'tx-9', 'transactionNumber' => 'MEM-OTHER', 'postingDate' => '2026-03-01', 'periodId' => '2026-Q1', 'currency' => 'EUR', 'description' => 'Other', 'state' => 'posted', 'administrationId' => 'adm-2'],
 			],
-		]);
+			'GLLine' => [
+				['id' => 'l-1', 'transactionId' => 'tx-1', 'side' => 'debit', 'amount' => 100.0, 'periodId' => '2026-Q1'],
+				['id' => 'l-2', 'transactionId' => 'tx-1', 'side' => 'debit', 'amount' => '25.50', 'periodId' => '2026-Q1'],
+				['id' => 'l-3', 'transactionId' => 'tx-1', 'side' => 'credit', 'amount' => 125.5, 'periodId' => '2026-Q1'],
+				['id' => 'l-9', 'transactionId' => 'tx-9', 'side' => 'debit', 'amount' => 999.0, 'periodId' => '2026-Q1'],
+			],
+		];
 
-		$row = $service->postTransaction(administrationId: 'adm-1', transactionId: 'tx-1');
-		self::assertSame('posted', $row['status']);
-
-	}//end testPostTransition()
+	}//end ledger()
 
 	/**
-	 * Posting a non-draft transaction is a conflict.
+	 * The list reads the administration's GLTransaction rows in the list shape,
+	 * the amount from the debit lines and null when no line was found.
 	 *
 	 * @return void
 	 */
-	public function testPostRejectsNonDraft(): void {
-		$service = $this->buildService([
+	public function testTheListReadsTheLedgerOfTheAdministration(): void {
+		$rows = $this->service(self::ledger())->listTransactions('adm-1');
+
+		self::assertSame(
 			[
-				'id' => 'tx-1',
-				'transactionNumber' => 'INV-1',
-				'status' => 'posted',
-				'administrationId' => 'adm-1',
+				['id' => 'tx-1', 'transactionNumber' => 'MEM-2026-0007', 'transactionType' => 'manual', 'transactionDate' => '2026-03-31', 'description' => 'Accrual', 'amount' => 125.5, 'currency' => 'EUR', 'status' => 'posted', 'periodId' => '2026-Q1'],
+				['id' => 'tx-2', 'transactionNumber' => 'BNK-2026-0001', 'transactionType' => 'bank', 'transactionDate' => '2026-04-02', 'description' => 'Bank', 'amount' => null, 'currency' => 'EUR', 'status' => 'draft', 'periodId' => '2026-Q2'],
 			],
-		]);
-
-		$this->expectException(RuntimeException::class);
-		$service->postTransaction(administrationId: 'adm-1', transactionId: 'tx-1');
-
-	}//end testPostRejectsNonDraft()
-
-	/**
-	 * Reversal creates a new linked record (REQ-WBSO-008).
-	 *
-	 * @return void
-	 */
-	public function testReversalCreatesLinkedRecord(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'tx-1',
-				'transactionNumber' => 'INV-1',
-				'transactionType' => 'invoice',
-				'transactionDate' => '2026-01-15',
-				'amount' => 1500.00,
-				'description' => 'Sample',
-				'status' => 'posted',
-				'administrationId' => 'adm-1',
-			],
-		]);
-
-		$rev = $service->reverseTransaction(
-			administrationId: 'adm-1',
-			transactionId: 'tx-1',
-			reason: 'Disputed scope',
+			$rows
+		);
+		self::assertSame(
+			['GLTransaction {"administrationId":"adm-1"}', 'GLLine {"periodId":"2026-Q1"}', 'GLLine {"periodId":"2026-Q2"}'],
+			$this->store->reads,
+			'one transaction read and one line read per period, not one per row'
 		);
 
-		self::assertSame('reversed', $rev['status']);
-		self::assertSame('tx-1', $rev['reversalOfTransactionId']);
-		self::assertSame('Disputed scope', $rev['reversalReason']);
-		self::assertStringStartsWith('Reversal of ', $rev['description']);
-
-	}//end testReversalCreatesLinkedRecord()
+	}//end testTheListReadsTheLedgerOfTheAdministration()
 
 	/**
-	 * Reversal of a non-posted transaction is a conflict.
+	 * Status, type and date filters narrow the list.
 	 *
 	 * @return void
 	 */
-	public function testReversalRejectsNonPosted(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'tx-2',
-				'status' => 'draft',
-				'transactionNumber' => 'INV-2',
-				'administrationId' => 'adm-1',
-			],
-		]);
+	public function testFiltersNarrowTheList(): void {
+		$service = $this->service(self::ledger());
 
-		$this->expectException(RuntimeException::class);
-		$service->reverseTransaction(
-			administrationId: 'adm-1',
-			transactionId: 'tx-2',
-			reason: 'oops',
-		);
+		self::assertSame(['tx-2'], array_column($service->listTransactions('adm-1', ['status' => 'draft']), 'id'));
+		self::assertSame(['tx-2'], array_column($service->listTransactions('adm-1', ['type' => 'bank']), 'id'));
+		self::assertSame(['tx-1'], array_column($service->listTransactions('adm-1', ['dateFrom' => '2026-03-01', 'dateTo' => '2026-03-31']), 'id'));
+		self::assertSame([], $service->listTransactions('adm-1', ['status' => 'reversed']));
+		self::assertSame(['tx-1'], array_column($service->listTransactions('adm-1', ['status' => '', 'type' => 'manual']), 'id'));
 
-	}//end testReversalRejectsNonPosted()
+	}//end testFiltersNarrowTheList()
 
 	/**
-	 * Empty reason on reversal is invalid.
+	 * One transaction is found by id or number, only in its administration.
 	 *
 	 * @return void
 	 */
-	public function testReversalRequiresReason(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'tx-3',
-				'status' => 'posted',
-				'transactionNumber' => 'INV-3',
-				'amount' => 10.00,
-				'description' => 'Sample',
-				'administrationId' => 'adm-1',
-			],
-		]);
+	public function testOneTransactionByIdOrNumber(): void {
+		$service = $this->service(self::ledger());
 
-		$this->expectException(InvalidArgumentException::class);
-		$service->reverseTransaction(
-			administrationId: 'adm-1',
-			transactionId: 'tx-3',
-			reason: '   ',
-		);
+		self::assertSame(125.5, $service->getTransaction('adm-1', 'tx-1')['amount']);
+		self::assertSame('tx-2', $service->getTransaction('adm-1', 'BNK-2026-0001')['id']);
+		self::assertNull($service->getTransaction('adm-1', 'tx-9'), 'another administration\'s transaction is not found');
+		self::assertNull($service->getTransaction('adm-1', 'nope'));
 
-	}//end testReversalRequiresReason()
-
-	/**
-	 * listTransactions honours status + type filters.
-	 *
-	 * @return void
-	 */
-	public function testListAppliesFilters(): void {
-		$service = $this->buildService([
-			['id' => 'a', 'status' => 'draft', 'transactionType' => 'invoice', 'transactionDate' => '2026-01-01', 'administrationId' => 'adm-1'],
-			['id' => 'b', 'status' => 'posted', 'transactionType' => 'invoice', 'transactionDate' => '2026-02-01', 'administrationId' => 'adm-1'],
-			['id' => 'c', 'status' => 'posted', 'transactionType' => 'receipt', 'transactionDate' => '2026-02-15', 'administrationId' => 'adm-1'],
-		]);
-
-		$result = $service->listTransactions(
-			administrationId: 'adm-1',
-			filters: ['status' => 'posted', 'type' => 'invoice', 'dateFrom' => '2026-01-15', 'dateTo' => '2026-03-01'],
-		);
-
-		self::assertCount(1, $result);
-		self::assertSame('b', $result[0]['id']);
-
-	}//end testListAppliesFilters()
+	}//end testOneTransactionByIdOrNumber()
 }//end class

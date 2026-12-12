@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\NotificationController;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SettingsService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -182,11 +183,11 @@ final class NotificationControllerTest extends TestCase {
 	private IRequest&MockObject $request;
 
 	/**
-	 * Mock SettingsService.
+	 * Mock RegisterLocation.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var RegisterLocation&MockObject
 	 */
-	private SettingsService&MockObject $settings;
+	private RegisterLocation&MockObject $settings;
 
 	/**
 	 * Mock IUserSession.
@@ -224,6 +225,13 @@ final class NotificationControllerTest extends TestCase {
 	private bool $orBound = true;
 
 	/**
+	 * Successive answers of the container's has(), before $orBound applies.
+	 *
+	 * @var array<int,bool>
+	 */
+	private array $orBoundAnswers = [];
+
+	/**
 	 * Set up shared fixtures — an authenticated session that may access the
 	 * seeded booking's administration is the default.
 	 *
@@ -232,7 +240,7 @@ final class NotificationControllerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->request = $this->createMock(IRequest::class);
-		$this->settings = $this->createMock(SettingsService::class);
+		$this->settings = $this->createMock(RegisterLocation::class);
 		$this->userSession = $this->createMock(IUserSession::class);
 		$this->context = $this->createMock(AdministrationContextService::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -300,6 +308,10 @@ final class NotificationControllerTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('has')->willReturnCallback(
 			function (string $id): bool {
+				if ($this->orBoundAnswers !== []) {
+					return array_shift($this->orBoundAnswers);
+				}
+
 				return $this->orBound;
 			}
 		);
@@ -489,4 +501,27 @@ final class NotificationControllerTest extends TestCase {
 	}//end testUpdateForBookingCrossTenantIsMaskedAs404()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * When OpenRegister goes away between the booking check and the update,
+	 * the update fails with HTTP 503 and is logged, writing nothing.
+	 *
+	 * @return void
+	 */
+	public function testUpdateForBookingWhenOrGoesAwayReturns503(): void {
+		$this->request->method('getParams')->willReturn(['updates' => [['slug' => 'scoped-reminder', 'status' => 'enabled']]]);
+		$this->orBoundAnswers = [true];
+		$this->orBound = false;
+		$this->logger->expects(self::once())->method('warning')->with(
+			'shillinq.notification.update.unavailable',
+			['error' => 'OR ObjectService not bound']
+		);
+
+		$response = $this->controller()->updateForBooking('book-1');
+
+		self::assertSame(Http::STATUS_SERVICE_UNAVAILABLE, $response->getStatus());
+		self::assertSame(['message' => 'OR ObjectService unavailable'], $response->getData());
+		self::assertSame([], $this->objectService->updates);
+
+	}//end testUpdateForBookingWhenOrGoesAwayReturns503()
 }//end class

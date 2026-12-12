@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contract-lifecycle-management/tasks.md
+ * @spec openspec/specs/contract-lifecycle-management/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -123,10 +123,12 @@ final class ContractLifecycleFragmentTest extends TestCase {
 		self::assertArrayHasKey('x-openregister-calculations', $contract);
 		self::assertArrayHasKey('renewalDecisionDate', $contract['x-openregister-calculations']);
 		self::assertSame('date', $contract['x-openregister-calculations']['renewalDecisionDate']['type']);
+		self::assertTrue($contract['x-openregister-calculations']['renewalDecisionDate']['materialise']);
 		self::assertStringContainsString(
-			'noticePeriodDays',
-			$contract['x-openregister-calculations']['renewalDecisionDate']['expression']
+			'renewalTerms.noticePeriodDays',
+			(string)json_encode($contract['x-openregister-calculations']['renewalDecisionDate']['expression'])
 		);
+		self::assertArrayHasKey('renewalDecisionDate', $contract['properties']);
 	}//end testRenewalDecisionDateCalculation()
 
 	/**

@@ -115,7 +115,7 @@
 						{{
 							t(
 								'shillinq',
-								'This view is unavailable — no figure is shown because none could be trusted.',
+								'This view is unavailable. No figure is shown because none could be trusted.',
 							)
 						}}
 					</p>

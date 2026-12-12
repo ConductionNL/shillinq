@@ -2,7 +2,9 @@
 
 ## Purpose
 TBD - created by archiving change shillinq-payment-webhook-controller-test-coverage. Update Purpose after archive.
+
 ## Requirements
+
 ### Requirement: REQ-APL-009 — PaymentRequestWebhookController's signature-gated dispatch SHALL have controller-level test coverage
 
 `PaymentRequestWebhookController::handle()` SHALL have unit test coverage exercising the
@@ -40,3 +42,75 @@ body → 400.
 - **THEN** `handle()` returns 404 `unknown-gateway` and never reads the configured secret or
   attempts signature verification
 
+### Requirement: A user takes an invoice's payment on the spot on their phone (REQ-RPPO-005)
+
+On `ARInvoiceDetail` of an open invoice, a user with a registered payment
+device SHALL be able to take the open amount as a point-of-sale payment on that
+device through integriq, and the capture SHALL settle the invoice as any
+provider payment does. When the provider cannot push the payment to the device,
+the page SHALL show the checkout as a QR code instead.
+
+#### Scenario: A plumber is paid at the door
+
+- GIVEN a plumber with a registered phone and open invoice 2026-0601 of EUR 145.20
+- WHEN they choose Take payment now on the invoice page and the customer taps their card on the phone
+- THEN the invoice page shows paid within the minute, with the provider payment id
+
+### Requirement: A counter sale is a simplified invoice issued on capture (REQ-RPPO-006)
+
+A user SHALL be able to record a counter sale on a phone-sized page with lines,
+VAT per line and an optional customer, take its payment as in REQ-RPPO-005,
+and on capture shillinq SHALL issue it as a paid simplified invoice. A failed or
+abandoned payment SHALL leave a cancelled draft and nothing booked.
+
+#### Scenario: A market stall sells a tea tin
+
+- GIVEN a shop assistant on the Counter sale page with one line Theeblik groot EUR 12.50 at 21 percent VAT
+- WHEN the customer pays on the assistant's phone
+- THEN a paid simplified invoice of EUR 12.50 on the counter-sales debtor exists
+
+#### Scenario: The customer walks away
+
+- GIVEN the same counter sale
+- WHEN the payment is abandoned
+- THEN the draft is cancelled and no invoice is issued
+
+### Requirement: An administrator can hand out the sandbox checkout (REQ-RPL-007)
+
+Shillinq SHALL offer an administrator setting "Sandbox payments", off by default. While it is off, a payment integriq creates on its log provider SHALL stay dormant as REQ-RPL-002 requires. While it is on, such a payment SHALL be treated as live: the request SHALL store the checkout integriq returned and its provider payment id, so the payer can open integriq's sandbox checkout and the payment is recorded through integriq's status event like any other (REQ-RPL-003). The setting SHALL NOT change how payments on a live provider are handled.
+
+#### Scenario: Off by default, no link
+
+- GIVEN a fresh install whose integriq source uses its log provider
+- WHEN a payment request is raised
+- THEN the request carries no link
+
+#### Scenario: On, the sandbox checkout is handed out
+
+- GIVEN an administrator turned Sandbox payments on
+- AND integriq's source uses its log provider
+- WHEN a payment request of EUR 25.00 is raised
+- THEN the request carries integriq's sandbox checkout as its payment link
+- AND when the payer opens it, the request is recorded as paid
+
+#### Scenario: A capture that cannot be booked is surfaced, not dropped
+
+- GIVEN a payment request raised on an object whose request type has no bookable revenue account
+- WHEN integriq reports the payment as captured
+- THEN the request is in `captured_unapplied` with the reason it could not be booked
+
+### Requirement: The payer returns to the app that raised the request (REQ-RPL-008)
+
+A payment request raised through the payment-request leaf MAY carry a `returnUrl`. Shillinq SHALL use it as the provider session's return address when it is an absolute http(s) URL on the instance's own scheme, host and port. Any other value SHALL be ignored, and the configured payer return URL, or else the instance root, SHALL be used. The return address SHALL NOT be stored on the request.
+
+#### Scenario: The portal fee returns to the portal page
+
+- GIVEN dossiq raises a leges request of EUR 25.00 for a resident with the return address of the portal's request page on this instance
+- WHEN the resident completes the payment
+- THEN the provider sends the resident back to that page
+
+#### Scenario: A foreign return address is ignored
+
+- GIVEN a request raised with a return address on another host
+- WHEN its payment link is created
+- THEN the session returns to the configured payer return URL, or to the instance root

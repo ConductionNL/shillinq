@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping zzp tax regime in th
 
 ## Requirements
 
-@e2e exclude unbuilt UI: tax filing dashboard pages not yet implemented
 
 
 ### REQ-TAX-001: ZZP tax regime SHALL be declared as configuration + aggregated reports, not a parallel tax table

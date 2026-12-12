@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\DunningController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\BIKStaffelCalculator;
-use OCA\Shillinq\Service\Dunning\DunningChannelSendResult;
+use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 use OCA\Shillinq\Service\Dunning\IncassoDossierComposer;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
@@ -878,4 +878,60 @@ final class DunningControllerTest extends TestCase {
 	}//end testTransferSurfacesANonDeliveredOutcome()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
-}//end class
+
+	/**
+	 * A transfer that throws is logged and answered with a generic 500.
+	 *
+	 * @return void
+	 */
+	public function testTransferFailureIsALogged500(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'invoiceId' => 'inv-1', 'customerId' => 'cust-1', 'dunningRunId' => 'run-1']);
+		$this->dossier->method('compose')->willReturn([]);
+		$this->runs->method('transferToIncasso')->willThrowException(new \RuntimeException('bureau offline'));
+		$this->logger->expects($this->once())->method('error')->with('Shillinq: incasso transfer failed: bureau offline');
+
+		$response = $this->controller->transfer();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to transfer dossier'], $response->getData());
+
+	}//end testTransferFailureIsALogged500()
+
+	/**
+	 * When the ObjectService cannot be scoped the pause is treated as absent
+	 * (masked 404), the failure is logged, and a blank register config falls
+	 * back to the 'shillinq' register.
+	 *
+	 * @return void
+	 */
+	public function testResumePauseWithUnscopableObjectServiceIsNotFound(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->expects($this->once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$store->method('setSchema')->willThrowException(new \RuntimeException('no schema'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'DunningController.resumePause: failed to scope ObjectService for DunningPauseDispute',
+			$this->callback(static fn (array $ctx): bool => $ctx['exception'] instanceof \RuntimeException)
+		);
+		$this->runs->expects($this->never())->method('resumePause');
+		$this->withParams(['administration_id' => 'adm-1', 'resolution' => 'resolve']);
+
+		$controller = new DunningController(
+			request: $this->request,
+			bik: $this->bik,
+			runs: $this->runs,
+			dossier: $this->dossier,
+			context: $this->context,
+			logger: $this->logger,
+			appConfig: $appConfig,
+			objectService: $store,
+			l10n: $this->makeL10n(),
+		);
+		$response = $controller->resumePause('pause-1');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame(['error' => 'Dunning pause not found'], $response->getData());
+
+	}//end testResumePauseWithUnscopableObjectServiceIsNotFound()
+}

@@ -4,6 +4,9 @@
  * Unit tests for CashflowExportService — the wiring that makes REQ-CF-016's
  * "Export PDF" affordance produce an actual document (#865).
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ## What these tests are pointed at
  *
  * `CashflowPdfRenderer` was written and had ZERO callers. The gap this closes
@@ -31,9 +34,6 @@
  * @link https://conduction.nl
  *
  * @spec openspec/specs/bookkeeping-cashflow-13wk/spec.md#req-cf-016
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -430,4 +430,72 @@ final class CashflowExportServiceTest extends TestCase {
 		);
 	}//end subjectWith()
 
-}//end class
+	/**
+	 * Customers are ranked by what they owe; a projection without a customer
+	 * is left out.
+	 *
+	 * @return void
+	 */
+	public function testCustomersAreRankedByOutstandingAmount(): void {
+		$rows = $this->seed();
+		$rows['CashflowARProjection'][] = ['horizonId' => 'hz-2026-w22', 'customerId' => 'klant-utrecht', 'outstandingAmount' => 90000.0, 'payment_history_average_deviation' => 3];
+		$rows['CashflowARProjection'][] = ['horizonId' => 'hz-2026-w22', 'customerId' => '', 'outstandingAmount' => 999999.0];
+
+		$payload = $this->subject($rows)->buildHorizonExport()['payload'];
+
+		self::assertLessThan(strpos($payload, 'klant-municipality-amsterdam'), strpos($payload, 'klant-utrecht'));
+		self::assertStringNotContainsString('999999', $payload);
+
+	}//end testCustomersAreRankedByOutstandingAmount()
+
+	/**
+	 * A horizon without an id exports without weeks or customers.
+	 *
+	 * @return void
+	 */
+	public function testAHorizonWithoutAnIdHasNoWeeksOrCustomers(): void {
+		$rows = $this->seed();
+		$rows['CashflowForecastHorizon'][0]['horizonId'] = '';
+		$rows['CashflowWeek'][0]['horizonId'] = '';
+
+		$payload = $this->subject($rows)->buildHorizonExport()['payload'];
+
+		self::assertStringNotContainsString('klant-municipality-amsterdam', $payload);
+		self::assertStringContainsString('Kantoorhuur', $payload);
+
+	}//end testAHorizonWithoutAnIdHasNoWeeksOrCustomers()
+
+	/**
+	 * A horizon that names no administration gets no recurring-cost section and
+	 * the recurring schema is never queried.
+	 *
+	 * @return void
+	 */
+	public function testAHorizonWithoutAnAdministrationHasNoRecurringCosts(): void {
+		$schemas = [];
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnCallback(
+			function (string|int $schema) use (&$schemas, $objectService): ObjectServiceInterface {
+				$schemas[] = (string)$schema;
+				return $objectService;
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			static function () use (&$schemas): array {
+				if (end($schemas) === 'CashflowForecastHorizon') {
+					return [['horizonId' => '', 'rolledOn' => '2026-07-20T02:00:00Z', 'lifecycleState' => 'active']];
+				}
+
+				return [['description' => 'Kantoorhuur', 'amount' => 1000]];
+			}
+		);
+
+		$export = $this->subjectWith($objectService)->buildHorizonExport();
+
+		self::assertNotNull($export);
+		self::assertStringNotContainsString('Kantoorhuur', $export['payload']);
+		self::assertSame(['CashflowForecastHorizon'], array_values(array_unique($schemas)));
+
+	}//end testAHorizonWithoutAnAdministrationHasNoRecurringCosts()
+}

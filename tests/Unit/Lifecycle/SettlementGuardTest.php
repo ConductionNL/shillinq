@@ -509,4 +509,64 @@ class SettlementGuardTest extends TestCase {
 		);
 
 	}//end testNoNotificationForPassThroughClaim()
+
+	/**
+	 * A receipt that cannot be read denies submit (fail-closed) and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableReceiptDeniesSubmit(): void {
+		$this->withObjectService($this->buildObjectServiceStub(['Receipt' => [new \stdClass()]]));
+		$this->logger->expects(self::once())->method('error')->with(
+			'SettlementGuard: requireSettlementClassification failed — denying submit (fail-closed)',
+			self::callback(static fn (array $context): bool => $context['claimId'] === 'c9' && $context['exception'] !== '')
+		);
+
+		self::assertFalse($this->guard->requireSettlementClassification(['id' => 'c9', 'settlementMode' => 'reimbursable']));
+
+	}//end testAnUnreadableReceiptDeniesSubmit()
+
+	/**
+	 * A claim state that cannot be read denies a mode change (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableClaimStateDeniesModeChange(): void {
+		$this->logger->expects(self::once())->method('error')->with(
+			'SettlementGuard: canChangeSettlementMode failed — denying (fail-closed)',
+			self::callback(static fn (array $context): bool => $context['claimId'] === 'c9')
+		);
+
+		self::assertFalse($this->guard->canChangeSettlementMode(['id' => 'c9', 'state' => new \stdClass()], ['roles' => ['bookkeeper']]));
+
+	}//end testAnUnreadableClaimStateDeniesModeChange()
+
+	/**
+	 * A pass-through receipt no markup rule matches adds its stored markup;
+	 * an empty or year-zero receipt date still totals.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAMatchingRuleTheStoredMarkupIsUsed(): void {
+		$this->withObjectService(
+			$this->buildObjectServiceStub(
+				[
+					'Receipt' => [
+						['id' => 'r1', 'settlementMode' => 'pass-through', 'linkedCustomerId' => 'CUST-1', 'receiptDate' => '', 'amountInBaseCurrency' => 100.0, 'markupAmountCalculated' => 7.5],
+						['id' => 'r2', 'settlementMode' => 'pass-through', 'linkedCustomerId' => 'CUST-2', 'receiptDate' => '0000-01-01', 'amountInBaseCurrency' => 10.0],
+					],
+					'PassThroughMarkupRule' => [],
+				]
+			)
+		);
+
+		self::assertNull($this->guard->computeMarkupAmount(['settlementMode' => 'pass-through', 'linkedCustomerId' => 'CUST-1', 'receiptDate' => '26']));
+
+		$totals = $this->guard->aggregateClaimTotals(['id' => 'c1']);
+
+		self::assertSame(0.0, $totals['totalReimbursableAmount']);
+		self::assertSame(117.5, $totals['totalPassThroughAmount']);
+		self::assertSame(['CUST-1', 'CUST-2'], $totals['passThroughCustomerIds']);
+
+	}//end testWithoutAMatchingRuleTheStoredMarkupIsUsed()
 }//end class

@@ -13,6 +13,9 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/bookkeeping-tenderned-integratie/tasks.md#task-10
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -172,4 +175,47 @@ class MilestoneTemplateServiceTest extends TestCase {
 		}
 
 	}//end testCashflowForecastPhasedSplit()
+
+	/**
+	 * A templates file that is missing, malformed, empty or without an
+	 * "other" fallback is refused with its reason.
+	 *
+	 * @return void
+	 */
+	public function testABrokenTemplatesFileIsRefused(): void {
+		$dir = sys_get_temp_dir() . '/shillinq-milestone-' . bin2hex(random_bytes(4));
+		mkdir($dir);
+		$files = [
+			'malformed.json' => '{"templates": [',
+			'empty.json' => '{"templates": []}',
+			'nofallback.json' => '{"templates": [{"assignmentType": "phased", "milestones": []}]}',
+		];
+		foreach ($files as $name => $content) {
+			file_put_contents($dir . '/' . $name, $content);
+		}
+
+		$messages = [];
+		try {
+			foreach (['missing.json', 'malformed.json', 'empty.json', 'nofallback.json'] as $name) {
+				try {
+					(new MilestoneTemplateService($dir . '/' . $name))->getTemplate('mystery-type');
+					$messages[] = 'accepted';
+				} catch (\RuntimeException $e) {
+					$messages[] = $e->getMessage();
+				}
+			}
+		} finally {
+			foreach (array_keys($files) as $name) {
+				unlink($dir . '/' . $name);
+			}
+
+			rmdir($dir);
+		}
+
+		$this->assertSame('Milestone templates file not found at ' . $dir . '/missing.json', $messages[0]);
+		$this->assertStringStartsWith('Failed to parse milestone templates file: ', $messages[1]);
+		$this->assertSame('Milestone templates file contains no templates.', $messages[2]);
+		$this->assertSame('No milestone template found for opdrachttype "mystery-type" and no "other" fallback.', $messages[3]);
+
+	}//end testABrokenTemplatesFileIsRefused()
 }//end class

@@ -102,6 +102,15 @@
 						] }
 					]
 				},
+				"headerActions": [{"id": "draw-audit-sample", "label": "Draw sample", "type": "handler", "handler": "openAuditSampleDraw", "icon": "Shuffle", "description": "Draw a reproducible sample of posted ledger lines for this protocol (REQ-011)."}],
+				"band": [
+					{"widgetId": "audit-opinion", "span": 4},
+					{"widgetId": "audit-aggregation", "span": 8}
+				],
+				"widgets": [
+					{"id": "audit-opinion", "type": "stat", "title": "Proposed opinion", "content": {"label": "Proposed opinion", "icon": "ScaleBalance", "endpointSource": {"url": "/apps/shillinq/api/bado/controleprotocol/aggregation?protocol_id=@objectId"}, "valueField": "proposedOpinion"}},
+					{"id": "audit-aggregation", "type": "object-table", "title": "Findings per topic", "content": {"endpointSource": {"url": "/apps/shillinq/api/bado/controleprotocol/aggregation?protocol_id=@objectId", "responsePath": "topics"}, "emptyText": "No agreed or resolved findings yet.", "columns": [{"key": "topic", "label": "Topic"}, {"key": "acceptabelCount", "label": "Acceptable"}, {"key": "teCorrigerenCount", "label": "To correct"}, {"key": "materieelCount", "label": "Material"}, {"key": "rechtmatigheidAmount", "label": "Lawfulness errors", "formatter": "currency", "formatterOptions": {"currency": "EUR", "decimals": 2}}, {"key": "getrouwheidAmount", "label": "Fair presentation errors", "formatter": "currency", "formatterOptions": {"currency": "EUR", "decimals": 2}}, {"key": "verdict", "label": "Severity"}]}}
+				],
 				"indexRoute": "AuditProtocols"
 			}
 		},
@@ -133,14 +142,64 @@
 				"register": "shillinq",
 				"schema": "ToleranceMatrix",
 				"_note": "CONFIG archetype — a tolerance matrix defines the fair-presentation and lawfulness approval/qualification ceilings for one audit topic under a protocol. Native shillinq detail contract: config.fields[] render the ceiling data; the sidebar carries an audit-trail tab so an auditor can see who changed a tolerance. Pure threshold configuration — NO comms/files, and no money aggregation (the values are percentages, not currency totals).",
-				"fields": [
-					{ "key": "topic", "label": "Topic", "type": "string" },
-					{ "key": "faithfulnessApprovalCeiling", "label": "Fair presentation Approval %", "type": "number" },
-					{ "key": "faithfulnessQualificationCeiling", "label": "Fair presentation Qualification %", "type": "number" },
-					{ "key": "lawfulnessApprovalCeiling", "label": "Lawfulness Approval %", "type": "number" },
-					{ "key": "lawfulnessQualificationCeiling", "label": "Lawfulness Qualification %", "type": "number" },
-					{ "key": "uncertaintyCeiling", "label": "Uncertainty %", "type": "number" },
-					{ "key": "methodologyNote", "label": "Methodology Note", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"topic",
+								"faithfulnessApprovalCeiling",
+								"faithfulnessQualificationCeiling",
+								"lawfulnessApprovalCeiling",
+								"lawfulnessQualificationCeiling",
+								"uncertaintyCeiling",
+								"methodologyNote"
+							],
+							"overrides": {
+								"topic": {
+									"order": 1,
+									"label": "Topic"
+								},
+								"faithfulnessApprovalCeiling": {
+									"order": 2,
+									"label": "Fair presentation Approval %"
+								},
+								"faithfulnessQualificationCeiling": {
+									"order": 3,
+									"label": "Fair presentation Qualification %"
+								},
+								"lawfulnessApprovalCeiling": {
+									"order": 4,
+									"label": "Lawfulness Approval %"
+								},
+								"lawfulnessQualificationCeiling": {
+									"order": 5,
+									"label": "Lawfulness Qualification %"
+								},
+								"uncertaintyCeiling": {
+									"order": 6,
+									"label": "Uncertainty %"
+								},
+								"methodologyNote": {
+									"order": 7,
+									"label": "Methodology Note"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -181,20 +240,101 @@
 				"register": "shillinq",
 				"schema": "AuditFinding",
 				"_note": "FINDING/CASE archetype — an audit finding pairs a sampled transaction with a lawfulness/fair-presentation classification, a monetary error and an auditor conclusion. Native shillinq detail contract: config.aggregations[] surface the finding-amount currency KPI so its financial impact reads first; config.fields[] render the finding narrative (topic, type, classifications, severity, controller response, auditor conclusion, status); the sidebar carries a file-references tab for supporting evidence and an audit-trail tab for the immutable status history. NO comms.",
-				"aggregations": [
-					{ "id": "findingAmount", "title": "Finding amount", "field": "amount", "metric": "value", "format": "currency" }
+				"widgets": [
+					{
+						"id": "kpi-findingAmount",
+						"title": "Finding amount",
+						"type": "stat",
+						"content": {
+							"label": "Finding amount",
+							"objectField": "amount",
+							"format": {
+								"style": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"topic",
+								"findingType",
+								"lawfulness",
+								"faithfulness",
+								"severity",
+								"amount",
+								"narrative",
+								"controllerResponse",
+								"auditorConclusion",
+								"status"
+							],
+							"overrides": {
+								"topic": {
+									"order": 1,
+									"label": "Topic"
+								},
+								"findingType": {
+									"order": 2,
+									"label": "Finding Type"
+								},
+								"lawfulness": {
+									"order": 3,
+									"label": "Lawfulness"
+								},
+								"faithfulness": {
+									"order": 4,
+									"label": "Fair presentation"
+								},
+								"severity": {
+									"order": 5,
+									"label": "Severity"
+								},
+								"amount": {
+									"order": 6,
+									"label": "Amount"
+								},
+								"narrative": {
+									"order": 7,
+									"label": "Narrative"
+								},
+								"controllerResponse": {
+									"order": 8,
+									"label": "Controller Response"
+								},
+								"auditorConclusion": {
+									"order": 9,
+									"label": "Auditor Conclusion"
+								},
+								"status": {
+									"order": 10,
+									"label": "Status"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "topic", "label": "Topic", "type": "string" },
-					{ "key": "findingType", "label": "Finding Type", "type": "string" },
-					{ "key": "lawfulness", "label": "Lawfulness", "type": "string" },
-					{ "key": "faithfulness", "label": "Fair presentation", "type": "string" },
-					{ "key": "severity", "label": "Severity", "type": "string" },
-					{ "key": "amount", "label": "Amount", "type": "number" },
-					{ "key": "narrative", "label": "Narrative", "type": "string" },
-					{ "key": "controllerResponse", "label": "Controller Response", "type": "string" },
-					{ "key": "auditorConclusion", "label": "Auditor Conclusion", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-findingAmount",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {
@@ -235,11 +375,49 @@
 				"register": "shillinq",
 				"schema": "VerklaringDraft",
 				"_note": "REPORT/DOCUMENT archetype — a verklaring draft is the auditor's opinion (goedkeurend / met beperking / etc.), aggregating findings under a protocol toward sign-off. Native shillinq detail contract: config.fields[] render the opinion data (proposed opinion, rationale, override, status); the sidebar carries a file-references tab for the signed statement PDF and an audit-trail tab for the immutable sign-off / opinion-change history — critical assurance evidence. NO comms; no money aggregation of its own (amounts live on the aggregated findings).",
-				"fields": [
-					{ "key": "proposedOpinion", "label": "Proposed Opinion", "type": "string" },
-					{ "key": "opinionRationale", "label": "Opinion Rationale", "type": "string" },
-					{ "key": "opinionOverride", "label": "Opinion Override", "type": "boolean" },
-					{ "key": "status", "label": "Status", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 1,
+							"include": [
+								"proposedOpinion",
+								"opinionRationale",
+								"opinionOverride",
+								"status"
+							],
+							"overrides": {
+								"proposedOpinion": {
+									"order": 1,
+									"label": "Proposed Opinion"
+								},
+								"opinionRationale": {
+									"order": 2,
+									"label": "Opinion Rationale"
+								},
+								"opinionOverride": {
+									"order": 3,
+									"label": "Opinion Override"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"auditTrail": true,
 				"sidebarProps": {

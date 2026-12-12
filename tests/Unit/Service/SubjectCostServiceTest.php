@@ -70,7 +70,7 @@ class SubjectCostServiceTest extends TestCase {
 	 *
 	 * @return SubjectCostService The service.
 	 */
-	private function service(array $rows, array $rates = [], bool $readThrows = false): SubjectCostService {
+	private function service(mixed $rows, array $rates = [], bool $readThrows = false): SubjectCostService {
 		$test = $this;
 		$objectService = new class($rows, $readThrows, $test) {
 			/**
@@ -79,7 +79,7 @@ class SubjectCostServiceTest extends TestCase {
 			 * @param SubjectCostServiceTest $test The test, for filter capture.
 			 */
 			public function __construct(
-				private array $rows,
+				private mixed $rows,
 				private bool $readThrows,
 				private SubjectCostServiceTest $test,
 			) {
@@ -106,9 +106,9 @@ class SubjectCostServiceTest extends TestCase {
 			/**
 			 * @param array<string, mixed> $query The query.
 			 *
-			 * @return array<int, mixed> The rows.
+			 * @return mixed The rows.
 			 */
-			public function findAll(array $query): array {
+			public function findAll(array $query): mixed {
 				if ($this->readThrows === true) {
 					throw new RuntimeException('register unreachable');
 				}
@@ -165,6 +165,62 @@ class SubjectCostServiceTest extends TestCase {
 		self::assertSame(17500, $result['costCents']);
 		self::assertSame('dossiq', $result['subjectApp']);
 		self::assertSame('case-1', $result['subjectId']);
+	}
+
+	/**
+	 * Humaniq absent: the hours are named unavailable, never reported as 0 (REQ-H2H-002).
+	 *
+	 * @return void
+	 */
+	public function testAbsentHumaniqIsNamedNotZero(): void {
+		$result = $this->service([], ['p1' => 5000], readThrows: true)->costFor('dossiq', 'case-1', ['adm-1']);
+
+		self::assertSame('Humaniq', $result['missingApp']);
+		self::assertNull($result['hours']);
+		self::assertNull($result['costCents']);
+		self::assertFalse($result['complete']);
+		self::assertSame('case-1', $result['subjectId']);
+	}
+
+	/**
+	 * Humaniq present with no hours on the case: 0 hours, nothing named missing.
+	 *
+	 * @return void
+	 */
+	public function testPresentHumaniqWithoutHoursIsZero(): void {
+		$result = $this->service([], ['p1' => 5000])->costFor('dossiq', 'case-1', ['adm-1']);
+
+		self::assertNull($result['missingApp']);
+		self::assertSame(0.0, $result['hours']);
+	}
+
+	/**
+	 * Hours handed in are costed without a read, dropping another app's rows
+	 * and rows outside the caller's administrations.
+	 *
+	 * @return void
+	 */
+	public function testHandedInHoursAreCostedWithoutARead(): void {
+		$service = $this->service([], ['p1' => 5000], readThrows: true);
+
+		$result = $service->costForHours(
+			['app' => 'dossiq', 'id' => 'case-1'],
+			[
+				['employeeId' => 'p1', 'hours' => 2.0, 'administrationId' => 'adm-1', 'domainObjectType' => 'dossiq:case'],
+				['employeeId' => 'p1', 'hours' => 9.0, 'administrationId' => 'adm-1', 'domainObjectType' => 'pipelinq:lead'],
+				['employeeId' => 'p1', 'hours' => 4.0, 'administrationId' => 'adm-2', 'domainObjectType' => 'dossiq:case'],
+				['employeeId' => 'p1', 'hours' => 1.0, 'domainObjectType' => 'dossiq:case'],
+				'junk',
+			],
+			['adm-1']
+		);
+
+		self::assertSame(2.0, $result['hours']);
+		self::assertSame(10000, $result['costCents']);
+		self::assertTrue($result['complete']);
+		self::assertSame(1, $result['unscopedRowsExcluded']);
+		self::assertSame('case-1', $result['subjectId']);
+		self::assertSame([], $this->lastFilters);
 	}
 
 	/**
@@ -267,14 +323,62 @@ class SubjectCostServiceTest extends TestCase {
 	}
 
 	/**
-	 * An unreadable register yields an empty aggregate, not an exception.
+	 * An entity row exposing only getObject() is normalised too; a row that
+	 * serialises to a non-array falls through to getObject().
 	 *
 	 * @return void
 	 */
-	public function testAnUnreadableRegisterYieldsAnEmptyAggregate(): void {
+	public function testGetObjectRowsAreNormalised(): void {
+		$entity = new class {
+			/**
+			 * @return array<string, mixed> The object.
+			 */
+			public function getObject(): array {
+				return ['employeeId' => 'p1', 'hours' => 3.0, 'administrationId' => 'adm-1'];
+			}
+		};
+		$both = new class {
+			/**
+			 * @return string Not an array.
+			 */
+			public function jsonSerialize(): string {
+				return 'x';
+			}
+
+			/**
+			 * @return array<string, mixed> The object.
+			 */
+			public function getObject(): array {
+				return ['employeeId' => 'p1', 'hours' => 1.5, 'administrationId' => 'adm-1'];
+			}
+		};
+
+		$result = $this->service([$entity, $both], ['p1' => 1000])->costFor('dossiq', 'case-1', ['adm-1']);
+
+		self::assertSame(4.5, $result['hours']);
+	}
+
+	/**
+	 * A register answering something other than a list is treated as unavailable.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayReadYieldsAnUnavailableAggregate(): void {
+		$result = $this->service('not rows', ['p1' => 1000])->costFor('dossiq', 'case-1', ['adm-1']);
+
+		self::assertNull($result['hours']);
+	}
+
+	/**
+	 * An unreadable register yields an unavailable aggregate, not an exception
+	 * and not zero hours (REQ-H2H-002).
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterYieldsAnUnavailableAggregate(): void {
 		$result = $this->service([], [], true)->costFor('dossiq', 'case-1', ['adm-1']);
 
-		self::assertSame(0.0, $result['hours']);
+		self::assertNull($result['hours']);
 		self::assertSame(0, $result['unscopedRowsExcluded']);
 	}
 

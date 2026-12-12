@@ -19,9 +19,9 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-004
- * @spec openspec/changes/budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-005
- * @spec openspec/changes/budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-007
+ * @spec openspec/changes/archive/2026-11-24-budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-004
+ * @spec openspec/changes/archive/2026-11-24-budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-005
+ * @spec openspec/changes/archive/2026-11-24-budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-007
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -345,4 +345,130 @@ final class KnownCostBudgetWriterTest extends TestCase {
 
 	}//end testFiscalYearWithNoDefaultBudgetIsSkipped()
 
+	/**
+	 * The run summaries through create, update, override, skip and reset, and
+	 * the exact BudgetLine and derivation records written.
+	 *
+	 * @return void
+	 */
+	public function testSummariesAndRecordsThroughEveryPath(): void {
+		$data = $this->fixture();
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-2', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 10.0, 'indexationRule' => 'FIXED', 'validFrom' => '2027-01-01', 'validTo' => '2027-12-31', 'dagFromMonth' => 1, 'contractReference' => 'K-1'];
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-x', 'administrationId' => 'adm-1', 'accountNumberExpense' => '9999', 'validFrom' => '2027-01-01'];
+		[$writer, $store] = $this->buildWriter($data);
+
+		$summaries   = [];
+		$summaries[] = $writer->run('adm-1');
+		$summaries[] = $writer->run('adm-1');
+
+		$lines = $store->dump('BudgetLine');
+		$lines[0]['month03Amount'] = 1;
+		$store->replace('BudgetLine', $lines);
+		$summaries[] = $writer->run('adm-1');
+		$summaries[] = $writer->run('adm-1');
+
+		$store->replace('BudgetLine', [$lines[1]]);
+		$summaries[] = $writer->run('adm-1');
+
+		$counts = array_map(static fn (array $summary): array => [$summary['created'], $summary['updated'], $summary['overridden']], $summaries);
+		self::assertSame([[2, 0, 0], [0, 2, 0], [0, 1, 1], [0, 1, 0], [1, 1, 0]], $counts);
+		self::assertSame([], array_diff(array_column($summaries, 'skippedFiscalYears')[0], range(2028, 2100)));
+
+		$derivations = array_map(
+			static function (array $derivation): array {
+				unset($derivation['lastGeneratedAt'], $derivation['id'], $derivation['@self'], $derivation['budgetLineId']);
+				return $derivation;
+			},
+			$store->dump('BudgetLineDerivation')
+		);
+		self::assertSame(
+			[
+				[
+					'administrationId' => 'adm-1',
+					'annualBudgetId' => 'ab-2027',
+					'ledgerGroupId' => 'lg-1',
+					'sourceType' => 'recurring',
+					'contributingRecurIds' => ['rec-1'],
+					'lastGeneratedMonthlyAmounts' => array_fill(0, 12, 85000),
+					'overridden' => false,
+				],
+				[
+					'administrationId' => 'adm-1',
+					'annualBudgetId' => 'ab-2027',
+					'ledgerGroupId' => 'lg-1',
+					'sourceType' => 'contract',
+					'contributingRecurIds' => ['rec-2'],
+					'lastGeneratedMonthlyAmounts' => array_fill(0, 12, 1000),
+					'overridden' => false,
+				],
+			],
+			$derivations
+		);
+
+		$fresh = array_values(array_filter($store->dump('BudgetLine'), static fn (array $line): bool => $line['source'] === 'recurring'))[0];
+		self::assertSame(['administrationId' => 'adm-1', 'annualBudgetId' => 'ab-2027', 'ledgerGroupId' => 'lg-1', 'source' => 'recurring', 'month01Amount' => 85000], array_slice($fresh, 0, 5));
+
+	}//end testSummariesAndRecordsThroughEveryPath()
+
+	/**
+	 * Rows without a usable validFrom touch no fiscal year, a CPI row with no
+	 * rate contributes 0 (never a fabricated amount), and a derivation whose
+	 * budgetLineId is empty is treated as gone and recreated fresh.
+	 *
+	 * @return void
+	 */
+	public function testUnusableRowsContributeNothingAndAnEmptyLineIdIsRecreated(): void {
+		$data = $this->fixture();
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-nodate', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 500.0, 'indexationRule' => 'FIXED', 'validFrom' => '', 'validTo' => '2027-12-31'];
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-baddate', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 500.0, 'indexationRule' => 'FIXED', 'validFrom' => 'not-a-date', 'validTo' => '2027-12-31'];
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-cpi', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 999.0, 'indexationRule' => 'CPI_PAST_YEAR', 'validFrom' => '2027-01-01', 'validTo' => '2027-12-31', 'dagFromMonth' => 1];
+		$data['BudgetLineDerivation'][] = ['id' => 'd-stale', 'administrationId' => 'adm-1', 'annualBudgetId' => 'ab-2027', 'ledgerGroupId' => 'lg-1', 'sourceType' => 'recurring', 'budgetLineId' => '', 'overridden' => true];
+		[$writer, $store] = $this->buildWriter($data);
+
+		$summary = $writer->run('adm-1');
+
+		self::assertSame([1, 0, 0], [$summary['created'], $summary['updated'], $summary['overridden']]);
+		$lines = $store->dump('BudgetLine');
+		self::assertCount(1, $lines);
+		self::assertSame(85000, $lines[0]['month01Amount']);
+		self::assertSame(85000, $lines[0]['month12Amount']);
+
+	}//end testUnusableRowsContributeNothingAndAnEmptyLineIdIsRecreated()
+
+	/**
+	 * serialize() passes arrays through and falls back to [] when neither
+	 * jsonSerialize() nor getObject() yields an array.
+	 *
+	 * @return void
+	 */
+	public function testSerializeNormalisesEveryResultShape(): void {
+		[$writer] = $this->buildWriter($this->fixture());
+		$serialize = new \ReflectionMethod(KnownCostBudgetWriter::class, 'serialize');
+
+		self::assertSame(['id' => 'x'], $serialize->invoke($writer, ['id' => 'x']));
+		self::assertSame([], $serialize->invoke($writer, 'scalar'));
+		self::assertSame(
+			[],
+			$serialize->invoke(
+				$writer,
+				new class {
+					public function getObject(): string {
+						return 'not an array';
+					}
+				}
+			)
+		);
+		self::assertSame(
+			['id' => 'y'],
+			$serialize->invoke(
+				$writer,
+				new class {
+					public function getObject(): array {
+						return ['id' => 'y'];
+					}
+				}
+			)
+		);
+
+	}//end testSerializeNormalisesEveryResultShape()
 }//end class

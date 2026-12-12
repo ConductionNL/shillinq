@@ -137,16 +137,13 @@
   },
   "src/modals/BillImportModal.vue": {
     "@typescript-eslint/no-unused-vars": {
-      "count": 2
+      "count": 1
     },
     "jsdoc/require-param-type": {
       "count": 6
     }
   },
   "src/modals/InvoiceQuickDraftModal.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 2
-    },
     "jsdoc/require-param-type": {
       "count": 7
     }
@@ -171,7 +168,7 @@
   },
   "src/store/modules/inventoryMobileScanner.js": {
     "eqeqeq": {
-      "count": 2
+      "count": 1
     }
   },
   "src/store/modules/settings.js": {
@@ -195,9 +192,6 @@
     }
   },
   "src/views/ReceiptCapture.vue": {
-    "@typescript-eslint/no-unused-vars": {
-      "count": 1
-    },
     "jsdoc/require-param-type": {
       "count": 2
     }

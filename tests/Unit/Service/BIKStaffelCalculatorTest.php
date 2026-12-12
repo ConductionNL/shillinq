@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\Shillinq\Service\BIKStaffelCalculator;
+use OCA\Shillinq\Service\InterestAccrualRequest;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -142,10 +143,12 @@ final class BIKStaffelCalculatorTest extends TestCase {
 	 */
 	public function testRenteB2BHandelsrenteOn8400Eur22Days(): void {
 		$r = $this->calc->rente(
-			partyType: 'B2B',
-			principal: 8400.00,
-			effectiveDate: new DateTimeImmutable('2026-05-30'),
-			calculatedOn: new DateTimeImmutable('2026-06-21')
+			new InterestAccrualRequest(
+				partyType: 'B2B',
+				principal: 8400.00,
+				effectiveDate: new DateTimeImmutable('2026-05-30'),
+				calculatedOn: new DateTimeImmutable('2026-06-21')
+			)
 		);
 
 		self::assertSame(0.1015, $r['rate']);
@@ -169,10 +172,12 @@ final class BIKStaffelCalculatorTest extends TestCase {
 	 */
 	public function testRenteB2CWettelijkeRenteOn820Eur31Days(): void {
 		$r = $this->calc->rente(
-			partyType: 'B2C',
-			principal: 820.00,
-			effectiveDate: new DateTimeImmutable('2026-05-30'),
-			calculatedOn: new DateTimeImmutable('2026-06-30')
+			new InterestAccrualRequest(
+				partyType: 'B2C',
+				principal: 820.00,
+				effectiveDate: new DateTimeImmutable('2026-05-30'),
+				calculatedOn: new DateTimeImmutable('2026-06-30')
+			)
 		);
 
 		self::assertSame(0.04, $r['rate']);
@@ -191,13 +196,34 @@ final class BIKStaffelCalculatorTest extends TestCase {
 	public function testRenteRejectsBerekendOpBeforeIngangsdatum(): void {
 		$this->expectException(InvalidArgumentException::class);
 		$this->calc->rente(
-			partyType: 'B2B',
-			principal: 1000,
-			effectiveDate: new DateTimeImmutable('2026-06-01'),
-			calculatedOn: new DateTimeImmutable('2026-05-01')
+			new InterestAccrualRequest(
+				partyType: 'B2B',
+				principal: 1000,
+				effectiveDate: new DateTimeImmutable('2026-06-01'),
+				calculatedOn: new DateTimeImmutable('2026-05-01')
+			)
 		);
 
 	}//end testRenteRejectsBerekendOpBeforeIngangsdatum()
+
+	/**
+	 * A negative rente principal is rejected with its own message.
+	 *
+	 * @return void
+	 */
+	public function testRenteRejectsANegativePrincipal(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Rente principal must be non-negative.');
+		$this->calc->rente(
+			new InterestAccrualRequest(
+				partyType: 'B2B',
+				principal: -0.01,
+				effectiveDate: new DateTimeImmutable('2026-05-01'),
+				calculatedOn: new DateTimeImmutable('2026-06-01')
+			)
+		);
+
+	}//end testRenteRejectsANegativePrincipal()
 
 	/**
 	 * REQ-CCD-006: B2C calc is blocked before dag 44.
@@ -301,10 +327,12 @@ final class BIKStaffelCalculatorTest extends TestCase {
 	 */
 	public function testRenteSplitsAcrossRateBoundary(): void {
 		$r = $this->calc->rente(
-			partyType: 'B2C',
-			principal: 10000.00,
-			effectiveDate: new DateTimeImmutable('2025-12-17'),
-			calculatedOn: new DateTimeImmutable('2026-01-16')
+			new InterestAccrualRequest(
+				partyType: 'B2C',
+				principal: 10000.00,
+				effectiveDate: new DateTimeImmutable('2025-12-17'),
+				calculatedOn: new DateTimeImmutable('2026-01-16')
+			)
 		);
 
 		self::assertSame(30, $r['days']);
@@ -326,11 +354,13 @@ final class BIKStaffelCalculatorTest extends TestCase {
 	 */
 	public function testRenteHonoursExplicitOverride(): void {
 		$r = $this->calc->rente(
-			partyType: 'B2B',
-			principal: 8400.00,
-			effectiveDate: new DateTimeImmutable('2026-05-30'),
-			calculatedOn: new DateTimeImmutable('2026-06-21'),
-			rateB2B: 0.12
+			new InterestAccrualRequest(
+				partyType: 'B2B',
+				principal: 8400.00,
+				effectiveDate: new DateTimeImmutable('2026-05-30'),
+				calculatedOn: new DateTimeImmutable('2026-06-21'),
+				rateB2B: 0.12
+			)
 		);
 
 		self::assertSame(0.12, $r['rate']);
@@ -340,4 +370,16 @@ final class BIKStaffelCalculatorTest extends TestCase {
 
 	}//end testRenteHonoursExplicitOverride()
 
+	/**
+	 * A date before the first effective date falls back to the table's first rate.
+	 *
+	 * @return void
+	 */
+	public function testResolveRateOnBeforeTheTableUsesTheFirstRate(): void {
+		$table = ['2025-01-01' => 0.08, '2026-01-01' => 0.10];
+
+		self::assertSame(0.08, $this->calc->resolveRateOn($table, new DateTimeImmutable('2024-06-30')));
+		self::assertSame(0.10, $this->calc->resolveRateOn($table, new DateTimeImmutable('2026-03-01')));
+
+	}//end testResolveRateOnBeforeTheTableUsesTheFirstRate()
 }//end class

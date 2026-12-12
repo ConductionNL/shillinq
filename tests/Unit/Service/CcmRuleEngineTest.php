@@ -97,6 +97,33 @@ class CcmRuleEngineTest extends TestCase {
 	}//end testUnknownOperatorFailsValidation()
 
 	/**
+	 * Characterisation: every structural refusal of validateDsl() carries its
+	 * own message, and nested valid expressions validate.
+	 *
+	 * @return void
+	 */
+	public function testValidationRefusalMessages(): void {
+		$cases = [
+			'Unknown DSL operator: nope' => ['nope' => 1],
+			'A DSL node must contain exactly one operator key.' => ['all-of' => [['nope' => 1, 'x' => 2]]],
+			'Operator "not" requires a single sub-expression.' => ['not' => 'x'],
+			'Compound operator "any-of" requires an array of sub-expressions.' => ['any-of' => 'x'],
+			'Compound operator "none-of" sub-expressions must be objects.' => ['none-of' => ['x']],
+		];
+		foreach ($cases as $message => $dsl) {
+			try {
+				$this->engine->validateDsl($dsl);
+				self::fail('Expected a refusal for ' . $message);
+			} catch (\InvalidArgumentException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+		self::assertTrue($this->engine->validateDsl(['not' => ['all-of' => [['event-matches' => 'x'], ['not' => []]]]]));
+
+	}//end testValidationRefusalMessages()
+
+	/**
 	 * A node with more than one operator key fails validation.
 	 *
 	 * @return void
@@ -394,5 +421,99 @@ class CcmRuleEngineTest extends TestCase {
 
 	}//end testSeedSoD01FiresOnConflict()
 
+	/**
+	 * Characterisation: time-is-within reads the upstream-resolved window flag,
+	 * an empty none-of never fires, a non-empty any-of without a match is false,
+	 * and an unknown operator reaching evaluate() fails closed with a warning.
+	 *
+	 * @return void
+	 */
+	public function testWindowFlagEmptyCompoundsAndUnknownLeaf(): void {
+		$within = ['time-is-within' => ['posted_at', 'last-day-of-period']];
+		self::assertTrue($this->fire($within, ['fields' => ['posted_at_within_window' => 1]]));
+		self::assertFalse($this->fire($within, ['fields' => ['posted_at' => '2026-01-31']]));
+		self::assertFalse($this->fire(['none-of' => []], ['fields' => []]));
+		self::assertFalse($this->fire(['any-of' => [['field-equals' => ['a', 'x']]]], ['fields' => ['a' => 'y']]));
+		self::assertFalse($this->fire(['not' => ['field-equals' => ['a', 'y']]], ['fields' => ['a' => 'y']]));
+
+		$this->logger->expects(self::once())
+			->method('warning')
+			->with('CcmRuleEngine: unknown operator at evaluation: bogus-op');
+		$result = $this->engine->evaluate(['tree' => ['all-of' => [['bogus-op' => ['x']]]]], ['fields' => []]);
+		self::assertSame(['fired' => false, 'diagnostics' => []], $result);
+
+	}//end testWindowFlagEmptyCompoundsAndUnknownLeaf()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * A rule without a ruleLogic object, or with an invalid one, does not
+	 * compile and so does not fire; the failure is logged.
+	 *
+	 * @return void
+	 */
+	public function testUncompilableRuleFailsClosed(): void {
+		$this->logger->expects(self::exactly(2))->method('error')->with(
+			'CcmRuleEngine: compilation failed — rule does not fire (fail-closed)',
+			self::anything()
+		);
+
+		self::assertSame(
+			['fired' => false, 'diagnostics' => ['error' => 'CcmRule R-9 has no ruleLogic object.']],
+			$this->engine->evaluateRule(['ruleCode' => 'R-9'], ['fields' => []])
+		);
+		self::assertSame(
+			['fired' => false, 'diagnostics' => ['error' => 'Unknown DSL operator: nope']],
+			$this->engine->evaluateRule(['ruleCode' => 'R-8', 'ruleLogic' => ['nope' => 1]], ['fields' => []])
+		);
+
+	}//end testUncompilableRuleFailsClosed()
+
+	/**
+	 * A throwing evaluation (an unparsable timestamp) fails closed and logs.
+	 *
+	 * @return void
+	 */
+	public function testThrowingEvaluationFailsClosed(): void {
+		$this->logger->expects(self::once())->method('error')->with(
+			'CcmRuleEngine: evaluation failed — rule does not fire (fail-closed)',
+			self::callback(static fn (array $context): bool => $context['ruleCode'] === 'T-01')
+		);
+
+		$result = $this->engine->evaluateRule(['ruleCode' => 'T-01', 'ruleLogic' => ['time-is-weekend' => 'posting_date']], ['fields' => ['posting_date' => 'garbage']]);
+
+		self::assertFalse($result['fired']);
+		self::assertArrayHasKey('error', $result['diagnostics']);
+
+	}//end testThrowingEvaluationFailsClosed()
+
+	/**
+	 * Empty timestamps, an empty pattern and a zero-spread baseline never fire.
+	 *
+	 * @return void
+	 */
+	public function testDegenerateInputsNeverFire(): void {
+		$ctx = ['fields' => ['posting_date' => '', 'narrative' => 'x', 'amount' => 1000], 'baselines' => ['acct' => ['mean' => 10, 'stddev' => 0]]];
+
+		self::assertFalse($this->fire(['time-is-weekend' => 'posting_date'], $ctx));
+		self::assertFalse($this->fire(['time-is-outside-business-hours' => ['posting_date', '08:00', '18:00']], $ctx));
+		self::assertFalse($this->fire(['field-matches-regex' => ['narrative', '']], $ctx));
+		self::assertFalse($this->fire(['value-deviates-from-baseline' => ['amount', 'acct', 1]], $ctx));
+
+	}//end testDegenerateInputsNeverFire()
+
+	/**
+	 * invalidate() drops the cached AST so the next compile rebuilds it.
+	 *
+	 * @return void
+	 */
+	public function testInvalidateDropsTheCachedAst(): void {
+		$rule = ['@self' => ['id' => 'rule-2', 'version' => '1'], 'ruleCode' => 'X', 'ruleLogic' => ['event-matches' => 'a']];
+		$this->engine->compileRule($rule);
+		$this->engine->invalidate($rule);
+
+		$cache = (new \ReflectionProperty($this->engine, 'astCache'))->getValue($this->engine);
+		self::assertSame([], $cache);
+
+	}//end testInvalidateDropsTheCachedAst()
 }//end class

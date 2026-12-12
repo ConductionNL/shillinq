@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
+use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\Shillinq\Lifecycle\PeriodStatusGuard;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
@@ -43,14 +44,16 @@ final class PeriodStatusGuardTest extends TestCase {
 	 * Build a guard with a stub container whose ObjectService returns the supplied PeriodStatus row.
 	 *
 	 * @param array<string,mixed>|null $periodStatus PeriodStatus row to return, or null for "no record".
+	 * @param bool                     $entity       Answer with an entity row, as OpenRegister does.
 	 *
 	 * @return PeriodStatusGuard
 	 */
-	private function guard(?array $periodStatus): PeriodStatusGuard {
+	private function guard(?array $periodStatus, bool $entity=false): PeriodStatusGuard {
 		// Anonymous ObjectService stub: implements the fluent setRegister / setSchema / findAll chain.
-		$objectService = new class($periodStatus) {
+		$objectService = new class($periodStatus, $entity) {
 			public function __construct(
 				private readonly ?array $row,
+				private readonly bool $entity,
 			) {
 			}
 			public function setRegister(string $register): self {
@@ -61,10 +64,20 @@ final class PeriodStatusGuardTest extends TestCase {
 			}
 			/**
 			 * @param array<string,mixed> $opts
-			 * @return array<int,array<string,mixed>>
+			 * @return array<int,mixed>
 			 */
 			public function findAll(array $opts): array {
-				return $this->row === null ? [] : [$this->row];
+				if ($this->row === null) {
+					return [];
+				}
+
+				if ($this->entity === false) {
+					return [$this->row];
+				}
+
+				$row = new ObjectEntity();
+				$row->setObject($this->row);
+				return [$row];
 			}
 		};
 
@@ -138,6 +151,22 @@ final class PeriodStatusGuardTest extends TestCase {
 	}//end testHardClosedRejectsWithoutOverride()
 
 	/**
+	 * The period's status comes back from OpenRegister as an entity row: a
+	 * hard-closed period still refuses a posting (its stage is read, not
+	 * defaulted to open), for a transaction handed in by id as well.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-continuous-close/spec.md
+	 */
+	public function testAHardClosedStatusReadAsAnEntityRowRefuses(): void {
+		$guard = $this->guard(periodStatus: ['stage' => 'hard-closed', 'periodId' => '2026-03'], entity: true);
+		self::assertFalse(condition: $guard->postingAllowed(transaction: ['periodId' => '2026-03', 'administrationId' => 'adm-smb-1']));
+		self::assertFalse(condition: $guard->postingAllowed(transaction: 'tx-1'));
+
+	}//end testAHardClosedStatusReadAsAnEntityRowRefuses()
+
+	/**
 	 * Locked period rejects every posting, even with override (REQ-CLS-001).
 	 *
 	 * @return void
@@ -158,4 +187,18 @@ final class PeriodStatusGuardTest extends TestCase {
 		self::assertTrue($guard->postingAllowed(transaction: ['periodId' => 'NOT-A-PERIOD']));
 
 	}//end testInvalidPeriodIdAcceptsPosting()
+
+	/**
+	 * A period id with a month outside 1..12 is not gated, even when a locked
+	 * status would otherwise be found.
+	 *
+	 * @return void
+	 */
+	public function testOutOfRangeMonthIsNotGated(): void {
+		$guard = $this->guard(periodStatus: ['stage' => 'locked']);
+		self::assertTrue($guard->postingAllowed(transaction: ['periodId' => '2026-13']));
+		self::assertTrue($guard->postingAllowed(transaction: ['periodId' => '2026-0']));
+		self::assertFalse($guard->postingAllowed(transaction: ['periodId' => '2026-12']));
+
+	}//end testOutOfRangeMonthIsNotGated()
 }

@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping schatkistbankieren i
 
 ## Requirements
 
-@e2e exclude unbuilt UI: schatkistbankieren treasury pages not yet implemented
 
 
 ### REQ-SCHATKIST-001: Treasury banking compliance SHALL be declared as `TreasuryAccount` + `BankingRule` + `ComplianceReport` registers

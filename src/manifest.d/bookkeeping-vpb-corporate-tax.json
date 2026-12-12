@@ -26,13 +26,6 @@
 					"icon": "FileChartOutline",
 					"route": "VpbReports",
 					"order": 30
-				},
-				{
-					"id": "VpbSettings",
-					"label": "Vpb settings",
-					"icon": "CogOutline",
-					"route": "VpbSettings",
-					"order": 40
 				}
 			]
 		}
@@ -74,15 +67,69 @@
 				"_note": "A Vpb tax deadline is a compliance calendar record: a dated filing/payment obligation for a fiscal year and quarter with its status. Body leads with the deadline data; the payments booked against this deadline (TaxPaymentTracking.relatedDeadlineId) are listed as related so a controller sees whether the obligation is met, and the audit trail sits in a sidebar tab. No comms — a compliance record.",
 				"register": "shillinq",
 				"schema": "TaxDeadline",
-				"fields": [
-					{ "key": "deadlineDate", "label": "Deadline date", "type": "string" },
-					{ "key": "deadlineType", "label": "Deadline type", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "fiscalYear", "label": "Fiscal year", "type": "number" },
-					{ "key": "quarter", "label": "Quarter", "type": "number" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "relatedPeriodId", "label": "Related period", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"deadlineDate",
+								"deadlineType",
+								"description",
+								"fiscalYear",
+								"quarter",
+								"status",
+								"relatedPeriodId",
+								"administrationId"
+							],
+							"overrides": {
+								"deadlineDate": {
+									"order": 1,
+									"label": "Deadline date"
+								},
+								"deadlineType": {
+									"order": 2,
+									"label": "Deadline type"
+								},
+								"description": {
+									"order": 3,
+									"label": "Description"
+								},
+								"fiscalYear": {
+									"order": 4,
+									"label": "Fiscal year"
+								},
+								"quarter": {
+									"order": 5,
+									"label": "Quarter"
+								},
+								"status": {
+									"order": 6,
+									"label": "Status"
+								},
+								"relatedPeriodId": {
+									"order": 7,
+									"label": "Related period"
+								},
+								"administrationId": {
+									"order": 8,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 5
+					}
 				],
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@objectId`. ⚠️ TaxPaymentTracking.relatedDeadlineId is documented as 'slug or id' — a slug lives at `@self.slug`, which `@object.<field>` cannot reach, and TaxDeadline exposes no flat deadline-key field (deadlineDate/deadlineType/relatedPeriodId are different values). `@objectId` is the only reachable half of that either/or; rows written with the slug spelling will not appear here until the FK is normalised to the id.",
 				"relatedCollections": [
@@ -137,19 +184,97 @@
 				"_note": "A Vpb tax payment is a financial TRANSACTION: an amount paid to (or refunded from) the Belastingdienst, posted to a GL account and linked to the deadline it settles. Body leads with the payment data and an amount KPI; the deadline it settles is listed as related for traceability, and the payment proof + audit trail sit in a sidebar tab. No comms — a payment ledger record.",
 				"register": "shillinq",
 				"schema": "TaxPaymentTracking",
-				"aggregations": [
-					{"id": "amount", "title": "Payment amount", "field": "amount", "metric": "value", "format": "currency"}
+				"widgets": [
+					{
+						"id": "kpi-amount",
+						"title": "Payment amount",
+						"type": "stat",
+						"content": {
+							"label": "Payment amount",
+							"objectField": "amount",
+							"format": {
+								"style": "currency",
+								"currencyField": "currency",
+								"currency": "EUR",
+								"decimals": 2
+							}
+						}
+					},
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"paymentDate",
+								"paymentType",
+								"amount",
+								"currency",
+								"status",
+								"linkedGLAccount",
+								"relatedDeadlineId",
+								"description",
+								"administrationId"
+							],
+							"overrides": {
+								"paymentDate": {
+									"order": 1,
+									"label": "Payment date"
+								},
+								"paymentType": {
+									"order": 2,
+									"label": "Payment type"
+								},
+								"amount": {
+									"order": 3,
+									"label": "Amount"
+								},
+								"currency": {
+									"order": 4,
+									"label": "Currency"
+								},
+								"status": {
+									"order": 5,
+									"label": "Status"
+								},
+								"linkedGLAccount": {
+									"order": 6,
+									"label": "Linked account"
+								},
+								"relatedDeadlineId": {
+									"order": 7,
+									"label": "Related deadline"
+								},
+								"description": {
+									"order": 8,
+									"label": "Description"
+								},
+								"administrationId": {
+									"order": 9,
+									"label": "Administration"
+								}
+							}
+						}
+					}
 				],
-				"fields": [
-					{ "key": "paymentDate", "label": "Payment date", "type": "string" },
-					{ "key": "paymentType", "label": "Payment type", "type": "string" },
-					{ "key": "amount", "label": "Amount", "type": "number" },
-					{ "key": "currency", "label": "Currency", "type": "string" },
-					{ "key": "status", "label": "Status", "type": "string" },
-					{ "key": "linkedGLAccount", "label": "Linked account", "type": "string" },
-					{ "key": "relatedDeadlineId", "label": "Related deadline", "type": "string" },
-					{ "key": "description", "label": "Description", "type": "string" },
-					{ "key": "administrationId", "label": "Administration", "type": "string" }
+				"layout": [
+					{
+						"id": "kpi-1",
+						"widgetId": "kpi-amount",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 2
+					},
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_relatedListsExclude": "'Settled deadline' NOT converted — removed rather than faked. It was declared under `relatedLists` (not a prop on any Cn page component, so it never rendered) as an INVERSE lookup: `foreignKey: 'id', join: 'relatedDeadlineId'`, i.e. 'show the ONE TaxDeadline whose identity equals this payment's relatedDeadlineId'. `relatedCollections` cannot express that: its filter matches CHILD PAYLOAD fields, and `id` is not a payload property on TaxDeadline (its properties are deadlineDate/deadlineType/description/fiscalYear/quarter/status/relatedPeriodId/administrationId) — object identity lives at `@self.id`, which the filter path does not address. This is a parent lookup, not a child collection; it belongs in a relationLinks/FK-resolve cell (CnFkResolveCell) rather than a related-collection section. See the relatedLists sweep report.",
 				"auditTrail": true,
@@ -183,59 +308,6 @@
 					{ "key": "untaggedCount", "label": "Untagged postings", "sortable": true }
 				],
 				"defaultSort": "fiscalYear"
-			}
-		},
-		{
-			"id": "VpbSettings",
-			"route": "/bookkeeping/vpb/settings",
-			"type": "settings",
-			"title": "Vpb settings",
-			"config": {
-				"saveEndpoint": "/index.php/apps/shillinq/api/settings",
-				"sections": [
-					{
-						"id": "vpb-reminders",
-						"title": "Deadline reminders",
-						"fields": [
-							{
-								"key": "vpb_reminder_days",
-								"label": "Reminder windows (days before)",
-								"type": "string",
-								"help": "Comma-separated days before a deadline to send a reminder. Defaults to 7,1."
-							}
-						]
-					},
-					{
-						"id": "vpb-tax-treatment",
-						"title": "Tax treatment categories",
-						"fields": [
-							{
-								"key": "vpb_treatment_normal",
-								"label": "Normal",
-								"type": "string",
-								"help": "Ordinary deductible business expense or revenue."
-							},
-							{
-								"key": "vpb_treatment_deductible",
-								"label": "Deductible",
-								"type": "string",
-								"help": "Tax-benefit item (R&D, green investment)."
-							},
-							{
-								"key": "vpb_treatment_non_deductible",
-								"label": "Non-deductible",
-								"type": "string",
-								"help": "Disallowed expense (gifts, entertainment, personal use)."
-							},
-							{
-								"key": "vpb_treatment_special",
-								"label": "Special",
-								"type": "string",
-								"help": "Subject to special rules (dividend received, transfer pricing)."
-							}
-						]
-					}
-				]
 			}
 		}
 	]

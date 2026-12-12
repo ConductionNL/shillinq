@@ -3,6 +3,9 @@
 /**
  * Integration tests for the bookings-pipelinq customer-bridge chain.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Slice 10 of the `bookings-pipelinq-customer-bridge` chain (ADR-032).
  * Exercises the full chain (slices 02-09) end-to-end against the
  * slice-01 {@see PipelinqMockServer} so the tests confirm that:
@@ -45,9 +48,6 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/bookings-pipelinq-customer-bridge-10-integration-e2e-tests/tasks.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -59,11 +59,11 @@ use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Shillinq\Listener\BookingCreatedTimelinePublishListener;
 use OCA\Shillinq\Service\ListenerSchemaResolver;
 use OCA\Shillinq\Service\Pipelinq\CircuitBreaker;
-use OCA\Shillinq\Service\Pipelinq\KlantbeeldResult;
-use OCA\Shillinq\Service\Pipelinq\PipelinqContact;
+use OCA\Shillinq\Kernel\Model\KlantbeeldResult;
+use OCA\Shillinq\Kernel\Model\PipelinqContact;
 use OCA\Shillinq\Service\Pipelinq\PipelinqContactAdapter;
 use OCA\Shillinq\Service\Pipelinq\RetryPolicy;
-use OCA\Shillinq\Service\Pipelinq\TimelineEventDto;
+use OCA\Shillinq\Kernel\Model\TimelineEventDto;
 use OCA\Shillinq\Service\Pipelinq\TimelineRetryQueue;
 use OCA\Shillinq\Tests\Integration\Pipelinq\PipelinqMockServer;
 use OCP\Http\Client\IClientService;
@@ -159,7 +159,7 @@ final class CustomerBridgeIntegrationTest extends TestCase {
 					return 'https://pipelinq.test';
 				}
 
-				if ($key === PipelinqContactAdapter::CONFIG_KEY_TOKEN) {
+				if ($key === PipelinqContactAdapter::CONFIG_KEY_BEARER) {
 					return 'integration-bearer-token-DO-NOT-LOG';
 				}
 
@@ -723,7 +723,7 @@ final class CustomerBridgeIntegrationTest extends TestCase {
 
 		self::assertNotNull($contactException, 'Contact read must propagate transport error when no cache');
 		self::assertSame(
-			'OCA\\Shillinq\\Service\\Pipelinq\\PipelinqTransportException',
+			'OCA\\Shillinq\\Kernel\\Exception\\PipelinqTransportException',
 			$contactException::class
 		);
 
@@ -749,54 +749,4 @@ final class CustomerBridgeIntegrationTest extends TestCase {
 		}
 
 	}//end testGracefulDegradationWhenPipelinqUnavailable()
-}//end class
-
-/**
- * Minimal in-process {@see IResponse} implementation used by the
- * integration harness to wrap the mock router's response envelope.
- *
- * Kept here (not as a public test fixture) because it is an internal
- * scaffold detail of the customer-bridge integration suite.
- */
-final class IntegrationTestResponse implements IResponse {
-	/**
-	 * @param int $statusCode HTTP status code.
-	 * @param string $body Response body.
-	 */
-	public function __construct(
-		private readonly int $statusCode,
-		private readonly string $body,
-	) {
-
-	}//end __construct()
-
-	/**
-	 * @return string
-	 */
-	public function getBody() {
-		return $this->body;
-	}//end getBody()
-
-	/**
-	 * @return int
-	 */
-	public function getStatusCode(): int {
-		return $this->statusCode;
-	}//end getStatusCode()
-
-	/**
-	 * @param string $key Header name.
-	 *
-	 * @return string
-	 */
-	public function getHeader(string $key): string {
-		return '';
-	}//end getHeader()
-
-	/**
-	 * @return array<string, string>
-	 */
-	public function getHeaders(): array {
-		return [];
-	}//end getHeaders()
 }//end class

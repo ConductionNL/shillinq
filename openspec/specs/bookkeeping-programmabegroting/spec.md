@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping programmabegroting i
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: programmabegroting — not browser-testable
 
 
 ### REQ-001: Programmabegroting SHALL be declared as a master register with version, organisationType, status, and sluitend-flags
@@ -42,12 +41,14 @@ minimum field set:
 Schema.org annotation: `schema:Plan` or `schema:Report`.
 
 #### Scenario: Programmabegroting tracks status from draft through vaststelling
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a gemeente with administration adm-1
 - **WHEN** the controller creates a Programmabegroting for begrotingsjaar 2027
 - **THEN** the record MUST be created with status `draft`, version 1, and empty sluitend-flags.
 
 #### Scenario: Sluitend-flags are computed on in-behandeling → vastgesteld transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programmabegroting in status `in-behandeling` with meerjarenraming populated for T+1..T+4
 - **WHEN** the raad adopts the begroting (vaststellingsBesluit is set, status → vastgesteld)
@@ -73,12 +74,14 @@ The `Programma` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Programma aggregates child Taakvelden without rounding error
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programma with two child Taakvelden: T1 (baten 100, lasten 500) and T2 (baten 50, lasten 450)
 - **WHEN** the Programma is saved
 - **THEN** batenTotaal MUST equal 150, lastenTotaal MUST equal 950 (no rounding drift).
 
 #### Scenario: Programma mutation test for saldoNaMutaties
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programma with saldoVoorMutaties = -500 and mutatiesReserves = 200
 - **WHEN** the record is saved
@@ -103,6 +106,7 @@ A Taakveld MUST NOT span multiple Programma's within one Begroting (uniqueness c
 Schema.org annotation: `schema:DefinedTerm`.
 
 #### Scenario: Taakveld code validated against catalogue
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the BBVTaakveldCatalogus for 2027 loaded (from `bookkeeping-bbv-compliance`)
 - **WHEN** a Taakveld is created with taakveldCode "6.71"
@@ -110,6 +114,7 @@ Schema.org annotation: `schema:DefinedTerm`.
   with a "invalid taakveld code" error.
 
 #### Scenario: Taakveld uniqueness prevents splitting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Programmabegroting B1 with Programma P1 and P2
 - **WHEN** P1 has Taakveld T1 (code "6.71", baten 100, lasten 500)
@@ -137,6 +142,7 @@ Per BBV Article 25, the system MUST include the verplichte beleidsindicatoren fr
 catalogue. Local indicators may be added at administration discretion.
 
 #### Scenario: Indicator with bron reference
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programma "Veiligheid"
 - **WHEN** an Indicator is created with code "VEI-001", omschrijving "Aantal misdrijven", 
@@ -144,6 +150,7 @@ catalogue. Local indicators may be added at administration discretion.
 - **THEN** the Indicator MUST be saved and the bron MUST be stored for audit.
 
 #### Scenario: Realisatie updated post-jaarrekening
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an Indicator with streefwaarde 500 and realisatie initially null
 - **WHEN** the jaarrekening is approved, realisatie is set to 487
@@ -165,6 +172,7 @@ The `Investering` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Kapitaallastenschedule computed from afschrijvingstermijn
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an Investering with bruto 400000, eersteAfschrijvingsjaar 2027, afschrijvingstermijn 20
 - **WHEN** the record is saved
@@ -201,12 +209,14 @@ The `Voorziening` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Reserve balance arithmetic
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Reserve with beginsaldo 50000, toevoegingen 10000, onttrekkingen 5000
 - **WHEN** the record is saved
 - **THEN** eindsaldo MUST equal 55000.
 
 #### Scenario: Voorziening with BBV Article 44 grondslag
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Voorziening for employee insurances with grondslag "a" (verplichte dotatie)
 - **WHEN** the record is saved
@@ -238,6 +248,7 @@ All seven Paragraaf records MUST be created automatically when a Programmabegrot
 The narrative MUST be non-empty before the begroting can transition to `vastgesteld` status.
 
 #### Scenario: All seven paragrafen created on begroting draft
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a new Programmabegroting is created
 - **WHEN** the record is saved with status `draft`
@@ -245,6 +256,7 @@ The narrative MUST be non-empty before the begroting can transition to `vastgest
   and placeholder kerncijfers.
 
 #### Scenario: Vaststelling blocked if paragraaf narrative empty
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programmabegroting in status `in-behandeling` with one empty paragraaf narrative
 - **WHEN** the operator attempts to transition to status `vastgesteld`
@@ -276,6 +288,7 @@ The system MUST compute:
   sluitendReëel = TRUE for all jaren T+1..T+4.
 
 #### Scenario: Meerjarenraming seeded from forecast
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `bookkeeping-budget-forecast` provides forecast cijfers for jaren T+1..T+4
 - **WHEN** a Programmabegroting is created for begrotingsjaar B
@@ -283,6 +296,7 @@ The system MUST compute:
   with forecast batenStructureel and lastenStructureel values; operator may override.
 
 #### Scenario: Sluitend-criteria evaluated correctly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Meerjarenraming for T+1 with batenStructureel 1000, lastenStructureel 900, saldoReëel 100 
   (after nominale correction)
@@ -290,6 +304,7 @@ The system MUST compute:
 - **THEN** saldoStructureel MUST equal 100, sluitend MUST be TRUE.
 
 #### Scenario: Sluitend-criteria fails for early year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Meerjarenraming for T+1 with batenStructureel 1000, lastenStructureel 1100, saldoReëel -50 
   (after nominale correction)
@@ -318,6 +333,7 @@ begroting = `vastgestelde basis + Σ(vastgestelde wijzigingen)`. No mutaties may
 vastgestelde wijziging.
 
 #### Scenario: Wijziging blocks without raadsbesluit
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a vastgestelde Programmabegroting B1 and a draft Begrotingswijziging W1
 - **WHEN** the operator attempts to transition W1 from `draft` to `vastgesteld` without setting 
@@ -325,6 +341,7 @@ vastgestelde wijziging.
 - **THEN** the transition MUST fail with "raadsbesluit reference required for vaststelling".
 
 #### Scenario: Wijziging delta stacks correctly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** vastgestelde begroting B1 with Programma P1, Taakveld T1 (baten 100, lasten 500)
 - **AND** vastgestelde wijziging W1 with mutatie T1 (baten_delta +50, lasten_delta -100)
@@ -342,12 +359,14 @@ When a `JournalEntry` is materialised (boekstuk posted to GL), the system MUST v
 The error MUST list any draft Begrotingswijziging's that could resolve the overrun once vastgesteld.
 
 #### Scenario: GL posting within budget succeeds
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Programmabegroting B1 vastgesteld with Programma P1, Taakveld T1 (authorized lasten 500)
 - **WHEN** a GL posting of 400 is booked to T1
 - **THEN** the posting MUST succeed and audit trail MUST record the budget consumption.
 
 #### Scenario: GL posting exceeding budget fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** same setup with authorized lasten 500 and prior postings totalling 450
 - **WHEN** a GL posting of 100 is attempted (would total 550)
@@ -371,6 +390,7 @@ On transition to `vastgesteld`, the system MUST:
 4. Lock the vastgestelde begroting against future direct edits (wijzigingen only).
 
 #### Scenario: Transition to vastgesteld computes sluitend-flags and regime
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programmabegroting in status `in-behandeling` with meerjarenraming completed
 - **WHEN** raadsbesluit is set and status transitions to `vastgesteld`
@@ -395,6 +415,7 @@ Programma narratives) exported as machine-readable JSON for hergebruik by resear
 waarstaatjegemeente, openspending, and other third parties.
 
 #### Scenario: iv3-export aggregated by taakveld
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a vastgestelde Programmabegroting with two Taakvelden T1 and T2
 - **WHEN** iv3-export is generated
@@ -402,11 +423,89 @@ waarstaatjegemeente, openspending, and other third parties.
   (summing any Programma's that contain that taakveld).
 
 #### Scenario: JSON export conforms to OpenCatalogi schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a vastgestelde Programmabegroting
 - **WHEN** JSON export is generated
 - **THEN** the JSON MUST include programmabegroting metadata (begrotingsjaar, vaststellingsDatum, 
   sluitend-flags), all Programma's with narratives, all Taakvelden, and all seven Paragrafen.
+
+### Requirement: A budget amendment is recorded with status, reason, files and history (REQ-PBE-004)
+
+Shillinq SHALL provide index and detail pages for `Begrotingswijziging`
+showing its number, reason, amounts, council resolution and status, with the
+determine action, attachments and the change history.
+
+#### Scenario: A controller records an amendment
+
+- GIVEN a controller on the budget amendments page of Gemeente Voorbeeld
+- WHEN they add BW-2026-03 with reason "Extra formatie Wmo-consulenten na raadsbesluit", EUR 180,000 on Sociaal Domein, and attach the council letter
+- THEN the amendment is listed as draft with the attachment on its detail page
+
+#### Scenario: The history shows the determination
+
+- GIVEN BW-2026-03 in draft
+- WHEN the controller presses Determine after entering resolution 2026-114
+- THEN the status shows determined and the history lists who determined it and when
+
+### Requirement: The multi-year estimate has pages (REQ-PBE-005)
+
+Shillinq SHALL provide index and detail pages for `MeerjarenBudget` and
+`Meerjarenraming`, reachable from the public-sector menu for administrations
+with a BBV variant.
+
+#### Scenario: A controller reads the 2027 to 2030 estimate
+
+- GIVEN Meerjarenraming records for 2027 to 2030
+- WHEN the controller opens the multi-year estimate page
+- THEN each year shows structural and incidental revenue, expenses and balance, and whether it is sluitend
+
+### Requirement: A reserve's additions and withdrawals are recorded per year (REQ-PSRI-001)
+
+Shillinq SHALL provide reserve index and detail pages and a
+`ReserveMutation` per addition or withdrawal with year, amount, programme,
+council resolution and status planned or realised. Realising a mutation
+SHALL post it to the ledger.
+
+#### Scenario: A controller records a withdrawal
+
+- @e2e tests/e2e/public-sector-reserves-and-interest.spec.ts
+
+- GIVEN a controller on the detail page of "Reserve onderhoud sportaccommodaties"
+- WHEN they add a withdrawal of EUR 250,000 for 2026 with council resolution 2026-088 and realise it
+- THEN the reserve's 2026 withdrawals show EUR 250,000 and a posted journal entry is linked
+
+### Requirement: Reserves have a multi-year overview (REQ-PSRI-002)
+
+A multi-year overview SHALL show, per reserve and year, the opening balance,
+additions, withdrawals and closing balance for the last realised year and
+four years ahead, marking planned figures and flagging a closing balance
+under the floor or over the ceiling.
+
+#### Scenario: The overview shows the plan
+
+- @e2e tests/e2e/public-sector-reserves-and-interest.spec.ts
+
+- GIVEN planned additions of EUR 150,000 a year for 2027 to 2030
+- WHEN the controller opens the reserves multi-year overview
+- THEN the maintenance reserve's row shows each year's closing balance growing by EUR 150,000, marked planned
+
+### Requirement: Interest over asset book values is charged to tasks (REQ-PSRI-003)
+
+Shillinq SHALL provide a yearly interest allocation run that, with the
+omslagrente percentage the controller enters, calculates interest over each
+investment's book value at 1 January charged to its taakveld and over the
+balance of each reserve marked for interest, and SHALL post it as one
+journal entry crediting taakveld 0.5 Treasury.
+
+#### Scenario: The 2026 interest run
+
+- @e2e tests/e2e/public-sector-reserves-and-interest.spec.ts
+
+- GIVEN omslagrente 1.2 percent, Sporthal De Wielewaal at EUR 4,500,000 on taakveld 5.2 and the maintenance reserve at EUR 800,000 marked for interest
+- WHEN the controller calculates and posts the 2026 run on the interest allocation page
+- THEN the run shows EUR 54,000 on taakveld 5.2 and EUR 9,600 added to the reserve
+- AND the general ledger shows the posted entry
 
 ## Verification
 

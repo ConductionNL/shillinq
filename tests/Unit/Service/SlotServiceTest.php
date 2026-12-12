@@ -23,7 +23,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
-use OCA\Shillinq\Service\SettingsService;
+use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\SlotService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\ICacheFactory;
@@ -49,9 +49,9 @@ class SlotServiceTest extends TestCase {
 	/**
 	 * Settings stub.
 	 *
-	 * @var SettingsService&MockObject
+	 * @var RegisterLocation&MockObject
 	 */
-	private SettingsService&MockObject $settings;
+	private RegisterLocation&MockObject $settings;
 
 	/**
 	 * Cache factory stub (always returns "no cache" so tests stay deterministic).
@@ -89,7 +89,7 @@ class SlotServiceTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->container = $this->createMock(ContainerInterface::class);
-		$this->settings = $this->createMock(SettingsService::class);
+		$this->settings = $this->createMock(RegisterLocation::class);
 		$this->cacheFactory = $this->createMock(ICacheFactory::class);
 		$this->time = $this->createMock(ITimeFactory::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -99,7 +99,7 @@ class SlotServiceTest extends TestCase {
 
 		$this->service = new SlotService(
 			container: $this->container,
-			settings: $this->settings,
+			registerLocation: $this->settings,
 			cacheFactory: $this->cacheFactory,
 			time: $this->time,
 			logger: $this->logger,
@@ -197,7 +197,7 @@ class SlotServiceTest extends TestCase {
 		$time->method('getTime')->willReturn(strtotime('2026-05-22T09:30:00Z'));
 		$service = new SlotService(
 			container: $this->container,
-			settings: $this->settings,
+			registerLocation: $this->settings,
 			cacheFactory: $this->cacheFactory,
 			time: $time,
 			logger: $this->logger,
@@ -255,5 +255,57 @@ class SlotServiceTest extends TestCase {
 		self::assertSame([], $slots);
 
 	}//end testDurationExceedingWindowYieldsNoSlots()
+
+	/**
+	 * Appointments without both bounds, or with unparseable bounds, block nothing.
+	 *
+	 * @return void
+	 */
+	public function testUnusableAppointmentsBlockNothing(): void {
+		$slots = $this->service->enumerateSlotsPublic(
+			date: '2026-05-22',
+			openingTime: '09:00',
+			closingTime: '10:00',
+			durationMinutes: 30,
+			existingAppointments: [
+				['startTime' => '2026-05-22T09:00:00Z'],
+				['startTime' => 'not a date', 'endTime' => '2026-05-22T10:00:00Z'],
+			],
+			allowOverlap: false,
+		);
+
+		self::assertSame(
+			['2026-05-22T09:00:00Z', '2026-05-22T09:15:00Z', '2026-05-22T09:30:00Z'],
+			array_column($slots, 'startTime')
+		);
+
+	}//end testUnusableAppointmentsBlockNothing()
+
+	/**
+	 * Invalidating without a local cache is a no-op; with one it removes the
+	 * day's key.
+	 *
+	 * @return void
+	 */
+	public function testInvalidateRemovesTheDaysCacheKey(): void {
+		$this->cacheFactory->expects(self::never())->method('createLocal');
+		$this->service->invalidate(serviceId: 'cut', resourceId: 'sanne', date: '2026-05-22');
+
+		$cache = $this->createMock(\OCP\ICache::class);
+		$cache->expects(self::once())->method('remove')->with('shillinq-widget-slots:cut:sanne:2026-05-22');
+		$factory = $this->createMock(ICacheFactory::class);
+		$factory->method('isLocalCacheAvailable')->willReturn(true);
+		$factory->method('createLocal')->with('shillinq-widget-slots')->willReturn($cache);
+		$service = new SlotService(
+			container: $this->container,
+			registerLocation: $this->settings,
+			cacheFactory: $factory,
+			time: $this->time,
+			logger: $this->logger,
+		);
+
+		$service->invalidate(serviceId: 'cut', resourceId: 'sanne', date: '2026-05-22');
+
+	}//end testInvalidateRemovesTheDaysCacheKey()
 
 }//end class

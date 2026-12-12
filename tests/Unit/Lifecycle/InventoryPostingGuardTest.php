@@ -3,6 +3,9 @@
 /**
  * Unit tests for InventoryPostingGuard (inventory-cogs-posting).
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Covers the four predicates per inventory-cogs-posting tasks 5/7/8/9:
  *   - canPost (REQ-CG-002 / REQ-CG-003 gate)
  *       * unitCost_missing skip
@@ -36,9 +39,6 @@
  * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-7
  * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-8
  * @spec openspec/changes/inventory-cogs-posting/tasks.md#task-9
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -539,4 +539,31 @@ final class InventoryPostingGuardTest extends TestCase {
 
 	}//end testAccountExistsSkipsEmptyFields()
 
+	/**
+	 * A config row answered as an entity is read through jsonSerialize(); a
+	 * failure while deciding a variance posting denies it and is logged.
+	 *
+	 * @return void
+	 */
+	public function testCanPostVarianceReadsEntityConfigAndFailsClosed(): void {
+		$config = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$config->method('jsonSerialize')->willReturn(['administrationId' => 'adm-1', 'isActive' => true]);
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->with('InventoryGLConfig')->willReturnSelf();
+		$objects->method('findAll')->willReturn([$config]);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('info')->willThrowException(new \RuntimeException('log sink down'));
+		$logger->expects(self::once())->method('error')->with(
+			'InventoryPostingGuard: canPostVariance failed — denying (fail-closed)',
+			['exception' => 'log sink down']
+		);
+		$guard = new InventoryPostingGuard(appConfig: $appConfig, logger: $logger, objectService: $objects);
+
+		self::assertTrue($guard->canPost(valuation: ['administrationId' => 'adm-1', 'unitCost' => 5]));
+		self::assertFalse($guard->canPostVariance(valuation: ['administrationId' => 'adm-1', 'unitCost' => 5, 'variance' => 0]));
+
+	}//end testCanPostVarianceReadsEntityConfigAndFailsClosed()
 }//end class

@@ -30,7 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Pipelinq;
 
 use OCA\Shillinq\Service\Pipelinq\CircuitBreaker;
 use OCA\Shillinq\Service\Pipelinq\PipelinqContactAdapter;
-use OCA\Shillinq\Service\Pipelinq\PipelinqTransportException;
+use OCA\Shillinq\Kernel\Exception\PipelinqTransportException;
 use OCA\Shillinq\Service\Pipelinq\RetryPolicy;
 use OCP\Http\Client\IClientService;
 use OCP\Http\Client\IResponse;
@@ -71,7 +71,7 @@ final class PipelinqContactAdapterTest extends TestCase {
 					return 'https://pipelinq.test';
 				}
 
-				if ($key === PipelinqContactAdapter::CONFIG_KEY_TOKEN) {
+				if ($key === PipelinqContactAdapter::CONFIG_KEY_BEARER) {
 					return 'super-secret-token';
 				}
 
@@ -153,7 +153,7 @@ final class PipelinqContactAdapterTest extends TestCase {
 			 * @return IResponse
 			 */
 			protected function dispatch(string $method, string $url, array $options): IResponse {
-				$this->dispatchCalls[] = 1;
+				$this->dispatchCalls[] = $method . ' ' . $url;
 				$outcome = array_shift($this->script);
 				if ($outcome instanceof \Throwable) {
 					throw $outcome;
@@ -421,7 +421,7 @@ final class PipelinqContactAdapterTest extends TestCase {
 					return 'https://pipelinq.test';
 				}
 
-				if ($key === PipelinqContactAdapter::CONFIG_KEY_TOKEN) {
+				if ($key === PipelinqContactAdapter::CONFIG_KEY_BEARER) {
 					return 'NEVER-LOG-ME-1234567890';
 				}
 
@@ -539,4 +539,34 @@ final class PipelinqContactAdapterTest extends TestCase {
 		self::assertStringNotContainsString('NEVER-LOG-ME-1234567890', $haystack, 'Bearer token must never reach the log');
 
 	}//end testBearerTokenIsNeverLogged()
+	/**
+	 * The request URL joins the endpoint and path with exactly one slash,
+	 * and an empty path addresses the endpoint itself.
+	 *
+	 * @return void
+	 */
+	public function testRequestUrlJoinsEndpointAndPath(): void {
+		$dispatchCalls = [];
+		$sleepCalls = [];
+		$script = [
+			$this->response(200, ['ok' => 1]),
+			$this->response(200, ['ok' => 2]),
+			$this->response(200, ['ok' => 3]),
+		];
+
+		$adapter = $this->buildAdapter($script, $dispatchCalls, $sleepCalls);
+
+		self::assertSame(['ok' => 1], $adapter->callRequest('GET', ''));
+		self::assertSame(['ok' => 2], $adapter->callRequest('GET', '/contacts'));
+		self::assertSame(['ok' => 3], $adapter->callRequest('GET', 'contacts'));
+		self::assertSame(
+			[
+				'GET https://pipelinq.test',
+				'GET https://pipelinq.test/contacts',
+				'GET https://pipelinq.test/contacts',
+			],
+			$dispatchCalls
+		);
+
+	}//end testRequestUrlJoinsEndpointAndPath()
 }//end class

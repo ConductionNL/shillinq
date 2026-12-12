@@ -464,5 +464,188 @@ class QuoteOrderInvoiceGuardTest extends TestCase {
 
 	}//end testDeliveryWithIncompleteLineCannotBeConfirmed()
 
+	/**
+	 * Without an object and without an id nothing resolves, so every guard
+	 * denies (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testEmptyIdWithoutObjectDeniesEveryGuard(): void {
+		self::assertFalse($this->guard->canAcceptQuote(quoteId: ''));
+		self::assertFalse($this->guard->canConfirmOrder(orderId: ''));
+		self::assertFalse($this->guard->canCancelDelivery(deliveryId: ''));
+		self::assertFalse($this->guard->canIssueCreditNote(creditNoteId: ''));
+		self::assertFalse($this->guard->canReleaseCreditHold(holdId: ''));
+
+	}//end testEmptyIdWithoutObjectDeniesEveryGuard()
+
+	/**
+	 * An invoice reached without an id has no lines to find, so it cannot be
+	 * issued even when balanced.
+	 *
+	 * @return void
+	 */
+	public function testInvoiceWithoutIdHasNoLines(): void {
+		$this->stubObjectService(['InvoiceLine' => [['invoice' => '']]]);
+
+		self::assertFalse(
+			$this->guard->canIssueInvoice(
+				invoiceId: '',
+				object: ['invoiceNumber' => 'INV-1', 'netAmount' => 100, 'vatAmount' => 21, 'grossAmount' => 121]
+			)
+		);
+
+	}//end testInvoiceWithoutIdHasNoLines()
+
+	/**
+	 * A complete delivery line.
+	 *
+	 * @param array<string,mixed> $overrides Line overrides.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function deliveryLine(array $overrides = []): array {
+		return array_merge(['orderLineReference' => 'ol-1', 'quantityShipped' => 5, 'productReference' => 'sku-a'], $overrides);
+
+	}//end deliveryLine()
+
+	/**
+	 * A delivery needs lines and an order with a customer.
+	 *
+	 * @return void
+	 */
+	public function testDeliveryNeedsLinesAndACustomer(): void {
+		$this->stubObjectService(['SalesOrder' => [['id' => 'so-1', 'customerReference' => '']]]);
+
+		self::assertFalse($this->guard->canConfirmDelivery(deliveryId: 'dn-1', object: ['lines' => []]));
+		self::assertFalse(
+			$this->guard->canConfirmDelivery(deliveryId: 'dn-1', object: ['lines' => [$this->deliveryLine()]])
+		);
+		self::assertFalse(
+			$this->guard->canConfirmDelivery(
+				deliveryId: 'dn-1',
+				object: ['sourceOrderReference' => 'so-1', 'lines' => [$this->deliveryLine()]]
+			)
+		);
+
+	}//end testDeliveryNeedsLinesAndACustomer()
+
+	/**
+	 * A delivery-blocking hold on the order's customer denies the delivery;
+	 * without it a line lacking a product (or an administration) is not
+	 * stock-checked and the delivery is confirmable.
+	 *
+	 * @return void
+	 */
+	public function testDeliveryBlockedByHoldOtherwiseUncheckedLinesPass(): void {
+		$delivery = [
+			'sourceOrderReference' => 'so-1',
+			'lines' => [$this->deliveryLine(['productReference' => ''])],
+		];
+		$this->stubObjectService(
+			[
+				'SalesOrder' => [['id' => 'so-1', 'customerReference' => 'cust-1']],
+				'CreditHold' => [['customerReference' => 'cust-1', 'status' => 'active', 'severity' => 'block-delivery']],
+			]
+		);
+		self::assertFalse($this->guard->canConfirmDelivery(deliveryId: 'dn-1', object: $delivery));
+
+		$this->stubObjectService(
+			[
+				'SalesOrder' => [['id' => 'so-1', 'customerReference' => 'cust-1']],
+				'InventoryStock' => [['sku' => 'sku-a', 'administrationId' => '', 'quantity' => 0]],
+			]
+		);
+		self::assertTrue($this->guard->canConfirmDelivery(deliveryId: 'dn-1', object: $delivery));
+
+		// A stocked SKU short of stock, no administration: negative stock is never allowed.
+		$delivery['lines'] = [$this->deliveryLine()];
+		self::assertFalse($this->guard->canConfirmDelivery(deliveryId: 'dn-1', object: $delivery));
+
+	}//end testDeliveryBlockedByHoldOtherwiseUncheckedLinesPass()
+
+	/**
+	 * A lookup that throws denies the transition and logs the failure.
+	 *
+	 * @return void
+	 */
+	public function testLookupFailureDeniesAndLogs(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willThrowException(new \RuntimeException('config down'));
+		$this->logger->expects(self::once())->method('error')->with(
+			'QuoteOrderInvoiceGuard: send-quote check failed — denying transition (fail-closed)',
+			['id' => 'q-1', 'exception' => 'config down']
+		);
+		$guard = new QuoteOrderInvoiceGuard(
+			appConfig: $appConfig,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($this->buildObjectServiceStub([])),
+		);
+
+		self::assertFalse($guard->canSendQuote(quoteId: 'q-1', object: ['customerReference' => 'cust-1']));
+
+	}//end testLookupFailureDeniesAndLogs()
+
+	/**
+	 * An empty register setting falls back to the 'shillinq' register.
+	 *
+	 * @return void
+	 */
+	public function testEmptyRegisterSettingFallsBackToShillinq(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('  ');
+		$store = new class {
+			/**
+			 * Registers requested.
+			 *
+			 * @var array<int,string>
+			 */
+			public array $registers = [];
+
+			/**
+			 * Record the register.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				$this->registers[] = $register;
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * One quote line for any query.
+			 *
+			 * @param array<string,mixed> $params Query parameters.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				return [['quote' => 'q-1']];
+			}//end findAll()
+		};
+		$guard = new QuoteOrderInvoiceGuard(
+			appConfig: $appConfig,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($store),
+		);
+
+		self::assertTrue($guard->canSendQuote(quoteId: 'q-1', object: ['customerReference' => 'cust-1']));
+		self::assertSame(['shillinq'], $store->registers);
+
+	}//end testEmptyRegisterSettingFallsBackToShillinq()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

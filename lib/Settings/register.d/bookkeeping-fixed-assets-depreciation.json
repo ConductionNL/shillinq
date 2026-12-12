@@ -108,7 +108,10 @@
             "enum": [
               "active",
               "inactive",
-              "retired"
+              "retired",
+              "proposed",
+              "disposed",
+              "archived"
             ],
             "nullable": true,
             "example": "active",
@@ -237,12 +240,12 @@
         "x-openregister-calculations": {
           "floatPrecisionAware": {
             "description": "Tag indicating the asset's depreciation calculations honour the Nextcloud System Settings Float Precision value. The DepreciationCalculator queries the setting at calculation time via SettingsService:getFloatPrecision; fallback is 2 decimal places (Dutch accounting standard).",
-            "expression": "true",
+            "expression": {"lit": true},
             "dependsOn": []
           },
           "yearsElapsed": {
             "description": "Computed years elapsed since acquisitionDate. Drives the yearly auto-fire of depreciation-expense GL postings via the FixedAssets monthly-depreciation ScheduledWorkflow (Phase 4b of InitializeSettings).",
-            "expression": "monthsElapsed(@self.acquisitionDate) / 12",
+            "expression": {"if": [{"eq": [{"prop": "acquisitionDate"}, {"lit": null}]}, {"lit": null}, {"/": [{"monthsElapsed": [{"now": []}, {"prop": "acquisitionDate"}]}, {"lit": 12}]}]},
             "dependsOn": [
               "acquisitionDate"
             ]
@@ -428,30 +431,6 @@
             ]
           }
         },
-        "x-openregister-rbac": {
-          "roles": {
-            "bookkeeper": {
-              "permissions": [
-                "create",
-                "read",
-                "update"
-              ]
-            },
-            "auditor": {
-              "permissions": [
-                "read"
-              ]
-            },
-            "admin": {
-              "permissions": [
-                "create",
-                "read",
-                "update",
-                "delete"
-              ]
-            }
-          }
-        },
         "x-openregister-aggregations": {
           "depreciationAmountByCostCenter": {
             "description": "(2): sum of depreciationAmount grouped by costCenterCode for the current fiscal year. Drives the Depreciation Expense cost-center report.",
@@ -477,6 +456,18 @@
             "metric": "sum",
             "groupBy": ["assetRef"]
           }
+        },
+        "authorization": {
+          "create": [
+            "shillinq_bookkeeper"
+          ],
+          "read": [
+            "shillinq_bookkeeper",
+            "shillinq_auditor"
+          ],
+          "update": [
+            "shillinq_bookkeeper"
+          ]
         }
       },
       "GLLine": {

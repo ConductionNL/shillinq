@@ -16,10 +16,9 @@ This specification defines the requirements for inventory cycle count in the Shi
 
 ## Requirements
 
-@e2e exclude pure backend/schema: cycle count register — not browser-testable
 
 
-### REQ-ICC-001: Inventory Cycle Count SHALL be declared as `InventoryCycleCount` + `InventoryCycleCountLine` registers
+### Requirement: REQ-ICC-001: Inventory Cycle Count SHALL be declared as `InventoryCycleCount` + `InventoryCycleCountLine` registers
 
 Inventory cycle count MUST be expressed as two new registers in `lib/Settings/shillinq_register.json`:
 
@@ -35,6 +34,7 @@ is declarative or (if conditional logic required) guarded by a single exception-
 method.
 
 #### Scenario: No parallel inventory-count table exists
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or `appinfo/info.xml` declarations naming 
@@ -49,7 +49,7 @@ method.
 - **THEN** the register MUST compute and display `quantityVariance: -5` and `valueVariance` 
   as a derived field (not manually input).
 
-### REQ-ICC-002: The `InventoryCycleCount` schema SHALL declare a fixed minimum field set
+### Requirement: REQ-ICC-002: The `InventoryCycleCount` schema SHALL declare a fixed minimum field set
 
 The system SHALL satisfy this requirement: The `InventoryCycleCount` schema SHALL declare a fixed minimum field set.
 
@@ -72,6 +72,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCount` schema SHAL
 Schema.org annotation: `schema:InventoryCount` (custom extension).
 
 #### Scenario: Schema validator accepts a minimal full-count
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{countId:"CC-2026-05-00001", countDate:"2026-05-20", initiatedBy:"user-1", 
@@ -80,6 +81,7 @@ Schema.org annotation: `schema:InventoryCount` (custom extension).
   submitted.
 
 #### Scenario: Partial count requires a location or category filter
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** attempting to create a count with `countType:"partial"` but neither `locationFilter` 
@@ -87,7 +89,7 @@ Schema.org annotation: `schema:InventoryCount` (custom extension).
 - **THEN** validation MUST fail with a "partial count requires location or category scope" 
   error.
 
-### REQ-ICC-003: The `InventoryCycleCountLine` schema SHALL declare expected-vs-counted structure
+### Requirement: REQ-ICC-003: The `InventoryCycleCountLine` schema SHALL declare expected-vs-counted structure
 
 The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema SHALL declare expected-vs-counted structure.
 
@@ -109,6 +111,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
 | `notes` | string | No | Line-level investigation or annotation |
 
 #### Scenario: Expected quantity populated from InventoryStock snapshot
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `InventoryCycleCount` transitioned to `submitted` for `countType: full`
 - **WHEN** the `InventoryCycleCountLine` records are created
@@ -116,6 +119,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
   `InventoryStock.quantity` for that SKU; no line SHALL remain without an expected quantity.
 
 #### Scenario: Variance fields null until count is entered
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a cycle count line at creation with `expectedQuantity: 50` and no counted input
 - **WHEN** the line is inspected
@@ -123,12 +127,13 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
   all be null; `requiresReason` MUST be false.
 
 #### Scenario: Schema rejects negative quantities
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** attempting to enter `countedQuantity: -5`
 - **THEN** validation MUST fail with a "negative quantity not allowed" error.
 
-### REQ-ICC-004: Variance threshold flagging SHALL categorize lines requiring investigation
+### Requirement: REQ-ICC-004: Variance threshold flagging SHALL categorize lines requiring investigation
 
 The system SHALL satisfy this requirement: Variance threshold flagging SHALL categorize lines requiring investigation.
 
@@ -147,6 +152,7 @@ requiresReason = true IF (|quantityVariance| > expectedQuantity × quantityVaria
 ```
 
 #### Scenario: Small variance under threshold not flagged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** configuration: `quantityVarianceThresholdPercent: 5%`, `valueVarianceThresholdAbsolute: €500`
 - **WHEN** a line has `expectedQuantity: 100`, `countedQuantity: 99` (variance: -1, 
@@ -154,6 +160,7 @@ requiresReason = true IF (|quantityVariance| > expectedQuantity × quantityVaria
 - **THEN** `requiresReason` MUST be false; the line does not require a reason code.
 
 #### Scenario: Variance exceeding % threshold flagged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** configuration: `quantityVarianceThresholdPercent: 5%`
 - **WHEN** a line has `expectedQuantity: 100`, `countedQuantity: 94` (variance: -6, 
@@ -162,13 +169,14 @@ requiresReason = true IF (|quantityVariance| > expectedQuantity × quantityVaria
   posts.
 
 #### Scenario: Variance exceeding cost threshold flagged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** configuration: `valueVarianceThresholdAbsolute: €500`
 - **WHEN** a line has `expectedQuantity: 100`, `countedQuantity: 50` (variance: -50), 
   `unitCost: €15`, `valueVariance: -€750`
 - **THEN** `requiresReason` MUST be true despite quantity % being low.
 
-### REQ-ICC-005: The `InventoryVarianceReason` register SHALL provide configurable reason-code taxonomy
+### Requirement: REQ-ICC-005: The `InventoryVarianceReason` register SHALL provide configurable reason-code taxonomy
 
 The system SHALL satisfy this requirement: The `InventoryVarianceReason` register SHALL provide configurable reason-code taxonomy.
 
@@ -195,6 +203,7 @@ System-seed default reason codes (per administration creation):
 - `OTHER` / "Other" / `other`
 
 #### Scenario: Reason code is mandatory for flagged lines
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a line with `requiresReason: true`
 - **WHEN** attempting to transition the count to `posted` without populating `reasonCode`
@@ -207,7 +216,7 @@ System-seed default reason codes (per administration creation):
 - **WHEN** an operator attempts to assign it to a line
 - **THEN** the schema MUST not allow assignment; the UI MUST display only active reason codes.
 
-### REQ-ICC-006: The `InventoryCycleCount` lifecycle SHALL manage state transitions via `x-openregister-lifecycle`
+### Requirement: REQ-ICC-006: The `InventoryCycleCount` lifecycle SHALL manage state transitions via `x-openregister-lifecycle`
 
 `InventoryCycleCount` MUST declare an `x-openregister-lifecycle` block with the following 
 state machine:
@@ -224,6 +233,7 @@ No PHP service implements state transitions. Per ADR-031, the lifecycle is decla
 the schema (or guarded by a single-method exception if conditional logic is required).
 
 #### Scenario: Submitting a count creates line-item snapshot
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `InventoryCycleCount` in state `draft` for a full count
 - **WHEN** the supervisor submits it
@@ -240,13 +250,14 @@ the schema (or guarded by a single-method exception if conditional logic is requ
 - **THEN** the transition MUST fail; the UI MUST highlight the line requiring investigation.
 
 #### Scenario: Cancelling a count at any state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a count in state `counting`
 - **WHEN** supervisor cancels (e.g., discrepancy discovered, count to be re-done)
 - **THEN** count state MUST become `cancelled`; no GL posting occurs; counts can be 
   re-initiated if needed.
 
-### REQ-ICC-007: Variance posting SHALL generate `InventoryAdjustment` records and update `InventoryStock`
+### Requirement: REQ-ICC-007: Variance posting SHALL generate `InventoryAdjustment` records and update `InventoryStock`
 
 On transition to `reconciled`, the system MUST:
 
@@ -262,6 +273,7 @@ If multiple counts are in-flight for overlapping SKUs, adjustments MUST be seria
 reported.
 
 #### Scenario: Variance adjustment updates inventory
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `InventoryCycleCount` in state `posted` with a line: 
   `sku: SKU-001`, `expectedQuantity: 100`, `countedQuantity: 95`, `unitCost: €50`, 
@@ -272,6 +284,7 @@ reported.
   the variance with reason-code `ERR-COUNT` for GL audit trail.
 
 #### Scenario: GL posting reflects reason code
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an adjustment with `valueVariance: -€500` and `reasonCode: DMG`
 - **WHEN** the adjustment is posted
@@ -279,7 +292,7 @@ reported.
   variance-expense account MUST be debited/credited accordingly (per cost-accounting-
   allocation).
 
-### REQ-ICC-008: Partial (location/zone-scoped) counts SHALL filter expected inventory via standard register queries
+### Requirement: REQ-ICC-008: Partial (location/zone-scoped) counts SHALL filter expected inventory via standard register queries
 
 When `countType: partial`, the system MUST:
 
@@ -292,6 +305,7 @@ When `countType: partial`, the system MUST:
 No bespoke indexing or custom SQL queries are required; standard OR query filters suffice.
 
 #### Scenario: Partial count by location
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a request to create a partial count for `locationFilter: "warehouse-a"`
 - **WHEN** the count is submitted
@@ -300,12 +314,13 @@ No bespoke indexing or custom SQL queries are required; standard OR query filter
   warehouse-a inventory value only.
 
 #### Scenario: Full count includes all locations
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a count with `countType: full` and no location/category filter
 - **WHEN** the count is submitted
 - **THEN** line items MUST cover all SKUs in all locations; no filtering applied.
 
-### REQ-ICC-009: Mobile-scanner integration SHALL be documented as a webhook endpoint (integration deferred to T4)
+### Requirement: REQ-ICC-009: Mobile-scanner integration SHALL be documented as a webhook endpoint (integration deferred to T4)
 
 The system SHALL satisfy this requirement: Mobile-scanner integration SHALL be documented as a webhook endpoint (integration deferred to T4).
 
@@ -337,6 +352,7 @@ Response:
 Manual count-line entry via the UI is the primary path (REQ-ICC-003, REQ-ICC-006).
 
 #### Scenario: Webhook shape documented, not implemented in T2
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the spec
 - **WHEN** reviewed for T2 scope
@@ -344,7 +360,7 @@ Manual count-line entry via the UI is the primary path (REQ-ICC-003, REQ-ICC-006
   point; **AND** no T2 implementation code SHALL exist; **AND** manual entry SHALL be the 
   primary counting method.
 
-### REQ-ICC-010: Manifest navigation SHALL expose three index + detail pages for cycle counts, templates, and variance reports
+### Requirement: REQ-ICC-010: Manifest navigation SHALL expose three index + detail pages for cycle counts, templates, and variance reports
 
 The `src/manifest.json` MUST declare:
 
@@ -367,6 +383,7 @@ Detail pages expose full count detail (lines, reasons, notes, GL audit trail).
   MUST be available.
 
 #### Scenario: Variance report aggregates by reason code
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** five counts with variances distributed across `DMG`, `OBS`, and `ERR-COUNT`
 - **WHEN** the variance report is opened

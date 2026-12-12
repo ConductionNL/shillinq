@@ -3,6 +3,9 @@
 /**
  * Contract Lifecycle Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ADR-031 exception-path lifecycle guard for the Contract schema. Provides two
  * single-purpose, fail-closed precondition methods referenced from the Contract
  * schema's x-openregister-lifecycle transitions in
@@ -27,16 +30,14 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/contract-lifecycle-management/specs/contract-lifecycle-management/spec.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
+ * @spec openspec/specs/contract-lifecycle-management/spec.md
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCP\IL10N;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -48,16 +49,27 @@ use Psr\Log\LoggerInterface;
  * transitions.terminate.requires
  * (OCA\Shillinq\Lifecycle\ContractLifecycleGuard::requireTerminationReason).
  *
- * @spec openspec/changes/contract-lifecycle-management/specs/contract-lifecycle-management/spec.md
+ * @spec openspec/specs/contract-lifecycle-management/spec.md
  */
 class ContractLifecycleGuard {
+	/**
+	 * The fields activation needs, with the name a refusal gives them.
+	 */
+	public const ACTIVATION_FIELDS = [
+		'startDate' => 'the start date',
+		'counterpartyReference' => 'the counterparty',
+		'contractOwner' => 'the contract owner',
+	];
+
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
+	 * @param IL10N|null      $l10n   Translates the refusals; English without it.
 	 */
 	public function __construct(
 		private readonly LoggerInterface $logger,
+		private readonly ?IL10N $l10n = null,
 	) {
 	}//end __construct()
 
@@ -72,12 +84,12 @@ class ContractLifecycleGuard {
 	 *
 	 * @return bool True when all mandatory activation fields are present.
 	 *
-	 * @spec openspec/changes/contract-lifecycle-management/specs/contract-lifecycle-management/spec.md
+	 * @spec openspec/specs/contract-lifecycle-management/spec.md
 	 */
 	public function canActivate(array $contract): bool {
 		try {
 			$missing = [];
-			foreach (['startDate', 'counterpartyReference', 'contractOwner'] as $field) {
+			foreach (array_keys(self::ACTIVATION_FIELDS) as $field) {
 				if ($this->isPresent(value: ($contract[$field] ?? null)) === false) {
 					$missing[] = $field;
 				}
@@ -113,7 +125,7 @@ class ContractLifecycleGuard {
 	 *
 	 * @return bool True when terminationReason is present.
 	 *
-	 * @spec openspec/changes/contract-lifecycle-management/specs/contract-lifecycle-management/spec.md
+	 * @spec openspec/specs/contract-lifecycle-management/spec.md
 	 */
 	public function requireTerminationReason(array $contract): bool {
 		try {
@@ -134,6 +146,78 @@ class ContractLifecycleGuard {
 		}//end try
 
 	}//end requireTerminationReason()
+
+	/**
+	 * The activation refusal naming the missing fields (REQ-CLM-002 scenario
+	 * "Activation requires the mandatory fields"), or '' when none is missing.
+	 *
+	 * @param array<string,mixed> $contract The contract field map.
+	 *
+	 * @return string The refusal.
+	 *
+	 * @spec openspec/specs/contract-lifecycle-management/spec.md
+	 */
+	public function canActivateRefusal(array $contract): string {
+		$missing = [];
+		foreach (self::ACTIVATION_FIELDS as $field => $label) {
+			if ($this->isPresent(value: ($contract[$field] ?? null)) === false) {
+				$missing[] = $this->fieldLabel(field: $field, english: $label);
+			}
+		}
+
+		if (empty($missing) === true) {
+			return '';
+		}
+
+		$fields = implode(', ', $missing);
+		if ($this->l10n === null) {
+			return sprintf('The contract cannot be activated: fill in %s first.', $fields);
+		}
+
+		return $this->l10n->t('The contract cannot be activated: fill in %s first.', [$fields]);
+	}//end canActivateRefusal()
+
+	/**
+	 * The termination refusal (REQ-CLM-002), or '' when a reason is given.
+	 *
+	 * @param array<string,mixed> $contract The contract field map.
+	 *
+	 * @return string The refusal.
+	 *
+	 * @spec openspec/specs/contract-lifecycle-management/spec.md
+	 */
+	public function requireTerminationReasonRefusal(array $contract): string {
+		if ($this->isPresent(value: ($contract['terminationReason'] ?? null)) === true) {
+			return '';
+		}
+
+		if ($this->l10n === null) {
+			return 'The contract cannot be terminated: fill in the termination reason first.';
+		}
+
+		return $this->l10n->t('The contract cannot be terminated: fill in the termination reason first.');
+	}//end requireTerminationReasonRefusal()
+
+	/**
+	 * The name a refusal gives an activation field, translated when a translator is at hand.
+	 *
+	 * @param string $field   The field.
+	 * @param string $english Its English name.
+	 *
+	 * @return string The name.
+	 */
+	private function fieldLabel(string $field, string $english): string {
+		if ($this->l10n === null) {
+			return $english;
+		}
+
+		return match ($field) {
+			'startDate' => $this->l10n->t('the start date'),
+			'counterpartyReference' => $this->l10n->t('the counterparty'),
+			'contractOwner' => $this->l10n->t('the contract owner'),
+			default => $english,
+		};
+	}//end fieldLabel()
 
 	/**
 	 * Whether a field value is present and non-empty (after trimming strings).

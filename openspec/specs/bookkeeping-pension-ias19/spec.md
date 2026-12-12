@@ -40,7 +40,6 @@ The accounting flow is declarative: schema metadata + aggregation queries
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: IAS 19 pension — not browser-testable
 
 
 ### Requirement: REQ-PEN-001 PUC method enforced for DB plans
@@ -49,6 +48,7 @@ The system MUST enforce Projected Unit Credit (PUC) method for all
 `pension-plan` records with `planType=DB`, per IAS 19 §67 + RJ 271 §6.
 
 #### Scenario: DB regeling actuariële waardering 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a defined-benefit pension plan (`planType=DB`) with 1.875%
   accrual rate, pensioengrondslag EUR 80,000, 20 years to retirement age
@@ -71,6 +71,7 @@ market yield of high-grade (AA-rating) corporate bonds in the relevant
 currency and matching the DBO duration per IAS 19 §83 + RJ 271 guidance.
 
 #### Scenario: Discount rate source validation 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a DBO with average duration 18 years in EUR
 - **WHEN** an `actuarial-valuation` is recorded with `discountRate=2.0%` for 31-12-2026
@@ -91,6 +92,7 @@ The system MUST split the annual pension movement into three buckets:
 3. **Actuarieel gain/loss** (DBO + assets) → OCI (non-recycling, per IAS 19 §122)
 
 #### Scenario: Jaarbeweging 2026 met EUR 8M DBO, EUR 6.5M assets
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** opening DBO EUR 8,000,000, plan assets EUR 6,500,000 (netto
   verplichting EUR 1,500,000), disconteringsvoet 2.0%
@@ -116,6 +118,7 @@ Actuarieel gain/loss (remeasurement differences) MUST be recorded in OCI
 and MUST NEVER be reclassified to P&L in future periods per IAS 19 §122.
 
 #### Scenario: Actuarieel verlies EUR 250K in 2026, omkeert in 2027
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** actuarieel verlies EUR 250,000 recorded in OCI in 2026 (e.g.,
   due to rate fall)
@@ -136,6 +139,7 @@ net asset is limited to the present value of future contribution reductions
 or repayments.
 
 #### Scenario: Overfunded plan with asset ceiling EUR 800K
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** plan assets EUR 9,000,000, DBO EUR 7,500,000 (raw overfunding
   EUR 1,500,000)
@@ -159,6 +163,7 @@ For each DB `actuarial-valuation` on a valuation date, the system MUST
 generate sensitivity analysis on at least four assumptions per IAS 19 §145.
 
 #### Scenario: Sensitivity on discount rate ±0.5pp
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** DBO EUR 8,000,000 at disconteringsvoet 2.0%
 - **WHEN** the sensitivity analysis is triggered for the valuation
@@ -185,6 +190,7 @@ P&L + OCI posting summary, asset category breakdown, duration, and expected
 future contributions.
 
 #### Scenario: Jaarrekening disclosure tabel 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** completed `actuarial-valuation`, `pension-movement`, and
   `pension-asset-detail` records for 2026
@@ -276,6 +282,7 @@ directly to P&L on the amendment date per IAS 19 §103, NOT spread over
 multiple periods.
 
 #### Scenario: Pensioenleeftijd verhoogd van 67 naar 68 in 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a DB-regeling with retirement age 67; on 1-7-2026 the entity
   amends the regeling to raise retirement age to 68 (benefit reduction
@@ -304,6 +311,7 @@ with the `pension-plan` participant counts and assumptions used in the
 actuarial valuation per REQ-PEN-010.
 
 #### Scenario: Jaarlijkse synchronisatie deelnemersbestand 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a DB-plan (`pension-plan.linkedHrmqGroup = "vaste-staf-NL"`)
   with 150 active medewerkers recorded in 2025 valuation
@@ -493,3 +501,13 @@ start). Differences reported to HR controller before actuarial-valuation lock.
 - Tier: T3
 - Dependencies: voorzieningen-claims, general-ledger, deferred-tax, financial-statements
 - Next: Design review, proof-of-concept actuarial-valuation import, HRMQ pilot
+
+### Requirement: An actuarial valuation books service cost, net interest and remeasurement (REQ-PEN-011)
+
+Approving an actuarial valuation SHALL compute the service cost and the net interest for the profit and loss and the remeasurement for other comprehensive income, and SHALL post one balanced journal entry for them.
+
+#### Scenario: A valuation is booked
+
+- **GIVEN** a plan with service cost EUR 80,000, net interest EUR 12,000 and an actuarial loss of EUR 30,000 in the approved valuation
+- **WHEN** the valuation is approved
+- **THEN** one journal entry posts EUR 92,000 to the profit and loss and EUR 30,000 to other comprehensive income

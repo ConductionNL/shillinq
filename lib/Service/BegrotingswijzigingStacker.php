@@ -29,12 +29,15 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Kernel\Contracts\BegrotingswijzigingStackerInterface;
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure calculator that stacks vastgestelde wijzigingen onto the basis taakvelden.
  *
  * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
  */
-class BegrotingswijzigingStacker {
+class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface {
 	/**
 	 * Compute the current stand of the begroting per taakveldCode.
 	 *
@@ -51,18 +54,7 @@ class BegrotingswijzigingStacker {
 	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
 	 */
 	public function currentStand(array $basisTaskFields, array $wijzigingen): array {
-		$position = [];
-		foreach ($basisTaskFields as $taskField) {
-			$code = (string)($taskField['taskFieldCode'] ?? '');
-			if ($code === '') {
-				continue;
-			}
-
-			$position[$code] = [
-				'revenueCents' => (int)round(((float)($taskField['revenue'] ?? 0)) * 100),
-				'expensesCents' => (int)round(((float)($taskField['expenses'] ?? 0)) * 100),
-			];
-		}
+		$position = $this->basisPosition(basisTaskFields: $basisTaskFields);
 
 		foreach ($wijzigingen as $wijziging) {
 			if (($wijziging['status'] ?? 'draft') !== 'determined') {
@@ -75,6 +67,45 @@ class BegrotingswijzigingStacker {
 			}
 		}
 
+		return $this->inEuro(position: $position);
+	}//end currentStand()
+
+	/**
+	 * The cent-keyed stand of the vastgestelde basis taakvelden.
+	 *
+	 * @param array<int,array<string,mixed>> $basisTaskFields The vastgestelde basis Taakveld rows.
+	 *
+	 * @return array<string,array{revenueCents:int,expensesCents:int}>
+	 *
+	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 */
+	private function basisPosition(array $basisTaskFields): array {
+		$position = [];
+		foreach ($basisTaskFields as $taskField) {
+			$code = (string)($taskField['taskFieldCode'] ?? '');
+			if ($code === '') {
+				continue;
+			}
+
+			$position[$code] = [
+				'revenueCents' => Cents::of(amount: ($taskField['revenue'] ?? 0)),
+				'expensesCents' => Cents::of(amount: ($taskField['expenses'] ?? 0)),
+			];
+		}
+
+		return $position;
+	}//end basisPosition()
+
+	/**
+	 * The cent-keyed stand in euro.
+	 *
+	 * @param array<string,array{revenueCents:int,expensesCents:int}> $position The cent-keyed stand.
+	 *
+	 * @return array<string,array{revenue:float,expenses:float}>
+	 *
+	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-26
+	 */
+	private function inEuro(array $position): array {
 		$result = [];
 		foreach ($position as $code => $cents) {
 			$result[$code] = [
@@ -84,7 +115,7 @@ class BegrotingswijzigingStacker {
 		}
 
 		return $result;
-	}//end currentStand()
+	}//end inEuro()
 
 	/**
 	 * Apply one wijziging's mutaties onto the cent-keyed stand.
@@ -109,8 +140,8 @@ class BegrotingswijzigingStacker {
 				$position[$code] = ['revenueCents' => 0, 'expensesCents' => 0];
 			}
 
-			$position[$code]['revenueCents'] += (int)round(((float)($movement['baten_delta'] ?? 0)) * 100);
-			$position[$code]['expensesCents'] += (int)round(((float)($movement['lasten_delta'] ?? 0)) * 100);
+			$position[$code]['revenueCents'] += Cents::of(amount: (float)($movement['baten_delta'] ?? 0));
+			$position[$code]['expensesCents'] += Cents::of(amount: (float)($movement['lasten_delta'] ?? 0));
 		}
 
 		return $position;

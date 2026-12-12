@@ -72,66 +72,88 @@
 			"title": "Salary feed",			"config": {
 				"register": "shillinq",
 				"schema": "SalarisFeed",				"_note": "IMPORT TRANSACTION (one employee's payroll line imported from an external salarisbureau, ready to book). The body is the cost breakdown that gets posted — labour cost, net pay, social contributions, payroll tax, pension — with the import status and the resulting journal-entry reference. lifecycleActions drive the import → booked transition. No child schema and no comms (a feed line is data, not a person to email). Audit trail sidebar is the import/booking provenance.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "salarisbureauSlug",
-						"label": "Payroll bureau",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"salarisbureauSlug",
+								"payrollPeriod",
+								"employeeId",
+								"employeeName",
+								"payrollCost",
+								"netPay",
+								"socialePremies",
+								"payrollTax",
+								"pensioen",
+								"importState",
+								"journalEntryId",
+								"administrationId"
+							],
+							"overrides": {
+								"salarisbureauSlug": {
+									"order": 1,
+									"label": "Payroll bureau"
+								},
+								"payrollPeriod": {
+									"order": 2,
+									"label": "Pay period"
+								},
+								"employeeId": {
+									"order": 3,
+									"label": "Employee ID"
+								},
+								"employeeName": {
+									"order": 4,
+									"label": "Employee"
+								},
+								"payrollCost": {
+									"order": 5,
+									"label": "Labour costs (EUR)"
+								},
+								"netPay": {
+									"order": 6,
+									"label": "Net pay (EUR)"
+								},
+								"socialePremies": {
+									"order": 7,
+									"label": "Social contributions (EUR)"
+								},
+								"payrollTax": {
+									"order": 8,
+									"label": "Payroll tax (EUR)"
+								},
+								"pensioen": {
+									"order": 9,
+									"label": "Pension (EUR)"
+								},
+								"importState": {
+									"order": 10,
+									"label": "Status"
+								},
+								"journalEntryId": {
+									"order": 11,
+									"label": "Journal entry"
+								},
+								"administrationId": {
+									"order": 12,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "payrollPeriod",
-						"label": "Pay period",
-						"type": "string"
-					},
-					{
-						"key": "employeeId",
-						"label": "Employee ID",
-						"type": "string"
-					},
-					{
-						"key": "employeeName",
-						"label": "Employee",
-						"type": "string"
-					},
-					{
-						"key": "payrollCost",
-						"label": "Labour costs (EUR)",
-						"type": "number"
-					},
-					{
-						"key": "netPay",
-						"label": "Net pay (EUR)",
-						"type": "number"
-					},
-					{
-						"key": "socialePremies",
-						"label": "Social contributions (EUR)",
-						"type": "number"
-					},
-					{
-						"key": "payrollTax",
-						"label": "Payroll tax (EUR)",
-						"type": "number"
-					},
-					{
-						"key": "pensioen",
-						"label": "Pension (EUR)",
-						"type": "number"
-					},
-					{
-						"key": "importState",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "journalEntryId",
-						"label": "Journal entry",
-						"type": "string"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
 					}
 				],
 				"lifecycleActions": true,
@@ -202,56 +224,78 @@
 			"title": "Client statement",			"config": {
 				"register": "shillinq",
 				"schema": "OpdrachtgeversVerklaring",				"_note": "DBA CLIENT STATEMENT (the opdrachtgeversverklaring that fixes the freelancer relationship and its false-self-employment risk). The body carries the assignment, term, model agreement, risk assessment and the generated statement-document link. The existing generate-document action + lifecycleActions confirm the agreement and produce the doc via docudesk. It is a compliance artefact, not correspondence, so no email/calendar; the audit trail sidebar is the who-signed-off record for a labour-law document.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "zzpId",
-						"label": "Freelancer ID",
-						"type": "string"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"zzpId",
+								"freelancerName",
+								"assignmentDescription",
+								"termStart",
+								"termEnd",
+								"declarationStatus",
+								"modelOvereenkomst",
+								"declarationDocumentUri",
+								"riskAssessment",
+								"administrationId"
+							],
+							"overrides": {
+								"zzpId": {
+									"order": 1,
+									"label": "Freelancer ID"
+								},
+								"freelancerName": {
+									"order": 2,
+									"label": "Freelancer name"
+								},
+								"assignmentDescription": {
+									"order": 3,
+									"label": "Assignment description"
+								},
+								"termStart": {
+									"order": 4,
+									"label": "Start date"
+								},
+								"termEnd": {
+									"order": 5,
+									"label": "End date"
+								},
+								"declarationStatus": {
+									"order": 6,
+									"label": "Status"
+								},
+								"modelOvereenkomst": {
+									"order": 7,
+									"label": "Model agreement"
+								},
+								"declarationDocumentUri": {
+									"order": 8,
+									"label": "Statement document"
+								},
+								"riskAssessment": {
+									"order": 9,
+									"label": "Risk assessment"
+								},
+								"administrationId": {
+									"order": 10,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "freelancerName",
-						"label": "Freelancer name",
-						"type": "string"
-					},
-					{
-						"key": "assignmentDescription",
-						"label": "Assignment description",
-						"type": "string"
-					},
-					{
-						"key": "termStart",
-						"label": "Start date",
-						"type": "date"
-					},
-					{
-						"key": "termEnd",
-						"label": "End date",
-						"type": "date"
-					},
-					{
-						"key": "declarationStatus",
-						"label": "Status",
-						"type": "string"
-					},
-					{
-						"key": "modelOvereenkomst",
-						"label": "Model agreement",
-						"type": "string"
-					},
-					{
-						"key": "declarationDocumentUri",
-						"label": "Statement document",
-						"type": "link"
-					},
-					{
-						"key": "riskAssessment",
-						"label": "Risk assessment",
-						"type": "string"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
 					}
 				],
 				"lifecycleActions": true,
@@ -326,7 +370,22 @@
 					}
 				],
 				"defaultSort": "-belastingjaar",
-				"detailRoute": "IB47RecordDetail"
+				"detailRoute": "IB47RecordDetail",
+				"headerActions": [
+					{
+						"id": "prepare-ib47-batch",
+						"label": "Prepare last year's batch",
+						"type": "api-call",
+						"url": "/apps/shillinq/api/ib47/batches/prepare",
+						"method": "POST",
+						"icon": "CalculatorVariantOutline",
+						"variant": "primary",
+						"confirm": true,
+						"successMessage": "Last year's IB47 batch was prepared from the confirmed payment runs.",
+						"errorMessage": "The IB47 batch could not be prepared.",
+						"description": "Sum last year's confirmed payments to every payee marked as an IB47 recipient into one record per payee. Preparing again updates those records."
+					}
+				]
 			}
 		},
 		{
@@ -336,57 +395,78 @@
 			"title": "IB47 record",			"config": {
 				"register": "shillinq",
 				"schema": "IB47Record",				"_note": "IB47 TAX RECORD (a single third-party payment reported annually to the Belastingdienst — opgaaf van betalingen aan derden). The body is the reportable data: tax year, client, recipient (with encrypted BSN readable only to the payroll-officer role), address, total payments, type code and the dry-run flag/month used to validate before the real submission. A statutory record, not a correspondence, so no comms; the audit trail sidebar is the submission/dry-run history for a privacy-sensitive filing.",
-				"fields": [
+				"widgets": [
 					{
-						"key": "taxYear",
-						"label": "Tax year",
-						"type": "integer"
-					},
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"taxYear",
+								"clientId",
+								"recipientName",
+								"ontvangerBSN",
+								"ontvangerAdres",
+								"paymentsTotal",
+								"paymentTypeCode",
+								"isDryRun",
+								"dryRunMonth",
+								"administrationId"
+							],
+							"overrides": {
+								"taxYear": {
+									"order": 1,
+									"label": "Tax year"
+								},
+								"clientId": {
+									"order": 2,
+									"label": "Client"
+								},
+								"recipientName": {
+									"order": 3,
+									"label": "Recipient name"
+								},
+								"ontvangerBSN": {
+									"order": 4,
+									"label": "BSN (encrypted)"
+								},
+								"ontvangerAdres": {
+									"order": 5,
+									"label": "Recipient address"
+								},
+								"paymentsTotal": {
+									"order": 6,
+									"label": "Total payments (EUR)"
+								},
+								"paymentTypeCode": {
+									"order": 7,
+									"label": "Payment type code"
+								},
+								"isDryRun": {
+									"order": 8,
+									"label": "Dry run"
+								},
+								"dryRunMonth": {
+									"order": 9,
+									"label": "Dry run month"
+								},
+								"administrationId": {
+									"order": 10,
+									"label": "Administration"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
 					{
-						"key": "clientId",
-						"label": "Client",
-						"type": "string"
-					},
-					{
-						"key": "recipientName",
-						"label": "Recipient name",
-						"type": "string"
-					},
-					{
-						"key": "ontvangerBSN",
-						"label": "BSN (encrypted)",
-						"type": "string",
-						"help": "Encrypted and only readable for the payroll-officer role."
-					},
-					{
-						"key": "ontvangerAdres",
-						"label": "Recipient address",
-						"type": "string"
-					},
-					{
-						"key": "paymentsTotal",
-						"label": "Total payments (EUR)",
-						"type": "number"
-					},
-					{
-						"key": "paymentTypeCode",
-						"label": "Payment type code",
-						"type": "string"
-					},
-					{
-						"key": "isDryRun",
-						"label": "Dry run",
-						"type": "boolean"
-					},
-					{
-						"key": "dryRunMonth",
-						"label": "Dry run month",
-						"type": "integer"
-					},
-					{
-						"key": "administrationId",
-						"label": "Administration",
-						"type": "string"
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
 					}
 				],
 				"indexRoute": "IB47Jaarbatch",

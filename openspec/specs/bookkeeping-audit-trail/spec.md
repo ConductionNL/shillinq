@@ -24,10 +24,8 @@ This specification defines the requirements for bookkeeping audit trail in the S
 
 ## Requirements
 
-@e2e exclude pure backend/data: audit hash chain, immutable log — not browser-testable
 
-
-### REQ-AT-001: Every bookkeeping register SHALL declare `x-openregister-audit: true`
+### Requirement: REQ-AT-001: Every bookkeeping register SHALL declare `x-openregister-audit: true`
 
 The system SHALL satisfy this requirement: Every bookkeeping register SHALL declare `x-openregister-audit: true`.
 
@@ -48,6 +46,7 @@ No app-local audit table (`lib/Db/Audit*`, `lib/Service/Audit*`,
 anti-pattern list).
 
 #### Scenario: Every bookkeeping register carries the audit flag
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `lib/Settings/shillinq_register.json` is loaded
 - **WHEN** each of the 15 registers listed above is inspected
@@ -55,13 +54,14 @@ anti-pattern list).
   OR-canonical equivalent).
 
 #### Scenario: Reviewer confirms no app-local audit infrastructure
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/Audit*`, `lib/Service/Audit*`, or
   routes matching `/audit/purge`
 - **THEN** no such classes or routes SHALL exist.
 
-### REQ-AT-002: Every bookkeeping object's lifecycle transition SHALL produce an audit event
+### Requirement: REQ-AT-002: Every bookkeeping object's lifecycle transition SHALL produce an audit event
 
 The system SHALL satisfy this requirement: Every bookkeeping object's lifecycle transition SHALL produce an audit event.
 
@@ -73,6 +73,7 @@ timestamp. Hash-chain integrity is OR's responsibility; shillinq makes
 no additional assertions on the hash chain.
 
 #### Scenario: FiscalPeriod close transition produces an audit event
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** `FiscalPeriod` `2026-01` transitions from `open` to `closing`
 - **WHEN** the OR audit-log endpoint is queried for the period's UUID
@@ -80,6 +81,7 @@ no additional assertions on the hash chain.
   the actor's UUID, and a timestamp.
 
 #### Scenario: APInvoice `approved → posted` transition produces an audit event
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
 - **GIVEN** `APInvoice` `INK-2026-0001` transitions from `approved` to
   `posted`
@@ -87,7 +89,7 @@ no additional assertions on the hash chain.
 - **THEN** an audit event MUST exist with `from: "approved"`,
   `to: "posted"`, the actor's UUID, and the `glTransactionId` written.
 
-### REQ-AT-003: The audit trail SHALL be reachable through the shillinq manifest navigation
+### Requirement: REQ-AT-003: The audit trail SHALL be reachable through the shillinq manifest navigation
 
 `src/manifest.json` MUST declare a `Bookkeeping > Audit Trail`
 navigation entry. This entry MUST open OR's audit-log UI
@@ -118,7 +120,7 @@ entry points to OR's existing audit-log UI surface.
 - **THEN** all lifecycle transition events for `FiscalPeriod` objects
   in that date range MUST be visible.
 
-### REQ-AT-004: Every bookkeeping `type: detail` manifest page SHALL declare the OR audit-log side panel
+### Requirement: REQ-AT-004: Every bookkeeping `type: detail` manifest page SHALL declare the OR audit-log side panel
 
 The system SHALL satisfy this requirement: Every bookkeeping `type: detail` manifest page SHALL declare the OR audit-log side panel.
 
@@ -136,7 +138,7 @@ individual object without navigating away from the detail page.
   be visible, including the `draft → received`, `received → matched`,
   `matched → approved`, and `approved → posted` transitions.
 
-### REQ-AT-005: Audit retention SHALL be governed by OR per ADR-022
+### Requirement: REQ-AT-005: Audit retention SHALL be governed by OR per ADR-022
 
 The system SHALL satisfy this requirement: Audit retention SHALL be governed by OR per ADR-022.
 
@@ -148,9 +150,55 @@ any code that deletes or purges audit trail records. The audit trail
 is read-only from shillinq's perspective.
 
 #### Scenario: Shillinq contains no audit purge route or service
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the shillinq codebase and `appinfo/routes.php`
 - **WHEN** scanned for route paths containing `/audit/purge`,
   `/audit/delete`, or similar, and for PHP classes implementing
   purge or delete operations on audit records
 - **THEN** no such routes or classes SHALL exist.
+
+### Requirement: A posted transaction is sealed into its administration's chain (REQ-LSE-001)
+
+When a `GLTransaction` reaches `posted`, shillinq SHALL write
+`sealSequence`, `previousSealHash`, `sealHash` and `sealedAt`, where
+`sealHash` is the SHA-256 of the previous seal and the canonical posted
+content. Two posts in one administration MUST NOT chain onto the same
+predecessor, and a post whose seal cannot be written MUST fail.
+
+#### Scenario: A bookkeeper posts and the entry is sealed
+
+- GIVEN Gemeente Voorbeeld with two sealed transactions
+- WHEN a bookkeeper posts memorial entry 2026-0904 from the general ledger detail page
+- THEN the transaction shows seal sequence 3 and a seal hash
+- AND its previous seal hash equals the seal hash of sequence 2
+
+### Requirement: A controller checks the seal chain (REQ-LSE-002)
+
+The general ledger page SHALL offer Check ledger seal, and `occ
+shillinq:ledger:verify-seal` SHALL do the same, reporting either that the
+chain is intact with the number of entries, or the first transaction whose
+content or link no longer matches.
+
+#### Scenario: An intact ledger
+
+- GIVEN three sealed transactions nobody changed
+- WHEN a controller presses Check ledger seal on the general ledger page
+- THEN the page reports the chain intact over 3 entries
+
+#### Scenario: An amount changed in storage is caught
+
+- GIVEN the amount of a line of transaction 2026-0902 was changed directly in storage after posting
+- WHEN the controller runs the check
+- THEN it reports transaction 2026-0902 as the first entry that no longer matches its seal
+
+### Requirement: A reversal does not break the chain (REQ-LSE-003)
+
+The sealed content SHALL exclude `state`, so reversing a posted transaction
+MUST NOT make the check fail.
+
+#### Scenario: A reversed purchase posting still checks out
+
+- GIVEN transaction 2026-0902 reversed by 2026-0903
+- WHEN the controller runs the check
+- THEN the chain is reported intact

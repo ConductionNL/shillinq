@@ -23,20 +23,114 @@
 	"auth": {
 		"type": "basic",
 		"basic": [
-			{"key": "username", "value": "{{admin_user}}", "type": "string"},
-			{"key": "password", "value": "{{admin_password}}", "type": "string"}
+			{
+				"key": "username",
+				"value": "{{admin_user}}",
+				"type": "string"
+			},
+			{
+				"key": "password",
+				"value": "{{admin_token}}",
+				"type": "string"
+			}
 		]
 	},
 	"variable": [
-		{"key": "base_url", "value": "http://localhost:8080", "type": "string"},
-		{"key": "admin_user", "value": "admin", "type": "string"},
-		{"key": "admin_password", "value": "admin", "type": "string"},
-		{"key": "administration_id", "value": "adm-smb-1", "type": "string"}
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin",
+			"type": "string"
+		},
+		{
+			"key": "administration_id",
+			"value": "adm-smb-1",
+			"type": "string"
+		},
+		{
+			"key": "admin_token",
+			"value": "",
+			"type": "string"
+		}
 	],
 	"item": [
 		{
 			"name": "Setup — grant the caller a membership in the administration (ADR-005)",
 			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// Every later request authenticates with this app password: verifying the login password (a deliberately slow hash) on each call would break the request budget.",
+									"pm.test('an app password is issued for {{admin_user}}', function () {",
+									"    pm.response.to.have.status(200);",
+									"    const pw = pm.response.json().ocs.data.apppassword;",
+									"    pm.expect(pw).to.be.a('string').and.not.empty;",
+									"    pm.collectionVariables.set('admin_token', pw);",
+									"});"
+								]
+							}
+						}
+					],
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							}
+						],
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}",
+									"type": "string"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}",
+									"type": "string"
+								}
+							]
+						},
+						"url": {
+							"raw": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"ocs",
+								"v2.php",
+								"core",
+								"getapppassword"
+							],
+							"query": [
+								{
+									"key": "format",
+									"value": "json"
+								}
+							]
+						}
+					}
+				},
 				{
 					"name": "POST AdministrationMembership for {{admin_user}} on {{administration_id}}",
 					"event": [
@@ -108,11 +202,11 @@
 								"exec": [
 									"pm.test('status 201', () => pm.response.to.have.status(201));",
 									"// `data` is a RESERVED global in the Postman/Newman sandbox (the data-file variables).",
-										"// Declaring `const data` at script top level throws SyntaxError: Identifier 'data'",
-										"// has already been declared BEFORE the first pm.test() runs, so none of the three",
-										"// assertions below executed and `return_id` was never set — which is why every",
-										"// later request ran against an unresolved `/api/vat-returns/{{return_id}}`.",
-										"const created = pm.response.json().data;",
+									"// Declaring `const data` at script top level throws SyntaxError: Identifier 'data'",
+									"// has already been declared BEFORE the first pm.test() runs, so none of the three",
+									"// assertions below executed and `return_id` was never set — which is why every",
+									"// later request ran against an unresolved `/api/vat-returns/{{return_id}}`.",
+									"const created = pm.response.json().data;",
 									"pm.test('return id present', () => pm.expect(created.id || created['@self']?.id).to.be.a('string'));",
 									"pm.test('statusCode is draft', () => pm.expect(created.statusCode).to.eql('draft'));",
 									"pm.collectionVariables.set('return_id', created.id || created['@self'].id);"
@@ -122,8 +216,25 @@
 					],
 					"request": {
 						"method": "POST",
-						"header": [{"key": "Content-Type", "value": "application/json"}],
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns"]},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns"
+							]
+						},
 						"body": {
 							"mode": "raw",
 							"raw": "{\"administrationId\":\"{{administration_id}}\",\"period\":\"quarter\",\"periodYear\":2024,\"periodNumber\":1,\"regime\":\"standard\"}"
@@ -148,7 +259,20 @@
 					],
 					"request": {
 						"method": "GET",
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns", "{{return_id}}"]}
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}"
+							]
+						}
 					}
 				},
 				{
@@ -167,11 +291,60 @@
 					],
 					"request": {
 						"method": "GET",
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/lines", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns", "{{return_id}}", "lines"]}
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/lines",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}",
+								"lines"
+							]
+						}
 					}
 				},
 				{
-					"name": "POST submit the return",
+					"name": "POST submit without a filing connection — 503",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"// CI and a plain install have no integriq/Digipoort connector: filing is refused as a missing service, naming the cause.",
+									"pm.test('status 503', () => pm.response.to.have.status(503));",
+									"pm.test('error is sbr-filing-not-configured', () => pm.expect(pm.response.json().error).to.eql('sbr-filing-not-configured'));",
+									"pm.test('message names Digipoort', () => pm.expect(pm.response.json().message).to.include('Digipoort'));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/submit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}",
+								"submit"
+							]
+						}
+					}
+				},
+				{
+					"name": "GET return stays draft after the refused submit",
 					"event": [
 						{
 							"listen": "test",
@@ -179,32 +352,75 @@
 								"type": "text/javascript",
 								"exec": [
 									"pm.test('status 200', () => pm.response.to.have.status(200));",
-									"pm.test('statusCode is submitted', () => pm.expect(pm.response.json().data.statusCode).to.eql('submitted'));"
+									"pm.test('statusCode is still draft', () => pm.expect(pm.response.json().data.statusCode).to.eql('draft'));"
 								]
 							}
 						}
 					],
 					"request": {
-						"method": "POST",
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/submit", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns", "{{return_id}}", "submit"]}
+						"method": "GET",
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}"
+							]
+						}
 					}
 				},
 				{
-					"name": "POST submit again returns 409",
+					"name": "POST submit anonymously — refused",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test('status 409 on second submit', () => pm.response.to.have.status(409));"
+									"pm.test('anonymous submit is refused', () => pm.expect(pm.response.code).to.be.oneOf([401, 403]));"
 								]
 							}
 						}
 					],
 					"request": {
 						"method": "POST",
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/submit", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns", "{{return_id}}", "submit"]}
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/submit",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}",
+								"submit"
+							]
+						},
+						"auth": {
+							"type": "noauth"
+						},
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						]
+					},
+					"protocolProfileBehavior": {
+						"disableCookies": true
 					}
 				}
 			]
@@ -219,14 +435,33 @@
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
-								"exec": ["pm.test('status 400 on future period', () => pm.response.to.have.status(400));"]
+								"exec": [
+									"pm.test('status 400 on future period', () => pm.response.to.have.status(400));"
+								]
 							}
 						}
 					],
 					"request": {
 						"method": "POST",
-						"header": [{"key": "Content-Type", "value": "application/json"}],
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns"]},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns"
+							]
+						},
 						"body": {
 							"mode": "raw",
 							"raw": "{\"administrationId\":\"{{administration_id}}\",\"period\":\"quarter\",\"periodYear\":2099,\"periodNumber\":4,\"regime\":\"standard\"}"
@@ -240,14 +475,33 @@
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
-								"exec": ["pm.test('status 400 on invalid regime', () => pm.response.to.have.status(400));"]
+								"exec": [
+									"pm.test('status 400 on invalid regime', () => pm.response.to.have.status(400));"
+								]
 							}
 						}
 					],
 					"request": {
 						"method": "POST",
-						"header": [{"key": "Content-Type", "value": "application/json"}],
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns"]},
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns"
+							]
+						},
 						"body": {
 							"mode": "raw",
 							"raw": "{\"administrationId\":\"{{administration_id}}\",\"period\":\"quarter\",\"periodYear\":2024,\"periodNumber\":1,\"regime\":\"imaginary\"}"
@@ -255,19 +509,66 @@
 					}
 				},
 				{
-					"name": "DELETE after submit — 409",
+					"name": "DELETE the draft return — 200",
 					"event": [
 						{
 							"listen": "test",
 							"script": {
 								"type": "text/javascript",
-								"exec": ["pm.test('status 409 on delete of submitted', () => pm.response.to.have.status(409));"]
+								"exec": [
+									"pm.test('status 200', () => pm.response.to.have.status(200));",
+									"pm.test('deleted is true', () => pm.expect(pm.response.json().data.deleted).to.eql(true));"
+								]
 							}
 						}
 					],
 					"request": {
 						"method": "DELETE",
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns", "{{return_id}}"]}
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}"
+							]
+						}
+					}
+				},
+				{
+					"name": "GET the deleted return — 404",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('status 404 after delete', () => pm.response.to.have.status(404));"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "GET",
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}"
+							]
+						}
 					}
 				}
 			]
@@ -296,12 +597,29 @@
 						"method": "GET",
 						"url": {
 							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns?regime=standard&_limit=10&_page=1",
-							"host": ["{{base_url}}"],
-							"path": ["index.php", "apps", "shillinq", "api", "vat-returns"],
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns"
+							],
 							"query": [
-								{"key": "regime", "value": "standard"},
-								{"key": "_limit", "value": "10"},
-								{"key": "_page", "value": "1"}
+								{
+									"key": "regime",
+									"value": "standard"
+								},
+								{
+									"key": "_limit",
+									"value": "10"
+								},
+								{
+									"key": "_page",
+									"value": "1"
+								}
 							]
 						}
 					}
@@ -322,7 +640,21 @@
 					],
 					"request": {
 						"method": "GET",
-						"url": {"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/declarations", "host": ["{{base_url}}"], "path": ["index.php", "apps", "shillinq", "api", "vat-returns", "{{return_id}}", "declarations"]}
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/shillinq/api/vat-returns/{{return_id}}/declarations",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"shillinq",
+								"api",
+								"vat-returns",
+								"{{return_id}}",
+								"declarations"
+							]
+						}
 					}
 				}
 			]
@@ -354,7 +686,22 @@
 					],
 					"request": {
 						"method": "DELETE",
-						"url": {"raw": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}", "host": ["{{base_url}}"], "path": ["index.php", "apps", "openregister", "api", "objects", "shillinq", "AdministrationMembership", "{{membership_id}}"]}
+						"url": {
+							"raw": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+							"host": [
+								"{{base_url}}"
+							],
+							"path": [
+								"index.php",
+								"apps",
+								"openregister",
+								"api",
+								"objects",
+								"shillinq",
+								"AdministrationMembership",
+								"{{membership_id}}"
+							]
+						}
 					}
 				}
 			]

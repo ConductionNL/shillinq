@@ -15,10 +15,9 @@ This specification defines the requirements for rate card management in the Shil
 
 ## Requirements
 
-@e2e exclude pure backend/schema: rate card register — not browser-testable
 
 
-### REQ-RATE-001: Rate cards SHALL be declared as `RateCardTemplate` + `RateCardVersion` + `RateSchedule` registers
+### Requirement: REQ-RATE-001: Rate cards SHALL be declared as `RateCardTemplate` + `RateCardVersion` + `RateSchedule` registers
 
 Rate-card management MUST be expressed as three new registers in
 `lib/Settings/shillinq_register.json` per ADR-024:
@@ -37,6 +36,7 @@ client > blended default). No PHP rate-calculation service; lookup is
 declarative aggregation per REQ-RATE-005.
 
 #### Scenario: Reviewer confirms no parallel rate table
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -45,13 +45,14 @@ declarative aggregation per REQ-RATE-005.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: Rate-card version is effective-dated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `RateCardVersion` with effectiveDate=2026-02-01
 - **WHEN** a rate lookup occurs on 2026-01-31
 - **THEN** the version SHALL NOT be used; prior version or error
   SHALL be returned.
 
-### REQ-RATE-002: The `RateCardTemplate` schema SHALL declare a minimum field set
+### Requirement: REQ-RATE-002: The `RateCardTemplate` schema SHALL declare a minimum field set
 
 The system SHALL satisfy this requirement: The `RateCardTemplate` schema SHALL declare a minimum field set.
 
@@ -69,12 +70,13 @@ The system SHALL satisfy this requirement: The `RateCardTemplate` schema SHALL d
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Minimal rate-card template is valid
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{templateId:"RCT-2026-001", name:"Consulting Rates", tierStructure:["user","role","project","client","blended"], currency:"EUR", administrationId:"adm-1", lifecycleState:"active", createdAt:"2026-01-01T00:00:00Z"}` is saved
 - **THEN** validation MUST pass.
 
-### REQ-RATE-003: The `RateCardVersion` schema SHALL declare a minimum field set with effective-date window
+### Requirement: REQ-RATE-003: The `RateCardVersion` schema SHALL declare a minimum field set with effective-date window
 
 The system SHALL satisfy this requirement: The `RateCardVersion` schema SHALL declare a minimum field set with effective-date window.
 
@@ -90,6 +92,7 @@ The system SHALL satisfy this requirement: The `RateCardVersion` schema SHALL de
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Non-overlapping effective-date windows per template
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a template with version V1 (2026-01-01 to 2026-03-31)
   and version V2 (2026-04-01 onwards)
@@ -98,12 +101,13 @@ Schema.org annotation: `schema:Thing`.
   2026-04-15 returns V2.
 
 #### Scenario: Version expiry is inclusive
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** version V1 with expiryDate=2026-03-31
 - **WHEN** rate lookup occurs on 2026-03-31
 - **THEN** V1 SHALL still be applicable; lookup must succeed.
 
-### REQ-RATE-004: The `RateSchedule` schema SHALL declare tier-specific rates with effective-date lifecycle
+### Requirement: REQ-RATE-004: The `RateSchedule` schema SHALL declare tier-specific rates with effective-date lifecycle
 
 The system SHALL satisfy this requirement: The `RateSchedule` schema SHALL declare tier-specific rates with effective-date lifecycle.
 
@@ -124,19 +128,21 @@ The system SHALL satisfy this requirement: The `RateSchedule` schema SHALL decla
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Tier-specific rate is correctly stored
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{scheduleId:"RS-001", versionId:"RCV-001", tier:"user", entityId:"user-alice", rate:130, unit:"hourly", effectiveDate:"2026-02-01", administrationId:"adm-1", status:"active"}` is saved
 - **THEN** validation MUST pass.
 
 #### Scenario: Blended-default rate has null entityId
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a blended-default schedule for fallback
 - **WHEN** `{scheduleId:"RS-DEFAULT", versionId:"RCV-001", tier:"blended", entityId:null, rate:85, unit:"hourly", effectiveDate:"2026-01-01", administrationId:"adm-1", status:"active"}` is saved
 - **THEN** validation MUST pass and this schedule SHALL be used for
   tier-precedence fallback.
 
-### REQ-RATE-005: Rate resolution SHALL apply tier-precedence aggregation query
+### Requirement: REQ-RATE-005: Rate resolution SHALL apply tier-precedence aggregation query
 
 Rate lookup aggregation (no PHP service) MUST:
 
@@ -152,6 +158,7 @@ Rate lookup aggregation (no PHP service) MUST:
 5. If no match found, return error or configured fallback rate
 
 #### Scenario: User rate overrides role rate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** role="Senior" (€120/hour) and user="Alice"
   (€130/hour), both effective on 2026-02-15
@@ -160,6 +167,7 @@ Rate lookup aggregation (no PHP service) MUST:
 - **THEN** rate MUST be €130/hour (user tier wins).
 
 #### Scenario: Project rate overrides client default
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** client="Acme" (€85/hour) and project="Acme Migration"
   (€95/hour), both effective on 2026-02-15
@@ -168,19 +176,21 @@ Rate lookup aggregation (no PHP service) MUST:
 - **THEN** rate MUST be €95/hour (project tier wins over client).
 
 #### Scenario: Blended default is last resort
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no user, role, project, or client rate found
 - **WHEN** lookup occurs
 - **THEN** blended-default rate (tier="blended", entityId=null) MUST
   be returned if status="active".
 
-### REQ-RATE-006: Rate lookup MUST be non-overlapping per (tier, entity, date)
+### Requirement: REQ-RATE-006: Rate lookup MUST be non-overlapping per (tier, entity, date)
 
 Effective-date windows for the same (tier, entityId) pair MUST NOT
 overlap. Validation MUST enforce this at schema or aggregation-precondition
 level.
 
 #### Scenario: Non-overlapping schedules per entity
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** user-alice rate 2026-01-01 to 2026-03-31 (€130/hour)
   and 2026-04-01 onwards (€135/hour)
@@ -189,6 +199,7 @@ level.
   2026-03-31 returns €130, lookup on 2026-04-01 returns €135.
 
 #### Scenario: Overlapping schedules are rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** user-alice rate 2026-01-01 to 2026-06-30 (€130/hour)
   and 2026-02-01 to 2026-04-30 (€140/hour)
@@ -196,7 +207,7 @@ level.
 - **THEN** validation MUST fail with error:
   "Effective-date window overlaps with existing schedule".
 
-### REQ-RATE-007: Resolved rates MUST be materialized into a `RateRecord` register for audit trail
+### Requirement: REQ-RATE-007: Resolved rates MUST be materialized into a `RateRecord` register for audit trail
 
 Each rate lookup (whether via aggregation query or fallback) MUST be
 materialized into a `RateRecord` entry with:
@@ -219,6 +230,7 @@ materialized into a `RateRecord` entry with:
 | `createdAt` | datetime | Materialization timestamp |
 
 #### Scenario: Rate lookup is recorded in audit trail
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a rate lookup resolves to user-rate €130/hour
 - **WHEN** the lookup completes
@@ -227,13 +239,14 @@ materialized into a `RateRecord` entry with:
   `createdAt=<lookup-timestamp>`.
 
 #### Scenario: RateRecord is immutable and queryable
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `RateRecord` materialized on 2026-02-15
 - **WHEN** the underlying `RateSchedule` is later changed
 - **THEN** the `RateRecord` MUST retain the historical resolved rate
   (immutable).
 
-### REQ-RATE-008: Manifest navigation SHALL provide rate-card views
+### Requirement: REQ-RATE-008: Manifest navigation SHALL provide rate-card views
 
 The application MUST declare three manifest entries with `type: index`
 / `type: detail` pages:
@@ -261,19 +274,21 @@ The application MUST declare three manifest entries with `type: index`
 - **THEN** all `RateRecord` entries matching the filter SHALL be
   displayed with resolvedRate and effective-window information.
 
-### REQ-RATE-009: Effective-date changes MUST be forward-effective (future-dated)
+### Requirement: REQ-RATE-009: Effective-date changes MUST be forward-effective (future-dated)
 
 Rate changes (new `RateCardVersion`, new `RateSchedule`) MUST have
 `effectiveDate` ≥ today. Retroactive rate changes (effectiveDate <
 today) MUST be rejected.
 
 #### Scenario: Future-dated rate change is accepted
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** today = 2026-01-15
 - **WHEN** a new `RateSchedule` with effectiveDate=2026-02-01 is saved
 - **THEN** validation MUST pass.
 
 #### Scenario: Retroactive rate change is rejected
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** today = 2026-01-15
 - **WHEN** a new `RateSchedule` with effectiveDate=2026-01-01 is
@@ -281,7 +296,7 @@ today) MUST be rejected.
 - **THEN** validation MUST fail with error:
   "Effective-date must be today or later".
 
-### REQ-RATE-010: Rate-card engine SHALL support historical rate queries
+### Requirement: REQ-RATE-010: Rate-card engine SHALL support historical rate queries
 
 The application MUST allow querying historical rates:
 
@@ -294,6 +309,7 @@ The application MUST allow querying historical rates:
   the resolved rate at invoice-creation time.
 
 #### Scenario: Historical rate audit is available
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an invoice line created on 2026-02-15 at rate €130/hour
 - **WHEN** the operator queries historical rates for that invoice
@@ -335,3 +351,121 @@ for: `Rate Cards`, `Rate Card Template`, `Rate Card Version`, `Rate
 Schedule`, `Rate Audit Trail`, `Effective Date`, `Tier`, `Blended
 Default`, `User Rate`, `Role Rate`, `Project Rate`, `Client Rate`,
 `Hourly`, `Daily`, `Monthly`, `Fixed Price`, `Volume Bracket`.
+
+### Requirement: An hour resolves its billable rate by tier from the assignment's rate card (REQ-BRPH-001)
+
+The system SHALL resolve the billable rate of an hour from the `RateCardTemplate`
+named by the `ProjectAssignment` of the hour's person on the hour's project,
+using the `RateCardVersion` effective on the hour's date and the first active
+`RateSchedule` in the order user, role, project, client, blended. Each
+resolution MUST be written as a `RateRecord` naming the tier and the schedule.
+
+#### Scenario: A personal rate wins over the role rate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN rate card Standaard 2026 with role senior at EUR 120 and user Alice at EUR 130
+- AND Alice is assigned to project Renovatie Kade 12 with billing role senior and that rate card
+- WHEN Alice's 6 hours of 14 October 2026 on that project are resolved
+- THEN the rate is EUR 130 from the user tier and the value is EUR 780
+- AND a RateRecord records tier user and the schedule of Alice's rate
+
+#### Scenario: The role rate applies when the person has no personal rate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN Bram is assigned to the same project with billing role senior and has no user-tier schedule
+- WHEN Bram's 4.5 hours are resolved
+- THEN the rate is EUR 120 from the role tier and the value is EUR 540
+
+#### Scenario: The client rate applies to an assignment without a role
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN Chris is assigned with no billing role and the card has client Het Anker at EUR 95
+- WHEN Chris's 2 hours are resolved
+- THEN the rate is EUR 95 from the client tier
+
+#### Scenario: A rate change mid-month prices each hour by its own date
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN Alice's user rate is EUR 130 until 15 October 2026 and EUR 135 from 16 October
+- WHEN her hours of 15 and 16 October are resolved
+- THEN the first is rated EUR 130 and the second EUR 135
+
+### Requirement: An hour without a rate says why and is never billed at a default (REQ-BRPH-002)
+
+The system MUST NOT price an hour at a fallback amount. When no rate resolves,
+the answer SHALL be "no rate" with the reason: no assignment, no rate card on the
+assignment, no version effective on the date, or no matching schedule. Drafting an
+invoice with such an hour ticked SHALL be refused with HTTP 422 naming the person
+and the date, and no invoice SHALL be written.
+
+#### Scenario: A person without an assignment has no rate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN Dana logged 1 hour on Renovatie Kade 12 and has no assignment to it
+- WHEN the hour is resolved
+- THEN the answer is no rate with reason "Dana is not assigned to this project"
+
+#### Scenario: Drafting an invoice with an unrated hour is refused
+
+- GIVEN Dana's hour is ticked on the Generate invoice page together with Alice's hours
+- WHEN the project manager chooses Save as draft
+- THEN the request is refused with HTTP 422 and the message names Dana and 14 October 2026
+- AND no BillableInvoice is created
+
+### Requirement: The project page shows rated hours and the unbilled value (REQ-BRPH-003)
+
+`ProjectDetail` SHALL show a Billable hours card listing the project's hours in a
+chosen month with person, date, hours, rate, tier, value and billed state, and
+SHALL total the unbilled hours, the unbilled value and the hours without a rate.
+When no hours source is connected the card MUST say so instead of showing zero.
+
+#### Scenario: A project manager sees what October is worth
+
+- GIVEN the October hours of Alice, Bram, Chris and Dana above and none of them invoiced
+- WHEN the project manager opens Renovatie Kade 12 and the Billable hours card for October 2026
+- THEN the card lists four rows and totals 12.5 rated unbilled hours worth EUR 1,510 and 1 hour without a rate
+
+#### Scenario: Billed hours show their invoice
+
+- GIVEN Alice's hours sit on posted invoice 2026-T-0031
+- WHEN the project manager opens the card
+- THEN Alice's row reads "Billed on 2026-T-0031" and her value is not in the unbilled total
+
+#### Scenario: Without an hours source the card says so
+
+- GIVEN no hours source is connected on the instance
+- WHEN the project manager opens the project
+- THEN the card says hours are not available because the hours app is not connected
+
+### Requirement: An assignment carries a billing role and shows its current rate (REQ-BRPH-004)
+
+`ProjectAssignment` SHALL carry an optional `billingRoleId` matched against the
+role tier, and its `recognisedRate` SHALL show the rate the assignment resolves
+to today. An invoice line MUST take its rate from the hour's own resolution,
+never from `recognisedRate`.
+
+#### Scenario: Setting a role updates the shown rate
+
+- GIVEN Chris's assignment has no billing role and shows EUR 95
+- WHEN the project manager sets billing role senior on it
+- THEN the assignment shows EUR 120 in the Hours per assignment list
+
+### Requirement: The Generate invoice page prices each hour by its own rate (REQ-BRPH-005)
+
+The Generate invoice page SHALL use each hour's resolved rate for time and
+material lines and MUST NOT ask for one rate card for the whole invoice when the
+billing model is time and material. Each written line SHALL keep the rate in
+`rateApplied` so a later rate change does not alter it.
+
+#### Scenario: Two people on one invoice keep their own rates
+
+- GIVEN Alice's 6 hours at EUR 130 and Bram's 4.5 hours at EUR 120 are ticked
+- WHEN the invoice is saved as draft
+- THEN its lines total EUR 1,320 and carry rateApplied 130 and 120
+
+#### Scenario: A later rate change leaves a drafted line alone
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- GIVEN the draft above exists
+- WHEN Alice's user rate changes to EUR 140 from 1 October 2026
+- THEN the draft line still reads EUR 130 until the line is removed and the hours re-ticked

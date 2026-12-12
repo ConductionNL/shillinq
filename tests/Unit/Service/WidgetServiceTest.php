@@ -13,18 +13,23 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/bookings-self-service-widget/specs/bookings-self-service-widget/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service;
 
+use OCA\Shillinq\Service\Booking\WithdrawalLinkService;
 use OCA\Shillinq\Service\SlotService;
 use OCA\Shillinq\Service\WidgetService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 
 /**
  * Covers customer input validation (REQ-WSW-006) and appointment creation with
@@ -131,6 +136,7 @@ class WidgetServiceTest extends TestCase {
 			'status' => 'active',
 			'duration' => 45,
 			'resourceId' => 'res-001',
+			'administrationId' => 'salon-demo',
 		];
 
 	}//end bookableService()
@@ -243,6 +249,29 @@ class WidgetServiceTest extends TestCase {
 	}//end testCreateAppointmentRejectsInactiveService()
 
 	/**
+	 * A public service of another administration cannot be booked through
+	 * this administration's key, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testCreateAppointmentRejectsAServiceOfAnotherAdministration(): void {
+		$foreign = $this->bookableService();
+		$foreign['administrationId'] = 'other-salon';
+
+		$objectService = $this->buildObjectService(services: [$foreign], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+		$this->offerCanonicalSlot();
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(404, $result['code']);
+		self::assertNull($objectService->lastSaved());
+		self::assertFalse($this->service->isPubliclyBookable('svc-001', 'salon-demo'));
+		self::assertTrue($this->service->isPubliclyBookable('svc-001', 'other-salon'));
+
+	}//end testCreateAppointmentRejectsAServiceOfAnotherAdministration()
+
+	/**
 	 * createAppointment returns 409 when the slot already has a confirmed booking.
 	 *
 	 * @return void
@@ -311,6 +340,117 @@ class WidgetServiceTest extends TestCase {
 		self::assertStringNotContainsString('+31612345678', (string)$encoded);
 
 	}//end testCreateAppointmentSucceedsWithoutLeakingPii()
+
+	/**
+	 * A booking made online answers with its signed withdrawal link and the
+	 * link's last day, built from the saved appointment, for the widget's
+	 * confirmation step (sales-cancellation REQ-SCX-004).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.4
+	 */
+	public function testACreatedBookingCarriesItsWithdrawalLink(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation', '@self' => ['created' => '2026-11-21T10:00:00+00:00']],
+		);
+		$this->offerCanonicalSlot();
+		$seen = [];
+		$links = $this->createMock(originalClassName: WithdrawalLinkService::class);
+		$links->method('forAppointment')->willReturnCallback(
+			static function (array $appointment) use (&$seen): string {
+				$seen = $appointment;
+				return 'https://salon.example.org/withdraw?withdraw=t.s';
+			}
+		);
+		$links->method('lastDayFor')->willReturn('2026-12-04');
+		$this->resolve(objectService: $objectService, links: $links);
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame(expected: 201, actual: $result['code']);
+		self::assertSame(
+			expected: ['https://salon.example.org/withdraw?withdraw=t.s', '2026-12-04'],
+			actual: [$result['withdrawalLink'], $result['withdrawalLastDay']]
+		);
+		self::assertSame(
+			expected: ['apt-new', 'widget', '2026-11-21T10:00:00+00:00'],
+			actual: [$seen['appointmentId'], $seen['source'], $seen['@self']['created']]
+		);
+	}//end testACreatedBookingCarriesItsWithdrawalLink()
+
+	/**
+	 * Without a link (no guest page) the answer is what it was; the golden
+	 * record of the appointment endpoint pins the same for a container that
+	 * resolves no signer.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.4
+	 */
+	public function testACreatedBookingWithoutALinkSaysNone(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
+		);
+		$this->offerCanonicalSlot();
+		$links = $this->createMock(originalClassName: WithdrawalLinkService::class);
+		$links->method('forAppointment')->willReturn(null);
+		$links->method('lastDayFor')->willReturn('2026-12-04');
+		$this->resolve(objectService: $objectService, links: $links);
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertArrayNotHasKey(key: 'withdrawalLink', array: $result);
+		self::assertArrayNotHasKey(key: 'withdrawalLastDay', array: $result);
+	}//end testACreatedBookingWithoutALinkSaysNone()
+
+	/**
+	 * Have the container resolve OpenRegister's object service and the
+	 * withdrawal link signer.
+	 *
+	 * @param object                $objectService The object service.
+	 * @param WithdrawalLinkService $links         The signer.
+	 *
+	 * @return void
+	 */
+	private function resolve(object $objectService, WithdrawalLinkService $links): void {
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($objectService, $links): object {
+				if ($id === WithdrawalLinkService::class) {
+					return $links;
+				}
+
+				return $objectService;
+			}
+		);
+	}//end resolve()
+
+	/**
+	 * The anonymous widget is authenticated by its key, not by a Nextcloud
+	 * session, so its OpenRegister reads and writes must not ask OpenRegister
+	 * for a group grant the caller cannot hold.
+	 *
+	 * @return void
+	 */
+	public function testWidgetCallsBypassObjectRbac(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
+		);
+		$this->container->method('get')->willReturn($objectService);
+		$this->offerCanonicalSlot();
+
+		$this->service->listPublicServices('salon-demo');
+		$this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertNotSame(expected: [], actual: $objectService->rbacFlags());
+		self::assertNotContains(needle: true, haystack: $objectService->rbacFlags());
+	}//end testWidgetCallsBypassObjectRbac()
 
 	/**
 	 * The customer's contact details MUST be persisted on the Appointment.
@@ -529,6 +669,11 @@ class WidgetServiceTest extends TestCase {
 			 */
 			private ?array $lastSaved = null;
 
+			/**
+			 * @var array<int,bool>
+			 */
+			private array $rbacFlags = [];
+
 			private string $schema = '';
 
 			/**
@@ -552,10 +697,12 @@ class WidgetServiceTest extends TestCase {
 			}//end setSchema()
 
 			/**
-			 * @param array<string,mixed> $params
+			 * @param array<string,mixed> $config Query, ignored.
+			 * @param bool                $_rbac  Whether OpenRegister RBAC applies.
 			 * @return array<mixed>
 			 */
-			public function findAll(array $params = []): array {
+			public function findAll(array $config = [], bool $_rbac = true): array {
+				$this->rbacFlags[] = $_rbac;
 				if ($this->schema === 'Service') {
 					return $this->services;
 				}
@@ -569,9 +716,15 @@ class WidgetServiceTest extends TestCase {
 
 			/**
 			 * @param array<string,mixed> $object
+			 * @param string              $register Register slug, ignored.
+			 * @param string              $schema   Schema slug, ignored.
+			 * @param bool                $_rbac Whether OpenRegister RBAC applies.
 			 * @return array<string,mixed>|null
 			 */
-			public function saveObject(array $object, string $register = '', string $schema = ''): ?array {
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): ?array {
+				$register = $options->target->register ?? '';
+				$schema = $options->target->schema ?? '';
+				$this->rbacFlags[] = $_rbac;
 				$this->lastSaved = $object;
 				return $this->saved;
 			}//end saveObject()
@@ -584,7 +737,141 @@ class WidgetServiceTest extends TestCase {
 			public function lastSaved(): ?array {
 				return $this->lastSaved;
 			}//end lastSaved()
+
+			/**
+			 * The `_rbac` flag of every OpenRegister call, in call order.
+			 *
+			 * @return array<int,bool>
+			 */
+			public function rbacFlags(): array {
+				return $this->rbacFlags;
+			}//end rbacFlags()
 		};
 
 	}//end buildObjectService()
+
+	/**
+	 * A WidgetService over the given container and logger.
+	 *
+	 * @param ContainerInterface $container The container.
+	 * @param LoggerInterface    $logger    The logger.
+	 *
+	 * @return WidgetService
+	 */
+	private function serviceWith(ContainerInterface $container, LoggerInterface $logger): WidgetService {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+
+		return new WidgetService(container: $container, appConfig: $appConfig, slotService: $this->slotService, logger: $logger);
+	}//end serviceWith()
+
+	/**
+	 * Without an ObjectService there are no public services and nothing is bookable; the outage is logged.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAnObjectServiceNothingIsListedOrBookable(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('no openregister'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::exactly(2))->method('warning')->with('WidgetService: ObjectService unavailable', ['exception' => 'no openregister']);
+		$service = $this->serviceWith($container, $logger);
+
+		self::assertSame([], $service->listPublicServices('salon-demo'));
+		self::assertFalse($service->isPubliclyBookable('svc-001', 'salon-demo'));
+	}//end testWithoutAnObjectServiceNothingIsListedOrBookable()
+
+	/**
+	 * A failing service lookup lists none and logs the error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingServiceLookupListsNone(): void {
+		$objectService = new class {
+			/**
+			 * Fluent register.
+			 *
+			 * @param string $register The register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Fluent schema.
+			 *
+			 * @param string $schema The schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Always fails.
+			 *
+			 * @param array<string,mixed> $config The query.
+			 * @param bool                $_rbac  RBAC.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true): array {
+				throw new \RuntimeException('db down');
+			}//end findAll()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('WidgetService: service lookup failed', ['exception' => 'db down']);
+
+		self::assertSame([], $this->serviceWith($container, $logger)->listPublicServices('salon-demo'));
+	}//end testAFailingServiceLookupListsNone()
+
+	/**
+	 * Unreadable and non-public rows are left out of the public list.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableAndNonPublicRowsAreNotListed(): void {
+		$public        = ['@self' => ['slug' => 'cut'], 'name' => 'Cut', 'isPublic' => true];
+		$objectService = $this->buildObjectService(services: ['junk', ['name' => 'Secret', 'isPublic' => false], $public], appointments: [], saved: null);
+		$this->container->method('get')->willReturn($objectService);
+
+		$list = $this->service->listPublicServices('salon-demo');
+
+		self::assertCount(1, $list);
+		self::assertSame('cut', $list[0]['serviceSlug']);
+	}//end testUnreadableAndNonPublicRowsAreNotListed()
+
+	/**
+	 * A container without a withdrawal link signer books without a link.
+	 *
+	 * @return void
+	 */
+	public function testABookingWithoutASignerCarriesNoLink(): void {
+		$objectService = $this->buildObjectService(
+			services: [$this->bookableService()],
+			appointments: [],
+			saved: ['appointmentId' => 'apt-new', 'status' => 'pending_confirmation'],
+		);
+		$this->offerCanonicalSlot();
+		$this->container->method('get')->willReturnCallback(
+			static function (string $id) use ($objectService): object {
+				if ($id === WithdrawalLinkService::class) {
+					throw new \RuntimeException('no signer');
+				}
+
+				return $objectService;
+			}
+		);
+
+		$result = $this->service->createAppointment('salon-demo', $this->payload());
+
+		self::assertSame('apt-new', $result['appointmentId'] ?? null);
+		self::assertArrayNotHasKey(key: 'withdrawalLink', array: $result);
+		self::assertArrayNotHasKey(key: 'withdrawalLastDay', array: $result);
+	}//end testABookingWithoutASignerCarriesNoLink()
 }//end class

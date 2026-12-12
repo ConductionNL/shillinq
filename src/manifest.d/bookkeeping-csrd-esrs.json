@@ -72,16 +72,74 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "MaterialityAssessment",
-				"fields": [
-					{"key": "reportingPeriod", "label": "Period", "type": "string"},
-					{"key": "methodologyVersion", "label": "Methodology", "type": "string"},
-					{"key": "assessmentScope", "label": "Scope", "type": "string"},
-					{"key": "responsibleOwner", "label": "Owner", "type": "string"},
-					{"key": "thresholdImpact", "label": "Impact threshold", "type": "number"},
-					{"key": "thresholdFinancial", "label": "Financial threshold", "type": "number"},
-					{"key": "approver", "label": "Approver", "type": "string"},
-					{"key": "approvalDate", "label": "Approved", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"reportingPeriod",
+								"methodologyVersion",
+								"assessmentScope",
+								"responsibleOwner",
+								"thresholdImpact",
+								"thresholdFinancial",
+								"approver",
+								"approvalDate",
+								"state"
+							],
+							"overrides": {
+								"reportingPeriod": {
+									"order": 1,
+									"label": "Period"
+								},
+								"methodologyVersion": {
+									"order": 2,
+									"label": "Methodology"
+								},
+								"assessmentScope": {
+									"order": 3,
+									"label": "Scope"
+								},
+								"responsibleOwner": {
+									"order": 4,
+									"label": "Owner"
+								},
+								"thresholdImpact": {
+									"order": 5,
+									"label": "Impact threshold"
+								},
+								"thresholdFinancial": {
+									"order": 6,
+									"label": "Financial threshold"
+								},
+								"approver": {
+									"order": 7,
+									"label": "Approver"
+								},
+								"approvalDate": {
+									"order": 8,
+									"label": "Approved"
+								},
+								"state": {
+									"order": 9,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "GOVERNANCE report — the double-materiality assessment that gates the whole CSRD filing. Body shows period, methodology, the impact/financial thresholds and the approval chain; the supporting documents that evidence the stakeholder consultation sit in the sidebar alongside the immutable audit trail. A governance decision record, not correspondence — no comms leaves.",
 				"indexRoute": "MaterialityAssessments",
@@ -154,19 +212,89 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "EsrsDataPoint",
-				"fields": [
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "esrsDataPointId", "label": "Data point", "type": "string"},
-					{"key": "valueType", "label": "Value type", "type": "string"},
-					{"key": "valueNumeric", "label": "Numeric value", "type": "number"},
-					{"key": "valueText", "label": "Text value", "type": "string"},
-					{"key": "unit", "label": "Unit", "type": "string"},
-					{"key": "valueSource", "label": "Source", "type": "string"},
-					{"key": "sourceReference", "label": "Source reference", "type": "string"},
-					{"key": "preparer", "label": "Preparer", "type": "string"},
-					{"key": "reviewer", "label": "Reviewer", "type": "string"},
-					{"key": "status", "label": "Status", "type": "string"},
-					{"key": "narrativeComment", "label": "Narrative", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"esrsDataPointId",
+								"valueType",
+								"valueNumeric",
+								"valueText",
+								"unit",
+								"valueSource",
+								"sourceReference",
+								"preparer",
+								"reviewer",
+								"status",
+								"narrativeComment"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"esrsDataPointId": {
+									"order": 2,
+									"label": "Data point"
+								},
+								"valueType": {
+									"order": 3,
+									"label": "Value type"
+								},
+								"valueNumeric": {
+									"order": 4,
+									"label": "Numeric value"
+								},
+								"valueText": {
+									"order": 5,
+									"label": "Text value"
+								},
+								"unit": {
+									"order": 6,
+									"label": "Unit"
+								},
+								"valueSource": {
+									"order": 7,
+									"label": "Source"
+								},
+								"sourceReference": {
+									"order": 8,
+									"label": "Source reference"
+								},
+								"preparer": {
+									"order": 9,
+									"label": "Preparer"
+								},
+								"reviewer": {
+									"order": 10,
+									"label": "Reviewer"
+								},
+								"status": {
+									"order": 11,
+									"label": "Status"
+								},
+								"narrativeComment": {
+									"order": 12,
+									"label": "Narrative"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 7
+					}
 				],
 				"_note": "MEASUREMENT record — one disclosed ESRS data point. Body pairs the value (numeric/text + unit) with its provenance: source, source reference, preparer and reviewer — the four-eyes chain an assurer checks. The assurance-evidence file and audit trail sit in the sidebar. A single measured value has nothing to aggregate or correspond about, so no object-list or comms leaf.",
 				"indexRoute": "EsrsDataPoints",
@@ -238,16 +366,74 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "GhgInventory",
-				"fields": [
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "methodology", "label": "Methodology", "type": "string"},
-					{"key": "consolidationApproach", "label": "Consolidation", "type": "string"},
-					{"key": "boundaryNarrative", "label": "Boundary", "type": "string"},
-					{"key": "baseYear", "label": "Base year", "type": "string"},
-					{"key": "esrsTaxonomyVersion", "label": "ESRS taxonomy", "type": "string"},
-					{"key": "intensityHeadcount", "label": "Headcount", "type": "number"},
-					{"key": "intensityTurnover", "label": "Turnover (EUR)", "type": "number"},
-					{"key": "state", "label": "State", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"methodology",
+								"consolidationApproach",
+								"boundaryNarrative",
+								"baseYear",
+								"esrsTaxonomyVersion",
+								"intensityHeadcount",
+								"intensityTurnover",
+								"state"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"methodology": {
+									"order": 2,
+									"label": "Methodology"
+								},
+								"consolidationApproach": {
+									"order": 3,
+									"label": "Consolidation"
+								},
+								"boundaryNarrative": {
+									"order": 4,
+									"label": "Boundary"
+								},
+								"baseYear": {
+									"order": 5,
+									"label": "Base year"
+								},
+								"esrsTaxonomyVersion": {
+									"order": 6,
+									"label": "ESRS taxonomy"
+								},
+								"intensityHeadcount": {
+									"order": 7,
+									"label": "Headcount"
+								},
+								"intensityTurnover": {
+									"order": 8,
+									"label": "Turnover (EUR)"
+								},
+								"state": {
+									"order": 9,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "REPORT — the GHG inventory for a reporting period. Body foregrounds the boundary/consolidation methodology and the emission-intensity denominators (headcount, turnover) that make Scope figures comparable year-on-year. The audit trail sits in the sidebar. Methodology and base-year framing are the payload; no comms leaf on an emissions report.",
 				"indexRoute": "GhgInventories",
@@ -301,17 +487,79 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "ValueChainActor",
-				"fields": [
-					{"key": "counterpartyName", "label": "Counterparty", "type": "string"},
-					{"key": "counterparty", "label": "Counterparty (FK)", "type": "string"},
-					{"key": "role", "label": "Role", "type": "string"},
-					{"key": "tier", "label": "Tier", "type": "string"},
-					{"key": "country", "label": "Country", "type": "string"},
-					{"key": "sectorNaceCode", "label": "NACE", "type": "string"},
-					{"key": "dataCollectionMethod", "label": "Collection method", "type": "string"},
-					{"key": "engagementStatus", "label": "Engagement", "type": "string"},
-					{"key": "lastEngagementDate", "label": "Last engagement", "type": "string"},
-					{"key": "dataQualityScore", "label": "Data quality", "type": "number"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"counterpartyName",
+								"counterparty",
+								"role",
+								"tier",
+								"country",
+								"sectorNaceCode",
+								"dataCollectionMethod",
+								"engagementStatus",
+								"lastEngagementDate",
+								"dataQualityScore"
+							],
+							"overrides": {
+								"counterpartyName": {
+									"order": 1,
+									"label": "Counterparty"
+								},
+								"counterparty": {
+									"order": 2,
+									"label": "Counterparty (FK)"
+								},
+								"role": {
+									"order": 3,
+									"label": "Role"
+								},
+								"tier": {
+									"order": 4,
+									"label": "Tier"
+								},
+								"country": {
+									"order": 5,
+									"label": "Country"
+								},
+								"sectorNaceCode": {
+									"order": 6,
+									"label": "NACE"
+								},
+								"dataCollectionMethod": {
+									"order": 7,
+									"label": "Collection method"
+								},
+								"engagementStatus": {
+									"order": 8,
+									"label": "Engagement"
+								},
+								"lastEngagementDate": {
+									"order": 9,
+									"label": "Last engagement"
+								},
+								"dataQualityScore": {
+									"order": 10,
+									"label": "Data quality"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "MASTER record — an up/downstream value-chain counterparty in scope for CSRD. Body shows who they are (name, NACE sector, country, tier/role) and the engagement metrics: collection method, engagement status, last-engagement date and a data-quality score. The audit trail sits in the sidebar. Engagement here means sustainability data collection, not sales correspondence — no email/calendar leaf.",
 				"indexRoute": "ValueChainActors",
@@ -364,16 +612,74 @@
 			"config": {
 				"register": "shillinq",
 				"schema": "AssuranceEngagement",
-				"fields": [
-					{"key": "period", "label": "Period", "type": "string"},
-					{"key": "auditFirm", "label": "Audit firm", "type": "string"},
-					{"key": "leadPartner", "label": "Lead partner", "type": "string"},
-					{"key": "engagementLevel", "label": "Level", "type": "string"},
-					{"key": "scopeStatement", "label": "Scope", "type": "string"},
-					{"key": "materialityThresholdQuantitative", "label": "Materiality (quant)", "type": "string"},
-					{"key": "opinionDate", "label": "Opinion date", "type": "string"},
-					{"key": "submissionKvkReceiptId", "label": "KvK receipt", "type": "string"},
-					{"key": "state", "label": "State", "type": "string"}
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"period",
+								"auditFirm",
+								"leadPartner",
+								"engagementLevel",
+								"scopeStatement",
+								"materialityThresholdQuantitative",
+								"opinionDate",
+								"submissionKvkReceiptId",
+								"state"
+							],
+							"overrides": {
+								"period": {
+									"order": 1,
+									"label": "Period"
+								},
+								"auditFirm": {
+									"order": 2,
+									"label": "Audit firm"
+								},
+								"leadPartner": {
+									"order": 3,
+									"label": "Lead partner"
+								},
+								"engagementLevel": {
+									"order": 4,
+									"label": "Level"
+								},
+								"scopeStatement": {
+									"order": 5,
+									"label": "Scope"
+								},
+								"materialityThresholdQuantitative": {
+									"order": 6,
+									"label": "Materiality (quant)"
+								},
+								"opinionDate": {
+									"order": 7,
+									"label": "Opinion date"
+								},
+								"submissionKvkReceiptId": {
+									"order": 8,
+									"label": "KvK receipt"
+								},
+								"state": {
+									"order": 9,
+									"label": "State"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 6
+					}
 				],
 				"_note": "AUDIT ENGAGEMENT — the limited/reasonable assurance over the CSRD report. Body shows the audit firm, lead partner, engagement level, scope statement, materiality threshold and opinion/KvK-submission milestones. The signed assurance report file and the audit trail sit in the sidebar. It records an external opinion, not a conversation — no comms leaf.",
 				"indexRoute": "AssuranceEngagements",

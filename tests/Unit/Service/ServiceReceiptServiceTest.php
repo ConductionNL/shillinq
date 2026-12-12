@@ -3,6 +3,9 @@
 /**
  * Unit tests for ServiceReceiptService.
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * Covers member 12 of bookkeeping-purchase-order-3way (REQ-PO3W-011) at the
  * line-confirmation level:
  *  - createServiceReceipt materialises a per-administration receiptNumber
@@ -27,9 +30,6 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/prestatieverklaring-service-receipt/tasks.md
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
@@ -593,7 +593,7 @@ final class ServiceReceiptServiceTest extends TestCase {
 		$saved = [];
 		$data = [
 			'PurchaseOrder' => [
-				['id' => 'po-1', 'administrationId' => 'adm-1', 'lifecycleState' => 'sent'],
+				['id' => 'po-1', 'administrationId' => 'adm-1', 'statusCode' => 'sent'],
 			],
 			'PurchaseOrderLine' => [
 				['id' => 'poline-1', 'poId' => 'po-1', 'administrationId' => 'adm-1', 'quantityOrdered' => 3.0, 'unitPrice' => 500000],
@@ -621,14 +621,258 @@ final class ServiceReceiptServiceTest extends TestCase {
 
 		$poSavesAfterFirst = array_values(array_filter($saved, static fn ($r) => $r['schema'] === 'PurchaseOrder'));
 		self::assertNotEmpty($poSavesAfterFirst);
-		self::assertSame('partial_received', end($poSavesAfterFirst)['object']['lifecycleState']);
+		self::assertSame('partial_received', end($poSavesAfterFirst)['object']['statusCode']);
 
 		// Accept the second receipt (2 more of 3 units => 3/3 total) — PO
 		// should move to fully_received.
 		$service->acceptServiceReceipt(administrationId: 'adm-1', receiptId: 'svr-2');
 
 		$poSavesAfterSecond = array_values(array_filter($saved, static fn ($r) => $r['schema'] === 'PurchaseOrder'));
-		self::assertSame('fully_received', end($poSavesAfterSecond)['object']['lifecycleState']);
+		self::assertSame('fully_received', end($poSavesAfterSecond)['object']['statusCode']);
 
 	}//end testAcceptAccumulatesAcrossPeriodicReceipts()
+	/**
+	 * Build a service over the default one-PO fixture with a draft receipt.
+	 *
+	 * @param array<int,array<string,mixed>> $saved     Captured saves (by reference).
+	 * @param array<string,mixed>            $overrides Schema => rows replacing the fixture.
+	 *
+	 * @return ServiceReceiptService
+	 */
+	private function buildDefaultService(array &$saved, array $overrides = []): ServiceReceiptService {
+		$data = array_merge(
+			[
+				'PurchaseOrder' => [
+					['id' => 'po-1', 'administrationId' => 'adm-1'],
+				],
+				'PurchaseOrderLine' => [
+					['id' => 'poline-1', 'poId' => 'po-1', 'administrationId' => 'adm-1', 'quantityOrdered' => 4.0, 'unitPrice' => 500000],
+				],
+				'SvcReceipt' => [
+					['id' => 'svr-1', 'administrationId' => 'adm-1', 'poIds' => ['po-1'], 'statusCode' => 'draft'],
+				],
+			],
+			$overrides
+		);
+
+		return $this->buildService(
+			data: $data,
+			saved: $saved,
+			userId: 'controller-01',
+			accessibleAdministrations: ['adm-1']
+		);
+
+	}//end buildDefaultService()
+
+	/**
+	 * CreateServiceReceipt refuses a payload without purchase order ids.
+	 *
+	 * @return void
+	 */
+	public function testCreateServiceReceiptRequiresPoIds(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		try {
+			$service->createServiceReceipt(administrationId: 'adm-1', payload: ['poIds' => []]);
+			self::fail('Expected a RuntimeException');
+		} catch (\RuntimeException $e) {
+			self::assertSame('At least one purchase order id is required', $e->getMessage());
+		}
+
+		self::assertSame([], $saved);
+
+	}//end testCreateServiceReceiptRequiresPoIds()
+
+	/**
+	 * The receipt number sequence counts only this year's existing receipts.
+	 *
+	 * @return void
+	 */
+	public function testCreateServiceReceiptNumbersAfterThisYearsReceipts(): void {
+		$saved = [];
+		$year = (int)date('Y');
+		$service = $this->buildDefaultService(
+			saved: $saved,
+			overrides: [
+				'SvcReceipt' => [
+					['id' => 'svr-1', 'administrationId' => 'adm-1', 'receiptNumber' => 'SVR-' . $year . '-adm-1-000001'],
+					['id' => 'svr-2', 'administrationId' => 'adm-1', 'receiptNumber' => 'SVR-' . $year . '-adm-1-000002'],
+					['id' => 'svr-3', 'administrationId' => 'adm-1', 'receiptNumber' => 'SVR-' . ($year - 1) . '-adm-1-000009'],
+				],
+			]
+		);
+
+		$receipt = $service->createServiceReceipt(administrationId: 'adm-1', payload: ['poIds' => ['po-1']]);
+
+		self::assertSame('SVR-' . $year . '-adm-1-000003', $receipt['receiptNumber']);
+
+	}//end testCreateServiceReceiptNumbersAfterThisYearsReceipts()
+
+	/**
+	 * AddServiceReceiptLine refuses an unknown receipt.
+	 *
+	 * @return void
+	 */
+	public function testAddLineRejectsUnknownReceipt(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Service receipt not found');
+
+		$service->addServiceReceiptLine(
+			administrationId: 'adm-1',
+			receiptId: 'svr-missing',
+			payload: ['poLineId' => 'poline-1', 'quantityConfirmed' => 1.0]
+		);
+
+	}//end testAddLineRejectsUnknownReceipt()
+
+	/**
+	 * AddServiceReceiptLine requires a poLineId.
+	 *
+	 * @return void
+	 */
+	public function testAddLineRequiresPoLineId(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('poLineId is required');
+
+		$service->addServiceReceiptLine(
+			administrationId: 'adm-1',
+			receiptId: 'svr-1',
+			payload: ['poLineId' => '  ', 'quantityConfirmed' => 1.0]
+		);
+
+	}//end testAddLineRequiresPoLineId()
+
+	/**
+	 * AddServiceReceiptLine refuses an unknown purchase order line.
+	 *
+	 * @return void
+	 */
+	public function testAddLineRejectsUnknownPoLine(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Purchase order line not found');
+
+		$service->addServiceReceiptLine(
+			administrationId: 'adm-1',
+			receiptId: 'svr-1',
+			payload: ['po_line_id' => 'poline-missing', 'quantityConfirmed' => 1.0]
+		);
+
+	}//end testAddLineRejectsUnknownPoLine()
+
+	/**
+	 * An amount confirmation needs a positive unit price on the PO line.
+	 *
+	 * @return void
+	 */
+	public function testAddLineAmountModeRequiresPositiveUnitPrice(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(
+			saved: $saved,
+			overrides: [
+				'PurchaseOrderLine' => [
+					['id' => 'poline-1', 'poId' => 'po-1', 'administrationId' => 'adm-1', 'quantityOrdered' => 4.0, 'unitPrice' => 0],
+				],
+			]
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('amountConfirmedCents requires the purchase order line to carry a positive unitPrice');
+
+		$service->addServiceReceiptLine(
+			administrationId: 'adm-1',
+			receiptId: 'svr-1',
+			payload: ['poLineId' => 'poline-1', 'amountConfirmedCents' => 1000]
+		);
+
+	}//end testAddLineAmountModeRequiresPositiveUnitPrice()
+
+	/**
+	 * Optional text fields are trimmed, and a blank one is stored as null.
+	 *
+	 * @return void
+	 */
+	public function testAddLineTrimsOptionalTextFields(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$line = $service->addServiceReceiptLine(
+			administrationId: 'adm-1',
+			receiptId: 'svr-1',
+			payload: [
+				'poLineId' => 'poline-1',
+				'quantityConfirmed' => 2.0,
+				'periodStart' => ' 2026-07-01 ',
+				'periodEnd' => '   ',
+				'notes' => ' first half ',
+			]
+		);
+
+		self::assertSame('2026-07-01', $line['periodStart']);
+		self::assertNull($line['periodEnd']);
+		self::assertSame('first half', $line['notes']);
+		self::assertSame('svr-1', $line['serviceReceiptId']);
+
+	}//end testAddLineTrimsOptionalTextFields()
+
+	/**
+	 * ConfirmServiceReceipt refuses an unknown receipt.
+	 *
+	 * @return void
+	 */
+	public function testConfirmRejectsUnknownReceipt(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Service receipt not found');
+
+		$service->confirmServiceReceipt(administrationId: 'adm-1', receiptId: 'svr-missing');
+
+	}//end testConfirmRejectsUnknownReceipt()
+
+	/**
+	 * ConfirmServiceReceipt moves a draft receipt to confirmed and persists it.
+	 *
+	 * @return void
+	 */
+	public function testConfirmMovesDraftToConfirmed(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$receipt = $service->confirmServiceReceipt(administrationId: 'adm-1', receiptId: 'svr-1');
+
+		self::assertSame('confirmed', $receipt['statusCode']);
+		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T/', $receipt['confirmedAt']);
+		self::assertCount(1, $saved);
+		self::assertSame('SvcReceipt', $saved[0]['schema']);
+		self::assertSame('svr-1', $saved[0]['object']['id']);
+		self::assertSame('confirmed', $saved[0]['object']['statusCode']);
+
+	}//end testConfirmMovesDraftToConfirmed()
+
+	/**
+	 * AcceptServiceReceipt refuses an unknown receipt.
+	 *
+	 * @return void
+	 */
+	public function testAcceptRejectsUnknownReceipt(): void {
+		$saved = [];
+		$service = $this->buildDefaultService(saved: $saved);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Service receipt not found');
+
+		$service->acceptServiceReceipt(administrationId: 'adm-1', receiptId: 'svr-missing');
+
+	}//end testAcceptRejectsUnknownReceipt()
 }//end class

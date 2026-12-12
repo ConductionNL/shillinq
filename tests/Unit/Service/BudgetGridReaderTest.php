@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-grid-view/specs/budget-grid-view/spec.md#req-bgv-009
+ * @spec openspec/changes/archive/2026-11-24-budget-grid-view/specs/budget-grid-view/spec.md#req-bgv-009
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -324,4 +324,43 @@ final class BudgetGridReaderTest extends TestCase {
 		$this->assertSame(8, $decorator->findAllCalls);
 
 	}//end testQueryCountDoesNotScaleWithRowsOrColumns()
+
+	/**
+	 * Only the first default AnnualBudget with a fiscal year and an id counts per
+	 * year: non-default, year-less, id-less and later duplicate defaults are skipped.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheFirstUsableDefaultBudgetPerYearCounts(): void {
+		$data = $this->fixture();
+		$data['AnnualBudget'] = [
+			['id' => 'ab-2027-draft', 'administrationId' => 'adm-1', 'fiscalYear' => 2027, 'isDefault' => false],
+			['id' => 'ab-yearless', 'administrationId' => 'adm-1', 'isDefault' => true],
+			['administrationId' => 'adm-1', 'fiscalYear' => 2026, 'isDefault' => true],
+			['id' => 'ab-2027', 'administrationId' => 'adm-1', 'fiscalYear' => 2027, 'isDefault' => true],
+			['id' => 'ab-2027-second', 'administrationId' => 'adm-1', 'fiscalYear' => 2027, 'isDefault' => true],
+		];
+		[$reader] = $this->buildReader($data);
+
+		$grid = $reader->loadGrid('adm-1', '2026-12', '2027-01', 'month');
+
+		$this->assertSame([2026 => null, 2027 => 'ab-2027'], $grid['annualBudgetIdByYear']);
+
+	}//end testOnlyTheFirstUsableDefaultBudgetPerYearCounts()
+
+	/**
+	 * A malformed, out-of-range or reversed period range yields no columns.
+	 *
+	 * @return void
+	 */
+	public function testMalformedRangesYieldNoColumns(): void {
+		[$reader] = $this->buildReader($this->fixture());
+
+		$this->assertSame([], $reader->columnsFor(['start' => '2027-1', 'end' => '2027-02'], 'month'));
+		$this->assertSame([], $reader->columnsFor(['start' => '2027-01', 'end' => '2027-13'], 'month'));
+		$this->assertSame([], $reader->columnsFor(['start' => '2027-00', 'end' => '2027-02'], 'month'));
+		$this->assertSame([], $reader->columnsFor(['start' => '2027-03', 'end' => '2027-02'], 'month'));
+		$this->assertCount(2, $reader->columnsFor(['start' => '2027-01', 'end' => '2027-02'], 'month'));
+
+	}//end testMalformedRangesYieldNoColumns()
 }//end class

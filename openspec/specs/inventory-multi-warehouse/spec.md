@@ -16,10 +16,9 @@ This specification defines the requirements for inventory multi warehouse in the
 
 ## Requirements
 
-@e2e exclude pure backend/schema: multi-warehouse register — not browser-testable
 
 
-### REQ-LOC-001: Location entity SHALL support hierarchical warehouse organization with parent-child FK
+### Requirement: REQ-LOC-001: Location entity SHALL support hierarchical warehouse organization with parent-child FK
 
 Location hierarchy MUST be expressed via the extended `Location` entity in
 `lib/Settings/shillinq_register.json` per ADR-024:
@@ -36,6 +35,7 @@ at warehouse level MUST return aggregated quantities from all bins under that wa
 (via OR's aggregation extension or SUM query over location hierarchy).
 
 #### Scenario: Reviewer confirms no parallel warehouse table in PHP
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `warehouse`, `warehouse_*`,
@@ -43,6 +43,7 @@ at warehouse level MUST return aggregated quantities from all bins under that wa
 - **THEN** no such classes SHALL exist; Location is the single source of truth.
 
 #### Scenario: Location hierarchy supports parent-child references
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location with id="loc-w01" (warehouse) and Location with
   id="loc-w01-z01" (zone)
@@ -50,7 +51,7 @@ at warehouse level MUST return aggregated quantities from all bins under that wa
 - **THEN** validation MUST pass; hierarchy persists. Parent location remains editable
   by administration.
 
-### REQ-LOC-002: Location schema SHALL include hierarchy and type fields
+### Requirement: REQ-LOC-002: Location schema SHALL include hierarchy and type fields
 
 The system SHALL satisfy this requirement: Location schema SHALL include hierarchy and type fields.
 
@@ -70,24 +71,27 @@ The system SHALL satisfy this requirement: Location schema SHALL include hierarc
 Schema.org annotation: `schema:Place` (location is a physical/virtual place).
 
 #### Scenario: Schema validator accepts minimal warehouse location
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the extended Location schema
 - **WHEN** `{id: "loc-main", name: "Main Warehouse", code: "W-01", locationType: "warehouse", administrationId: "adm-1"}` is saved
 - **THEN** validation MUST pass.
 
 #### Scenario: Zone location requires parent warehouse
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** `{id: "loc-z01", name: "Receiving Zone", code: "Z-01", locationType: "zone", administrationId: "adm-1"}` is saved without parentLocationId
 - **THEN** validation MUST fail with message "Zone location requires parentLocationId".
 
 #### Scenario: Location code is unique per administration
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** administration "adm-1" with Location code="W-01"
 - **WHEN** another Location with code="W-01" and administrationId="adm-1" is created
 - **THEN** validation MUST fail with "Location code must be unique per administration".
 
-### REQ-LOC-003: Location hierarchy depth SHALL be limited and queryable
+### Requirement: REQ-LOC-003: Location hierarchy depth SHALL be limited and queryable
 
 The system SHALL satisfy this requirement: Location hierarchy depth SHALL be limited and queryable.
 
@@ -103,18 +107,20 @@ Deep hierarchy queries (e.g., "all bins under warehouse W-01") MUST be performan
 `(parentLocationId, locationType)` for fast hierarchy traversal.
 
 #### Scenario: Hierarchy depth validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location with locationType='warehouse'
 - **WHEN** attempting to create 5 levels deep (warehouse → z1 → z2 → z3 → z4 → z5)
 - **THEN** validation MUST fail with "Location hierarchy exceeds maximum depth of 4".
 
 #### Scenario: Warehouse descendant query
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** warehouse "W-01" with 3 zones (Z-01, Z-02, Z-03), each with 10 bins
 - **WHEN** querying all descendants of W-01
 - **THEN** result MUST include all 3 zones + all 30 bins in < 50ms.
 
-### REQ-LOC-004: In-transit location type enables transfer-in-progress inventory tracking
+### Requirement: REQ-LOC-004: In-transit location type enables transfer-in-progress inventory tracking
 
 The system SHALL satisfy this requirement: In-transit location type enables transfer-in-progress inventory tracking.
 
@@ -129,19 +135,21 @@ On inter-warehouse transfer (if `inventory-stock-movement-ledger` is present):
 - GL posting for in-transit uses "goods-in-transit" GL account (per T1 pattern).
 
 #### Scenario: In-transit location is virtual (no parent)
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location with locationType='in-transit'
 - **WHEN** parentLocationId is set to any non-null value
 - **THEN** validation MUST fail with "In-transit location must not have a parent".
 
 #### Scenario: In-transit stock visibility
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** InventoryStock with 50 units in location "IN-TRANSIT-W01-W02"
 - **WHEN** operator queries in-transit inventory
 - **THEN** result MUST show this as "in-transit" separate from received stock in
   both source (W-01) and destination (W-02) warehouses.
 
-### REQ-LOC-005: Stock rollup aggregation: warehouse-level quantity = SUM(bin quantities)
+### Requirement: REQ-LOC-005: Stock rollup aggregation: warehouse-level quantity = SUM(bin quantities)
 
 `InventoryStock.quantity` at warehouse level SHALL be computed as:
 
@@ -156,6 +164,7 @@ Rollup queries use indexed parent-child FK queries; no separate warehouse-level
 stock table.
 
 #### Scenario: Warehouse stock rollup matches bin sum
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** warehouse "W-01" with zones (Z-01, Z-02) each with bins (B-101, B-102)
 - **WHEN** bin quantities are: W-01-Z-01-B-101=20, W-01-Z-01-B-102=30,
@@ -163,12 +172,13 @@ stock table.
 - **THEN** querying warehouse-level stock for W-01 MUST return 100 (sum of all bins).
 
 #### Scenario: Zone stock rollup
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** zone "W-01-Z-01" with bins B-101 (20 units), B-102 (30 units)
 - **WHEN** querying zone-level stock
 - **THEN** result MUST return 50 (sum of child bins only, not sibling zones).
 
-### REQ-LOC-006: Inter-location transfer workflow supports moves between any two locations
+### Requirement: REQ-LOC-006: Inter-location transfer workflow supports moves between any two locations
 
 The system SHALL satisfy this requirement: Inter-location transfer workflow supports moves between any two locations.
 
@@ -187,6 +197,7 @@ If move ledger is not present:
   destination InventoryStock via direct edit (two separate transactions; no atomicity).
 
 #### Scenario: Transfer between warehouses with move ledger
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** StockMove from "W-01" to "W-02" with quantity=50
 - **WHEN** move transitioned to `posted`
@@ -194,12 +205,13 @@ If move ledger is not present:
   MUST increase 50. GL entry MUST post (if GL present): debit W-02 GL, credit W-01 GL.
 
 #### Scenario: Transfer between bins in same warehouse
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** StockMove from "W-01-Z-01-B-101" to "W-01-Z-02-B-202" with quantity=25
 - **WHEN** move transitioned to `posted`
 - **THEN** quantities MUST update atomically. GL entry is null (intra-warehouse is neutral).
 
-### REQ-LOC-007: Location navigation and filters for operators
+### Requirement: REQ-LOC-007: Location navigation and filters for operators
 
 The system SHALL satisfy this requirement: Location navigation and filters for operators.
 
@@ -232,7 +244,7 @@ Manifest entries for warehouse location management:
 - **WHEN** operator opens In-Transit Inventory page
 - **THEN** result MUST group: "W-01 → W-02: 100 units (ETA: 2026-05-23)"; "W-01 → W-03: 50 units (ETA: 2026-05-22)".
 
-### REQ-LOC-008: Location audit trail with administration scope
+### Requirement: REQ-LOC-008: Location audit trail with administration scope
 
 The system SHALL satisfy this requirement: Location audit trail with administration scope.
 
@@ -247,6 +259,7 @@ Location changes are scoped per administration (operator can only change locatio
 in their administration).
 
 #### Scenario: Location code change is logged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location with code="W-01"
 - **WHEN** operator changes code to "W-01-OLD"
@@ -254,12 +267,13 @@ in their administration).
   previousState={code: "W-01"}, timestamp, operator ID.
 
 #### Scenario: Administrator scope isolation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Location scoped to administration "adm-1"
 - **WHEN** user from administration "adm-2" attempts to edit
 - **THEN** operation MUST fail with 403 Forbidden.
 
-### REQ-LOC-009: Inventory Stock integration: InventoryStock location FK scoped to Location hierarchy
+### Requirement: REQ-LOC-009: Inventory Stock integration: InventoryStock location FK scoped to Location hierarchy
 
 The system SHALL satisfy this requirement: Inventory Stock integration: InventoryStock location FK scoped to Location hierarchy.
 
@@ -268,12 +282,14 @@ bin level). Queries for stock at warehouse level aggregate InventoryStock record
 all child locations (via hierarchy traversal).
 
 #### Scenario: InventoryStock is always at bin level
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** item SKU-001 with stock at bin "W-01-Z-01-B-101"
 - **WHEN** creating InventoryStock record
 - **THEN** locationId MUST reference bin location (not zone or warehouse).
 
 #### Scenario: Aggregation query for warehouse-level visibility
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** InventoryStock records scoped to multiple bins under warehouse "W-01"
 - **WHEN** operator queries stock level for "W-01"

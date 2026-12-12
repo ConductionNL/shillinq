@@ -20,7 +20,6 @@ This specification defines the requirements for inventory cogs posting in the Sh
 
 ## Requirements
 
-@e2e exclude unbuilt UI: COGS posting configuration page not yet implemented
 
 
 ### REQ-CG-001: An `InventoryGLConfig` register SHALL map stock-movement event types to GL accounts per administration

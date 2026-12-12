@@ -102,6 +102,25 @@ final class AdministrationControllerTest extends TestCase {
 	}//end testContextRequiresAuthentication()
 
 	/**
+	 * Switch, export scope and writable status refuse an anonymous user with 401
+	 * before touching any administration.
+	 *
+	 * @return void
+	 */
+	public function testEveryOtherEndpointRequiresAuthentication(): void {
+		$this->context->method('currentUserId')->willReturn(null);
+		$this->context->expects(self::never())->method('canAccess');
+		$this->archival->expects(self::never())->method(self::anything());
+		$this->request->expects(self::never())->method('getParam');
+
+		foreach ([$this->controller->switch(), $this->controller->exportScope('adm-1'), $this->controller->writableStatus('adm-1')] as $response) {
+			self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
+			self::assertSame(['error' => 'Not authenticated'], $response->getData());
+		}
+
+	}//end testEveryOtherEndpointRequiresAuthentication()
+
+	/**
 	 * The context endpoint returns the resolved administration context (REQ-MA-003).
 	 *
 	 * @return void
@@ -132,6 +151,7 @@ final class AdministrationControllerTest extends TestCase {
 		$this->context->method('currentUserId')->willReturn('controller');
 		$this->request->method('getParam')->willReturn('adm-werk-001');
 		$this->context->method('resolveSwitchTarget')->with('adm-werk-001')->willReturn('adm-werk-001');
+		$this->context->expects(self::once())->method('rememberActiveAdministration')->with('adm-werk-001');
 
 		$response = $this->controller->switch();
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
@@ -148,6 +168,7 @@ final class AdministrationControllerTest extends TestCase {
 		$this->context->method('currentUserId')->willReturn('controller');
 		$this->request->method('getParam')->willReturn('adm-secret-999');
 		$this->context->method('resolveSwitchTarget')->willReturn(null);
+		$this->context->expects(self::never())->method('rememberActiveAdministration');
 
 		$response = $this->controller->switch();
 		// Masked as 404, NOT 403 — existence of other tenants is not disclosed.

@@ -142,7 +142,7 @@ final class PurchaseRequisitionFragmentTest extends TestCase {
 		self::assertArrayHasKey('lineTotal', $line['properties']);
 		self::assertArrayHasKey('x-openregister-calculations', $line);
 		self::assertSame(
-			'round(quantity * unitPrice)',
+			['round' => [['*' => [['prop' => 'quantity'], ['prop' => 'unitPrice']]]]],
 			$line['x-openregister-calculations']['lineTotal']['expression']
 		);
 
@@ -229,7 +229,7 @@ final class PurchaseRequisitionFragmentTest extends TestCase {
 		}
 
 		foreach ($requisitions as $requisition) {
-			$ownLines = array_filter($lines, static fn ($l) => $l['requisitionId'] === $requisition['requisitionNumber']);
+			$ownLines = array_filter($lines, static fn ($l) => $l['requisitionId'] === $requisition['@self']['id']);
 			self::assertNotEmpty(
 				$ownLines,
 				"Seeded Requisition {$requisition['requisitionNumber']} must have at least one RequisitionLine"

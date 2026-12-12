@@ -3,6 +3,9 @@
 /**
  * Budget Overrun Guard
  *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
  * ADR-031 exception-path lifecycle guard for the budget-overrun precondition on
  * GL posting (REQ-010). When a JournalEntry is materialised (boekstuk posted),
  * the system validates that the cumulative lasten posted to a programma /
@@ -27,20 +30,19 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
- *
- * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
- * SPDX-License-Identifier: EUPL-1.2
  */
 
 declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
-use OCA\Shillinq\AppInfo\Application;
-use OCA\Shillinq\Service\BegrotingswijzigingStacker;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\BegrotingswijzigingStackerInterface;
+use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Precondition guard preventing GL lasten postings beyond the authorized budget.
@@ -52,13 +54,13 @@ class BudgetOverrunGuard {
 	 * Construct the guard with DI dependencies.
 	 *
 	 * @param IAppConfig $appConfig App config for the register slug.
-	 * @param BegrotingswijzigingStacker $stacker Computes the stacked authorized lasten.
+	 * @param BegrotingswijzigingStackerInterface $stacker Computes the stacked authorized lasten.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
-		private readonly BegrotingswijzigingStacker $stacker,
+		private readonly BegrotingswijzigingStackerInterface $stacker,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
 	) {
@@ -79,9 +81,9 @@ class BudgetOverrunGuard {
 	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function isWithinBudget(float $authorizedExpenses, float $alreadyPosted, float $attempted): bool {
-		$authorizedCents = (int)round($authorizedExpenses * 100);
-		$postedCents = (int)round($alreadyPosted * 100);
-		$attemptedCents = (int)round($attempted * 100);
+		$authorizedCents = Cents::of(amount: $authorizedExpenses);
+		$postedCents = Cents::of(amount: $alreadyPosted);
+		$attemptedCents = Cents::of(amount: $attempted);
 
 		return (($postedCents + $attemptedCents) <= $authorizedCents);
 	}//end isWithinBudget()
@@ -109,35 +111,15 @@ class BudgetOverrunGuard {
 				return false;
 			}
 
-			$register = $this->resolveRegister();
-
-			$basis = $this->toRows(
-				rows: $this->objectService->setRegister($register)->setSchema('Taakveld')
-					->findAll(['filters' => ['budgetId' => $budgetId]])
+			$check = new BudgetPostCheck(
+				register: $this->resolveRegister(),
+				budgetId: $budgetId,
+				taskFieldCode: $taskFieldCode
 			);
-			$wijzigingen = $this->toRows(
-				rows: $this->objectService->setRegister($register)->setSchema('Begrotingswijziging')
-					->findAll(['filters' => ['budgetId' => $budgetId]])
-			);
-
-			$authorized = $this->stacker->authorizedLasten(
-				taskFieldCode: $taskFieldCode,
-				basisTaskFields: $basis,
-				wijzigingen: $wijzigingen
-			);
-
-			$glLines = $this->toRows(
-				rows: $this->objectService->setRegister($register)->setSchema('GLLine')
-					->findAll(['filters' => ['taskFieldCode' => $taskFieldCode, 'side' => 'debit']])
-			);
-			$alreadyPostedCents = 0;
-			foreach ($glLines as $line) {
-				$alreadyPostedCents += (int)round(((float)($line['amount'] ?? 0)) * 100);
-			}
 
 			return $this->isWithinBudget(
-				authorizedExpenses: $authorized,
-				alreadyPosted: ($alreadyPostedCents / 100),
+				authorizedExpenses: $this->authorizedExpenses(check: $check),
+				alreadyPosted: $this->postedDebits(check: $check),
 				attempted: $attempted
 			);
 		} catch (\Throwable $e) {
@@ -150,6 +132,52 @@ class BudgetOverrunGuard {
 	}//end canPost()
 
 	/**
+	 * The taakveld's authorized lasten: the basis budget stacked with its wijzigingen.
+	 *
+	 * @param BudgetPostCheck $check The budget and taakveld.
+	 *
+	 * @return float The authorized expenses.
+	 */
+	private function authorizedExpenses(BudgetPostCheck $check): float {
+		$basis = $this->toRows(
+			rows: $this->objectService->setRegister($check->register)->setSchema('Taakveld')
+				->findAll(['filters' => ['budgetId' => $check->budgetId]])
+		);
+		$wijzigingen = $this->toRows(
+			rows: $this->objectService->setRegister($check->register)->setSchema('Begrotingswijziging')
+				->findAll(['filters' => ['budgetId' => $check->budgetId]])
+		);
+
+		return $this->stacker->authorizedLasten(
+			taskFieldCode: $check->taskFieldCode,
+			basisTaskFields: $basis,
+			wijzigingen: $wijzigingen
+		);
+
+	}//end authorizedExpenses()
+
+	/**
+	 * The debit GL lines already posted to the taakveld, summed in cents.
+	 *
+	 * @param BudgetPostCheck $check The budget and taakveld.
+	 *
+	 * @return float The amount already posted.
+	 */
+	private function postedDebits(BudgetPostCheck $check): float {
+		$glLines = $this->toRows(
+			rows: $this->objectService->setRegister($check->register)->setSchema('GLLine')
+				->findAll(['filters' => ['taskFieldCode' => $check->taskFieldCode, 'side' => 'debit']])
+		);
+		$alreadyPostedCents = 0;
+		foreach ($glLines as $line) {
+			$alreadyPostedCents += Cents::of(amount: ($line['amount'] ?? 0));
+		}
+
+		return ($alreadyPostedCents / 100);
+
+	}//end postedDebits()
+
+	/**
 	 * Normalise an ObjectService result into an array of array rows.
 	 *
 	 * @param iterable<mixed> $rows The raw ObjectService result.
@@ -157,14 +185,7 @@ class BudgetOverrunGuard {
 	 * @return array<int,array<string,mixed>> The array rows.
 	 */
 	private function toRows(iterable $rows): array {
-		$result = [];
-		foreach ($rows as $row) {
-			if (is_array($row) === true) {
-				$result[] = $row;
-			}
-		}
-
-		return $result;
+		return ObjectRows::all(rows: $rows);
 	}//end toRows()
 
 	/**
@@ -173,11 +194,6 @@ class BudgetOverrunGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		$register = $this->appConfig->getValueString(Application::APP_ID, 'register', 'shillinq');
-		if ($register === '') {
-			return 'shillinq';
-		}
-
-		return $register;
+		return RegisterSlug::of(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

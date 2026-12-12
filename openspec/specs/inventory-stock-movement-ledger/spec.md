@@ -16,7 +16,6 @@ This specification defines the requirements for inventory stock movement ledger 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: stock movements index page not yet implemented
 
 
 ### REQ-SM-001: Stock movement SHALL be declared as `StockMove` register with double-entry semantics

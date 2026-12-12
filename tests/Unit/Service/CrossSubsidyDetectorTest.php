@@ -211,4 +211,104 @@ final class CrossSubsidyDetectorTest extends TestCase {
 
 	}//end testResolveHappyPath()
 
+	/**
+	 * Loss financing needs enough history; non-array entries are ignored and
+	 * a month without a margin resets the run.
+	 *
+	 * @return void
+	 */
+	public function testLossFinancingHistoryEdgeCases(): void {
+		self::assertFalse($this->svc->detectLossFinancing([['marge' => -1]]));
+		self::assertTrue($this->svc->detectLossFinancing([['marge' => -1], 'noise', ['marge' => -2]]));
+		self::assertFalse($this->svc->detectLossFinancing([['marge' => -1], ['periode' => '2026-02'], ['marge' => -2]]));
+
+	}//end testLossFinancingHistoryEdgeCases()
+
+	/**
+	 * The omzet-spike check needs prior revenue and a parseable date; with no
+	 * IKP period on record a spike always flags.
+	 *
+	 * @return void
+	 */
+	public function testOmzetSpikeEdgeCases(): void {
+		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 0.0, null, '2026-06-01'));
+		self::assertFalse($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 100.0, null, 'not-a-date'));
+		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 100.0, null, '2026-06-01'));
+		self::assertTrue($this->svc->detectOmzetSpikeNoIkpUpdate(200.0, 100.0, '', '2026-06-01'));
+
+	}//end testOmzetSpikeEdgeCases()
+
+	/**
+	 * Without total cost there is no under-allocation.
+	 *
+	 * @return void
+	 */
+	public function testOverheadUnderAllocationNeedsTotalCost(): void {
+		self::assertFalse($this->svc->detectOverheadUnderAllocation(['totalCost' => 0]));
+
+	}//end testOverheadUnderAllocationNeedsTotalCost()
+
+	/**
+	 * An exempted activity without a next evaluation is stale; an
+	 * unparseable date is not.
+	 *
+	 * @return void
+	 */
+	public function testAbbStaleEdgeCases(): void {
+		$activity = ['isExempted' => true];
+		self::assertTrue($this->svc->detectAbbStale($activity, [], '2026-06-01'));
+		self::assertFalse($this->svc->detectAbbStale($activity, ['nextEvaluation' => 'garbage'], '2026-06-01'));
+
+	}//end testAbbStaleEdgeCases()
+
+	/**
+	 * Overhead underestimation needs prior direct costs; with no prior
+	 * overhead it flags only while overhead is still zero.
+	 *
+	 * @return void
+	 */
+	public function testOverheadOnderschattingEdgeCases(): void {
+		self::assertFalse($this->svc->detectOverheadOnderschatting(150.0, 0.0, 10.0, 10.0));
+		self::assertTrue($this->svc->detectOverheadOnderschatting(150.0, 100.0, 0.0, 0.0));
+		self::assertFalse($this->svc->detectOverheadOnderschatting(150.0, 100.0, 5.0, 0.0));
+
+	}//end testOverheadOnderschattingEdgeCases()
+
+	/**
+	 * Benefit risk: no usable benchmarks means no flag; non-array benchmarks
+	 * are skipped; an even count takes the mean of the middle pair.
+	 *
+	 * @return void
+	 */
+	public function testBevoordelingBenchmarkEdgeCases(): void {
+		self::assertFalse($this->svc->detectBevoordelingRisk(50.0, 10.0, ['x', ['amount' => 0]]));
+		// Median of 60 and 100 is 80; 85% of 80 = 68.
+		self::assertTrue($this->svc->detectBevoordelingRisk(67.0, 10.0, ['x', ['amount' => 100], ['amount' => 60]]));
+		self::assertFalse($this->svc->detectBevoordelingRisk(69.0, 10.0, [['amount' => 100], ['amount' => 60]]));
+
+	}//end testBevoordelingBenchmarkEdgeCases()
+
+	/**
+	 * An alert without a generation time, or with an unparseable one, never
+	 * escalates.
+	 *
+	 * @return void
+	 */
+	public function testShouldEscalateNeedsAParseableGenerationTime(): void {
+		self::assertFalse($this->svc->shouldEscalate(['status' => 'open'], '2026-06-01'));
+		self::assertFalse($this->svc->shouldEscalate(['status' => 'open', 'generatedAt' => 'garbage'], '2026-06-01'));
+
+	}//end testShouldEscalateNeedsAParseableGenerationTime()
+
+	/**
+	 * An unknown resolution status is refused.
+	 *
+	 * @return void
+	 */
+	public function testResolveRefusesUnknownStatus(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Invalid resolution status: closed');
+		$this->svc->resolve(['status' => 'open'], 'closed', 'notes');
+
+	}//end testResolveRefusesUnknownStatus()
 }//end class

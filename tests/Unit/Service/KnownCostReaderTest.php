@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-008
+ * @spec openspec/changes/archive/2026-11-24-budget-known-costs/specs/budget-known-costs/spec.md#req-bkc-008
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -289,4 +289,108 @@ final class KnownCostReaderTest extends TestCase {
 		self::assertSame(4, $decorator->findAllCalls);
 
 	}//end testNoDefaultAnnualBudgetSkipsBudgetLineQueries()
+	/**
+	 * The full membership and default-budget indexes over edge data: ranges
+	 * compared as numbers, malformed ranges and groups skipped, includes and
+	 * excludes, first group and first default winning, slug fallbacks.
+	 *
+	 * @return void
+	 */
+	public function testIndexesOverEdgeData(): void {
+		$data = $this->fixture();
+		$data['Account'] = [
+			['accountNumber' => '4300', 'administrationId' => 'adm-1'],
+			['accountNumber' => '43000', 'administrationId' => 'adm-1'],
+			['accountNumber' => '4A00', 'administrationId' => 'adm-1'],
+			['accountNumber' => '', 'administrationId' => 'adm-1'],
+			['accountNumber' => '4100', 'administrationId' => 'adm-1'],
+			['accountNumber' => '8000', 'administrationId' => 'adm-1'],
+			['administrationId' => 'adm-1'],
+		];
+		$data['LedgerGroup'] = [
+			['administrationId' => 'adm-1', 'accountRanges' => [['from' => '0', 'to' => '9999']]],
+			[
+				'@self' => ['slug' => 'lg-slug'],
+				'administrationId' => 'adm-1',
+				'accountRanges' => [['from' => '4000', 'to' => '4199'], ['from' => '', 'to' => '9'], ['from' => 'x', 'to' => '9999'], ['to' => '9999']],
+				'includedAccountNumbers' => [9100, '', '4100', '7000'],
+				'excludedAccountNumbers' => [7000],
+			],
+			[
+				'id' => 'lg-2',
+				'administrationId' => 'adm-1',
+				'accountRanges' => [['from' => '4000', 'to' => '4399']],
+				'includedAccountNumbers' => 'not-a-list',
+				'excludedAccountNumbers' => ['4300'],
+			],
+			['id' => 'lg-3', 'administrationId' => 'adm-1', 'accountRanges' => 'none', 'includedAccountNumbers' => ['8000', '4300']],
+		];
+		$data['AnnualBudget'] = [
+			['id' => 'ab-x', 'administrationId' => 'adm-1', 'fiscalYear' => 2026, 'isDefault' => 'true'],
+			['@self' => ['slug' => 'ab-slug'], 'administrationId' => 'adm-1', 'fiscalYear' => '2026', 'isDefault' => true],
+			['id' => 'ab-late', 'administrationId' => 'adm-1', 'fiscalYear' => 2026, 'isDefault' => true],
+			['id' => 'ab-zero', 'administrationId' => 'adm-1', 'fiscalYear' => 0, 'isDefault' => true],
+			['administrationId' => 'adm-1', 'fiscalYear' => 2028, 'isDefault' => true],
+			['id' => 'ab-2029', 'administrationId' => 'adm-1', 'fiscalYear' => 2029, 'isDefault' => true],
+		];
+
+		[$reader] = $this->buildReader($data);
+		$context = $reader->loadContext('adm-1');
+
+		self::assertSame(['4100' => 'lg-slug', '9100' => 'lg-slug', '8000' => 'lg-3', '4300' => 'lg-3'], $context['ledgerGroupIdByAccount']);
+		self::assertSame([2026 => 'ab-slug', 2029 => 'ab-2029'], $context['annualBudgetIdByYear']);
+
+	}//end testIndexesOverEdgeData()
+
+	/**
+	 * A failing query is logged and reads as no rows; an entity row is read
+	 * through getObject(), and anything else is skipped.
+	 *
+	 * @return void
+	 */
+	public function testFailingQueriesAndOddRowsAreTolerated(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$entity = new class {
+			/**
+			 * @return array<string,mixed>
+			 */
+			public function getObject(): array {
+				return ['id' => 'rec-1', 'administrationId' => 'adm-1'];
+			}
+		};
+		$empty = new class {
+			/**
+			 * @return mixed
+			 */
+			public function getObject(): mixed {
+				return null;
+			}
+		};
+		$schema = '';
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnCallback(
+			static function (string $slug) use (&$schema, $objects) {
+				$schema = $slug;
+				return $objects;
+			}
+		);
+		$objects->method('findAll')->willReturnCallback(
+			static function () use (&$schema, $entity, $empty): array {
+				if ($schema === 'Account') {
+					throw new \RuntimeException('index offline');
+				}
+
+				return [$entity, $empty, 'scalar'];
+			}
+		);
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('KnownCostReader: failed to query OpenRegister', ['schema' => 'Account', 'exception' => 'index offline']);
+
+		$context = (new KnownCostReader(appConfig: $appConfig, logger: $logger, objectService: $objects))->loadContext('adm-1');
+
+		self::assertSame([['id' => 'rec-1', 'administrationId' => 'adm-1']], $context['recurring']);
+		self::assertSame([], $context['ledgerGroupIdByAccount']);
+	}//end testFailingQueriesAndOddRowsAreTolerated()
 }//end class

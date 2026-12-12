@@ -333,5 +333,64 @@ final class ProgrammabegrotingGuardTest extends TestCase {
 
 	}//end testFailsClosedOnException()
 
+	/**
+	 * canBehandelen fails closed and logs when the paragraaf lookup throws.
+	 *
+	 * @return void
+	 */
+	public function testCanBehandelenFailsClosedOnException(): void {
+		$failing = new class {
+
+			/**
+			 * Refuse the read, as an unavailable ObjectService would.
+			 *
+			 * @param string $register Register slug (unused).
+			 *
+			 * @return static
+			 *
+			 * @throws \RuntimeException Always.
+			 */
+			public function setRegister(string $register): static {
+				throw new \RuntimeException('OR down');
+			}//end setRegister()
+		};
+		$this->guard = new ProgrammabegrotingGuard(
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($failing),
+		);
+		$this->logger->expects(self::once())->method('error')->with(
+			'ProgrammabegrotingGuard: behandelen check failed — denying transition (fail-closed)',
+			['budgetId' => 'pb-1', 'exception' => 'OR down']
+		);
+
+		self::assertFalse($this->guard->canBehandelen(budgetId: 'pb-1', object: ['id' => 'pb-1', 'nominalDevelopment' => 2.1]));
+
+	}//end testCanBehandelenFailsClosedOnException()
+
+	/**
+	 * Without an id anywhere there are no paragrafen to cover the verplichte set.
+	 *
+	 * @return void
+	 */
+	public function testCanBehandelenDeniedWithoutAnyBudgetId(): void {
+		$this->stubParagrafen($this->paragrafen(['weerstandsvermogen'], 'Tekst'));
+
+		self::assertFalse($this->guard->canBehandelen(budgetId: '', object: ['nominalDevelopment' => 2.1]));
+
+	}//end testCanBehandelenDeniedWithoutAnyBudgetId()
+
+	/**
+	 * An unknown begroting cannot be vastgesteld.
+	 *
+	 * @return void
+	 */
+	public function testCanVaststellenDeniedForAnUnknownBudget(): void {
+		$this->stubParagrafen([]);
+
+		self::assertFalse($this->guard->canVaststellen(budgetId: 'pb-x'));
+
+	}//end testCanVaststellenDeniedForAnUnknownBudget()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

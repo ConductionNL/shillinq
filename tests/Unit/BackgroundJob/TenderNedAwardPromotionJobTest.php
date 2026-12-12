@@ -32,6 +32,7 @@ namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 use OCA\OpenRegister\Service\Deferral\DeferredListenerContext;
 use OCA\OpenRegister\Service\OrganisationService;
 use OCA\Shillinq\BackgroundJob\TenderNedAwardPromotionJob;
+use OCA\Shillinq\Kernel\Contracts\TenderNedAwardDetectedListenerInterface;
 use OCA\Shillinq\Listener\TenderNedAwardDetectedListener;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IUserManager;
@@ -70,7 +71,7 @@ class TenderNedAwardPromotionJobTest extends TestCase {
 			 * @return mixed
 			 */
 			public function get(string $id): mixed {
-				if ($id === TenderNedAwardDetectedListener::class && $this->listener !== null) {
+				if (($id === TenderNedAwardDetectedListener::class || $id === TenderNedAwardDetectedListenerInterface::class) && $this->listener !== null) {
 					return $this->listener;
 				}
 
@@ -84,7 +85,7 @@ class TenderNedAwardPromotionJobTest extends TestCase {
 			 * @return bool
 			 */
 			public function has(string $id): bool {
-				return ($id === TenderNedAwardDetectedListener::class && $this->listener !== null);
+				return (($id === TenderNedAwardDetectedListener::class || $id === TenderNedAwardDetectedListenerInterface::class) && $this->listener !== null);
 			}
 		};
 
@@ -92,7 +93,7 @@ class TenderNedAwardPromotionJobTest extends TestCase {
 			$this->createMock(ITimeFactory::class),
 			$this->createMock(IUserSession::class),
 			$this->createMock(IUserManager::class),
-			new OrganisationService(),
+			$this->createMock(OrganisationService::class),
 			new NullLogger(),
 			$container
 		);
@@ -280,6 +281,27 @@ class TenderNedAwardPromotionJobTest extends TestCase {
 		$this->assertTrue(true, 'runDeferred() returned without throwing');
 
 	}//end testUnresolvableListenerDropsTheBatchQuietly()
+
+	/**
+	 * A container entry that is not the listener contract drops the batch: a
+	 * look-alike object is never called.
+	 *
+	 * @return void
+	 */
+	public function testANonListenerEntryDropsTheBatch(): void {
+		$impostor = new class {
+			public int $calls = 0;
+
+			public function runDeferredPromotion(array $entry): void {
+				$this->calls++;
+			}
+		};
+
+		$this->job($impostor)->runForTest($this->context([$this->entry('u-6', 'TN-6')]));
+
+		$this->assertSame(0, $impostor->calls);
+
+	}//end testANonListenerEntryDropsTheBatch()
 
 	/**
 	 * An empty buffer is a no-op.
