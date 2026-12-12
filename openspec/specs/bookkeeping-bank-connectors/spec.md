@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping bank connectors in t
 
 ## Requirements
 
-@e2e exclude unbuilt UI: bank connector OAuth/SCA pages not yet implemented
 
 ### REQ-BC-001: PSD2 AIS aggregator integrations SHALL be consumed from openconnector per ADR-022
 
@@ -230,7 +229,6 @@ for that account SHALL be skipped.
 - WHEN integriq emits a synced event for that IBAN with a batch of twelve transactions
 - THEN the bank reconciliation page shows a new statement for the account with twelve lines and source feed
 
-@e2e exclude asserted by BankfeedIntakeServiceTest::testTheSameBatchTwiceWritesOneStatement
 
 #### Scenario: The same batch arrives twice
 

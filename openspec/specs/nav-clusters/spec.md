@@ -113,7 +113,6 @@ this change's manifest edits.
 - **WHEN** `npm run check:nav-reachability` runs
 - **THEN** it exits 0, and its new-orphan list is empty
 
-@e2e exclude build-time script assertion, not a UI-observable behavior — verified by CI's `check:nav-reachability` leg, not Playwright
 
 #### Scenario: A dangling dialog page's deletion is not a regression
 - **GIVEN** `VATReturnCreateDialog` is deleted by this change
@@ -123,7 +122,6 @@ this change's manifest edits.
   createDialog src --include=*.vue --include=*.js` returning no reader of
   `config.createDialog` anywhere in the frontend)
 
-@e2e exclude build-time script assertion, not a UI-observable behavior — verified by CI's `check:nav-reachability` leg, not Playwright
 
 ### Requirement: REQ-NAVC-005 — The system MUST NOT expose a top-level entry naming a role, record type, lifecycle stage, or single tool, and MUST cap depth at 2
 
@@ -148,7 +146,6 @@ than one level of children below a top-level cluster — ADR-097 Decision 6.
 - **THEN** no node's children carry their own `children` array (max depth:
   top-level → leaf, or top-level → group → leaf)
 
-@e2e exclude structural manifest assertion, not independently observable in the rendered UI beyond what top-level-entry-count-and-labels already covers — verified by `check:nav-reachability`'s manifest walk and a manifest-structure unit test, not a separate Playwright scenario
 
 ### Requirement: REQ-NAVC-006 — Relocations are preferred over removals; any `menu-layout.json#removals` entry MUST be reachability-gate-verified
 
@@ -172,7 +169,6 @@ without it (`menu-layout.json`'s own `_removals_note`).
 - **THEN** `npm run check:nav-reachability` has been run against the exact
   same commit and reports zero new orphans
 
-@e2e exclude build-time script assertion — verified by CI's `check:nav-reachability` leg, not Playwright
 
 ### Requirement: REQ-NAVC-007 — `check:nav-reachability` MUST pass with zero new orphans, and the 25 baselined IA-gap entries MUST be resolved and pruned
 
@@ -198,7 +194,6 @@ for pruning these 25 specifically.
   list, and none of the 25 ids remains a key in `tests/nav-reachability-
   baseline.json#exceptions`
 
-@e2e exclude build-time script + fixture-file assertion, not a UI-observable behavior — verified by CI's `check:nav-reachability` leg, not Playwright
 
 #### Scenario: A resolved IA-gap page is reachable from the UI
 - **GIVEN** `SubsidieAanvragen`, previously unreachable from any menu
@@ -221,7 +216,6 @@ description. The after-total MUST be at or under the existing budget.
 - **WHEN** `node tests/check-manifest-budget.js` runs
 - **THEN** it exits 0 (`PASS`)
 
-@e2e exclude build-time script assertion, not a UI-observable behavior — verified by CI's `check:manifest-budget` leg, not Playwright
 
 ### Requirement: REQ-NAVC-009 — The change MUST ship e2e coverage for the cluster count, landing pages, and preserved deep links
 
@@ -266,7 +260,6 @@ orchestrator as a cross-repo follow-up task).
   unchanged, after it (pages deleted per REQ-NAVC-003/§6 are the only
   exception, and each is accounted for in design.md §4/§6)
 
-@e2e exclude structural manifest diff assertion, not independently UI-observable beyond what `preset-deep-links-resolve` and `deleted-dialog-routes-gone` already cover — verified by manifest diff review, not a separate Playwright scenario
 
 #### Scenario: ExternalConnections is untouched, to avoid a cross-branch manifest conflict
 - **GIVEN** this change's full diff and the confirmed Wave 2 change

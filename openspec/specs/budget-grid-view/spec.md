@@ -79,7 +79,6 @@ state, distinct from a `0` value.
   2026 `AnnualBudget`'s `BudgetLine`s, and the January/February 2027
   columns show an explicit empty/dash budget state, not `0`
 
-@e2e exclude backend column/fiscal-year resolution — verified by PHPUnit
 against `BudgetGridReader`, mirroring `budget-core-schema`'s own treatment
 of cross-object resolution logic
 
@@ -134,7 +133,6 @@ expanding or collapsing a row MUST NOT issue an additional network request
 - **THEN** no additional network request is issued beyond the initial
   payload fetch
 
-@e2e exclude network-call-count assertion, verified by PHPUnit query-count
 test against `BudgetGridReader` (`design.md` §1c) and by inspecting network
 activity in the Playwright run for group 2's spec, not a dedicated assertion
 
@@ -189,7 +187,6 @@ own negative case in the same Playwright spec
   January counts as past because it is fully contained within the closed
   Q1 `FiscalPeriod`
 
-@e2e exclude granularity-containment logic, verified by PHPUnit against
 `BudgetGridReader::pastColumns()`
 
 ### Requirement: REQ-BGV-004 — The deviation sign convention MUST be derived per account type, never a single fixed sign
@@ -213,7 +210,6 @@ applied to a mixed-type sum (`design.md` §2d).
   exceeded target) — the identical raw `actual − budget` difference
   produces opposite favorable/unfavorable results
 
-@e2e exclude sign-convention arithmetic — verified by PHPUnit against
 `BudgetGridCalculator`, one case per `accountType` (`design.md` §2d, the
 task brief's own explicit "getting this wrong inverts the whole screen"
 warning)
@@ -248,7 +244,6 @@ convention (`design.md` §3).
   February's actuals — March through June contribute nothing to the
   werkelijk cumulative
 
-@e2e exclude cumulative-sum arithmetic — verified by PHPUnit against
 `BudgetGridCalculator` (`design.md` §3); the column's presence and
 non-emptiness is covered by `budget-grid-view::grid-renders-rows-and-columns`
 
@@ -315,7 +310,6 @@ computed row.
   `bruto-marge` row's value minus the `kosten` row's value in the same
   column
 
-@e2e exclude computed-row formula evaluation — verified by PHPUnit/unit
 test against the formula evaluator (`design.md` §4), not a browser
 assertion of arithmetic correctness; the rows' presence is covered by
 `budget-grid-view::grid-renders-rows-and-columns`
@@ -332,7 +326,6 @@ assertion of arithmetic correctness; the rows' presence is covered by
   `bedrijfsresultaat + financieel-resultaat - vennootschapsbelasting` for
   that same column
 
-@e2e exclude computed-row formula evaluation — verified by PHPUnit/unit
 test against the formula evaluator
 
 ### Requirement: REQ-BGV-009 — Query budget: a grid render MUST cost a bounded, flat number of reads, never one per row or one per column
@@ -357,7 +350,6 @@ column).
   neither the row count nor the column count nor the number of past/closed
   columns affects the query count
 
-@e2e exclude query-count assertion — verified by PHPUnit against
 `BudgetGridReader` with a call-counting mock/spy (`design.md` §1c), per the
 fleet's own recorded facet-composition query-multiplication incident this
 requirement exists to avoid repeating
@@ -386,5 +378,4 @@ logic left to avoid building.)
   fragment is present — only the grid page, its backend reader/calculator,
   and the manifest/nav additions named in REQ-BGV-006/REQ-BGV-007
 
-@e2e exclude negative/scope-boundary requirement — verified by diff
 inspection

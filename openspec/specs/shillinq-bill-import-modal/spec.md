@@ -36,7 +36,6 @@ client-supplied administrationId) per ADR-005.
 - **WHEN** the user uploads a CSV whose header is `supplier,invoiceNumber,invoiceDate,amount,vatAmount`
 - **THEN** the server parses each row deterministically and creates a SupplierInvoice per row with `sourceFormat=csv` and `statusCode=received`
 
-@e2e exclude Modal + multipart upload exercised by the controller PHPUnit suite and the billImportModal.js vitest logic module; no Playwright harness for the file-drop wizard in this change.
 
 ### Requirement: REQ-BIM-002 — The UBL/CSV extraction path SHALL be deterministic while the PDF-OCR confidence-scoring path is honestly deferred
 
@@ -65,7 +64,6 @@ instead" message.
 - **THEN** the server returns HTTP 422 with `{ deferred: "pdf-ocr" }` and the message "PDF OCR extraction is not yet available. Please upload a UBL/e-invoice XML or CSV."
 - **AND** the modal reports that OCR is unavailable and asks the user to upload a UBL/e-invoice XML or CSV instead — it does NOT show fabricated confidence-scored fields
 
-@e2e exclude PDF-OCR confidence-scoring leg is honestly deferred (no OCR engine bundled); the 422 deferral is asserted by the controller PHPUnit suite.
 
 ### Requirement: REQ-BIM-003 — The review step SHALL pre-fill from the parsed/extracted values and require the mandatory fields before save
 
@@ -81,7 +79,6 @@ MUST be blocked until the required fields `supplier`, `invoiceNumber`,
 - **THEN** the supplier, invoice number, invoice date, amount and VAT amount are pre-filled and editable
 - **AND** the Save action stays disabled until supplier, invoiceNumber, invoiceDate and glAccount are all set
 
-@e2e exclude Review-step gating is covered by the billImportModal.js logic-module vitest tests.
 
 ### Requirement: REQ-BIM-004 — On save the modal SHALL close and refresh the dashboard payables widget without a full-page navigation
 
@@ -95,7 +92,6 @@ navigation.
 - **WHEN** an import succeeds
 - **THEN** the modal closes and emits `cn:widget:refresh` with `{ widget: "widget-open-creditors" }`
 
-@e2e exclude Event-bus refresh emission is asserted by the billImportModal.js vitest tests.
 
 ### Requirement: REQ-BIM-005 — A duplicate supplier invoice SHALL return HTTP 409 and the modal stays open with an inline warning
 
@@ -113,5 +109,4 @@ the user can correct the invoice number or cancel.
 - **THEN** the import endpoint returns HTTP 409 with the error "This invoice number already exists for this supplier"
 - **AND** the modal shows that message inline and stays open
 
-@e2e exclude Duplicate-detection 409 path is asserted by the controller PHPUnit suite and the billImportModal.js vitest tests.
 

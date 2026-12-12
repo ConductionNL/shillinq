@@ -64,7 +64,6 @@ null/zero for that signal alone, without failing the rest of the card.
 - **THEN** `periodClose` is `null` and `openItemsCount` is `0` — the card
   renders without error.
 
-@e2e exclude pure backend signal-composition + degradation logic — proven by
 `AccountantDashboardServiceTest`; not meaningfully browser-testable without
 seeding period/return fixtures per test run.
 

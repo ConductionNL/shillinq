@@ -144,7 +144,6 @@ registrations with and without recognised rates, and a 13-week
 cashflow forecast.
 
 #### Scenario: Seed script populates a meaningful dashboard
-@e2e exclude operator CLI tooling against a live instance, exercised manually and by the seeded e2e fixtures themselves
 
 - **GIVEN** a running Nextcloud with shillinq and an empty demo
   administration
@@ -158,7 +157,6 @@ open receivables, cash position, result by month and top customers, each for
 the user's active administration and with the same figures as the shillinq
 dashboard. A widget without an active administration SHALL say so.
 
-@e2e exclude the widget picker belongs to launchpad and the Nextcloud dashboard, not to a shillinq page; the widget items are asserted by tests/Unit/Dashboard/FinancialWidgetsTest.php
 
 #### Scenario: A director builds their own dashboard
 

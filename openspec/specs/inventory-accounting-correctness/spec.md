@@ -27,19 +27,16 @@ items SHALL replay the running weighted average. The costing method SHALL be rea
 
 - **WHEN** the ledger holds receipts 30@10,00 and 20@12,00 and the cut-off precedes any issue
 - **THEN** `valuationAsOf` returns totalValue 540,00 over quantity 50
-- @e2e exclude pure backend ledger-replay arithmetic — asserted via PHPUnit (tests/Unit/Service/InventoryValuationReportServiceTest.php), not UI
 
 #### Scenario: FIFO value after an issue consumes the oldest lots
 
 - **WHEN** a 35-unit issue posts against those receipts and the cut-off follows it
 - **THEN** FIFO consumes 30@10,00 + 5@12,00 and `valuationAsOf` returns totalValue 180,00 over quantity 15 at unit cost 12,00
-- @e2e exclude pure backend ledger-replay arithmetic — asserted via PHPUnit (tests/Unit/Service/InventoryValuationReportServiceTest.php), not UI
 
 #### Scenario: moving-average value replays the running average
 
 - **WHEN** the driving snapshot's method is `average` for the same ledger
 - **THEN** after the 35-unit issue `valuationAsOf` returns 15 units at average 10,80 = totalValue 162,00
-- @e2e exclude pure backend ledger-replay arithmetic — asserted via PHPUnit (tests/Unit/Service/InventoryValuationReportServiceTest.php), not UI
 
 ### Requirement: FIFO residual lots SHALL be aged into buckets
 
@@ -51,7 +48,6 @@ valued at `lotQty × lotCost`.
 
 - **WHEN** the residual 15@12,00 lot was received 46 days before the cut-off
 - **THEN** its 180,00 value falls in the 31-60 bucket and the 0-30 bucket is 0,00
-- @e2e exclude pure backend ageing arithmetic — asserted via PHPUnit (tests/Unit/Service/InventoryValuationReportServiceTest.php), not UI
 
 ### Requirement: Landed costs SHALL be capitalised into unit cost with a balanced posting
 
@@ -67,13 +63,11 @@ quantity`. The service SHALL post ONE BALANCED `GLTransaction` — debit the inv
 
 - **WHEN** lines of 300,00 and 240,00 receive a 54,00 landed cost on the value basis
 - **THEN** shares are 30,00 / 24,00, landed unit costs are 11,00 / 13,20, and a single balanced GLTransaction posts debit 1300 / credit 1305 of 54,00 (debitCents === creditCents)
-- @e2e exclude pure backend allocation + balanced-posting arithmetic — asserted via PHPUnit (tests/Unit/Service/LandedCostAllocationServiceTest.php), not UI
 
 #### Scenario: largest-remainder keeps allocation exact
 
 - **WHEN** 100 cents are allocated across three equal-value lines
 - **THEN** the shares are 34 / 33 / 33 summing to exactly 100 and the posting stays balanced
-- @e2e exclude pure backend rounding arithmetic — asserted via PHPUnit (tests/Unit/Service/LandedCostAllocationServiceTest.php), not UI
 
 ### Requirement: Inventory SHALL be written down to the lower of cost and NRV
 
@@ -90,13 +84,11 @@ an operator NRV-per-SKU map. LIFO SHALL NOT be implemented (IAS 2.25).
 
 - **WHEN** 100 units carried at 10,00 have an NRV of 7,00
 - **THEN** a balanced GLTransaction posts debit 7050 / credit 1300 of 300,00 and the snapshot is re-marked to unit cost 7,00 / totalValue 700,00 / status adjusted
-- @e2e exclude pure backend lower-of-cost-or-NRV arithmetic — asserted via PHPUnit (tests/Unit/Service/NrvWriteDownServiceTest.php), not UI
 
 #### Scenario: NRV at or above cost is a no-op
 
 - **WHEN** the NRV equals or exceeds the carrying unit cost
 - **THEN** nothing is posted, no snapshot is changed, and `writeDownCents` is 0 (inventory is never written up)
-- @e2e exclude pure backend guard — asserted via PHPUnit (tests/Unit/Service/NrvWriteDownServiceTest.php), not UI
 
 ### Requirement: Every inventory adjustment posting SHALL be balanced
 
@@ -109,7 +101,6 @@ missing or whose amount is non-positive.
 
 - **WHEN** a post is requested with an empty account or a non-positive amount
 - **THEN** no GLTransaction and no GLLine is written and the result is `posted:false`
-- @e2e exclude pure backend poster guard — asserted via PHPUnit (tests/Unit/Service/InventoryGlAdjustmentPosterTest.php), not UI
 
 ## Follow-up
 

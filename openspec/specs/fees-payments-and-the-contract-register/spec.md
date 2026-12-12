@@ -105,7 +105,6 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 
 #### Scenario: A request whose amount cannot be read says so
 
-@e2e exclude backend/data: the write paths refuse such a request, so the row cannot be created through the browser; asserted in PaymentSettlementServiceTest
 
 - **GIVEN** a request whose stored amount is missing or is not a number
 - **WHEN** the request is reported
@@ -113,7 +112,6 @@ Candidate C-intake-7, `should`, one driven passer (xxllnc-zaken).
 
 #### Scenario: Settling without an amount is refused when there is nothing to fall back on
 
-@e2e exclude backend/data: needs a request with an unreadable amount, which the create path refuses; asserted in PaymentRequestActionControllerTest
 
 - **GIVEN** a request whose amount cannot be read
 - **WHEN** an authorised clerk records a settlement without naming an amount

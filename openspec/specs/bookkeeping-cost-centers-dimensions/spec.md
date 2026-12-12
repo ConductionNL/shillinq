@@ -235,7 +235,6 @@ Shillinq SHALL provide a `PostingRestriction` schema per administration with
 `validTo` and a lifecycle, and a settings page to list, add and retire
 restrictions.
 
-@e2e exclude the pages are generic index and detail pages of the PostingRestriction schema, held to the menu by tests/vitest/ledgerBookingRules.spec.js
 
 #### Scenario: A controller adds a restriction
 
@@ -251,7 +250,6 @@ active restriction's `accountPattern` and the line's cost centre and project
 match the restriction's (an empty value on the restriction matches any),
 on the posting date. The refusal SHALL name the restriction's reason.
 
-@e2e exclude the refusal runs in the post guards, asserted by PostingGuardsThroughAdapterTest::testAGlTransactionOnABlockedCombinationIsRefusedWithTheReason and PostingRestrictionGuardTest::testABlockedCombinationIsRefusedWithItsReason
 
 #### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
 
@@ -272,7 +270,6 @@ to minus `amount` for a debit line.
 
 #### Scenario: A cost line is negative
 
-- @e2e exclude pure backend: signedAmount is a register calculation, proven by GlLineResultStampsTest::testACostLineIsNegative against the real fragment
 
 - GIVEN a posted debit line of EUR 3,000 on 4100 Huisvesting
 - WHEN its signed amount is read
@@ -287,7 +284,6 @@ Segment aggregations MUST include only lines of class `pnl` that count.
 
 #### Scenario: A bank line and a draft are left out
 
-- @e2e exclude pure backend: the stamps and the aggregation filter are proven by GlLineResultStampsTest::testTheSegmentResultOfKp300IsTwelveThousand
 
 - GIVEN posted lines for KP-300 of EUR 40,000 credit on 8200, EUR 25,000 debit on 4000, EUR 3,000 debit on 4100 and EUR 40,000 debit on bank account 1100, and a draft line of EUR 5,000 debit on 4000
 - WHEN the segment result for KP-300 in September 2026 is read

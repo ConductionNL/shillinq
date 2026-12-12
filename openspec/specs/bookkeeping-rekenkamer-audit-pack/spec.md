@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping rekenkamer audit pac
 
 ## Requirements
 
-@e2e exclude unbuilt UI: rekenkamer audit pack pages not yet implemented
 
 
 ### REQ-RAP-001: Every financial and procurement register SHALL declare `x-openregister-audit: true` to enable OR's audit-trail-immutable abstraction

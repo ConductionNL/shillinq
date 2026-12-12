@@ -15,7 +15,6 @@ This specification defines the requirements for inventory valuation fifo avg in 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: valuation index/detail pages not yet implemented
 
 
 ### Requirement: REQ-INV-001: The system SHALL store inventory valuation as an OpenRegister-managed `InventoryValuation` register

@@ -299,14 +299,12 @@ description, quantity x price = amount with the currency code, VAT rate), up to
 - WHEN the hybrid PDF is generated
 - THEN its page prints "1  Consulting  2 x 100,00 = 200,00 EUR  btw 21%" under the summary
 - AND the HTML row for the same line shows 1, Consulting, 2, € 100,00, € 200,00 and 21%
-- @e2e exclude document generation; covered by `InvoicePdfGeneratorTest::testTheHybridPdfPrintsTheArInvoiceLines` and `::testTheHtmlRowReadsEitherLineShape`
 
 #### Scenario: A time-and-expense PDF is unchanged
 
 - GIVEN a BillableInvoiceLine with `description`, `billableUnits` and `costAmount`
 - WHEN the PDF is generated
 - THEN the row is the same as before this change
-- @e2e exclude document generation; covered by the existing `InvoicePdfGeneratorTest` cases
 
 ### Requirement: REQ-EINV-010: The NLCIUS document SHALL carry the customer's reference as the buyer reference (BT-10)
 

@@ -19,7 +19,6 @@ This specification defines the requirements for bookkeeping vat btw filing in th
 
 ## Requirements
 
-@e2e exclude unbuilt UI: BTW filing index page not yet implemented
 
 ### Requirement: REQ-VBTW-001 — The system SHALL store BTW returns as an OpenRegister-managed `VatReturn` register
 

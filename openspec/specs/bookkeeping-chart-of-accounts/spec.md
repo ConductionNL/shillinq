@@ -26,7 +26,6 @@ shillinq adds no per-app endpoint.
 
 #### Scenario: Operator inspects the chart of accounts via the OpenRegister API
 
-@e2e exclude REST API contract via OpenRegister: covered by Newman/PHPUnit — no Shillinq-specific DOM to assert
 
 - **GIVEN** shillinq is installed and the repair step has seeded the
   `Account` register with the RGS 3.5 SMB template
@@ -261,7 +260,6 @@ purpose" convention).
 
 #### Scenario: The detail page renders an account
 
-@e2e exclude unbuilt data dependency: requires seeded Account records (repair step not yet running in test env) — pending seed fix tracked in issue
 
 - **GIVEN** an account exists
 - **WHEN** the operator drills into it
@@ -307,7 +305,6 @@ lifecycle precondition on `Account.save`.
 `payables`, `vat`, `expense-claims`, `payroll`). The posting mappings that
 select a control account SHALL select it by this field.
 
-@e2e exclude the role is register data set on the generic account form, asserted by BackfillControlAccountRolesTest (validated against the merged register) and PostingRestrictionGuardTest
 
 #### Scenario: An administrator marks the VAT account as a control account
 
@@ -323,7 +320,6 @@ posted, the post guard MUST refuse it if any line is on an account with
 refusal SHALL name the account and its control role. Postings materialised
 by a sub-ledger SHALL NOT be refused by this check.
 
-@e2e exclude the refusal runs in the post guards, asserted through the real adapter by PostingGuardsThroughAdapterTest::testAManualJournalEntryOnAControlAccountIsRefusedNamingIt and ::testASubLedgerDraftOnAControlAccountPostsAndAManualOneDoesNot, and by PostingRestrictionGuardTest
 
 #### Scenario: A bookkeeper tries a memorial entry on receivables
 
@@ -350,7 +346,6 @@ The lines on the journal detail page and the general ledger detail page
 SHALL show each line's account with its `description` under it, and SHALL
 mark a control account.
 
-@e2e exclude the panel is held to the manifest, the registry and the account lookup by tests/vitest/ledgerBookingRules.spec.js
 
 #### Scenario: A bookkeeper sees when to use the housing account
 

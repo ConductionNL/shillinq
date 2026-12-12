@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping market government se
 
 ## Requirements
 
-@e2e exclude unbuilt UI: market/government separation pages not yet implemented
 
 
 ### REQ-WMO-001: The system SHALL maintain a Commercial Activity Register per bestuursorgaan

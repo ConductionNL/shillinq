@@ -31,11 +31,9 @@ generic base `Payment` schema, which currently has none.
 - **WHEN** the `Contract` schema in `bookkeeping-ifrs15-revenue.json` is inspected
 - **THEN** its `x-schema-org` is `schema:Contract`, not `schema:CreativeWork`
 - **AND** it is consistent with the CLM `Contract` marker
-- @e2e exclude static schema metadata — verified by inspection
 
 #### Scenario: The generic Payment schema carries a marker
 
 - **WHEN** the base `Payment` schema in `zz-order-base.json` is inspected
 - **THEN** it declares an `x-schema-org` marker that is a valid `schema:` CURIE (e.g. `schema:PayAction` or `schema:MoneyTransfer`)
-- @e2e exclude static schema metadata — verified by inspection
 

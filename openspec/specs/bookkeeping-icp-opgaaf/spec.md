@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping icp opgaaf in the Sh
 
 ## Requirements
 
-@e2e exclude unbuilt UI: ICP opgaaf pages not yet implemented
 
 ### REQ-ICP-001: VIES validation SHALL be performed at invoice creation time for B2B intra-community supplies
 

@@ -73,7 +73,6 @@ without portaliq — REQ-SPC-000 is preserved).
 
 - **WHEN** `getContribution()` is called for the `customer` audience and for the `supplier` audience
 - **THEN** both return the same manifests as before this change (same collections, scopeFields, and scopeClaims)
-- @e2e exclude backend-only contract behaviour — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Accountant subjects receive the read-only administration-review manifest (REQ-SPC-011)
 
@@ -104,7 +103,6 @@ scoped collection whose only scope is `customerReference` / `supplierId`.
 - **WHEN** `getContribution($subject)` is called with `$subject['audience']` `'accountant'`, a `subjectRef` UUID, an organisation, and a trust level
 - **THEN** it returns a manifest labelled `'Shillinq'` whose collections include `salesInvoices` (`ARInvoice`), `purchaseInvoices` (`SupplierInvoice`), `journalEntries` (`JournalEntry`), `generalLedger` (`GLTransaction`), `trialBalance` (`TrialBalance`), `vatReturns` (`VatReturn`), and `financialStatements` (`FinancialStatement`)
 - **AND** every collection carries `register` `'shillinq'`, `scopeField` `'administrationId'`, and `scopeClaim` `'accountantAdministrationId'`
-- @e2e exclude manifest is consumed and rendered by portaliq, not by any shillinq UI — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 #### Scenario: An accountant only sees administrations they are authorised for
 
@@ -126,13 +124,11 @@ other than `customer`, `supplier`, `accountant`) MUST still fail closed
 
 - **WHEN** the accountant manifest is returned
 - **THEN** its `actions` array is empty and its `notifications` array is empty
-- @e2e exclude backend-only manifest data — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 #### Scenario: Unknown audience still fails closed
 
 - **WHEN** `getContribution()` is called with an audience that is not `customer`, `supplier`, or `accountant`
 - **THEN** it returns `null` (no manifest, no leakage)
-- @e2e exclude fail-closed backend contract — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Customer subjects can see their own AR invoices (REQ-SPC-020)
 
@@ -157,7 +153,6 @@ and MUST remain first. `actions` and `notifications` MUST stay `[]`.
 - THEN the manifest's collections end with `salesInvoices` (schema `ARInvoice`, register `shillinq`, scopeField `customerId`, scopeClaim `customerMasterId`, listable)
 - AND its `fields` whitelist includes `invoiceNumber`, `lines`, `sourceDocumentUri`, `ublXml`, and `dunning` and excludes `glTransactionId`, `matchedBankLineId`, `writeOff`, `administrationId`
 - AND the five Wave-1 collections are unchanged and remain first, with `actions: []` and `notifications: []`
-- @e2e exclude backend-only contract data; the portal list/detail is rendered and e2e-tested in portaliq, not in shillinq — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Customer subjects can pay their own invoices, and another debtor's invoice is unreachable (REQ-SPC-021)
 
@@ -180,7 +175,6 @@ declares the manifest that feeds it.
 - WHEN `getContribution()` is called
 - THEN the manifest contains `paymentRequests` (schema `PaymentRequest`, scopeField `invoiceReference`, scopeClaim `customerMasterId`) whose `via` is exactly `{register: shillinq, schema: ARInvoice, scopeField: customerId, targetField: id, match: scopeField}`
 - AND its `fields` include `paymentLink`
-- @e2e exclude backend-only contract data; the reverse-`via` scope is enforced and e2e-tested in portaliq's PortalObjectReader, not in a shillinq UI — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 #### Scenario: No customer collection is scoped by administration or a client id
 
@@ -188,7 +182,6 @@ declares the manifest that feeds it.
 - THEN no collection declares `scopeField: 'administrationId'`
 - AND every collection declares a non-empty `scopeClaim`
 - AND `salesInvoices` scopes by the CustomerMaster object UUID (`customerId` / `customerMasterId`), never the per-administration customer code
-- @e2e exclude fail-closed backend contract; runtime IDOR enforcement is portaliq-side — covered by PHPUnit at the manifest-declaration level (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: The Wave-2 AR surface is read-only and dunning is summary-only (REQ-SPC-022)
 
@@ -205,7 +198,6 @@ MUST still fail closed (`getContribution()` returns `null`).
 - THEN `actions` is `[]` and `notifications` is `[]`
 - AND no collection has schema `DunningRun`, `DunningRecord`, or `DunningNotice`
 - AND `salesInvoices.fields` includes the `dunning` summary group
-- @e2e exclude backend-only manifest data — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Provider is a plain, dependency-free class (REQ-SPC-001)
 
@@ -267,7 +259,6 @@ design.md).
 - THEN it returns a manifest labelled `'Shillinq'` whose collection ids are exactly `invoices`, `projectInvoices`, `quotes`, `salesOrders`, `contracts` with the schema/scopeField pairs above
 - AND every collection carries `scopeClaim` `'customerId'` and register `'shillinq'`
 - AND `actions` and `notifications` are empty arrays
-- @e2e exclude manifest is consumed and rendered by portaliq, not by any shillinq UI — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Supplier subjects receive the verified read-only supplier manifest (REQ-SPC-004)
 
@@ -291,7 +282,6 @@ nor any customer-audience collection.
 - WHEN `getContribution($subject)` is called
 - THEN it returns a manifest labelled `'Shillinq'` whose collection ids are exactly `purchaseOrders` and `supplierInvoices`, both schema-scoped by `supplierId` with `scopeClaim` `'supplierId'`
 - AND `actions` and `notifications` are empty arrays
-- @e2e exclude manifest is consumed and rendered by portaliq, not by any shillinq UI — covered by PHPUnit (tests/Unit/Portal/PortalContributionProviderTest.php)
 
 ### Requirement: Unknown audiences are fail-closed (REQ-SPC-005)
 
@@ -331,7 +321,6 @@ The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_sign
 - GIVEN portaliq has no dedicated signing secret
 - WHEN a request arrives with an assertion signed with the Nextcloud instance secret
 - THEN the app refuses it as if it carried no assertion
-- @e2e exclude pinned by `PortalAssertionVerifierTest::testNoFallbackToTheInstanceSecret`
 
 ### Requirement: A customer sees and cancels their own subscriptions in the portal (REQ-SCX-003)
 
@@ -448,7 +437,6 @@ The `salesInvoices` collection MUST declare a `filter` on `lifecycleState` that 
 - GIVEN Wilma Brands has her open thermostat invoice and a draft invoice
 - WHEN she opens Facturen in Mijn Zuidwaard
 - THEN she sees the open invoice and her paid down payment, not the draft
-- @e2e exclude pinned by `PortalContributionProviderTest::testOnlySentInvoicesReachThePortal`; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq reads a list filter as one of its values, portaliq#3586)
 
 ### Requirement: A customer reads how she pays and gets invoices on her details page
 
@@ -459,7 +447,6 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myBilling` 
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Betalen en facturen" with "Facturen ontvang je: in dit portaal en per e-mail, als pdf", "Rekening voor terugbetalingen: NL98 BANK 0000 1234 56 · W. Brands" and "Betaaltermijn: 14 dagen · iDEAL of overmaken", as board zuidwaard/PtAccount
 - AND a customer without a shillinq debtor reads no such card
-- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
 
 ### Requirement: A customer reads how she is reached on her details page
 
@@ -469,7 +456,6 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 - GIVEN Wilma Brands' debtor DEB-2017 holds her name, e-mail address, 06 1234 5678, "overdag per sms, na 18.00 uur bellen", Dijkweg 14 in Zuiddrecht and language nl
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Contactgegevens" with Naam, E-mailadres, Telefoon, "Liefst bereikbaar: overdag per sms, na 18.00 uur bellen", "Adres: Dijkweg 14, 2999 DA Zuiddrecht" and "Taal: Nederlands", as board zuidwaard/PtAccount
-- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 (portaliq#3607 writes the address line)
 
 ### Requirement: A customer changes how she is reached on her details page
 
@@ -479,7 +465,6 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 - GIVEN Wilma Brands' debtor DEB-2017 holds "overdag per sms, na 18.00 uur bellen"
 - WHEN she presses "Wijzigen" beside Contactgegevens on Mijn gegevens, writes "liefst na 17.00 uur bellen" and saves
 - THEN her debtor holds the new text, Contactgegevens reads it, and her e-mail address is unchanged
-- @e2e exclude pinned by PortalContributionProviderTest; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detail card edit link
 
 ### Requirement: A customer reads since when she is a customer and her customer number
 
@@ -489,7 +474,6 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myContact` 
 - GIVEN Wilma Brands' debtor DEB-2017 holds customer number K-2024-0388 and customer since 12 June 2024
 - WHEN she opens Mijn gegevens in Mijn Zuidwaard
 - THEN she reads "Klant sinds juni 2024 · klantnummer K-2024-0388" right under the heading, as board zuidwaard/PtAccount
-- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 with portaliq's detailsLead
 
 ### Requirement: A customer switches her consents on her details page
 
@@ -501,7 +485,6 @@ Shillinq MUST contribute, for the `customer` audience, a collection `myConsents`
 - THEN she reads "Machtigingen en toestemmingen" with the three, "Getekend"/"Ondertekend" on the mandate without a button, "Aan" with "Uitzetten" on looking along and "Uit" with "Aanzetten" on the photo, as board zuidwaard/PtAccount
 - AND after "Aanzetten" the photo row reads "Aan" with "Uitzetten", and the change is stored on her CustomerConsent
 - AND another customer's consent cannot be switched (the update re-checks the scope)
-- @e2e exclude pinned by PortalContributionProviderTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma
 
 ### Requirement: A customer opens the papers of her invoice on the portal
 
@@ -513,4 +496,3 @@ Shillinq MUST declare on its `salesInvoices` collection a `documents` provider `
 - THEN she reads "Documenten" under the invoice with both papers, each with its day, "PDF" and its size, as board zuidwaard/PtInvoices's "Factuur als pdf" and "Betaalbewijzen"
 - AND choosing one downloads that pdf
 - AND the thermostat invoice lists only its own invoice pdf
-- @e2e exclude pinned by InvoiceDocumentsTest and the contribution golden; checked live on Nextcloud 34 + PostgreSQL 16 as Wilma

@@ -84,7 +84,6 @@ Per the documented `menu-layout.json` `removals` contract, the page (route
 `Projects`) stays fully routable so saved bookmarks, inbound deep links, and
 e2e specs that navigate to route `Projects` continue to resolve.
 
-@e2e exclude deep-link resolution covered by REQ-NAVIA-006 e2e scenario; this requirement is the routability invariant
 
 #### Scenario: Deep link to a removed-from-nav page still resolves
 - **Given** the `Projects` menu leaf has been removed via `removals`

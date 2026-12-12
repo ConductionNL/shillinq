@@ -18,7 +18,6 @@ OR-shaped object data need MUST route through `createObjectStore` from
 - **GIVEN** the shillinq frontend source tree
 - **WHEN** `src/store/modules/object.js` is looked up
 - **THEN** the file does not exist
-- @e2e exclude verified by file-existence check
   (`test -f src/store/modules/object.js` exits non-zero), not a browser flow
   — there is no UI surface for "a deleted source file."
 
@@ -27,7 +26,6 @@ OR-shaped object data need MUST route through `createObjectStore` from
 - **GIVEN** the shillinq frontend source tree
 - **WHEN** `grep -rn "defineStore('object'" src/` runs
 - **THEN** it returns zero matches
-- @e2e exclude verified by static grep, not a browser flow — a source-level
   invariant with no distinct runtime symptom of its own (the runtime
   consequence, if this regressed back, is covered by the boot scenarios
   below).
@@ -44,7 +42,6 @@ be paired with re-adding an equivalent raw `fetch()` elsewhere in its place.
 - **GIVEN** `src/store/store.js` after this change
 - **WHEN** `grep -n "fetch(" src/store/store.js` runs
 - **THEN** it returns zero matches
-- @e2e exclude verified by static grep on the specific file this change
   edits — a source-level check; the raw `fetch()` this requirement retires
   never had an observable browser-side symptom of its own (it silently
   returned `[]` on the very rare case that `this.baseUrl` was queried, which
@@ -98,13 +95,11 @@ raw-`fetch()` finding — recorded in `proposal.md` Non-goals, not fixed here).
 - **WHEN** this change's diff is inspected
 - **THEN** `src/store/modules/budgetBBVMappingStore.js` has zero lines
   changed
-- @e2e exclude verified by `git diff src/store/modules/budgetBBVMappingStore.js`
   showing no changes — a diff-inspection check, not a browser flow.
 
 #### Scenario: `settings.js`'s raw fetch is left as a recorded, separate finding
 
 - **WHEN** this change's diff is inspected
 - **THEN** `src/store/modules/settings.js` has zero lines changed
-- @e2e exclude verified by `git diff src/store/modules/settings.js` showing
   no changes — a diff-inspection check, not a browser flow; the finding
   itself is prose in `proposal.md`, not something a Playwright spec asserts.

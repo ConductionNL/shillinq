@@ -15,7 +15,6 @@ The three-schema split keeps the rule header (resource FK + status + effective d
 
 ## Requirements
 
-@e2e exclude unbuilt UI: availability-rules pages not yet implemented
 
 
 ### Requirement: REQ-BAR-001 AvailabilityRule Register Definition

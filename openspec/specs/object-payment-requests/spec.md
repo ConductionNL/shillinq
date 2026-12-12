@@ -21,14 +21,12 @@ when `subjectKind = object`; `invoiceReference` SHALL be required when
 - GIVEN a `PaymentRequest` with `subjectKind = object`, a `subject` naming a case, `requestType = dwangsom` and an `amount`
 - WHEN it is saved
 - THEN OpenRegister accepts it and the existing invoice calculation does not run
-- @e2e exclude schema validation; covered by PHPUnit on the register import and the calculation guard
 
 #### Scenario: A second pending request of the same type is refused
 
 - GIVEN a `pending` `leges` request on a case
 - WHEN a second `leges` request is created on that case
 - THEN validation refuses it and names the existing request
-- @e2e exclude uniqueness invariant; covered by PHPUnit
 
 ### Requirement: Settlement of an object request books a receipt (REQ-SOPR-002)
 
@@ -45,14 +43,12 @@ app SHALL NOT book the receipt itself (ADR-107).
 - GIVEN `paymentRevenueAccounts` maps `dwangsom` to account 8400 and a `pending` dwangsom request
 - WHEN the signed webhook reports the payment captured
 - THEN the request is `captured` and one `GLTransaction` exists with a line on 8400 for the amount and the case in its memo
-- @e2e exclude webhook and ledger posting; covered by PHPUnit on the reconciliation branch with a signed fixture
 
 #### Scenario: An unmapped type does not book
 
 - GIVEN no mapping for `deposit`
 - WHEN a deposit request is captured
 - THEN the request is `captured_unapplied`, the reason names `deposit`, and no `GLTransaction` exists
-- @e2e exclude covered by the same PHPUnit suite
 
 ### Requirement: Requests are a data-provider leaf with append (REQ-SOPR-003)
 
@@ -77,7 +73,6 @@ decision 2).
 - GIVEN a user whose groups are not mapped to `payment.request`
 - WHEN that user calls `create`
 - THEN the provider answers 403 and no request exists
-- @e2e exclude authorization guard; covered by PHPUnit on `PaymentRequestLeafProvider::create()`
 
 ### Requirement: A panel shows and acts on the requests (REQ-SOPR-004)
 
@@ -116,7 +111,6 @@ to another master SHALL be unreachable, as REQ-SPC-021 requires.
 - GIVEN a `pending` leges request whose debtor is the logged-in portal subject's master
 - WHEN the subject activates pay
 - THEN a checkout URL is returned for exactly the request's amount and the request moves to `authorized` on the provider's callback
-- @e2e exclude needs a live provider round trip; the amount derivation is covered by PHPUnit on the initiation endpoint with an object request fixture
 
 ### Requirement: REQ-SOPR-009: The requester of a leaf payment request SHALL be kept
 
@@ -129,7 +123,6 @@ writes SHALL be a declared PaymentRequest property.
 - GIVEN a mapped caller raising a request on a host object
 - WHEN the leaf builds the request
 - THEN `requestedBy` is the caller and every key is declared on PaymentRequest
-- @e2e exclude leaf provider; covered by `PaymentRequestLeafProviderTest::testEveryWrittenKeyIsADeclaredPaymentRequestProperty`
 
 ### Requirement: A granted app raises a request without a user (REQ-SOPR-010)
 
@@ -157,14 +150,12 @@ as REQ-SOPR-003 has it: no payload key SHALL make it act for an app.
 - GIVEN `paymentActionApps` names only dossiq for `payment.request`
 - WHEN larpinq calls `createAsApp('larpinq', ...)`
 - THEN the leaf answers 403 and no request exists
-- @e2e exclude authorization guard; covered by PHPUnit on `PaymentRequestLeafProvider::createAsApp()`
 
 #### Scenario: A request cannot claim an app
 
 - GIVEN larpinq carries the grant
 - WHEN an anonymous caller posts to the leaf's create route with `callerApp: larpinq` in the body
 - THEN the leaf answers 403 and no request exists
-- @e2e exclude authorization guard; covered by PHPUnit on `PaymentRequestLeafProvider::create()`
 
 ### Requirement: A fee rule has a name and a calculation
 
@@ -286,7 +277,6 @@ SHALL be valid per tuple on a given day.
 - GIVEN a schedule for `dossiq/case` `caseType = bouwvergunning` valid all of 2026
 - WHEN a second one for the same tuple valid from 2026-06-01 is saved
 - THEN validation refuses it and names the overlapping schedule
-- @e2e exclude validity-window invariant; covered by PHPUnit on the register import
 
 ### Requirement: The fee schedule page shows the revenue account's task field (REQ-SOPR-011)
 
@@ -330,14 +320,12 @@ request.
 - GIVEN a schedule of 245.00 EUR with `payAtIntake = required` for `bouwvergunning` and a journey with a `payment` step after the write
 - WHEN the citizen reaches the step
 - THEN one `pending` leges request of 245.00 exists on the new case, the checkout renders, and the journey completes only after the provider reports `authorized`
-- @e2e exclude the provider round trip is live-only; the step's request creation and gating are covered by PHPUnit with a stub provider, and the rendering by the journey e2e in portaliq once the step ships
 
 #### Scenario: A type without a fee skips the step
 
 - GIVEN no schedule for `melding`
 - WHEN a `melding` journey reaches the payment step
 - THEN the step completes with `noFee` and no request exists
-- @e2e exclude covered by the same PHPUnit suite
 
 ### Requirement: The desk sees the fee and raises it in one click (REQ-SOPR-008)
 

@@ -273,7 +273,6 @@ verified by PHPUnit against `BudgetVsActualsReader`/`Calculator`, mirroring
   `BudgetLine` batch — 5 total, not scaling with the number of months,
   accounts, or `LedgerGroup`s in scope
 
-@e2e exclude query-count regression — verified by PHPUnit against a
 call-counting mock of `ObjectServiceInterface`, mirroring
 `budget-projection-engine`'s own §8 query-budget regression test
 
@@ -326,7 +325,6 @@ bytes) — or, if forced to land before that, the schema/service tasks
 - **WHEN** `node tests/check-manifest-budget.js` executes
 - **THEN** it exits 0, and the reported total does not exceed the budget
 
-@e2e exclude CI gate assertion, not a browser scenario — verified by
 `node tests/check-manifest-budget.js` in CI
 
 ### Requirement: REQ-BCS-011 — Non-goals
@@ -348,5 +346,4 @@ repo scope, out of bounds for this app-repo change).
   chart component is present — only the schema, migrator, PHP roll-up
   service, and the 6 minimal pages named in REQ-BCS-009
 
-@e2e exclude negative/scope-boundary requirement — verified by diff
 inspection

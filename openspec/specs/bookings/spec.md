@@ -19,7 +19,6 @@ Shillinq is a Nextcloud-based business accounting and management application. Th
 
 ## Requirements
 
-@e2e exclude unbuilt UI: booking/resource management pages not yet implemented
 
 
 ### Requirement: REQ-001: Resource entity and type classification

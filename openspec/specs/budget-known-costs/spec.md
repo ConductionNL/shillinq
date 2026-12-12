@@ -190,7 +190,6 @@ be in scope.
 - **THEN** every month of fiscal year 2030 receives a nonzero contribution
   (subject to indexation, REQ-BKC-003)
 
-@e2e exclude pure-calculator arithmetic — verified by
 `KnownCostScheduleExpanderTest::testIndefiniteValidToNeverTerminates`
 
 #### Scenario: A cost starting mid-year is budgeted only from its start month
@@ -201,7 +200,6 @@ be in scope.
 - **THEN** months January–March are `0` and April–December each carry the
   standard amount
 
-@e2e exclude pure-calculator arithmetic — verified by
 `KnownCostScheduleExpanderTest::testMidYearStartBudgetsOnlyFromStartMonth`
 
 ### Requirement: REQ-BKC-007 — A fiscal year with no default `AnnualBudget` MUST be skipped, never fabricated
@@ -316,5 +314,4 @@ CBS-CPI feed, or any change to `CashflowWeek`/`CashflowForecastHorizon`/
   new `BudgetLineDerivation` schema, the three new PHP services, and the 2
   minimal pages named in REQ-BKC-009
 
-@e2e exclude negative/scope-boundary requirement — verified by diff
 inspection

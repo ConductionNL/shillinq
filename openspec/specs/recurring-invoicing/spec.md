@@ -77,7 +77,6 @@ via the real OR ObjectService API; it MUST contain no numbering, tax, or
 delivery logic of its own.
 
 #### Scenario: Due profile generates one ordinary invoice
-@e2e exclude backend generation verified by RecurringInvoiceGeneratorTest (unit)
 
 - **GIVEN** an active monthly profile with `nextRunDate = today` and one line "Hosting {month} {year}", EUR 99.00, VAT 21%
 - **WHEN** the scheduled generation runs
@@ -110,14 +109,12 @@ delivery logic of its own.
   never UTC timestamps (a DST shift MUST NOT move an invoice day).
 
 #### Scenario: Invoice day 31 clamps in short months
-@e2e exclude nextRunDate clamping verified by RecurringInvoiceGeneratorTest (unit)
 
 - **GIVEN** an active monthly profile with `invoiceDay = 31` whose last generated period is January 2027
 - **WHEN** `nextRunDate` is computed
 - **THEN** it MUST be 2027-02-28
 
 #### Scenario: Clamped month does not stick
-@e2e exclude nextRunDate clamping verified by RecurringInvoiceGeneratorTest (unit)
 
 - **GIVEN** the same profile after the February 2027 invoice generated on the 28th
 - **WHEN** `nextRunDate` is computed for March
@@ -138,7 +135,6 @@ catch-up after downtime MUST be bounded and explicit.
   silently mass-issue.
 
 #### Scenario: Double-fired job generates nothing twice
-@e2e exclude idempotency verified by RecurringInvoiceGeneratorTest (unit)
 
 - **GIVEN** a profile whose July 2026 invoice was generated
 - **WHEN** the scheduled workflow fires again for the same period (replay, overlapping run)
@@ -152,7 +148,6 @@ catch-up after downtime MUST be bounded and explicit.
 - **THEN** exactly one missed period MUST be auto-issued, and the two older periods MUST be listed on the profile detail awaiting explicit operator action
 
 #### Scenario: Cancelled invoice allows regeneration
-@e2e exclude regeneration unblock verified by RecurringInvoiceGeneratorTest (unit)
 
 - **GIVEN** a generated draft for `2026-07` that the operator cancelled because of a wrong price
 - **WHEN** the operator corrects the profile and triggers generation for that period
@@ -188,7 +183,6 @@ The lifecycle MUST be declared via `x-openregister-lifecycle`:
 - **THEN** `nextRunDate` MUST point at the next upcoming period, and the three skipped periods MUST be listed on the profile detail for optional manual generation — none auto-generated
 
 #### Scenario: Occurrence count ends the profile
-@e2e exclude occurrence-count ending verified by RecurringInvoiceGeneratorTest (unit)
 
 - **GIVEN** an active profile with `occurrenceCount = 12` and 11 invoices generated
 - **WHEN** the 12th invoice is generated
@@ -284,7 +278,6 @@ ENGLISH source keys with Dutch translations in the same change (e.g.
 - **THEN** it MUST render the expanded description for the next period, EUR 99.00 + EUR 20.79 VAT = EUR 119.79, and the computed due date — matching what generation would produce byte-for-byte in the document fields
 
 #### Scenario: Auto-issue requires a rendered preview
-@e2e exclude preview-gated activation depends on the chained activate lifecycle; deferred, not yet wired to e2e
 
 - **GIVEN** a draft profile with `issueMode = auto-issue` whose preview has never been rendered
 - **WHEN** activation is attempted
@@ -310,7 +303,6 @@ tokens expanded), `quantity`, `unitCode` `C62`, `netPrice`, `netAmount`,
 - WHEN the payload is built in Dutch
 - THEN `invoiceLines[0]` has `itemName` "Retainer oktober", `netPrice` 500, `netAmount` 500, `vatRate` 21 and `vatCategory` S
 - AND the payload has no `lines` key, and net 500, VAT 105, gross 605
-- @e2e exclude payload builder; covered by `RecurringInvoiceGeneratorTest::testTheGeneratedInvoiceCarriesItsLinesAsInvoiceLines`
 
 ### Requirement: REQ-RIN-010: A generated invoice SHALL write only declared fields and carry its number and period
 
@@ -328,14 +320,12 @@ and every line key SHALL be a declared ARInvoice property.
 - WHEN the payload is built
 - THEN every key is declared on the effective ARInvoice and every line key on its lines
 - AND `periodId` is `2026-10`, `invoiceNumber` starts `REC-202610-` and each line's `glAccount` is the revenue account
-- @e2e exclude payload builder; covered by `BillingPayloadDeclaredFieldsTest`
 
 #### Scenario: A regenerated invoice after a cancellation gets its own number
 
 - GIVEN a cancelled invoice for the profile and period
 - WHEN the period is generated again
 - THEN the new invoice's number ends in `-02`
-- @e2e exclude generator; covered by `RecurringInvoiceGeneratorTest`
 
 ### Requirement: REQ-RIN-011: Invoices generated before ARInvoice 0.16.0 SHALL get their provenance back where it can be derived
 

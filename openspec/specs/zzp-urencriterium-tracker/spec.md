@@ -24,7 +24,6 @@ This specification defines the requirements for zzp urencriterium tracker in the
 
 ## Requirements
 
-@e2e exclude unbuilt UI: zzp urencriterium tracker pages not yet implemented
 
 
 ### Requirement: REQ-URC-000 Initiatie tracker en doel-norm bepaling

@@ -15,7 +15,6 @@ This specification defines the requirements for bookings self service widget in 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: self-service booking widget not yet implemented
 
 
 ### Requirement: REQ-WSW-001: Widget API SHALL expose public endpoints for service list, slot availability, and appointment creation
