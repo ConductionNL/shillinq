@@ -300,7 +300,7 @@
         "x-openregister-calculations": {
           "endTimeAfterStartValidator": {
             "description": "Cross-field validator: rejects records where endTime is not strictly greater than startTime. Returns a validation error string when invalid, null when valid.",
-            "expression": "compareTimes(@self.endTime, @self.startTime) > 0 ? null : 'endTime must be strictly greater than startTime'"
+            "expression": {"if": [{"gt": [{"prop": "endTime"}, {"prop": "startTime"}]}, {"lit": null}, {"lit": "endTime must be strictly greater than startTime"}]}
           }
         },
         "x-openregister-lifecycle": {
@@ -479,7 +479,7 @@
         "x-openregister-calculations": {
           "maxAdvanceNoticeBoundsValidator": {
             "description": "Cross-field validator: rejects records where maxAdvanceNoticeDays is set and is less than minAdvanceNoticeDays. Returns null when valid.",
-            "expression": "@self.maxAdvanceNoticeDays == null || @self.maxAdvanceNoticeDays >= @self.minAdvanceNoticeDays ? null : 'maxAdvanceNoticeDays must be >= minAdvanceNoticeDays'"
+            "expression": {"if": [{"or": [{"eq": [{"prop": "maxAdvanceNoticeDays"}, {"lit": null}]}, {"gte": [{"prop": "maxAdvanceNoticeDays"}, {"coalesce": [{"prop": "minAdvanceNoticeDays"}, {"lit": 0}]}]}]}, {"lit": null}, {"lit": "maxAdvanceNoticeDays must be >= minAdvanceNoticeDays"}]}
           }
         },
         "x-openregister-lifecycle": {
