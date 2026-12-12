@@ -43,10 +43,11 @@ value model belongs to whoever owns the master.
 
 ## Requirements
 
-@e2e exclude superseded storage requirements: REQ-IPC-001/003/006/007's scenarios describe a shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so they are unreachable by any e2e test against this app. The surviving surface REQ-IPC-008 IS covered — `tests/e2e/spec-coverage/inventory.spec.ts` asserts both `/inventory/products` and `/inventory/product-attributes` resolve and render an index surface.
 
 
 ### REQ-IPC-001: The system SHALL store products as an OpenRegister-managed `Product` register
+
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
 
 The product master data MUST be declared as a register (per ADR-024) with the `Product` schema as the canonical entity. No custom PHP model, no custom database table, no parallel storage. The register is exposed through OpenRegister's generic CRUD HTTP surface; the app adds no per-app endpoint.
 
@@ -63,6 +64,8 @@ The product master data MUST be declared as a register (per ADR-024) with the `P
 - **THEN** no such classes or declarations SHALL exist.
 
 ### REQ-IPC-002: The `Product` schema SHALL declare a fixed minimum field set
+
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
 
 The `Product` schema MUST declare the following fields with the typing below. Additional fields MAY be added later (additive only).
 
@@ -103,6 +106,8 @@ OpenRegister's built-in fields (`id`, `uuid`, `version`, `createdAt`, `updatedAt
 
 ### REQ-IPC-003: The system SHALL store product attribute definitions as an OpenRegister-managed `ProductAttribute` register
 
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
+
 Attribute type definitions MUST be declared as a separate register with the `ProductAttribute` schema. Attributes are decoupled from products, allowing:
 
 - Reusable attribute definitions across organizations.
@@ -116,6 +121,8 @@ Attribute type definitions MUST be declared as a separate register with the `Pro
 - **THEN** the response MUST list `ProductAttribute` records (e.g. RAM (GB), Storage Type, etc.) with their category applicability.
 
 ### REQ-IPC-004: The `ProductAttribute` schema SHALL declare a fixed minimum field set
+
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
 
 The `ProductAttribute` schema MUST declare the following fields:
 
@@ -136,6 +143,8 @@ The `ProductAttribute` schema MUST declare the following fields:
 - **THEN** validation MUST pass.
 
 ### REQ-IPC-005: Multi-barcode support SHALL encode format and type information
+
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
 
 The `barcodes` JSON array field on `Product` MUST support multiple barcode entries, each with:
 
@@ -159,6 +168,8 @@ The `barcodes` JSON array field on `Product` MUST support multiple barcode entri
 
 ### REQ-IPC-006: The system SHALL ship ProductAttribute seed templates for common categories
 
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
+
 Five seed files under `lib/Settings/seeds/` MUST be shipped:
 
 - `product-attributes-office.json` — office supplies (toner, pens, paper) attributes
@@ -181,6 +192,8 @@ Each is a JSON array of `ProductAttribute` records, carries an `_meta` block ide
 - **THEN** the attributes (e.g. color, material, quantity per pack, brand) SHALL match those found in real office supply master data.
 
 ### REQ-IPC-007: The repair step SHALL seed ProductAttribute templates on first install, idempotently
+
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
 
 The app's repair step (or migration class) MUST extend `ConfigurationService::importFromApp()` to load selected `ProductAttribute` templates into the `ProductAttribute` register on first install. The seed operation MUST be idempotent: re-running the repair step MUST NOT duplicate seeded records.
 
@@ -240,6 +253,8 @@ SKU uniqueness (REQ-IPC-002) is scoped to `(organizationId, sku)` — different 
 - **THEN** only `org-A`'s `LAPTOP-001` MUST be returned; `org-B`'s version MUST be hidden.
 
 ### REQ-IPC-011: Product attributes (values) link to ProductAttribute definitions (Phase 2 deferred)
+
+@e2e exclude superseded storage requirement: describes the shillinq-local `Product` / `ProductAttribute` register that REQ-SPVP-004 removed, so no page of this app can show it
 
 The system SHALL satisfy this requirement: Product attributes (values) link to ProductAttribute definitions (Phase 2 deferred).
 

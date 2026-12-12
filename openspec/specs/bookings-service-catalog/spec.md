@@ -15,7 +15,6 @@ This specification defines the requirements for bookings service catalog in the 
 
 ## Requirements
 
-@e2e exclude pure backend/schema: service catalogue register — not browser-testable
 
 
 ### Requirement: REQ-SC-001: Service catalogue SHALL be declared as a single `Service` register, with no parallel app-local service table
@@ -36,6 +35,7 @@ calendar, and resource-allocation specs across the Nextcloud app ecosystem.
 - **THEN** exactly one `Service` register MUST exist.
 
 #### Scenario: No parallel service table in any app
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the Nextcloud codebase post-deployment
 - **WHEN** scanned for app-local PHP Mapper classes or database tables naming

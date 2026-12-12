@@ -15,7 +15,6 @@ IFRS 16 provides exemptions for short-term leases (≤12 months at commencement)
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: lease exemptions — not browser-testable
 
 
 ### REQ-LE-001: Entities SHALL elect portfolio-wide exemption policies

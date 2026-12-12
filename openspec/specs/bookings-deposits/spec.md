@@ -34,7 +34,6 @@ This spec defines the capability to collect partial or full deposits from custom
 
 ## Entities & Relationships
 
-@e2e exclude pure backend/schema: booking deposits register — not browser-testable
 
 
 ### 1. DepositPayment (new register)
@@ -108,6 +107,7 @@ New nested object:
 **Requirement:** DepositPayment records MUST NOT store payment card details, CVV, or authorization tokens. All sensitive payment data is handled by OpenConnector (PCI-certified).
 
 #### Scenario: Only opaque references stored
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** a booking confirmation request with payment method "credit card"
 - **WHEN** the system routes payment to OpenConnector
@@ -138,6 +138,7 @@ New nested object:
 **Requirement:** When a DepositPayment transitions to `authorized` state, an `ARInvoice` MUST be automatically created in Shillinq, linking back to the DepositPayment.
 
 #### Scenario: ARInvoice created on authorization
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** a DepositPayment with state=pending, orderId=ord-123, amount=7500 (€75)
 - **WHEN** a webhook event from Mollie confirms payment authorization
@@ -185,6 +186,7 @@ New nested object:
 - **Stripe `payment_intent.succeeded`**: `payment_intent` object contains `id`, amount, status
 
 #### Scenario: Idempotent webhook reconciliation
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** a DepositPayment with paymentIntentId=pi_XXXXX, state=pending
 - **WHEN** a Stripe webhook event {event_type: "payment_intent.succeeded", ...} arrives
@@ -196,6 +198,7 @@ New nested object:
 **Requirement:** A background job (T4 async worker) MUST poll OpenConnector for pending DepositPayments to ensure webhook loss doesn't cause indefinite `pending` state.
 
 #### Scenario: Polling fallback reconciles state
+@e2e exclude a background job, listener or scheduled run with no screen of its own
 
 - **GIVEN** a DepositPayment with state=pending, paymentIntentId=mollie_tr_12345
 - **AND** no webhook event has arrived for 5+ minutes
@@ -253,6 +256,7 @@ New nested object:
 **Requirement:** Payment failures MUST be logged with error code and message, visible in both DepositPayment record and operator UI.
 
 #### Scenario: Payment failure logging
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** a payment authorization attempt fails with error code insufficient_funds
 - **WHEN** the webhook (or polling job) receives the failure response

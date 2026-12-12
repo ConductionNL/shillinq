@@ -15,7 +15,6 @@ Over the life of a lease, modifications and remeasurement events occur: a lessee
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: lease reassessment — not browser-testable
 
 
 ### REQ-LR-001: A reassessment event records every modification and remeasurement
