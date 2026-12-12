@@ -123,10 +123,12 @@ final class ContractLifecycleFragmentTest extends TestCase {
 		self::assertArrayHasKey('x-openregister-calculations', $contract);
 		self::assertArrayHasKey('renewalDecisionDate', $contract['x-openregister-calculations']);
 		self::assertSame('date', $contract['x-openregister-calculations']['renewalDecisionDate']['type']);
+		self::assertTrue($contract['x-openregister-calculations']['renewalDecisionDate']['materialise']);
 		self::assertStringContainsString(
-			'noticePeriodDays',
-			$contract['x-openregister-calculations']['renewalDecisionDate']['expression']
+			'renewalTerms.noticePeriodDays',
+			(string)json_encode($contract['x-openregister-calculations']['renewalDecisionDate']['expression'])
 		);
+		self::assertArrayHasKey('renewalDecisionDate', $contract['properties']);
 	}//end testRenewalDecisionDateCalculation()
 
 	/**

@@ -373,8 +373,7 @@
           "renewalDecisionDate": {
             "materialise": true,
             "targetField": "renewalDecisionDate",
-            "type": "string",
-            "format": "date",
+            "type": "date",
             "expression": {
               "dateAdd": {
                 "date": {
