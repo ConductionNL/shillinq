@@ -5754,7 +5754,7 @@
                         {
                           "/": [
                             {
-                              "prop": "percentageComplete"
+                              "coalesce": [{"prop": "percentageComplete"}, {"lit": 0}]
                             },
                             {
                               "lit": 100
@@ -5788,7 +5788,7 @@
                                 {
                                   "/": [
                                     {
-                                      "prop": "costsIncurredToDate"
+                                      "coalesce": [{"prop": "costsIncurredToDate"}, {"lit": 0}]
                                     },
                                     {
                                       "prop": "totalEstimatedCosts"
@@ -5817,10 +5817,10 @@
             "expression": {
               "-": [
                 {
-                  "prop": "recognisedRevenue"
+                  "coalesce": [{"prop": "recognisedRevenue"}, {"lit": 0}]
                 },
                 {
-                  "prop": "billedRevenue"
+                  "coalesce": [{"prop": "billedRevenue"}, {"lit": 0}]
                 }
               ]
             }
