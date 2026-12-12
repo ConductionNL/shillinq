@@ -240,7 +240,7 @@
         "x-openregister-calculations": {
           "floatPrecisionAware": {
             "description": "Tag indicating the asset's depreciation calculations honour the Nextcloud System Settings Float Precision value. The DepreciationCalculator queries the setting at calculation time via SettingsService:getFloatPrecision; fallback is 2 decimal places (Dutch accounting standard).",
-            "expression": "true",
+            "expression": {"lit": true},
             "dependsOn": []
           },
           "yearsElapsed": {

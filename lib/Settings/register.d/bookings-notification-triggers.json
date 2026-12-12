@@ -448,7 +448,7 @@
             "description": "True for successful dispatches. Drives the admin monitor 'delivered today' counter."
           },
           "isPiiRecord": {
-            "expression": "true",
+            "expression": {"lit": true},
             "type": "boolean",
             "description": "Every NotificationDelivery contains recipient PII (email / phone). Marks the record for retention-window enforcement per AVG / GDPR and for masking in non-auditor list views."
           },

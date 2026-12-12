@@ -541,12 +541,12 @@
         "x-openregister-calculations": {
           "lineTotal": {
             "operation": "expression",
-            "expression": "round(quantityOrdered * unitPrice)",
+            "expression": {"round": [{"*": [{"prop": "quantityOrdered"}, {"prop": "unitPrice"}]}]},
             "target": "lineTotal"
           },
           "vatAmount": {
             "operation": "expression",
-            "expression": "round(lineTotal * vatRate / 10000)",
+            "expression": {"round": [{"/": [{"*": [{"prop": "lineTotal"}, {"prop": "vatRate"}]}, 10000]}]},
             "target": "vatAmount"
           }
         },

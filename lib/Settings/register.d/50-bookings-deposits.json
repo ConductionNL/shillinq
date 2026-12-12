@@ -338,7 +338,7 @@
           },
           "vatAmount": {
             "description": "VAT portion of the gross deposit amount, computed inclusive: amount - (amount / (1 + taxRate/100)).",
-            "expression": "round(amount - (amount / (1 + (taxRate / 100))))",
+            "expression": {"round": [{"-": [{"prop": "amount"}, {"/": [{"prop": "amount"}, {"+": [1, {"/": [{"prop": "taxRate"}, 100]}]}]}]}]},
             "dependsOn": [
               "amount",
               "taxRate"
@@ -346,7 +346,7 @@
           },
           "netAmount": {
             "description": "Net (ex-VAT) portion of the gross deposit amount.",
-            "expression": "round(amount / (1 + (taxRate / 100)))",
+            "expression": {"round": [{"/": [{"prop": "amount"}, {"+": [1, {"/": [{"prop": "taxRate"}, 100]}]}]}]},
             "dependsOn": [
               "amount",
               "taxRate"
