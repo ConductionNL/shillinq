@@ -24,10 +24,6 @@
  * `check:manifest-budget` / manifest diff review, not Playwright (design.md
  * §11, spec.md's own `@e2e exclude` scenarios).
  *
- * @e2e nav-six-clusters::top-level-entry-count-and-labels
- * @e2e nav-six-clusters::cluster-landing-pages-render
- * @e2e nav-six-clusters::preset-deep-links-resolve
- * @e2e nav-six-clusters::deleted-dialog-routes-gone
  * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-001
  * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-002
  * @spec openspec/changes/nav-six-clusters/specs/nav-clusters/spec.md#req-navc-003
@@ -85,11 +81,15 @@ const CLUSTERS = [
 	},
 ]
 
+// @e2e nav-clusters::the-full-e2e-spec-passes
 test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001..009)', () => {
 	test.beforeEach(async ({ page }) => {
 		page.setViewportSize({ width: 1600, height: 1200 })
 	})
 
+	// @e2e nav-clusters::the-rendered-menu-shows-exactly-7-top-level-entries
+	// @e2e nav-clusters::no-former-top-level-id-survives-as-a-top-level-entry
+	// @e2e nav-clusters::no-cluster-name-is-a-record-type-role-or-tool
 	test('the rendered top-level nav shows exactly 7 entries with the expected labels', async ({
 		page,
 	}) => {
@@ -143,6 +143,7 @@ test.describe('nav-six-clusters — Dashboard + 6 domain clusters (REQ-NAVC-001.
 	})
 
 	for (const cluster of CLUSTERS) {
+		// @e2e nav-clusters::a-cluster-landing-page-renders-its-cards
 		test(`${cluster.id} cluster landing page renders its card grid`, async ({
 			page,
 		}) => {
