@@ -129,7 +129,7 @@ describe('tax-vat-position-and-suppletie', () => {
 	})
 
 	it('puts Check fiscal year on the fiscal year page and groups corrections by fiscal year', () => {
-		const actions = page('FiscalYearDetail').config.actions
+		const actions = page('FiscalYearDetail').config.headerActions
 		expect(actions.find((a) => a.id === 'check-fiscal-year-vat').handler).toBe('checkVatFiscalYearCorrections')
 		expect(actionsJs).toContain('checkVatFiscalYearCorrections')
 		expect(routes).toContain("'url' => '/api/fiscal-years/{fiscalYearId}/vat-corrections/check', 'verb' => 'POST'")
@@ -207,7 +207,7 @@ describe('tax-vat-position-and-suppletie', () => {
 		expect(check.handler).toBe('checkVatReturnForCorrections')
 
 		const correction = page('BtwCorrectieDetail').config
-		expect(correction.actions.map((a) => a.handler)).toEqual([
+		expect(correction.headerActions.map((a) => a.handler)).toEqual([
 			'prepareSupplementaryReturn',
 			'downloadSupplementaryReturn',
 			'fileSupplementaryReturn',
