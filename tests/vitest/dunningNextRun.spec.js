@@ -58,6 +58,17 @@ vi.mock(
 // nextcloud-vue 2.259; the dispatch lookup never renders it, and its
 // stylesheet import cannot load outside a bundler.
 vi.mock('@nextcloud/vue/components/NcEmptyContent', () => ({ default: {} }))
+// CnPageRenderer imports CnActionButtons (NcButton/NcActionLink and their
+// stylesheets) and preloadWidgetRenderers since nextcloud-vue 2.312.0-dev.125;
+// the dispatch lookup never renders or preloads.
+vi.mock(
+	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnActionButtons/CnActionButtons.vue.js',
+	() => ({ default: {} }),
+)
+vi.mock(
+	'../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/preloadWidgetRenderers.js',
+	() => ({ pageWidgetDefs: () => [], preloadWidgetRenderers: () => Promise.resolve() }),
+)
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',
 	() => ({ default: {} }),
