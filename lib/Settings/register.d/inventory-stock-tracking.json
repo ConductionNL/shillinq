@@ -126,7 +126,7 @@
         },
         "x-openregister-calculations": {
           "quantityAvailable": {
-            "expression": "quantityOnHand - quantityReserved",
+            "expression": {"-": [{"prop": "quantityOnHand"}, {"prop": "quantityReserved"}]},
             "type": "number",
             "readOnly": true,
             "description": "quantityAvailable = quantityOnHand - quantityReserved. Computed at every retrieval (list, detail and aggregation paths): never stored. The expression is the declarative DSL form; the runtime evaluator falls back to PHP-level computation in InventoryStockService:computeAvailableQuantity when an aggregation or filter targets the field."
