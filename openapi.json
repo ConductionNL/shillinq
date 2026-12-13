@@ -2605,6 +2605,60 @@
                 }
             }
         },
+        "/audit/council-export": {
+            "get": {
+                "operationId": "council-export-index",
+                "summary": "A period's posted transactions for council members, personal details redacted",
+                "description": "The ledenraadpleging export of the rekenkamer audit pack: the posted GL transactions of one period with their lines, where free-text descriptions are replaced by a stable `sha256:` hash and sub-ledger references by `[REDACTED]`; amounts, account numbers, dates and the debit and credit totals per account stay as they are. An administration the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "compliance-export"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administrationId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id; without it, the caller's active administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/bado/controleprotocol/accountantsdossier": {
             "get": {
                 "operationId": "bado-controleprotocol-export-accountantsdossier",

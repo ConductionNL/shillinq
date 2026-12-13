@@ -189,6 +189,8 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Rekenkamer audit pack steekproef (REQ-REK-002): a reproducible sample of posted GL transactions.
             // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
             ['name' => 'transactionSample#index', 'url' => '/api/audit/sample', 'verb' => 'GET'],
+            // Rekenkamer audit pack ledenraadpleging export (REQ-REK-003): a period's posted transactions, personal details redacted.
+            ['name' => 'councilExport#index', 'url' => '/api/audit/council-export', 'verb' => 'GET'],
 
         // OSS (One-Stop-Shop, Tier 2): destination-country rate resolution + quarterly return generation.
             ['name' => 'oss#resolveRate', 'url' => '/api/oss/rate', 'verb' => 'GET'],
