@@ -6954,7 +6954,14 @@
         "retention ends within 90 days": "retention ends within 90 days",
         "Disposed documents": "Disposed documents",
         "No document is overdue for review.": "No document is overdue for review.",
-        "No document has been disposed of yet.": "No document has been disposed of yet."
+        "No document has been disposed of yet.": "No document has been disposed of yet.",
+        "Retention ends {retentionEndDate|date}": "Retention ends {retentionEndDate|date}",
+        "Review due {reviewDueDate|date}": "Review due {reviewDueDate|date}",
+        "Under review": "Under review",
+        "Retained": "Retained",
+        "Scheduled for deletion": "Scheduled for deletion",
+        "Deleted": "Deleted",
+        "No retention is recorded for this invoice.": "No retention is recorded for this invoice."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

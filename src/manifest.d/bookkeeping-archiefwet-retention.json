@@ -4,7 +4,7 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "bookkeeping-archiefwet-retention",
 		"adr": "ADR-037 modular manifest fragment",
-		"description": "List and detail pages for the three Archiefwet retention schemas the register carries (REQ-RET-016): RetentionPolicy, RetentionSchedule and DocumentRetention, under Reporting & Compliance next to 'Due for destruction'. The DocumentRetention list filters on status, policy, legal hold and review-due date (archived REQ-RET-010); a policy's page lists the document retentions under it. The Retention dashboard (REQ-RET-017, the archived REQ-RET-006) counts overdue reviews, active legal holds and documents whose retention ends within 30 and 90 days, and lists the overdue and the disposed documents. The retention card on a source document's own page (archived REQ-RET-013) is not built here."
+		"description": "List and detail pages for the three Archiefwet retention schemas the register carries (REQ-RET-016): RetentionPolicy, RetentionSchedule and DocumentRetention, under Reporting & Compliance next to 'Due for destruction'. The DocumentRetention list filters on status, policy, legal hold and review-due date (archived REQ-RET-010); a policy's page lists the document retentions under it. The Retention dashboard (REQ-RET-017, the archived REQ-RET-006) counts overdue reviews, active legal holds and documents whose retention ends within 30 and 90 days, and lists the overdue and the disposed documents. The retention card on a source document's own page (REQ-RET-013) is on the invoice, supplier invoice, receipt and journal entry pages in src/manifest.json."
 	},
 	"menu": [
 		{

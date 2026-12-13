@@ -9065,7 +9065,14 @@ OC.L10N.register(
         "retention ends within 90 days": "bewaartermijn eindigt binnen 90 dagen",
         "Disposed documents": "Vernietigde documenten",
         "No document is overdue for review.": "Geen document is achterstallig voor beoordeling.",
-        "No document has been disposed of yet.": "Er is nog geen document vernietigd."
+        "No document has been disposed of yet.": "Er is nog geen document vernietigd.",
+        "Retention ends {retentionEndDate|date}": "Bewaartermijn eindigt {retentionEndDate|date}",
+        "Review due {reviewDueDate|date}": "Beoordeling uiterlijk {reviewDueDate|date}",
+        "Under review": "In beoordeling",
+        "Retained": "Bewaard",
+        "Scheduled for deletion": "Gepland voor vernietiging",
+        "Deleted": "Vernietigd",
+        "No retention is recorded for this invoice.": "Voor deze factuur is geen bewaartermijn vastgelegd."
     },
     "nplurals=2; plural=(n != 1);"
 )
