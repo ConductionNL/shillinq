@@ -24,7 +24,6 @@ Geen enkele financiële entiteit mag zonder `administratie`-veld bestaan; querie
 respecteren altijd de actieve administratie-context.
 
 #### Scenario: User in context WERK-001 queries journaalposten
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een gebruiker met toegang tot administraties WERK-001 en BEHEER-001
 - **WHEN** deze in context WERK-001 een journaalpost-query doet (filter by
