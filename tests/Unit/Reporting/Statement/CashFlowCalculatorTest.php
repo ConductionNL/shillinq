@@ -238,6 +238,30 @@ class CashFlowCalculatorTest extends TestCase {
 	}
 
 	/**
+	 * A one-sided posting on the bank (cash in with no counter line) cannot be
+	 * explained by any section: the summary closes with a "Verschil" row of
+	 * that amount instead of hiding it.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexplainedCashMovementShowsAsADifferenceRow(): void {
+		$base = $this->seed();
+		$this->post('tx-one-sided', '2026-09-15', [['1000', 'debit', 500.0]]);
+
+		$statement = $this->calculator($base)->between(self::ADM, '2026-01-01', '2026-09-30');
+
+		self::assertSame(28500.0, $statement['totals']['cashChange']);
+		self::assertSame(500.0, $statement['totals']['difference']);
+		self::assertSame(
+			[
+				['label' => 'Mutatie liquide middelen', 'amount' => 28500.0],
+				['label' => 'Verschil', 'amount' => 500.0],
+			],
+			array_slice($statement['summary'], -2)
+		);
+	}
+
+	/**
 	 * A year-closing entry moves no cash: closing the result into equity
 	 * inside the period leaves operating and financing as they were.
 	 *
