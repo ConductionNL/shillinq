@@ -37,10 +37,10 @@
  * The step's outcome buttons and the step rows are matched on their English
  * and Dutch labels both, because this instance may render either.
  *
- * @e2e purchasing-approval-delegation::teamleider-approves-purchase-order
- * @e2e purchasing-approval-delegation::requester-refused-on-own-order
- * @e2e purchasing-approval-delegation::controller-approves-large-matched-invoice
- * @e2e purchasing-approval-delegation::hand-approval-to-colleague
+ * @e2e bookkeeping-purchase-order-3way::a-facility-manager-completes-the-approval-of-a-large-order
+ * @e2e bookkeeping-purchase-order-3way::the-requester-cannot-approve-their-own-order
+ * @e2e bookkeeping-purchase-order-3way::a-large-matched-invoice-waits-for-the-controller
+ * @e2e bookkeeping-purchase-order-3way::a-teamleider-hands-an-approval-to-a-colleague-before-leave
  * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md
  */
 
