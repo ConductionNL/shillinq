@@ -485,6 +485,13 @@ A `JournalEntry` line SHALL accept `costCenterCode`, `costCarrierCode` and `proj
 - THEN the ledger holds two gross lines with `costCenterCode` CC-100 and CC-200
 - AND the cost centre report shows 6,000.00 and 4,000.00
 
+#### Scenario: A bookkeeper books a line on cost centre CC-100
+
+- GIVEN a draft journal entry and an active cost centre CC-100 in the administration
+- WHEN a bookkeeper edits the entry, opens a line and chooses CC-100 in its Cost centre field
+- THEN the lines table shows CC-100 on that line, next to the Cost Carrier Code and Project columns
+- AND after Save the stored line carries `costCenterCode` CC-100
+
 ### Requirement: Posting refuses an unknown or inactive code (REQ-LJD-002)
 
 The journal entry post guard SHALL refuse the post when a line's code names no active `AnalyticalDimension` of the matching type in the entry's administration on the entry date, and SHALL name the line and the code in the refusal. Lines without codes SHALL post as before.
