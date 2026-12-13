@@ -231,6 +231,51 @@ final class PassThroughBillingTest extends TestCase {
 	}//end testAClaimBilledInTwoInvoicesIsMarkedInvoicedAfterTheSecond()
 
 	/**
+	 * A posted invoice of another administration never counts as billing an
+	 * item, even when the store hands it back despite the administration
+	 * filter: its item ids stay out of the billed set and the claim stays open.
+	 *
+	 * @return void
+	 */
+	public function testAnotherAdministrationsPostedInvoiceDoesNotCloseTheClaim(): void {
+		$this->store = new class (data: [
+			'ExpenseClaimEntry' => [
+				['id' => 'c-1', 'administrationId' => 'adm-1', 'state' => 'posted', 'receiptIds' => ['r-train', 'r-parking']],
+			],
+			'Receipt' => [
+				['id' => 'r-train', 'administrationId' => 'adm-1', 'claimId' => 'c-1', 'settlementMode' => 'pass-through'],
+				['id' => 'r-parking', 'administrationId' => 'adm-1', 'claimId' => 'c-1', 'settlementMode' => 'pass-through'],
+			],
+			'BillableInvoice' => [
+				['id' => 'inv-x', 'administrationId' => 'adm-2', 'status' => 'posted',
+					'expenseItemRefs' => [['schema' => 'Receipt', 'id' => 'r-train', 'claimId' => 'c-1']]],
+			],
+		]) extends InMemoryObjectServiceStub {
+			/**
+			 * A store that ignores the administration filter.
+			 *
+			 * @param array<string,mixed> $config        The query.
+			 * @param bool                $_rbac         Unused.
+			 * @param bool                $_multitenancy Unused.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				unset($config['filters']['administrationId']);
+				return parent::findAll(config: $config, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}
+		};
+		$this->transitions->expects(self::never())->method('run');
+
+		$marked = $this->billing()->markBilledClaims(
+			invoice: ['id' => 'inv-2', 'administrationId' => 'adm-1', 'status' => 'posted',
+				'expenseItemRefs' => [['schema' => 'Receipt', 'id' => 'r-parking', 'claimId' => 'c-1']]]
+		);
+
+		self::assertSame([], $marked);
+	}//end testAnotherAdministrationsPostedInvoiceDoesNotCloseTheClaim()
+
+	/**
 	 * A draft invoice holding the other item does not count as billed.
 	 *
 	 * @return void
