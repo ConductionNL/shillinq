@@ -21,7 +21,8 @@ GL accounts, and any producer of `VATAuditRecord` rows) are left out.
 ### Requirement: ServiceCategoryOverride exception register (REQ-VAT-002bis)
 
 The register SHALL declare a `ServiceCategoryOverride` schema for per-administration
-exceptions to the default matrix (product: 0, 6, 21; service: 0, 9, 21; exempt: 0). Its
+exceptions to the default matrix (product: 0, 9, 21; service: 0, 9, 21; exempt: 0; the
+Dutch rates: 21% general, 9% reduced since 1 January 2019, 0%). Its
 required fields are `administrationId`, `serviceCategory` (`product`, `service`,
 `exempt`), `vatRate` (21, 9, 6, 0), `reason`, `createdAt` (date-time) and `createdBy`.
 Only `shillinq_admin` and `shillinq_controller` MAY create an override; admins, auditors,
