@@ -33,9 +33,9 @@
  *   - A fresh import ships day-one, P&L-shaped LedgerGroup data
  *   - A manually entered budget line persists its 12 monthly amounts
  *
- * @e2e budget-core-schema::budgets-nav-group-reachable
- * @e2e budget-core-schema::ledger-group-seeded-on-import
- * @e2e budget-core-schema::budget-line-monthly-columns-editable
+ * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
+ * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
+ * @e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
  *
  * Fixtures (30 Nov 2026 live pass): every index here is scoped to the
  * active administration (`AdministrationScopedIndex.vue`, REQ-LMA-002), and
@@ -168,7 +168,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 *
 	 * The `Budgets` top-level group (`src/manifest.d/budget-core-schema.json`)
 	 * is relocated into the Cluster-4 `Banking & Cashflow` group via
@@ -212,7 +212,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 */
 	test('AnnualBudgets index resolves and its row navigates to a working detail page', async ({
 		page,
@@ -233,7 +233,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 */
 	test('LedgerGroups index resolves and its row navigates to a working detail page', async ({
 		page,
@@ -254,7 +254,7 @@ test.describe('budget-core-schema — Budgets nav group + index pages (REQ-BCS-0
 	})
 
 	/**
-	 * @e2e budget-core-schema::budgets-nav-group-reachable
+	 * @e2e budget-core-schema::the-budgets-navigation-group-and-its-pages-are-reachable
 	 */
 	test('BudgetLines index resolves', async ({ page }) => {
 		await gotoRoute(page, BUDGET_LINES_ROUTE)
@@ -270,7 +270,7 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	})
 
 	/**
-	 * @e2e budget-core-schema::ledger-group-seeded-on-import
+	 * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
 	 *
 	 * design.md §3c: the seed is P&L-shaped (sourced from `rj270-pl.json`),
 	 * shipped in the `template` administration. Read through the objects API,
@@ -295,7 +295,7 @@ test.describe('budget-core-schema — LedgerGroup seeded data (REQ-BCS-005)', ()
 	})
 
 	/**
-	 * @e2e budget-core-schema::ledger-group-seeded-on-import
+	 * @e2e budget-core-schema::a-fresh-import-ships-day-one-pl-shaped-ledgergroup-data
 	 *
 	 * REQ-BCS-004 scenario: a nested LedgerGroup is reachable from its
 	 * parent's detail page through the `children` relatedCollection
@@ -330,7 +330,7 @@ test.describe('budget-core-schema — BudgetLine 12 monthly columns (REQ-BCS-007
 	})
 
 	/**
-	 * @e2e budget-core-schema::budget-line-monthly-columns-editable
+	 * @e2e budget-core-schema::a-manually-entered-budget-line-persists-its-12-monthly-amounts
 	 *
 	 * REQ-BCS-007 scenario: an operator creates a BudgetLine on the fixture
 	 * budget and ledger group, enters a value for each of the 12 monthly

@@ -41,10 +41,10 @@
  * `ChartOfAccountsDetail`, which DOES exist and DOES carry this change's
  * own chart today.
  *
- * @e2e budget-charts::grid-row-trend-toggle-renders-chart
- * @e2e budget-charts::account-detail-chart-renders
- * @e2e budget-charts::cumulative-toggle-changes-rendering
- * @e2e budget-charts::unprojectable-renders-as-text-not-zero
+ * @e2e budget-charts::opening-a-verzamelpost-rows-chart-reveals-a-three-series-chart-inline
+ * @e2e budget-charts::the-account-detail-page-renders-its-own-trend-chart
+ * @e2e budget-charts::the-cumulative-toggle-changes-rendered-values-for-a-flow-account
+ * @e2e budget-charts::an-unprojectable-month-shows-explicit-text-not-a-zero-value
  *
  * The axe pass of tasks.md (design.md §9) runs over both consuming pages with
  * the chart open: the account detail's Trend tab and, once BudgetGrid ships,
@@ -173,7 +173,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::account-detail-chart-renders
+	 * @e2e budget-charts::the-account-detail-page-renders-its-own-trend-chart
 	 */
 	test('ChartOfAccountsDetail renders the Trend chart with all three series labelled', async ({
 		page,
@@ -192,7 +192,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::unprojectable-renders-as-text-not-zero
+	 * @e2e budget-charts::an-unprojectable-month-shows-explicit-text-not-a-zero-value
 	 */
 	test('an unprojectable month reads "Cannot project yet" in the data table, never blank or €0', async ({
 		page,
@@ -223,7 +223,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::cumulative-toggle-changes-rendering
+	 * @e2e budget-charts::the-cumulative-toggle-changes-rendered-values-for-a-flow-account
 	 */
 	test('the Cumulative toggle changes the rendered data-table values for a flow account', async ({
 		page,
@@ -253,7 +253,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::grid-row-trend-toggle-renders-chart
+	 * @e2e budget-charts::opening-a-verzamelpost-rows-chart-reveals-a-three-series-chart-inline
 	 *
 	 * See the file-header note: `budget-grid-view`'s `BudgetGrid` page has
 	 * not landed in this worktree — `gotoRouteOrSkip()` skips honestly
