@@ -45,9 +45,9 @@
  *   - A contract-linked recurring cost derives a source: "contract" line
  *   - The derivation detail page lists the contributing recurring cost(s)
  *
- * @e2e budget-known-costs::recurring-cost-derives-budget-line
- * @e2e budget-known-costs::contract-linked-cost-tags-source-contract
- * @e2e budget-known-costs::derivation-audit-trail-visible
+ * @e2e budget-known-costs::a-recurring-cost-with-no-contract-is-a-valid-budgetable-row
+ * @e2e budget-known-costs::a-recurring-cost-tagged-to-a-contract-is-distinguishable-from-one-that-is-not
+ * @e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
  *
  * NOT EXECUTED as part of this change's own implementation pass (per the
  * implementer's brief) — written against the confirmed generic-renderer
@@ -153,7 +153,7 @@ test.describe('budget-known-costs — recurring cost derives a BudgetLine (REQ-B
 	})
 
 	/**
-	 * @e2e budget-known-costs::recurring-cost-derives-budget-line
+	 * @e2e budget-known-costs::a-recurring-cost-with-no-contract-is-a-valid-budgetable-row
 	 *
 	 * After a `CashflowRecurring` row with no `contractReference` has been
 	 * expanded by a `KnownCostBudgetWriter` run, the `BudgetLines` index
@@ -191,7 +191,7 @@ test.describe('budget-known-costs — contract-linked cost tags source: "contrac
 	})
 
 	/**
-	 * @e2e budget-known-costs::contract-linked-cost-tags-source-contract
+	 * @e2e budget-known-costs::a-recurring-cost-tagged-to-a-contract-is-distinguishable-from-one-that-is-not
 	 *
 	 * A `CashflowRecurring` row with `contractReference` set derives a
 	 * `BudgetLine` with `source: "contract"`, distinguishable from the
@@ -228,7 +228,7 @@ test.describe('budget-known-costs — derivation audit trail (REQ-BKC-009)', () 
 	})
 
 	/**
-	 * @e2e budget-known-costs::derivation-audit-trail-visible
+	 * @e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
 	 *
 	 * The `BudgetLineDerivations` index is reachable from the `Budgets` nav
 	 * group's leaves, and a derivation's detail page lists its contributing
@@ -266,7 +266,7 @@ test.describe('budget-known-costs — derivation audit trail (REQ-BKC-009)', () 
 	})
 
 	/**
-	 * @e2e budget-known-costs::derivation-audit-trail-visible
+	 * @e2e budget-known-costs::an-operator-can-trace-a-derived-budget-line-back-to-its-source-recurring-costs
 	 *
 	 * The `Derivations` leaf this change adds to the `Budgets` group is
 	 * reachable from the navigation, alongside `budget-core-schema`'s own

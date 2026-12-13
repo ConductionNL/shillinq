@@ -35,10 +35,9 @@
  *   - Promoting a new default demotes the previous one in the same action
  *   - The modifier CRUD pages are reachable and a LEDGER_AMOUNT_DELTA can be created
  *
- * @e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
- * @e2e budget-scenarios::promote-to-default-demotes-previous-default
- * @e2e budget-scenarios::modifier-crud-reachable
- * @e2e budget-scenarios::grid-scenario-selector
+ * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
+ * @e2e budget-scenarios::promoting-a-new-default-demotes-the-previous-one-in-the-same-action
+ * @e2e budget-scenarios::choosing-a-scenario-swaps-the-budget-column
  *
  * `BudgetScenario` and `BudgetScenarioModifier` ship with NO seed data
  * (design.md ships only the one `LedgerGroup` anchor row, RULING 1), so the
@@ -404,7 +403,7 @@ test.describe('budget-scenarios — Budgets nav group leaves (REQ-BSC-008)', () 
 	})
 
 	/**
-	 * @e2e budget-scenarios::modifier-crud-reachable
+	 * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 	 *
 	 * The `Budgets` group (relocated into Cluster-4 `Banking & Cashflow`,
 	 * `budget-core-schema.json`'s own `_meta_note`) gains three new leaves
@@ -469,7 +468,7 @@ test.describe('budget-scenarios — modifier CRUD reachable (REQ-BSC-008, REQ-BS
 	})
 
 	/**
-	 * @e2e budget-scenarios::modifier-crud-reachable
+	 * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 	 */
 	test('BudgetScenarios index resolves', async ({ page }) => {
 		await gotoRoute(page, SCENARIOS_ROUTE)
@@ -479,7 +478,7 @@ test.describe('budget-scenarios — modifier CRUD reachable (REQ-BSC-008, REQ-BS
 	})
 
 	/**
-	 * @e2e budget-scenarios::modifier-crud-reachable
+	 * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 	 */
 	test('BudgetScenarioModifiers index resolves', async ({ page }) => {
 		await gotoRoute(page, SCENARIO_MODIFIERS_ROUTE)
@@ -489,7 +488,7 @@ test.describe('budget-scenarios — modifier CRUD reachable (REQ-BSC-008, REQ-BS
 	})
 
 	/**
-	 * @e2e budget-scenarios::modifier-crud-reachable
+	 * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 	 *
 	 * REQ-BSC-003/REQ-BSC-009 scenario: an operator creates a
 	 * `LEDGER_AMOUNT_DELTA` modifier targeting the ONE balance-sheet
@@ -696,7 +695,7 @@ test.describe('budget-scenarios — promote to default demotes the previous one 
 	})
 
 	/**
-	 * @e2e budget-scenarios::promote-to-default-demotes-previous-default
+	 * @e2e budget-scenarios::promoting-a-new-default-demotes-the-previous-one-in-the-same-action
 	 *
 	 * design.md §3a: atomic demotion, not rejection.
 	 *
@@ -815,7 +814,7 @@ test.describe('budget-scenarios — scenario comparison page (REQ-BSC-005, REQ-B
 	})
 
 	/**
-	 * @e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
+	 * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 	 *
 	 * The standalone `BudgetScenarioComparison` page (no `:id` route segment
 	 * — design.md §9 / this change's own `_note`) resolves as a plain
@@ -838,7 +837,7 @@ test.describe('budget-scenarios — scenario comparison page (REQ-BSC-005, REQ-B
 	})
 
 	/**
-	 * @e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
+	 * @e2e budget-scenarios::an-operator-can-create-a-scenario-add-a-modifier-and-view-the-comparison
 	 *
 	 * REQ-BSC-005 scenario: for a scenario carrying at least one modifier,
 	 * the comparison table renders base AND scenario rows (values may
@@ -891,7 +890,7 @@ test.describe('budget-scenarios — scenario selector on the budget grid (REQ-BS
 	 * Q-shillinq-1: choosing a scenario re-reads the grid with that
 	 * scenarioId and shows the "Scenario: X" label; "Base budget" drops it.
 	 *
-	 * @e2e budget-scenarios::grid-scenario-selector
+	 * @e2e budget-scenarios::choosing-a-scenario-swaps-the-budget-column
 	 */
 	test('choosing a scenario swaps the budget column and shows its label', async ({
 		page,
