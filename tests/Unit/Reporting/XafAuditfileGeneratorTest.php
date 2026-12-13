@@ -323,10 +323,38 @@ final class XafAuditfileGeneratorTest extends TestCase {
 	public function testDraftTransactionsAreLeftOut(): void {
 		$fixture = $this->fixture();
 		$fixture['GLTransaction'] = [
-			['id' => 't1', 'transactionNumber' => '2026-0001', 'postingDate' => '2026-03-01', 'description' => 'Sale', 'state' => 'posted', 'administrationId' => 'WERK-001'],
-			['id' => 't3', 'transactionNumber' => '2026-0003', 'postingDate' => '2026-03-03', 'description' => 'Unbooked draft', 'state' => 'draft', 'administrationId' => 'WERK-001'],
-			['id' => 't4', 'transactionNumber' => '2026-0004', 'postingDate' => '2026-03-04', 'description' => 'Reversed sale', 'state' => 'reversed', 'administrationId' => 'WERK-001'],
-			['id' => 't5', 'transactionNumber' => '2026-0005', 'postingDate' => '2026-03-05', 'description' => 'Reversal of 2026-0004', 'state' => 'posted', 'administrationId' => 'WERK-001'],
+			[
+				'id' => 't1',
+				'transactionNumber' => '2026-0001',
+				'postingDate' => '2026-03-01',
+				'description' => 'Sale',
+				'state' => 'posted',
+				'administrationId' => 'WERK-001',
+			],
+			[
+				'id' => 't3',
+				'transactionNumber' => '2026-0003',
+				'postingDate' => '2026-03-03',
+				'description' => 'Unbooked draft',
+				'state' => 'draft',
+				'administrationId' => 'WERK-001',
+			],
+			[
+				'id' => 't4',
+				'transactionNumber' => '2026-0004',
+				'postingDate' => '2026-03-04',
+				'description' => 'Reversed sale',
+				'state' => 'reversed',
+				'administrationId' => 'WERK-001',
+			],
+			[
+				'id' => 't5',
+				'transactionNumber' => '2026-0005',
+				'postingDate' => '2026-03-05',
+				'description' => 'Reversal of 2026-0004',
+				'state' => 'posted',
+				'administrationId' => 'WERK-001',
+			],
 		];
 		$fixture['GLLine'][] = ['transactionId' => 't3', 'accountNumber' => '1300', 'amount' => 77.00, 'side' => 'debit', 'lineNumber' => '1'];
 

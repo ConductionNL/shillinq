@@ -153,7 +153,8 @@ final class XafAuditfileGenerator implements ReportGeneratorInterface, XafAuditf
 			$data[$key] = $this->scopeToAdministration($this->loadAll($schema, $this->administrationFilter($context)), $administrationId);
 		}
 
-		$transactions = $this->bookedOnly(rows: $this->scopeToAdministration($this->loadAll('GLTransaction', $this->lineFilters($context)), $administrationId));
+		$transactions = $this->scopeToAdministration($this->loadAll('GLTransaction', $this->lineFilters($context)), $administrationId);
+		$transactions = $this->bookedOnly(rows: $transactions);
 		$lines = $this->loadAll('GLLine', $this->lineFilters($context));
 		$data['entries'] = $this->transactionEntries(transactions: $transactions, lines: $lines);
 
