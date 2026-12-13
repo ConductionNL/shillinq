@@ -9127,7 +9127,14 @@
         "retention ends within 90 days": "bewaartermijn eindigt binnen 90 dagen",
         "Disposed documents": "Vernietigde documenten",
         "No document is overdue for review.": "Geen document is achterstallig voor beoordeling.",
-        "No document has been disposed of yet.": "Er is nog geen document vernietigd."
+        "No document has been disposed of yet.": "Er is nog geen document vernietigd.",
+        "FK to the OR Mapping record that resolves each FinancialStatement line to its NL-taxonomie concept. Set by the annual accounts builder; a VAT return instance maps its rubrieken in code and carries none, so not required.": "Verwijzing naar het OR-mappingrecord dat elke regel van de FinancialStatement aan het bijbehorende concept uit de NL-taxonomie koppelt. Wordt gezet door de jaarrekeningbouwer; een btw-aangifte-instantie koppelt haar rubrieken in code en heeft er geen, dus niet verplicht.",
+        "FK to the posted FinancialStatement (T3) record this XBRL instance derives from. Set by the annual accounts builder; empty on a VAT return instance, which names its return in sourceReturnId instead, so not required.": "Verwijzing naar het geboekte FinancialStatement-record (T3) waaruit deze XBRL-instantie is afgeleid. Wordt gezet door de jaarrekeningbouwer; leeg bij een btw-aangifte-instantie, die haar aangifte in sourceReturnId noemt, dus niet verplicht.",
+        "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save.": "Levenscyclusstatus, die alleen verandert via de overgangen van x-openregister-lifecycle. Hier gedeclareerd omdat OpenRegister alleen gedeclareerde eigenschappen bewaart: zonder deze declaratie ging de status bij het opslaan verloren.",
+        "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.": "Datum waarop het besluit over verlenging of beëindiging uiterlijk genomen moet zijn: endDate min renewalTerms.noticePeriodDays (zonder opzegtermijn endDate zelf). Wordt berekend bij het opslaan; leeg bij een contract voor onbepaalde tijd.",
+        "Renewal Decision Date": "Uiterste besluitdatum verlenging",
+        "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.": "Het portaalsubject van de inwoner of het bedrijf wiens aanvraag dit legesverzoek opleverde, overgenomen van het object waarover het gaat. Het inwoners- en ondernemersportaal tonen en betalen een verzoek op basis hiervan, zoals ze de zaak op dezelfde waarde tonen.",
+        "Portal subject": "Portaalsubject"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

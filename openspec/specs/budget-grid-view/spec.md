@@ -171,10 +171,6 @@ granularity" fallback exists.
 - **THEN** it shows the budget amount, not an actual amount, even though
   the period's calendar span may already be in the past relative to today
 
-@e2e exclude past/present boundary rule verified against seed state, not
-today's date — covered by `budget-grid-view::past-column-shows-actuals-and-deviation`'s
-own negative case in the same Playwright spec
-
 #### Scenario: A month contained within a closed quarterly `FiscalPeriod` shows actuals for exactly that month, not the quarter
 
 - **GIVEN** an administration whose only `FiscalPeriod` for Q1 2026 is

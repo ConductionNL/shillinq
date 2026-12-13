@@ -71,6 +71,7 @@ use OCA\Shillinq\Kernel\Contracts\ComplianceExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\TokenConfirmationRunnerInterface;
+use OCA\Shillinq\Kernel\Contracts\TransactionSampleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConflictDetectionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContactCustomerResolverInterface;
@@ -432,6 +433,7 @@ final class ContractRegistrar {
 		ComplianceServiceInterface::class => ComplianceService::class,
 		ConfirmationTokenServiceInterface::class => ConfirmationTokenService::class,
 		TokenConfirmationRunnerInterface::class => TokenConfirmationRunner::class,
+		TransactionSampleServiceInterface::class => TransactionSampleService::class,
 		ConflictDetectionServiceInterface::class => ConflictDetectionService::class,
 		ConnectionReportServiceInterface::class => ConnectionReportService::class,
 		ContactCustomerResolverInterface::class => ContactCustomerResolver::class,

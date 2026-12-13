@@ -2533,6 +2533,78 @@
                 }
             }
         },
+        "/audit/sample": {
+            "get": {
+                "operationId": "transaction-sample-index",
+                "summary": "A reproducible sample of posted GL transactions",
+                "description": "The steekproef of the rekenkamer audit pack: the posted GL transactions of one period ranked by the SHA-256 of the seed and their id, the lowest `sampleSize` returned in order with their position, number, posting date, description, journal entry and lines, plus the population size and a seed hash. The same seed over the same postings draws the same sample. An administration the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "compliance-export"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sampleSize",
+                        "in": "query",
+                        "required": true,
+                        "description": "How many transactions to draw, 1 to 500.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "seed",
+                        "in": "query",
+                        "required": true,
+                        "description": "The seed, 1 to 128 characters; the same seed draws the same sample.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administrationId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id; without it, the caller's active administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
         "/bado/controleprotocol/accountantsdossier": {
             "get": {
                 "operationId": "bado-controleprotocol-export-accountantsdossier",

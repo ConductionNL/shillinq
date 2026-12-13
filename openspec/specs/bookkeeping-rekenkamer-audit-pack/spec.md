@@ -334,6 +334,46 @@ per ADR-022. Any PR introducing these patterns MUST be rejected at code review.
 - **WHEN** the code reviewer runs `scripts/run-hydra-gates.sh`
 - **THEN** the gate MUST fail with a message citing ADR-022 and this REQ.
 
+### Requirement: An auditor draws a reproducible sample of posted transactions (REQ-REK-002)
+
+`GET /api/audit/sample` with `periodId`, `sampleSize` (1 to 500) and `seed` (1 to 128 characters),
+and optionally `administrationId` (else the caller's active administration), SHALL return a sample
+of the `GLTransaction` records of that administration and period whose state is `posted`. Each
+posted transaction SHALL be ranked by the SHA-256 of the seed and its id, and the `sampleSize`
+lowest ranks SHALL be returned in rank order with their position, transaction number, posting date,
+description, journal entry and lines, so the same seed over the same postings SHALL return the same
+transactions in the same order, and a posting added later SHALL NOT reorder the transactions ranked
+ahead of it. The answer SHALL carry the population size and a `seedHash` over period,
+administration, sample size and seed, so a working paper can name the draw it was made from. A
+caller who may not read the administration SHALL get 404, a missing or malformed parameter 400,
+an anonymous caller 401. The archived design's `steekproef` aggregation
+(`register.d/add-shillinq-rekenkamer-audit-pack.json`) asks OpenRegister for a `deterministic-sample`
+operation it does not have; this endpoint is the fallback its `adimensionalNote` names.
+
+#### Scenario: The same seed draws the same sample
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** 1500 posted GL transactions in period 2025 Q1 of an administration the auditor may read
+- **WHEN** the auditor asks twice for a sample of 25 with seed `audit-2025-q1`
+- **THEN** both answers SHALL list the same 25 transactions in the same order, numbered 1 to 25, with population 1500
+
+#### Scenario: Another seed draws another sample
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** the same 1500 posted transactions
+- **WHEN** the auditor asks for 25 with seed `audit-2025-q2`
+- **THEN** the sample SHALL differ from the one drawn with `audit-2025-q1`
+
+#### Scenario: Drafts and other periods are not sampled
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** a draft and a reversed transaction in period 2025 Q1, and a posted one in 2025 Q2
+- **WHEN** the auditor asks for a sample of period 2025 Q1
+- **THEN** none of those three SHALL be in the population or the sample
+
+#### Scenario: Another administration's books stay closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** an administration the auditor may not read
+- **WHEN** the auditor asks for a sample of it
+- **THEN** the answer SHALL be 404, the same as for an administration that does not exist
+
 ## Verification
 
 `openspec validate` must exit clean on the change folder.
