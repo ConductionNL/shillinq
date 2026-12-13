@@ -19344,12 +19344,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/aansluitingen/{aansluitingId}/compute as admin answers 400\", function () {",
+									"// The path id binds to compute(string $aansluitingId); without period_id the controller refuses.",
+									"pm.test(\"POST /api/aansluitingen/{aansluitingId}/compute as admin without period_id answers 400\", function () {",
 									"    pm.response.to.have.status(400);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the refusal is the controller's JSON naming period_id\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.eql({ error: 'period_id is required' });",
 									"});"
 								]
 							}
@@ -19409,7 +19410,7 @@
 						},
 						"body": {
 							"mode": "raw",
-							"raw": "{}"
+							"raw": "{\"period_id\": \"2026-Q2\"}"
 						}
 					},
 					"event": [
@@ -19418,12 +19419,13 @@
 							"script": {
 								"type": "text/javascript",
 								"exec": [
-									"pm.test(\"POST /api/aansluitingen/{aansluitingId}/compute as non-admin answers 400\", function () {",
-									"    pm.response.to.have.status(400);",
+									"// A definition the caller cannot see (here: does not exist) answers 404, never a computed result.",
+									"pm.test(\"POST /api/aansluitingen/{aansluitingId}/compute as non-admin on an unknown definition answers 404\", function () {",
+									"    pm.response.to.have.status(404);",
 									"});",
-									"pm.test(\"the body has the recorded shape\", function () {",
-									"    if (pm.response.code !== 400) { return; }",
-									"    pm.expect((pm.response.headers.get('Content-Type') || '').split(';')[0].trim().toLowerCase()).to.eql(\"text/html\");",
+									"pm.test(\"the 404 carries no result\", function () {",
+									"    const b = pm.response.json();",
+									"    pm.expect(b).to.eql({ error: 'Not found' });",
 									"});"
 								]
 							}
