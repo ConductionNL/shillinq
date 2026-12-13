@@ -2657,6 +2657,7 @@
         "Series": "Series",
         "Service": "Service",
         "Service Catalogue": "Service Catalogue",
+        "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.": "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.",
         "Service Category": "Service Category",
         "Service Code": "Service Code",
         "Service Cost": "Service Cost",

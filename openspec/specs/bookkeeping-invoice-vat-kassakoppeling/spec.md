@@ -11,12 +11,23 @@ exceptions to the service-category / VAT-rate matrix, the mapping from VAT rate 
 GL liability account, and the VAT-by-period pages bookkeepers use to cross-check a period
 before filing. Synced from the archived change `2026-06-14-bookings-nl-btw-invoice`; only
 what the register, the manifest and the code carry today is written here. Requirements of
-that change that are not built (per-line `serviceCategory` on invoice lines, the issue
-precondition wired into the ARInvoice lifecycle, the VAT accrual GL posting at issue, the
-settlement-period binding, banker's rounding at issue, the installer seed of the default
+that change that are not built (the issue precondition wired into the ARInvoice
+lifecycle, the VAT accrual GL posting at issue, the settlement-period binding, banker's rounding at issue, the installer seed of the default
 GL accounts, and any producer of `VATAuditRecord` rows) are left out.
 
 ## Requirements
+
+### Requirement: An invoice line carries its service category (REQ-VAT-001)
+
+`InvoiceLine` SHALL carry `serviceCategory`, one of `product`, `service` and `exempt`,
+defaulting to `product`. It decides which VAT rates the line may carry under the default
+matrix of REQ-VAT-002bis.
+
+#### Scenario: A line without a category is a product line
+
+- GIVEN an invoice line created without `serviceCategory`
+- WHEN it is read
+- THEN its `serviceCategory` is `product`
 
 ### Requirement: ServiceCategoryOverride exception register (REQ-VAT-002bis)
 
