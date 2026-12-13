@@ -9112,7 +9112,10 @@
         "Run the checks and file the return. A failing check or a missing filing connection is named and the return stays a draft.": "Voer de controles uit en dien de aangifte in. Een mislukte controle of een ontbrekende indienverbinding wordt genoemd en de aangifte blijft een concept.",
         "Make the submitted return a draft again and rebuild its lines from the books.": "Maak de ingediende aangifte weer een concept en bouw de regels opnieuw op uit de boekhouding.",
         "Record that the Belastingdienst confirmed receipt.": "Leg vast dat de Belastingdienst de ontvangst heeft bevestigd.",
-        "Make the confirmed return final; it can no longer be changed.": "Maak de bevestigde aangifte definitief; daarna kan zij niet meer worden gewijzigd."
+        "Make the confirmed return final; it can no longer be changed.": "Maak de bevestigde aangifte definitief; daarna kan zij niet meer worden gewijzigd.",
+        "Retention policies": "Bewaarbeleid",
+        "Document retention": "Bewaring van documenten",
+        "Retention schedules": "Bewaarschema's"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
