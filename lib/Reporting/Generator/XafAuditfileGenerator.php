@@ -27,7 +27,10 @@
  *  - `generalLedger`        ← `Account` (the RGS-coded chart of accounts);
  *  - `customersSuppliers`   ← `CustomerMaster` (AR, custSupTp `C`) + `Payee`
  *                             (AP, custSupTp `S`);
- *  - `transactions`         ← `GLTransaction` + their `GLLine` children.
+ *  - `transactions`         ← `GLTransaction` + their `GLLine` children; a
+ *                             `draft` transaction was never booked and is left
+ *                             out, `posted` and `reversed` ones (and the
+ *                             compensating posting of a reversal) stay in.
  *
  * Every source query is scoped strictly to the context `administrationId`
  * (belt-and-suspenders: both the OpenRegister filter AND an in-PHP guard), and
@@ -150,7 +153,7 @@ final class XafAuditfileGenerator implements ReportGeneratorInterface, XafAuditf
 			$data[$key] = $this->scopeToAdministration($this->loadAll($schema, $this->administrationFilter($context)), $administrationId);
 		}
 
-		$transactions = $this->scopeToAdministration($this->loadAll('GLTransaction', $this->lineFilters($context)), $administrationId);
+		$transactions = $this->bookedOnly(rows: $this->scopeToAdministration($this->loadAll('GLTransaction', $this->lineFilters($context)), $administrationId));
 		$lines = $this->loadAll('GLLine', $this->lineFilters($context));
 		$data['entries'] = $this->transactionEntries(transactions: $transactions, lines: $lines);
 
@@ -471,6 +474,25 @@ final class XafAuditfileGenerator implements ReportGeneratorInterface, XafAuditf
 
 		return $out;
 	}//end scopeToAdministration()
+
+	/**
+	 * Drop the transactions that were never booked: an auditfile (the former
+	 * NIVRA-bestand) lists the ledger, and a `draft` is not in it. A `reversed`
+	 * transaction stays, beside its compensating posting, so the file still
+	 * reconciles; a row without a state is kept (older fixtures and imports).
+	 *
+	 * @param array<int, array<string,mixed>> $rows The in-scope transactions.
+	 *
+	 * @return array<int, array<string,mixed>>
+	 */
+	private function bookedOnly(array $rows): array {
+		return array_values(
+			array_filter(
+				$rows,
+				static fn (array $row): bool => (string)($row['state'] ?? '') !== 'draft'
+			)
+		);
+	}//end bookedOnly()
 
 	/**
 	 * Resolve the GLLine children for a transaction by id or transactionNumber.
