@@ -24,8 +24,6 @@ refetched collection cache (last-used params, current page preserved).
 
 #### Scenario: Budget BBV mapping index refreshes when a mapping changes elsewhere
 
-@e2e exclude Push-transport timing is not deterministically observable in e2e; the subscribe/unsubscribe lifecycle is covered by the shared library's unit tests and the page itself by the existing waterschappen-bbv e2e flows.
-
 - **GIVEN** the budget BBV mapping index is open and subscribed to the `budgetBBVMapping` collection
 - **WHEN** a mapping object is created, updated or deleted by another session
 - **THEN** the liveUpdatesPlugin refetches the collection with the last-used params and the table re-renders the fresh rows and pagination without a manual reload

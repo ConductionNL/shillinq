@@ -116,7 +116,6 @@ REQ-YEC-003). The next-year `FiscalYear` record MUST be auto-created
 in state `open` if it does not yet exist.
 
 #### Scenario: Opening-balance journal carries only balance-sheet accounts
-@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** fiscal year `2026` closing with assets €500,000,
   liabilities €200,000, equity €300,000

@@ -294,14 +294,12 @@ the same `Account.taskField` when a ledger line carries none.
 - GIVEN account 8300 with task field 8.3
 - WHEN a fee schedule with revenue account 8300 is saved
 - THEN the schedule's task field reads 8.3 on the fee schedule page
-- @e2e exclude derived on save by a listener; covered by PHPUnit (FeeScheduleValidationListenerTest)
 
 #### Scenario: An account without a task field leaves the column empty
 
 - GIVEN account 8300 without a task field
 - WHEN a fee schedule with revenue account 8300 is saved
 - THEN the schedule's task field is empty
-- @e2e exclude derived on save by a listener; covered by PHPUnit (FeeScheduleValidationListenerTest)
 
 ### Requirement: The journey raises the request and renders the checkout (REQ-SOPR-007)
 
