@@ -1200,6 +1200,13 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\TransactionSampleServiceInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\TransactionSampleService'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\ConflictDetectionServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\ConflictDetectionService'"
         ]

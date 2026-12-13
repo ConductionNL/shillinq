@@ -6961,7 +6961,14 @@
         "Retained": "Retained",
         "Scheduled for deletion": "Scheduled for deletion",
         "Deleted": "Deleted",
-        "No retention is recorded for this invoice.": "No retention is recorded for this invoice."
+        "No retention is recorded for this invoice.": "No retention is recorded for this invoice.",
+        "FK to the OR Mapping record that resolves each FinancialStatement line to its NL-taxonomie concept. Set by the annual accounts builder; a VAT return instance maps its rubrieken in code and carries none, so not required.": "FK to the OR Mapping record that resolves each FinancialStatement line to its NL-taxonomie concept. Set by the annual accounts builder; a VAT return instance maps its rubrieken in code and carries none, so not required.",
+        "FK to the posted FinancialStatement (T3) record this XBRL instance derives from. Set by the annual accounts builder; empty on a VAT return instance, which names its return in sourceReturnId instead, so not required.": "FK to the posted FinancialStatement (T3) record this XBRL instance derives from. Set by the annual accounts builder; empty on a VAT return instance, which names its return in sourceReturnId instead, so not required.",
+        "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save.": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save.",
+        "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.": "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.",
+        "Renewal Decision Date": "Renewal Decision Date",
+        "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.": "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.",
+        "Portal subject": "Portal subject"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

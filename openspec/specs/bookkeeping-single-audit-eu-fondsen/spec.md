@@ -134,10 +134,23 @@ error in the check refuses the transition.
 `EligibilityRule` SHALL carry the procurement thresholds for central and decentral
 government per fund and year. When an `EuExpenditure` has `procurementRequired` set,
 its `submit` transition SHALL also require a linked `aanbestedingsdossier` document.
+The same holds, with `procurementRequired` unset, when its `grossAmount` is at or above
+the threshold that an active `EligibilityRule` of the project's fund carries for the
+project's `beneficiaryType`: `procurementThresholdCentral` for `centrale_overheid`,
+`procurementThresholdDecentral` for `decentrale_overheid` and `onderwijsinstelling`
+(the lowest, when several active rules carry one). For a `private_partij`, an unknown
+beneficiary type or a fund without thresholds the flag alone decides.
 
 #### Scenario: A procurement-bound IT purchase without its dossier
 
 - GIVEN a declared expenditure of 285,000.00 with `procurementRequired` true and all evidence for its cost category, but no procurement dossier
+- WHEN it is submitted
+- THEN the submit is refused until an `aanbestedingsdossier` document is linked
+
+#### Scenario: An amount above the threshold needs the dossier without the flag
+
+- GIVEN an active ERDF eligibility rule with a decentral procurement threshold of 221,000.00
+- AND a declared expenditure of 285,000.00 on a project of a `decentrale_overheid`, with all evidence for its cost category and `procurementRequired` unset
 - WHEN it is submitted
 - THEN the submit is refused until an `aanbestedingsdossier` document is linked
 
