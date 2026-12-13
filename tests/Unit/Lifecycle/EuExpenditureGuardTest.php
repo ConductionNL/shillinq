@@ -431,4 +431,52 @@ class EuExpenditureGuardTest extends TestCase {
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
 		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-9', object: ['id' => 'exp-9', 'costCategory' => 'kapitaal']));
 	}//end testSubmitWithoutProjectUsesDefaultEvidence()
+
+	/**
+	 * An amount at or above the fund's threshold for the beneficiary type
+	 * needs the aanbestedingsdossier even with procurementRequired unset
+	 * (REQ-EUF-005); below it, or for a private party, the flag decides.
+	 *
+	 * @return void
+	 */
+	public function testThresholdMakesExpenditureProcurementBound(): void {
+		$base = [
+			'EligibilityRule' => [
+				[
+					'fonds' => 'ERDF',
+					'state' => 'active',
+					'procurementThresholdCentral' => 143000,
+					'procurementThresholdDecentral' => 221000,
+				],
+				['fonds' => 'ERDF', 'state' => 'active', 'procurementThresholdDecentral' => 'n/a'],
+			],
+			'SupportingDocument' => [['documentType' => 'factuur'], ['documentType' => 'betaalbewijs']],
+		];
+		$exp = ['id' => 'exp-t', 'euProjectId' => 'eu-1', 'costCategory' => 'kapitaal'];
+		$project = static fn (string $type): array => ['EuProject' => [['id' => 'eu-1', 'fonds' => 'ERDF', 'beneficiaryType' => $type]]];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$this->wireObjectService($project('decentrale_overheid') + $base);
+		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 285000.0] + $exp), 'above decentral');
+		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => '221000'] + $exp), 'at the threshold');
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 220999.99] + $exp), 'below decentral');
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 'veel'] + $exp), 'no numeric amount');
+
+		$this->wireObjectService($project('centrale_overheid') + $base);
+		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 150000] + $exp), 'above central');
+
+		$this->wireObjectService($project('private_partij') + $base);
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 900000] + $exp), 'private party: flag decides');
+		$flagged = ['grossAmount' => 900000, 'procurementRequired' => true] + $exp;
+		self::assertFalse($this->guard->canSubmit(euExpenditureId: 'exp-t', object: $flagged), 'the flag still binds');
+
+		$withDossier = $base;
+		$withDossier['SupportingDocument'][] = ['documentType' => 'aanbestedingsdossier'];
+		$this->wireObjectService($project('centrale_overheid') + $withDossier);
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 285000] + $exp), 'dossier linked');
+
+		$this->wireObjectService($project('centrale_overheid') + ['SupportingDocument' => $base['SupportingDocument']]);
+		self::assertTrue($this->guard->canSubmit(euExpenditureId: 'exp-t', object: ['grossAmount' => 285000] + $exp), 'no threshold rule');
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testThresholdMakesExpenditureProcurementBound()
 }

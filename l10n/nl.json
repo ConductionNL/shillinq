@@ -1932,7 +1932,9 @@
         "the start date": "de startdatum",
         "the counterparty": "de wederpartij",
         "the contract owner": "de contracteigenaar",
-        "Accrual Amount": "Overlopend bedrag"
+        "Accrual Amount": "Overlopend bedrag",
+        "Renewal Decision Date": "Uiterste besluitdatum verlenging",
+        "Portal subject": "Portaalsubject"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
