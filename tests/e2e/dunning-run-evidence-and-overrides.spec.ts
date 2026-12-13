@@ -8,7 +8,9 @@
  *
  *   1. an executed stage-3 run shows its evidence on its detail page: stage,
  *      channel, the 14-day letter text, the PDF hash and the delivery status;
- *   2. a government customer's override is listed with its reason.
+ *   2. a government customer's override is listed with its reason;
+ *   3. a written-off invoice's page shows the art. 29 OB reason, the VAT
+ *      recovery, the GL posting and the BTW return period.
  *
  * The records are made in the register through OpenRegister's object API, as
  * the job writes them; the assertions are on what the page shows.
@@ -17,6 +19,7 @@
  *
  * @e2e bookkeeping-credit-control-dunning::stage-3-dunning-run-captures-14-dagen-brief-evidence
  * @e2e bookkeeping-credit-control-dunning::overheid-klant-gets-extended-term-ladder-via-override
+ * @e2e bookkeeping-credit-control-dunning::write-off-creates-gl-posting-btw-teruggaaf-prep
  */
 
 import type { Page } from '@playwright/test'
@@ -55,7 +58,7 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 
 	test.beforeEach(async ({ request }) => {
 		or = new OrFixtures(request)
-		const missing = await or.missingSchema(['DunningLadder', 'DunningRun', 'KlantLadderOverride'])
+		const missing = await or.missingSchema(['DunningLadder', 'DunningRun', 'KlantLadderOverride', 'OninbaarAfschrijving'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 	})
 
@@ -142,5 +145,29 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 		await page.goto(`${APP}/bookkeeping/dunning/overrides/${override.id}`)
 		await dismissDialogs(page)
 		await expect(page.locator('main').getByText(OVERRIDE_REASON).first()).toBeVisible({ timeout: 30_000 })
+	})
+
+	// @e2e bookkeeping-credit-control-dunning::write-off-creates-gl-posting-btw-teruggaaf-prep
+	test('a written-off invoice shows its art. 29 OB reason, VAT recovery, GL posting and BTW period', async ({ page }) => {
+		const reason = `Faillissement vonnis 2026-04-12 ${UNIQUE_PREFIX}`
+		const writeOff = await or.create('OninbaarAfschrijving', {
+			invoiceId: `INV-${UNIQUE_PREFIX}`,
+			principalDepreciated: 3318,
+			vatAmount: 882,
+			art29OBDeclaration: reason,
+			entryId: `JE-${UNIQUE_PREFIX}`,
+			vatTaxReturnPeriod: `2026-Q4 ${UNIQUE_PREFIX}`,
+			administrationId: ADMINISTRATION,
+			lifecycleState: 'posted',
+		})
+
+		await page.goto(`${APP}/bookkeeping/dunning/oninbaar/${writeOff.id}`)
+		await dismissDialogs(page)
+		const main = page.locator('main')
+		await expect(main.getByText(reason).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText('882').first()).toBeVisible()
+		await expect(main.getByText(`JE-${UNIQUE_PREFIX}`).first()).toBeVisible()
+		await expect(main.getByText(`2026-Q4 ${UNIQUE_PREFIX}`).first()).toBeVisible()
+		await expect(main.getByText('posted').first()).toBeVisible()
 	})
 })
