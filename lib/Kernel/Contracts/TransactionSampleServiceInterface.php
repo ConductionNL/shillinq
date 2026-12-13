@@ -36,12 +36,12 @@ interface TransactionSampleServiceInterface {
 	/**
 	 * A reproducible sample of the posted GL transactions of one period.
 	 *
-	 * @param string  The administration.
-	 * @param string          The fiscal period.
+	 * @param string $administrationId The administration.
+	 * @param string $periodId         The fiscal period.
 	 * @param int    $sampleSize       How many transactions to draw.
 	 * @param string $seed             The seed: the same seed draws the same sample.
 	 *
-	 * @return array{administrationId: string, periodId: string, sampleSize: int, seed: string, seedHash: string, population: int, results: array<int, array<string, mixed>>}
+	 * @return array<string, mixed> The draw: administrationId, periodId, sampleSize, seed, seedHash, population, results.
 	 *
 	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#requirement-an-auditor-draws-a-reproducible-sample-of-posted-transactions-req-rek-002
 	 */

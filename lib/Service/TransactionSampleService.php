@@ -65,7 +65,7 @@ class TransactionSampleService implements TransactionSampleServiceInterface {
 	 * @param int    $sampleSize       How many transactions to draw.
 	 * @param string $seed             The seed: the same seed draws the same sample.
 	 *
-	 * @return array{administrationId: string, periodId: string, sampleSize: int, seed: string, seedHash: string, population: int, results: array<int, array<string, mixed>>}
+	 * @return array<string, mixed> The draw: administrationId, periodId, sampleSize, seed, seedHash, population, results.
 	 *
 	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#requirement-an-auditor-draws-a-reproducible-sample-of-posted-transactions-req-rek-002
 	 */
