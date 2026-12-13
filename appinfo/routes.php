@@ -815,7 +815,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'dBA#setTussenkomstMode', 'url' => '/api/dba/tussenkomst', 'verb' => 'POST'],
             ['name' => 'dBA#evidenceConsent', 'url' => '/api/dba/evidence/consent', 'verb' => 'POST'],
             ['name' => 'dBA#inhuurIntake', 'url' => '/api/dba/inhuur-intake', 'verb' => 'POST'],
-            ['name' => 'dBA#auditReport', 'url' => '/api/dba/audit-report/{opdrachtId}', 'verb' => 'GET'],
+            ['name' => 'dBA#auditReport', 'url' => '/api/dba/audit-report/{assignmentId}', 'verb' => 'GET'],
 
             // Supplier invoice import modal (shillinq-bill-import-modal,
             // REQ-BIM-001 / REQ-BIM-004). Accepts a multipart `file` upload

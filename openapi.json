@@ -5280,7 +5280,7 @@
                 }
             }
         },
-        "/dba/audit-report/{opdrachtId}": {
+        "/dba/audit-report/{assignmentId}": {
             "get": {
                 "operationId": "d-ba-audit-report",
                 "summary": "Generate an audit-rapport PDF stub for an opdracht (REQ-DBA-008, T23)",
@@ -5290,7 +5290,7 @@
                 ],
                 "parameters": [
                     {
-                        "name": "opdrachtId",
+                        "name": "assignmentId",
                         "in": "path",
                         "required": true,
                         "description": "The opdracht id.",
