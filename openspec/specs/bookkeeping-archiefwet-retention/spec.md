@@ -177,6 +177,160 @@ The `shillinq` register SHALL carry the schemas `RetentionPolicy`, `RetentionSch
 - **WHEN** the repair step runs again
 - **THEN** no policy SHALL be created and all three SHALL be reported as skipped
 
+## Document retention policies, schedules and lifecycle (synced from archived bookkeeping-archiefwet-retention)
+
+These requirements were ADDED by the archived change `2026-06-14-bookkeeping-archiefwet-retention`
+but never reached this main spec. They are written as the code has them
+(`lib/Settings/register.d/bookkeeping-archiefwet-retention.json`,
+`lib/Guard/RetentionGuard.php`, `lib/Settings/seeds/retention-policies.json`). Not built, and so
+left out: a compliance-report page (the archived REQ-RET-006 asks for overdue, legal-hold and
+30/90-day disposal reports; only the counting aggregations below exist), search and filtering of
+documents by retention status (REQ-RET-010) and a retention-schedule panel on a document's page
+(REQ-RET-013). No manifest page shows `RetentionPolicy`, `RetentionSchedule` or
+`DocumentRetention` yet.
+
+### Requirement: REQ-RET-001 — Configure retention policies per document type
+
+A `RetentionPolicy` SHALL require `name`, `documentType` and `retentionYears` (whole years), where
+`documentType` is one of `financial-record`, `tax-record`, `general-record`, `contract`, `invoice`,
+`receipt` or `ledger-entry`. It MAY carry a `slug`, `legalHoldAllowed`, `exemptionCategories` and
+an operator `description` of its legal basis.
+
+#### Scenario: A policy without a document type is refused
+
+- **GIVEN** a records officer
+- **WHEN** they save a `RetentionPolicy` with a name and 7 retention years but no `documentType`
+- **THEN** the save SHALL be refused as invalid.
+
+### Requirement: REQ-RET-002 — Link documents to retention schedules
+
+A `RetentionSchedule` SHALL link one document (`documentId`, polymorphic) to its governing policy
+(`policyId`) with `startDate` and `retentionYears` copied from the policy when the schedule is
+made, so a later policy change does not move an existing schedule. `retentionEndDate` SHALL be the
+materialised calculation `startDate` plus `retentionYears` years, and `reviewDueDate` the
+materialised calculation 30 days before that end date.
+
+#### Scenario: The schedule dates follow from the start date
+
+- **GIVEN** a `RetentionSchedule` with `startDate` 2026-03-15 and `retentionYears` 7
+- **WHEN** it is saved
+- **THEN** `retentionEndDate` SHALL be 2033-03-15 and `reviewDueDate` 2033-02-13.
+
+### Requirement: REQ-RET-003 — Track document lifecycle through retention states
+
+A `DocumentRetention` SHALL require `documentId`, `policyId` and `status`, and SHALL declare an
+`x-openregister-lifecycle` on `status` starting in `active` with the transitions `initiateReview`
+(active to under-review), `confirmRetention` (under-review to retained), `scheduleDisposal`
+(retained to scheduled-for-deletion) and `executeDisposal` (scheduled-for-deletion to deleted). It
+carries `scheduleId`, copies of `reviewDueDate` and `retentionEndDate`, `legalHold`, `exceptions`
+and `administrationId`.
+
+#### Scenario: A new retention record starts active
+
+- **GIVEN** a document under the 5-year financial policy
+- **WHEN** its `DocumentRetention` is created
+- **THEN** its `status` SHALL be `active` and the only transition offered SHALL be `initiateReview`.
+
+### Requirement: REQ-RET-004 — Enforce review deadlines per Archiefwet timelines
+
+`initiateReview` SHALL be guarded by `RetentionGuard::requiresReview`: it is allowed only when the
+record's `reviewDueDate` is today or earlier and no legal hold is set. A record without a
+`reviewDueDate` SHALL fail closed.
+
+#### Scenario: A review cannot start before its due date
+
+- **GIVEN** an active `DocumentRetention` with `reviewDueDate` next month
+- **WHEN** a records officer runs `initiateReview`
+- **THEN** the transition SHALL be refused.
+
+### Requirement: REQ-RET-005 — Handle legal holds and exceptions
+
+A `DocumentRetention` with `legalHold: true` SHALL NOT start a review, be scheduled for disposal or
+be disposed, whatever its dates. Exceptions (legal holds, court orders, regulatory exemptions) are
+appended to its `exceptions` array; a policy states with `legalHoldAllowed` whether its documents
+may be held.
+
+#### Scenario: A held document past its end date is not disposed
+
+- **GIVEN** a retained `DocumentRetention` whose `retentionEndDate` has passed and `legalHold: true`
+- **WHEN** `scheduleDisposal` is run
+- **THEN** the transition SHALL be refused.
+
+### Requirement: REQ-RET-006 — Generate compliance reports
+
+`RetentionPolicy` SHALL declare the aggregation `countByDocumentType`, and `DocumentRetention` the
+aggregations `activeLegalHoldCount`, `pendingDisposalCount` (status scheduled-for-deletion) and
+`countByStatus`, as the counting basis of retention reporting.
+
+#### Scenario: Pending disposals are counted
+
+- **GIVEN** three `DocumentRetention` records in `scheduled-for-deletion` and two `active`
+- **WHEN** the `pendingDisposalCount` aggregation is read
+- **THEN** it SHALL return 3.
+
+### Requirement: REQ-RET-007 — Audit all retention actions
+
+`RetentionPolicy`, `RetentionSchedule` and `DocumentRetention` SHALL enable OpenRegister's audit
+trail, so every create, update, lifecycle transition and delete is recorded with actor and time.
+There is no app-local retention log.
+
+#### Scenario: A disposal is in the audit trail
+
+- **GIVEN** a `DocumentRetention` moved to `deleted` by `executeDisposal`
+- **WHEN** its audit trail is read
+- **THEN** it SHALL show the transition with the acting user and the time.
+
+### Requirement: REQ-RET-008 — Prevent deletion of documents before review completion
+
+Disposal SHALL only follow a completed review: `scheduleDisposal` starts from `retained`, which is
+reached only through `confirmRetention` from `under-review`. `scheduleDisposal` and
+`executeDisposal` SHALL be guarded by `RetentionGuard::allowsDisposal`, allowed only when
+`retentionEndDate` is today or earlier and no legal hold is set; a record without a
+`retentionEndDate` SHALL fail closed.
+
+#### Scenario: An active document cannot be scheduled for disposal
+
+- **GIVEN** an active `DocumentRetention` whose `retentionEndDate` has passed
+- **WHEN** a disposal is attempted
+- **THEN** `scheduleDisposal` SHALL NOT be offered, because the document was never reviewed.
+
+### Requirement: REQ-RET-009 — Support organization-wide and administration-specific policies
+
+A `RetentionPolicy` without `administrationId` SHALL apply organisation-wide; one with an
+`administrationId` is that administration's override. A `DocumentRetention` carries the
+`administrationId` that owns the document.
+
+#### Scenario: An administration keeps its own longer policy
+
+- **GIVEN** the organisation-wide `default-financial-5yr` policy
+- **WHEN** a records officer saves a financial-record policy of 10 years with `administrationId` A
+- **THEN** both policies SHALL exist, the second scoped to administration A.
+
+### Requirement: REQ-RET-011 — Interface with OpenRegister's archival-destruction lifecycle
+
+The `DocumentRetention` lifecycle SHALL declare that it consumes `openregister:archival-destruction`
+with the retention envelope `archiefwet:1995`, default period `P5Y`; the effective period is the
+governing policy's `retentionYears`. Shillinq ships no retention sweep or destruction job of its own.
+
+#### Scenario: The lifecycle names the OpenRegister workflow
+
+- **GIVEN** the shipped register
+- **WHEN** the `DocumentRetention` lifecycle is read
+- **THEN** it SHALL name `openregister:archival-destruction` as the workflow it consumes.
+
+### Requirement: REQ-RET-012 — Provide seed data for common retention policies
+
+The app SHALL ship `lib/Settings/seeds/retention-policies.json` with three default policies:
+`default-financial-5yr` (financial-record, 5 years, legal hold allowed), `tax-documents-7yr`
+(tax-record, 7 years, legal hold allowed) and `general-admin-3yr` (general-record, 3 years, no
+legal hold). Seeding is covered by REQ-RET-014.
+
+#### Scenario: The seed holds three defaults
+
+- **GIVEN** the shipped seed
+- **WHEN** it is read
+- **THEN** it SHALL list the three policies with 5, 7 and 3 retention years.
+
 ## Non-Goals
 
 - No app-local retention sweep job (OR's job)
