@@ -12801,15 +12801,15 @@
                         "title": "Details",
                         "content": {
                             "columns": 2,
-                            "include": ["personId", "year", "ytdQualifyingHours", "qualifies1225", "qualifiesStarters", "zelfstandigenaftrek", "startersaftrek", "mkbProfitExemption", "totalAllowableDeduction"],
+                            "include": ["personId", "year", "ytdQualifyingHours", "qualifies1225", "qualifiesStarters", "selfEmployedDeduction", "starterDeduction", "mkbProfitExemption", "totalAllowableDeduction"],
                             "overrides": {
                                 "personId": {"order": 1, "label": "Person"},
                                 "year": {"order": 2, "label": "Year"},
                                 "ytdQualifyingHours": {"order": 3, "label": "Qualifying hours"},
                                 "qualifies1225": {"order": 4, "label": "Meets hours criterion"},
                                 "qualifiesStarters": {"order": 5, "label": "Starter"},
-                                "zelfstandigenaftrek": {"order": 6, "label": "Zelfstandigenaftrek"},
-                                "startersaftrek": {"order": 7, "label": "Starter's deduction"},
+                                "selfEmployedDeduction": {"order": 6, "label": "Zelfstandigenaftrek"},
+                                "starterDeduction": {"order": 7, "label": "Starter's deduction"},
                                 "mkbProfitExemption": {"order": 8, "label": "MKB profit exemption"},
                                 "totalAllowableDeduction": {"order": 9, "label": "Total deduction"}
                             }
