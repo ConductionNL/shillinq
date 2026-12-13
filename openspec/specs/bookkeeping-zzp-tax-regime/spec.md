@@ -403,3 +403,98 @@ components.
   `versionId` is assigned (e.g., `zzp-2026-v2`); future estimates use
   the new version; prior estimates remain immutable (audit-trail
   preserved).
+
+## ZZP deductions and IB export (synced from archived add-shillinq-bookkeeping-operations)
+
+These requirements were ADDED by the archived change `2026-06-14-add-shillinq-bookkeeping-operations`
+but never reached a main spec. They are written as the code has them
+(`lib/Settings/register.d/add-shillinq-bookkeeping-operations.json`,
+`lib/Settings/seeds/zzp-deduction-amounts-2026.json`, `src/manifest.json`). The hour records
+themselves (`UrenRegistratie`, its categories and excluded hours: archived REQ-ZZP-001/002) are
+specified in `zzp-urencriterium-tracker`. Not built, and so left out: a separate IB export action
+in the menu (archived REQ-ZZP-009).
+
+### Requirement: REQ-ZZP-003 — Qualifying hours aggregation
+
+`ZzpDeduction.ytdQualifyingHours` SHALL be declared as an `x-openregister-calculations` entry that
+sums `UrenRegistratie.hours` of the same `personId` in the record's `year`, leaving out hours whose
+category is `excluded`. Where OpenRegister cannot span the year, the single-method guard
+`OCA\Shillinq\Guard\UrencriteriumGuard::currentYtdHours` provides the sum (ADR-031 exception).
+
+#### Scenario: Excluded hours do not count
+
+- **GIVEN** a freelancer with 1,400 hours in 2026, 200 of them in the `excluded` category
+- **WHEN** their 2026 `ZzpDeduction` is read
+- **THEN** `ytdQualifyingHours` SHALL be 1,200.
+
+### Requirement: REQ-ZZP-004 — ZzpDeduction register
+
+The `ZzpDeduction` schema SHALL hold the deduction eligibility of one freelancer per tax year:
+`personId`, `administrationId`, `year`, `ytdQualifyingHours` (derived), `qualifies1225` (true when
+the qualifying hours reach 1,225), `qualifiesStarters`, `selfEmployedDeduction`
+(zelfstandigenaftrek), `starterDeduction` (startersaftrek), `mkbProfitExemption`
+(MKB-winstvrijstelling), `totalAllowableDeduction` (derived) and `currency` (default `EUR`).
+
+#### Scenario: A deduction record names person and year
+
+- **GIVEN** a zzp administration
+- **WHEN** a `ZzpDeduction` for person P and year 2026 is saved
+- **THEN** it SHALL carry `personId` P, `year` 2026 and the three deduction amounts.
+
+### Requirement: REQ-ZZP-005 — Tax deduction amounts seed
+
+The app SHALL ship `lib/Settings/seeds/zzp-deduction-amounts-2026.json`, a versioned seed per tax
+year (`zzp-deduction-amounts-YYYY.json`) with the 2026 amounts and their legal source:
+zelfstandigenaftrek €3,750 (Wet IB 2001 art. 3.76), startersaftrek €2,123 (art. 3.77) and the
+MKB-winstvrijstelling as 12.7% of the profit after those deductions (art. 3.79a).
+
+#### Scenario: The 2026 seed holds the 2026 amounts
+
+- **GIVEN** the shipped seed
+- **WHEN** it is read
+- **THEN** `taxYear` SHALL be 2026 with zelfstandigenaftrek 3,750, startersaftrek 2,123 and the
+  MKB-winstvrijstelling percentage 0.127, each with its citation.
+
+### Requirement: REQ-ZZP-006 — Deduction calculation
+
+`ZzpDeduction.totalAllowableDeduction` SHALL equal `selfEmployedDeduction + (starterDeduction when
+qualifiesStarters) + mkbProfitExemption`, declared as an `x-openregister-calculations` expression,
+not computed in PHP.
+
+#### Scenario: The starters deduction counts only for a starter
+
+- **GIVEN** a `ZzpDeduction` with selfEmployedDeduction 3,750, starterDeduction 2,123 and
+  mkbProfitExemption 1,000
+- **WHEN** `qualifiesStarters` is false
+- **THEN** `totalAllowableDeduction` SHALL be 4,750
+- **AND** with `qualifiesStarters` true it SHALL be 6,873.
+
+### Requirement: REQ-ZZP-007 — IB-aangifteformulier export
+
+The `IbAangifteExport` schema SHALL prepare the income tax return of one freelancer per year:
+`personId`, `year`, `exportDate`, `totalIncome` (from the general ledger), `allowableDeductions`
+(from `ZzpDeduction`), `taxableIncome`, `currency` (default `EUR`) and `attachmentUri` (the
+docudesk reference to the export PDF). `taxableIncome` SHALL be the calculation
+`totalIncome - allowableDeductions`.
+
+#### Scenario: Taxable income is income less deductions
+
+- **GIVEN** an `IbAangifteExport` with totalIncome 60,000 and allowableDeductions 4,750
+- **WHEN** it is read
+- **THEN** `taxableIncome` SHALL be 55,250.
+
+### Requirement: REQ-ZZP-008 — Manifest entries
+
+`src/manifest.json` SHALL declare, visible only for administrations whose `administrationType` is
+`zzp`: the index `Urenregistratie` ("Time tracking", `/belastingen/urenregistratie`) on
+`UrenRegistratie`, the index `ZzpAftrek` ("ZZP-aftrek", `/belastingen/zzp-aftrek`) on
+`ZzpDeduction` with a detail page listing the qualifying hours, both criteria, the three deductions
+and the total, and the index `IbAangifte` ("IB return", `/belastingen/ib-aangifte`) on
+`IbAangifteExport`.
+
+#### Scenario: The deduction detail shows every amount
+
+- **GIVEN** a zzp administration with a 2026 `ZzpDeduction`
+- **WHEN** its detail page opens from ZZP-aftrek
+- **THEN** it SHALL show the zelfstandigenaftrek, the starter's deduction, the MKB profit exemption
+  and the total deduction.
