@@ -21,6 +21,18 @@ Records retention enforcement per Archiefwet 1995 and Selectielijst Gemeenten 20
 - Operator-overrideable retention per administration
 - Enforcement (purge/archive/anonymise) by OR engine
 
+**Document retention policies, schedules and lifecycle (synced from archived bookkeeping-archiefwet-retention).**
+
+REQ-RET-001 to REQ-RET-012 were ADDED by the archived change `2026-06-14-bookkeeping-archiefwet-retention`
+but never reached this main spec. They are written as the code has them
+(`lib/Settings/register.d/bookkeeping-archiefwet-retention.json`,
+`lib/Guard/RetentionGuard.php`, `lib/Settings/seeds/retention-policies.json`). Not built, and so
+left out: a compliance-report page (the archived REQ-RET-006 asks for overdue, legal-hold and
+30/90-day disposal reports; only the counting aggregations below exist) and a retention panel on
+a source document's own page (REQ-RET-013). The list and detail pages for `RetentionPolicy`,
+`RetentionSchedule` and `DocumentRetention`, with the search and filtering of the archived
+REQ-RET-010, are REQ-RET-016.
+
 ## Requirements
 
 
@@ -177,18 +189,6 @@ The `shillinq` register SHALL carry the schemas `RetentionPolicy`, `RetentionSch
 - **WHEN** the repair step runs again
 - **THEN** no policy SHALL be created and all three SHALL be reported as skipped
 
-## Document retention policies, schedules and lifecycle (synced from archived bookkeeping-archiefwet-retention)
-
-These requirements were ADDED by the archived change `2026-06-14-bookkeeping-archiefwet-retention`
-but never reached this main spec. They are written as the code has them
-(`lib/Settings/register.d/bookkeeping-archiefwet-retention.json`,
-`lib/Guard/RetentionGuard.php`, `lib/Settings/seeds/retention-policies.json`). Not built, and so
-left out: a compliance-report page (the archived REQ-RET-006 asks for overdue, legal-hold and
-30/90-day disposal reports; only the counting aggregations below exist), search and filtering of
-documents by retention status (REQ-RET-010) and a retention-schedule panel on a document's page
-(REQ-RET-013). No manifest page shows `RetentionPolicy`, `RetentionSchedule` or
-`DocumentRetention` yet.
-
 ### Requirement: REQ-RET-001 — Configure retention policies per document type
 
 A `RetentionPolicy` SHALL require `name`, `documentType` and `retentionYears` (whole years), where
@@ -221,9 +221,7 @@ materialised calculation 30 days before that end date.
 A `DocumentRetention` SHALL require `documentId`, `policyId` and `status`, and SHALL declare an
 `x-openregister-lifecycle` on `status` starting in `active` with the transitions `initiateReview`
 (active to under-review), `confirmRetention` (under-review to retained), `scheduleDisposal`
-(retained to scheduled-for-deletion) and `executeDisposal` (scheduled-for-deletion to deleted). It
-carries `scheduleId`, copies of `reviewDueDate` and `retentionEndDate`, `legalHold`, `exceptions`
-and `administrationId`.
+(retained to scheduled-for-deletion) and `executeDisposal` (scheduled-for-deletion to deleted).
 
 #### Scenario: A new retention record starts active
 
@@ -331,22 +329,6 @@ legal hold). Seeding is covered by REQ-RET-014.
 - **WHEN** it is read
 - **THEN** it SHALL list the three policies with 5, 7 and 3 retention years.
 
-## Non-Goals
-
-- No app-local retention sweep job (OR's job)
-- No anonymisation algorithm (OR's responsibility per GDPR compliance)
-
-## Reuse
-
-- Retention enforcement via OR `x-openregister-lifecycle.retention` (ADR-022)
-- Seed import via repair step (ADR-022)
-- Audit trail preservation via OR audit-trail-immutable (ADR-022)
-
-## Dependencies
-
-- All other specs (references all T1, T2, T3 schemas)
-- OR: lifecycle.retention engine, audit-trail-immutable
-
 ### Requirement: A list shows the records whose retention period has ended (REQ-RET-015)
 
 The system SHALL list every retention-bound record whose retention end date
@@ -372,3 +354,44 @@ legal hold SHALL NOT appear on the list.
 - **GIVEN** an `ARInvoice` whose retention ended in 2024 and which carries a legal hold
 - **WHEN** the bookkeeper opens the list
 - **THEN** the invoice is not listed
+
+### Requirement: Retention policies, schedules and document retention have pages (REQ-RET-016)
+
+Under Reporting & Compliance the app SHALL offer a list and a detail page for each of
+`RetentionPolicy`, `RetentionSchedule` and `DocumentRetention`. The `DocumentRetention` list SHALL
+filter on status, retention policy, legal hold and review-due date (the archived REQ-RET-010), and
+a retention policy's page SHALL list the document retentions whose `policyId` is that policy.
+
+#### Scenario: A compliance officer lists the documents under a legal hold
+
+- **GIVEN** two `DocumentRetention` records, one with `legalHold` true and one with `legalHold` false
+- **WHEN** a compliance officer opens Reporting & Compliance > Document retention and filters on legal hold
+- **THEN** only the record with the legal hold is listed, with its document, policy, status and review-due date
+
+#### Scenario: A policy's page shows the document retentions under it
+
+- **GIVEN** a `RetentionPolicy` "Financial records, 7 years" and a `DocumentRetention` whose `policyId` is that policy
+- **WHEN** the officer opens the policy from Reporting & Compliance > Retention policies
+- **THEN** the page shows the policy's document type and retention period, and lists that document retention
+
+#### Scenario: A retention schedule shows its dates
+
+- **GIVEN** a `RetentionSchedule` with start date 15 January 2024, 5 years, end date 15 January 2029 and review due 16 December 2028
+- **WHEN** the officer opens it from Reporting & Compliance > Retention schedules
+- **THEN** the page shows the document, the policy, the start date, the period, the end date and the review-due date
+
+## Non-Goals
+
+- No app-local retention sweep job (OR's job)
+- No anonymisation algorithm (OR's responsibility per GDPR compliance)
+
+## Reuse
+
+- Retention enforcement via OR `x-openregister-lifecycle.retention` (ADR-022)
+- Seed import via repair step (ADR-022)
+- Audit trail preservation via OR audit-trail-immutable (ADR-022)
+
+## Dependencies
+
+- All other specs (references all T1, T2, T3 schemas)
+- OR: lifecycle.retention engine, audit-trail-immutable
