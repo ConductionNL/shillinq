@@ -103,14 +103,17 @@ leaves out.
 Each source account MUST get an `ImportMapping` (batch, source code,
 name, source RGS code, target account, `mappingSource`, `confirmed`). A
 source account whose RGS code matches a target account's MUST be mapped
-and confirmed automatically; otherwise a suggestion is offered or the row
-stays unmapped. Any unmapped account used by the batch MUST block it.
+and confirmed automatically (`rgs-auto`), then a hit in the saved mapping
+profile (`profile-default`, confirmed), then a code/name similarity
+suggestion (`manual`, unconfirmed); otherwise the row stays unmapped. Any
+unmapped or unconfirmed row the batch uses MUST block the `mapping` →
+`validated` step.
 
 #### Scenario: An unmapped account blocks the batch
 
 - GIVEN a staged batch with one account that has no RGS code and no match
 - WHEN it is validated
-- THEN the batch reports the unmapped account and cannot be posted
+- THEN the batch reports the unmapped account and does not reach validated
 
 ### Requirement: REQ-AIM-005 — Posting SHALL create exactly one balanced opening journal per batch through the existing journal-entry surface
 
