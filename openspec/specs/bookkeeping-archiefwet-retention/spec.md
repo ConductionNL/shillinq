@@ -26,8 +26,8 @@ Records retention enforcement per Archiefwet 1995 and Selectielijst Gemeenten 20
 REQ-RET-001 to REQ-RET-012 were ADDED by the archived change `2026-06-14-bookkeeping-archiefwet-retention`
 but never reached this main spec. They are written as the code has them
 (`lib/Settings/register.d/bookkeeping-archiefwet-retention.json`,
-`lib/Guard/RetentionGuard.php`, `lib/Settings/seeds/retention-policies.json`). Not built, and so
-left out: a retention panel on a source document's own page (REQ-RET-013). The list and detail
+`lib/Guard/RetentionGuard.php`, `lib/Settings/seeds/retention-policies.json`). The retention
+panel on a source document's own page (REQ-RET-013) is written as built. The list and detail
 pages for `RetentionPolicy`, `RetentionSchedule` and `DocumentRetention`, with the search and
 filtering of the archived REQ-RET-010, are REQ-RET-016; the compliance dashboard of the archived
 REQ-RET-006 is REQ-RET-017.
@@ -397,6 +397,32 @@ list the overdue documents and the disposed documents (status deleted).
 - **GIVEN** a `DocumentRetention` with status retained whose retention ends in 20 days, and one whose retention ends in 60 days
 - **WHEN** the officer opens the Retention dashboard
 - **THEN** Pending disposal (30 days) shows 1 and Pending disposal (90 days) shows 2
+
+### Requirement: A source document's page shows its retention (REQ-RET-013)
+
+The detail pages of an outgoing invoice (`ARInvoice`), a supplier invoice (`SupplierInvoice`), a
+receipt (`Receipt`) and a journal entry (`JournalEntry`) SHALL show a Retention section listing the
+`DocumentRetention` records whose `documentId` is that document, each with its status, its
+review-due date and its retention end date, and on the supplier invoice, receipt and journal
+entry pages also its retention policy and legal hold. A row SHALL open the document retention's
+own page (REQ-RET-016), where the policy, the schedule and the exceptions are shown. A document
+without a `DocumentRetention` SHALL show an empty section, not an error. The section only reads:
+retention is recorded on the Document retention pages, not on the source document.
+
+#### Scenario: An invoice shows when its retention ends
+- **GIVEN** an `ARInvoice` and a `DocumentRetention` with that invoice's id as `documentId`, status active, review due 16 December 2028 and retention ending 15 January 2029
+- **WHEN** a user opens the invoice from Accounts receivable
+- **THEN** the Retention card shows "Retention ends 15 January 2029", "Review due 16 December 2028" and an Active status pill, and clicking the row opens that document retention
+
+#### Scenario: A receipt under a legal hold shows it
+- **GIVEN** a `Receipt` and a `DocumentRetention` for it with `legalHold` true
+- **WHEN** a user opens the receipt
+- **THEN** its Retention section lists the record with its policy, status, review-due date, retention end date and Legal hold set
+
+#### Scenario: A document without retention shows an empty card
+- **GIVEN** an `ARInvoice` with no `DocumentRetention` pointing at it
+- **WHEN** a user opens the invoice
+- **THEN** the Retention card says "No retention is recorded for this invoice."
 
 ## Non-Goals
 

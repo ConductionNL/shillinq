@@ -4852,6 +4852,41 @@
                                 "label": "Description"
                             }
                         ]
+                    },
+                    {
+                        "title": "Retention",
+                        "register": "shillinq",
+                        "schema": "DocumentRetention",
+                        "filter": {
+                            "documentId": "@objectId"
+                        },
+                        "sort": {
+                            "field": "retentionEndDate",
+                            "dir": "asc"
+                        },
+                        "columns": [
+                            {
+                                "key": "status",
+                                "label": "Status"
+                            },
+                            {
+                                "key": "policyId",
+                                "label": "Retention policy"
+                            },
+                            {
+                                "key": "reviewDueDate",
+                                "label": "Review due"
+                            },
+                            {
+                                "key": "retentionEndDate",
+                                "label": "Retention ends"
+                            },
+                            {
+                                "key": "legalHold",
+                                "label": "Legal hold"
+                            }
+                        ],
+                        "rowRoute": "DocumentRetentionDetail"
                     }
                 ],
                 "lifecycleActions": true,
@@ -8953,6 +8988,45 @@
                         "integrationId": "files",
                         "title": "Invoice PDF & attachments",
                         "icon": "FileDocument"
+                    },
+                    {
+                        "id": "invoice-retention",
+                        "type": "record-list",
+                        "title": "Retention",
+                        "icon": "ArchiveClockOutline",
+                        "content": {
+                            "register": "shillinq",
+                            "schema": "DocumentRetention",
+                            "filter": {
+                                "documentId": "@objectId"
+                            },
+                            "sort": {
+                                "field": "retentionEndDate",
+                                "dir": "asc"
+                            },
+                            "presentation": "rows",
+                            "title": "Retention ends {retentionEndDate|date}",
+                            "meta": "Review due {reviewDueDate|date}",
+                            "pill": {
+                                "field": "status",
+                                "labels": {
+                                    "active": "Active",
+                                    "under-review": "Under review",
+                                    "retained": "Retained",
+                                    "scheduled-for-deletion": "Scheduled for deletion",
+                                    "deleted": "Deleted"
+                                },
+                                "colorMap": {
+                                    "active": "success",
+                                    "under-review": "warning",
+                                    "retained": "info",
+                                    "scheduled-for-deletion": "error",
+                                    "deleted": "neutral"
+                                }
+                            },
+                            "rowRoute": "DocumentRetentionDetail",
+                            "emptyText": "No retention is recorded for this invoice."
+                        }
                     }
                 ],
                 "layout": [
@@ -9025,6 +9099,14 @@
                         "widgetId": "invoice-files",
                         "gridX": 0,
                         "gridY": 16,
+                        "gridWidth": 12,
+                        "gridHeight": 3
+                    },
+                    {
+                        "id": "7",
+                        "widgetId": "invoice-retention",
+                        "gridX": 0,
+                        "gridY": 19,
                         "gridWidth": 12,
                         "gridHeight": 3
                     }
@@ -11262,6 +11344,43 @@
                         "key": "administrationId",
                         "label": "Administration",
                         "type": "string"
+                    }
+                ],
+                "relatedCollections": [
+                    {
+                        "title": "Retention",
+                        "register": "shillinq",
+                        "schema": "DocumentRetention",
+                        "filter": {
+                            "documentId": "@objectId"
+                        },
+                        "sort": {
+                            "field": "retentionEndDate",
+                            "dir": "asc"
+                        },
+                        "columns": [
+                            {
+                                "key": "status",
+                                "label": "Status"
+                            },
+                            {
+                                "key": "policyId",
+                                "label": "Retention policy"
+                            },
+                            {
+                                "key": "reviewDueDate",
+                                "label": "Review due"
+                            },
+                            {
+                                "key": "retentionEndDate",
+                                "label": "Retention ends"
+                            },
+                            {
+                                "key": "legalHold",
+                                "label": "Legal hold"
+                            }
+                        ],
+                        "rowRoute": "DocumentRetentionDetail"
                     }
                 ],
                 "indexRoute": "Receipts",
@@ -15725,6 +15844,43 @@
             "config": {
                 "register": "shillinq",
                 "_note": "Supplier Invoice detail — the payable document header (invoice number, supplier, VAT totals, UBL/PEPPOL source). The source UBL/OCR document is available under Files; the 3-way match reconciles this invoice against PO and goods receipt. Audit trail evidences posting and approval for AP compliance.",
+                "relatedCollections": [
+                    {
+                        "title": "Retention",
+                        "register": "shillinq",
+                        "schema": "DocumentRetention",
+                        "filter": {
+                            "documentId": "@objectId"
+                        },
+                        "sort": {
+                            "field": "retentionEndDate",
+                            "dir": "asc"
+                        },
+                        "columns": [
+                            {
+                                "key": "status",
+                                "label": "Status"
+                            },
+                            {
+                                "key": "policyId",
+                                "label": "Retention policy"
+                            },
+                            {
+                                "key": "reviewDueDate",
+                                "label": "Review due"
+                            },
+                            {
+                                "key": "retentionEndDate",
+                                "label": "Retention ends"
+                            },
+                            {
+                                "key": "legalHold",
+                                "label": "Legal hold"
+                            }
+                        ],
+                        "rowRoute": "DocumentRetentionDetail"
+                    }
+                ],
                 "relatedLists": [
                     {
                         "id": "inv-matches",
