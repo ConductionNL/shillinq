@@ -302,7 +302,7 @@ to the caller.
 - **WHEN** their monthly rates are computed
 - **THEN** each MUST normalize to monthlyRate 1000 (3000 × 1/3, 12000 × 1/12)
 
-#### Scenario: A line whose term does not overlap the period contributes zero
+#### Scenario: A line whose term does not overlap the period contributes zero (revenueRecognitionService SHALL compute recognized recurring revenue for a runtime)
 
 - **GIVEN** a `RECURRING MAANDELIJKS` line with term `[2026-06-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
