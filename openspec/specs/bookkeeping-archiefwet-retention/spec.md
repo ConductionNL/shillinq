@@ -27,11 +27,10 @@ REQ-RET-001 to REQ-RET-012 were ADDED by the archived change `2026-06-14-bookkee
 but never reached this main spec. They are written as the code has them
 (`lib/Settings/register.d/bookkeeping-archiefwet-retention.json`,
 `lib/Guard/RetentionGuard.php`, `lib/Settings/seeds/retention-policies.json`). Not built, and so
-left out: a compliance-report page (the archived REQ-RET-006 asks for overdue, legal-hold and
-30/90-day disposal reports; only the counting aggregations below exist) and a retention panel on
-a source document's own page (REQ-RET-013). The list and detail pages for `RetentionPolicy`,
-`RetentionSchedule` and `DocumentRetention`, with the search and filtering of the archived
-REQ-RET-010, are REQ-RET-016.
+left out: a retention panel on a source document's own page (REQ-RET-013). The list and detail
+pages for `RetentionPolicy`, `RetentionSchedule` and `DocumentRetention`, with the search and
+filtering of the archived REQ-RET-010, are REQ-RET-016; the compliance dashboard of the archived
+REQ-RET-006 is REQ-RET-017.
 
 ## Requirements
 
@@ -379,6 +378,25 @@ a retention policy's page SHALL list the document retentions whose `policyId` is
 - **GIVEN** a `RetentionSchedule` with start date 15 January 2024, 5 years, end date 15 January 2029 and review due 16 December 2028
 - **WHEN** the officer opens it from Reporting & Compliance > Retention schedules
 - **THEN** the page shows the document, the policy, the start date, the period, the end date and the review-due date
+
+### Requirement: A retention dashboard counts what needs attention (REQ-RET-017)
+
+Under Reporting & Compliance a Retention dashboard SHALL count, from `DocumentRetention`, the
+reviews that are overdue (status active or under-review, review-due date before today), the
+active legal holds, and the documents whose retention ends within 30 and within 90 days. It SHALL
+list the overdue documents and the disposed documents (status deleted).
+
+#### Scenario: An overdue review is counted and listed
+
+- **GIVEN** a `DocumentRetention` with status active and review-due date yesterday, and one with review-due date next month
+- **WHEN** a compliance officer opens Reporting & Compliance > Retention dashboard
+- **THEN** Overdue reviews shows 1 and the overdue list holds only the first document
+
+#### Scenario: Retention ending soon is counted per window
+
+- **GIVEN** a `DocumentRetention` with status retained whose retention ends in 20 days, and one whose retention ends in 60 days
+- **WHEN** the officer opens the Retention dashboard
+- **THEN** Pending disposal (30 days) shows 1 and Pending disposal (90 days) shows 2
 
 ## Non-Goals
 

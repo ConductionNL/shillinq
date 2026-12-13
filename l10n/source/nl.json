@@ -9115,7 +9115,19 @@
         "Make the confirmed return final; it can no longer be changed.": "Maak de bevestigde aangifte definitief; daarna kan zij niet meer worden gewijzigd.",
         "Retention policies": "Bewaarbeleid",
         "Document retention": "Bewaring van documenten",
-        "Retention schedules": "Bewaarschema's"
+        "Retention schedules": "Bewaarschema's",
+        "Retention dashboard": "Bewaardashboard",
+        "Overdue reviews": "Achterstallige beoordelingen",
+        "Active legal holds": "Actieve juridische bewaarplichten",
+        "Pending disposal (30 days)": "Te vernietigen (30 dagen)",
+        "Pending disposal (90 days)": "Te vernietigen (90 dagen)",
+        "review-due date passed, not yet reviewed": "beoordelingsdatum verstreken, nog niet beoordeeld",
+        "documents kept by a legal hold": "documenten bewaard door een juridische bewaarplicht",
+        "retention ends within 30 days": "bewaartermijn eindigt binnen 30 dagen",
+        "retention ends within 90 days": "bewaartermijn eindigt binnen 90 dagen",
+        "Disposed documents": "Vernietigde documenten",
+        "No document is overdue for review.": "Geen document is achterstallig voor beoordeling.",
+        "No document has been disposed of yet.": "Er is nog geen document vernietigd."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

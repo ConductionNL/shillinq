@@ -4,7 +4,7 @@
 		"spdx-copyright": "2026 Conduction B.V.",
 		"change": "bookkeeping-archiefwet-retention",
 		"adr": "ADR-037 modular manifest fragment",
-		"description": "List and detail pages for the three Archiefwet retention schemas the register carries (REQ-RET-016): RetentionPolicy, RetentionSchedule and DocumentRetention, under Reporting & Compliance next to 'Due for destruction'. The DocumentRetention list filters on status, policy, legal hold and review-due date (archived REQ-RET-010); a policy's page lists the document retentions under it. The archived compliance-report KPI dashboard (REQ-RET-006) and the retention card on a source document's own page (REQ-RET-013) are not built here."
+		"description": "List and detail pages for the three Archiefwet retention schemas the register carries (REQ-RET-016): RetentionPolicy, RetentionSchedule and DocumentRetention, under Reporting & Compliance next to 'Due for destruction'. The DocumentRetention list filters on status, policy, legal hold and review-due date (archived REQ-RET-010); a policy's page lists the document retentions under it. The Retention dashboard (REQ-RET-017, the archived REQ-RET-006) counts overdue reviews, active legal holds and documents whose retention ends within 30 and 90 days, and lists the overdue and the disposed documents. The retention card on a source document's own page (archived REQ-RET-013) is not built here."
 	},
 	"menu": [
 		{
@@ -13,6 +13,13 @@
 			"icon": "ChartBoxOutline",
 			"order": 70,
 			"children": [
+				{
+					"id": "RetentionDashboard",
+					"label": "Retention dashboard",
+					"icon": "ArchiveArrowDownOutline",
+					"route": "RetentionDashboard",
+					"order": 20
+				},
 				{
 					"id": "RetentionPolicies",
 					"label": "Retention policies",
@@ -38,6 +45,270 @@
 		}
 	],
 	"pages": [
+		{
+			"id": "RetentionDashboard",
+			"route": "/reporting/retention-dashboard",
+			"type": "dashboard",
+			"title": "Retention dashboard",
+			"config": {
+				"widgets": [
+					{
+						"id": "retention-overdue",
+						"title": "Overdue reviews",
+						"type": "stat",
+						"content": {
+							"label": "Overdue reviews",
+							"icon": "AlertCircleOutline",
+							"caption": "review-due date passed, not yet reviewed",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"status": [
+										"active",
+										"under-review"
+									],
+									"reviewDueDate": {
+										"lt": "@today"
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-holds",
+						"title": "Active legal holds",
+						"type": "stat",
+						"content": {
+							"label": "Active legal holds",
+							"icon": "ShieldLockOutline",
+							"caption": "documents kept by a legal hold",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"legalHold": true
+								}
+							}
+						}
+					},
+					{
+						"id": "retention-disposal-30",
+						"title": "Pending disposal (30 days)",
+						"type": "stat",
+						"content": {
+							"label": "Pending disposal (30 days)",
+							"icon": "CalendarRemoveOutline",
+							"caption": "retention ends within 30 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"status": [
+										"active",
+										"under-review",
+										"retained",
+										"scheduled-for-deletion"
+									],
+									"retentionEndDate": {
+										"gte": "@today",
+										"lt": "@today+30d"
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-disposal-90",
+						"title": "Pending disposal (90 days)",
+						"type": "stat",
+						"content": {
+							"label": "Pending disposal (90 days)",
+							"icon": "CalendarRemoveOutline",
+							"caption": "retention ends within 90 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"status": [
+										"active",
+										"under-review",
+										"retained",
+										"scheduled-for-deletion"
+									],
+									"retentionEndDate": {
+										"gte": "@today",
+										"lt": "@today+90d"
+									}
+								}
+							}
+						}
+					},
+					{
+						"id": "retention-overdue-list",
+						"title": "Overdue reviews",
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"filter": {
+									"status": [
+										"active",
+										"under-review"
+									],
+									"reviewDueDate": {
+										"lt": "@today"
+									}
+								},
+								"order": {
+									"reviewDueDate": "asc"
+								},
+								"limit": 20
+							},
+							"emptyText": "No document is overdue for review.",
+							"columns": [
+								{
+									"key": "documentId",
+									"label": "Document"
+								},
+								{
+									"key": "policyId",
+									"label": "Retention policy"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "reviewDueDate",
+									"label": "Review due",
+									"formatter": "date"
+								},
+								{
+									"key": "retentionEndDate",
+									"label": "Retention ends",
+									"formatter": "date"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-disposed",
+						"title": "Disposed documents",
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"filter": {
+									"status": "deleted"
+								},
+								"order": {
+									"retentionEndDate": "desc"
+								},
+								"limit": 20
+							},
+							"emptyText": "No document has been disposed of yet.",
+							"columns": [
+								{
+									"key": "documentId",
+									"label": "Document"
+								},
+								{
+									"key": "policyId",
+									"label": "Retention policy"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "reviewDueDate",
+									"label": "Review due",
+									"formatter": "date"
+								},
+								{
+									"key": "retentionEndDate",
+									"label": "Retention ends",
+									"formatter": "date"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "l1",
+						"widgetId": "retention-overdue",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l2",
+						"widgetId": "retention-holds",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l3",
+						"widgetId": "retention-disposal-30",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l4",
+						"widgetId": "retention-disposal-90",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l5",
+						"widgetId": "retention-overdue-list",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 4
+					},
+					{
+						"id": "l6",
+						"widgetId": "retention-disposed",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				]
+			}
+		},
 		{
 			"id": "RetentionPolicies",
 			"route": "/reporting/retention-policies",

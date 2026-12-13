@@ -1401,6 +1401,13 @@
 					"order": 70,
 					"children": [
 						{
+							"id": "RetentionDashboard",
+							"label": "Retention dashboard",
+							"icon": "ArchiveArrowDownOutline",
+							"route": "RetentionDashboard",
+							"order": 20
+						},
+						{
 							"id": "RetentionPolicies",
 							"label": "Retention policies",
 							"icon": "ShieldCheckOutline",
@@ -1425,6 +1432,13 @@
 				}
 			],
 			"pages": [
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "RetentionDashboard",
+					"route": "/reporting/retention-dashboard",
+					"type": "dashboard",
+					"title": "Retention dashboard"
+				},
 				{
 					"_fragment": "bookkeeping-archiefwet-retention",
 					"id": "RetentionPolicies",
