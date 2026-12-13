@@ -2,6 +2,13 @@
     "$schema": "https://raw.githubusercontent.com/ConductionNL/nextcloud-vue/main/src/schemas/app-manifest-v2.schema.json",
     "version": "1.4.0",
     "look": "board",
+    "features": [
+        {
+            "key": "gov-rekenkamer",
+            "label": "Rekenkamer audit pack",
+            "default": false
+        }
+    ],
     "nav": {
         "primaryAction": {
             "id": "new-booking",

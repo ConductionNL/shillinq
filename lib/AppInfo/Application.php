@@ -360,11 +360,9 @@ class Application extends App implements IBootstrap {
 		$context->registerService(
 			'OCA\\Shillinq\\Controller\\DashboardController',
 			static function (ContainerInterface $c) use ($appId) {
-				$class = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericDashboardController';
-				return new $class(
-					appName: $appId,
-					request: $c->get('OCP\\IRequest')
-				);
+				// With the settings plane, so an admin's feature toggles
+				// (gov-rekenkamer) reach the SPA as initial state `features`.
+				return (new DashboardControllerFactory())->build(c: $c, appId: $appId);
 			}
 		);
 
