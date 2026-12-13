@@ -211,8 +211,6 @@ with a switch that writes `enabled` at once.
 - THEN a bookkeeper's supplier invoice without a cost centre is saved
 - AND the requirement and its reason are kept
 
-@e2e exclude the save check is backend behaviour, covered by FieldRequirementListenerTest::testASwitchedOffRequirementIsNotChecked
-
 #### Scenario: The tab lists the requirements with their switch
 
 - GIVEN two active requirements in Gemeente Voorbeeld, one switched off, and one retired requirement
