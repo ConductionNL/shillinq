@@ -114,3 +114,74 @@ A payment request raised through the payment-request leaf MAY carry a `returnUrl
 - GIVEN a request raised with a return address on another host
 - WHEN its payment link is created
 - THEN the session returns to the configured payer return URL, or to the instance root
+
+### Requirement: REQ-APL-001 — The system SHALL track invoice payment attempts as an OpenRegister-managed PaymentRequest schema that stores no PCI data
+
+Every payment attempt MUST be a `PaymentRequest` object (register
+fragment `ar-invoice-payment-links.json`) holding the invoice reference,
+amount, currency, gateway, the opaque `paymentIntentId` /
+`providerPaymentId`, state, expiry, failure reason, settlement and fee
+data. It MUST NOT hold card data or gateway tokens.
+
+#### Scenario: A payment attempt is recorded
+
+- GIVEN invoice `INV-2026-0042` of 121.00 EUR
+- WHEN a payment request is raised for it
+- THEN a `PaymentRequest` in state `pending` stores the invoice reference, amount and gateway and no card data
+
+### Requirement: REQ-APL-002 — The payment link SHALL be a declarative calculation resolving to the OpenConnector hosted payment UI, valid only while the request is pending and the invoice unpaid
+
+`PaymentRequest.paymentLink` MUST be declared in
+`x-openregister-calculations`, resolved through OpenConnector's hosted
+payment UI with a signed token (no Mollie or Stripe URL built in app
+code), and MUST be visible only while `state` is `pending`.
+
+#### Scenario: A captured request has no link
+
+- GIVEN a payment request that was captured
+- WHEN the request is read
+- THEN it shows no payment link
+
+### Requirement: REQ-APL-005 — A captured payment SHALL settle the invoice through the existing AR lifecycle, with failures surfaced as captured_unapplied and never silently dropped
+
+The `PaymentRequest` lifecycle MUST have the states `pending`,
+`authorized`, `captured`, `captured_unapplied`, `failed`, `expired`,
+`voided`, `refund_requested`, `refunded` and `credited`. A capture that
+cannot settle its invoice MUST go to `captured_unapplied` (transition
+`markUnapplied`) for an operator to resolve, and `captured_unapplied`
+counts as paid towards the provider. Captures MUST record the gateway
+payout reference in `settlementReference`, which feeds the bank
+reconciliation's payout matching.
+
+#### Scenario: The invoice was already settled
+
+- GIVEN an invoice that cannot take the captured amount
+- WHEN the gateway reports the capture
+- THEN the request goes to `captured_unapplied` and stays listed for an operator
+
+### Requirement: REQ-APL-007 — Payment outcomes SHALL be notified via the x-openregister-notifications dialect — never imperative dispatch
+
+`PaymentRequest` MUST declare `paymentReceived` (state becomes
+`captured`) and `paymentFailed` (state becomes `failed`) in
+`x-openregister-notifications`, sent as Nextcloud notifications to the
+users who may manage the request and to the `shillinq-finance` group.
+
+#### Scenario: Finance hears about a payment
+
+- GIVEN a pending request for `INV-2026-0042`
+- WHEN it is captured
+- THEN the finance group gets "Payment received for invoice INV-2026-0042"
+
+### Requirement: REQ-APL-008 — The UI SHALL ship as ADR-037 manifest pages with ENGLISH i18n source keys
+
+The fragment `src/manifest.d/ar-invoice-payment-links.json` MUST declare
+the menu entries "Payment requests" and "Refunds to pay", the index
+`PaymentRequests` (`/bookkeeping/payment-requests`) and the detail
+`PaymentRequestDetail` (`/bookkeeping/payment-requests/:id`), with
+English source strings.
+
+#### Scenario: Following up a failed payment
+
+- GIVEN a failed payment request
+- WHEN the bookkeeper opens Payment requests
+- THEN the request is listed and its detail shows the failure reason
