@@ -158,7 +158,7 @@ create, update or delete.
 ### Requirement: A financial correction links the corrected expenditure (REQ-EUF-008)
 
 An `EuExpenditure` SHALL carry `correctionOfExpenditureId` linking the expenditure it
-corrects, and an expenditure in audit SHALL move to `gecorrigeerd` through the `correct`
+corrects (its `grossAmount` is not negative: the schema's minimum is 0), and an expenditure in audit SHALL move to `gecorrigeerd` through the `correct`
 transition. Its lifecycle runs `posted`, `gedeclareerd` (declare), `submitted_at_ma`
 (submit), `gecertificeerd` (certify), `paid_by_ec` (markPaid), `in_audit` (audit),
 `gecorrigeerd` (correct), and records are kept 15 years.
@@ -166,7 +166,7 @@ transition. Its lifecycle runs `posted`, `gedeclareerd` (declare), `submitted_at
 #### Scenario: An audited expenditure is corrected
 
 - GIVEN an expenditure in `in_audit`
-- WHEN the correction of -42,000.00 is booked as an expenditure linking it through `correctionOfExpenditureId`
+- WHEN a correction expenditure of 42,000.00 is recorded linking it through `correctionOfExpenditureId`
 - AND the audited expenditure takes the `correct` transition
 - THEN the audited expenditure is `gecorrigeerd` and the correction points at it
 
