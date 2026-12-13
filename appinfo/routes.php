@@ -186,6 +186,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Records whose retention period has ended (ledger-retention-due-records, REQ-RET-015).
             // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
             ['name' => 'retentionDue#index', 'url' => '/api/retention/due', 'verb' => 'GET'],
+            // Rekenkamer audit pack steekproef (REQ-REK-002): a reproducible sample of posted GL transactions.
+            // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
+            ['name' => 'transactionSample#index', 'url' => '/api/audit/sample', 'verb' => 'GET'],
 
         // OSS (One-Stop-Shop, Tier 2): destination-country rate resolution + quarterly return generation.
             ['name' => 'oss#resolveRate', 'url' => '/api/oss/rate', 'verb' => 'GET'],

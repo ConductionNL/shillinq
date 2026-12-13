@@ -105,7 +105,7 @@ final class ServiceRegistrarTest extends TestCase {
 	 */
 	public function testContractBindingsAreIncluded(): void {
 		self::assertSame(AansluitingService::class, $this->aliases[AansluitingServiceInterface::class]);
-		self::assertCount(expectedCount: 246 + 26, haystack: $this->aliases);
+		self::assertCount(expectedCount: 247 + 26, haystack: $this->aliases);
 
 	}//end testContractBindingsAreIncluded()
 
