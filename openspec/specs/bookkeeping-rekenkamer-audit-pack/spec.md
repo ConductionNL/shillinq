@@ -374,6 +374,39 @@ operation it does not have; this endpoint is the fallback its `adimensionalNote`
 - **WHEN** the auditor asks for a sample of it
 - **THEN** the answer SHALL be 404, the same as for an administration that does not exist
 
+### Requirement: Council members get the posted transactions of a period without personal details (REQ-REK-003)
+
+`GET /api/audit/council-export` with `periodId`, and optionally `administrationId` (else the
+caller's active administration), SHALL return the `GLTransaction` records of that administration
+and period whose state is `posted`, each with its `GLLine` records in line order, for council
+members (raadsleden). A transaction's and a line's free-text `description` SHALL be replaced by
+`sha256:` and the SHA-256 of the text, so the same text always gives the same hash; a transaction's
+`sourceReference` and a line's `subLedgerRef` SHALL be replaced by `[REDACTED]`; an empty text or
+reference SHALL stay empty. Transaction number, posting date, currency, account number, side,
+amount, sub-ledger type and the cost centre, cost carrier and project codes SHALL stay as they are,
+and the answer SHALL carry the debit and credit totals per account of those lines. No other line
+field SHALL be in the answer. A caller who may not read the administration SHALL get 404, a missing
+or malformed parameter 400, an anonymous caller 401. This is the `redactionProfile` the archived
+`ledenraadpleging` aggregation declares, which OpenRegister does not apply.
+
+#### Scenario: A salary posting reaches the council without the employee's name
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** a posted transaction "Salaris Jan Bakker maart 2026", source reference PAY-0042, with a debit line on account 4000 for 3200.10 whose sub-ledger reference is the employee
+- **WHEN** the council export of that period is drawn up
+- **THEN** the description SHALL be a `sha256:` hash, the source and sub-ledger references `[REDACTED]`, and account 4000 with 3200.10 debit SHALL still be there, and the name SHALL appear nowhere in the answer
+
+#### Scenario: The totals per account cover only posted transactions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** two posted transactions and a draft one in the period
+- **WHEN** the council export is drawn up
+- **THEN** the totals per account SHALL add up the lines of the two posted transactions only
+
+#### Scenario: Another administration's books stay closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** an administration the caller may not read
+- **WHEN** the caller asks for its council export
+- **THEN** the answer SHALL be 404, the same as for an administration that does not exist
+
 ## Verification
 
 `openspec validate` must exit clean on the change folder.

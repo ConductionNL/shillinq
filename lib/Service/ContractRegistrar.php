@@ -97,6 +97,7 @@ use OCA\Shillinq\Kernel\Contracts\SisaAppendixInterface;
 use OCA\Shillinq\Kernel\Contracts\SmsReminderRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\SubscriptionCancellationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\CouncilExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCA\Shillinq\Kernel\Contracts\CustomerBridgeMetricsServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\DBAVbarMonitorServiceInterface;
@@ -440,6 +441,7 @@ final class ContractRegistrar {
 		ContractCostRollupServiceInterface::class => ContractCostRollupService::class,
 		ContributionDeclineServiceInterface::class => ContributionDeclineService::class,
 		ContributionRaiseServiceInterface::class => ContributionRaiseService::class,
+		CouncilExportServiceInterface::class => CouncilExportService::class,
 		CommercialActivityCostScanInterface::class => CommercialActivityCostScan::class,
 		CustomerBridgeMetricsServiceInterface::class => CustomerBridgeMetricsService::class,
 		DBAVbarMonitorServiceInterface::class => DBAVbarMonitorService::class,
