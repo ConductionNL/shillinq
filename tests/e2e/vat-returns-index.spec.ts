@@ -52,10 +52,8 @@ test.describe('the BTW returns index', () => {
 	// @e2e bookkeeping-vat-btw-filing::the-btw-index-lists-returns
 	test('a prepared return is listed with its period, balance and status', async ({ page }) => {
 		await page.goto(PAGE)
-		await expect(page.getByRole('columnheader', { name: /Return number/ })).toBeVisible({ timeout: 30_000 })
-		for (const label of ['Year', 'Balance', 'Status']) {
-			await expect(page.getByRole('columnheader', { name: new RegExp(`^\\s*${label}`) }).first()).toBeVisible()
-		}
+		// An index with no returns shows the empty state and no column headers, so the headers are asserted once a row exists.
+		await expect(page.getByRole('button', { name: /^Actions$/ }).first()).toBeVisible({ timeout: 30_000 })
 		await expect(page.locator('tr[data-testid="cn-object-row"]').filter({ hasText: RETURN_NUMBER })).toHaveCount(0)
 
 		await page.getByRole('button', { name: /^Actions$/ }).first().click()
@@ -79,6 +77,10 @@ test.describe('the BTW returns index', () => {
 		await page.reload()
 		const row = page.locator('tr[data-testid="cn-object-row"]').filter({ hasText: RETURN_NUMBER })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
+		await expect(page.getByRole('columnheader', { name: /Return number/ })).toBeVisible({ timeout: 30_000 })
+		for (const label of ['Year', 'Balance', 'Status']) {
+			await expect(page.getByRole('columnheader', { name: new RegExp(`^\\s*${label}`) }).first()).toBeVisible()
+		}
 		const cells = row.locator('td')
 		const text = (await cells.allInnerTexts()).map((t) => t.trim())
 		expect(text).toContain('quarter')
