@@ -388,7 +388,7 @@ class SpendAnalyticsService implements SpendAnalyticsServiceInterface {
 		}
 
 		// Single-field groupBy — the ONLY grouping shape OR honours today.
-		$query = AggregationQuery::create(
+		$query = AggregationQuery::grouped(
 			metric: 'sum',
 			field: $aggregation->metricField,
 			filter: $aggregation->filter,

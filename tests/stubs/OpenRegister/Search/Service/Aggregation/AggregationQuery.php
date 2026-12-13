@@ -38,7 +38,25 @@ class AggregationQuery {
 	}//end __construct()
 
 	/**
-	 * Factory mirroring OR's real signature (dateBucket omitted — unused here).
+	 * Factory mirroring OR's real signature: create() takes no groupBy (OR moved
+	 * grouping into its layout); a grouping caller uses grouped().
+	 *
+	 * @param string $metric One of count/sum/avg/min/max.
+	 * @param string|null $field Field for non-count metrics.
+	 * @param array<string,mixed> $filter Filter map.
+	 *
+	 * @return self
+	 */
+	public static function create(
+		string $metric,
+		?string $field = null,
+		array $filter = [],
+	): self {
+		return new self(metric: $metric, field: $field, filter: $filter, groupBy: null);
+	}//end create()
+
+	/**
+	 * A query grouped by the given groupBy only, mirroring OR's AggregationQuery::grouped().
 	 *
 	 * @param string $metric One of count/sum/avg/min/max.
 	 * @param string|null $field Field for non-count metrics.
@@ -47,14 +65,14 @@ class AggregationQuery {
 	 *
 	 * @return self
 	 */
-	public static function create(
+	public static function grouped(
 		string $metric,
 		?string $field = null,
 		array $filter = [],
 		?array $groupBy = null,
 	): self {
 		return new self(metric: $metric, field: $field, filter: $filter, groupBy: $groupBy);
-	}//end create()
+	}//end grouped()
 
 	/**
 	 * Single groupBy field or null — the ONLY grouping shape OR honours.
