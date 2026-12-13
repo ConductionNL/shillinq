@@ -1,0 +1,771 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "bookkeeping-archiefwet-retention",
+		"adr": "ADR-037 modular manifest fragment",
+		"description": "List and detail pages for the three Archiefwet retention schemas the register carries (REQ-RET-016): RetentionPolicy, RetentionSchedule and DocumentRetention, under Reporting & Compliance next to 'Due for destruction'. The DocumentRetention list filters on status, policy, legal hold and review-due date (archived REQ-RET-010); a policy's page lists the document retentions under it. The Retention dashboard (REQ-RET-017, the archived REQ-RET-006) counts overdue reviews, active legal holds and documents whose retention ends within 30 and 90 days, and lists the overdue and the disposed documents. The retention card on a source document's own page (archived REQ-RET-013) is not built here."
+	},
+	"menu": [
+		{
+			"id": "ReportingCompliance",
+			"label": "Reporting & Compliance",
+			"icon": "ChartBoxOutline",
+			"order": 70,
+			"children": [
+				{
+					"id": "RetentionDashboard",
+					"label": "Retention dashboard",
+					"icon": "ArchiveArrowDownOutline",
+					"route": "RetentionDashboard",
+					"order": 20
+				},
+				{
+					"id": "RetentionPolicies",
+					"label": "Retention policies",
+					"icon": "ShieldCheckOutline",
+					"route": "RetentionPolicies",
+					"order": 21
+				},
+				{
+					"id": "DocumentRetentions",
+					"label": "Document retention",
+					"icon": "FileClockOutline",
+					"route": "DocumentRetentions",
+					"order": 22
+				},
+				{
+					"id": "RetentionSchedules",
+					"label": "Retention schedules",
+					"icon": "CalendarClockOutline",
+					"route": "RetentionSchedules",
+					"order": 23
+				}
+			]
+		}
+	],
+	"pages": [
+		{
+			"id": "RetentionDashboard",
+			"route": "/reporting/retention-dashboard",
+			"type": "dashboard",
+			"title": "Retention dashboard",
+			"config": {
+				"widgets": [
+					{
+						"id": "retention-overdue",
+						"title": "Overdue reviews",
+						"type": "stat",
+						"content": {
+							"label": "Overdue reviews",
+							"icon": "AlertCircleOutline",
+							"caption": "review-due date passed, not yet reviewed",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"status": [
+										"active",
+										"under-review"
+									],
+									"reviewDueDate": {
+										"lt": "@today"
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-holds",
+						"title": "Active legal holds",
+						"type": "stat",
+						"content": {
+							"label": "Active legal holds",
+							"icon": "ShieldLockOutline",
+							"caption": "documents kept by a legal hold",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"legalHold": true
+								}
+							}
+						}
+					},
+					{
+						"id": "retention-disposal-30",
+						"title": "Pending disposal (30 days)",
+						"type": "stat",
+						"content": {
+							"label": "Pending disposal (30 days)",
+							"icon": "CalendarRemoveOutline",
+							"caption": "retention ends within 30 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"status": [
+										"active",
+										"under-review",
+										"retained",
+										"scheduled-for-deletion"
+									],
+									"retentionEndDate": {
+										"gte": "@today",
+										"lt": "@today+30d"
+									}
+								}
+							},
+							"variantWhen": [
+								{
+									"op": "gt",
+									"value": 0,
+									"variant": "warning"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-disposal-90",
+						"title": "Pending disposal (90 days)",
+						"type": "stat",
+						"content": {
+							"label": "Pending disposal (90 days)",
+							"icon": "CalendarRemoveOutline",
+							"caption": "retention ends within 90 days",
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"metric": "count",
+								"filter": {
+									"status": [
+										"active",
+										"under-review",
+										"retained",
+										"scheduled-for-deletion"
+									],
+									"retentionEndDate": {
+										"gte": "@today",
+										"lt": "@today+90d"
+									}
+								}
+							}
+						}
+					},
+					{
+						"id": "retention-overdue-list",
+						"title": "Overdue reviews",
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"filter": {
+									"status": [
+										"active",
+										"under-review"
+									],
+									"reviewDueDate": {
+										"lt": "@today"
+									}
+								},
+								"order": {
+									"reviewDueDate": "asc"
+								},
+								"limit": 20
+							},
+							"emptyText": "No document is overdue for review.",
+							"columns": [
+								{
+									"key": "documentId",
+									"label": "Document"
+								},
+								{
+									"key": "policyId",
+									"label": "Retention policy"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "reviewDueDate",
+									"label": "Review due",
+									"formatter": "date"
+								},
+								{
+									"key": "retentionEndDate",
+									"label": "Retention ends",
+									"formatter": "date"
+								}
+							]
+						}
+					},
+					{
+						"id": "retention-disposed",
+						"title": "Disposed documents",
+						"type": "object-table",
+						"iconClass": "icon-toggle-filelist",
+						"content": {
+							"source": {
+								"register": "shillinq",
+								"schema": "DocumentRetention",
+								"filter": {
+									"status": "deleted"
+								},
+								"order": {
+									"retentionEndDate": "desc"
+								},
+								"limit": 20
+							},
+							"emptyText": "No document has been disposed of yet.",
+							"columns": [
+								{
+									"key": "documentId",
+									"label": "Document"
+								},
+								{
+									"key": "policyId",
+									"label": "Retention policy"
+								},
+								{
+									"key": "status",
+									"label": "Status"
+								},
+								{
+									"key": "reviewDueDate",
+									"label": "Review due",
+									"formatter": "date"
+								},
+								{
+									"key": "retentionEndDate",
+									"label": "Retention ends",
+									"formatter": "date"
+								}
+							]
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "l1",
+						"widgetId": "retention-overdue",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l2",
+						"widgetId": "retention-holds",
+						"gridX": 3,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l3",
+						"widgetId": "retention-disposal-30",
+						"gridX": 6,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l4",
+						"widgetId": "retention-disposal-90",
+						"gridX": 9,
+						"gridY": 0,
+						"gridWidth": 3,
+						"gridHeight": 2
+					},
+					{
+						"id": "l5",
+						"widgetId": "retention-overdue-list",
+						"gridX": 0,
+						"gridY": 2,
+						"gridWidth": 12,
+						"gridHeight": 4
+					},
+					{
+						"id": "l6",
+						"widgetId": "retention-disposed",
+						"gridX": 0,
+						"gridY": 6,
+						"gridWidth": 12,
+						"gridHeight": 4
+					}
+				]
+			}
+		},
+		{
+			"id": "RetentionPolicies",
+			"route": "/reporting/retention-policies",
+			"type": "index",
+			"title": "Retention policies",
+			"config": {
+				"register": "shillinq",
+				"schema": "RetentionPolicy",
+				"columns": [
+					{
+						"key": "name",
+						"label": "Name",
+						"sortable": true
+					},
+					{
+						"key": "documentType",
+						"label": "Document type",
+						"sortable": true
+					},
+					{
+						"key": "retentionYears",
+						"label": "Retention period (years)",
+						"sortable": true
+					},
+					{
+						"key": "legalHoldAllowed",
+						"label": "Legal hold allowed",
+						"sortable": true
+					}
+				],
+				"defaultSort": "name",
+				"filters": [
+					{
+						"key": "documentType",
+						"label": "Document type"
+					},
+					{
+						"key": "legalHoldAllowed",
+						"label": "Legal hold allowed"
+					}
+				],
+				"detailRoute": "RetentionPolicyDetail"
+			}
+		},
+		{
+			"id": "RetentionPolicyDetail",
+			"route": "/reporting/retention-policies/:id",
+			"type": "detail",
+			"title": "Retention policy",
+			"config": {
+				"register": "shillinq",
+				"schema": "RetentionPolicy",
+				"_note": "CONFIGURATION archetype. A policy sets the retention period per document type; the document retentions that point at it (DocumentRetention.policyId holds the policy's OpenRegister id) are listed below so an officer sees what a change of period touches. Audit trail in the sidebar: a policy change is a compliance event.",
+				"relatedCollections": [
+					{
+						"title": "Document retention",
+						"register": "shillinq",
+						"schema": "DocumentRetention",
+						"filter": {
+							"policyId": "@objectId"
+						},
+						"columns": [
+							{
+								"key": "documentId",
+								"label": "Document"
+							},
+							{
+								"key": "status",
+								"label": "Status"
+							},
+							{
+								"key": "reviewDueDate",
+								"label": "Review due"
+							},
+							{
+								"key": "legalHold",
+								"label": "Legal hold"
+							}
+						],
+						"rowRoute": "DocumentRetentionDetail"
+					}
+				],
+				"sidebarProps": {
+					"tabs": [
+						{
+							"id": "audit",
+							"label": "Audit Trail",
+							"icon": "History",
+							"order": 90,
+							"widgets": [
+								{
+									"type": "data",
+									"componentName": "openregister-audit-trail",
+									"props": {
+										"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+										"collapsed": true
+									}
+								}
+							]
+						}
+					]
+				},
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"name",
+								"slug",
+								"documentType",
+								"retentionYears",
+								"legalHoldAllowed",
+								"exemptionCategories",
+								"description"
+							],
+							"overrides": {
+								"name": {
+									"order": 1,
+									"label": "Name"
+								},
+								"slug": {
+									"order": 2,
+									"label": "Key"
+								},
+								"documentType": {
+									"order": 3,
+									"label": "Document type"
+								},
+								"retentionYears": {
+									"order": 4,
+									"label": "Retention period (years)"
+								},
+								"legalHoldAllowed": {
+									"order": 5,
+									"label": "Legal hold allowed"
+								},
+								"exemptionCategories": {
+									"order": 6,
+									"label": "Exemption categories"
+								},
+								"description": {
+									"order": 7,
+									"label": "Description"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				],
+				"indexRoute": "RetentionPolicies"
+			}
+		},
+		{
+			"id": "DocumentRetentions",
+			"route": "/reporting/document-retention",
+			"type": "index",
+			"title": "Document retention",
+			"config": {
+				"register": "shillinq",
+				"schema": "DocumentRetention",
+				"columns": [
+					{
+						"key": "documentId",
+						"label": "Document",
+						"sortable": true
+					},
+					{
+						"key": "policyId",
+						"label": "Retention policy",
+						"sortable": true
+					},
+					{
+						"key": "status",
+						"label": "Status",
+						"sortable": true
+					},
+					{
+						"key": "reviewDueDate",
+						"label": "Review due",
+						"sortable": true
+					},
+					{
+						"key": "retentionEndDate",
+						"label": "Retention ends",
+						"sortable": true
+					},
+					{
+						"key": "legalHold",
+						"label": "Legal hold",
+						"sortable": true
+					}
+				],
+				"defaultSort": "reviewDueDate",
+				"filters": [
+					{
+						"key": "status",
+						"label": "Status"
+					},
+					{
+						"key": "policyId",
+						"label": "Retention policy"
+					},
+					{
+						"key": "legalHold",
+						"label": "Legal hold"
+					},
+					{
+						"key": "reviewDueDate",
+						"label": "Review due"
+					}
+				],
+				"detailRoute": "DocumentRetentionDetail"
+			}
+		},
+		{
+			"id": "DocumentRetentionDetail",
+			"route": "/reporting/document-retention/:id",
+			"type": "detail",
+			"title": "Document retention",
+			"config": {
+				"register": "shillinq",
+				"schema": "DocumentRetention",
+				"_note": "COMPLIANCE RECORD archetype. Shows where one document stands in its retention: policy, schedule, status, review-due and end dates, legal hold and the exceptions (litigation, court order, audit hold) that keep it. lifecycleActions carries the status transitions the register declares; RetentionGuard refuses deletion before review (REQ-RET-008). Audit trail in the sidebar (REQ-RET-007).",
+				"lifecycleActions": true,
+				"sidebarProps": {
+					"tabs": [
+						{
+							"id": "audit",
+							"label": "Audit Trail",
+							"icon": "History",
+							"order": 90,
+							"widgets": [
+								{
+									"type": "data",
+									"componentName": "openregister-audit-trail",
+									"props": {
+										"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+										"collapsed": true
+									}
+								}
+							]
+						}
+					]
+				},
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"documentId",
+								"policyId",
+								"scheduleId",
+								"status",
+								"reviewDueDate",
+								"retentionEndDate",
+								"legalHold",
+								"exceptions"
+							],
+							"overrides": {
+								"documentId": {
+									"order": 1,
+									"label": "Document"
+								},
+								"policyId": {
+									"order": 2,
+									"label": "Retention policy"
+								},
+								"scheduleId": {
+									"order": 3,
+									"label": "Retention schedule"
+								},
+								"status": {
+									"order": 4,
+									"label": "Status"
+								},
+								"reviewDueDate": {
+									"order": 5,
+									"label": "Review due"
+								},
+								"retentionEndDate": {
+									"order": 6,
+									"label": "Retention ends"
+								},
+								"legalHold": {
+									"order": 7,
+									"label": "Legal hold"
+								},
+								"exceptions": {
+									"order": 8,
+									"label": "Exceptions"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				],
+				"indexRoute": "DocumentRetentions"
+			}
+		},
+		{
+			"id": "RetentionSchedules",
+			"route": "/reporting/retention-schedules",
+			"type": "index",
+			"title": "Retention schedules",
+			"config": {
+				"register": "shillinq",
+				"schema": "RetentionSchedule",
+				"columns": [
+					{
+						"key": "documentId",
+						"label": "Document",
+						"sortable": true
+					},
+					{
+						"key": "policyId",
+						"label": "Retention policy",
+						"sortable": true
+					},
+					{
+						"key": "startDate",
+						"label": "Retention starts",
+						"sortable": true
+					},
+					{
+						"key": "retentionEndDate",
+						"label": "Retention ends",
+						"sortable": true
+					},
+					{
+						"key": "reviewDueDate",
+						"label": "Review due",
+						"sortable": true
+					}
+				],
+				"defaultSort": "reviewDueDate",
+				"filters": [
+					{
+						"key": "policyId",
+						"label": "Retention policy"
+					},
+					{
+						"key": "reviewDueDate",
+						"label": "Review due"
+					}
+				],
+				"detailRoute": "RetentionScheduleDetail"
+			}
+		},
+		{
+			"id": "RetentionScheduleDetail",
+			"route": "/reporting/retention-schedules/:id",
+			"type": "detail",
+			"title": "Retention schedule",
+			"config": {
+				"register": "shillinq",
+				"schema": "RetentionSchedule",
+				"_note": "SCHEDULE archetype. The computed dates of one document's retention: start, period, end and review-due (archived REQ-RET-013's figures, shown here on the schedule rather than on the source document's page). Read-mostly; audit trail in the sidebar.",
+				"sidebarProps": {
+					"tabs": [
+						{
+							"id": "audit",
+							"label": "Audit Trail",
+							"icon": "History",
+							"order": 90,
+							"widgets": [
+								{
+									"type": "data",
+									"componentName": "openregister-audit-trail",
+									"props": {
+										"source": "/index.php/apps/openregister/api/objects/shillinq/:schema/:id/audit-trails",
+										"collapsed": true
+									}
+								}
+							]
+						}
+					]
+				},
+				"widgets": [
+					{
+						"id": "details",
+						"type": "data",
+						"title": "Details",
+						"content": {
+							"columns": 2,
+							"include": [
+								"documentId",
+								"policyId",
+								"startDate",
+								"retentionYears",
+								"retentionEndDate",
+								"reviewDueDate"
+							],
+							"overrides": {
+								"documentId": {
+									"order": 1,
+									"label": "Document"
+								},
+								"policyId": {
+									"order": 2,
+									"label": "Retention policy"
+								},
+								"startDate": {
+									"order": 3,
+									"label": "Retention starts"
+								},
+								"retentionYears": {
+									"order": 4,
+									"label": "Retention period (years)"
+								},
+								"retentionEndDate": {
+									"order": 5,
+									"label": "Retention ends"
+								},
+								"reviewDueDate": {
+									"order": 6,
+									"label": "Review due"
+								}
+							}
+						}
+					}
+				],
+				"layout": [
+					{
+						"id": "1",
+						"widgetId": "details",
+						"gridX": 0,
+						"gridY": 0,
+						"gridWidth": 12,
+						"gridHeight": 8
+					}
+				],
+				"indexRoute": "RetentionSchedules"
+			}
+		}
+	]
+}
