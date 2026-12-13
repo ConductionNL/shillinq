@@ -744,6 +744,34 @@ final class DunningRunServiceTest extends TestCase {
 	}//end testTickInvoiceIsIdempotentPerStage()
 
 	/**
+	 * Idempotency holds for a ladder whose stage carries no number: the
+	 * selector reads it as stage 0, the run reads it as stage 1, and a
+	 * stage 1 that already went out is not proposed again.
+	 *
+	 * @return void
+	 */
+	public function testAnUnnumberedStageThatAlreadyWentOutIsNotProposedAgain(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$os->seed(schema: 'DunningLadder', rows: [
+			['id' => 'ladder-1', 'stages' => [['daysAfterExpiryDate' => 0, 'channel' => 'EMAIL', 'templateId' => 'tpl-1']]],
+		]);
+		$service = $this->makeService(os: $os);
+		$now = new \DateTimeImmutable('2026-06-09T12:00:00Z');
+		$invoice = ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 100.0];
+
+		$before = $service->previewInvoice(administrationId: 'adm-1', invoice: $invoice, baseLadderId: 'ladder-1', now: $now);
+		self::assertNotNull($before);
+		self::assertSame(1, $before['stageNr']);
+
+		$os->seed(schema: 'DunningRun', rows: [
+			['administrationId' => 'adm-1', 'invoiceId' => 'inv-1', 'stageNr' => 1, 'lifecycleState' => 'executed', 'executedOn' => '2026-06-01'],
+		]);
+
+		self::assertNull($service->previewInvoice(administrationId: 'adm-1', invoice: $invoice, baseLadderId: 'ladder-1', now: $now));
+
+	}//end testAnUnnumberedStageThatAlreadyWentOutIsNotProposedAgain()
+
+	/**
 	 * Task-12: tickInvoice is a no-op when the invoice is still within terms.
 	 *
 	 * @return void
