@@ -122,7 +122,7 @@ class AansluitingControllerGoldenTest extends TestCase {
 	 * @return void
 	 */
 	public function testRefusals(): void {
-		$actions = ['compute' => 'reconciliationId', 'explain' => 'resultId', 'resolve' => 'resultId', 'reopen' => 'resultId'];
+		$actions = ['compute' => 'aansluitingId', 'explain' => 'resultId', 'resolve' => 'resultId', 'reopen' => 'resultId'];
 		foreach ($actions as $action => $label) {
 			$this->calls = [];
 			$actual      = self::answer($this->controller(setup: ['users' => [false]])->$action('r1'));
