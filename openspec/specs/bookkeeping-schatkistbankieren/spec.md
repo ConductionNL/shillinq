@@ -344,3 +344,133 @@ Seed rules are idempotent — re-importing MUST NOT create duplicates.
 - **THEN** three `BankingRule` records MUST exist with `{ ruleNumber: "rule-iban-format", ... }`,
   `{ ruleNumber: "rule-segregation", ... }`, `{ ruleNumber: "rule-approval-required", ... }`;
   **AND** re-importing with `force: false` MUST NOT create duplicates.
+
+## Daily treasury position (synced from archived add-shillinq-bookkeeping-operations)
+
+These requirements were ADDED by the archived change `2026-06-14-add-shillinq-bookkeeping-operations`
+but never reached this main spec. They are written here as the code has them
+(`lib/Settings/register.d/add-shillinq-bookkeeping-operations.json`, `src/manifest.json`,
+`lib/Service/TreasuryPositionSeries.php`), not as the archived text proposed. Not built, and so
+left out: a daily scheduled workflow that creates the position record (archived REQ-SBK-007) and a
+municipality-size setting per administration (archived REQ-SBK-006).
+
+### Requirement: REQ-SBK-001 — Schatkistbankieren compliance
+
+Treasury banking SHALL be followed through a daily position per administration, not a parallel
+ledger: deposits and withdrawals on a treasury account post to the general ledger as ordinary bank
+transactions, and the position is read from those postings.
+
+#### Scenario: A treasury deposit posts to the general ledger
+
+- **GIVEN** a gemeente administration with account 1100 flagged as a treasury account
+- **WHEN** a deposit with the State Treasury is booked
+- **THEN** it SHALL be an ordinary `GLTransaction` with `GLLine` rows on account 1100
+- **AND** no separate schatkist ledger record SHALL be written.
+
+### Requirement: REQ-SBK-002 — Account schatkist flagging
+
+The `Account` schema SHALL carry a boolean `isTreasuryAccount` (title "Is Schatkist Account",
+default `false`), added to the T1 Account schema by deep-merge. Only postings on accounts with
+`isTreasuryAccount: true` count toward the daily position.
+
+#### Scenario: An unflagged account stays out of the position
+
+- **GIVEN** account 1100 with `isTreasuryAccount: true` and account 1110 without the flag
+- **WHEN** both receive a posting on the same business day
+- **THEN** only the posting on 1100 SHALL count toward that day's `SchatkistPosition.position`.
+
+### Requirement: REQ-SBK-003 — SchatkistPosition register
+
+The `SchatkistPosition` schema (title "Schatkist-positie") SHALL hold one daily position per
+administration with `administrationId` and `businessDate` (date) required, and `position` (number,
+derived), `currency` (default `EUR`), `thresholdAmountApplies` (boolean, default `false`),
+`thresholdAmountAmount` (number, nullable: the drempelbedrag) and `aboveThreshold` (boolean,
+default `false`). Read access SHALL be limited to the treasury officer, bookkeeper and auditor
+groups.
+
+#### Scenario: A position without a business date is refused
+
+- **GIVEN** a treasury officer
+- **WHEN** they save a `SchatkistPosition` without `businessDate`
+- **THEN** the save SHALL be refused as invalid.
+
+### Requirement: REQ-SBK-004 — Daily position aggregation
+
+`SchatkistPosition.position` SHALL be declared as an `x-openregister-aggregations` entry over
+`GLLine`, filtered on `isTreasuryAccount: true` and `postingDate` equal to the record's
+`businessDate`, summing `amount` per side into `debit` and `credit`. No PHP service computes the
+position.
+
+#### Scenario: The day's postings make the position
+
+- **GIVEN** treasury-account postings on 2026-06-03 of 100,000 debit and 40,000 credit
+- **WHEN** the `SchatkistPosition` for 2026-06-03 is read
+- **THEN** its aggregation SHALL report debit 100,000 and credit 40,000 for that day only.
+
+### Requirement: REQ-SBK-005 — Drempelbedrag seed
+
+The app SHALL ship `lib/Settings/seeds/schatkist-thresholds.json` with the drempelbedrag as a
+percentage of the begrotingstotaal per municipality size: `small_municipality` 0.75 (begroting
+up to €500 mln) and `large_municipality` 0.5 (above €500 mln), each citing Wet HOF art. 2 and the
+Regeling schatkistbankieren decentrale overheden.
+
+#### Scenario: The seed names both sizes
+
+- **GIVEN** the shipped seed
+- **WHEN** it is read
+- **THEN** it SHALL list `small_municipality` at 0.75 and `large_municipality` at 0.5 percent of
+  the begroting, with their legal citation.
+
+### Requirement: REQ-SBK-008 — Threshold-crossing notification
+
+`SchatkistPosition` SHALL declare an `x-openregister-notifications` entry `onAboveThreshold` that
+fires when a position is updated with `aboveThreshold: true`, sends a Nextcloud notification to the
+`treasury-officer` group and to users with manage rights on the record, with the subject
+"Treasury banking threshold exceeded: position {position} EUR on {businessDate}" (Dutch:
+"Schatkist-drempel overschreden: ...").
+
+#### Scenario: A position above the drempelbedrag alerts the treasurer
+
+- **GIVEN** a treasury officer in the `treasury-officer` group
+- **WHEN** the position of 2026-06-03 is saved with `aboveThreshold: true`
+- **THEN** they SHALL receive a notification naming the position and the business date.
+
+### Requirement: REQ-SBK-009 — Manifest entries
+
+`src/manifest.json` SHALL declare the dashboard page `SchatkistPositie` ("Treasury position", route
+`/overheid/schatkist-positie`) on `SchatkistPosition`, visible only for administrations whose
+`administrationType` is `municipality`.
+
+#### Scenario: Only a gemeente sees the treasury position
+
+- **GIVEN** one municipality and one zzp administration
+- **WHEN** a user opens the app in each
+- **THEN** the Treasury position page SHALL be offered for the municipality only.
+
+### Requirement: REQ-SBK-010 — Liquidity reporting
+
+The Treasury position dashboard SHALL show: a line chart of the daily position over the last 90
+days with the drempelbedrag as a reference line (served by
+`/apps/shillinq/api/v1/public-sector/treasury-position`, which only reads and orders the stored
+positions), a count of days above the threshold in the last 90 days, and a table of the ten most
+recent daily positions, newest first.
+
+#### Scenario: The dashboard shows the last 90 days
+
+- **GIVEN** daily positions for the last 120 days, 3 of the last 90 above the threshold
+- **WHEN** the Treasury position page opens
+- **THEN** the chart SHALL draw the last 90 days with the threshold line
+- **AND** the days-above-threshold block SHALL read 3
+- **AND** the table SHALL list the ten newest positions.
+
+### Requirement: REQ-SBK-011 — No parallel ledger
+
+Treasury accounts MUST post to the general ledger like any other bank account. There SHALL be no
+separate schatkist ledger and no separate reconciliation: `SchatkistPosition` holds positions read
+from the ledger, never postings.
+
+#### Scenario: Removing a position leaves the ledger intact
+
+- **GIVEN** a `SchatkistPosition` for a business day
+- **WHEN** it is deleted
+- **THEN** the `GLLine` postings of that day SHALL be unchanged.
