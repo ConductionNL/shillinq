@@ -710,6 +710,8 @@
         "Interest": "Rente",
         "Written off": "Afgeboekt",
         "Record type": "Recordtype",
+        "Activity": "Activiteit",
+        "Eligibility Override Note": "Onderbouwing afwijking subsidiabiliteit",
         "Jurisdiction": "Jurisdictie",
         "Plan": "Regeling",
         "Severity": "Ernst",

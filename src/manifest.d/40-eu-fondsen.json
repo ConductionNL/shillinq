@@ -377,6 +377,8 @@
 								"declarationPeriod",
 								"procurementRequired",
 								"eligibilityConfirmed",
+								"activity",
+								"eligibilityOverrideNote",
 								"supportingDocumentsCount",
 								"status"
 							],
@@ -421,12 +423,20 @@
 									"order": 10,
 									"label": "Eligibility confirmed"
 								},
-								"supportingDocumentsCount": {
+								"activity": {
 									"order": 11,
+									"label": "Activity"
+								},
+								"eligibilityOverrideNote": {
+									"order": 12,
+									"label": "Override note"
+								},
+								"supportingDocumentsCount": {
+									"order": 13,
 									"label": "Supporting documents"
 								},
 								"status": {
-									"order": 12,
+									"order": 14,
 									"label": "Status"
 								}
 							}

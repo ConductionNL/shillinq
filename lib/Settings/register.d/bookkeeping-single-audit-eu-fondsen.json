@@ -764,6 +764,18 @@
             "default": false,
             "title": "Eligibility Confirmed"
           },
+          "activity": {
+            "type": "string",
+            "description": "The activity the cost was made for. When an active eligibility rule of the fund excludes it, the claim is refused unless a controller declares it with an override note.",
+            "nullable": true,
+            "title": "Activity"
+          },
+          "eligibilityOverrideNote": {
+            "type": "string",
+            "description": "Why the controller declares a cost for an excluded activity. Who declared it is kept in the audit trail.",
+            "nullable": true,
+            "title": "Eligibility Override Note"
+          },
           "supportingDocumentsCount": {
             "type": "integer",
             "minimum": 0,

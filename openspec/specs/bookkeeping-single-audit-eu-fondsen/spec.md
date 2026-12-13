@@ -204,7 +204,12 @@ applicable cost categories, excluded activities, simplified cost option, flat ra
 VAT-not-eligible flag, procurement thresholds, required evidence) with the states
 `active` and `superseded`. The `declare` transition of an `EuExpenditure` SHALL be
 refused unless `eligibilityConfirmed` is true and an active rule for the project's fund
-lists the expenditure's cost category. Any error in the check refuses the transition.
+lists the expenditure's cost category. An expenditure whose `activity` equals (trimmed,
+case-insensitive) one of the `excludedActivities` of an active rule for that fund SHALL
+also be refused, unless the user who declares it is a member of `shillinq_controller`
+and the expenditure carries a non-empty `eligibilityOverrideNote`; the declare itself is
+kept in the audit trail. The override never lifts the cost-category check. Any error in
+the check refuses the transition.
 
 #### Scenario: A cost category no ESF+ rule lists
 
@@ -213,3 +218,12 @@ lists the expenditure's cost category. Any error in the check refuses the transi
 - WHEN it is declared
 - THEN the declare is refused
 - AND a confirmed external-services expenditure on the same project is declared
+
+#### Scenario: A political-campaign cost under ESF+ is blocked
+
+- GIVEN an ESF+ project whose active rule excludes the activity `politieke campagne`
+- AND a confirmed external-services expenditure of 15,000.00 with that activity
+- WHEN the project leader declares it
+- THEN the declare is refused
+- AND when a `shillinq_controller` member declares it with an override note, it is declared
+- AND without the note it is refused for the controller too

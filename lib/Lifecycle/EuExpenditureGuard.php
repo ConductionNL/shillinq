@@ -16,7 +16,10 @@
  *  - canDeclare(): the expenditure's cost_category must be eligible for the
  *                  project's fonds per an active EligibilityRule, and the
  *                  expenditure must be marked eligibilityConfirmed before it
- *                  may be declared (REQ-EUF-011).
+ *                  may be declared (REQ-EUF-011). An expenditure whose
+ *                  activity is one of the rule's excludedActivities is
+ *                  refused too, unless a member of shillinq_controller
+ *                  declares it with an eligibilityOverrideNote.
  *  - canSubmit():  every verplicht bewijsstuk for the cost_category must be
  *                  present, and — when the expenditure is aanbestedingsplichtig
  *                  (procurementRequired) — an aanbestedingsdossier
@@ -48,6 +51,8 @@ namespace OCA\Shillinq\Lifecycle;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
+use OCP\IGroupManager;
+use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 
@@ -63,6 +68,14 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * @spec openspec/changes/bookkeeping-single-audit-eu-fondsen/specs/bookkeeping-single-audit-eu-fondsen/spec.md
  */
 class EuExpenditureGuard {
+
+	/**
+	 * The group whose members may declare an excluded activity's cost with an
+	 * override note (REQ-EUF-011).
+	 *
+	 * @var string
+	 */
+	public const OVERRIDE_GROUP = 'shillinq_controller';
 
 	/**
 	 * Verplichte bewijsstukken per cost-category when no EligibilityRule
@@ -84,11 +97,15 @@ class EuExpenditureGuard {
 	 * @param IAppConfig $appConfig App config for the register slug.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
+	 * @param IUserSession|null $userSession The user performing the transition (override check); null refuses every override.
+	 * @param IGroupManager|null $groupManager Group membership for the override check; null refuses every override.
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
+		private readonly ?IUserSession $userSession = null,
+		private readonly ?IGroupManager $groupManager = null,
 	) {
 	}//end __construct()
 
@@ -155,8 +172,78 @@ class EuExpenditureGuard {
 			return false;
 		}
 
-		return $this->isCostCategoryEligible(fonds: $fonds, costCategory: $costCategory);
+		$rules = $this->resolveActiveRules(fonds: $fonds);
+		if ($this->isCostCategoryEligible(rules: $rules, costCategory: $costCategory) === false) {
+			return false;
+		}
+
+		$activity = (string)($expenditure['activity'] ?? '');
+		if ($this->isActivityExcluded(rules: $rules, activity: $activity) === false) {
+			return true;
+		}
+
+		return $this->isOverriddenByController(expenditure: $expenditure);
 	}//end isDeclarable()
+
+	/**
+	 * Whether the activity is one of the excludedActivities of an active rule.
+	 *
+	 * Compared case-insensitively after trimming; an empty activity is never excluded.
+	 *
+	 * @param array<mixed> $rules The fund's active EligibilityRules.
+	 * @param string $activity The expenditure's activity.
+	 *
+	 * @return bool True when a rule excludes the activity.
+	 *
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 */
+	private function isActivityExcluded(array $rules, string $activity): bool {
+		$needle = mb_strtolower(trim($activity));
+		if ($needle === '') {
+			return false;
+		}
+
+		foreach ($rules as $rule) {
+			if (is_array($rule) === false || is_array($rule['excludedActivities'] ?? null) === false) {
+				continue;
+			}
+
+			$excluded = $rule['excludedActivities'];
+
+			foreach ($excluded as $item) {
+				if (is_string($item) === true && mb_strtolower(trim($item)) === $needle) {
+					return true;
+				}
+			}
+		}
+
+		return false;
+	}//end isActivityExcluded()
+
+	/**
+	 * Whether a shillinq_controller member declares the excluded cost with an override note.
+	 *
+	 * The note sits on the expenditure; who declared it is in the transition's audit trail.
+	 *
+	 * @param array<string,mixed> $expenditure The EuExpenditure.
+	 *
+	 * @return bool True when the override holds.
+	 *
+	 * @spec openspec/specs/bookkeeping-single-audit-eu-fondsen/spec.md
+	 */
+	private function isOverriddenByController(array $expenditure): bool {
+		$note = ($expenditure['eligibilityOverrideNote'] ?? null);
+		if (is_string($note) === false || trim($note) === '') {
+			return false;
+		}
+
+		$user = $this->userSession?->getUser();
+		if ($user === null || $this->groupManager === null) {
+			return false;
+		}
+
+		return $this->groupManager->isInGroup($user->getUID(), self::OVERRIDE_GROUP);
+	}//end isOverriddenByController()
 
 	/**
 	 * Returns true iff the declaration may be submitted to the MA.
@@ -301,19 +388,28 @@ class EuExpenditureGuard {
 	}//end resolveProjectFonds()
 
 	/**
-	 * Whether the cost-category is eligible for the fonds per an active rule.
+	 * Read the active EligibilityRules of a fonds.
 	 *
 	 * @param string $fonds The fonds enum value.
+	 *
+	 * @return array<mixed> The rule rows.
+	 */
+	private function resolveActiveRules(string $fonds): array {
+		return ObjectRows::all(rows: $this->objectService
+			->setRegister($this->resolveRegister())
+			->setSchema('EligibilityRule')
+			->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]));
+	}//end resolveActiveRules()
+
+	/**
+	 * Whether the cost-category is eligible per one of the fonds' active rules.
+	 *
+	 * @param array<mixed> $rules The fund's active EligibilityRules.
 	 * @param string $costCategory The cost-category enum value.
 	 *
 	 * @return bool True when an active EligibilityRule lists the category.
 	 */
-	private function isCostCategoryEligible(string $fonds, string $costCategory): bool {
-		$rules = ObjectRows::all(rows: $this->objectService
-			->setRegister($this->resolveRegister())
-			->setSchema('EligibilityRule')
-			->findAll(['filters' => ['fonds' => $fonds, 'state' => 'active']]));
-
+	private function isCostCategoryEligible(array $rules, string $costCategory): bool {
 		foreach ($rules as $rule) {
 			if (is_array($rule) === false) {
 				continue;
