@@ -46,7 +46,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
  * Fail-closed: any exception returns false (denies issuance) per CWE-863 / ADR-005.
  *
  * Permitted vatRate values per serviceCategory (REQ-VAT-002):
- * - product: {0, 6, 21}
+ * - product: {0, 9, 21}  (the reduced rate is 9% since 1 January 2019; 6% is gone)
  * - service: {0, 9, 21}
  * - exempt: {0}
  *
@@ -60,7 +60,7 @@ class VatPreconditionGuard {
 	 * @var array<string, array<int>>
 	 */
 	private const PERMITTED_RATES = [
-		'product' => [0, 6, 21],
+		'product' => [0, 9, 21],
 		'service' => [0, 9, 21],
 		'exempt' => [0],
 	];
