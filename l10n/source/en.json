@@ -6977,7 +6977,8 @@
         "Council export: totals per account": "Council export: totals per account",
         "Council export: transactions without personal details": "Council export: transactions without personal details",
         "No posted transactions in this period.": "No posted transactions in this period.",
-        "Description (hashed)": "Description (hashed)"
+        "Description (hashed)": "Description (hashed)",
+        "Rekenkamer audit pack": "Rekenkamer audit pack"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

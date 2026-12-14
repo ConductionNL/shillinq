@@ -9088,7 +9088,8 @@ OC.L10N.register(
         "Council export: totals per account": "Export voor de raad: totalen per rekening",
         "Council export: transactions without personal details": "Export voor de raad: transacties zonder persoonsgegevens",
         "No posted transactions in this period.": "Geen geboekte transacties in deze periode.",
-        "Description (hashed)": "Omschrijving (gehasht)"
+        "Description (hashed)": "Omschrijving (gehasht)",
+        "Rekenkamer audit pack": "Auditpakket Rekenkamer"
     },
     "nplurals=2; plural=(n != 1);"
 )
