@@ -44,9 +44,17 @@ const LETTER = `${UNIQUE_PREFIX}: u heeft nog 14 dagen om te betalen, daarna wor
  */
 async function dismissDialogs(page: Page): Promise<void> {
 	const dialog = page.getByRole('dialog')
-	if (await dialog.first().isVisible().catch(() => false)) {
+	if (
+		await dialog
+			.first()
+			.isVisible()
+			.catch(() => false)
+	) {
 		await page.keyboard.press('Escape').catch(() => {})
-		await dialog.first().waitFor({ state: 'hidden', timeout: 4_000 }).catch(() => {})
+		await dialog
+			.first()
+			.waitFor({ state: 'hidden', timeout: 4_000 })
+			.catch(() => {})
 	}
 }
 
@@ -55,7 +63,11 @@ test.describe('dunning override and run evidence in the browser', () => {
 
 	test.beforeEach(async ({ request }) => {
 		or = new OrFixtures(request)
-		const missing = await or.missingSchema(['DunningLadder', 'KlantLadderOverride', 'DunningRun'])
+		const missing = await or.missingSchema([
+			'DunningLadder',
+			'KlantLadderOverride',
+			'DunningRun',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 	})
 
@@ -64,15 +76,37 @@ test.describe('dunning override and run evidence in the browser', () => {
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::overheid-klant-gets-extended-term-ladder-via-override
-	test('a government customer gets an extended-term ladder through an override with its reason', async ({ page }) => {
+	test('a government customer gets an extended-term ladder through an override with its reason', async ({
+		page,
+	}) => {
 		const ladder = await or.create('DunningLadder', {
 			name: `${UNIQUE_PREFIX} base ladder`,
 			customerGroup: 'DEFAULT',
 			stages: [
-				{ nr: 1, daysAfterExpiryDate: 0, name: 'Friendly reminder', channel: 'EMAIL' },
-				{ nr: 2, daysAfterExpiryDate: 14, name: 'Second reminder', channel: 'EMAIL' },
-				{ nr: 3, daysAfterExpiryDate: 30, name: 'Final notice', channel: 'EMAIL' },
-				{ nr: 4, daysAfterExpiryDate: 44, name: 'Default notice', channel: 'REGISTERED_POST' },
+				{
+					nr: 1,
+					daysAfterExpiryDate: 0,
+					name: 'Friendly reminder',
+					channel: 'EMAIL',
+				},
+				{
+					nr: 2,
+					daysAfterExpiryDate: 14,
+					name: 'Second reminder',
+					channel: 'EMAIL',
+				},
+				{
+					nr: 3,
+					daysAfterExpiryDate: 30,
+					name: 'Final notice',
+					channel: 'EMAIL',
+				},
+				{
+					nr: 4,
+					daysAfterExpiryDate: 44,
+					name: 'Default notice',
+					channel: 'REGISTERED_POST',
+				},
 			],
 			actief: true,
 			administrationId: ADMINISTRATION,
@@ -82,7 +116,14 @@ test.describe('dunning override and run evidence in the browser', () => {
 		const override = await or.create('KlantLadderOverride', {
 			customerId: customerRef,
 			baseLadderId: ladder.id,
-			overrides: { stages: [0, 30, 60, 90].map((daysAfterExpiryDate, i) => ({ nr: i + 1, daysAfterExpiryDate, name: `Stage ${i + 1}`, channel: 'EMAIL' })) },
+			overrides: {
+				stages: [0, 30, 60, 90].map((daysAfterExpiryDate, i) => ({
+					nr: i + 1,
+					daysAfterExpiryDate,
+					name: `Stage ${i + 1}`,
+					channel: 'EMAIL',
+				})),
+			},
 			reason: REASON,
 			administrationId: ADMINISTRATION,
 			lifecycleState: 'active',
@@ -91,8 +132,14 @@ test.describe('dunning override and run evidence in the browser', () => {
 		// The override is listed with its reason.
 		await page.goto(`${APP}/bookkeeping/dunning/overrides`)
 		await dismissDialogs(page)
-		await page.getByRole('searchbox').first().fill(UNIQUE_PREFIX).catch(() => {})
-		await expect(page.getByText(customerRef).first()).toBeVisible({ timeout: 30_000 })
+		await page
+			.getByRole('searchbox')
+			.first()
+			.fill(UNIQUE_PREFIX)
+			.catch(() => {})
+		await expect(page.getByText(customerRef).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByText(REASON).first()).toBeVisible()
 
 		// Its detail page shows the reason and the stage days 0/30/60/90 of the extended ladder.
@@ -108,13 +155,18 @@ test.describe('dunning override and run evidence in the browser', () => {
 		// The base ladder lists the override under Customer overrides.
 		await page.goto(`${APP}/bookkeeping/dunning/ladders/${ladder.id}`)
 		await dismissDialogs(page)
-		await expect(page.getByText('Customer overrides').first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('Customer overrides').first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(page.getByText(REASON).first()).toBeVisible({ timeout: 30_000 })
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::stage-3-dunning-run-captures-14-dagen-brief-evidence
-	test('a stage 3 run shows the 14-dagen-brief evidence on its page', async ({ page }) => {
-		const hash = 'a3f5c1d9e07b4a2f8c6d1e5b9a0c3d7f2e4b6a8c0d1f3e5a7b9c2d4f6e8a0b1c'
+	test('a stage 3 run shows the 14-dagen-brief evidence on its page', async ({
+		page,
+	}) => {
+		const hash =
+			'a3f5c1d9e07b4a2f8c6d1e5b9a0c3d7f2e4b6a8c0d1f3e5a7b9c2d4f6e8a0b1c'
 		const barcode = `3SDEVC${Date.now().toString().slice(-9)}`
 		const run = await or.create('DunningRun', {
 			invoiceId: `${UNIQUE_PREFIX}-2026-0840`,
@@ -137,8 +189,12 @@ test.describe('dunning override and run evidence in the browser', () => {
 		await page.goto(`${APP}/bookkeeping/dunning/runs/${run.id}`)
 		await dismissDialogs(page)
 		const body = page.locator('body')
-		await expect(page.getByText('Dunning Run').first()).toBeVisible({ timeout: 30_000 })
-		await expect(body).toContainText('14 dagen om te betalen', { timeout: 30_000 })
+		await expect(page.getByText('Dunning Run').first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(body).toContainText('14 dagen om te betalen', {
+			timeout: 30_000,
+		})
 		await expect(body).toContainText('art. 6:96 BW')
 		await expect(body).toContainText(hash)
 		await expect(body).toContainText('DELIVERED')

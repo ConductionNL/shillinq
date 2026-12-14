@@ -125,7 +125,11 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 	 */
 	async function post(path: string, data: Record<string, unknown>) {
 		return api.post(APP_API + path, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: await requestToken(),
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data,
 		})
 	}
@@ -138,9 +142,17 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 	 * @return The slots, by start time.
 	 */
 	async function slots(serviceId: string, date: string): Promise<Slot[]> {
-		const query = new URLSearchParams({ businessId: BUSINESS_ID, serviceId, resourceId: RESOURCE_ID, date })
+		const query = new URLSearchParams({
+			businessId: BUSINESS_ID,
+			serviceId,
+			resourceId: RESOURCE_ID,
+			date,
+		})
 		const res = await api.get(`${APP_API}/widget/slots?${query.toString()}`, {
-			headers: { Authorization: `Bearer ${apiKey}`, Accept: 'application/json' },
+			headers: {
+				Authorization: `Bearer ${apiKey}`,
+				Accept: 'application/json',
+			},
 		})
 		expect(res.status(), await res.text()).toBe(200)
 		const body = await res.json()
@@ -156,7 +168,11 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 	 * @param duration  Its duration in minutes.
 	 * @return The service's object id.
 	 */
-	async function service(serviceId: string, name: string, duration: number): Promise<string> {
+	async function service(
+		serviceId: string,
+		name: string,
+		duration: number,
+	): Promise<string> {
 		const { id } = await fx.create('Service', {
 			administrationId: ADMINISTRATION_ID,
 			serviceId,
@@ -187,7 +203,12 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 	 * @param endTime    Its end (HH:MM).
 	 * @return The rule's object id.
 	 */
-	async function rule(ruleId: string, daysOfWeek: string[], startTime: string, endTime: string): Promise<string> {
+	async function rule(
+		ruleId: string,
+		daysOfWeek: string[],
+		startTime: string,
+		endTime: string,
+	): Promise<string> {
 		const { id } = await fx.create('AvailabilityRule', {
 			administrationId: ADMINISTRATION_ID,
 			availabilityRuleId: ruleId,
@@ -203,13 +224,18 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
 	test.afterAll(async () => {
 		if (apiKey !== '') {
-			await post('/widget/admin/keys/revoke', { businessId: BUSINESS_ID }).catch(() => undefined)
+			await post('/widget/admin/keys/revoke', {
+				businessId: BUSINESS_ID,
+			}).catch(() => undefined)
 		}
 		if (keyRecordId !== '') {
 			await fx?.remove('WidgetAccessKey', keyRecordId)
@@ -219,16 +245,33 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 	})
 
 	test('a Wednesday afternoon off and a lunch break are not offered, and the minimum notice holds @spec REQ-BAR-011', async () => {
-		const missing = await fx.missingSchema(['Service', 'Resource', 'AvailabilityRule', 'ResourceBreak', 'BookingConstraint', 'WidgetAccessKey'])
+		const missing = await fx.missingSchema([
+			'Service',
+			'Resource',
+			'AvailabilityRule',
+			'ResourceBreak',
+			'BookingConstraint',
+			'WidgetAccessKey',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
-		const minted = await post('/widget/admin/keys/create', { businessId: BUSINESS_ID, administrationId: ADMINISTRATION_ID })
-		test.skip(minted.status() === 403, 'the suite\'s user may not administer shillinq\'s widget keys')
+		const minted = await post('/widget/admin/keys/create', {
+			businessId: BUSINESS_ID,
+			administrationId: ADMINISTRATION_ID,
+		})
+		test.skip(
+			minted.status() === 403,
+			"the suite's user may not administer shillinq's widget keys",
+		)
 		expect(minted.status(), await minted.text()).toBe(200)
 		const key = await minted.json()
 		apiKey = String(key.apiKey ?? '')
 		const record = (key.record ?? {}) as Record<string, unknown>
-		keyRecordId = String((record['@self'] as Record<string, unknown> | undefined)?.id ?? record.id ?? '')
+		keyRecordId = String(
+			(record['@self'] as Record<string, unknown> | undefined)?.id
+				?? record.id
+				?? '',
+		)
 		expect(apiKey, 'the key is returned once in plain text').not.toBe('')
 
 		await fx.create('Resource', {
@@ -244,7 +287,12 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 		})
 		await service(HAIRCUT_ID, `Haircut ${UNIQUE_PREFIX}`, 45)
 		await service(SHORT_ID, `Trim ${UNIQUE_PREFIX}`, 30)
-		await rule(RULE_WEEK, ['monday', 'tuesday', 'wednesday', 'thursday', 'friday'], '09:00', '17:00')
+		await rule(
+			RULE_WEEK,
+			['monday', 'tuesday', 'wednesday', 'thursday', 'friday'],
+			'09:00',
+			'17:00',
+		)
 		await rule(RULE_WEDNESDAY, ['wednesday'], '09:00', '12:30')
 
 		const wednesdayDate = nextWednesday()
@@ -256,8 +304,13 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 		// Scenario 1: the Wednesday rule replaces the weekly one; the last 45 minute slot starts at 11:45.
 		const haircut = starts(await slots(HAIRCUT_ID, wednesday))
 		expect(haircut[0], 'the first slot opens the morning').toBe('09:00')
-		expect(haircut[haircut.length - 1], 'the last slot ends at 12:30').toBe('11:45')
-		expect(haircut.filter((time) => time >= '12:30'), 'no afternoon slot').toEqual([])
+		expect(haircut[haircut.length - 1], 'the last slot ends at 12:30').toBe(
+			'11:45',
+		)
+		expect(
+			haircut.filter((time) => time >= '12:30'),
+			'no afternoon slot',
+		).toEqual([])
 		expect(haircut).toHaveLength(12)
 
 		// Scenario 2: a daily lunch break 12:00-12:30, linked to the weekly rule.
@@ -288,21 +341,30 @@ test.describe('bookings-slots-follow-availability: slots follow rules, breaks an
 		expect(trimThursday).toContain('11:30')
 		expect(trimThursday).toContain('12:30')
 		for (const time of ['11:45', '12:00', '12:15']) {
-			expect(trimThursday, `no slot overlaps the lunch break (${time})`).not.toContain(time)
+			expect(
+				trimThursday,
+				`no slot overlaps the lunch break (${time})`,
+			).not.toContain(time)
 		}
 		expect(trimThursday).toHaveLength(28)
 
 		// The task's live pass: on the Wednesday neither the afternoon nor the lunch break is offered.
 		const trimWednesday = starts(await slots(SHORT_ID, wednesday))
 		expect(trimWednesday[trimWednesday.length - 1]).toBe('11:30')
-		expect(trimWednesday.filter((time) => time >= '11:45'), 'no lunch-break or afternoon slot').toEqual([])
+		expect(
+			trimWednesday.filter((time) => time >= '11:45'),
+			'no lunch-break or afternoon slot',
+		).toEqual([])
 		expect(trimWednesday).toHaveLength(11)
 
 		// Scenario 3, against the real clock: nothing today starts within two hours.
 		const earliest = Date.now() + 2 * 60 * 60 * 1000 - 60 * 1000
 		const today = await slots(SHORT_ID, isoDay(new Date()))
 		for (const slot of today) {
-			expect(Date.parse(slot.startTime), `${slot.startTime} lies inside the two hours notice`).toBeGreaterThanOrEqual(earliest)
+			expect(
+				Date.parse(slot.startTime),
+				`${slot.startTime} lies inside the two hours notice`,
+			).toBeGreaterThanOrEqual(earliest)
 		}
 	})
 

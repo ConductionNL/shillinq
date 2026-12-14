@@ -33,14 +33,17 @@ vi.mock('vue', () => ({
 	},
 }))
 
-const { mountPairFor, sharedRegistry } = await import('../../src/integrations/leafMount.js')
-const { registerContractLeaf } = await import('../../src/integrations/registerContractLeaf.js')
+const { mountPairFor, sharedRegistry } =
+	await import('../../src/integrations/leafMount.js')
+const { registerContractLeaf } =
+	await import('../../src/integrations/registerContractLeaf.js')
 const {
 	FINANCIAL_DOCUMENTS_PANEL_ID,
 	financialDocumentsPanelDescriptor,
 	registerFinancialDocumentsLeaf,
 } = await import('../../src/integrations/registerFinancialDocumentsLeaf.js')
-const { registerPaymentRequestsLeaf } = await import('../../src/integrations/registerPaymentRequestsLeaf.js')
+const { registerPaymentRequestsLeaf } =
+	await import('../../src/integrations/registerPaymentRequestsLeaf.js')
 
 describe('mountPairFor', () => {
 	beforeEach(() => {
@@ -145,7 +148,9 @@ describe('sharedRegistry', () => {
 	it('returns the real registry when OpenRegister installed one', () => {
 		const real = { register: vi.fn() }
 
-		expect(sharedRegistry({ OCA: { OpenRegister: { integrations: real } } })).toBe(real)
+		expect(
+			sharedRegistry({ OCA: { OpenRegister: { integrations: real } } }),
+		).toBe(real)
 	})
 })
 
@@ -169,10 +174,14 @@ describe('leaf registrations', () => {
 	it('puts the financial documents panel on the shared registry', () => {
 		const register = vi.fn()
 
-		registerFinancialDocumentsLeaf({ OCA: { OpenRegister: { integrations: { register } } } })
+		registerFinancialDocumentsLeaf({
+			OCA: { OpenRegister: { integrations: { register } } },
+		})
 
 		expect(register).toHaveBeenCalledWith(financialDocumentsPanelDescriptor)
-		expect(financialDocumentsPanelDescriptor.id).toBe(FINANCIAL_DOCUMENTS_PANEL_ID)
+		expect(financialDocumentsPanelDescriptor.id).toBe(
+			FINANCIAL_DOCUMENTS_PANEL_ID,
+		)
 		expect(financialDocumentsPanelDescriptor.renderMode).toBe('mount')
 		expect(typeof financialDocumentsPanelDescriptor.mount).toBe('function')
 		expect(typeof financialDocumentsPanelDescriptor.unmount).toBe('function')

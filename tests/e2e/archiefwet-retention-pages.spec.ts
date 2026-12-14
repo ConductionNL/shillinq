@@ -20,7 +20,11 @@ import { expect, request as pwRequest, test } from '@playwright/test'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/apps/shillinq'
-const POLICY = { name: `${UNIQUE_PREFIX} Financial records, 7 years`, documentType: 'invoice', retentionYears: 7 }
+const POLICY = {
+	name: `${UNIQUE_PREFIX} Financial records, 7 years`,
+	documentType: 'invoice',
+	retentionYears: 7,
+}
 const DOCUMENT_ID = `${UNIQUE_PREFIX}-doc`
 
 let api: APIRequestContext | undefined
@@ -28,14 +32,28 @@ let fx: OrFixtures | undefined
 let policyId = ''
 
 test.beforeAll(async ({ baseURL }) => {
-	api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+	api = await pwRequest.newContext({
+		baseURL,
+		storageState: 'tests/e2e/.auth/admin.json',
+	})
 	fx = new OrFixtures(api)
-	const context = await api.get(`/index.php${APP}/api/administrations/context`, { headers: { 'OCS-APIRequest': 'true' } })
-	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
-	const administrationId = String((await context.json())?.activeAdministrationId ?? '')
-	expect(administrationId, 'an active administration exists (ci-seed.sh creates one)').not.toEqual('')
+	const context = await api.get(`/index.php${APP}/api/administrations/context`, {
+		headers: { 'OCS-APIRequest': 'true' },
+	})
+	expect(
+		context.ok(),
+		`administration context: HTTP ${context.status()}`,
+	).toBeTruthy()
+	const administrationId = String(
+		(await context.json())?.activeAdministrationId ?? '',
+	)
+	expect(
+		administrationId,
+		'an active administration exists (ci-seed.sh creates one)',
+	).not.toEqual('')
 	// The indexes show the active administration's records only.
-	policyId = (await fx.create('RetentionPolicy', { ...POLICY, administrationId })).id
+	policyId = (await fx.create('RetentionPolicy', { ...POLICY, administrationId }))
+		.id
 	await fx.create('DocumentRetention', {
 		documentId: DOCUMENT_ID,
 		policyId,
@@ -60,7 +78,11 @@ test.afterAll(async () => {
 	await api?.dispose()
 })
 
-async function openFromIndex(page: Page, route: string, rowText: string): Promise<void> {
+async function openFromIndex(
+	page: Page,
+	route: string,
+	rowText: string,
+): Promise<void> {
 	await page.setViewportSize({ width: 1600, height: 1200 })
 	await page.goto(`${APP}${route}`, { waitUntil: 'domcontentloaded' })
 	const row = page.locator('tr', { hasText: rowText }).first()
@@ -75,11 +97,17 @@ test('a-policys-page-shows-the-document-retentions-under-it', async ({ page }) =
 	await expect(page).toHaveURL(new RegExp(policyId))
 
 	const main = page.locator('#app-content-vue, #app-content').first()
-	await expect(main.getByText(POLICY.name).first()).toBeVisible({ timeout: 20_000 })
-	await expect.poll(async () => main.innerText(), { timeout: 20_000 }).toMatch(/Document type\s*invoice/)
+	await expect(main.getByText(POLICY.name).first()).toBeVisible({
+		timeout: 20_000,
+	})
+	await expect
+		.poll(async () => main.innerText(), { timeout: 20_000 })
+		.toMatch(/Document type\s*invoice/)
 	expect(await main.innerText()).toMatch(/Retention period \(years\)\s*7\b/)
 	// The related collection lists the document retention that points at this policy.
-	await expect(main.locator('tr', { hasText: DOCUMENT_ID }).first()).toBeVisible({ timeout: 20_000 })
+	await expect(main.locator('tr', { hasText: DOCUMENT_ID }).first()).toBeVisible({
+		timeout: 20_000,
+	})
 })
 
 test('a-retention-schedule-shows-its-dates', async ({ page }) => {
@@ -87,8 +115,12 @@ test('a-retention-schedule-shows-its-dates', async ({ page }) => {
 	await openFromIndex(page, '/reporting/retention-schedules', DOCUMENT_ID)
 
 	const main = page.locator('#app-content-vue, #app-content').first()
-	await expect(main.getByText(DOCUMENT_ID).first()).toBeVisible({ timeout: 20_000 })
-	await expect.poll(async () => main.innerText(), { timeout: 20_000 }).toMatch(/Retention ends\s*\S*.*2029/)
+	await expect(main.getByText(DOCUMENT_ID).first()).toBeVisible({
+		timeout: 20_000,
+	})
+	await expect
+		.poll(async () => main.innerText(), { timeout: 20_000 })
+		.toMatch(/Retention ends\s*\S*.*2029/)
 	const text = await main.innerText()
 	expect(text).toMatch(/Retention policy\s*\S/)
 	expect(text).toMatch(/Retention starts\s*\S*.*2024/)

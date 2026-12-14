@@ -336,7 +336,9 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-3.2
 		 */
 		unavailableChannels() {
-			return ['peppol', 'email'].filter((channel) => !this.channelAvailable(channel))
+			return ['peppol', 'email'].filter(
+				(channel) => !this.channelAvailable(channel),
+			)
 		},
 
 		/**
@@ -421,7 +423,9 @@ export default {
 		async loadChannels() {
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/shillinq/api/purchase-orders/dispatch-channels'),
+					generateUrl(
+						'/apps/shillinq/api/purchase-orders/dispatch-channels',
+					),
 				)
 				this.channels = response.data || null
 			} catch {
@@ -493,7 +497,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-4.2
 		 */
 		onConfirmService() {
-			this.$router.push({ name: 'ServiceReceiptForm', query: { poId: this.id } })
+			this.$router.push({
+				name: 'ServiceReceiptForm',
+				query: { poId: this.id },
+			})
 		},
 
 		async onSendPeppol() {

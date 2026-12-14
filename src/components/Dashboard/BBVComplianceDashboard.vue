@@ -120,7 +120,10 @@ import BBVKPICards from './BBVKPICards.vue'
 import BBVProgrammeTable from './BBVProgrammeTable.vue'
 import BBVTaskFieldRealisation from './BBVTaskFieldRealisation.vue'
 import BBVTrendChart from './BBVTrendChart.vue'
-import { administrationOptions, fetchAdministrationContext } from '../../utils/administrationContext.js'
+import {
+	administrationOptions,
+	fetchAdministrationContext,
+} from '../../utils/administrationContext.js'
 
 export default {
 	name: 'BBVComplianceDashboard',
@@ -317,9 +320,11 @@ export default {
 				this.timeline = Array.isArray(data.timeline) ? data.timeline : []
 				// The year per task field and the unmapped accounts
 				// (public-sector-task-field-allocation REQ-BBV-012).
-				this.taskFieldRealisation = data.taskFieldRealisation && typeof data.taskFieldRealisation === 'object'
-					? data.taskFieldRealisation
-					: null
+				this.taskFieldRealisation =
+					data.taskFieldRealisation
+					&& typeof data.taskFieldRealisation === 'object'
+						? data.taskFieldRealisation
+						: null
 				this.scope = data.scope || {
 					administrationId: null,
 					fiscalYear: null,

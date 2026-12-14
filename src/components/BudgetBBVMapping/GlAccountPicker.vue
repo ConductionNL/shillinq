@@ -85,7 +85,10 @@ export default {
 			if (!account) {
 				return ''
 			}
-			const parts = [...accountLabelParts(account), this.balanceText(account)].filter(Boolean)
+			const parts = [
+				...accountLabelParts(account),
+				this.balanceText(account),
+			].filter(Boolean)
 			return parts.join(' · ')
 		},
 

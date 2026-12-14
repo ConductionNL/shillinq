@@ -16,8 +16,12 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
-const config = manifest.pages.find((page) => page.id === 'StockLevelsDashboard').config
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
+const config = manifest.pages.find(
+	(page) => page.id === 'StockLevelsDashboard',
+).config
 const widget = (id) => config.widgets.find((candidate) => candidate.id === id)
 
 describe('StockLevelsDashboard', () => {
@@ -34,10 +38,17 @@ describe('StockLevelsDashboard', () => {
 	it('counts draft purchase orders awaiting approval', () => {
 		const tile = widget('auto-po-pending')
 		expect(tile.type).toBe('stat')
-		expect(tile.content.source).toMatchObject({ schema: 'PurchaseOrder', metric: 'count', filter: { statusCode: 'draft' } })
+		expect(tile.content.source).toMatchObject({
+			schema: 'PurchaseOrder',
+			metric: 'count',
+			filter: { statusCode: 'draft' },
+		})
 	})
 
 	it('places both widgets', () => {
-		expect(config.layout.map((item) => item.widgetId).sort()).toEqual(['auto-po-pending', 'low-stock-by-location'])
+		expect(config.layout.map((item) => item.widgetId).sort()).toEqual([
+			'auto-po-pending',
+			'low-stock-by-location',
+		])
 	})
 })

@@ -68,7 +68,12 @@ const SCENARIOS = {
 		IDS,
 	],
 	'mixed keeps the rate card': [
-		{ ...BASE, billingModel: 'mixed', rateCardId: 'rc-1', retainerScheduleId: 'rs-1' },
+		{
+			...BASE,
+			billingModel: 'mixed',
+			rateCardId: 'rc-1',
+			retainerScheduleId: 'rs-1',
+		},
 		IDS,
 	],
 	'empty and zero references': [

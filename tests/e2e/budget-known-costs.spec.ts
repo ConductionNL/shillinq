@@ -122,7 +122,10 @@ test.describe('budget-known-costs — the operator-triggered run (design.md §12
 		})
 
 		// An index page's header actions sit in its Actions menu.
-		await page.getByTestId('cn-actions').getByRole('button', { name: 'Actions' }).click()
+		await page
+			.getByTestId('cn-actions')
+			.getByRole('button', { name: 'Actions' })
+			.click()
 		await page.getByRole('menuitem', { name: 'Regenerate known costs' }).click()
 		const dialog = page.getByTestId('regenerate-known-costs-modal')
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
@@ -134,14 +137,19 @@ test.describe('budget-known-costs — the operator-triggered run (design.md §12
 		)
 		await dialog.getByTestId('regenerate-known-costs-submit').click()
 		const response = await answer
-		expect(response.status(), 'the run must be allowed for the signed-in bookkeeper').toBe(200)
+		expect(
+			response.status(),
+			'the run must be allowed for the signed-in bookkeeper',
+		).toBe(200)
 		const summary = await response.json()
 		for (const key of ['created', 'updated', 'overridden']) {
 			expect(typeof summary[key]).toBe('number')
 		}
 		expect(Array.isArray(summary.skippedFiscalYears)).toBe(true)
 
-		await expect(dialog.getByTestId('regenerate-known-costs-summary')).toContainText(
+		await expect(
+			dialog.getByTestId('regenerate-known-costs-summary'),
+		).toContainText(
 			`Budget lines created: ${summary.created}. Updated: ${summary.updated}.`,
 		)
 	})

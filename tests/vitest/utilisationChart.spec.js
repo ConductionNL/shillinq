@@ -14,14 +14,20 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
-const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+const manifest = JSON.parse(
+	fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'),
+)
 const page = manifest.pages.find((candidate) => candidate.id === 'Utilisatie')
-const widget = page.config.widgets.find((candidate) => candidate.id === 'utilisatie-widget')
+const widget = page.config.widgets.find(
+	(candidate) => candidate.id === 'utilisatie-widget',
+)
 const routes = fs.readFileSync(path.join(ROOT, 'appinfo/routes.php'), 'utf8')
 
 describe('Utilisatie dashboard', () => {
 	it('places the utilisation chart', () => {
-		expect(page.config.layout.map((item) => item.widgetId)).toEqual(['utilisatie-widget'])
+		expect(page.config.layout.map((item) => item.widgetId)).toEqual([
+			'utilisatie-widget',
+		])
 		expect(widget.type).toBe('chart')
 	})
 
@@ -30,14 +36,22 @@ describe('Utilisatie dashboard', () => {
 		expect(widget.content.horizontal).toBe(true)
 		expect(widget.content.valueFormat).toBe('percent')
 		expect(widget.content.endpointSource.labelsPath).toBe('people')
-		expect(widget.content.endpointSource.series.map((serie) => serie.path)).toEqual(['utilisation'])
+		expect(
+			widget.content.endpointSource.series.map((serie) => serie.path),
+		).toEqual(['utilisation'])
 		const url = widget.content.endpointSource.url.replace('/apps/shillinq', '')
 		expect(routes).toContain(`'url' => '${url}'`)
 	})
 
 	it('colours the bars in the spec bands: <50 low, 50-80 average, >80 high', () => {
 		const ranges = widget.content.options.plotOptions.bar.colors.ranges
-		expect(ranges.map((range) => [range.from, range.to])).toEqual([[0, 50], [50, 80], [80, 1000]])
-		expect(widget.content.referenceLines.map((line) => line.value)).toEqual([80, 50])
+		expect(ranges.map((range) => [range.from, range.to])).toEqual([
+			[0, 50],
+			[50, 80],
+			[80, 1000],
+		])
+		expect(widget.content.referenceLines.map((line) => line.value)).toEqual([
+			80, 50,
+		])
 	})
 })

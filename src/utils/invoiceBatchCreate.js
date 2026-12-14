@@ -64,7 +64,9 @@ function amountOf(value) {
 	if (typeof value === 'number') {
 		return value
 	}
-	const text = String(value ?? '').trim().replace(',', '.')
+	const text = String(value ?? '')
+		.trim()
+		.replace(',', '.')
 	return text === '' ? NaN : Number(text)
 }
 
@@ -84,7 +86,12 @@ export function pricedLines(lines) {
 		if (description === '' || !(unitPrice > 0) || !(quantity > 0)) {
 			continue
 		}
-		out.push({ description, quantity, unitPrice, vatRate: Number(line?.vatRate ?? 21) })
+		out.push({
+			description,
+			quantity,
+			unitPrice,
+			vatRate: Number(line?.vatRate ?? 21),
+		})
 	}
 	return out
 }
@@ -106,7 +113,9 @@ export function pricedLines(lines) {
  */
 export function buildBatchRequest(form) {
 	const customerIds = (form.customers || [])
-		.map((customer) => (typeof customer === 'string' ? customer : customer?.value))
+		.map((customer) =>
+			typeof customer === 'string' ? customer : customer?.value,
+		)
 		.filter((id) => typeof id === 'string' && id !== '')
 	const charge = { invoiceDate: form.invoiceDate, lines: pricedLines(form.lines) }
 	if (form.dueDate) {

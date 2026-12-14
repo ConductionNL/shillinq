@@ -49,17 +49,23 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDataTable',
 		props: ['columns', 'rows', 'emptyLabel'],
 		render() {
-			return h('table', this.rows.map((row) => h('tr', [
-				h('td', this.$slots['cell-amount']({ row })),
-				h('td', this.$slots['cell-status']({ row })),
-			])))
+			return h(
+				'table',
+				this.rows.map((row) =>
+					h('tr', [
+						h('td', this.$slots['cell-amount']({ row })),
+						h('td', this.$slots['cell-status']({ row })),
+					]),
+				),
+			)
 		},
 	},
 }))
 
 globalThis.t = (app, text) => text
 
-const { default: TransactionsView } = await import('../../src/views/bookkeeping/TransactionsView.vue')
+const { default: TransactionsView } =
+	await import('../../src/views/bookkeeping/TransactionsView.vue')
 
 const URL = '/index.php/apps/shillinq/api/v1/transactions'
 
@@ -134,10 +140,22 @@ describe('TransactionsView wiring', () => {
 		selects[1].props['onUpdate:modelValue']('invoice')
 		inputs[0].props['onUpdate:modelValue']('2026-01-01')
 		inputs[1].props['onUpdate:modelValue']('2026-03-31')
-		expect(data.filters).toEqual({ status: 'posted', type: 'invoice', dateFrom: '2026-01-01', dateTo: '2026-03-31' })
+		expect(data.filters).toEqual({
+			status: 'posted',
+			type: 'invoice',
+			dateFrom: '2026-01-01',
+			dateTo: '2026-03-31',
+		})
 
 		await selects[0].props.onChange()
-		expect(axios.get).toHaveBeenLastCalledWith(URL, { params: { status: 'posted', type: 'invoice', dateFrom: '2026-01-01', dateTo: '2026-03-31' } })
+		expect(axios.get).toHaveBeenLastCalledWith(URL, {
+			params: {
+				status: 'posted',
+				type: 'invoice',
+				dateFrom: '2026-01-01',
+				dateTo: '2026-03-31',
+			},
+		})
 		for (const control of [selects[1], inputs[0], inputs[1]]) {
 			await control.props.onChange()
 		}
@@ -146,30 +164,53 @@ describe('TransactionsView wiring', () => {
 
 	it('shows the create button only when allowed, wired to the create event', async () => {
 		await render(state())
-		expect(flatten(captured.content.at(-1)).some((node) => node.type?.name === 'NcButton')).toBe(false)
+		expect(
+			flatten(captured.content.at(-1)).some(
+				(node) => node.type?.name === 'NcButton',
+			),
+		).toBe(false)
 
 		const html = await render(state({ canCreate: true }))
 		expect(html).toContain('Create Transaction')
-		const button = flatten(captured.content.at(-1)).find((node) => node.type?.name === 'NcButton')
+		const button = flatten(captured.content.at(-1)).find(
+			(node) => node.type?.name === 'NcButton',
+		)
 		expect(button.props.variant).toBe('primary')
 		expect(button.props.onClick).toEqual(expect.any(Function))
 		expect(button.children.default()[0].children).toBe('Create Transaction')
 	})
 
 	it('hands the rows to the table and fills the amount and status cells', async () => {
-		const rows = [{ amount: 12.5, status: 'reversed' }, { amount: 'n/a', status: 'odd' }]
-		const html = await render(state({ transactions: rows, errorMessage: 'Failed to load transactions.' }))
+		const rows = [
+			{ amount: 12.5, status: 'reversed' },
+			{ amount: 'n/a', status: 'odd' },
+		]
+		const html = await render(
+			state({
+				transactions: rows,
+				errorMessage: 'Failed to load transactions.',
+			}),
+		)
 
-		const table = flatten(captured.content.at(-1)).find((node) => node.type?.name === 'CnDataTable')
+		const table = flatten(captured.content.at(-1)).find(
+			(node) => node.type?.name === 'CnDataTable',
+		)
 		expect(table.props.rows).toEqual(rows)
-		expect(table.props.emptyLabel).toBe('Create the first transaction to start posting to the books.')
+		expect(table.props.emptyLabel).toBe(
+			'Create the first transaction to start posting to the books.',
+		)
 		const amount = table.children['cell-amount']({ row: rows[0] })[0]
 		const status = table.children['cell-status']({ row: rows[1] })[0]
 		expect(amount.props.class).toBe('wbso-transactions__cell--amount')
 		expect(amount.children).toMatch(/€\s?12,50/)
-		expect([status.props['data-status'], status.children]).toEqual(['odd', 'odd'])
+		expect([status.props['data-status'], status.children]).toEqual([
+			'odd',
+			'odd',
+		])
 
-		const alert = flatten(captured.content.at(-1)).find((node) => node.props?.role === 'alert')
+		const alert = flatten(captured.content.at(-1)).find(
+			(node) => node.props?.role === 'alert',
+		)
 		expect(alert.children).toBe('Failed to load transactions.')
 		expect(html).toContain('Reversed')
 	})
@@ -177,19 +218,28 @@ describe('TransactionsView wiring', () => {
 	it('shows the loading text instead of the table while loading', async () => {
 		await render(state({ loading: true }))
 		const nodes = flatten(captured.content.at(-1))
-		expect(nodes.find((node) => node.props?.class === 'wbso-transactions__loading').children).toBe('Loading…')
+		expect(
+			nodes.find((node) => node.props?.class === 'wbso-transactions__loading')
+				.children,
+		).toBe('Loading…')
 		expect(nodes.some((node) => node.type?.name === 'CnDataTable')).toBe(false)
 	})
 
 	it('server-renders the loading, create and failure markup', async () => {
 		captured.push = true
 		const loading = await render(state({ loading: true, canCreate: true }))
-		expect(loading).toMatch(/<div class="wbso-transactions__loading"[^>]*>\s*Loading…\s*<\/div>/)
+		expect(loading).toMatch(
+			/<div class="wbso-transactions__loading"[^>]*>\s*Loading…\s*<\/div>/,
+		)
 		expect(loading).toMatch(/<button[^>]*>\s*Create Transaction\s*<\/button>/)
 		expect(loading).not.toContain('role="alert"')
 
-		const failed = await render(state({ errorMessage: 'Failed to load transactions.' }))
-		expect(failed).toMatch(/role="alert"[^>]*>\s*Failed to load transactions\.\s*<\/p>/)
+		const failed = await render(
+			state({ errorMessage: 'Failed to load transactions.' }),
+		)
+		expect(failed).toMatch(
+			/role="alert"[^>]*>\s*Failed to load transactions\.\s*<\/p>/,
+		)
 		expect(failed).not.toContain('Create Transaction')
 		expect(failed).not.toContain('wbso-transactions__loading')
 		expect(captured.content).toEqual([])
@@ -198,7 +248,9 @@ describe('TransactionsView wiring', () => {
 	it('loads the transactions when mounted', async () => {
 		const view = { ...TransactionsView.data.call({}) }
 		view.load = TransactionsView.methods.load.bind(view)
-		axios.get.mockResolvedValue({ data: { ocs: { data: { transactions: [{ id: 1 }], canCreate: true } } } })
+		axios.get.mockResolvedValue({
+			data: { ocs: { data: { transactions: [{ id: 1 }], canCreate: true } } },
+		})
 
 		TransactionsView.mounted.call(view)
 		await vi.waitFor(() => expect(view.loading).toBe(false))

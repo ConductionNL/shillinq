@@ -97,10 +97,15 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	 * @param data   The object.
 	 * @return The stored object.
 	 */
-	async function create(schema: string, data: Record<string, unknown>): Promise<OrObject> {
+	async function create(
+		schema: string,
+		data: Record<string, unknown>,
+	): Promise<OrObject> {
 		const res = await api.post(`${OBJECTS}/${schema}`, { data })
-		expect(res.status(), `create ${schema}: ${await res.text()}`).toBeLessThan(300)
-		return await res.json() as OrObject
+		expect(res.status(), `create ${schema}: ${await res.text()}`).toBeLessThan(
+			300,
+		)
+		return (await res.json()) as OrObject
 	}
 
 	/**
@@ -111,7 +116,11 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	 * @param day         The posting date.
 	 * @return The transaction id and number.
 	 */
-	async function draft(description: string, lines: Line[], day = '2026-09-20'): Promise<{ id: string, number: string }> {
+	async function draft(
+		description: string,
+		lines: Line[],
+		day = '2026-09-20',
+	): Promise<{ id: string; number: string }> {
 		const number = `E2E-GLP-${RUN}-${++seq}`
 		const transaction = await create('GLTransaction', {
 			transactionNumber: number,
@@ -134,7 +143,9 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 				side: line.side,
 				amount: line.amount,
 				currency: 'EUR',
-				...(line.costCenterCode ? { costCenterCode: line.costCenterCode } : {}),
+				...(line.costCenterCode
+					? { costCenterCode: line.costCenterCode }
+					: {}),
 			})
 		}
 		return { id, number }
@@ -149,7 +160,7 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	async function stored(id: string): Promise<OrObject> {
 		const res = await api.get(`${OBJECTS}/GLTransaction/${id}`)
 		expect(res.ok()).toBe(true)
-		return await res.json() as OrObject
+		return (await res.json()) as OrObject
 	}
 
 	/**
@@ -174,7 +185,11 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 		await page.goto(`${APP}/general-ledger/${id}`)
 		await expect(page.getByText('GL lines')).toBeVisible({ timeout: 30_000 })
 		await page.getByRole('button', { name: 'More' }).click()
-		const transition = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(`/objects/${id}/transition`))
+		const transition = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes(`/objects/${id}/transition`),
+		)
 		await page.getByRole('menuitem', { name: /Post transaction/ }).click()
 		await transition
 	}
@@ -186,19 +201,32 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	 * @return The locator of the state's value.
 	 */
 	function stateField(page: Page) {
-		return page.locator('main').getByText(/^(draft|posted|reversed)$/).first()
+		return page
+			.locator('main')
+			.getByText(/^(draft|posted|reversed)$/)
+			.first()
 	}
 
 	test.beforeAll(async () => {
 		api = await playwrightRequest.newContext({
 			baseURL: resolveBaseURL(),
-			httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER ?? 'admin',
+				password: process.env.NC_ADMIN_PASS ?? 'admin',
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const res = await api.get(`${APP}/api/administrations/context`)
 		expect(res.ok(), 'the administration context answers').toBe(true)
-		administrationId = String(((await res.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		administrationId = String(
+			((await res.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 	})
 
 	test.afterAll(async () => {
@@ -207,7 +235,10 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 		}
 		for (const id of drafts) {
 			const transaction = await api.get(`${OBJECTS}/GLTransaction/${id}`)
-			if (transaction.ok() && ((await transaction.json()) as OrObject).state === 'draft') {
+			if (
+				transaction.ok()
+				&& ((await transaction.json()) as OrObject).state === 'draft'
+			) {
 				for (const line of await linesOf(id)) {
 					await api.delete(`${OBJECTS}/GLLine/${idOf(line)}`)
 				}
@@ -218,7 +249,9 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	})
 
 	// @e2e bookkeeping-general-ledger::index-page-lists-postings-with-state
-	test('the index lists postings with number, date, description and state', async ({ page }) => {
+	test('the index lists postings with number, date, description and state', async ({
+		page,
+	}) => {
 		const { number } = await draft(`Index row ${RUN}`, [])
 		await page.goto(`${APP}/general-ledger`)
 		const header = page.locator('thead')
@@ -233,7 +266,9 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	})
 
 	// @e2e bookkeeping-general-ledger::detail-page-renders-header-lines
-	test('the detail page shows the header and its three lines', async ({ page }) => {
+	test('the detail page shows the header and its three lines', async ({
+		page,
+	}) => {
 		const { id, number } = await draft(`Three lines ${RUN}`, [
 			{ account: '4000', side: 'debit', amount: 300 },
 			{ account: '4100', side: 'debit', amount: 200 },
@@ -263,7 +298,9 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	})
 
 	// @e2e bookkeeping-general-ledger::a-draft-posting-can-be-created-without-lines
-	test('a draft transaction without lines is added from the index form', async ({ page }) => {
+	test('a draft transaction without lines is added from the index form', async ({
+		page,
+	}) => {
 		const number = `E2E-GLP-${RUN}-form`
 		await page.goto(`${APP}/general-ledger`)
 		await page.getByRole('button', { name: /Add GL Transaction/ }).click()
@@ -276,18 +313,31 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 		await dialog.locator('#cn-form-description').fill(`Form draft ${RUN}`)
 		await dialog.locator('#cn-form-administrationId').fill(administrationId)
 		const state = dialog.locator('#cn-form-state')
-		if (await state.evaluate((el) => el.tagName === 'INPUT' && (el as HTMLInputElement).type !== 'hidden' && !el.closest('.vs__dropdown-toggle'))) {
+		if (
+			await state.evaluate(
+				(el) =>
+					el.tagName === 'INPUT'
+					&& (el as HTMLInputElement).type !== 'hidden'
+					&& !el.closest('.vs__dropdown-toggle'),
+			)
+		) {
 			await state.fill('draft')
 		} else {
 			await state.click()
 			await page.getByRole('option', { name: 'draft', exact: true }).click()
 		}
 
-		const created = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/objects/shillinq/GLTransaction'))
+		const created = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes('/objects/shillinq/GLTransaction'),
+		)
 		await dialog.getByRole('button', { name: /^Create$/ }).click()
 		const response = await created
 		expect(response.status(), await response.text()).toBeLessThan(300)
-		const saved = await response.json() as OrObject & { transactionNumber?: string }
+		const saved = (await response.json()) as OrObject & {
+			transactionNumber?: string
+		}
 		drafts.push(idOf(saved))
 		expect(saved.transactionNumber).toBe(number)
 		expect(saved.state).toBe('draft')
@@ -295,7 +345,9 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 
 		await page.goto(`${APP}/general-ledger`)
 		await page.getByPlaceholder('Search in this list').fill(number)
-		await expect(page.locator('tbody tr').filter({ hasText: number })).toContainText('draft', { timeout: 30_000 })
+		await expect(
+			page.locator('tbody tr').filter({ hasText: number }),
+		).toContainText('draft', { timeout: 30_000 })
 	})
 
 	// @e2e bookkeeping-general-ledger::a-balanced-2-line-transaction-posts
@@ -323,46 +375,62 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	})
 
 	// @e2e bookkeeping-general-ledger::a-bookkeeper-posts-a-balanced-memorial-entry
-	test('the bookkeeper posts a balanced memorial entry from its detail page', async ({ page }) => {
+	test('the bookkeeper posts a balanced memorial entry from its detail page', async ({
+		page,
+	}) => {
 		const { id } = await draft(`Memorial ${RUN}`, [
 			{ account: '4000', side: 'debit', amount: 1200 },
 			{ account: '1100', side: 'credit', amount: 1200 },
 		])
 		await pressPost(page, id)
 		await expect(stateField(page)).toHaveText('posted', { timeout: 30_000 })
-		await expect(page.getByText(/lifecycle action|no handler|could not be resolved/i)).toHaveCount(0)
+		await expect(
+			page.getByText(/lifecycle action|no handler|could not be resolved/i),
+		).toHaveCount(0)
 		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveCount(0)
 		expect((await stored(id)).state).toBe('posted')
 	})
 
 	// @e2e bookkeeping-general-ledger::an-unbalanced-2-line-transaction-is-rejected
-	test('a draft one cent off balance is refused and stays draft', async ({ page }) => {
+	test('a draft one cent off balance is refused and stays draft', async ({
+		page,
+	}) => {
 		const { id } = await draft(`One cent off ${RUN}`, [
 			{ account: '1000', side: 'debit', amount: 100 },
 			{ account: '4100', side: 'credit', amount: 99.99 },
 		])
 		await pressPost(page, id)
-		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(REFUSAL, { timeout: 30_000 })
+		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(
+			REFUSAL,
+			{ timeout: 30_000 },
+		)
 		await page.reload()
 		await expect(stateField(page)).toHaveText('draft', { timeout: 30_000 })
 		expect((await stored(id)).state).toBe('draft')
 	})
 
 	// @e2e bookkeeping-general-ledger::an-unbalanced-transaction-is-still-refused
-	test('a draft with debit 1,200 and credit 1,000 is refused and stays draft', async ({ page }) => {
+	test('a draft with debit 1,200 and credit 1,000 is refused and stays draft', async ({
+		page,
+	}) => {
 		const { id } = await draft(`Unbalanced ${RUN}`, [
 			{ account: '4000', side: 'debit', amount: 1200 },
 			{ account: '1100', side: 'credit', amount: 1000 },
 		])
 		await pressPost(page, id)
-		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(REFUSAL, { timeout: 30_000 })
+		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(
+			REFUSAL,
+			{ timeout: 30_000 },
+		)
 		await page.reload()
 		await expect(stateField(page)).toHaveText('draft', { timeout: 30_000 })
 		expect((await stored(id)).state).toBe('draft')
 	})
 
 	// @e2e bookkeeping-general-ledger::a-rent-allocation-splits-a-posted-cost-over-two-departments
-	test('an active per-posting rule splits 4000 over two cost centres 40 / 60', async ({ page }) => {
+	test('an active per-posting rule splits 4000 over two cost centres 40 / 60', async ({
+		page,
+	}) => {
 		const account = '4000'
 		const rule = await create('AllocationRule', {
 			name: `E2E rent split ${RUN}`,
@@ -388,14 +456,30 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 
 			// The booked lines on the page carry the two shares on their cost centres.
 			await page.reload()
-			const grid = page.locator('table').filter({ hasText: 'Cost centre' }).first()
-			await expect(grid.locator('tbody tr').filter({ hasText: 'BURGERZAKEN' })).toContainText('480,00', { timeout: 30_000 })
-			await expect(grid.locator('tbody tr').filter({ hasText: 'SOCIAAL-DOMEIN' })).toContainText('720,00')
+			const grid = page
+				.locator('table')
+				.filter({ hasText: 'Cost centre' })
+				.first()
+			await expect(
+				grid.locator('tbody tr').filter({ hasText: 'BURGERZAKEN' }),
+			).toContainText('480,00', { timeout: 30_000 })
+			await expect(
+				grid.locator('tbody tr').filter({ hasText: 'SOCIAAL-DOMEIN' }),
+			).toContainText('720,00')
 
 			const lines = await linesOf(id)
-			const shares = lines.filter((l) => l.costCenterCode === 'BURGERZAKEN' || l.costCenterCode === 'SOCIAAL-DOMEIN')
-			expect(shares.map((l) => Number(l.amount)).sort((a, b) => a - b)).toEqual([480, 720])
-			const cents = (side: string) => lines.filter((l) => l.side === side).reduce((sum, l) => sum + Math.round(Number(l.amount) * 100), 0)
+			const shares = lines.filter(
+				(l) =>
+					l.costCenterCode === 'BURGERZAKEN'
+					|| l.costCenterCode === 'SOCIAAL-DOMEIN',
+			)
+			expect(
+				shares.map((l) => Number(l.amount)).sort((a, b) => a - b),
+			).toEqual([480, 720])
+			const cents = (side: string) =>
+				lines
+					.filter((l) => l.side === side)
+					.reduce((sum, l) => sum + Math.round(Number(l.amount) * 100), 0)
 			expect(cents('debit')).toBe(cents('credit'))
 		} finally {
 			await api.delete(`${OBJECTS}/AllocationRule/${idOf(rule)}`)
@@ -403,7 +487,9 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 	})
 
 	// @e2e bookkeeping-general-ledger::a-transaction-no-rule-matches-posts-unchanged
-	test('a transaction on 1100 and 1200 posts with exactly its own two lines', async ({ page }) => {
+	test('a transaction on 1100 and 1200 posts with exactly its own two lines', async ({
+		page,
+	}) => {
 		// An active rule on another account is in place, so a rule that wrongly
 		// matched every account would add lines here.
 		const rule = await create('AllocationRule', {
@@ -429,9 +515,15 @@ test.describe('general ledger: pages and the Post transaction action', () => {
 			await expect(stateField(page)).toHaveText('posted', { timeout: 30_000 })
 			await page.reload()
 			const grid = page.locator('table').filter({ hasText: 'Debit' }).first()
-			await expect(grid.locator('tbody tr')).toHaveCount(2, { timeout: 30_000 })
+			await expect(grid.locator('tbody tr')).toHaveCount(2, {
+				timeout: 30_000,
+			})
 			const lines = await linesOf(id)
-			expect(lines.map((l) => `${l.accountNumber} ${l.side} ${Number(l.amount)}`).sort()).toEqual(['1100 credit 250', '1200 debit 250'])
+			expect(
+				lines
+					.map((l) => `${l.accountNumber} ${l.side} ${Number(l.amount)}`)
+					.sort(),
+			).toEqual(['1100 credit 250', '1200 debit 250'])
 		} finally {
 			await api.delete(`${OBJECTS}/AllocationRule/${idOf(rule)}`)
 		}

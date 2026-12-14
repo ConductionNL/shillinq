@@ -25,7 +25,12 @@ const SWITCH = '/index.php/apps/shillinq/api/administrations/switch'
  * @return {object} The instance.
  */
 function instance(fields = {}) {
-	const self = { reloadAfterSwitch: false, $emit: vi.fn(), ...Switcher.data(), ...fields }
+	const self = {
+		reloadAfterSwitch: false,
+		$emit: vi.fn(),
+		...Switcher.data(),
+		...fields,
+	}
 	for (const [name, fn] of Object.entries(Switcher.methods)) {
 		self[name] = fn.bind(self)
 	}
@@ -43,7 +48,8 @@ const ADMINS = [
 ]
 
 beforeEach(() => {
-	globalThis.t = (_app, text, vars) => text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
+	globalThis.t = (_app, text, vars) =>
+		text.replace(/\{(\w+)\}/g, (m, k) => (vars && k in vars ? vars[k] : m))
 	http.get.mockReset()
 	http.post.mockReset()
 })
@@ -54,7 +60,9 @@ afterEach(() => {
 
 describe('reading the administrations', () => {
 	it('reads the context on mount', async () => {
-		http.get.mockResolvedValue({ data: { administrations: ADMINS, activeAdministrationId: 'a2' } })
+		http.get.mockResolvedValue({
+			data: { administrations: ADMINS, activeAdministrationId: 'a2' },
+		})
 		const self = instance()
 		await Switcher.mounted.call(self)
 		expect(http.get).toHaveBeenCalledWith(CONTEXT)
@@ -89,12 +97,21 @@ describe('reading the administrations', () => {
 describe('labels', () => {
 	it('labels by code and name, either alone, or the id', () => {
 		const self = instance()
-		expect(ADMINS.map(self.formatLabel)).toEqual(['HQ — Hoofdkantoor', 'Filiaal', 'X9', 'a4'])
+		expect(ADMINS.map(self.formatLabel)).toEqual([
+			'HQ — Hoofdkantoor',
+			'Filiaal',
+			'X9',
+			'a4',
+		])
 	})
 
 	it('names the active administration, or invites a switch', () => {
-		expect(instance({ administrations: ADMINS, activeId: 'a1' }).activeLabel).toBe('HQ — Hoofdkantoor')
-		expect(instance({ administrations: ADMINS, activeId: 'zz' }).activeLabel).toBe('Switch administration')
+		expect(
+			instance({ administrations: ADMINS, activeId: 'a1' }).activeLabel,
+		).toBe('HQ — Hoofdkantoor')
+		expect(
+			instance({ administrations: ADMINS, activeId: 'zz' }).activeLabel,
+		).toBe('Switch administration')
 	})
 })
 
@@ -114,7 +131,9 @@ describe('switching', () => {
 		const reload = vi.fn()
 		vi.stubGlobal('window', { location: { reload } })
 		try {
-			await instance({ activeId: 'a1', reloadAfterSwitch: true }).onSelect('a2')
+			await instance({ activeId: 'a1', reloadAfterSwitch: true }).onSelect(
+				'a2',
+			)
 		} finally {
 			vi.unstubAllGlobals()
 		}

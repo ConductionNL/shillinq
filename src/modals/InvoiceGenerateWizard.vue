@@ -497,7 +497,10 @@ export default {
 					meterReadingIds: this.candidates.readings.map(idOf),
 				}
 			} catch (error) {
-				return errorText(error, t('shillinq', 'The lines could not be loaded.'))
+				return errorText(
+					error,
+					t('shillinq', 'The lines could not be loaded.'),
+				)
 			} finally {
 				this.linesLoading = false
 			}
@@ -536,7 +539,9 @@ export default {
 					id: idOf(e),
 					title: String(e.description || e.personId || ''),
 					// What the hour is worth (sales-billable-rate-per-hour REQ-BRPH-005).
-					meta: [e.personId, e.date, rateLabel(e.rate)].filter(Boolean).join(' · '),
+					meta: [e.personId, e.date, rateLabel(e.rate)]
+						.filter(Boolean)
+						.join(' · '),
 					quantity: Number(e.hours || 0).toLocaleString(undefined, {
 						minimumFractionDigits: 1,
 					}),
@@ -563,7 +568,9 @@ export default {
 				rows: this.candidates.expenses.map((c) => ({
 					id: idOf(c),
 					title: String(c.description || c.claimNumber || ''),
-					meta: [c.claimNumber, c.submittedDate].filter(Boolean).join(' · '),
+					meta: [c.claimNumber, c.submittedDate]
+						.filter(Boolean)
+						.join(' · '),
 					quantity: this.money(c.totalPassThroughAmount ?? c.totalAmount),
 				})),
 			}

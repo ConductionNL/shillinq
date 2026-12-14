@@ -42,7 +42,9 @@ export const leafRaiseFeeMixin = {
 			if (this.legesAmount === '') {
 				return ''
 			}
-			return t('shillinq', 'Raise leges request ({amount})', { amount: this.legesAmount })
+			return t('shillinq', 'Raise leges request ({amount})', {
+				amount: this.legesAmount,
+			})
 		},
 	},
 
@@ -59,7 +61,10 @@ export const leafRaiseFeeMixin = {
 			this.raiseNotice = ''
 			try {
 				await raiseLeges(hostIdentity(this.$props))
-				this.raiseNotice = t('shillinq', 'The leges request is on the record.')
+				this.raiseNotice = t(
+					'shillinq',
+					'The leges request is on the record.',
+				)
 				await this.load()
 			} catch (e) {
 				this.raiseNotice = this.refusal(e)

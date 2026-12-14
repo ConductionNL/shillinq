@@ -51,14 +51,16 @@ test.afterAll(async () => {
 	await api?.dispose()
 })
 
-test('reminder days "7,next week" are refused and nothing is stored', async ({ page }) => {
+test('reminder days "7,next week" are refused and nothing is stored', async ({
+	page,
+}) => {
 	await page.goto('/index.php/settings/admin/shillinq#vpb')
 	const section = page.getByTestId('admin-section-vpb')
 	await expect(section).toBeVisible({ timeout: 30_000 })
 
 	// GIVEN a known stored value.
 	const given = await api.put(SETTINGS, {
-		data: { vpb_reminder_days: '14,3' }
+		data: { vpb_reminder_days: '14,3' },
 	})
 	expect(given.status(), await given.text()).toBe(200)
 	expect(await storedDays(api)).toBe('14,3')
@@ -68,7 +70,10 @@ test('reminder days "7,next week" are refused and nothing is stored', async ({ p
 	// WHEN the administrator saves "7,next week".
 	const writes: string[] = []
 	page.on('request', (req) => {
-		if (['PUT', 'POST'].includes(req.method()) && req.url().includes('/apps/shillinq/api/settings')) {
+		if (
+			['PUT', 'POST'].includes(req.method())
+			&& req.url().includes('/apps/shillinq/api/settings')
+		) {
 			writes.push(`${req.method()} ${req.url()}`)
 		}
 	})
@@ -76,12 +81,14 @@ test('reminder days "7,next week" are refused and nothing is stored', async ({ p
 	await section.getByTestId('cn-settings-fields-save').click()
 
 	// THEN the form refuses it with the reason, and sends nothing.
-	await expect(section).toContainText('Use whole numbers of days separated by commas, such as 7,1')
+	await expect(section).toContainText(
+		'Use whole numbers of days separated by commas, such as 7,1',
+	)
 	expect(writes).toEqual([])
 
 	// The server refuses the same value when it is sent past the form.
 	const refused = await api.put(SETTINGS, {
-		data: { vpb_reminder_days: '7,next week' }
+		data: { vpb_reminder_days: '7,next week' },
 	})
 	expect(refused.status()).toBe(400)
 	expect((await refused.json()).success).toBe(false)

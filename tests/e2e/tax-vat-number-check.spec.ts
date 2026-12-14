@@ -28,7 +28,11 @@ const billId = '5b570000-0000-4000-8000-000000000003'
  * @param page The page.
  */
 async function checkVatNumber(page: Page): Promise<void> {
-	await page.getByTestId('cn-detail-page').getByRole('button', { name: /^more$/i }).first().click()
+	await page
+		.getByTestId('cn-detail-page')
+		.getByRole('button', { name: /^more$/i })
+		.first()
+		.click()
 	await page.getByRole('menuitem', { name: 'Check VAT number' }).click()
 }
 
@@ -68,7 +72,12 @@ test.describe('tax-vat-number-check', () => {
 		await page.goto(`/index.php/apps/shillinq/bookkeeping/customers/${mullerId}`)
 		await checkVatNumber(page)
 
-		await expect(page.getByText(/VAT number DE000000000 is valid/).filter({ visible: true }).first()).toBeVisible()
+		await expect(
+			page
+				.getByText(/VAT number DE000000000 is valid/)
+				.filter({ visible: true })
+				.first(),
+		).toBeVisible()
 	})
 
 	/**
@@ -77,17 +86,15 @@ test.describe('tax-vat-number-check', () => {
 	test('VIES down shows not reachable and the last valid date', async ({
 		page,
 	}) => {
-		await page.route(
-			`**/objects/shillinq/Payee/${softwarehuisId}**`,
-			(route) =>
-				route.fulfill({
-					json: {
-						id: softwarehuisId,
-						vendorNumber: 'CRED-0042',
-						name: 'Softwarehuis BVBA',
-						vatNumber: 'BE0000000000',
-					},
-				}),
+		await page.route(`**/objects/shillinq/Payee/${softwarehuisId}**`, (route) =>
+			route.fulfill({
+				json: {
+					id: softwarehuisId,
+					vendorNumber: 'CRED-0042',
+					name: 'Softwarehuis BVBA',
+					vatNumber: 'BE0000000000',
+				},
+			}),
 		)
 		await page.route(
 			`**/apps/shillinq/api/vat-number-checks/supplier/${softwarehuisId}`,
@@ -110,9 +117,12 @@ test.describe('tax-vat-number-check', () => {
 		await checkVatNumber(page)
 
 		await expect(
-			page.getByText(
-				/VIES cannot be reached\. VAT number BE0000000000 was last valid on/,
-			).filter({ visible: true }).first(),
+			page
+				.getByText(
+					/VIES cannot be reached\. VAT number BE0000000000 was last valid on/,
+				)
+				.filter({ visible: true })
+				.first(),
 		).toBeVisible()
 	})
 

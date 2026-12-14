@@ -37,7 +37,10 @@ test.describe('Submit on a BTW return without a filing connection', () => {
 	let returnId: string | null = null
 
 	test.beforeAll(async ({ request }) => {
-		const found = await request.get(`${OBJECTS}?returnNumber=${RETURN_NUMBER}&_limit=50`, { headers: HEADERS })
+		const found = await request.get(
+			`${OBJECTS}?returnNumber=${RETURN_NUMBER}&_limit=50`,
+			{ headers: HEADERS },
+		)
 		const body = await found.json().catch(() => ({ results: [] }))
 		for (const row of body.results ?? []) {
 			const id = row.id ?? row['@self']?.id
@@ -47,7 +50,12 @@ test.describe('Submit on a BTW return without a filing connection', () => {
 		}
 		const made = await request.post(API, {
 			headers: HEADERS,
-			data: { periodYear: YEAR, periodNumber: QUARTER, periodType: 'quarter', administrationId: ADMINISTRATION },
+			data: {
+				periodYear: YEAR,
+				periodNumber: QUARTER,
+				periodType: 'quarter',
+				administrationId: ADMINISTRATION,
+			},
 		})
 		expect(made.status(), await made.text()).toBeLessThan(300)
 		const saved = (await made.json()).data
@@ -61,19 +69,38 @@ test.describe('Submit on a BTW return without a filing connection', () => {
 	})
 
 	// @e2e bookkeeping-vat-btw-filing::without-a-filing-connection-nothing-is-claimed
-	test('the refusal says SBR filing is not configured and the return stays a draft', async ({ page, request }) => {
+	test('the refusal says SBR filing is not configured and the return stays a draft', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(`${APP}/vat-returns/${returnId}`)
-		await expect(page.getByText(RETURN_NUMBER).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(RETURN_NUMBER).first()).toBeVisible({
+			timeout: 30_000,
+		})
 
 		// The Submit action is an object transition; the register's guard refuses it.
-		const submit = page.waitForResponse((r) => r.url().includes('/transition') && r.request().method() === 'POST')
-		await page.getByRole('button', { name: /^More$/ }).first().click()
-		await page.getByRole('menuitem', { name: /Submit/ }).first().click()
+		const submit = page.waitForResponse(
+			(r) =>
+				r.url().includes('/transition') && r.request().method() === 'POST',
+		)
+		await page
+			.getByRole('button', { name: /^More$/ })
+			.first()
+			.click()
+		await page
+			.getByRole('menuitem', { name: /Submit/ })
+			.first()
+			.click()
 		const response = await submit
-		test.skip(response.status() < 300, 'this instance has a filing connection, so Submit files the return')
+		test.skip(
+			response.status() < 300,
+			'this instance has a filing connection, so Submit files the return',
+		)
 		expect(response.status(), await response.text()).toBe(422)
 
-		await expect(page.getByText(/SBR filing is not configured/i).first()).toBeVisible({ timeout: 10_000 })
+		await expect(
+			page.getByText(/SBR filing is not configured/i).first(),
+		).toBeVisible({ timeout: 10_000 })
 
 		// Nothing is claimed: the return is still a draft with no submission date.
 		const after = await request.get(`${API}/${returnId}`, { headers: HEADERS })
@@ -81,6 +108,8 @@ test.describe('Submit on a BTW return without a filing connection', () => {
 		expect(row.statusCode).toBe('draft')
 		expect(row.submissionDate).toBeNull()
 		await page.reload()
-		await expect(page.getByText(/draft/i).first()).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(/draft/i).first()).toBeVisible({
+			timeout: 30_000,
+		})
 	})
 })

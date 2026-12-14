@@ -568,7 +568,7 @@ export default {
 		// @custom-widget-ratchet exclude a sample invoice page drawn in the layout's own colours and variant, with the WCAG contrast of each colour written out; no declarative widget paints content in colours read from the object or computes a contrast ratio.
 		kind: 'widget',
 		component: InvoiceLayoutPreview,
-		_note: 'Draws a sample invoice page in the layout\'s logo, colours, variant and footer, and says whether each colour reaches 4.5:1 against white. A data widget lists the hex values; it cannot show them as the invoice will.',
+		_note: "Draws a sample invoice page in the layout's logo, colours, variant and footer, and says whether each colour reaches 4.5:1 against white. A data widget lists the hex values; it cannot show them as the invoice will.",
 	},
 
 	// tax-vat-return-from-books 3.3 (REQ-TVRB-001): the Checks tab on

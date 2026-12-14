@@ -31,7 +31,13 @@ export async function rateMeterReadings(scope) {
 	if (outcome.rated > 0) {
 		dispatchObjectsChanged({ register: 'shillinq', schema: 'MeterReading' })
 		showSuccess(
-			n('shillinq', '{count} reading rated.', '{count} readings rated.', outcome.rated, { count: outcome.rated }),
+			n(
+				'shillinq',
+				'{count} reading rated.',
+				'{count} readings rated.',
+				outcome.rated,
+				{ count: outcome.rated },
+			),
 		)
 	}
 	if (outcome.failed > 0) {

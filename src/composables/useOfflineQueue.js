@@ -59,7 +59,7 @@ export function newClientId() {
 
 	return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
 		const r = Math.floor(Math.random() * 16)
-		return (c === 'x' ? r : ((r % 4) + 8)).toString(16)
+		return (c === 'x' ? r : (r % 4) + 8).toString(16)
 	})
 }
 
@@ -98,7 +98,8 @@ export function openQueueStore(factory = globalThis.indexedDB) {
 			}
 		}
 		req.onsuccess = () => resolve(idbStore(req.result))
-		req.onerror = () => reject(req.error || new Error('Failed to open IndexedDB'))
+		req.onerror = () =>
+			reject(req.error || new Error('Failed to open IndexedDB'))
 	})
 }
 
@@ -109,7 +110,8 @@ export function openQueueStore(factory = globalThis.indexedDB) {
  * @return {object} The store.
  */
 function idbStore(db) {
-	const store = (mode) => db.transaction(STORE_QUEUE, mode).objectStore(STORE_QUEUE)
+	const store = (mode) =>
+		db.transaction(STORE_QUEUE, mode).objectStore(STORE_QUEUE)
 	return {
 		all: () => promisify(store('readonly').getAll()),
 		get: (clientId) => promisify(store('readonly').get(clientId)),
@@ -129,7 +131,8 @@ export function memoryQueueStore(items = []) {
 	const rows = new Map(items.map((item) => [item.clientId, { ...item }]))
 	return {
 		all: async () => [...rows.values()].map((item) => ({ ...item })),
-		get: async (clientId) => (rows.has(clientId) ? { ...rows.get(clientId) } : undefined),
+		get: async (clientId) =>
+			rows.has(clientId) ? { ...rows.get(clientId) } : undefined,
 		put: async (item) => {
 			rows.set(item.clientId, { ...item })
 		},
@@ -148,7 +151,11 @@ export function memoryQueueStore(items = []) {
  * @return {Promise<object>} The queued item.
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-work-done-offline-is-queued-and-synced-once-req-pmp-003
  */
-export async function enqueue(store, { kind, payload, image }, now = () => new Date().toISOString()) {
+export async function enqueue(
+	store,
+	{ kind, payload, image },
+	now = () => new Date().toISOString(),
+) {
 	if (!Object.values(QUEUE_KINDS).includes(kind)) {
 		throw new Error(`Unknown queue kind: ${kind}`)
 	}
@@ -174,7 +181,9 @@ export async function enqueue(store, { kind, payload, image }, now = () => new D
  */
 export async function listQueue(store) {
 	const items = await store.all()
-	return items.sort((a, b) => String(a.createdAt).localeCompare(String(b.createdAt)))
+	return items.sort((a, b) =>
+		String(a.createdAt).localeCompare(String(b.createdAt)),
+	)
 }
 
 const running = new WeakSet()
@@ -200,7 +209,10 @@ export async function syncQueue(store, transport) {
 	running.add(store)
 	try {
 		for (const item of await listQueue(store)) {
-			if (item.state !== QUEUE_STATES.QUEUED && item.state !== QUEUE_STATES.FAILED) {
+			if (
+				item.state !== QUEUE_STATES.QUEUED
+				&& item.state !== QUEUE_STATES.FAILED
+			) {
 				continue
 			}
 			const result = await syncItem(store, transport, item)
@@ -227,14 +239,22 @@ async function syncItem(store, transport, item) {
 	await store.put(current)
 
 	try {
-		if (current.kind === QUEUE_KINDS.RECEIPT && current.image && !current.payload.photoUri) {
+		if (
+			current.kind === QUEUE_KINDS.RECEIPT
+			&& current.image
+			&& !current.payload.photoUri
+		) {
 			const photoUri = await transport.uploadImage(current)
 			current = { ...current, payload: { ...current.payload, photoUri } }
 			await store.put(current)
 		}
 
 		const record = await transport.send(current)
-		const done = { ...current, state: QUEUE_STATES.SYNCED, recordId: String(record?.id ?? '') }
+		const done = {
+			...current,
+			state: QUEUE_STATES.SYNCED,
+			recordId: String(record?.id ?? ''),
+		}
 		delete done.image
 		await store.put(done)
 		return done
@@ -296,19 +316,27 @@ export function watchConnectivity(onChange, target = globalThis.window) {
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-a-receipt-is-captured-with-the-camera-req-pmp-002
  */
 export function nextcloudTransport({ userId, http = axios }) {
-	const receiptsUrl = generateUrl('/apps/openregister/api/objects/shillinq/Receipt')
+	const receiptsUrl = generateUrl(
+		'/apps/openregister/api/objects/shillinq/Receipt',
+	)
 
 	return {
 		async uploadImage(item) {
-			const files = generateRemoteUrl(`dav/files/${encodeURIComponent(userId)}`)
+			const files = generateRemoteUrl(
+				`dav/files/${encodeURIComponent(userId)}`,
+			)
 			let folder = ''
 			for (const part of RECEIPT_PHOTO_FOLDER.split('/')) {
 				folder = folder ? `${folder}/${part}` : part
-				await http.request({ method: 'MKCOL', url: `${files}/${folder}` }).catch(() => null)
+				await http
+					.request({ method: 'MKCOL', url: `${files}/${folder}` })
+					.catch(() => null)
 			}
 			const extension = (item.image.type || '').split('/')[1] || 'jpg'
 			const path = `${RECEIPT_PHOTO_FOLDER}/${item.clientId}.${extension}`
-			await http.put(`${files}/${path}`, item.image, { headers: { 'Content-Type': item.image.type || 'image/jpeg' } })
+			await http.put(`${files}/${path}`, item.image, {
+				headers: { 'Content-Type': item.image.type || 'image/jpeg' },
+			})
 			return path
 		},
 
@@ -321,13 +349,17 @@ export function nextcloudTransport({ userId, http = axios }) {
 				return response.data
 			}
 
-			const existing = await http.get(receiptsUrl, { params: { clientId: item.clientId, _limit: 1 } })
+			const existing = await http.get(receiptsUrl, {
+				params: { clientId: item.clientId, _limit: 1 },
+			})
 			const found = (existing.data?.results ?? [])[0]
 			if (found) {
 				return found
 			}
 
-			const context = await http.get(generateUrl('/apps/shillinq/api/administrations/context'))
+			const context = await http.get(
+				generateUrl('/apps/shillinq/api/administrations/context'),
+			)
 			const response = await http.post(receiptsUrl, {
 				...item.payload,
 				administrationId: context.data?.activeAdministrationId ?? '',

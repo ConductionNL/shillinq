@@ -83,10 +83,16 @@ export function paymentTermDays(terms) {
  */
 export function customerTerms(customer) {
 	const days = Number(customer?.paymentTermDays)
-	if (customer?.paymentTermDays === null || customer?.paymentTermDays === undefined || customer?.paymentTermDays === '') {
+	if (
+		customer?.paymentTermDays === null
+		|| customer?.paymentTermDays === undefined
+		|| customer?.paymentTermDays === ''
+	) {
 		return 'net30'
 	}
-	return Number.isInteger(days) && days >= 0 && days <= 365 ? `net${days}` : 'net30'
+	return Number.isInteger(days) && days >= 0 && days <= 365
+		? `net${days}`
+		: 'net30'
 }
 
 /**
@@ -248,7 +254,8 @@ export function applyQuickDraftPrefs(form, prefs) {
  */
 function applyLinePrefs(line, prefs) {
 	fillBlankLineFields(line, prefs)
-	if (prefs.vatCode !== undefined && prefs.vatCode !== null) line.vatRate = prefs.vatCode
+	if (prefs.vatCode !== undefined && prefs.vatCode !== null)
+		line.vatRate = prefs.vatCode
 }
 
 /**
@@ -283,8 +290,17 @@ export function startingCustomerOption(options, ref) {
 	return (
 		options.find((option) => {
 			const customer = option?.customer || {}
-			return [customer.id, customer['@self']?.id, customer.uuid, option?.value]
-				.some((candidate) => candidate !== undefined && candidate !== null && String(candidate) === wanted)
+			return [
+				customer.id,
+				customer['@self']?.id,
+				customer.uuid,
+				option?.value,
+			].some(
+				(candidate) =>
+					candidate !== undefined
+					&& candidate !== null
+					&& String(candidate) === wanted,
+			)
 		}) || null
 	)
 }
@@ -307,7 +323,9 @@ export function productOptions(envelope) {
 		.filter((product) => product && product.productId && product.name)
 		.map((product) => ({
 			value: String(product.productId),
-			display: product.sku ? `${product.name} (${product.sku})` : String(product.name),
+			display: product.sku
+				? `${product.name} (${product.sku})`
+				: String(product.name),
 			product,
 		}))
 }
@@ -324,7 +342,11 @@ export function variantOptions(product) {
 	const variants = Array.isArray(product?.variants) ? product.variants : []
 	return variants
 		.filter((variant) => variant && variant.sku)
-		.map((variant) => ({ value: String(variant.sku), display: String(variant.name || variant.sku), variant }))
+		.map((variant) => ({
+			value: String(variant.sku),
+			display: String(variant.name || variant.sku),
+			variant,
+		}))
 }
 
 /**
@@ -383,9 +405,10 @@ export function applyVariantToLine(line, product, variant) {
 	const productName = String(product?.name || '')
 	const variantName = String(variant.name || variant.sku)
 	line.sellersItemId = String(variant.sku)
-	line.description = productName === '' || variantName.startsWith(productName)
-		? variantName
-		: `${productName}, ${variantName}`
+	line.description =
+		productName === '' || variantName.startsWith(productName)
+			? variantName
+			: `${productName}, ${variantName}`
 	const price = isSet(variant.unitPrice) ? variant.unitPrice : product?.unitPrice
 	if (isSet(price)) {
 		line.unitPrice = Number(price) || 0

@@ -34,7 +34,10 @@ export function legesStepTarget(subject, step) {
 	if (register === '' || schema === '' || objectId === '') {
 		return null
 	}
-	const intakeChannel = (step && typeof step.intakeChannel === 'string' && step.intakeChannel !== '') ? step.intakeChannel : 'portal'
+	const intakeChannel =
+		step && typeof step.intakeChannel === 'string' && step.intakeChannel !== ''
+			? step.intakeChannel
+			: 'portal'
 	return { register, schema, objectId, intakeChannel }
 }
 
@@ -48,7 +51,10 @@ export function legesStepTarget(subject, step) {
  * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 export async function evaluateLegesStep(target) {
-	const { data } = await axios.post(generateUrl('/apps/shillinq/api/journey/payment-step'), target)
+	const { data } = await axios.post(
+		generateUrl('/apps/shillinq/api/journey/payment-step'),
+		target,
+	)
 	if (!data || STEP_OUTCOMES.includes(data.outcome) === false) {
 		throw new Error('The fee answer was not understood.')
 	}

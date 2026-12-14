@@ -14,7 +14,10 @@ import BudgetScenarioComparison from '../../src/views/BudgetScenarioComparison.v
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
 
 const originalGet = axios.get
 
@@ -55,16 +58,33 @@ describe('BudgetScenarioComparison — loadLedgerGroupNames', () => {
 	})
 
 	it('accepts objects, a bare array, and nothing usable', async () => {
-		expect((await load(async () => ({ data: { objects: ROWS } }))).ledgerGroupNames).toEqual(NAMES)
-		expect((await load(async () => ({ data: ROWS }))).ledgerGroupNames).toEqual(NAMES)
-		expect((await load(async () => ({ data: { results: null, objects: ROWS } }))).ledgerGroupNames).toEqual(NAMES)
-		expect((await load(async () => ({ data: { results: 'x' } }))).ledgerGroupNames).toEqual({})
-		expect((await load(async () => ({ data: null }))).ledgerGroupNames).toEqual({})
+		expect(
+			(await load(async () => ({ data: { objects: ROWS } }))).ledgerGroupNames,
+		).toEqual(NAMES)
+		expect((await load(async () => ({ data: ROWS }))).ledgerGroupNames).toEqual(
+			NAMES,
+		)
+		expect(
+			(await load(async () => ({ data: { results: null, objects: ROWS } })))
+				.ledgerGroupNames,
+		).toEqual(NAMES)
+		expect(
+			(await load(async () => ({ data: { results: 'x' } }))).ledgerGroupNames,
+		).toEqual({})
+		expect((await load(async () => ({ data: null }))).ledgerGroupNames).toEqual(
+			{},
+		)
 		expect((await load(async () => ({}))).ledgerGroupNames).toEqual({})
 	})
 
 	it('clears the names when the request fails', async () => {
-		expect((await load(async () => { throw new Error('down') })).ledgerGroupNames).toEqual({})
+		expect(
+			(
+				await load(async () => {
+					throw new Error('down')
+				})
+			).ledgerGroupNames,
+		).toEqual({})
 		expect((await load(async () => undefined)).ledgerGroupNames).toEqual({})
 	})
 })

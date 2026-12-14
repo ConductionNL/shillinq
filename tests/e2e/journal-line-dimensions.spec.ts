@@ -47,9 +47,13 @@ const HEADERS = { 'OCS-APIRequest': 'true' }
 const RUN = `${Date.now()}`
 
 /** The line fields posting copies onto the ledger line. */
-const DIMENSION_FIELDS = ['costCenterCode', 'costCarrierCode', 'projectCode'] as const
+const DIMENSION_FIELDS = [
+	'costCenterCode',
+	'costCarrierCode',
+	'projectCode',
+] as const
 
-type DimensionField = typeof DIMENSION_FIELDS[number]
+type DimensionField = (typeof DIMENSION_FIELDS)[number]
 
 /** A line of a journal entry or of the ledger, as far as this spec reads it. */
 type DimensionLine = Partial<Record<DimensionField, string | null>> & {
@@ -110,7 +114,9 @@ async function list<T>(request: APIRequestContext, url: string): Promise<T[]> {
  * @return The administration id, or '' when none is configured.
  */
 async function administration(request: APIRequestContext): Promise<string> {
-	const res = await request.get('/index.php/apps/shillinq/api/settings', { headers: HEADERS })
+	const res = await request.get('/index.php/apps/shillinq/api/settings', {
+		headers: HEADERS,
+	})
 	if (!res.ok()) {
 		return ''
 	}
@@ -125,40 +131,78 @@ async function administration(request: APIRequestContext): Promise<string> {
  * @return The codes.
  */
 function codes(lines: DimensionLine[], field: DimensionField): string[] {
-	return lines.map((line) => String(line[field] ?? '').trim()).filter((code) => code !== '').sort()
+	return lines
+		.map((line) => String(line[field] ?? '').trim())
+		.filter((code) => code !== '')
+		.sort()
 }
 
 test.describe('ledger-journal-line-dimensions: dimension codes on journal lines', () => {
 	test.afterAll(async ({ request }) => {
 		for (const id of created) {
-			await request.delete(`${SHILLINQ}/JournalEntry/${id}`, { headers: HEADERS }).catch(() => {})
+			await request
+				.delete(`${SHILLINQ}/JournalEntry/${id}`, { headers: HEADERS })
+				.catch(() => {})
 		}
 		for (const id of createdDimensions) {
-			await request.delete(`${SHILLINQ}/AnalyticalDimension/${id}`, { headers: HEADERS }).catch(() => {})
+			await request
+				.delete(`${SHILLINQ}/AnalyticalDimension/${id}`, {
+					headers: HEADERS,
+				})
+				.catch(() => {})
 		}
 	})
 
-	test('a posted entry keeps each line\'s cost centre, cost carrier and project on its ledger lines @spec REQ-LJD-001', async ({ request }) => {
-		const posted = await list<JournalEntry>(request, `${SHILLINQ}/JournalEntry?state=posted&_limit=200`)
+	test("a posted entry keeps each line's cost centre, cost carrier and project on its ledger lines @spec REQ-LJD-001", async ({
+		request,
+	}) => {
+		const posted = await list<JournalEntry>(
+			request,
+			`${SHILLINQ}/JournalEntry?state=posted&_limit=200`,
+		)
 		const coded = posted
 			.filter((entry) => String(entry.glTransactionId ?? '') !== '')
-			.filter((entry) => DIMENSION_FIELDS.some((field) => codes(entry.lines ?? [], field).length > 0))
+			.filter((entry) =>
+				DIMENSION_FIELDS.some(
+					(field) => codes(entry.lines ?? [], field).length > 0,
+				),
+			)
 			.slice(0, 5)
-		test.skip(coded.length === 0, 'no posted journal entry on this instance carries a dimension code on a line')
+		test.skip(
+			coded.length === 0,
+			'no posted journal entry on this instance carries a dimension code on a line',
+		)
 
 		for (const entry of coded) {
-			const glLines = await list<DimensionLine>(request, `${SHILLINQ}/GLLine?transactionId=${encodeURIComponent(String(entry.glTransactionId))}&_limit=200`)
+			const glLines = await list<DimensionLine>(
+				request,
+				`${SHILLINQ}/GLLine?transactionId=${encodeURIComponent(String(entry.glTransactionId))}&_limit=200`,
+			)
 			for (const field of DIMENSION_FIELDS) {
-				expect(codes(glLines, field), `${entry.journalNumber}: ${field} on the ledger`).toEqual(codes(entry.lines, field))
+				expect(
+					codes(glLines, field),
+					`${entry.journalNumber}: ${field} on the ledger`,
+				).toEqual(codes(entry.lines, field))
 			}
 		}
 	})
 
-	test('posting a line on an unknown cost centre is refused naming the line and the code @spec REQ-LJD-002', async ({ request }) => {
+	test('posting a line on an unknown cost centre is refused naming the line and the code @spec REQ-LJD-002', async ({
+		request,
+	}) => {
 		const administrationId = await administration(request)
-		test.skip(administrationId === '', 'no administration is configured for the admin')
-		const known = await list<RegisterObject>(request, `${SHILLINQ}/AnalyticalDimension?code=KP-900&administrationId=${encodeURIComponent(administrationId)}&lifecycleState=active&_limit=5`)
-		test.skip(known.length > 0, 'this administration has an active dimension KP-900, so the code is known here')
+		test.skip(
+			administrationId === '',
+			'no administration is configured for the admin',
+		)
+		const known = await list<RegisterObject>(
+			request,
+			`${SHILLINQ}/AnalyticalDimension?code=KP-900&administrationId=${encodeURIComponent(administrationId)}&lifecycleState=active&_limit=5`,
+		)
+		test.skip(
+			known.length > 0,
+			'this administration has an active dimension KP-900, so the code is known here',
+		)
 
 		const res = await request.post(`${SHILLINQ}/JournalEntry`, {
 			headers: HEADERS,
@@ -173,7 +217,12 @@ test.describe('ledger-journal-line-dimensions: dimension codes on journal lines'
 				lines: [
 					{ accountNumber: '1600', side: 'credit', amount: 100 },
 					{ accountNumber: '4340', side: 'debit', amount: 60 },
-					{ accountNumber: '4340', side: 'debit', amount: 40, costCenterCode: 'KP-900' },
+					{
+						accountNumber: '4340',
+						side: 'debit',
+						amount: 40,
+						costCenterCode: 'KP-900',
+					},
 				],
 			},
 		})
@@ -181,26 +230,49 @@ test.describe('ledger-journal-line-dimensions: dimension codes on journal lines'
 		const id = idOf((await res.json()) as RegisterObject)
 		created.push(id)
 
-		const post = await request.post(`${OBJECTS}/${id}/transition`, { headers: HEADERS, data: { action: 'postDirect' } })
+		const post = await request.post(`${OBJECTS}/${id}/transition`, {
+			headers: HEADERS,
+			data: { action: 'postDirect' },
+		})
 		expect(post.ok(), 'the post must be refused').toBe(false)
 		const message = await post.text()
 		expect(message).toMatch(/(Line|Regel) 3\b/)
 		expect(message).toContain('KP-900')
 
-		const after = (await (await request.get(`${SHILLINQ}/JournalEntry/${id}`, { headers: HEADERS })).json()) as JournalEntry
+		const after = (await (
+			await request.get(`${SHILLINQ}/JournalEntry/${id}`, { headers: HEADERS })
+		).json()) as JournalEntry
 		expect(after.state).toBe('draft')
 		expect(after.glTransactionId ?? null).toBeFalsy()
 	})
 
-	test('a bookkeeper books a line on cost centre CC-100 @spec REQ-LJD-001', async ({ page, request }) => {
+	test('a bookkeeper books a line on cost centre CC-100 @spec REQ-LJD-001', async ({
+		page,
+		request,
+	}) => {
 		const administrationId = await administration(request)
-		test.skip(administrationId === '', 'no administration is configured for the admin')
+		test.skip(
+			administrationId === '',
+			'no administration is configured for the admin',
+		)
 
-		let centre = (await list<RegisterObject & { name?: string }>(request, `${SHILLINQ}/AnalyticalDimension?code=CC-100&dimensionType=cost-center&lifecycleState=active&administrationId=${encodeURIComponent(administrationId)}&_limit=5`))[0]
+		let centre = (
+			await list<RegisterObject & { name?: string }>(
+				request,
+				`${SHILLINQ}/AnalyticalDimension?code=CC-100&dimensionType=cost-center&lifecycleState=active&administrationId=${encodeURIComponent(administrationId)}&_limit=5`,
+			)
+		)[0]
 		if (centre === undefined) {
 			const made = await request.post(`${SHILLINQ}/AnalyticalDimension`, {
 				headers: HEADERS,
-				data: { code: 'CC-100', name: `E2E cost centre ${RUN}`, dimensionType: 'cost-center', lifecycleState: 'active', status: 'active', administrationId },
+				data: {
+					code: 'CC-100',
+					name: `E2E cost centre ${RUN}`,
+					dimensionType: 'cost-center',
+					lifecycleState: 'active',
+					status: 'active',
+					administrationId,
+				},
 			})
 			expect(made.ok(), await made.text()).toBe(true)
 			centre = (await made.json()) as RegisterObject & { name?: string }
@@ -232,20 +304,36 @@ test.describe('ledger-journal-line-dimensions: dimension codes on journal lines'
 		// The Lines card on the detail page reads (ledger-booking-rules); the
 		// lines are edited in the entry's Edit dialog.
 		await page.getByRole('button', { name: 'Edit', exact: true }).click()
-		const form = page.getByRole('dialog').filter({ has: page.locator('.cn-sub-objects-field') })
+		const form = page
+			.getByRole('dialog')
+			.filter({ has: page.locator('.cn-sub-objects-field') })
 
 		// The lines are a table whose columns include the codes.
 		const editor = form.locator('.cn-sub-objects-field')
 		await editor.scrollIntoViewIfNeeded()
-		await expect(editor.getByRole('columnheader', { name: 'Cost centre' })).toBeVisible()
-		await expect(editor.getByRole('columnheader', { name: 'Cost Carrier Code' })).toBeVisible()
+		await expect(
+			editor.getByRole('columnheader', { name: 'Cost centre' }),
+		).toBeVisible()
+		await expect(
+			editor.getByRole('columnheader', { name: 'Cost Carrier Code' }),
+		).toBeVisible()
 
 		// Line 1: pick CC-100 by its name in the row dialog.
-		await editor.locator('[data-testid="cn-object-row"]').first().getByRole('button').first().click()
+		await editor
+			.locator('[data-testid="cn-object-row"]')
+			.first()
+			.getByRole('button')
+			.first()
+			.click()
 		// The row dialog loads the dimension choices when it opens; the picker
 		// is used once they are in.
-		const choicesLoaded = page.waitForResponse((response) => response.url().includes('/objects/reads')
-			&& (response.request().postData() ?? '').includes('AnalyticalDimension'))
+		const choicesLoaded = page.waitForResponse(
+			(response) =>
+				response.url().includes('/objects/reads')
+				&& (response.request().postData() ?? '').includes(
+					'AnalyticalDimension',
+				),
+		)
 		await page.getByRole('menuitem', { name: 'Edit' }).click()
 		const dialog = page.getByTestId('cn-sub-objects-dialog')
 		await choicesLoaded
@@ -254,16 +342,26 @@ test.describe('ledger-journal-line-dimensions: dimension codes on journal lines'
 		await expect(dialog.getByLabel(/Cost Carrier Code/).first()).toBeVisible()
 		// The picker is searchable: typing the name lists the matching centre.
 		await dialog.getByRole('combobox', { name: /Cost centre/ }).fill(centreName)
-		await page.getByRole('option', { name: new RegExp(centreName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')) }).click()
+		await page
+			.getByRole('option', {
+				name: new RegExp(centreName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+			})
+			.click()
 		await dialog.getByRole('button', { name: /^(Save|Confirm|OK)$/ }).click()
 		await expect(editor.getByRole('cell', { name: 'CC-100' })).toBeVisible()
 
 		await form.getByRole('button', { name: 'Save', exact: true }).click()
 
 		// The entry stores the code, which posting checks and copies onto the ledger line.
-		await expect.poll(async () => {
-			const entry = (await (await request.get(`${SHILLINQ}/JournalEntry/${id}`, { headers: HEADERS })).json()) as JournalEntry
-			return entry.lines?.[0]?.costCenterCode ?? null
-		}).toBe('CC-100')
+		await expect
+			.poll(async () => {
+				const entry = (await (
+					await request.get(`${SHILLINQ}/JournalEntry/${id}`, {
+						headers: HEADERS,
+					})
+				).json()) as JournalEntry
+				return entry.lines?.[0]?.costCenterCode ?? null
+			})
+			.toBe('CC-100')
 	})
 })

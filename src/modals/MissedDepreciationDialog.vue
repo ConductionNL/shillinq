@@ -60,7 +60,15 @@
 				:disabled="loading || posting || rows.length === 0"
 				data-testid="missed-depreciation-post"
 				@click="post">
-				{{ n('shillinq', 'Post {count} month', 'Post {count} months', rows.length, { count: rows.length }) }}
+				{{
+					n(
+						'shillinq',
+						'Post {count} month',
+						'Post {count} months',
+						rows.length,
+						{ count: rows.length },
+					)
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -189,9 +197,15 @@ export default {
 			try {
 				const { data } = await axios.post(this.url)
 				showSuccess(
-					n('shillinq', 'Posted {count} month of depreciation.', 'Posted {count} months of depreciation.', (data.rows || []).length, {
-						count: (data.rows || []).length,
-					}),
+					n(
+						'shillinq',
+						'Posted {count} month of depreciation.',
+						'Posted {count} months of depreciation.',
+						(data.rows || []).length,
+						{
+							count: (data.rows || []).length,
+						},
+					),
 				)
 				emit('cn:page:refresh', {})
 				this.$emit('close')

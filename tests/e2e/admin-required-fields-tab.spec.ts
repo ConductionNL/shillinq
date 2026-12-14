@@ -56,7 +56,9 @@ test.describe('the Required fields tab', () => {
 	})
 
 	// @e2e app-administration::the-tab-lists-the-requirements-with-their-switch
-	test('lists the two active requirements in order, the first on and the second off, and not the retired one', async ({ page }) => {
+	test('lists the two active requirements in order, the first on and the second off, and not the retired one', async ({
+		page,
+	}) => {
 		const [on, off, retired] = ids
 		await page.goto('/index.php/settings/admin/shillinq#required-fields')
 		const section = page.getByTestId('admin-section-required-fields')
@@ -67,7 +69,9 @@ test.describe('the Required fields tab', () => {
 		const offRow = table.getByTestId(`cn-toggle-table-row-${off}`)
 		await expect(onRow).toBeVisible({ timeout: 30_000 })
 		await expect(offRow).toBeVisible()
-		await expect(table.getByTestId(`cn-toggle-table-row-${retired}`)).toHaveCount(0)
+		await expect(
+			table.getByTestId(`cn-toggle-table-row-${retired}`),
+		).toHaveCount(0)
 
 		// Each row names the field on its record type and carries a switch.
 		await expect(onRow).toContainText(/Cost ?Center/i)
@@ -76,9 +80,13 @@ test.describe('the Required fields tab', () => {
 		await expect(offRow.getByRole('switch')).not.toBeChecked()
 
 		// The first seeded is listed first.
-		const order = await table.locator('tr[data-testid^="cn-toggle-table-row-"]').evaluateAll(
-			(rows) => rows.map((row) => row.getAttribute('data-testid')),
+		const order = await table
+			.locator('tr[data-testid^="cn-toggle-table-row-"]')
+			.evaluateAll((rows) =>
+				rows.map((row) => row.getAttribute('data-testid')),
+			)
+		expect(order.indexOf(`cn-toggle-table-row-${on}`)).toBeLessThan(
+			order.indexOf(`cn-toggle-table-row-${off}`),
 		)
-		expect(order.indexOf(`cn-toggle-table-row-${on}`)).toBeLessThan(order.indexOf(`cn-toggle-table-row-${off}`))
 	})
 })

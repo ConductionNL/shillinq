@@ -30,11 +30,14 @@ vi.mock('../../src/composables/useInventoryDb.js', () => ({
 function recorded() {
 	const statuses = []
 	const cursors = []
-	const scheduler = createSyncScheduler({}, {
-		onStatus: (status) => statuses.push(status),
-		getLastSyncedAt: () => 'cursor-0',
-		setLastSyncedAt: (value) => cursors.push(value),
-	})
+	const scheduler = createSyncScheduler(
+		{},
+		{
+			onStatus: (status) => statuses.push(status),
+			getLastSyncedAt: () => 'cursor-0',
+			setLastSyncedAt: (value) => cursors.push(value),
+		},
+	)
 	return { scheduler, statuses, cursors }
 }
 
@@ -51,18 +54,34 @@ describe('inventory sync scheduler cycle', () => {
 		await scheduler.triggerNow()
 
 		expect(axios.get).not.toHaveBeenCalled()
-		expect([statuses, cursors]).toEqual([[{ state: 'offline', lastSyncedAt: 'cursor-0', error: null }], []])
+		expect([statuses, cursors]).toEqual([
+			[{ state: 'offline', lastSyncedAt: 'cursor-0', error: null }],
+			[],
+		])
 	})
 
 	it('reports syncing then synced with the summary, and keeps the server cursor', async () => {
-		axios.get.mockResolvedValue({ data: { deltas: [{ id: 1 }, { id: 2 }], serverTimestamp: 'ts-1' } })
+		axios.get.mockResolvedValue({
+			data: { deltas: [{ id: 1 }, { id: 2 }], serverTimestamp: 'ts-1' },
+		})
 		const { scheduler, statuses, cursors } = recorded()
 
 		await scheduler.triggerNow()
 
 		expect(statuses).toEqual([
 			{ state: 'syncing', lastSyncedAt: 'cursor-0', error: null },
-			{ state: 'synced', lastSyncedAt: 'ts-1', summary: { applied: 2, kept: 0, accepted: 0, duplicates: 0, rejected: [] }, error: null },
+			{
+				state: 'synced',
+				lastSyncedAt: 'ts-1',
+				summary: {
+					applied: 2,
+					kept: 0,
+					accepted: 0,
+					duplicates: 0,
+					rejected: [],
+				},
+				error: null,
+			},
 		])
 		expect(cursors).toEqual(['ts-1'])
 	})
@@ -73,14 +92,23 @@ describe('inventory sync scheduler cycle', () => {
 		for (let i = 0; i < 5; i++) {
 			await scheduler.triggerNow()
 		}
-		axios.get.mockResolvedValueOnce({ data: { deltas: [], serverTimestamp: 'ts-2' } })
+		axios.get.mockResolvedValueOnce({
+			data: { deltas: [], serverTimestamp: 'ts-2' },
+		})
 		await scheduler.triggerNow()
 		axios.get.mockRejectedValueOnce('plain')
 		await scheduler.triggerNow()
 
 		const failures = statuses.filter((status) => status.state === 'failed')
-		expect(failures.map((status) => status.retryInMs)).toEqual([1000, 2000, 4000, 8000, 8000, 1000])
-		expect(failures[0]).toEqual({ state: 'failed', lastSyncedAt: 'cursor-0', error: 'down', retryInMs: 1000 })
+		expect(failures.map((status) => status.retryInMs)).toEqual([
+			1000, 2000, 4000, 8000, 8000, 1000,
+		])
+		expect(failures[0]).toEqual({
+			state: 'failed',
+			lastSyncedAt: 'cursor-0',
+			error: 'down',
+			retryInMs: 1000,
+		})
 		expect(failures[5].error).toBe('plain')
 	})
 })
