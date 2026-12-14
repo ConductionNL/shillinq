@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Lifecycle\LifecycleGuardInterface;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use Psr\Log\LoggerInterface;
 
@@ -73,7 +74,8 @@ final class ExpenseClaimRegistration {
 			'requireGlReversalForModeChange',
 			'The settlement mode cannot change: reverse the posted ledger transaction first.',
 		],
-		// ExpenseClaimEntry.submit (shillinq_register.json; replaced by the fragment's guard, registered for the base declaration).
+		// ExpenseClaimEntry.submit (shillinq_register.json). The fragment replaces this tag on submit, so
+		// PRECEDED_BY runs it in front of the settlement mode check.
 		'OCA\Shillinq\Lifecycle\ExpenseClaimGuard::requireCostCentresAndItems' => [
 			ExpenseClaimGuard::class,
 			'requireCostCentresAndItems',
@@ -88,6 +90,20 @@ final class ExpenseClaimRegistration {
 	];
 
 	/**
+	 * Tag => tags that must allow first. The fragment's submit `requires`
+	 * replaces the base declaration's (a transition names one guard), which
+	 * let an empty claim, or one with a line without a cost centre, be
+	 * submitted (expense-capture-core REQ-EC-005, REQ-EC-007).
+	 *
+	 * @var array<string, list<string>>
+	 */
+	public const PRECEDED_BY = [
+		'OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard::requireSettlementModeConsistency' => [
+			'OCA\Shillinq\Lifecycle\ExpenseClaimGuard::requireCostCentresAndItems',
+		],
+	];
+
+	/**
 	 * Register one adapter per expense claim guard tag.
 	 *
 	 * @param IRegistrationContext $context The app registration context.
@@ -97,16 +113,26 @@ final class ExpenseClaimRegistration {
 	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.4
 	 */
 	public function register(IRegistrationContext $context): void {
-		foreach (self::GUARDS as $tag => [$guardClass, $method, $denyMessage]) {
+		foreach (array_keys(self::GUARDS) as $tag) {
 			$context->registerService(
 				$tag,
-				static function ($c) use ($guardClass, $method, $denyMessage): RegisterRequiresGuardAdapter {
-					return new RegisterRequiresGuardAdapter(
-						guard: $c->get($guardClass),
-						method: $method,
-						denyMessage: $denyMessage,
-						logger: $c->get(LoggerInterface::class),
-					);
+				static function ($c) use ($tag): LifecycleGuardInterface {
+					$guards = [];
+					foreach ([...(self::PRECEDED_BY[$tag] ?? []), $tag] as $step) {
+						[$guardClass, $method, $denyMessage] = self::GUARDS[$step];
+						$guards[] = new RegisterRequiresGuardAdapter(
+							guard: $c->get($guardClass),
+							method: $method,
+							denyMessage: $denyMessage,
+							logger: $c->get(LoggerInterface::class),
+						);
+					}
+
+					if (count($guards) === 1) {
+						return $guards[0];
+					}
+
+					return new FirstDenyingGuard(guards: $guards);
 				}
 			);
 		}
