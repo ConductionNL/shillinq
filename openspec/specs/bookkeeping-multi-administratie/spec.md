@@ -388,6 +388,13 @@ be substituted for the Dutch XAF: a request for "het auditfile" in the
 Netherlands means XAF 3.2. Both generators MAY coexist (`saft` and `xaf` report
 ids).
 
+The `transactions` block MUST hold the booked ledger only: a `GLTransaction` in
+state `draft` was never booked and MUST NOT appear; `posted` and `reversed`
+transactions (a reversal beside its compensating posting) MUST appear, so the
+file reconciles. This XAF auditfile is the NIVRA-bestand the rekenkamer audit
+pack asks for: the Auditfile Financieel succeeded the NIVRA audit file, and the
+pack exports through this route rather than a second generator.
+
 The export MUST enforce `administrationId` data isolation — no journal line,
 account, or relation belonging to another administration may appear in the file.
 Per the REQ-MA-007 scenario the full export MUST be deliverable as a ZIP bundling
@@ -406,6 +413,13 @@ the XAF document plus the administration's attached NC-Files documents.
 - **WHEN** the `xaf` export is generated
 - **THEN** it declares the Dutch XAF 3.2 namespace `http://www.auditfiles.nl/XAF/3.2`, NOT the OECD SAF-T namespace `urn:OECD:StandardAuditFile-Tax:2.00`
 - **AND** the pre-existing `SaftReportGenerator` remains available and unchanged as the separate OECD SAF-T surface
+
+#### Scenario: Draft transactions are not in the auditfile
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+
+- **GIVEN** administration `WERK-001` has a posted transaction `2026-0001`, a draft `2026-0003`, a reversed `2026-0004` and its compensating posting `2026-0005`
+- **WHEN** the XAF export runs for `WERK-001`
+- **THEN** the `transactions` block lists `2026-0001`, `2026-0004` and `2026-0005`, and neither `2026-0003` nor any of its lines
 
 #### Scenario: Administration data isolation in the export
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own

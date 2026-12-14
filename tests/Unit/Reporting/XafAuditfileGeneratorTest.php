@@ -314,4 +314,57 @@ final class XafAuditfileGeneratorTest extends TestCase {
 		// The supplier half keeps working: Payee's vocabulary is untouched.
 		$this->assertStringContainsString('<custSupID>C001</custSupID>', $content);
 	}//end testCustomerMasterVocabularyReachesTheAuditFile()
+	/**
+	 * A draft transaction was never booked and stays out of the auditfile;
+	 * a reversed one and its compensating posting stay in (REQ-MA-011).
+	 *
+	 * @return void
+	 */
+	public function testDraftTransactionsAreLeftOut(): void {
+		$fixture = $this->fixture();
+		$fixture['GLTransaction'] = [
+			[
+				'id' => 't1',
+				'transactionNumber' => '2026-0001',
+				'postingDate' => '2026-03-01',
+				'description' => 'Sale',
+				'state' => 'posted',
+				'administrationId' => 'WERK-001',
+			],
+			[
+				'id' => 't3',
+				'transactionNumber' => '2026-0003',
+				'postingDate' => '2026-03-03',
+				'description' => 'Unbooked draft',
+				'state' => 'draft',
+				'administrationId' => 'WERK-001',
+			],
+			[
+				'id' => 't4',
+				'transactionNumber' => '2026-0004',
+				'postingDate' => '2026-03-04',
+				'description' => 'Reversed sale',
+				'state' => 'reversed',
+				'administrationId' => 'WERK-001',
+			],
+			[
+				'id' => 't5',
+				'transactionNumber' => '2026-0005',
+				'postingDate' => '2026-03-05',
+				'description' => 'Reversal of 2026-0004',
+				'state' => 'posted',
+				'administrationId' => 'WERK-001',
+			],
+		];
+		$fixture['GLLine'][] = ['transactionId' => 't3', 'accountNumber' => '1300', 'amount' => 77.00, 'side' => 'debit', 'lineNumber' => '1'];
+
+		$content = $this->generator($fixture)->generate(['administrationId' => 'WERK-001', 'period' => '2026'], 'xml')->content;
+
+		$this->assertStringContainsString('<nr>2026-0001</nr>', $content);
+		$this->assertStringContainsString('<nr>2026-0004</nr>', $content);
+		$this->assertStringContainsString('<nr>2026-0005</nr>', $content);
+		$this->assertStringNotContainsString('<nr>2026-0003</nr>', $content);
+		$this->assertStringNotContainsString('Unbooked draft', $content);
+		$this->assertStringNotContainsString('77.00', $content);
+	}//end testDraftTransactionsAreLeftOut()
 }//end class
