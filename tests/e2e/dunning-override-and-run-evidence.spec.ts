@@ -148,9 +148,9 @@ test.describe('dunning override and run evidence in the browser', () => {
 		await expect(page.getByText(REASON).first()).toBeVisible({ timeout: 30_000 })
 		// The detail page does not render the `overrides` field (the stage days) yet: a gap
 		// in the page, not asserted here. The customer and the base ladder are.
-		const page_text = page.locator('body')
-		await expect(page_text).toContainText(customerRef)
-		await expect(page_text).toContainText(ladder.id)
+		const pageText = page.locator('body')
+		await expect(pageText).toContainText(customerRef)
+		await expect(pageText).toContainText(ladder.id)
 
 		// The base ladder lists the override under Customer overrides.
 		await page.goto(`${APP}/bookkeeping/dunning/ladders/${ladder.id}`)

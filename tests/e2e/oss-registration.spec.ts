@@ -15,6 +15,8 @@
  * @e2e bookkeeping-btw-oss-eu::deregistration-disables-eligibility-and-resets-counter
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 
 const INDEX = '/index.php/apps/shillinq/bookkeeping/oss/registration'
@@ -22,10 +24,7 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq/OssRegistrati
 const HEADERS = { 'OCS-APIRequest': 'true' }
 const STAMP = Date.now()
 
-async function removeByIdentifier(
-	request: import('@playwright/test').APIRequestContext,
-	identifier: string,
-) {
+async function removeByIdentifier(request: APIRequestContext, identifier: string) {
 	const found = await request.get(`${OBJECTS}?_limit=200`, { headers: HEADERS })
 	const body = await found.json().catch(() => ({ results: [] }))
 	for (const row of body.results ?? []) {
