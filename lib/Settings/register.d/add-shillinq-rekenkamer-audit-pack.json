@@ -3,6 +3,14 @@
 		"SPDX-FileCopyrightText": "2026 Conduction B.V.",
 		"SPDX-License-Identifier": "EUPL-1.2"
 	},
+	"features": [
+		{
+			"key": "gov-rekenkamer",
+			"label": "Rekenkamer audit pack",
+			"description": "Show the audit-pack exports for the rekenkamer and the external accountant (NIVRA-bestand, steekproef, ledenraadpleging) in the menu.",
+			"default": false
+		}
+	],
 	"components": {
 		"schemas": {
 			"GLTransaction": {
