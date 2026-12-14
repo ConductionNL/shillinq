@@ -407,6 +407,34 @@ or malformed parameter 400, an anonymous caller 401. This is the `redactionProfi
 - **WHEN** the caller asks for its council export
 - **THEN** the answer SHALL be 404, the same as for an administration that does not exist
 
+### Requirement: The audit-pack documents resolve to docudesk templates (REQ-REK-004)
+
+Each aggregation of the audit pack in `lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json`
+SHALL name its document as `shillinq/<templateId>`, and `lib/Settings/docudesk-templates.json` SHALL
+hold exactly one entry with that `templateId`, namespace `shillinq`, category `<templateId>`, the
+name of the aggregation it serves and the endpoint whose answer it renders: `steekproef-werkpapier`
+over `GET /api/audit/sample` (REQ-REK-002) and `raadsleden-export` over
+`GET /api/audit/council-export` (REQ-REK-003), each listing the data keys and row keys that endpoint
+returns, so a docudesk template author knows what to render. The council report SHALL receive its
+data already redacted and SHALL hold no redaction of its own. The NIVRA-bestand entry
+`nivra-bestand-xml` SHALL name the Auditfile Financieel (XAF 3.2) export,
+`GET /api/administrations/{id}/export` written by `XafAuditfileGenerator`: its layout is fixed by the
+published XAF schema, so it is not rendered from a template and docudesk only files and signs it.
+Until a docudesk Template object with that namespace and category exists, the entry documents the
+data and rendering fails closed, as for the report templates.
+
+#### Scenario: Every audit-pack document has a registry entry
+@e2e exclude configuration consistency between two shipped JSON files, with no screen of its own
+- **GIVEN** the three audit-pack aggregations nivraBericht, steekproef and ledenraadpleging
+- **WHEN** their `template` references are looked up in `docudesk-templates.json`
+- **THEN** each SHALL resolve to exactly one entry in namespace `shillinq` whose category is the referenced id and whose `aggregation` names it back
+
+#### Scenario: The council report is handed redacted data
+@e2e exclude configuration consistency between two shipped JSON files, with no screen of its own
+- **GIVEN** a posted transaction "Salaris Jan Bakker maart 2026"
+- **WHEN** the data for the `raadsleden-export` template is drawn up
+- **THEN** its keys SHALL be the ones the registry entry lists and the name SHALL appear nowhere in it
+
 ## Verification
 
 `openspec validate` must exit clean on the change folder.
