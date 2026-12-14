@@ -102,6 +102,7 @@ class HoursSubjectAuditCommand extends Command {
 	 * @return int 0 when no entry carries a subject, 1 otherwise.
 	 *
 	 * @spec openspec/changes/hours-to-humaniq/specs/hours-to-humaniq/spec.md#requirement-req-h2h-001-hours-on-a-domain-object-live-in-humaniq
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	protected function execute(InputInterface $input, OutputInterface $output): int {
 		try {
