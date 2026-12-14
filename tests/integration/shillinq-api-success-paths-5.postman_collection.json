@@ -1,0 +1,974 @@
+{
+	"info": {
+		"name": "Shillinq API success paths 5",
+		"description": "Calculation endpoints answered for a member of the administration without writing anything: DBA intake score, VBAR hourly-rate check, BIK (WIK scale and statutory interest) and the deferral-schedule preview, with their arithmetic asserted, plus refusals of bad input and of a non-member administration. Seeds its own AdministrationMembership on a fresh administration id and removes it again; depends on no demo data.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success5-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "POST AdministrationMembership for {{admin_user}}",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true, \"mayCloseFiscalYear\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "DBA intake score",
+			"item": [
+				{
+					"name": "POST dba/intake/score for an empty intake",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"only the missing-model Deliveroo signal scores\", function () { pm.expect(b.authorityRelationship).to.eql(0); pm.expect(b.personalLabour).to.eql(0); pm.expect(b.financialRisk).to.eql(0); pm.expect(b.deliverooCriteria).to.eql(20); pm.expect(b.totalScore).to.eql(20); });",
+									"pm.test(\"20 is the low band\", function () { pm.expect(b.riskLevel).to.eql('LOW'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/intake/score",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						}
+					}
+				},
+				{
+					"name": "POST dba/intake/score adds the authority block",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"the authority subtotal is the sum of its scores\", function () { pm.expect(b.authorityRelationship).to.eql(10); pm.expect(b.totalScore).to.eql(30); pm.expect(b.riskLevel).to.eql('LOW_MIDDEN'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/intake/score",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"authorityRelationship\": {\"kwaInstructiesScore\": 5, \"kwaResultFreeScore\": 3, \"participatesInTeamMeetingScore\": 2}}"
+						}
+					}
+				},
+				{
+					"name": "POST dba/intake/score clamps the authority block at 20",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"24 points are clamped to the block maximum\", function () { pm.expect(b.authorityRelationship).to.eql(20); pm.expect(b.totalScore).to.eql(40); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/intake/score",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"authorityRelationship\": {\"kwaInstructiesScore\": 8, \"kwaResultFreeScore\": 8, \"participatesInTeamMeetingScore\": 8}}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "VBAR check",
+			"item": [
+				{
+					"name": "POST dba/vbar/check above the threshold",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"EUR 50 an hour passes the EUR 33 presumption threshold\", function () { pm.expect(b.result).to.eql('OK'); pm.expect(b.uurtariefCents).to.eql(5000); pm.expect(b.vbarGrensCents).to.eql(3300); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/vbar/check",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"bedragCents\": 10000, \"hours\": 2}"
+						}
+					}
+				},
+				{
+					"name": "POST dba/vbar/check below the threshold",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"EUR 25 an hour is a warning\", function () { pm.expect(b.result).to.eql('WARN'); pm.expect(b.uurtariefCents).to.eql(2500); pm.expect(b.message).to.include('25.00'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/vbar/check",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"bedragCents\": 5000, \"hours\": 2}"
+						}
+					}
+				},
+				{
+					"name": "POST dba/vbar/check without hours",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"no hourly rate can be computed\", function () { pm.expect(b.result).to.eql('OK'); pm.expect(b.uurtariefCents).to.eql(null); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dba/vbar/check",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"bedragCents\": 5000, \"hours\": 0}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "BIK",
+			"item": [
+				{
+					"name": "POST dunning/bik on EUR 10000",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"the WIK scale: 15% of 2500, 10% of 2500, 5% of 5000\", function () { const c = b.calculation; pm.expect(c.scale1_0_2500).to.eql(375); pm.expect(c.scale2_2500_5000).to.eql(250); pm.expect(c.scale3_5000_10000).to.eql(250); pm.expect(c.scale4_10000_200000).to.eql(0); pm.expect(c.total).to.eql(875); pm.expect(c.applied).to.eql(875); });",
+									"pm.test(\"the bounds are 40 and 6775\", function () { pm.expect(b.calculation.minimum).to.eql(40); pm.expect(b.calculation.maximum).to.eql(6775); });",
+									"pm.test(\"no days in arrears: principal plus costs is due\", function () { pm.expect(b.statutoryRente.days).to.eql(0); pm.expect(b.statutoryRente.amount).to.eql(0); pm.expect(b.totalDue).to.eql(10875); pm.expect(b.partyType).to.eql('B2B'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/bik",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"principal\": 10000, \"effectiveDate\": \"2025-01-01\", \"calculatedOn\": \"2025-01-01\"}"
+						}
+					}
+				},
+				{
+					"name": "POST dunning/bik on a small principal applies the minimum",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"15% of 100 is raised to the EUR 40 minimum\", function () { pm.expect(b.calculation.total).to.eql(15); pm.expect(b.calculation.applied).to.eql(40); pm.expect(b.totalDue).to.eql(140); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/bik",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"principal\": 100, \"effectiveDate\": \"2025-01-01\", \"calculatedOn\": \"2025-01-01\"}"
+						}
+					}
+				},
+				{
+					"name": "POST dunning/bik with a negative principal",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a negative principal answers 400', function () { pm.response.to.have.status(400); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/bik",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"principal\": -5}"
+						}
+					}
+				},
+				{
+					"name": "POST dunning/bik for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+									"pm.test('the refusal names an error', function () { pm.expect(pm.response.json()).to.have.property('error'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/bik",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"newman-not-a-member-{{administration_id}}\", \"principal\": 10000}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Deferral preview",
+			"item": [
+				{
+					"name": "POST deferral-schedules/preview over three months",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"one release per month\", function () { pm.expect(b.data.releases.map(r => r.periodId)).to.eql(['2025-01', '2025-02', '2025-03']); pm.expect(b.data.releases.map(r => r.days)).to.eql([31, 28, 31]); });",
+									"pm.test(\"the releases add up to the total\", function () { pm.expect(b.data.releases.reduce((s, r) => s + r.amountCents, 0)).to.eql(120000); b.data.releases.forEach(r => pm.expect(r.journalEntryId).to.eql(null)); });",
+									"pm.test(\"a preview is active and unbooked\", function () { pm.expect(b.data.state).to.eql('active'); pm.expect(b.data.openingJournalEntryId).to.eql(null); pm.expect(b.data.kind).to.eql('prepaid-cost'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/deferral-schedules/preview",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"sourceReference\": \"NM-1\", \"kind\": \"prepaid-cost\", \"resultAccount\": \"4500\", \"balanceAccount\": \"1400\", \"totalCents\": 120000, \"periodFrom\": \"2025-01-01\", \"periodTo\": \"2025-03-31\"}"
+						}
+					}
+				},
+				{
+					"name": "POST deferral-schedules/preview puts the rounding remainder in the last month",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('200 for a member', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"100 cents over three months is 33, 33, 34\", function () { pm.expect(b.data.releases.map(r => r.amountCents)).to.eql([33, 33, 34]); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/deferral-schedules/preview",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"sourceReference\": \"NM-1\", \"kind\": \"prepaid-cost\", \"resultAccount\": \"4500\", \"balanceAccount\": \"1400\", \"totalCents\": 100, \"periodFrom\": \"2025-01-01\", \"periodTo\": \"2025-03-31\"}"
+						}
+					}
+				},
+				{
+					"name": "POST deferral-schedules/preview with one account on both sides",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the same account answers 422', function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal says why\", function () { pm.expect(pm.response.json().message).to.include('balance account'); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/deferral-schedules/preview",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"sourceReference\": \"NM-1\", \"kind\": \"prepaid-cost\", \"resultAccount\": \"4500\", \"balanceAccount\": \"4500\", \"totalCents\": 120000, \"periodFrom\": \"2025-01-01\", \"periodTo\": \"2025-03-31\"}"
+						}
+					}
+				},
+				{
+					"name": "POST deferral-schedules/preview with an unknown kind",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an unknown kind answers 422', function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/deferral-schedules/preview",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"sourceReference\": \"NM-1\", \"kind\": \"accrual\", \"resultAccount\": \"4500\", \"balanceAccount\": \"1400\", \"totalCents\": 120000, \"periodFrom\": \"2025-01-01\", \"periodTo\": \"2025-03-31\"}"
+						}
+					}
+				},
+				{
+					"name": "POST deferral-schedules/preview for a non-member administration",
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					],
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/deferral-schedules/preview",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"newman-not-a-member-{{administration_id}}\", \"sourceReference\": \"NM-1\", \"kind\": \"prepaid-cost\", \"resultAccount\": \"4500\", \"balanceAccount\": \"1400\", \"totalCents\": 120000, \"periodFrom\": \"2025-01-01\", \"periodTo\": \"2025-03-31\"}"
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "DELETE the AdministrationMembership",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"if (!pm.collectionVariables.get('membership_id')) { return; }",
+									"pm.test('the membership is removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
