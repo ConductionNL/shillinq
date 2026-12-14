@@ -3952,6 +3952,22 @@
     [
         "registerService",
         [
+            "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canEnableVoluntary'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canDeregister'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
             "'OCA\\\\Shillinq\\\\Guard\\\\IntercompanyEliminationGuard::requireReconciledPair'",
             "Closure",
             "true"
