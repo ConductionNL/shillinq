@@ -375,7 +375,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005 */
+		/**
+		 * @param {string} poId The purchase order id.
+		 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+		 */
 		async loadPo(poId) {
 			try {
 				const response = await axios.get(
@@ -389,7 +392,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005 */
+		/**
+		 * @param {string} grnId The goods received note id.
+		 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+		 */
 		async loadGrn(grnId) {
 			try {
 				const response = await axios.get(
