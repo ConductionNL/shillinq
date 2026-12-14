@@ -17,6 +17,7 @@
  * @e2e bookkeeping-vat-btw-filing::collected-vat-exceeds-paid-vat
  * @e2e bookkeeping-vat-btw-filing::only-a-draft-can-be-submitted
  * @e2e bookkeeping-vat-btw-filing::a-kor-return-has-zero-totals
+ * @e2e bookkeeping-vat-btw-filing::editing-a-submitted-return-needs-a-rebase
  */
 
 import { expect, test } from '@playwright/test'
@@ -129,5 +130,23 @@ test.describe('a BTW return through its lifecycle', () => {
 		const text = (await row.locator('td').allInnerTexts()).map((t) => t.trim())
 		expect(text).toContain('kor')
 		expect(text.filter((t) => /^(€\s?)?0([.,]00)?$/.test(t)).length).toBeGreaterThanOrEqual(3)
+	})
+
+	// @e2e bookkeeping-vat-btw-filing::editing-a-submitted-return-needs-a-rebase
+	test('a submitted return refuses an edit with 409 and Reopen makes it a draft again', async ({ page, request }) => {
+		const id = await seed(request, 'rebase', {})
+		const refused = await request.put(`/index.php/apps/shillinq/api/vat-returns/${id}`, {
+			headers: HEADERS,
+			data: { notes: 'changed' },
+		})
+		expect(refused.status(), await refused.text()).toBe(409)
+		expect(await refused.text()).toContain('Only draft returns can be edited')
+
+		await page.goto(`/index.php/apps/shillinq/vat-returns/${id}`)
+		await openMenu(page)
+		await page.getByRole('menuitem', { name: /Reopen/ }).click()
+		await expect.poll(() => status(request, id), { timeout: 30_000 }).toBe('draft')
+		const res = await request.get(`${OBJECTS}/${id}`, { headers: HEADERS })
+		expect((await res.json()).submissionDate ?? null).toBeNull()
 	})
 })
