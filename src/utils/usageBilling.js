@@ -172,7 +172,9 @@ export function billableReadings(readings, customerId, fromDate, toDate) {
 	}
 	return (readings || [])
 		.filter((reading) => isBillableReading(reading, period))
-		.sort((a, b) => textOrEmpty(a.periodEnd).localeCompare(textOrEmpty(b.periodEnd)))
+		.sort((a, b) =>
+			textOrEmpty(a.periodEnd).localeCompare(textOrEmpty(b.periodEnd)),
+		)
 }
 
 /**
@@ -194,10 +196,12 @@ function textOrEmpty(value) {
  * @return {boolean}
  */
 function isBillableReading(reading, period) {
-	return reading?.status === 'rated'
+	return (
+		reading?.status === 'rated'
 		&& !reading?.invoiceId
 		&& textOrEmpty(reading?.customerId) === period.customerId
 		&& endsInPeriod(textOrEmpty(reading?.periodEnd), period)
+	)
 }
 
 /**

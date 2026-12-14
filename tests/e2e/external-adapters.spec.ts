@@ -54,7 +54,8 @@ const HEADERS = { 'OCS-APIRequest': 'true' }
 const ROOT = join(__dirname, '..', '..')
 
 /** Integriq's objects endpoint for shillinq's connection rows. */
-const CONNECTIONS_API = '/index.php/apps/openregister/api/objects/integriq/app_connection?app=shillinq&_limit=200'
+const CONNECTIONS_API =
+	'/index.php/apps/openregister/api/objects/integriq/app_connection?app=shillinq&_limit=200'
 
 /** One declared family in lib/Settings/connections.json. */
 interface DeclaredConnection {
@@ -90,12 +91,16 @@ interface ManifestFragment {
 }
 
 /** The declaration integriq syncs, read from the repository. */
-const declaration = JSON.parse(readFileSync(join(ROOT, 'lib', 'Settings', 'connections.json'), 'utf8')) as {
+const declaration = JSON.parse(
+	readFileSync(join(ROOT, 'lib', 'Settings', 'connections.json'), 'utf8'),
+) as {
 	app: string
 	connections: DeclaredConnection[]
 }
 
-const FAMILY_KEYS = declaration.connections.map((connection) => String(connection.key))
+const FAMILY_KEYS = declaration.connections.map((connection) =>
+	String(connection.key),
+)
 
 /**
  * Read a manifest file from the repository.
@@ -145,9 +150,15 @@ async function dismissOverlays(page: Page): Promise<void> {
 		await page.keyboard.press('Escape').catch(() => {})
 		await wizard.waitFor({ state: 'hidden', timeout: 4_000 }).catch(() => {})
 	}
-	const support = page.locator('[data-testid-modal="cn-support-dialog"], .cn-support-dialog').first()
+	const support = page
+		.locator('[data-testid-modal="cn-support-dialog"], .cn-support-dialog')
+		.first()
 	if (await support.isVisible().catch(() => false)) {
-		await support.getByRole('button', { name: /close|sluiten|dismiss/i }).first().click().catch(() => {})
+		await support
+			.getByRole('button', { name: /close|sluiten|dismiss/i })
+			.first()
+			.click()
+			.catch(() => {})
 		await support.waitFor({ state: 'hidden', timeout: 4_000 }).catch(() => {})
 	}
 }
@@ -165,53 +176,95 @@ async function openRoster(page: Page): Promise<'listed' | 'missing'> {
 
 	const missing = page.locator('[data-testid="cn-page-dependency-missing"]')
 	const list = page.locator('.cn-index-page')
-	await expect.poll(async () => {
-		if (await missing.isVisible().catch(() => false)) return 'missing'
-		if (await list.isVisible().catch(() => false)) return 'listed'
-		return 'loading'
-	}, { timeout: 30_000 }).not.toBe('loading')
+	await expect
+		.poll(
+			async () => {
+				if (await missing.isVisible().catch(() => false)) return 'missing'
+				if (await list.isVisible().catch(() => false)) return 'listed'
+				return 'loading'
+			},
+			{ timeout: 30_000 },
+		)
+		.not.toBe('loading')
 
 	return (await missing.isVisible().catch(() => false)) ? 'missing' : 'listed'
 }
 
 test.describe('integration-config-to-openconnector: the External Connections roster', () => {
-	test('the roster page lists one row per declared family, fifteen in all @spec REQ-ICO-002', async ({ page, request }) => {
-		expect(FAMILY_KEYS, 'the declaration holds the fifteen families').toHaveLength(15)
+	test('the roster page lists one row per declared family, fifteen in all @spec REQ-ICO-002', async ({
+		page,
+		request,
+	}) => {
+		expect(
+			FAMILY_KEYS,
+			'the declaration holds the fifteen families',
+		).toHaveLength(15)
 
 		const state = await openRoster(page)
-		test.skip(state === 'missing', 'integriq is not installed on this instance, so the page shows the missing-dependency screen')
+		test.skip(
+			state === 'missing',
+			'integriq is not installed on this instance, so the page shows the missing-dependency screen',
+		)
 
 		const res = await request.get(CONNECTIONS_API, { headers: HEADERS })
 		expect(res.status(), await res.text()).toBe(200)
 		const rows = ((await res.json()).results ?? []) as ConnectionRow[]
 		for (const row of rows) {
-			expect(String(row.app), 'a connection row of another app').toBe('shillinq')
+			expect(String(row.app), 'a connection row of another app').toBe(
+				'shillinq',
+			)
 		}
-		expect(rows.map((row) => String(row.key)).sort()).toEqual([...FAMILY_KEYS].sort())
+		expect(rows.map((row) => String(row.key)).sort()).toEqual(
+			[...FAMILY_KEYS].sort(),
+		)
 
 		for (const connection of declaration.connections) {
-			await expect(page.getByRole('row', { name: new RegExp(escapeRegExp(String(connection.title)), 'i') }).first(), connection.key)
-				.toBeVisible({ timeout: 20_000 })
+			await expect(
+				page
+					.getByRole('row', {
+						name: new RegExp(
+							escapeRegExp(String(connection.title)),
+							'i',
+						),
+					})
+					.first(),
+				connection.key,
+			).toBeVisible({ timeout: 20_000 })
 		}
 	})
 
-	test('the fragment declares one page and no per-adapter detail page @spec REQ-ICO-002', async ({ page }) => {
+	test('the fragment declares one page and no per-adapter detail page @spec REQ-ICO-002', async ({
+		page,
+	}) => {
 		const fragment = manifest('src/manifest.d/external-adapters-w8.json')
 		const pages = fragment.pages ?? []
 		expect(pages.map((entry) => entry.id)).toEqual(['ExternalAdaptersStatus'])
 		expect(pages[0].route).toBe('/external-adapters')
-		expect(pages.some((entry) => entry.config?.adapterId !== undefined), 'a page with config.adapterId').toBe(false)
+		expect(
+			pages.some((entry) => entry.config?.adapterId !== undefined),
+			'a page with config.adapterId',
+		).toBe(false)
 
-		const menu = (fragment.menu ?? []).find((node) => node.id === 'ExternalConnections')
-		expect(menu?.route, 'the menu entry is a single leaf').toBe('ExternalAdaptersStatus')
+		const menu = (fragment.menu ?? []).find(
+			(node) => node.id === 'ExternalConnections',
+		)
+		expect(menu?.route, 'the menu entry is a single leaf').toBe(
+			'ExternalAdaptersStatus',
+		)
 		expect(menu?.children ?? []).toHaveLength(0)
 
-		const fragments = ['src/manifest.json', ...readdirSync(join(ROOT, 'src', 'manifest.d'))
-			.filter((name) => name.endsWith('.json'))
-			.map((name) => `src/manifest.d/${name}`)]
+		const fragments = [
+			'src/manifest.json',
+			...readdirSync(join(ROOT, 'src', 'manifest.d'))
+				.filter((name) => name.endsWith('.json'))
+				.map((name) => `src/manifest.d/${name}`),
+		]
 		for (const path of fragments) {
 			for (const entry of manifest(path).pages ?? []) {
-				expect(String(entry.route ?? ''), `${path}: ${entry.id}`).not.toMatch(/^\/external-adapters\/./)
+				expect(
+					String(entry.route ?? ''),
+					`${path}: ${entry.id}`,
+				).not.toMatch(/^\/external-adapters\/./)
 			}
 		}
 
@@ -219,7 +272,9 @@ test.describe('integration-config-to-openconnector: the External Connections ros
 		await page.goto(`${APP}/external-adapters/${FAMILY_KEYS[0]}`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
-		await expect(page.locator('[data-testid="cn-detail-page"], .cn-detail-page')).toHaveCount(0)
+		await expect(
+			page.locator('[data-testid="cn-detail-page"], .cn-detail-page'),
+		).toHaveCount(0)
 	})
 
 	// Missing: the `provisioning` field of `GET /api/admin/external-adapters`, removed with that route by adopt-connection-registry.
@@ -232,14 +287,18 @@ test.describe('integration-config-to-openconnector: the External Connections ros
 	test.fixme('OpenRegister being unavailable degrades every row, not the whole page @spec REQ-ICO-003', async () => {})
 
 	// Missing: the per-row "provision in OpenConnector" link; the page's only link column is integriq's settingsUrl.
-	test.fixme('every row\'s deep link is a well-formed URL @spec REQ-ICO-007', async () => {})
+	test.fixme("every row's deep link is a well-formed URL @spec REQ-ICO-007", async () => {})
 
 	test('no test file references a removed per-adapter route @spec REQ-ICO-007', async () => {
 		// Built from the declared keys so this file holds no such literal itself.
-		const removed = new RegExp(`/external-adapters/(${FAMILY_KEYS.map(escapeRegExp).join('|')})\\b`)
+		const removed = new RegExp(
+			`/external-adapters/(${FAMILY_KEYS.map(escapeRegExp).join('|')})\\b`,
+		)
 		const offenders = filesUnder(join(ROOT, 'tests', 'e2e'))
 			.filter((path) => /\.(ts|js|mjs)$/.test(path))
 			.filter((path) => removed.test(readFileSync(path, 'utf8')))
-		expect(offenders, 'test files naming a removed per-adapter route').toEqual([])
+		expect(offenders, 'test files naming a removed per-adapter route').toEqual(
+			[],
+		)
 	})
 })

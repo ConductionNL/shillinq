@@ -47,9 +47,17 @@ const STAGES = [0, 30, 60, 90].map((days, index) => ({
  */
 async function dismissDialogs(page: Page): Promise<void> {
 	const dialog = page.getByRole('dialog')
-	if (await dialog.first().isVisible().catch(() => false)) {
+	if (
+		await dialog
+			.first()
+			.isVisible()
+			.catch(() => false)
+	) {
 		await page.keyboard.press('Escape').catch(() => {})
-		await dialog.first().waitFor({ state: 'hidden', timeout: 4_000 }).catch(() => {})
+		await dialog
+			.first()
+			.waitFor({ state: 'hidden', timeout: 4_000 })
+			.catch(() => {})
 	}
 }
 
@@ -58,7 +66,12 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 
 	test.beforeEach(async ({ request }) => {
 		or = new OrFixtures(request)
-		const missing = await or.missingSchema(['DunningLadder', 'DunningRun', 'KlantLadderOverride', 'OninbaarAfschrijving'])
+		const missing = await or.missingSchema([
+			'DunningLadder',
+			'DunningRun',
+			'KlantLadderOverride',
+			'OninbaarAfschrijving',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 	})
 
@@ -91,7 +104,10 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 			renderedBody: LETTER,
 			renderedPdfHash: 'a3f5c0de'.repeat(8),
 			deliveryStatus: 'DELIVERED',
-			postageStatus: { barcode: `3SDEVC${UNIQUE_PREFIX}`, deliveredAt: new Date().toISOString() },
+			postageStatus: {
+				barcode: `3SDEVC${UNIQUE_PREFIX}`,
+				deliveredAt: new Date().toISOString(),
+			},
 			invoiceAmount: 8400,
 			administrationId: ADMINISTRATION,
 			lifecycleState: 'executed',
@@ -100,7 +116,9 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 	}
 
 	// @e2e bookkeeping-credit-control-dunning::stage-3-dunning-run-captures-14-dagen-brief-evidence
-	test('an executed stage-3 run shows its letter text, PDF hash and delivery on its page', async ({ page }) => {
+	test('an executed stage-3 run shows its letter text, PDF hash and delivery on its page', async ({
+		page,
+	}) => {
 		const { runId } = await executedRun()
 
 		await page.goto(`${APP}/bookkeeping/dunning/runs/${runId}`)
@@ -108,14 +126,18 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 
 		const main = page.locator('main')
 		await expect(main.getByText(LETTER).first()).toBeVisible({ timeout: 30_000 })
-		await expect(main.getByText(`Laatste aanmaning ${UNIQUE_PREFIX}`).first()).toBeVisible()
+		await expect(
+			main.getByText(`Laatste aanmaning ${UNIQUE_PREFIX}`).first(),
+		).toBeVisible()
 		await expect(main.getByText('a3f5c0de'.repeat(8)).first()).toBeVisible()
 		await expect(main.getByText('DELIVERED').first()).toBeVisible()
 		await expect(main.getByText('eMAILPostRegistration').first()).toBeVisible()
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::overheid-klant-gets-extended-term-ladder-via-override
-	test('a government customer override is listed with its reason', async ({ page }) => {
+	test('a government customer override is listed with its reason', async ({
+		page,
+	}) => {
 		const ladder = await or.create('DunningLadder', {
 			name: `Government ladder ${UNIQUE_PREFIX}`,
 			customerGroup: 'GOVERNMENT',
@@ -138,17 +160,23 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 		await page.goto(`${APP}/bookkeeping/dunning/overrides`)
 		await dismissDialogs(page)
 		await page.getByRole('searchbox').first().fill(UNIQUE_PREFIX)
-		const row = page.getByRole('row').filter({ hasText: `Gemeente Amsterdam ${UNIQUE_PREFIX}` })
+		const row = page
+			.getByRole('row')
+			.filter({ hasText: `Gemeente Amsterdam ${UNIQUE_PREFIX}` })
 		await expect(row.first()).toBeVisible({ timeout: 30_000 })
 		await expect(row.first()).toContainText('active')
 
 		await page.goto(`${APP}/bookkeeping/dunning/overrides/${override.id}`)
 		await dismissDialogs(page)
-		await expect(page.locator('main').getByText(OVERRIDE_REASON).first()).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.locator('main').getByText(OVERRIDE_REASON).first(),
+		).toBeVisible({ timeout: 30_000 })
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::write-off-creates-gl-posting-btw-teruggaaf-prep
-	test('a written-off invoice shows its art. 29 OB reason, VAT recovery, GL posting and BTW period', async ({ page }) => {
+	test('a written-off invoice shows its art. 29 OB reason, VAT recovery, GL posting and BTW period', async ({
+		page,
+	}) => {
 		const reason = `Faillissement vonnis 2026-04-12 ${UNIQUE_PREFIX}`
 		const writeOff = await or.create('OninbaarAfschrijving', {
 			invoiceId: `INV-${UNIQUE_PREFIX}`,
@@ -167,7 +195,9 @@ test.describe('dunning runs and customer overrides in the browser', () => {
 		await expect(main.getByText(reason).first()).toBeVisible({ timeout: 30_000 })
 		await expect(main.getByText('882').first()).toBeVisible()
 		await expect(main.getByText(`JE-${UNIQUE_PREFIX}`).first()).toBeVisible()
-		await expect(main.getByText(`2026-Q4 ${UNIQUE_PREFIX}`).first()).toBeVisible()
+		await expect(
+			main.getByText(`2026-Q4 ${UNIQUE_PREFIX}`).first(),
+		).toBeVisible()
 		await expect(main.getByText('posted').first()).toBeVisible()
 	})
 })

@@ -119,9 +119,13 @@ function register() {
 	}
 	axiosMock.post.mockImplementation(async (url, body) => {
 		if (url.endsWith('/confirm-suggestions')) {
-			const open = state.mappings.filter((row) => row.targetAccount && !row.confirmed)
+			const open = state.mappings.filter(
+				(row) => row.targetAccount && !row.confirmed,
+			)
 			state.confirmCalls.push(url)
-			state.mappings = state.mappings.map((row) => (row.targetAccount ? { ...row, confirmed: true } : row))
+			state.mappings = state.mappings.map((row) =>
+				row.targetAccount ? { ...row, confirmed: true } : row,
+			)
 			return { data: { confirmed: open.length } }
 		}
 		if (url.endsWith('/ImportBatch')) {
@@ -188,7 +192,9 @@ describe('the import wizard', () => {
 		expect(vm.open).toHaveLength(1)
 
 		await vm.confirmAll()
-		expect(state.confirmCalls).toEqual(['/index.php/apps/shillinq/api/import-batches/batch-1/confirm-suggestions'])
+		expect(state.confirmCalls).toEqual([
+			'/index.php/apps/shillinq/api/import-batches/batch-1/confirm-suggestions',
+		])
 		expect(state.patched).toEqual([])
 		expect(vm.open).toHaveLength(0)
 

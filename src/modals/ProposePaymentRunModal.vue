@@ -121,11 +121,7 @@ import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import { errorMessage } from '../utils/downPaymentApi.js'
 import { proposePaymentRun, skipReasonText } from '../utils/paymentRunApi.js'
 

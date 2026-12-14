@@ -20,7 +20,8 @@ vi.mock('../../src/components/AdministratieSwitcher.vue', async () => {
 	return { default: standIn('AdministratieSwitcher') }
 })
 
-const { default: Page } = await import('../../src/views/AdministrationSwitcherPage.vue')
+const { default: Page } =
+	await import('../../src/views/AdministrationSwitcherPage.vue')
 
 const translate = (app, text) => text
 const globals = { t: translate }
@@ -46,16 +47,22 @@ describe('AdministrationSwitcherPage template events', () => {
 	it('turns a switcher error into the page alert', async () => {
 		const view = await renderWithStandIns(Page, { globals, slots: 'ssr' })
 
-		view.standIns('AdministratieSwitcher')[0].onError({ response: { status: 500 } })
+		view.standIns('AdministratieSwitcher')[0].onError({
+			response: { status: 500 },
+		})
 		expect(view.vm.errorMessage).toBe('Failed to load administrations.')
 		const after = await view.rerender()
-		expect(after.html).toMatch(/role="alert"[^>]*>\s*Failed to load administrations\.\s*</)
+		expect(after.html).toMatch(
+			/role="alert"[^>]*>\s*Failed to load administrations\.\s*</,
+		)
 	})
 
 	it('asks the user to sign in when the switcher is refused with 401', async () => {
 		const view = await renderWithStandIns(Page, { globals, slots: 'ssr' })
 
-		view.standIns('AdministratieSwitcher')[0].onError({ response: { status: 401 } })
+		view.standIns('AdministratieSwitcher')[0].onError({
+			response: { status: 401 },
+		})
 		const after = await view.rerender()
 		expect(after.html).toContain('Please sign in to switch administrations.')
 	})

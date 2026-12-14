@@ -176,9 +176,17 @@ export default {
 				return
 			}
 			try {
-				this.applyView(await loadMultiYear(this.administrationId, new Date().getFullYear()))
+				this.applyView(
+					await loadMultiYear(
+						this.administrationId,
+						new Date().getFullYear(),
+					),
+				)
 			} catch (error) {
-				this.message = refusal(error, t('shillinq', 'The budgets could not be loaded.'))
+				this.message = refusal(
+					error,
+					t('shillinq', 'The budgets could not be loaded.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -214,7 +222,10 @@ export default {
 			try {
 				await this.startFrom(percentage)
 			} catch (error) {
-				this.message = refusal(error, t('shillinq', 'The budget could not be started.'))
+				this.message = refusal(
+					error,
+					t('shillinq', 'The budget could not be started.'),
+				)
 			} finally {
 				this.busy = false
 			}
@@ -227,7 +238,11 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async startFrom(percentage) {
-			const created = await startNextYear(this.administrationId, this.sourceId, percentage)
+			const created = await startNextYear(
+				this.administrationId,
+				this.sourceId,
+				percentage,
+			)
 			this.message = t('shillinq', 'Draft budget {year} started.', {
 				year: created.fiscalYear,
 			})

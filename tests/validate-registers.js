@@ -225,8 +225,7 @@ function recordSchemaDefinition(entry, { def, fp }) {
 	// checked against what the schema ends up with after
 	// deepMergeConfig(), not against one fragment in isolation.
 	if (def && def.properties && typeof def.properties === 'object') {
-		for (const p of Object.keys(def.properties))
-			entry.props.add(p)
+		for (const p of Object.keys(def.properties)) entry.props.add(p)
 	}
 	const aggs = def && def['x-openregister-aggregations']
 	if (aggs && typeof aggs === 'object') {
@@ -281,16 +280,22 @@ function checkEverySchemaInARegister(registry) {
 	for (const fp of registerSourceFiles()) {
 		const regs = (loadJson(fp).components || {}).registers || {}
 		for (const reg of Object.values(regs)) {
-			for (const slug of (reg && Array.isArray(reg.schemas) ? reg.schemas : []))
+			for (const slug of reg && Array.isArray(reg.schemas) ? reg.schemas : [])
 				listed.add(slug)
 		}
 	}
-	const missing = Object.keys(registry).filter((slug) => !listed.has(slug)).sort()
+	const missing = Object.keys(registry)
+		.filter((slug) => !listed.has(slug))
+		.sort()
 	if (missing.length === 0) {
-		console.log('[validate-registers] PASS — every schema is listed in a register (components.registers.*.schemas)')
+		console.log(
+			'[validate-registers] PASS — every schema is listed in a register (components.registers.*.schemas)',
+		)
 		return true
 	}
-	console.error(`[validate-registers] FAIL — ${missing.length} schema(s) are listed in no register; add them to lib/Settings/register.d/000-register-declaration.json:`)
+	console.error(
+		`[validate-registers] FAIL — ${missing.length} schema(s) are listed in no register; add them to lib/Settings/register.d/000-register-declaration.json:`,
+	)
 	for (const slug of missing) console.error(`  - ${slug}`)
 	return false
 }
@@ -978,13 +983,11 @@ function aggregationFieldRefs(agg) {
 			? [agg.groupBy]
 			: []
 	for (const g of gb)
-		if (typeof g === 'string')
-			refs.push({ key: 'groupBy', ref: g.trim() })
+		if (typeof g === 'string') refs.push({ key: 'groupBy', ref: g.trim() })
 	for (const src of ['filter', 'where']) {
 		const v = agg[src]
 		if (v && typeof v === 'object' && Array.isArray(v) === false)
-			for (const k of Object.keys(v))
-				refs.push({ key: src, ref: k.trim() })
+			for (const k of Object.keys(v)) refs.push({ key: src, ref: k.trim() })
 	}
 	if (typeof agg.field === 'string' && agg.field !== '')
 		refs.push({ key: 'field', ref: agg.field.trim() })

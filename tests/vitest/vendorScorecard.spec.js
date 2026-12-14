@@ -12,7 +12,8 @@ import { describe, expect, it, vi } from 'vitest'
 
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `${app}:${text}` }))
 
-const { formatBp, scoreBand, trendLabel } = await import('../../src/components/vendor-performance/vendorScorecard.js')
+const { formatBp, scoreBand, trendLabel } =
+	await import('../../src/components/vendor-performance/vendorScorecard.js')
 
 describe('vendorScorecard', () => {
 	it('formats basis points as a two-decimal percentage', () => {

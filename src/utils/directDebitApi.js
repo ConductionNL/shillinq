@@ -79,7 +79,9 @@ export function skipReasonText(skip) {
 			return t('shillinq', 'No direct debit mandate')
 		case 'mandate-inactive':
 			return detail
-				? t('shillinq', 'The mandate is not active ({status})', { status: detail })
+				? t('shillinq', 'The mandate is not active ({status})', {
+						status: detail,
+					})
 				: t('shillinq', 'The mandate is not active')
 		case 'mandate-ended':
 			return t('shillinq', 'The mandate ended on {date}', { date: detail })
@@ -153,7 +155,9 @@ export async function downloadDirectDebitFile(scope) {
 	}
 	try {
 		const response = await axios.get(
-			generateUrl('/apps/shillinq/api/v1/direct-debit-batches/{id}/file', { id }),
+			generateUrl('/apps/shillinq/api/v1/direct-debit-batches/{id}/file', {
+				id,
+			}),
 			{ responseType: 'text' },
 		)
 		const fileName = downloadFileName(response.headers, scope?.item)

@@ -246,7 +246,10 @@ import {
 	NcTextArea,
 	NcTextField,
 } from '@nextcloud/vue'
-import { administrationOptions, fetchAdministrationContext } from '../../utils/administrationContext.js'
+import {
+	administrationOptions,
+	fetchAdministrationContext,
+} from '../../utils/administrationContext.js'
 import { createdRecordId } from '../../utils/createdRecordId.js'
 
 export default {
@@ -318,7 +321,8 @@ export default {
 			if (!agreement) {
 				return null
 			}
-			const leftCents = (Number(agreement.ceilingAmount) || 0)
+			const leftCents =
+				(Number(agreement.ceilingAmount) || 0)
 				- (Number(agreement.drawnAmount) || 0)
 				- Math.round(this.total * 100)
 			return leftCents / 100
@@ -398,9 +402,12 @@ export default {
 			if (!this.frameworkAgreementId) {
 				return null
 			}
-			return this.agreements.find(
-				(agreement) => this.agreementKey(agreement) === this.frameworkAgreementId,
-			) || null
+			return (
+				this.agreements.find(
+					(agreement) =>
+						this.agreementKey(agreement) === this.frameworkAgreementId,
+				) || null
+			)
 		},
 
 		/**
@@ -440,7 +447,9 @@ export default {
 			}
 			try {
 				const response = await axios.get(
-					generateUrl('/apps/openregister/api/objects/shillinq/FrameworkAgreement'),
+					generateUrl(
+						'/apps/openregister/api/objects/shillinq/FrameworkAgreement',
+					),
 					{
 						params: {
 							administrationId: this.administrationId,
@@ -545,10 +554,7 @@ export default {
 				return this.t('shillinq', 'Cost center is required')
 			}
 			if (this.total <= 0) {
-				return this.t(
-					'shillinq',
-					'Purchase order total must be positive',
-				)
+				return this.t('shillinq', 'Purchase order total must be positive')
 			}
 			if (this.ceilingLeft !== null && this.ceilingLeft < 0) {
 				return this.t(

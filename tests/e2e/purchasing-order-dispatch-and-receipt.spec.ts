@@ -83,7 +83,10 @@ interface DispatchChannel {
  * @param appId The app id.
  * @return True when the app is there.
  */
-async function appInstalled(api: APIRequestContext, appId: string): Promise<boolean> {
+async function appInstalled(
+	api: APIRequestContext,
+	appId: string,
+): Promise<boolean> {
 	const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
 		headers: { ...HEADERS, Accept: 'application/json' },
 	})
@@ -114,7 +117,9 @@ async function dismissOverlays(page: Page): Promise<void> {
  * @return Its id.
  */
 function idOf(row: Record<string, unknown>): string {
-	return String((row['@self'] as Record<string, unknown> | undefined)?.id ?? row.id ?? '')
+	return String(
+		(row['@self'] as Record<string, unknown> | undefined)?.id ?? row.id ?? '',
+	)
 }
 
 test.describe('purchasing-order-dispatch-and-receipt: Peppol dispatch through integriq (task 5.1)', () => {
@@ -135,7 +140,11 @@ test.describe('purchasing-order-dispatch-and-receipt: Peppol dispatch through in
 			const html = await (await api.get(`${APP}/`)).text()
 			token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
 		}
-		return { ...HEADERS, requesttoken: token, 'Content-Type': 'application/json' }
+		return {
+			...HEADERS,
+			requesttoken: token,
+			'Content-Type': 'application/json',
+		}
 	}
 
 	/**
@@ -145,18 +154,40 @@ test.describe('purchasing-order-dispatch-and-receipt: Peppol dispatch through in
 	 * @param objectUri The objectUri the data must carry.
 	 * @return The events.
 	 */
-	async function integriqEvents(type: string, objectUri: string): Promise<Array<Record<string, unknown>>> {
-		const query = new URLSearchParams({ type, _limit: '200', _order: '{"@self.created":"DESC"}' })
-		const res = await api.get(`${OR}/objects/integriq/event?${query.toString()}`, { headers: HEADERS })
-		expect(res.ok(), `integriq event register: HTTP ${res.status()}`).toBeTruthy()
+	async function integriqEvents(
+		type: string,
+		objectUri: string,
+	): Promise<Array<Record<string, unknown>>> {
+		const query = new URLSearchParams({
+			type,
+			_limit: '200',
+			_order: '{"@self.created":"DESC"}',
+		})
+		const res = await api.get(
+			`${OR}/objects/integriq/event?${query.toString()}`,
+			{ headers: HEADERS },
+		)
+		expect(
+			res.ok(),
+			`integriq event register: HTTP ${res.status()}`,
+		).toBeTruthy()
 		const body = await res.json()
-		const rows = (body.results ?? body.items ?? []) as Array<Record<string, unknown>>
-		return rows.filter((row) => row.type === type
-			&& ((row.data ?? {}) as Record<string, unknown>).objectUri === objectUri)
+		const rows = (body.results ?? body.items ?? []) as Array<
+			Record<string, unknown>
+		>
+		return rows.filter(
+			(row) =>
+				row.type === type
+				&& ((row.data ?? {}) as Record<string, unknown>).objectUri
+					=== objectUri,
+		)
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 		integriq = await appInstalled(api, 'integriq')
 	})
@@ -164,21 +195,34 @@ test.describe('purchasing-order-dispatch-and-receipt: Peppol dispatch through in
 	test.afterAll(async () => {
 		const headers = api ? await writeHeaders().catch(() => HEADERS) : HEADERS
 		for (const id of events) {
-			await api?.delete(`${OR}/objects/integriq/event/${id}`, { headers }).catch(() => undefined)
+			await api
+				?.delete(`${OR}/objects/integriq/event/${id}`, { headers })
+				.catch(() => undefined)
 		}
 		await fx?.cleanup()
 		await api?.dispose()
 	})
 
-	test('an order sent by Peppol is pending, then sent after integriq\'s delivery status @spec REQ-PODR-001 @spec REQ-PODR-003', async ({ page }) => {
-		test.skip(!integriq, 'integriq is not installed: the live pass needs its Peppol connector with the log provider')
+	test("an order sent by Peppol is pending, then sent after integriq's delivery status @spec REQ-PODR-001 @spec REQ-PODR-003", async ({
+		page,
+	}) => {
+		test.skip(
+			!integriq,
+			'integriq is not installed: the live pass needs its Peppol connector with the log provider',
+		)
 		const missing = await fx.missingSchema(NEEDED)
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
-		const channels = await api.get(`${API}/purchase-orders/dispatch-channels`, { headers: HEADERS })
+		const channels = await api.get(`${API}/purchase-orders/dispatch-channels`, {
+			headers: HEADERS,
+		})
 		expect(channels.ok(), await channels.text()).toBeTruthy()
-		const peppol = ((await channels.json()) as Record<string, DispatchChannel>).peppol ?? {}
-		test.skip(peppol.available !== true, `integriq is installed but Peppol dispatch is unavailable: ${peppol.reason ?? 'no reason given'}`)
+		const peppol =
+			((await channels.json()) as Record<string, DispatchChannel>).peppol ?? {}
+		test.skip(
+			peppol.available !== true,
+			`integriq is installed but Peppol dispatch is unavailable: ${peppol.reason ?? 'no reason given'}`,
+		)
 
 		// 1. The administration, the supplier's Peppol id and the approved order.
 		await fx.create('AdministrationMembership', {
@@ -209,20 +253,32 @@ test.describe('purchasing-order-dispatch-and-receipt: Peppol dispatch through in
 			statusCode: 'approved',
 			administrationId: ADMINISTRATION,
 		})
-		if (String((await fx.get('PurchaseOrder', orderId)).statusCode ?? '') !== 'approved') {
+		if (
+			String((await fx.get('PurchaseOrder', orderId)).statusCode ?? '')
+			!== 'approved'
+		) {
 			const approved = await fx.transition(orderId, 'approve')
-			expect(approved.ok(), `approve: HTTP ${approved.status()} ${await approved.text()}`).toBeTruthy()
+			expect(
+				approved.ok(),
+				`approve: HTTP ${approved.status()} ${await approved.text()}`,
+			).toBeTruthy()
 		}
 		expect((await fx.get('PurchaseOrder', orderId)).statusCode).toBe('approved')
 		const objectUri = `openregister://shillinq/PurchaseOrder/${orderId}`
 
 		// 2. Send via Peppol: handed to integriq, pending.
-		const sent = await api.post(`${API}/purchase-orders/${encodeURIComponent(orderId)}/transmit/peppol`, {
-			headers: await writeHeaders(),
-			data: { administrationId: ADMINISTRATION },
-		})
+		const sent = await api.post(
+			`${API}/purchase-orders/${encodeURIComponent(orderId)}/transmit/peppol`,
+			{
+				headers: await writeHeaders(),
+				data: { administrationId: ADMINISTRATION },
+			},
+		)
 		const sentText = await sent.text()
-		expect(sent.ok(), `transmit/peppol: HTTP ${sent.status()} ${sentText}`).toBeTruthy()
+		expect(
+			sent.ok(),
+			`transmit/peppol: HTTP ${sent.status()} ${sentText}`,
+		).toBeTruthy()
 
 		const handedOff = await fx.get('PurchaseOrder', orderId)
 		expect(handedOff.dispatchError ?? null, 'integriq took the order').toBeNull()
@@ -238,40 +294,71 @@ test.describe('purchasing-order-dispatch-and-receipt: Peppol dispatch through in
 		expect(request.objectType).toBe('purchase-order')
 		expect(request.recipientPeppolId).toBe(PARTICIPANT)
 		expect(request.documentType).toBe('Order')
-		expect(String(request.payloadFileUri ?? '')).toContain('/Shillinq/PurchaseOrders/')
+		expect(String(request.payloadFileUri ?? '')).toContain(
+			'/Shillinq/PurchaseOrders/',
+		)
 		events.add(idOf(outbound[0]))
-		test.info().annotations.push({ type: 'outbound.requested event', description: idOf(outbound[0]) })
+		test.info().annotations.push({
+			type: 'outbound.requested event',
+			description: idOf(outbound[0]),
+		})
 
 		if (handedOff.dispatchStatus === 'pending') {
-			expect(handedOff.statusCode, 'approved until integriq reports delivery').toBe('approved')
-			await page.goto(`${APP}/inkoop/purchase-orders/${encodeURIComponent(orderId)}`)
+			expect(
+				handedOff.statusCode,
+				'approved until integriq reports delivery',
+			).toBe('approved')
+			await page.goto(
+				`${APP}/inkoop/purchase-orders/${encodeURIComponent(orderId)}`,
+			)
 			await dismissOverlays(page)
-			await expect(page.getByText('Waiting for delivery').first()).toBeVisible({ timeout: 20_000 })
-			test.info().annotations.push({ type: 'order state after send', description: 'approved, dispatch pending via peppol' })
+			await expect(page.getByText('Waiting for delivery').first()).toBeVisible(
+				{ timeout: 20_000 },
+			)
+			test.info().annotations.push({
+				type: 'order state after send',
+				description: 'approved, dispatch pending via peppol',
+			})
 		}
 
 		// 3. integriq reports the delivery; the order moves to sent.
-		await expect.poll(async () => (await integriqEvents(DELIVERY, objectUri)).length, {
-			message: 'integriq reported a delivery status for the order',
-			timeout: 120_000,
-			intervals: [2_000, 5_000, 10_000],
-		}).toBeGreaterThan(0)
+		await expect
+			.poll(async () => (await integriqEvents(DELIVERY, objectUri)).length, {
+				message: 'integriq reported a delivery status for the order',
+				timeout: 120_000,
+				intervals: [2_000, 5_000, 10_000],
+			})
+			.toBeGreaterThan(0)
 		for (const event of await integriqEvents(DELIVERY, objectUri)) {
 			events.add(idOf(event))
 			const data = (event.data ?? {}) as Record<string, unknown>
-			test.info().annotations.push({ type: 'delivery.status event', description: `${idOf(event)} status=${String(data.status)} transmissionId=${String(data.transmissionId ?? '')}` })
+			test.info().annotations.push({
+				type: 'delivery.status event',
+				description: `${idOf(event)} status=${String(data.status)} transmissionId=${String(data.transmissionId ?? '')}`,
+			})
 		}
 
-		await expect.poll(async () => (await fx.get('PurchaseOrder', orderId)).statusCode, { timeout: 30_000 }).toBe('sent')
+		await expect
+			.poll(async () => (await fx.get('PurchaseOrder', orderId)).statusCode, {
+				timeout: 30_000,
+			})
+			.toBe('sent')
 		const delivered = await fx.get('PurchaseOrder', orderId)
 		expect(delivered.dispatchStatus).toBe('sent')
 		expect(delivered.dispatchError ?? null).toBeNull()
 		expect(String(delivered.peppolSentAt ?? '')).not.toBe('')
-		test.info().annotations.push({ type: 'order state after delivery status', description: `${String(delivered.statusCode)} at ${String(delivered.peppolSentAt)}` })
+		test.info().annotations.push({
+			type: 'order state after delivery status',
+			description: `${String(delivered.statusCode)} at ${String(delivered.peppolSentAt)}`,
+		})
 
-		await page.goto(`${APP}/inkoop/purchase-orders/${encodeURIComponent(orderId)}`)
+		await page.goto(
+			`${APP}/inkoop/purchase-orders/${encodeURIComponent(orderId)}`,
+		)
 		await dismissOverlays(page)
-		await expect(page.getByText('Delivered').first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('Delivered').first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(page.getByTestId('po-detail-already-sent')).toBeVisible()
 	})
 

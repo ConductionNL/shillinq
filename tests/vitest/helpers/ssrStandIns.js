@@ -36,7 +36,9 @@ function standIn(name, seen, slotProps, mode) {
 			setup(_props, { slots, attrs }) {
 				return () => {
 					seen[name] = attrs
-					const vnodes = Object.entries(slots).map(([slot, fn]) => h('slot-' + slot, null, fn(slotProps(slot))))
+					const vnodes = Object.entries(slots).map(([slot, fn]) =>
+						h('slot-' + slot, null, fn(slotProps(slot))),
+					)
 					seen[name + ':vnodes'] = vnodes
 					return h('stand-in', { 'data-name': name }, vnodes)
 				}
@@ -81,7 +83,11 @@ export function findVnodes(vnodes, match) {
 			}
 			if (Array.isArray(vnode.children)) {
 				walk(vnode.children)
-			} else if (vnode.children && typeof vnode.children === 'object' && typeof vnode.children.default === 'function') {
+			} else if (
+				vnode.children
+				&& typeof vnode.children === 'object'
+				&& typeof vnode.children.default === 'function'
+			) {
 				walk(vnode.children.default())
 			}
 		}
@@ -97,7 +103,16 @@ export function findVnodes(vnodes, match) {
  * @param {object} options props; data overrides; the child names to stand in for; slotProps(slot); slotMode ssr or vnode.
  * @return {Promise<{html: string, vm: object, seen: object}>} The markup, the instance and the recorded attrs.
  */
-export async function renderSsr(component, { props = {}, data = {}, standIns = [], slotProps = () => ({}), slotMode = 'ssr' } = {}) {
+export async function renderSsr(
+	component,
+	{
+		props = {},
+		data = {},
+		standIns = [],
+		slotProps = () => ({}),
+		slotMode = 'ssr',
+	} = {},
+) {
 	const seen = {}
 	const children = {}
 	for (const name of standIns) {
@@ -112,7 +127,8 @@ export async function renderSsr(component, { props = {}, data = {}, standIns = [
 		},
 	}
 	const app = createSSRApp(subject, props)
-	app.config.globalProperties.t = (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
+	app.config.globalProperties.t = (_app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
 	app.config.warnHandler = () => {}
 	app.mixin({
 		created() {

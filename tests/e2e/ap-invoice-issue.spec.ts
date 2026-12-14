@@ -79,11 +79,17 @@ test.describe('AP invoice: Issue / post invoice', () => {
 				totalAmount: total,
 				state: 'received',
 				administrationId,
-				lines: [{ description: 'Consultancy September', accountNumber: '4000', amount: 1500 }],
+				lines: [
+					{
+						description: 'Consultancy September',
+						accountNumber: '4000',
+						amount: 1500,
+					},
+				],
 			},
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
-		const id = idOf(await res.json() as OrObject)
+		const id = idOf((await res.json()) as OrObject)
 		invoices.push(id)
 		return id
 	}
@@ -98,7 +104,7 @@ test.describe('AP invoice: Issue / post invoice', () => {
 	async function stored(schema: string, id: string): Promise<OrObject> {
 		const res = await api.get(`${OBJECTS}/${schema}/${id}`)
 		expect(res.ok(), `${schema} ${id} is stored`).toBe(true)
-		return await res.json() as OrObject
+		return (await res.json()) as OrObject
 	}
 
 	/**
@@ -109,9 +115,15 @@ test.describe('AP invoice: Issue / post invoice', () => {
 	 */
 	async function pressIssue(page: Page, id: string): Promise<void> {
 		await page.goto(`${APP}/bookkeeping/ap-transactions/${id}`)
-		await expect(page.locator('main')).toContainText('Consultancy September', { timeout: 30_000 })
+		await expect(page.locator('main')).toContainText('Consultancy September', {
+			timeout: 30_000,
+		})
 		await page.getByRole('button', { name: 'More' }).click()
-		const transition = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(`/objects/${id}/transition`))
+		const transition = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes(`/objects/${id}/transition`),
+		)
 		await page.getByRole('menuitem', { name: 'Issue / post invoice' }).click()
 		await transition
 	}
@@ -123,19 +135,32 @@ test.describe('AP invoice: Issue / post invoice', () => {
 	 * @return Its locator.
 	 */
 	function statusField(page: Page) {
-		return page.locator('main').getByText(/^(draft|received|issued)$/).first()
+		return page
+			.locator('main')
+			.getByText(/^(draft|received|issued)$/)
+			.first()
 	}
 
 	test.beforeAll(async () => {
 		api = await playwrightRequest.newContext({
 			baseURL: resolveBaseURL(),
-			httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER ?? 'admin',
+				password: process.env.NC_ADMIN_PASS ?? 'admin',
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const res = await api.get(`${APP}/api/administrations/context`)
 		expect(res.ok(), 'the administration context answers').toBe(true)
-		administrationId = String(((await res.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		administrationId = String(
+			((await res.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 	})
 
 	test.afterAll(async () => {
@@ -150,7 +175,9 @@ test.describe('AP invoice: Issue / post invoice', () => {
 
 	// @e2e bookkeeping-accounts-payable-core::a-bookkeeper-issues-a-received-supplier-invoice
 	// @e2e bookkeeping-accounts-payable-core::issuing-a-balanced-ap-invoice-materialises-gl
-	test('a received invoice that adds up is issued and posts one balanced transaction', async ({ page }) => {
+	test('a received invoice that adds up is issued and posts one balanced transaction', async ({
+		page,
+	}) => {
 		const id = await received(1815)
 		await pressIssue(page, id)
 		await expect(statusField(page)).toHaveText('issued', { timeout: 30_000 })
@@ -159,22 +186,41 @@ test.describe('AP invoice: Issue / post invoice', () => {
 		const invoice = await stored('APTransaction', id)
 		expect(invoice.state).toBe('issued')
 		const transactionId = String(invoice.glTransactionId ?? '')
-		expect(transactionId, 'the invoice references its GL transaction').not.toBe('')
+		expect(transactionId, 'the invoice references its GL transaction').not.toBe(
+			'',
+		)
 		expect((await stored('GLTransaction', transactionId)).state).toBe('posted')
 
-		const res = await api.get(`${OBJECTS}/GLLine?transactionId=${transactionId}&_limit=50`)
+		const res = await api.get(
+			`${OBJECTS}/GLLine?transactionId=${transactionId}&_limit=50`,
+		)
 		const lines = ((await res.json()) as { results: OrObject[] }).results
-		const cents = (side: string) => lines.filter((l) => l.side === side).reduce((sum, l) => sum + Math.round(Number(l.amount) * 100), 0)
+		const cents = (side: string) =>
+			lines
+				.filter((l) => l.side === side)
+				.reduce((sum, l) => sum + Math.round(Number(l.amount) * 100), 0)
 		expect(cents('debit')).toBe(181500)
 		expect(cents('credit')).toBe(181500)
-		expect(lines.some((l) => l.accountNumber === '4000' && l.side === 'debit' && Number(l.amount) === 1500)).toBe(true)
+		expect(
+			lines.some(
+				(l) =>
+					l.accountNumber === '4000'
+					&& l.side === 'debit'
+					&& Number(l.amount) === 1500,
+			),
+		).toBe(true)
 		expect(lines.filter((l) => l.side === 'credit')).toHaveLength(1)
 	})
 
-	test('a received invoice whose total does not add up is refused and stays received', async ({ page }) => {
+	test('a received invoice whose total does not add up is refused and stays received', async ({
+		page,
+	}) => {
 		const id = await received(1850)
 		await pressIssue(page, id)
-		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(/cannot be issued.*do not add up/, { timeout: 30_000 })
+		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(
+			/cannot be issued.*do not add up/,
+			{ timeout: 30_000 },
+		)
 		await page.reload()
 		await expect(statusField(page)).toHaveText('received', { timeout: 30_000 })
 		const invoice = await stored('APTransaction', id)

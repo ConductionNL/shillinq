@@ -121,7 +121,10 @@ const SCENARIOS = {
 		args: [],
 	},
 	'catalogue without translations': {
-		files: { 'l10n/source/en.json': '{"plurals": ""}', [BASELINE]: baseline(18) },
+		files: {
+			'l10n/source/en.json': '{"plurals": ""}',
+			[BASELINE]: baseline(18),
+		},
 		args: [],
 	},
 	'catalogue that is not JSON': {

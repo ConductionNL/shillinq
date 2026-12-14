@@ -27,7 +27,13 @@ describe('isServiceLine', () => {
 
 describe('linePayload', () => {
 	it('sends 25 of 40 hours as a confirmed quantity for the period', () => {
-		expect(linePayload({ poLineId: 'pol-1', mode: 'quantityConfirmed', value: '25' }, PERIOD, 'adm-1')).toEqual({
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'quantityConfirmed', value: '25' },
+				PERIOD,
+				'adm-1',
+			),
+		).toEqual({
 			administrationId: 'adm-1',
 			poLineId: 'pol-1',
 			quantityConfirmed: 25,
@@ -37,23 +43,77 @@ describe('linePayload', () => {
 	})
 
 	it('sends an amount in euros as cents', () => {
-		expect(linePayload({ poLineId: 'pol-1', mode: 'amountConfirmedCents', value: '1250.5' }, PERIOD, 'adm-1').amountConfirmedCents).toBe(125050)
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'amountConfirmedCents', value: '1250.5' },
+				PERIOD,
+				'adm-1',
+			).amountConfirmedCents,
+		).toBe(125050)
 	})
 
 	it('sends a whole percentage up to 100 and refuses anything else', () => {
-		expect(linePayload({ poLineId: 'pol-1', mode: 'percentageComplete', value: 60 }, PERIOD, 'adm-1').percentageComplete).toBe(60)
-		expect(linePayload({ poLineId: 'pol-1', mode: 'percentageComplete', value: 120 }, PERIOD, 'adm-1')).toBeNull()
-		expect(linePayload({ poLineId: 'pol-1', mode: 'percentageComplete', value: 12.5 }, PERIOD, 'adm-1')).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'percentageComplete', value: 60 },
+				PERIOD,
+				'adm-1',
+			).percentageComplete,
+		).toBe(60)
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'percentageComplete', value: 120 },
+				PERIOD,
+				'adm-1',
+			),
+		).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'percentageComplete', value: 12.5 },
+				PERIOD,
+				'adm-1',
+			),
+		).toBeNull()
 	})
 
 	it('adds no line for an empty, zero, negative or unknown entry', () => {
-		expect(linePayload({ poLineId: 'pol-1', mode: 'quantityConfirmed', value: '' }, PERIOD, 'adm-1')).toBeNull()
-		expect(linePayload({ poLineId: 'pol-1', mode: 'quantityConfirmed', value: 0 }, PERIOD, 'adm-1')).toBeNull()
-		expect(linePayload({ poLineId: 'pol-1', mode: 'quantityConfirmed', value: -3 }, PERIOD, 'adm-1')).toBeNull()
-		expect(linePayload({ poLineId: 'pol-1', mode: 'hours', value: 3 }, PERIOD, 'adm-1')).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'quantityConfirmed', value: '' },
+				PERIOD,
+				'adm-1',
+			),
+		).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'quantityConfirmed', value: 0 },
+				PERIOD,
+				'adm-1',
+			),
+		).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'quantityConfirmed', value: -3 },
+				PERIOD,
+				'adm-1',
+			),
+		).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'hours', value: 3 },
+				PERIOD,
+				'adm-1',
+			),
+		).toBeNull()
 	})
 
 	it('sends a missing period as null', () => {
-		expect(linePayload({ poLineId: 'pol-1', mode: 'quantityConfirmed', value: 1 }, {}, 'adm-1').periodStart).toBeNull()
+		expect(
+			linePayload(
+				{ poLineId: 'pol-1', mode: 'quantityConfirmed', value: 1 },
+				{},
+				'adm-1',
+			).periodStart,
+		).toBeNull()
 	})
 })

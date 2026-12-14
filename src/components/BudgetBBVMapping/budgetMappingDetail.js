@@ -74,7 +74,13 @@ function hasMappingLinks(form) {
  * @return {boolean}
  */
 function allocationWithinBounds(value) {
-	return !(value === null || value === undefined || value === '' || Number(value) < 0 || Number(value) > 100)
+	return !(
+		value === null
+		|| value === undefined
+		|| value === ''
+		|| Number(value) < 0
+		|| Number(value) > 100
+	)
 }
 
 /**
@@ -84,7 +90,10 @@ function allocationWithinBounds(value) {
  * @return {boolean}
  */
 function hasValidWindow(form) {
-	return Boolean(form.effectiveFrom) && !(form.effectiveTo && form.effectiveTo < form.effectiveFrom)
+	return (
+		Boolean(form.effectiveFrom)
+		&& !(form.effectiveTo && form.effectiveTo < form.effectiveFrom)
+	)
 }
 
 /**

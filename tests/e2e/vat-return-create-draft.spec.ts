@@ -22,7 +22,9 @@ const HEADERS = { 'OCS-APIRequest': 'true' }
 const RETURN_NUMBER = `E2E-DRAFT-${Date.now()}`
 
 async function removeByNumber(request: any, number: string): Promise<void> {
-	const found = await request.get(`${OBJECTS}?returnNumber=${number}&_limit=50`, { headers: HEADERS })
+	const found = await request.get(`${OBJECTS}?returnNumber=${number}&_limit=50`, {
+		headers: HEADERS,
+	})
 	const body = await found.json().catch(() => ({ results: [] }))
 	for (const row of body.results ?? []) {
 		const id = row.id ?? row['@self']?.id
@@ -43,7 +45,9 @@ test.describe('a draft BTW return entered by hand', () => {
 	})
 
 	// @e2e bookkeeping-vat-btw-filing::a-minimal-draft-return-validates
-	test('the form saves a quarterly draft and the index lists it', async ({ page }) => {
+	test('the form saves a quarterly draft and the index lists it', async ({
+		page,
+	}) => {
 		await page.goto(PAGE)
 		await page.getByRole('button', { name: /Add VAT return/ }).click()
 		const dialog = page.getByRole('dialog').last()
@@ -60,7 +64,11 @@ test.describe('a draft BTW return entered by hand', () => {
 		await pick(page, 'period', 'quarter')
 		await pick(page, 'regime', 'standard')
 
-		const created = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes('/objects/shillinq/BtwAangifte'))
+		const created = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes('/objects/shillinq/BtwAangifte'),
+		)
 		await dialog.getByRole('button', { name: /^Create$/ }).click()
 		const response = await created
 		expect(response.status(), await response.text()).toBeLessThan(300)
@@ -71,7 +79,9 @@ test.describe('a draft BTW return entered by hand', () => {
 		expect(saved.endDate).toContain('2026-03-31')
 
 		await page.reload()
-		const row = page.locator('tr[data-testid="cn-object-row"]').filter({ hasText: RETURN_NUMBER })
+		const row = page
+			.locator('tr[data-testid="cn-object-row"]')
+			.filter({ hasText: RETURN_NUMBER })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await expect(row).toContainText('quarter')
 	})

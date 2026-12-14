@@ -26,19 +26,30 @@ const SidebarStub = vi.hoisted(() => ({
 	},
 }))
 
-vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn(async () => {}) }))
+vi.mock('../../src/store/store.js', () => ({
+	initializeStores: vi.fn(async () => {}),
+}))
 vi.mock('@conduction/nextcloud-vue', async () => {
 	const { h: vh } = await import('vue')
 	return {
 		CnAppRoot: {
 			name: 'CnAppRoot',
 			render() {
-				return vh('main', {}, this.$slots.sidebar ? this.$slots.sidebar({ pageSidebarComponent: null }) : [])
+				return vh(
+					'main',
+					{},
+					this.$slots.sidebar
+						? this.$slots.sidebar({ pageSidebarComponent: null })
+						: [],
+				)
 			},
 		},
 	}
 })
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({ default: SidebarStub }))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({ default: SidebarStub }),
+)
 
 const { default: App } = await import('../../src/App.vue')
 SidebarStub._h = h
@@ -60,7 +71,11 @@ async function renderWith(published) {
 			return own
 		},
 	}
-	return renderToString(createSSRApp({ render: () => h(Shell, { manifest: { menu: [], pages: [] } }) }))
+	return renderToString(
+		createSSRApp({
+			render: () => h(Shell, { manifest: { menu: [], pages: [] } }),
+		}),
+	)
 }
 
 describe('App object sidebar data', () => {
@@ -71,7 +86,13 @@ describe('App object sidebar data', () => {
 	it('passes the published object and schema object to the sidebar', async () => {
 		const layout = { id: 'layout-1', variant: 'modern', primaryColor: '#1B4F72' }
 		const schema = { properties: { variant: { type: 'string' } } }
-		const html = await renderWith({ active: true, objectType: 'shillinq-InvoiceLayout', objectId: 'layout-1', object: layout, schemaObject: schema })
+		const html = await renderWith({
+			active: true,
+			objectType: 'shillinq-InvoiceLayout',
+			objectId: 'layout-1',
+			object: layout,
+			schemaObject: schema,
+		})
 
 		expect(html).toContain('data-id="layout-1"')
 		expect(html).toContain('&quot;variant&quot;:&quot;modern&quot;')
@@ -79,7 +100,11 @@ describe('App object sidebar data', () => {
 	})
 
 	it('passes null while no object is published', async () => {
-		const html = await renderWith({ active: true, objectType: 'x', objectId: 'y' })
+		const html = await renderWith({
+			active: true,
+			objectType: 'x',
+			objectId: 'y',
+		})
 
 		expect(html).toContain('data-object="null"')
 		expect(html).toContain('data-schema="null"')

@@ -74,7 +74,9 @@ export async function registerMobileServiceWorker() {
 		return null
 	}
 	try {
-		return await navigator.serviceWorker.register(MOBILE_SW_PATH, { scope: MOBILE_SW_SCOPE })
+		return await navigator.serviceWorker.register(MOBILE_SW_PATH, {
+			scope: MOBILE_SW_SCOPE,
+		})
 	} catch (e) {
 		// eslint-disable-next-line no-console
 		console.warn('[shillinq] mobile service worker registration failed', e)
@@ -90,9 +92,14 @@ export async function registerMobileServiceWorker() {
  * @spec openspec/changes/archive/2026-11-24-platform-mobile-pwa/specs/shillinq-mobile/spec.md#requirement-work-done-offline-is-queued-and-synced-once-req-pmp-003
  */
 export function supportsOfflineMobile() {
-	return typeof navigator !== 'undefined'
+	return (
+		typeof navigator !== 'undefined'
 		&& 'serviceWorker' in navigator
 		&& typeof indexedDB !== 'undefined'
+	)
 }
 
-export const MOBILE_SERVICE_WORKER_META = Object.freeze({ PATH: MOBILE_SW_PATH, SCOPE: MOBILE_SW_SCOPE })
+export const MOBILE_SERVICE_WORKER_META = Object.freeze({
+	PATH: MOBILE_SW_PATH,
+	SCOPE: MOBILE_SW_SCOPE,
+})

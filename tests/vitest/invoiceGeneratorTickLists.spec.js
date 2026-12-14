@@ -26,14 +26,55 @@ const WORK = {
 		available: true,
 		reason: '',
 		entries: [
-			{ id: 'h-1', person: 'S. de Vries', date: '2026-10-05', hours: 7.5, rate: 95, amount: 712.5 },
-			{ id: 'h-2', person: 'S. de Vries', date: '2026-10-06', hours: 5, rate: 95, amount: 475 },
+			{
+				id: 'h-1',
+				person: 'S. de Vries',
+				date: '2026-10-05',
+				hours: 7.5,
+				rate: 95,
+				amount: 712.5,
+			},
+			{
+				id: 'h-2',
+				person: 'S. de Vries',
+				date: '2026-10-06',
+				hours: 5,
+				rate: 95,
+				amount: 475,
+			},
 		],
 	},
 	expenses: [
-		{ id: 'r-train', kind: 'Receipt', date: '2026-10-03', description: 'Treinreis Utrecht-Zwolle v.v.', cost: 42.8, markupRate: 0.1, markup: 4.28, amount: 47.08 },
-		{ id: 'r-parking', kind: 'Receipt', date: '2026-10-03', description: 'Parkeren Zwolle', cost: 12.5, markupRate: 0, markup: 0, amount: 12.5 },
-		{ id: 'r-kadaster', kind: 'Receipt', date: '2026-10-04', description: 'Uittreksel Kadaster Kade 12', cost: 3.7, markupRate: 0, markup: 0, amount: 3.7 },
+		{
+			id: 'r-train',
+			kind: 'Receipt',
+			date: '2026-10-03',
+			description: 'Treinreis Utrecht-Zwolle v.v.',
+			cost: 42.8,
+			markupRate: 0.1,
+			markup: 4.28,
+			amount: 47.08,
+		},
+		{
+			id: 'r-parking',
+			kind: 'Receipt',
+			date: '2026-10-03',
+			description: 'Parkeren Zwolle',
+			cost: 12.5,
+			markupRate: 0,
+			markup: 0,
+			amount: 12.5,
+		},
+		{
+			id: 'r-kadaster',
+			kind: 'Receipt',
+			date: '2026-10-04',
+			description: 'Uittreksel Kadaster Kade 12',
+			cost: 3.7,
+			markupRate: 0,
+			markup: 0,
+			amount: 3.7,
+		},
 	],
 }
 
@@ -45,7 +86,12 @@ const WORK = {
  */
 function instance(fields = {}) {
 	const base = Generator.data()
-	const self = { $emit: vi.fn(), ...base, ...fields, form: { ...base.form, ...(fields.form || {}) } }
+	const self = {
+		$emit: vi.fn(),
+		...base,
+		...fields,
+		form: { ...base.form, ...(fields.form || {}) },
+	}
 	for (const [name, fn] of Object.entries(Generator.methods)) {
 		self[name] = fn.bind(self)
 	}
@@ -66,7 +112,11 @@ function render(state) {
 		...Generator,
 		data() {
 			const base = Generator.data()
-			return { ...base, ...state, form: { ...base.form, ...(state.form || {}) } }
+			return {
+				...base,
+				...state,
+				form: { ...base.form, ...(state.form || {}) },
+			}
 		},
 	}
 	return renderToString(createSSRApp(component))
@@ -81,12 +131,24 @@ describe('loading the billable work', () => {
 	it('asks the endpoint for the customer, project, period and rate card, and ticks nothing', async () => {
 		http.get.mockResolvedValue({ data: WORK })
 		const self = instance({
-			form: { customerId: 'anker', projectId: 'p-kade', fromDate: '2026-10-01', toDate: '2026-10-31', rateCardId: 'rc-2026' },
+			form: {
+				customerId: 'anker',
+				projectId: 'p-kade',
+				fromDate: '2026-10-01',
+				toDate: '2026-10-31',
+				rateCardId: 'rc-2026',
+			},
 			timeEntryIds: ['stale'],
 		})
 		await self.loadWork()
 		expect(http.get).toHaveBeenCalledWith(`${API}/billable-work`, {
-			params: { customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31', rateCardId: 'rc-2026' },
+			params: {
+				customerId: 'anker',
+				projectId: 'p-kade',
+				from: '2026-10-01',
+				to: '2026-10-31',
+				rateCardId: 'rc-2026',
+			},
 		})
 		expect(self.work.hours.entries).toHaveLength(2)
 		expect(self.work.expenses).toHaveLength(3)
@@ -96,7 +158,9 @@ describe('loading the billable work', () => {
 
 	it('loads nothing without a customer or for usage billing', async () => {
 		await instance().loadWork()
-		await instance({ form: { customerId: 'anker', billingModel: 'usage' } }).loadWork()
+		await instance({
+			form: { customerId: 'anker', billingModel: 'usage' },
+		}).loadWork()
 		expect(http.get).not.toHaveBeenCalled()
 	})
 
@@ -104,12 +168,22 @@ describe('loading the billable work', () => {
 		http.get.mockRejectedValue(new Error('500'))
 		const self = instance({ form: { customerId: 'anker' } })
 		await self.loadWork()
-		expect(self.workError).toBe('The billable hours and expenses could not be loaded.')
+		expect(self.workError).toBe(
+			'The billable hours and expenses could not be loaded.',
+		)
 		expect(self.work.expenses).toEqual([])
 	})
 
 	it('reloads when the query changes', () => {
-		const self = instance({ form: { customerId: 'anker', projectId: 'p', fromDate: 'a', toDate: 'b', rateCardId: 'rc' } })
+		const self = instance({
+			form: {
+				customerId: 'anker',
+				projectId: 'p',
+				fromDate: 'a',
+				toDate: 'b',
+				rateCardId: 'rc',
+			},
+		})
 		self.loadWork = vi.fn()
 		Generator.watch.workQuery.call(self)
 		expect(self.loadWork).toHaveBeenCalledTimes(1)
@@ -140,37 +214,64 @@ describe('the request built from ticked rows', () => {
 
 	it('drafts the invoice with the ticked rows', async () => {
 		http.post.mockResolvedValue({ data: { id: 'inv-1' } })
-		const self = instance({ form: { customerId: 'anker' }, work: WORK, expenseItemIds: ['r-parking'] })
+		const self = instance({
+			form: { customerId: 'anker' },
+			work: WORK,
+			expenseItemIds: ['r-parking'],
+		})
 		await self.onSaveDraft()
 		expect(http.post).toHaveBeenCalledWith(
 			`${API}/generate`,
-			expect.objectContaining({ expenseItemRefs: [{ schema: 'Receipt', id: 'r-parking', disbursement: false }] }),
+			expect.objectContaining({
+				expenseItemRefs: [
+					{ schema: 'Receipt', id: 'r-parking', disbursement: false },
+				],
+			}),
 		)
 	})
 })
 
 describe('what the lists show', () => {
 	it('lists hours with their rate and amount and expenses with cost, markup and amount', async () => {
-		const html = await render({ form: { customerId: 'anker', projectId: 'p-kade' }, work: WORK, timeEntryIds: ['h-1', 'h-2'] })
-		expect(html).toContain('2026-10-05 S. de Vries: 7.5 hours at EUR 95,00, EUR 712,50')
+		const html = await render({
+			form: { customerId: 'anker', projectId: 'p-kade' },
+			work: WORK,
+			timeEntryIds: ['h-1', 'h-2'],
+		})
+		expect(html).toContain(
+			'2026-10-05 S. de Vries: 7.5 hours at EUR 95,00, EUR 712,50',
+		)
 		expect(html).toContain('Ticked hours: EUR 1.187,50')
-		expect(html).toContain('Treinreis Utrecht-Zwolle v.v.: cost EUR 42,80, markup EUR 4,28, EUR 47,08')
+		expect(html).toContain(
+			'Treinreis Utrecht-Zwolle v.v.: cost EUR 42,80, markup EUR 4,28, EUR 47,08',
+		)
 		expect(html).toContain('Disbursement, outside the VAT base')
 	})
 
 	it('says hours are unavailable when no hours source is connected, not a zero total', async () => {
 		const html = await render({
 			form: { customerId: 'anker', projectId: 'p-kade' },
-			work: { hours: { available: false, reason: 'no source', entries: [] }, expenses: [] },
+			work: {
+				hours: { available: false, reason: 'no source', entries: [] },
+				expenses: [],
+			},
 		})
-		expect(html).toContain('Hours are not available: the hours app is not connected.')
+		expect(html).toContain(
+			'Hours are not available: the hours app is not connected.',
+		)
 		expect(html).not.toContain('Ticked hours')
 	})
 
 	it('says every hour is already invoiced when the project has none left', async () => {
-		const html = await render({ form: { customerId: 'anker', projectId: 'p-kade' } })
-		expect(html).toContain('Every approved hour in this period is already on an invoice.')
-		expect(html).toContain('This customer has no pass-through expenses that are not on an invoice yet.')
+		const html = await render({
+			form: { customerId: 'anker', projectId: 'p-kade' },
+		})
+		expect(html).toContain(
+			'Every approved hour in this period is already on an invoice.',
+		)
+		expect(html).toContain(
+			'This customer has no pass-through expenses that are not on an invoice yet.',
+		)
 	})
 
 	it('asks for a project before listing hours', async () => {

@@ -23,7 +23,12 @@ import VatPositionLinesModal from '../modals/VatPositionLinesModal.vue'
  * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-2.1
  */
 export function recordId(scope) {
-	return scope?.item?.id || scope?.object?.id || window.location.pathname.split('/').pop() || ''
+	return (
+		scope?.item?.id
+		|| scope?.object?.id
+		|| window.location.pathname.split('/').pop()
+		|| ''
+	)
 }
 
 /**
@@ -48,10 +53,16 @@ export function driftMessage(data) {
 	if (data?.drift === true) {
 		return {
 			kind: 'warning',
-			text: t('shillinq', 'The books differ from this return. A correction is on the corrections page.'),
+			text: t(
+				'shillinq',
+				'The books differ from this return. A correction is on the corrections page.',
+			),
 		}
 	}
-	return { kind: 'success', text: t('shillinq', 'The books still match this return.') }
+	return {
+		kind: 'success',
+		text: t('shillinq', 'The books still match this return.'),
+	}
 }
 
 /**
@@ -69,7 +80,10 @@ export function preparedMessage(correction) {
 			{ date: correction.filingDeadline || '' },
 		)
 	}
-	return t('shillinq', 'The correction is EUR 1,000 or less and can go into the next return. The correction posting is staged.')
+	return t(
+		'shillinq',
+		'The correction is EUR 1,000 or less and can go into the next return. The correction posting is staged.',
+	)
 }
 
 /** How each outcome kind is shown. */
@@ -88,13 +102,20 @@ export async function checkVatReturnForCorrections(scope) {
 		return null
 	}
 	try {
-		const { data } = await axios.post(generateUrl('/apps/shillinq/api/vat-returns/{id}/detect-drift', { id }))
+		const { data } = await axios.post(
+			generateUrl('/apps/shillinq/api/vat-returns/{id}/detect-drift', { id }),
+		)
 		const message = driftMessage(data)
 		TOAST[message.kind](message.text)
 		emit('cn:page:refresh', {})
 		return data
 	} catch (e) {
-		showError(refusal(e, t('shillinq', 'The return could not be checked for corrections.')))
+		showError(
+			refusal(
+				e,
+				t('shillinq', 'The return could not be checked for corrections.'),
+			),
+		)
 		return null
 	}
 }
@@ -108,20 +129,37 @@ export async function checkVatReturnForCorrections(scope) {
  */
 export function fiscalYearMessage(result) {
 	const year = String(result?.fiscalYear || '')
-	const drifted = (Array.isArray(result?.returns) ? result.returns : []).some((row) => row?.drift === true)
+	const drifted = (Array.isArray(result?.returns) ? result.returns : []).some(
+		(row) => row?.drift === true,
+	)
 	if (!drifted) {
-		return { kind: 'success', text: t('shillinq', 'Fiscal year {year}: the books still match its returns.', { year }) }
+		return {
+			kind: 'success',
+			text: t(
+				'shillinq',
+				'Fiscal year {year}: the books still match its returns.',
+				{ year },
+			),
+		}
 	}
 	const total = Number(result?.total || 0).toFixed(2)
 	if (result?.thresholdExceeded === true) {
 		return {
 			kind: 'warning',
-			text: t('shillinq', 'Fiscal year {year}: the corrections total EUR {total}, above EUR 1,000. File a supplementary return; the corrections are on the corrections page.', { year, total }),
+			text: t(
+				'shillinq',
+				'Fiscal year {year}: the corrections total EUR {total}, above EUR 1,000. File a supplementary return; the corrections are on the corrections page.',
+				{ year, total },
+			),
 		}
 	}
 	return {
 		kind: 'warning',
-		text: t('shillinq', 'Fiscal year {year}: the corrections total EUR {total}, EUR 1,000 or less, so they can go into the next return. The corrections are on the corrections page.', { year, total }),
+		text: t(
+			'shillinq',
+			'Fiscal year {year}: the corrections total EUR {total}, EUR 1,000 or less, so they can go into the next return. The corrections are on the corrections page.',
+			{ year, total },
+		),
 	}
 }
 
@@ -139,13 +177,26 @@ export async function checkVatFiscalYearCorrections(scope) {
 		return null
 	}
 	try {
-		const { data } = await axios.post(generateUrl('/apps/shillinq/api/fiscal-years/{id}/vat-corrections/check', { id }))
+		const { data } = await axios.post(
+			generateUrl(
+				'/apps/shillinq/api/fiscal-years/{id}/vat-corrections/check',
+				{ id },
+			),
+		)
 		const message = fiscalYearMessage(data?.data)
 		TOAST[message.kind](message.text)
 		emit('cn:page:refresh', {})
 		return data?.data ?? null
 	} catch (e) {
-		showError(refusal(e, t('shillinq', 'The fiscal year could not be checked for corrections.')))
+		showError(
+			refusal(
+				e,
+				t(
+					'shillinq',
+					'The fiscal year could not be checked for corrections.',
+				),
+			),
+		)
 		return null
 	}
 }
@@ -163,12 +214,19 @@ export async function prepareSupplementaryReturn(scope) {
 		return null
 	}
 	try {
-		const { data } = await axios.post(generateUrl('/apps/shillinq/api/vat-corrections/{id}/prepare', { id }))
+		const { data } = await axios.post(
+			generateUrl('/apps/shillinq/api/vat-corrections/{id}/prepare', { id }),
+		)
 		showSuccess(preparedMessage(data?.data))
 		emit('cn:page:refresh', {})
 		return data?.data ?? null
 	} catch (e) {
-		showError(refusal(e, t('shillinq', 'The supplementary return could not be prepared.')))
+		showError(
+			refusal(
+				e,
+				t('shillinq', 'The supplementary return could not be prepared.'),
+			),
+		)
 		return null
 	}
 }
@@ -185,7 +243,10 @@ export function downloadSupplementaryReturn(scope) {
 	if (!id) {
 		return ''
 	}
-	const url = generateUrl('/apps/shillinq/api/vat-corrections/{id}/supplementary-return', { id })
+	const url = generateUrl(
+		'/apps/shillinq/api/vat-corrections/{id}/supplementary-return',
+		{ id },
+	)
 	window.location.assign(url)
 	return url
 }
@@ -204,17 +265,31 @@ export async function fileSupplementaryReturn(scope) {
 		return 'failed'
 	}
 	try {
-		await axios.post(generateUrl('/apps/shillinq/api/vat-corrections/{id}/file', { id }))
-		showSuccess(t('shillinq', 'The supplementary return was handed to Digipoort.'))
+		await axios.post(
+			generateUrl('/apps/shillinq/api/vat-corrections/{id}/file', { id }),
+		)
+		showSuccess(
+			t('shillinq', 'The supplementary return was handed to Digipoort.'),
+		)
 		emit('cn:page:refresh', {})
 		return 'filed'
 	} catch (e) {
 		if (e?.response?.status === 409 && e.response.data?.download) {
-			showWarning(t('shillinq', 'Digipoort is not connected. The supplementary return is downloaded so you can file it with the Belastingdienst.'))
+			showWarning(
+				t(
+					'shillinq',
+					'Digipoort is not connected. The supplementary return is downloaded so you can file it with the Belastingdienst.',
+				),
+			)
 			downloadSupplementaryReturn(scope)
 			return 'downloaded'
 		}
-		showError(refusal(e, t('shillinq', 'The supplementary return could not be filed.')))
+		showError(
+			refusal(
+				e,
+				t('shillinq', 'The supplementary return could not be filed.'),
+			),
+		)
 		return 'failed'
 	}
 }
@@ -230,8 +305,11 @@ export async function fileSupplementaryReturn(scope) {
  * @spec openspec/changes/archive/2026-11-24-tax-vat-position-and-suppletie/tasks.md#task-1.3
  */
 export function openVatPositionLines(...args) {
-	const box = [...args].reverse().find((arg) => arg && Array.isArray(arg.lines))
-		|| [...args].reverse().find((arg) => arg?.item && Array.isArray(arg.item.lines))?.item
+	const box =
+		[...args].reverse().find((arg) => arg && Array.isArray(arg.lines))
+		|| [...args]
+			.reverse()
+			.find((arg) => arg?.item && Array.isArray(arg.item.lines))?.item
 	if (!box) {
 		return null
 	}

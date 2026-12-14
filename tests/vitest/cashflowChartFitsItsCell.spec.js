@@ -16,7 +16,10 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 const source = readFileSync(
-	resolve(__dirname, '../../src/components/dashboard/financial/CashflowChartWidget.vue'),
+	resolve(
+		__dirname,
+		'../../src/components/dashboard/financial/CashflowChartWidget.vue',
+	),
 	'utf8',
 )
 

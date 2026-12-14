@@ -312,9 +312,12 @@ const DEAD_CONFIG_KEYS = {
 // be deleted, which is this change. Add an entry only for a fragment whose fix
 // is genuinely in flight, and name the PR that retires it.
 const PENDING_FRAGMENTS = {
-	'bookkeeping-multi-administratie.json': 'AdministratieDetail relatedObjects: memberships hold the administration as uuid or as administrationCode, so no single filter token lists them; needs one id space first',
-	'bookkeeping-bado-controleprotocol.json': 'AuditProtocolDetail aggregations: the page has widgets but no layout yet, so a tile row cannot be placed without laying the page out first',
-	'bookkeeping-accounts-payable-core.json': 'DunningNoticeDetail relatedObjects: the notice links its AP invoice by uuid (invoiceRef), which a relatedCollections filter on the child cannot express; needs a link widget',
+	'bookkeeping-multi-administratie.json':
+		'AdministratieDetail relatedObjects: memberships hold the administration as uuid or as administrationCode, so no single filter token lists them; needs one id space first',
+	'bookkeeping-bado-controleprotocol.json':
+		'AuditProtocolDetail aggregations: the page has widgets but no layout yet, so a tile row cannot be placed without laying the page out first',
+	'bookkeeping-accounts-payable-core.json':
+		'DunningNoticeDetail relatedObjects: the notice links its AP invoice by uuid (invoiceRef), which a relatedCollections filter on the child cannot express; needs a link widget',
 }
 
 /**
