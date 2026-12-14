@@ -93,7 +93,7 @@ class HandToDigipoortAction implements LifecycleActionInterface {
 		$objectData = $context->objectData;
 
 		if ($this->adapter->isDormant() === true) {
-			throw new FilingNotConfiguredException(self::NOT_CONFIGURED);
+			throw new FilingNotConfiguredException(message: self::NOT_CONFIGURED);
 		}
 
 		$xml = (string) ($objectData['instanceXml'] ?? '');
