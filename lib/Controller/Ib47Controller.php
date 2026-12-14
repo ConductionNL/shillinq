@@ -83,6 +83,22 @@ class Ib47Controller extends Controller {
 	}//end __construct()
 
 	/**
+	 * Whether a user may prepare the IB47 batch: a payroll officer, or an
+	 * administrator. The endpoint is not admin-only, so it keeps
+	 * #[NoAdminRequired] and checks the role here.
+	 *
+	 * @param string $userId The caller.
+	 *
+	 * @return bool True for a payroll officer or an administrator.
+	 *
+	 * @spec openspec/changes/archive/2026-11-24-people-ib47-statement/specs/bookkeeping-detachering-payroll-administratie/spec.md#requirement-the-annual-ib47-batch-is-prepared-from-the-payments-to-third-parties-req-dpa-021
+	 */
+	private function isPayrollOfficer(string $userId): bool {
+		return $this->groups->isInGroup($userId, self::PAYROLL_OFFICER_GROUP) === true
+			|| $this->groups->isAdmin($userId) === true;
+	}//end isPayrollOfficer()
+
+	/**
 	 * Prepare the IB47 batch of a tax year for an administration.
 	 *
 	 * Both are optional, so the batch page's Prepare button needs no form:
@@ -105,9 +121,7 @@ class Ib47Controller extends Controller {
 		}
 
 		$userId = $user->getUID();
-		if ($this->groups->isAdmin($userId) === false
-			&& $this->groups->isInGroup($userId, self::PAYROLL_OFFICER_GROUP) === false
-		) {
+		if ($this->isPayrollOfficer(userId: $userId) === false) {
 			return new JSONResponse(['error' => 'Preparing the IB47 batch needs the payroll officer role'], Http::STATUS_FORBIDDEN);
 		}
 
