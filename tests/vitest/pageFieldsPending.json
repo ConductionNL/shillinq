@@ -248,10 +248,6 @@
 		"WerknemerDetail": [
 			"inDienstSinds",
 			"vakantiegeldPct"
-		],
-		"ZzpAftrekDetail": [
-			"zelfstandigenaftrek",
-			"startersaftrek"
 		]
 	}
 }
