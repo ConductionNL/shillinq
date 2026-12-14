@@ -2626,6 +2626,7 @@ OC.L10N.register(
         "Series": "Reeks",
         "Service": "Dienst",
         "Service Catalogue": "Diensten-catalogus",
+        "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.": "Of de regel een product, een dienst of iets vrijgestelds verkoopt. Dat bepaalt welke btw-tarieven de regel mag hebben: product en dienst 0, 9 of 21, vrijgesteld alleen 0.",
         "Service Category": "Servicecategorie",
         "Service Code": "Dienstcode",
         "Service Cost": "Pensioenopbouw (servicekosten)",
