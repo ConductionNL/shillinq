@@ -190,6 +190,31 @@ class VatPreconditionGuardTest extends TestCase {
 	}//end testServiceLineWith6PercentReturnsFalse()
 
 	/**
+	 * Product line with the reduced rate 9% is permitted; the old 6% is not.
+	 *
+	 * @return void
+	 */
+	public function testProductLineReducedRateIsNinePercent(): void {
+		foreach ([9 => true, 6 => false] as $rate => $expected) {
+			$lines = [
+				['invoiceId' => 'inv-p', 'lineSequence' => 1, 'serviceCategory' => 'product', 'vatRate' => $rate],
+			];
+
+			$this->wireObjectService(
+				store: $this->buildObjectServiceStub(
+					vatGlAccounts: [$this->defaultGlAccounts()],
+					lines: $lines,
+					overrides: []
+				)
+			);
+
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters
+			self::assertSame($expected, $this->guard->validate(invoiceId: 'inv-p', administrationId: 'adm-1'), "product {$rate}%");
+		}
+
+	}//end testProductLineReducedRateIsNinePercent()
+
+	/**
 	 * Exempt line with rate 21% returns false — exempt only permits 0%.
 	 *
 	 * @return void
