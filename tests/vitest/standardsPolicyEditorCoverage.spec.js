@@ -280,14 +280,12 @@ describe('StandardsPolicyEditor mount', () => {
 		fetchAdministrationContext.mockResolvedValue({
 			activeAdministrationId: 'a1',
 		})
-		axios.get = vi
-			.fn()
-			.mockResolvedValue({
-				data: {
-					canEdit: true,
-					frameworks: [{ key: 'esrs', enabled: true, precedence: 1 }],
-				},
-			})
+		axios.get = vi.fn().mockResolvedValue({
+			data: {
+				canEdit: true,
+				frameworks: [{ key: 'esrs', enabled: true, precedence: 1 }],
+			},
+		})
 		const vm = { ...StandardsPolicyEditor.data.call({}) }
 		for (const [name, method] of Object.entries(StandardsPolicyEditor.methods)) {
 			vm[name] = method.bind(vm)

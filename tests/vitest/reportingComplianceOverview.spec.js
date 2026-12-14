@@ -81,14 +81,12 @@ beforeEach(() => {
 
 describe('ReportingComplianceOverview catalogue', () => {
 	it('merges the report types with the report views and seeds each format picker', async () => {
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: {
-					types: TYPES,
-					categories: { statements: 'Jaarrekening', tax: 'Belasting' },
-				},
-			})
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: {
+				types: TYPES,
+				categories: { statements: 'Jaarrekening', tax: 'Belasting' },
+			},
+		})
 		const self = ctx()
 
 		await self.loadTypes()

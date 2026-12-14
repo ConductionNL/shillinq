@@ -139,11 +139,9 @@ describe('BBVComplianceDashboard — the realisation block of the envelope', () 
 			taskFields: [{ taskField: '0.1', expenses: 40000, income: 0 }],
 			unmapped: [],
 		}
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: { programmes: [], taskFieldRealisation: block },
-			})
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { programmes: [], taskFieldRealisation: block },
+		})
 		const ctx = dashboard()
 		ctx.administrationId = 'adm-1'
 

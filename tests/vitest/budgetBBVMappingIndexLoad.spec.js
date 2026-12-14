@@ -62,18 +62,16 @@ describe('BudgetBBVMappingIndex scope', () => {
 	})
 
 	it('reads the fiscal scope and presets the year filter from it', async () => {
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: {
-					scope: {
-						administrationId: 'adm-1',
-						fiscalYear: 2026,
-						startDate: '2026-01-01',
-						endDate: '2026-12-31',
-					},
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: {
+				scope: {
+					administrationId: 'adm-1',
+					fiscalYear: 2026,
+					startDate: '2026-01-01',
+					endDate: '2026-12-31',
 				},
-			})
+			},
+		})
 		const vm = index()
 
 		await vm.loadScope()

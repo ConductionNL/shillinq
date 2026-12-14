@@ -64,11 +64,9 @@ describe('payment requests panel', () => {
 	})
 
 	it('reads the requests and the published fee off the host object', async () => {
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: { items: [requestP1], fee: { amount: 25, currency: 'EUR' } },
-			})
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [requestP1], fee: { amount: 25, currency: 'EUR' } },
+		})
 		const vm = panel()
 
 		await vm.load()
@@ -203,11 +201,9 @@ describe('payment requests panel', () => {
 
 	it('records the payment for the whole request, closes the form and reads again', async () => {
 		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: {} })
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: { items: [{ ...requestP1, state: 'paid' }] },
-			})
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [{ ...requestP1, state: 'paid' }] },
+		})
 		const vm = panel()
 		vm.openSettle(requestP1)
 		vm.settleForm.method = 'waived'

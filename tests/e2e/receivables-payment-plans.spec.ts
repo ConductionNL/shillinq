@@ -505,11 +505,9 @@ test.describe('payment plans in the browser', () => {
 		)
 		await expect(candidate).toBeAttached({ timeout: 30_000 })
 		// The plan the remittance names is offered first and preselected.
-		const offer = dialog
-			.locator('li')
-			.filter({
-				has: page.getByTestId(`bank-line-match-plan-${plan.planNumber}`),
-			})
+		const offer = dialog.locator('li').filter({
+			has: page.getByTestId(`bank-line-match-plan-${plan.planNumber}`),
+		})
 		await expect(offer).toContainText(plan.planNumber)
 		await expect(offer).toContainText('EUR 403.33')
 		await expect(offer).toContainText('Reference found')

@@ -79,11 +79,9 @@ describe('financial documents panel actions', () => {
 	})
 
 	it("reads the rows and merges the caller's grants over the closed defaults", async () => {
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: { items: [invoice], acts: { issueInvoice: true } },
-			})
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [invoice], acts: { issueInvoice: true } },
+		})
 		const vm = panel()
 
 		await vm.load()

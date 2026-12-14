@@ -15,8 +15,9 @@
  * @e2e bookkeeping-btw-oss-eu::deregistration-disables-eligibility-and-resets-counter
  */
 
-import { expect, test } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
+
+import { expect, test } from '@playwright/test'
 
 const INDEX = '/index.php/apps/shillinq/bookkeeping/oss/registration'
 const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq/OssRegistration'

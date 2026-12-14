@@ -123,11 +123,9 @@ describe('financial documents panel: Raise leges request', () => {
 		const post = vi
 			.spyOn(axios, 'post')
 			.mockResolvedValue({ data: { request: { id: 'p-1' }, fee: FEE } })
-		const get = vi
-			.spyOn(axios, 'get')
-			.mockResolvedValue({
-				data: { items: [LEGES], acts: { raiseLeges: true }, fee: FEE },
-			})
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [LEGES], acts: { raiseLeges: true }, fee: FEE },
+		})
 		const vm = panel()
 		vm.acts = { ...vm.acts, raiseLeges: true }
 		vm.fee = FEE

@@ -39,13 +39,11 @@ const CODE = `mid-12-${Date.now()}`
  * @return The row.
  */
 function rowFor(page: Page, code: string): Locator {
-	return page
-		.locator('tr[data-testid="cn-object-row"]')
-		.filter({
-			has: page.locator('td.cn-table-col--title .cn-cell-renderer', {
-				hasText: new RegExp(`^\\s*${code}\\s*$`),
-			}),
-		})
+	return page.locator('tr[data-testid="cn-object-row"]').filter({
+		has: page.locator('td.cn-table-col--title .cn-cell-renderer', {
+			hasText: new RegExp(`^\\s*${code}\\s*$`),
+		}),
+	})
 }
 
 /**
