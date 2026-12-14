@@ -36,6 +36,7 @@
 import type { APIRequestContext, Locator, Page } from '@playwright/test'
 
 import { expect, request as pwRequest, test } from '@playwright/test'
+import { randomInt } from 'node:crypto'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP = '/apps/shillinq'
@@ -60,7 +61,7 @@ const CHILDREN = [
 const PROJECTED = { code: `${P}-PROJ`, name: `${P} Geprojecteerd` }
 
 // Five-digit account numbers keep clear of the seeded four-digit chart.
-const RANGE_BASE = 97000 + Math.floor(Math.random() * 90) * 10
+const RANGE_BASE = 97000 + randomInt(90) * 10
 const ACCOUNTS = [1, 2, 3].map((n) => ({
 	accountNumber: String(RANGE_BASE + n),
 	name: `${P} grootboek ${n}`,
