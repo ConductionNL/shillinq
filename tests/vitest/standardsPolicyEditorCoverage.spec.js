@@ -21,10 +21,16 @@ import { fetchAdministrationContext } from '../../src/api/administrationApi.js'
 const captured = vi.hoisted(() => ({ list: [] }))
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) }))
-vi.mock('../../src/api/administrationApi.js', () => ({ fetchAdministrationContext: vi.fn() }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])),
+}))
+vi.mock('../../src/api/administrationApi.js', () => ({
+	fetchAdministrationContext: vi.fn(),
+}))
 vi.mock('@nextcloud/vue', async () => {
-	const { ssrRenderAttrs: attrs, ssrRenderSlot: slot } = await import('vue/server-renderer')
+	const { ssrRenderAttrs: attrs, ssrRenderSlot: slot } =
+		await import('vue/server-renderer')
 	/**
 	 * A stub that records its attributes and slot vnodes, and renders its
 	 * slots as HTML inside `tag`.
@@ -37,9 +43,13 @@ vi.mock('@nextcloud/vue', async () => {
 		name,
 		inheritAttrs: false,
 		ssrRender(ctx, push, parent) {
-			const slots = Object.fromEntries(Object.keys(ctx.$slots).map((key) => [key, ctx.$slots[key]()]))
+			const slots = Object.fromEntries(
+				Object.keys(ctx.$slots).map((key) => [key, ctx.$slots[key]()]),
+			)
 			captured.list.push({ name, attrs: { ...ctx.$attrs }, slots })
-			push(`<${tag}${attrs({ 'data-stub': name, disabled: ctx.$attrs.disabled, 'aria-label': ctx.$attrs['aria-label'] })}>`)
+			push(
+				`<${tag}${attrs({ 'data-stub': name, disabled: ctx.$attrs.disabled, 'aria-label': ctx.$attrs['aria-label'] })}>`,
+			)
 			for (const key of Object.keys(ctx.$slots)) {
 				slot(ctx.$slots, key, {}, null, push, parent)
 			}
@@ -53,7 +63,8 @@ vi.mock('@nextcloud/vue', async () => {
 	}
 })
 
-const { default: StandardsPolicyEditor } = await import('../../src/views/settings/StandardsPolicyEditor.vue')
+const { default: StandardsPolicyEditor } =
+	await import('../../src/views/settings/StandardsPolicyEditor.vue')
 
 /**
  * Render the editor with its data changed by `state`.
@@ -63,7 +74,13 @@ const { default: StandardsPolicyEditor } = await import('../../src/views/setting
  */
 async function render(state = {}) {
 	const data = { ...StandardsPolicyEditor.data.call({}), ...state }
-	const html = await renderToString(createSSRApp({ ...StandardsPolicyEditor, mounted: undefined, data: () => data }))
+	const html = await renderToString(
+		createSSRApp({
+			...StandardsPolicyEditor,
+			mounted: undefined,
+			data: () => data,
+		}),
+	)
 	return { html, data }
 }
 
@@ -104,35 +121,67 @@ describe('StandardsPolicyEditor render', () => {
 		expect(html).toContain('data-testid="StandardsPolicyEditor"')
 		expect(html).toMatch(/<h2[^>]*>Accounting standards<\/h2>/)
 		expect(captured.list.map((entry) => entry.name)).toEqual(['NcLoadingIcon'])
-		expect(captured.list[0].attrs).toMatchObject({ size: 32, class: 'standards-policy__loading' })
+		expect(captured.list[0].attrs).toMatchObject({
+			size: 32,
+			class: 'standards-policy__loading',
+		})
 		expect(html).not.toContain('standards-policy-list')
 	})
 
 	it('asks for an administration, and names the owners of one, while read-only', async () => {
 		const none = await render({ loading: false, rows: rows() })
-		expect(none.html).toMatch(/data-testid="standards-policy-readonly"[^>]*>\s*Choose an administration to see its standards policy\.\s*</)
+		expect(none.html).toMatch(
+			/data-testid="standards-policy-readonly"[^>]*>\s*Choose an administration to see its standards policy\.\s*</,
+		)
 
-		const owned = await render({ loading: false, administrationId: 'a1', rows: rows() })
-		expect(owned.html).toMatch(/data-testid="standards-policy-readonly"[^>]*>\s*Only an owner of this administration can change its standards policy\.\s*</)
+		const owned = await render({
+			loading: false,
+			administrationId: 'a1',
+			rows: rows(),
+		})
+		expect(owned.html).toMatch(
+			/data-testid="standards-policy-readonly"[^>]*>\s*Only an owner of this administration can change its standards policy\.\s*</,
+		)
 
-		const editable = await render({ loading: false, administrationId: 'a1', canEdit: true, rows: rows() })
+		const editable = await render({
+			loading: false,
+			administrationId: 'a1',
+			canEdit: true,
+			rows: rows(),
+		})
 		expect(editable.html).not.toContain('standards-policy-readonly')
 	})
 
 	it('renders a ranked row per framework with its switch and docs link', async () => {
-		const { html } = await render({ loading: false, canEdit: true, rows: rows() })
+		const { html } = await render({
+			loading: false,
+			canEdit: true,
+			rows: rows(),
+		})
 
 		expect(html).toMatch(/data-testid="standards-policy-row-esrs"/)
-		expect(html).toMatch(/class="standards-policy__row--enabled standards-policy__row" data-testid="standards-policy-row-esrs"/)
-		expect(html).toMatch(/class="standards-policy__row" data-testid="standards-policy-row-ifrs"/)
+		expect(html).toMatch(
+			/class="standards-policy__row--enabled standards-policy__row" data-testid="standards-policy-row-esrs"/,
+		)
+		expect(html).toMatch(
+			/class="standards-policy__row" data-testid="standards-policy-row-ifrs"/,
+		)
 		expect(html).toMatch(/<span class="standards-policy__rank"[^>]*>2<\/span>/)
 		expect(html).toContain('href="https://d/bbv"')
 		expect(html).toContain('aria-label="Read about BBV (opens in a new tab)"')
 		expect(html).toContain('title="Read about this standard"')
-		expect(html).toMatch(/data-testid="standards-policy-resolved"[\s\S]*Resolved framework \(highest enabled\):[\s\S]*<strong[^>]*>ESRS<\/strong>/)
+		expect(html).toMatch(
+			/data-testid="standards-policy-resolved"[\s\S]*Resolved framework \(highest enabled\):[\s\S]*<strong[^>]*>ESRS<\/strong>/,
+		)
 
 		const switches = named('NcCheckboxRadioSwitch')
-		expect(switches.map((entry) => [entry.attrs.modelValue, entry.attrs.disabled, entry.attrs.type])).toEqual([
+		expect(
+			switches.map((entry) => [
+				entry.attrs.modelValue,
+				entry.attrs.disabled,
+				entry.attrs.type,
+			]),
+		).toEqual([
 			[false, false, 'switch'],
 			[true, false, 'switch'],
 			[false, false, 'switch'],
@@ -142,24 +191,40 @@ describe('StandardsPolicyEditor render', () => {
 
 	it('disables the move buttons at the ends and everything while read-only', async () => {
 		await render({ loading: false, canEdit: true, rows: rows() })
-		const moves = named('NcButton').slice(0, 6).map((entry) => [entry.attrs['aria-label'], entry.attrs.disabled])
+		const moves = named('NcButton')
+			.slice(0, 6)
+			.map((entry) => [entry.attrs['aria-label'], entry.attrs.disabled])
 		expect(moves).toEqual([
-			['Move up', true], ['Move down', false],
-			['Move up', false], ['Move down', false],
-			['Move up', false], ['Move down', true],
+			['Move up', true],
+			['Move down', false],
+			['Move up', false],
+			['Move down', false],
+			['Move up', false],
+			['Move down', true],
 		])
 		const save = named('NcButton').at(-1)
 		expect([save.attrs.variant, save.attrs.disabled]).toEqual(['primary', false])
 
 		captured.list.length = 0
 		await render({ loading: false, canEdit: false, rows: rows() })
-		expect(named('NcButton').every((entry) => entry.attrs.disabled === true)).toBe(true)
-		expect(named('NcCheckboxRadioSwitch').every((entry) => entry.attrs.disabled === true)).toBe(true)
+		expect(
+			named('NcButton').every((entry) => entry.attrs.disabled === true),
+		).toBe(true)
+		expect(
+			named('NcCheckboxRadioSwitch').every(
+				(entry) => entry.attrs.disabled === true,
+			),
+		).toBe(true)
 	})
 
 	it('switches, moves and saves through the bound controls', async () => {
 		axios.put.mockResolvedValue({ data: {} })
-		const { data } = await render({ loading: false, canEdit: true, administrationId: 'a1', rows: rows() })
+		const { data } = await render({
+			loading: false,
+			canEdit: true,
+			administrationId: 'a1',
+			rows: rows(),
+		})
 
 		named('NcCheckboxRadioSwitch')[2].attrs['onUpdate:modelValue'](true)
 		expect(data.rows[2].enabled).toBe(true)
@@ -171,36 +236,58 @@ describe('StandardsPolicyEditor render', () => {
 		expect(data.rows.map((row) => row.key)).toEqual(['bbv', 'ifrs', 'esrs'])
 
 		await buttons.at(-1).attrs.onClick()
-		expect(axios.put).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/a1/standards-policy', {
-			frameworks: [
-				{ key: 'bbv', enabled: true, precedence: 1 },
-				{ key: 'ifrs', enabled: false, precedence: 2 },
-				{ key: 'esrs', enabled: true, precedence: 3 },
-			],
-		})
+		expect(axios.put).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/a1/standards-policy',
+			{
+				frameworks: [
+					{ key: 'bbv', enabled: true, precedence: 1 },
+					{ key: 'ifrs', enabled: false, precedence: 2 },
+					{ key: 'esrs', enabled: true, precedence: 3 },
+				],
+			},
+		)
 	})
 
 	it('draws the arrow icons, and a spinner on the save button while saving', async () => {
 		await render({ loading: false, canEdit: true, rows: rows().slice(0, 1) })
 		const [up, down, save] = named('NcButton')
-		expect([up.slots.icon[0].type.name, down.slots.icon[0].type.name]).toEqual(['ArrowUpIcon', 'ArrowDownIcon'])
+		expect([up.slots.icon[0].type.name, down.slots.icon[0].type.name]).toEqual([
+			'ArrowUpIcon',
+			'ArrowDownIcon',
+		])
 		expect(save.slots.icon[0].type.name).toBe('ContentSaveIcon')
 		expect(save.slots.default[0].children).toContain('Save policy')
 
 		captured.list.length = 0
-		const { html } = await render({ loading: false, canEdit: true, saving: true, rows: rows().slice(0, 1) })
+		const { html } = await render({
+			loading: false,
+			canEdit: true,
+			saving: true,
+			rows: rows().slice(0, 1),
+		})
 		const busy = named('NcButton').at(-1)
 		expect(busy.attrs.disabled).toBe(true)
 		expect(busy.slots.icon[0].type.name).toBe('NcLoadingIcon')
 		expect(busy.slots.icon[0].props.size).toBe(20)
-		expect(html).toMatch(/<button data-stub="NcButton" disabled><!--\[--><span data-stub="NcLoadingIcon"[^>]*><\/span>/)
+		expect(html).toMatch(
+			/<button data-stub="NcButton" disabled><!--\[--><span data-stub="NcLoadingIcon"[^>]*><\/span>/,
+		)
 	})
 })
 
 describe('StandardsPolicyEditor mount', () => {
-	it('loads the active administration\'s policy when mounted', async () => {
-		fetchAdministrationContext.mockResolvedValue({ activeAdministrationId: 'a1' })
-		axios.get = vi.fn().mockResolvedValue({ data: { canEdit: true, frameworks: [{ key: 'esrs', enabled: true, precedence: 1 }] } })
+	it("loads the active administration's policy when mounted", async () => {
+		fetchAdministrationContext.mockResolvedValue({
+			activeAdministrationId: 'a1',
+		})
+		axios.get = vi
+			.fn()
+			.mockResolvedValue({
+				data: {
+					canEdit: true,
+					frameworks: [{ key: 'esrs', enabled: true, precedence: 1 }],
+				},
+			})
 		const vm = { ...StandardsPolicyEditor.data.call({}) }
 		for (const [name, method] of Object.entries(StandardsPolicyEditor.methods)) {
 			vm[name] = method.bind(vm)
@@ -208,7 +295,11 @@ describe('StandardsPolicyEditor mount', () => {
 
 		await StandardsPolicyEditor.mounted.call(vm)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/a1/standards-policy')
-		expect([vm.loading, vm.canEdit, vm.rows[0].key, vm.rows[0].enabled]).toEqual([false, true, 'esrs', true])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/a1/standards-policy',
+		)
+		expect([vm.loading, vm.canEdit, vm.rows[0].key, vm.rows[0].enabled]).toEqual(
+			[false, true, 'esrs', true],
+		)
 	})
 })

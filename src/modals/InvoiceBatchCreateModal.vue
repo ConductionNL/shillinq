@@ -27,14 +27,23 @@
 		<div v-if="result" class="ibm" data-testid="invoice-batch-result">
 			<p role="status">
 				{{
-					t('shillinq', 'Batch {batchId}. Invoices created: {created}. Already there: {existing}. Skipped: {skipped}. Failed: {failed}.', {
-						batchId: result.batchId,
-						...counts,
-					})
+					t(
+						'shillinq',
+						'Batch {batchId}. Invoices created: {created}. Already there: {existing}. Skipped: {skipped}. Failed: {failed}.',
+						{
+							batchId: result.batchId,
+							...counts,
+						},
+					)
 				}}
 			</p>
 			<p v-if="result.sendBatchId">
-				{{ t('shillinq', 'The issued invoices are being sent. You get a notification when the batch is done.') }}
+				{{
+					t(
+						'shillinq',
+						'The issued invoices are being sent. You get a notification when the batch is done.',
+					)
+				}}
 			</p>
 			<ul v-if="problems.length > 0" class="ibm__problems">
 				<li v-for="outcome in problems" :key="outcome.customerId">
@@ -44,7 +53,12 @@
 		</div>
 		<div v-else class="ibm">
 			<p class="ibm__hint">
-				{{ t('shillinq', 'Every selected customer gets one invoice with these lines, due by their own payment term unless you give a due date.') }}
+				{{
+					t(
+						'shillinq',
+						'Every selected customer gets one invoice with these lines, due by their own payment term unless you give a due date.',
+					)
+				}}
 			</p>
 			<NcSelect
 				v-model="customers"
@@ -98,7 +112,9 @@
 						{{ t('shillinq', 'Remove') }}
 					</NcButton>
 				</div>
-				<NcButton data-testid="invoice-batch-add-line" @click="lines.push(emptyLine())">
+				<NcButton
+					data-testid="invoice-batch-add-line"
+					@click="lines.push(emptyLine())">
 					{{ t('shillinq', 'Add line') }}
 				</NcButton>
 			</fieldset>
@@ -109,7 +125,7 @@
 				v-model="send"
 				:disabled="!issue"
 				data-testid="invoice-batch-send">
-				{{ t('shillinq', 'Send them by each customer\'s delivery method') }}
+				{{ t('shillinq', "Send them by each customer's delivery method") }}
 			</NcCheckboxRadioSwitch>
 			<p
 				v-if="error"
@@ -199,7 +215,12 @@ export default {
 		customerOptions() {
 			return this.customerRows.map((customer) => ({
 				value: String(customer.id ?? customer['@self']?.id ?? ''),
-				label: String(customer.legalName || customer.tradeName || customer.customerId || customer.id),
+				label: String(
+					customer.legalName
+						|| customer.tradeName
+						|| customer.customerId
+						|| customer.id,
+				),
 			}))
 		},
 
@@ -249,8 +270,13 @@ export default {
 		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
 		 */
 		problems() {
-			const outcomes = Array.isArray(this.result?.outcomes) ? this.result.outcomes : []
-			return outcomes.filter((outcome) => outcome.status === 'skipped' || outcome.status === 'failed')
+			const outcomes = Array.isArray(this.result?.outcomes)
+				? this.result.outcomes
+				: []
+			return outcomes.filter(
+				(outcome) =>
+					outcome.status === 'skipped' || outcome.status === 'failed',
+			)
 		},
 	},
 
@@ -265,7 +291,9 @@ export default {
 			const context = await fetchAdministrationContext()
 			this.administrationId = String(context?.activeAdministrationId || '')
 			const response = await axios.get(
-				generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'),
+				generateUrl(
+					'/apps/openregister/api/objects/shillinq/CustomerMaster',
+				),
 				{ params: { administrationId: this.administrationId, _limit: 500 } },
 			)
 			const rows = response?.data?.results ?? response?.data?.objects ?? []
@@ -300,7 +328,10 @@ export default {
 		 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
 		 */
 		customerName(id) {
-			return this.customerOptions.find((option) => option.value === id)?.label || id
+			return (
+				this.customerOptions.find((option) => option.value === id)?.label
+				|| id
+			)
 		},
 
 		/**
@@ -314,7 +345,12 @@ export default {
 			try {
 				this.result = await createInvoiceBatch(this.body)
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('shillinq', 'The batch could not be created. Press Create invoices again to retry; nothing is written twice.')
+				this.error =
+					error?.response?.data?.error
+					|| t(
+						'shillinq',
+						'The batch could not be created. Press Create invoices again to retry; nothing is written twice.',
+					)
 			} finally {
 				this.submitting = false
 			}

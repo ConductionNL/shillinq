@@ -33,7 +33,9 @@ export function clearingError(error, fallback) {
  */
 export async function clearLines(lineIds) {
 	try {
-		await axios.post(generateUrl('/apps/shillinq/api/v1/open-items/clear'), { lineIds })
+		await axios.post(generateUrl('/apps/shillinq/api/v1/open-items/clear'), {
+			lineIds,
+		})
 		showSuccess(t('shillinq', 'Lines cleared.'))
 		emit('cn:page:refresh', {})
 		return true
@@ -103,12 +105,18 @@ export async function undoOpenItemClearing(scope) {
 		return false
 	}
 	try {
-		await axios.post(generateUrl('/apps/shillinq/api/v1/open-items/groups/{groupId}/undo', { groupId }))
+		await axios.post(
+			generateUrl('/apps/shillinq/api/v1/open-items/groups/{groupId}/undo', {
+				groupId,
+			}),
+		)
 		showSuccess(t('shillinq', 'Clearing undone.'))
 		emit('cn:page:refresh', {})
 		return true
 	} catch (e) {
-		showError(clearingError(e, t('shillinq', 'The clearing could not be undone.')))
+		showError(
+			clearingError(e, t('shillinq', 'The clearing could not be undone.')),
+		)
 		return false
 	}
 }

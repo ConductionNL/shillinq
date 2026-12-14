@@ -21,7 +21,11 @@ const originalGet = axios.get
  * @return {object} The instance.
  */
 function instance(overrides = {}) {
-	const vm = { ...VendorPerformanceIndex.data(), t: (_app, text) => text, ...overrides }
+	const vm = {
+		...VendorPerformanceIndex.data(),
+		t: (_app, text) => text,
+		...overrides,
+	}
 	for (const [name, fn] of Object.entries(computed)) {
 		Object.defineProperty(vm, name, { get: () => fn.call(vm) })
 	}
@@ -32,11 +36,46 @@ function instance(overrides = {}) {
 }
 
 const rows = [
-	{ id: 'a1', supplierId: 'acme', administrationId: 'adm-1', period: '2026-01', overallScore: 9000, automatedReviewEligible: true },
-	{ id: 'a2', supplierId: 'acme', administrationId: 'adm-1', period: '2026-02', overallScore: 8000, automatedReviewEligible: false },
-	{ id: 'a3', supplierId: 'acme', administrationId: 'adm-2', period: '2026-01', overallScore: 9900, automatedReviewEligible: true },
-	{ id: 'b1', supplierId: 'bolt', administrationId: 'adm-1', period: '2026-02', overallScore: 9500, automatedReviewEligible: true },
-	{ id: 'b0', supplierId: 'bolt', administrationId: 'adm-1', period: '2025-12', overallScore: 9999, automatedReviewEligible: false },
+	{
+		id: 'a1',
+		supplierId: 'acme',
+		administrationId: 'adm-1',
+		period: '2026-01',
+		overallScore: 9000,
+		automatedReviewEligible: true,
+	},
+	{
+		id: 'a2',
+		supplierId: 'acme',
+		administrationId: 'adm-1',
+		period: '2026-02',
+		overallScore: 8000,
+		automatedReviewEligible: false,
+	},
+	{
+		id: 'a3',
+		supplierId: 'acme',
+		administrationId: 'adm-2',
+		period: '2026-01',
+		overallScore: 9900,
+		automatedReviewEligible: true,
+	},
+	{
+		id: 'b1',
+		supplierId: 'bolt',
+		administrationId: 'adm-1',
+		period: '2026-02',
+		overallScore: 9500,
+		automatedReviewEligible: true,
+	},
+	{
+		id: 'b0',
+		supplierId: 'bolt',
+		administrationId: 'adm-1',
+		period: '2025-12',
+		overallScore: 9999,
+		automatedReviewEligible: false,
+	},
 ]
 
 afterEach(() => {
@@ -45,7 +84,11 @@ afterEach(() => {
 
 describe('VendorPerformanceIndex rows', () => {
 	it('keeps the latest period per supplier and administration, best score first', () => {
-		expect(instance({ rows }).latestPerSupplier.map((r) => r.id)).toEqual(['a3', 'b1', 'a2'])
+		expect(instance({ rows }).latestPerSupplier.map((r) => r.id)).toEqual([
+			'a3',
+			'b1',
+			'a2',
+		])
 	})
 
 	it('keeps the first row of a period that does not come later', () => {
@@ -53,22 +96,44 @@ describe('VendorPerformanceIndex rows', () => {
 			{ id: 'x1', supplierId: 's', period: '2026-01', overallScore: 1 },
 			{ id: 'x2', supplierId: 's', period: '2026-01', overallScore: 2 },
 		]
-		expect(instance({ rows: tie }).latestPerSupplier.map((r) => r.id)).toEqual(['x1'])
+		expect(instance({ rows: tie }).latestPerSupplier.map((r) => r.id)).toEqual([
+			'x1',
+		])
 	})
 
 	it('filters on auto-review eligibility', () => {
-		expect(instance({ rows, eligibilityFilter: 'eligible' }).filteredRows.map((r) => r.id)).toEqual(['a3', 'b1'])
-		expect(instance({ rows, eligibilityFilter: 'ineligible' }).filteredRows.map((r) => r.id)).toEqual(['a2'])
-		expect(instance({ rows, eligibilityFilter: '' }).filteredRows.map((r) => r.id)).toEqual(['a3', 'b1', 'a2'])
+		expect(
+			instance({ rows, eligibilityFilter: 'eligible' }).filteredRows.map(
+				(r) => r.id,
+			),
+		).toEqual(['a3', 'b1'])
+		expect(
+			instance({ rows, eligibilityFilter: 'ineligible' }).filteredRows.map(
+				(r) => r.id,
+			),
+		).toEqual(['a2'])
+		expect(
+			instance({ rows, eligibilityFilter: '' }).filteredRows.map((r) => r.id),
+		).toEqual(['a3', 'b1', 'a2'])
 	})
 
 	it('offers sortable columns and an unsortable actions column', () => {
 		const columns = instance().columns
 		expect(columns.map((c) => c.key)).toEqual([
-			'supplierId', 'period', 'overallScore', 'scoreTrend', 'disputeCount', 'automatedReviewEligible', 'actions',
+			'supplierId',
+			'period',
+			'overallScore',
+			'scoreTrend',
+			'disputeCount',
+			'automatedReviewEligible',
+			'actions',
 		])
-		expect(columns.find((c) => c.key === 'overallScore').label).toBe('Overall score')
-		expect(columns.filter((c) => c.sortable === false).map((c) => c.key)).toEqual(['actions'])
+		expect(columns.find((c) => c.key === 'overallScore').label).toBe(
+			'Overall score',
+		)
+		expect(
+			columns.filter((c) => c.sortable === false).map((c) => c.key),
+		).toEqual(['actions'])
 	})
 
 	it('names the score band', () => {
@@ -84,7 +149,9 @@ describe('VendorPerformanceIndex loading', () => {
 
 		await VendorPerformanceIndex.created.call(vm)
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/VendorPerformance')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/VendorPerformance',
+		)
 		expect(vm.rows).toBe(rows)
 		expect(vm.loading).toBe(false)
 	})

@@ -16,9 +16,12 @@ import axios from '@nextcloud/axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import BudgetBBVMappingIndex from '../../src/components/BudgetBBVMapping/BudgetBBVMappingIndex.vue'
 
-vi.mock('../../src/store/modules/budgetBBVMappingStore.js', () => ({ useBudgetBBVMappingStore: () => ({}) }))
+vi.mock('../../src/store/modules/budgetBBVMappingStore.js', () => ({
+	useBudgetBBVMappingStore: () => ({}),
+}))
 
-const t = (_app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text)
+const t = (_app, text, vars) =>
+	vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text
 
 /**
  * A fake index instance over a store double.
@@ -45,7 +48,10 @@ function index(store = {}) {
 		vm[name] = fn.bind(vm)
 	}
 	for (const [name, getter] of Object.entries(BudgetBBVMappingIndex.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			configurable: true,
+		})
 	}
 	return vm
 }
@@ -56,19 +62,39 @@ describe('BudgetBBVMappingIndex scope', () => {
 	})
 
 	it('reads the fiscal scope and presets the year filter from it', async () => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { scope: { administrationId: 'adm-1', fiscalYear: 2026, startDate: '2026-01-01', endDate: '2026-12-31' } } })
+		const get = vi
+			.spyOn(axios, 'get')
+			.mockResolvedValue({
+				data: {
+					scope: {
+						administrationId: 'adm-1',
+						fiscalYear: 2026,
+						startDate: '2026-01-01',
+						endDate: '2026-12-31',
+					},
+				},
+			})
 		const vm = index()
 
 		await vm.loadScope()
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/budget-mappings')
-		expect(vm.scope).toEqual({ administrationId: 'adm-1', fiscalYear: 2026, startDate: '2026-01-01', endDate: '2026-12-31' })
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/budget-mappings',
+		)
+		expect(vm.scope).toEqual({
+			administrationId: 'adm-1',
+			fiscalYear: 2026,
+			startDate: '2026-01-01',
+			endDate: '2026-12-31',
+		})
 		expect(vm.fiscalYearFilter).toBe(2026)
 		expect(vm.fyLabel).toBe('FY 2026')
 	})
 
 	it('leaves a year filter the user already chose', async () => {
-		vi.spyOn(axios, 'get').mockResolvedValue({ data: { scope: { fiscalYear: 2026 } } })
+		vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { scope: { fiscalYear: 2026 } },
+		})
 		const vm = index()
 		vm.fiscalYearFilter = '2024'
 
@@ -81,17 +107,27 @@ describe('BudgetBBVMappingIndex scope', () => {
 	it('falls back to an empty scope when the read fails', async () => {
 		vi.spyOn(axios, 'get').mockRejectedValue(new Error('403'))
 		const vm = index()
-		vm.scope = { administrationId: 'x', fiscalYear: 2020, startDate: 'a', endDate: 'b' }
+		vm.scope = {
+			administrationId: 'x',
+			fiscalYear: 2020,
+			startDate: 'a',
+			endDate: 'b',
+		}
 
 		await vm.loadScope()
 
-		expect(vm.scope).toEqual({ administrationId: null, fiscalYear: null, startDate: null, endDate: null })
+		expect(vm.scope).toEqual({
+			administrationId: null,
+			fiscalYear: null,
+			startDate: null,
+			endDate: null,
+		})
 		expect(vm.fyLabel).toBe('')
 	})
 })
 
 describe('BudgetBBVMappingIndex collection', () => {
-	it('loads up to 200 mappings and the store\'s pagination', async () => {
+	it("loads up to 200 mappings and the store's pagination", async () => {
 		const store = {
 			fetchCollection: vi.fn().mockResolvedValue({ results: [{ id: 1 }] }),
 			pagination: { budgetBBVMapping: { page: 1, limit: 200 } },
@@ -101,7 +137,10 @@ describe('BudgetBBVMappingIndex collection', () => {
 
 		await vm.loadMappings()
 
-		expect(store.fetchCollection).toHaveBeenCalledWith('budgetBBVMapping', { _limit: 200, administrationId: 'adm-1' })
+		expect(store.fetchCollection).toHaveBeenCalledWith('budgetBBVMapping', {
+			_limit: 200,
+			administrationId: 'adm-1',
+		})
 		expect(vm.objects).toEqual([{ id: 1 }])
 		expect(vm.pagination).toEqual({ page: 1, limit: 200 })
 		expect(vm.loading).toBe(false)
@@ -109,7 +148,12 @@ describe('BudgetBBVMappingIndex collection', () => {
 	})
 
 	it('accepts a bare array, and treats anything else as no rows', async () => {
-		const store = { fetchCollection: vi.fn().mockResolvedValueOnce([{ id: 2 }]).mockResolvedValueOnce({ total: 3 }) }
+		const store = {
+			fetchCollection: vi
+				.fn()
+				.mockResolvedValueOnce([{ id: 2 }])
+				.mockResolvedValueOnce({ total: 3 }),
+		}
 		const vm = index(store)
 		vm.scope.administrationId = 'adm-1'
 
@@ -121,8 +165,11 @@ describe('BudgetBBVMappingIndex collection', () => {
 		expect(vm.objects).toEqual([])
 	})
 
-	it('shows the store\'s error, or its own sentence when the error has no message', async () => {
-		const store = { fetchCollection: vi.fn().mockResolvedValue([]), errors: { budgetBBVMapping: { message: 'Schema missing' } } }
+	it("shows the store's error, or its own sentence when the error has no message", async () => {
+		const store = {
+			fetchCollection: vi.fn().mockResolvedValue([]),
+			errors: { budgetBBVMapping: { message: 'Schema missing' } },
+		}
 		const vm = index(store)
 		vm.scope.administrationId = 'adm-1'
 
@@ -134,8 +181,12 @@ describe('BudgetBBVMappingIndex collection', () => {
 		expect(vm.error).toBe('Failed to load budget mappings')
 	})
 
-	it('empties the list and shows the server\'s reason when the fetch throws', async () => {
-		const store = { fetchCollection: vi.fn().mockRejectedValue({ response: { data: { error: 'No access' } } }) }
+	it("empties the list and shows the server's reason when the fetch throws", async () => {
+		const store = {
+			fetchCollection: vi
+				.fn()
+				.mockRejectedValue({ response: { data: { error: 'No access' } } }),
+		}
 		const vm = index(store)
 		vm.scope.administrationId = 'adm-1'
 		vm.objects = [{ id: 9 }]
@@ -149,7 +200,10 @@ describe('BudgetBBVMappingIndex collection', () => {
 
 	it('pages with the current page size, and keeps the rows when a page fails', async () => {
 		const store = {
-			fetchCollection: vi.fn().mockResolvedValueOnce({ results: [{ id: 3 }] }).mockRejectedValueOnce(new Error('x')),
+			fetchCollection: vi
+				.fn()
+				.mockResolvedValueOnce({ results: [{ id: 3 }] })
+				.mockRejectedValueOnce(new Error('x')),
 			pagination: { budgetBBVMapping: { page: 2, limit: 50 } },
 		}
 		const vm = index(store)
@@ -157,7 +211,11 @@ describe('BudgetBBVMappingIndex collection', () => {
 		vm.pagination = { limit: 50 }
 
 		await vm.onPageChange(2)
-		expect(store.fetchCollection).toHaveBeenLastCalledWith('budgetBBVMapping', { _page: 2, _limit: 50, administrationId: 'adm-1' })
+		expect(store.fetchCollection).toHaveBeenLastCalledWith('budgetBBVMapping', {
+			_page: 2,
+			_limit: 50,
+			administrationId: 'adm-1',
+		})
 		expect(vm.objects).toEqual([{ id: 3 }])
 		expect(vm.pagination).toEqual({ page: 2, limit: 50 })
 
@@ -174,7 +232,11 @@ describe('BudgetBBVMappingIndex collection', () => {
 
 		await vm.onPageChange(1)
 
-		expect(store.fetchCollection).toHaveBeenCalledWith('budgetBBVMapping', { _page: 1, _limit: 200, administrationId: 'adm-1' })
+		expect(store.fetchCollection).toHaveBeenCalledWith('budgetBBVMapping', {
+			_page: 1,
+			_limit: 200,
+			administrationId: 'adm-1',
+		})
 	})
 })
 
@@ -218,7 +280,7 @@ describe('BudgetBBVMappingIndex search and navigation', () => {
 })
 
 describe('BudgetBBVMappingIndex live updates', () => {
-	it('subscribes once and mirrors the store\'s fresh collection into the table', async () => {
+	it("subscribes once and mirrors the store's fresh collection into the table", async () => {
 		const store = {
 			subscribe: vi.fn().mockResolvedValue('h-1'),
 			unsubscribe: vi.fn(),
@@ -249,7 +311,15 @@ describe('BudgetBBVMappingIndex live updates', () => {
 
 	it('drops a subscription that resolves after the page was left', async () => {
 		let resolve
-		const store = { subscribe: vi.fn(() => new Promise((r) => { resolve = r })), unsubscribe: vi.fn() }
+		const store = {
+			subscribe: vi.fn(
+				() =>
+					new Promise((r) => {
+						resolve = r
+					}),
+			),
+			unsubscribe: vi.fn(),
+		}
 		const vm = index(store)
 
 		const pending = vm.syncLiveSubscription()
@@ -264,14 +334,19 @@ describe('BudgetBBVMappingIndex live updates', () => {
 
 	it('keeps working without live updates when the subscription fails or the store has none', async () => {
 		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {})
-		const store = { subscribe: vi.fn().mockRejectedValue(new Error('no socket')) }
+		const store = {
+			subscribe: vi.fn().mockRejectedValue(new Error('no socket')),
+		}
 		const vm = index(store)
 
 		await vm.syncLiveSubscription()
 
 		expect(vm.liveHandle).toBeNull()
 		expect(vm.livePending).toBe(false)
-		expect(warn).toHaveBeenCalledWith('[BudgetBBVMappingIndex] live subscription failed:', 'no socket')
+		expect(warn).toHaveBeenCalledWith(
+			'[BudgetBBVMappingIndex] live subscription failed:',
+			'no socket',
+		)
 
 		const plain = index({})
 		await plain.syncLiveSubscription()
@@ -312,17 +387,30 @@ describe('BudgetBBVMappingIndex cells', () => {
 		expect(vm.formatPercentage('')).toBe('—')
 		expect(vm.formatPercentage('n/a')).toBe('—')
 		expect(vm.formatDate('')).toBe('—')
-		expect(vm.formatDate('2026-03-01')).toBe(new Date('2026-03-01').toLocaleDateString())
+		expect(vm.formatDate('2026-03-01')).toBe(
+			new Date('2026-03-01').toLocaleDateString(),
+		)
 	})
 
 	it('offers next year and the five years before this one, newest first', () => {
 		const now = new Date().getFullYear()
-		expect(index().fiscalYearOptions).toEqual([now + 1, now, now - 1, now - 2, now - 3, now - 4, now - 5])
+		expect(index().fiscalYearOptions).toEqual([
+			now + 1,
+			now,
+			now - 1,
+			now - 2,
+			now - 3,
+			now - 4,
+			now - 5,
+		])
 	})
 
 	it('names the six columns with sortable labels', () => {
 		const vm = index()
 		expect(Object.keys(vm.columnOverrides)).toEqual(vm.visibleColumns)
-		expect(vm.columnOverrides.allocationPercentage).toEqual({ label: 'Allocation %', sortable: true })
+		expect(vm.columnOverrides.allocationPercentage).toEqual({
+			label: 'Allocation %',
+			sortable: true,
+		})
 	})
 })

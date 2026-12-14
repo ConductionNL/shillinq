@@ -75,10 +75,18 @@ async function axeOnChart(page: Page): Promise<string[]> {
 	await page.addScriptTag({ path: AXE })
 	return page.evaluate(async () => {
 		// @ts-expect-error axe is injected above
-		const result = await window.axe.run(document.querySelector('[data-testid="budget-trend-chart"]') ?? document, {
-			runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-		})
-		return result.violations.map((v: { id: string, nodes: unknown[] }) => `${v.id} (${v.nodes.length})`)
+		const result = await window.axe.run(
+			document.querySelector('[data-testid="budget-trend-chart"]') ?? document,
+			{
+				runOnly: {
+					type: 'tag',
+					values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'],
+				},
+			},
+		)
+		return result.violations.map(
+			(v: { id: string; nodes: unknown[] }) => `${v.id} (${v.nodes.length})`,
+		)
 	})
 }
 
@@ -293,17 +301,30 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 		await expect(page.getByTestId('budget-trend-chart')).toHaveCount(1)
 	})
 
-	test('the open chart passes axe on the account detail Trend tab and on BudgetGrid', async ({ page }) => {
+	test('the open chart passes axe on the account detail Trend tab and on BudgetGrid', async ({
+		page,
+	}) => {
 		const shown = await openTrendTableOnAccountDetail(page)
 		test.skip(!shown, 'chart did not render for this account')
-		expect(await axeOnChart(page), 'axe on ChartOfAccountsDetail, Trend tab').toEqual([])
+		expect(
+			await axeOnChart(page),
+			'axe on ChartOfAccountsDetail, Trend tab',
+		).toEqual([])
 
 		const resolved = await gotoRouteOrSkip(page, BUDGET_GRID_ROUTE)
-		test.skip(!resolved, 'budget-grid-view has not landed — BudgetGrid page does not exist yet')
+		test.skip(
+			!resolved,
+			'budget-grid-view has not landed — BudgetGrid page does not exist yet',
+		)
 		const toggle = page.getByTestId('budget-grid-view-trend-toggle').first()
-		test.skip(!(await becomesVisible(toggle)), 'no LedgerGroup/Account rows rendered on BudgetGrid')
+		test.skip(
+			!(await becomesVisible(toggle)),
+			'no LedgerGroup/Account rows rendered on BudgetGrid',
+		)
 		await toggle.click()
-		await expect(page.getByTestId('budget-trend-chart').first()).toBeVisible({ timeout: 10_000 })
+		await expect(page.getByTestId('budget-trend-chart').first()).toBeVisible({
+			timeout: 10_000,
+		})
 		expect(await axeOnChart(page), 'axe on BudgetGrid, inline chart').toEqual([])
 	})
 })

@@ -80,7 +80,8 @@ export async function createSalesOrderFromQuote(scope) {
 		url: generateUrl('/apps/shillinq/api/quotes/{id}/order', { id }),
 		done: t('shillinq', 'Sales order created from the quote.'),
 		failed: t('shillinq', 'The sales order could not be created.'),
-		openUrl: (orderId) => generateUrl('/apps/shillinq/orders/{id}', { id: orderId }),
+		openUrl: (orderId) =>
+			generateUrl('/apps/shillinq/orders/{id}', { id: orderId }),
 	})
 }
 
@@ -100,6 +101,9 @@ export async function invoiceSalesOrder(scope) {
 		url: generateUrl('/apps/shillinq/api/orders/{id}/invoice', { id }),
 		done: t('shillinq', 'Draft invoice written for the order.'),
 		failed: t('shillinq', 'The order could not be invoiced.'),
-		openUrl: (invoiceId) => generateUrl('/apps/shillinq/bookkeeping/accounts-receivable/{id}', { id: invoiceId }),
+		openUrl: (invoiceId) =>
+			generateUrl('/apps/shillinq/bookkeeping/accounts-receivable/{id}', {
+				id: invoiceId,
+			}),
 	})
 }

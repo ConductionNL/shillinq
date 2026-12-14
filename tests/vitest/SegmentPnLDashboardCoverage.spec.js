@@ -19,7 +19,8 @@ import { session } from './ssrCapture.js'
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
-const { default: SegmentPnLDashboard } = await import('../../src/views/bookkeeping/dimensions/SegmentPnLDashboard.vue')
+const { default: SegmentPnLDashboard } =
+	await import('../../src/views/bookkeeping/dimensions/SegmentPnLDashboard.vue')
 
 const RESULTS = '/index.php/apps/shillinq/api/v1/segment-results'
 const t = (app, text) => text
@@ -34,11 +35,21 @@ async function dashboard(state) {
 	const view = session()
 	const html = await view.render(
 		SegmentPnLDashboard,
-		{ loading: false, periods: [{ id: 'p1', label: 'January' }, { id: 'p2', label: 'February' }], ...state },
+		{
+			loading: false,
+			periods: [
+				{ id: 'p1', label: 'January' },
+				{ id: 'p2', label: 'February' },
+			],
+			...state,
+		},
 		{ t },
 		['NcAppContent', 'NcButton', 'NcEmptyContent', 'NcLoadingIcon'],
 	)
-	return { html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''), view }
+	return {
+		html: html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, ''),
+		view,
+	}
 }
 
 /**
@@ -75,7 +86,16 @@ function register(aggregation) {
 	}))
 }
 
-const row = (key, over = {}) => ({ key, name: '', parent: '', revenue: 0, costs: 0, result: 0, depth: 0, ...over })
+const row = (key, over = {}) => ({
+	key,
+	name: '',
+	parent: '',
+	revenue: 0,
+	costs: 0,
+	result: 0,
+	depth: 0,
+	...over,
+})
 
 beforeEach(() => {
 	axios.get.mockReset()
@@ -87,9 +107,15 @@ afterEach(() => {
 
 describe('SegmentPnLDashboard controls', () => {
 	it('offers one chip per segment, the active one primary, and the periods', async () => {
-		const { html, view } = await dashboard({ activeSegment: 'costObject', rows: [row('CO1', { revenue: 5, result: 5 })] })
+		const { html, view } = await dashboard({
+			activeSegment: 'costObject',
+			rows: [row('CO1', { revenue: 5, result: 5 })],
+		})
 
-		const chips = view.stubs.filter((entry) => entry.name === 'NcButton' && entry.attrs.variant !== 'tertiary')
+		const chips = view.stubs.filter(
+			(entry) =>
+				entry.name === 'NcButton' && entry.attrs.variant !== 'tertiary',
+		)
 		expect(chips.map((entry) => [entry.text, entry.attrs.variant])).toEqual([
 			['Cost center', 'secondary'],
 			['Cost center (rolled up)', 'secondary'],
@@ -103,7 +129,15 @@ describe('SegmentPnLDashboard controls', () => {
 	})
 
 	it('loads another segment through its chip, the server scoping it to the administration', async () => {
-		register({ groups: [{ key: 'P1', name: 'Bouw', values: { revenue: '200', costs: 50, result: 150 } }] })
+		register({
+			groups: [
+				{
+					key: 'P1',
+					name: 'Bouw',
+					values: { revenue: '200', costs: 50, result: 150 },
+				},
+			],
+		})
 		const { view } = await dashboard({ rows: [row('CC1')] })
 
 		await view.labelled('NcButton', 'Project').onClick()
@@ -111,13 +145,20 @@ describe('SegmentPnLDashboard controls', () => {
 
 		expect(view.vm.activeSegment).toBe('project')
 		expect(axios.get).toHaveBeenCalledOnce()
-		expect(axios.get).toHaveBeenCalledWith(RESULTS, { params: { segment: 'project' } })
-		expect(view.vm.rows).toEqual([row('P1', { name: 'Bouw', revenue: 200, costs: 50, result: 150 })])
+		expect(axios.get).toHaveBeenCalledWith(RESULTS, {
+			params: { segment: 'project' },
+		})
+		expect(view.vm.rows).toEqual([
+			row('P1', { name: 'Bouw', revenue: 200, costs: 50, result: 150 }),
+		])
 	})
 
 	it('narrows to the period chosen in the select', async () => {
 		register({ groups: [] })
-		const { view } = await dashboard({ activeSegment: 'costObject', rows: [row('CO1')] })
+		const { view } = await dashboard({
+			activeSegment: 'costObject',
+			rows: [row('CO1')],
+		})
 		const [select] = view.vnodes((vnode) => vnode.type === 'select')
 
 		select.props['onUpdate:modelValue']('p2')
@@ -133,7 +174,9 @@ describe('SegmentPnLDashboard controls', () => {
 	it('switches segment through the chip vnodes the template builds too', async () => {
 		register({ groups: [] })
 		const { view } = await dashboard({ rows: [] })
-		const chips = view.vnodes((vnode) => vnode.type?.name === 'NcButton' && vnode.props?.variant)
+		const chips = view.vnodes(
+			(vnode) => vnode.type?.name === 'NcButton' && vnode.props?.variant,
+		)
 		expect(chips).toHaveLength(6)
 
 		chips[0].props.onClick()
@@ -141,19 +184,34 @@ describe('SegmentPnLDashboard controls', () => {
 		await chips[3].props.onClick()
 		await vi.waitFor(() => expect(view.vm.loading).toBe(false))
 		expect(view.vm.activeSegment).toBe('project')
-		expect(axios.get).toHaveBeenLastCalledWith(RESULTS, { params: { segment: 'project' } })
+		expect(axios.get).toHaveBeenLastCalledWith(RESULTS, {
+			params: { segment: 'project' },
+		})
 	})
 
 	it('exports the shown rows as CSV through the Export CSV button', async () => {
 		const blobs = []
-		vi.stubGlobal('URL', { createObjectURL: (blob) => { blobs.push(blob); return 'blob:2' }, revokeObjectURL: vi.fn() })
-		vi.stubGlobal('document', { createElement: () => ({ click: vi.fn() }), body: { appendChild: vi.fn(), removeChild: vi.fn() } })
-		const { view } = await dashboard({ rows: [row('CC1', { name: null, revenue: 12, costs: 2, result: 10 })] })
+		vi.stubGlobal('URL', {
+			createObjectURL: (blob) => {
+				blobs.push(blob)
+				return 'blob:2'
+			},
+			revokeObjectURL: vi.fn(),
+		})
+		vi.stubGlobal('document', {
+			createElement: () => ({ click: vi.fn() }),
+			body: { appendChild: vi.fn(), removeChild: vi.fn() },
+		})
+		const { view } = await dashboard({
+			rows: [row('CC1', { name: null, revenue: 12, costs: 2, result: 10 })],
+		})
 
 		view.labelled('NcButton', 'Export CSV').onClick()
 
 		expect(blobs).toHaveLength(1)
-		expect(await blobs[0].text()).toBe('segment,name,parent,revenue,costs,result\nCC1,,,12.00,2.00,10.00\n')
+		expect(await blobs[0].text()).toBe(
+			'segment,name,parent,revenue,costs,result\nCC1,,,12.00,2.00,10.00\n',
+		)
 	})
 })
 
@@ -166,22 +224,38 @@ describe('SegmentPnLDashboard states', () => {
 	})
 
 	it('shows the empty state, a disabled export and the error', async () => {
-		const { html, view } = await dashboard({ rows: [], errorMessage: 'Failed to load segment P&L.' })
+		const { html, view } = await dashboard({
+			rows: [],
+			errorMessage: 'Failed to load segment P&L.',
+		})
 		expect(view.attrsOf('NcEmptyContent')[0]).toMatchObject({
 			name: 'No segment data',
-			description: 'No posted lines on profit and loss accounts carry this segment yet.',
+			description:
+				'No posted lines on profit and loss accounts carry this segment yet.',
 		})
 		expect(view.labelled('NcButton', 'Export CSV').disabled).toBe(true)
-		expect(html).toMatch(/role="alert"[^>]*>\s*Failed to load segment P&amp;L\.\s*</)
+		expect(html).toMatch(
+			/role="alert"[^>]*>\s*Failed to load segment P&amp;L\.\s*</,
+		)
 	})
 
 	it('adds the parent cells, an empty total cell and the names for the hierarchy', async () => {
 		const { html } = await dashboard({
 			activeSegment: 'costCenterHierarchy',
-			rows: [row('A', { name: 'Holding', revenue: 10, result: 10 }), row('A1', { parent: 'A', depth: 1, costs: 4, result: -4 })],
+			rows: [
+				row('A', { name: 'Holding', revenue: 10, result: 10 }),
+				row('A1', { parent: 'A', depth: 1, costs: 4, result: -4 }),
+			],
 		})
-		const bodyCells = [...html.matchAll(/<tr class="([^"]*)"[^>]*>([\s\S]*?)<\/tr>/g)]
-			.map((match) => [match[1].trim(), match[2].replace(/<[^>]+>/g, '|').replace(/\|+/g, '|').replace(/\s+/g, ' ')])
+		const bodyCells = [
+			...html.matchAll(/<tr class="([^"]*)"[^>]*>([\s\S]*?)<\/tr>/g),
+		].map((match) => [
+			match[1].trim(),
+			match[2]
+				.replace(/<[^>]+>/g, '|')
+				.replace(/\|+/g, '|')
+				.replace(/\s+/g, ' '),
+		])
 		expect(bodyCells).toHaveLength(2)
 		expect(bodyCells[1][0]).toBe('segment-pnl-dashboard__row--child')
 		expect(bodyCells[1][1]).toMatch(/\| ?A ?\|$/)
@@ -199,7 +273,16 @@ describe('SegmentPnLDashboard loading', () => {
 	})
 
 	it('reads the flat rows and the periods from one segment results call', async () => {
-		register({ groups: [{ key: 'CC1', name: 'Zuivering', values: { revenue: 100, costs: 40, result: 60 } }, { key: '', values: {} }] })
+		register({
+			groups: [
+				{
+					key: 'CC1',
+					name: 'Zuivering',
+					values: { revenue: 100, costs: 40, result: 60 },
+				},
+				{ key: '', values: {} },
+			],
+		})
 		const view = instance()
 
 		await view.loadSegment('costCenter')
@@ -211,7 +294,9 @@ describe('SegmentPnLDashboard loading', () => {
 			{ id: '2026-M01', label: '2026-M01' },
 			{ id: '2026-M02', label: 'February' },
 		])
-		expect(view.rows).toEqual([row('CC1', { name: 'Zuivering', revenue: 100, costs: 40, result: 60 })])
+		expect(view.rows).toEqual([
+			row('CC1', { name: 'Zuivering', revenue: 100, costs: 40, result: 60 }),
+		])
 		expect(view.total).toEqual({ revenue: 100, costs: 40, result: 60 })
 		expect([view.loading, view.errorMessage]).toEqual([false, ''])
 	})
@@ -228,12 +313,21 @@ describe('SegmentPnLDashboard loading', () => {
 
 		await view.loadSegment('costCenterHierarchy')
 
-		expect(axios.get).toHaveBeenLastCalledWith(RESULTS, { params: { segment: 'costCenterHierarchy' } })
-		expect(view.rows.map((r) => [r.key, r.depth, r.revenue])).toEqual([['A', 0, 0], ['A1', 1, 0]])
+		expect(axios.get).toHaveBeenLastCalledWith(RESULTS, {
+			params: { segment: 'costCenterHierarchy' },
+		})
+		expect(view.rows.map((r) => [r.key, r.depth, r.revenue])).toEqual([
+			['A', 0, 0],
+			['A1', 1, 0],
+		])
 	})
 
 	it('formats with two decimals when the currency formatter is unavailable', () => {
-		vi.stubGlobal('Intl', { NumberFormat: function NumberFormat() { throw new RangeError('no ICU') } })
+		vi.stubGlobal('Intl', {
+			NumberFormat: function NumberFormat() {
+				throw new RangeError('no ICU')
+			},
+		})
 		const view = instance()
 		expect(view.formatAmount(12.5)).toBe('12.50')
 		expect(view.formatAmount('x')).toBe('0.00')
@@ -241,6 +335,11 @@ describe('SegmentPnLDashboard loading', () => {
 
 	it('escapes absent CSV values as empty and quotes newlines', () => {
 		const view = instance()
-		expect([view.csvEscape(null), view.csvEscape(undefined), view.csvEscape('a\nb'), view.csvEscape(7)]).toEqual(['', '', '"a\nb"', '7'])
+		expect([
+			view.csvEscape(null),
+			view.csvEscape(undefined),
+			view.csvEscape('a\nb'),
+			view.csvEscape(7),
+		]).toEqual(['', '', '"a\nb"', '7'])
 	})
 })

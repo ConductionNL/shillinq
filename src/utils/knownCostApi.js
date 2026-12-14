@@ -34,14 +34,10 @@ export async function regenerateKnownCosts(administrationId = '') {
  */
 export function summaryLines(result) {
 	const lines = [
-		t(
-			'shillinq',
-			'Budget lines created: {created}. Updated: {updated}.',
-			{
-				created: Number(result?.created || 0),
-				updated: Number(result?.updated || 0),
-			},
-		),
+		t('shillinq', 'Budget lines created: {created}. Updated: {updated}.', {
+			created: Number(result?.created || 0),
+			updated: Number(result?.updated || 0),
+		}),
 	]
 	const overridden = Number(result?.overridden || 0)
 	if (overridden > 0) {
@@ -78,7 +74,10 @@ export function summaryLines(result) {
 export function regenerateErrorText(error) {
 	const status = error?.response?.status
 	if (status === 401 || status === 403 || status === 404) {
-		return t('shillinq', 'You cannot regenerate the budget of this administration.')
+		return t(
+			'shillinq',
+			'You cannot regenerate the budget of this administration.',
+		)
 	}
 	return t(
 		'shillinq',

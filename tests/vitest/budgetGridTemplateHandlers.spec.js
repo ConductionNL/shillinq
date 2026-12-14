@@ -24,7 +24,9 @@ let slotMode = 'vnode'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => path }))
-vi.mock('../../src/api/administrationApi.js', () => ({ fetchAdministrationContext: vi.fn() }))
+vi.mock('../../src/api/administrationApi.js', () => ({
+	fetchAdministrationContext: vi.fn(),
+}))
 vi.mock('@nextcloud/vue', () => ({
 	// The page shell calls its default slot as a plain function, so the
 	// compiled slot takes its client branch and hands back the vnodes,
@@ -42,16 +44,35 @@ vi.mock('@nextcloud/vue', () => ({
 			ssrRenderVNode(push, h('main', vnodes), parent)
 		},
 	},
-	NcEmptyContent: { render() { return h('div') } },
-	NcLoadingIcon: { render() { return h('span') } },
+	NcEmptyContent: {
+		render() {
+			return h('div')
+		},
+	},
+	NcLoadingIcon: {
+		render() {
+			return h('span')
+		},
+	},
 }))
-const stub = (name) => ({ default: { name, render() { return h('div') } } })
+const stub = (name) => ({
+	default: {
+		name,
+		render() {
+			return h('div')
+		},
+	},
+})
 vi.mock('vue-material-design-icons/ChartLine.vue', () => stub('ChartLine'))
 vi.mock('vue-material-design-icons/ChevronDown.vue', () => stub('ChevronDown'))
 vi.mock('vue-material-design-icons/ChevronRight.vue', () => stub('ChevronRight'))
-vi.mock('../../src/components/budget-charts/BudgetTrendChart.vue', () => stub('BudgetTrendChart'))
+vi.mock('../../src/components/budget-charts/BudgetTrendChart.vue', () =>
+	stub('BudgetTrendChart'),
+)
 vi.mock('../../src/components/BudgetGridCell.vue', () => stub('BudgetGridCell'))
-vi.mock('../../src/components/BudgetLinesEditor.vue', () => stub('BudgetLinesEditor'))
+vi.mock('../../src/components/BudgetLinesEditor.vue', () =>
+	stub('BudgetLinesEditor'),
+)
 vi.mock('../../src/components/MultiYearBudget.vue', () => stub('MultiYearBudget'))
 
 const { default: BudgetGrid } = await import('../../src/views/BudgetGrid.vue')
@@ -70,10 +91,27 @@ const rows = [
 		hasChildren: true,
 		cells,
 		children: [
-			{ id: 'acc-1', kind: 'account', label: 'Sales', accountNumber: '8000', depth: 1, route: { name: 'GL' }, cells, children: [] },
+			{
+				id: 'acc-1',
+				kind: 'account',
+				label: 'Sales',
+				accountNumber: '8000',
+				depth: 1,
+				route: { name: 'GL' },
+				cells,
+				children: [],
+			},
 		],
 	},
-	{ id: 'lg-2', kind: 'ledgerGroup', label: 'Other', depth: 0, hasChildren: false, cells, children: [] },
+	{
+		id: 'lg-2',
+		kind: 'ledgerGroup',
+		label: 'Other',
+		depth: 0,
+		hasChildren: false,
+		cells,
+		children: [],
+	},
 ]
 
 let live = null
@@ -98,8 +136,13 @@ async function mountView(state = {}) {
 		methods: { loadGrid },
 	}
 	const app = createSSRApp(View)
-	app.config.globalProperties.t = (appId, text, params = {}) => text.replace(/\{(\w+)\}/g, (m, key) => params[key] ?? m)
-	app.component('router-link', { render() { return h('a', this.$slots.default?.()) } })
+	app.config.globalProperties.t = (appId, text, params = {}) =>
+		text.replace(/\{(\w+)\}/g, (m, key) => params[key] ?? m)
+	app.component('router-link', {
+		render() {
+			return h('a', this.$slots.default?.())
+		},
+	})
 	const html = await renderToString(app)
 	return { vm: live, vnodes: flatten(slotVnodes), html }
 }
@@ -184,10 +227,16 @@ describe('BudgetGrid template handlers', () => {
 	it('shows the loading icon while loading and the empty state without rows', async () => {
 		const loading = await mountView({ loading: true })
 		expect(byTestId(loading.vnodes, 'budget-grid-row')).toHaveLength(0)
-		expect(loading.vnodes.some((vnode) => vnode.props?.name === 'Loading budget grid')).toBe(true)
+		expect(
+			loading.vnodes.some(
+				(vnode) => vnode.props?.name === 'Loading budget grid',
+			),
+		).toBe(true)
 
 		const empty = await mountView({ loading: false, rows: [] })
-		expect(empty.vnodes.some((vnode) => vnode.props?.name === 'No ledger groups')).toBe(true)
+		expect(
+			empty.vnodes.some((vnode) => vnode.props?.name === 'No ledger groups'),
+		).toBe(true)
 	})
 
 	it('expands a ledger group from its toggle, and only groups with children get one', async () => {
@@ -201,7 +250,9 @@ describe('BudgetGrid template handlers', () => {
 		expect(vm.expandedIds.has('lg-1')).toBe(true)
 
 		const after = await rerender(vm)
-		expect(byTestId(after, 'budget-grid-expand-toggle')[0].props['aria-expanded']).toBe(true)
+		expect(
+			byTestId(after, 'budget-grid-expand-toggle')[0].props['aria-expanded'],
+		).toBe(true)
 		expect(byTestId(after, 'budget-grid-row')).toHaveLength(3)
 		expect(byTestId(after, 'budget-grid-account-link')).toHaveLength(1)
 	})
@@ -245,7 +296,9 @@ describe('BudgetGrid template handlers', () => {
 			errorMessage: 'Failed to load the budget grid.',
 		})
 
-		const footer = vnodes.filter((vnode) => vnode.props?.['data-row-kind'] === 'computed')
+		const footer = vnodes.filter(
+			(vnode) => vnode.props?.['data-row-kind'] === 'computed',
+		)
 		expect(footer).toHaveLength(1)
 		const alert = vnodes.find((vnode) => vnode.props?.role === 'alert')
 		expect(alert.children).toContain('Failed to load the budget grid.')
@@ -262,7 +315,9 @@ describe('BudgetGrid template handlers', () => {
 			computedRows: [{ code: 'result', label: 'Result', cells }],
 			errorMessage: 'Not logged in.',
 		})
-		expect(loaded.html.match(/data-testid="budget-grid-column-header"/g)).toHaveLength(2)
+		expect(
+			loaded.html.match(/data-testid="budget-grid-column-header"/g),
+		).toHaveLength(2)
 		expect(loaded.html).toMatch(/class="budget-grid__total-col"/)
 		expect(loaded.html.match(/data-testid="budget-grid-row"/g)).toHaveLength(4)
 		expect(loaded.html).toContain('data-row-kind="computed"')

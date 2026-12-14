@@ -67,13 +67,25 @@ describe('initDB upgrade', () => {
 			['store', 'inventoryStock', { keyPath: 'skuLocation' }],
 			['index', 'inventoryStock', 'sku', 'sku', { unique: false }],
 			['index', 'inventoryStock', 'location', 'location', { unique: false }],
-			['index', 'inventoryStock', 'lastModified', 'lastModified', { unique: false }],
+			[
+				'index',
+				'inventoryStock',
+				'lastModified',
+				'lastModified',
+				{ unique: false },
+			],
 			['store', 'inventoryItem', { keyPath: 'sku' }],
 			['index', 'inventoryItem', 'name', 'name', { unique: false }],
 			['store', 'location', { keyPath: 'code' }],
 			['store', 'pendingOps', { keyPath: 'id' }],
 			['index', 'pendingOps', 'synced', 'synced', { unique: false }],
-			['index', 'pendingOps', 'transactionId', 'transactionId', { unique: true }],
+			[
+				'index',
+				'pendingOps',
+				'transactionId',
+				'transactionId',
+				{ unique: true },
+			],
 		])
 	})
 
@@ -84,9 +96,24 @@ describe('initDB upgrade', () => {
 			['index', 'inventoryItem', 'name', 'name', { unique: false }],
 			['store', 'pendingOps', { keyPath: 'id' }],
 			['index', 'pendingOps', 'synced', 'synced', { unique: false }],
-			['index', 'pendingOps', 'transactionId', 'transactionId', { unique: true }],
+			[
+				'index',
+				'pendingOps',
+				'transactionId',
+				'transactionId',
+				{ unique: true },
+			],
 		])
-		expect((await upgrade(['inventoryStock', 'inventoryItem', 'location', 'pendingOps'])).calls).toEqual([])
+		expect(
+			(
+				await upgrade([
+					'inventoryStock',
+					'inventoryItem',
+					'location',
+					'pendingOps',
+				])
+			).calls,
+		).toEqual([])
 	})
 
 	it('rejects without IndexedDB', async () => {

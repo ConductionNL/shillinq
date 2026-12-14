@@ -24,9 +24,13 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() 
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			vars && key in vars ? String(vars[key]) : m,
+		),
 }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({
 	NcButton: {},
 	NcCheckboxRadioSwitch: {},
@@ -50,16 +54,28 @@ function instance(Comp, state = {}) {
 		vm[name] = method.bind(vm)
 	}
 	for (const [name, getter] of Object.entries(Comp.computed || {})) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			configurable: true,
+		})
 	}
 	Object.assign(vm, Comp.data ? Comp.data.call(vm) : {}, state)
 	return vm
 }
 
-const httpError = (message) => Object.assign(new Error('x'), { response: { data: { message } } })
+const httpError = (message) =>
+	Object.assign(new Error('x'), { response: { data: { message } } })
 
 beforeEach(() => {
-	for (const fn of [axios.get, axios.post, axios.put, axios.patch, showSuccess, showError, emit]) {
+	for (const fn of [
+		axios.get,
+		axios.post,
+		axios.put,
+		axios.patch,
+		showSuccess,
+		showError,
+		emit,
+	]) {
 		fn.mockReset()
 	}
 })
@@ -75,20 +91,50 @@ describe('AgreePaymentPlanModal', () => {
 	})
 
 	it('takes the id from the prop, else the route, else empty', () => {
-		expect(instance(AgreePaymentPlanModal, { objectId: 'c-1', $route: { params: { id: 'r' } } }).effectiveId).toBe('c-1')
-		expect(instance(AgreePaymentPlanModal, { $route: { params: { id: 'r-9' } } }).effectiveId).toBe('r-9')
+		expect(
+			instance(AgreePaymentPlanModal, {
+				objectId: 'c-1',
+				$route: { params: { id: 'r' } },
+			}).effectiveId,
+		).toBe('c-1')
+		expect(
+			instance(AgreePaymentPlanModal, { $route: { params: { id: 'r-9' } } })
+				.effectiveId,
+		).toBe('r-9')
 		expect(instance(AgreePaymentPlanModal).effectiveId).toBe('')
-		expect(instance(AgreePaymentPlanModal).frequencyOptions.map((o) => o.value)).toEqual(['monthly', 'weekly'])
+		expect(
+			instance(AgreePaymentPlanModal).frequencyOptions.map((o) => o.value),
+		).toEqual(['monthly', 'weekly'])
 	})
 
-	it('loads the customer\'s overdue invoices, oldest first, all selected', async () => {
+	it("loads the customer's overdue invoices, oldest first, all selected", async () => {
 		axios.get.mockResolvedValueOnce({
 			data: {
 				results: [
-					{ id: 'i-2', lifecycleState: 'overdue', dueDate: '2026-05-01', amountDue: 50 },
-					{ id: 'i-paid', lifecycleState: 'overdue', dueDate: '2026-01-01', amountDue: 0 },
-					{ id: 'i-1', lifecycleState: 'issued', dueDate: '2026-04-01', amountDue: 20 },
-					{ id: 'i-future', lifecycleState: 'issued', dueDate: '2026-07-01', amountDue: 20 },
+					{
+						id: 'i-2',
+						lifecycleState: 'overdue',
+						dueDate: '2026-05-01',
+						amountDue: 50,
+					},
+					{
+						id: 'i-paid',
+						lifecycleState: 'overdue',
+						dueDate: '2026-01-01',
+						amountDue: 0,
+					},
+					{
+						id: 'i-1',
+						lifecycleState: 'issued',
+						dueDate: '2026-04-01',
+						amountDue: 20,
+					},
+					{
+						id: 'i-future',
+						lifecycleState: 'issued',
+						dueDate: '2026-07-01',
+						amountDue: 20,
+					},
 				],
 			},
 		})
@@ -108,11 +154,23 @@ describe('AgreePaymentPlanModal', () => {
 	it('opened from an invoice, plans for its customer with only that invoice selected', async () => {
 		axios.get
 			.mockResolvedValueOnce({ data: { customerId: 77 } })
-			.mockResolvedValueOnce({ data: [{ id: 'inv-1', lifecycleState: 'overdue', amountDue: 5 }, { id: 'inv-2', lifecycleState: 'overdue', amountDue: 5 }] })
-		const vm = instance(AgreePaymentPlanModal, { from: 'invoice', objectId: 'inv-1' })
+			.mockResolvedValueOnce({
+				data: [
+					{ id: 'inv-1', lifecycleState: 'overdue', amountDue: 5 },
+					{ id: 'inv-2', lifecycleState: 'overdue', amountDue: 5 },
+				],
+			})
+		const vm = instance(AgreePaymentPlanModal, {
+			from: 'invoice',
+			objectId: 'inv-1',
+		})
 		await AgreePaymentPlanModal.mounted.call(vm)
-		expect(axios.get.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/shillinq/ARInvoice/inv-1')
-		expect(axios.get.mock.calls[1][1]).toEqual({ params: { customerId: '77', _limit: 500 } })
+		expect(axios.get.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/objects/shillinq/ARInvoice/inv-1',
+		)
+		expect(axios.get.mock.calls[1][1]).toEqual({
+			params: { customerId: '77', _limit: 500 },
+		})
 		expect(vm.customerId).toBe('77')
 		expect(vm.form.invoiceIds).toEqual(['inv-1'])
 	})
@@ -140,9 +198,15 @@ describe('AgreePaymentPlanModal', () => {
 		expect(vm.form.invoiceIds).toEqual(['b', 'c'])
 	})
 
-	it('draws up the schedule with the first selected invoice\'s administration', async () => {
-		const vm = instance(AgreePaymentPlanModal, { customerId: 'c-1', error: 'old' })
-		vm.invoices = [{ id: 'x', administrationId: 'adm-x' }, { id: 'y', administrationId: 'adm-y' }]
+	it("draws up the schedule with the first selected invoice's administration", async () => {
+		const vm = instance(AgreePaymentPlanModal, {
+			customerId: 'c-1',
+			error: 'old',
+		})
+		vm.invoices = [
+			{ id: 'x', administrationId: 'adm-x' },
+			{ id: 'y', administrationId: 'adm-y' },
+		]
 		vm.form.invoiceIds = ['y']
 		vm.form.firstDueDate = '2026-07-01'
 		vm.frequency = { value: 'weekly' }
@@ -173,17 +237,26 @@ describe('AgreePaymentPlanModal', () => {
 		const vm = instance(AgreePaymentPlanModal, { customerId: 'c-1' })
 		axios.post.mockRejectedValueOnce(new Error('boom'))
 		await vm.drawUp()
-		expect(axios.post.mock.calls[0][1]).toMatchObject({ frequency: 'monthly', administrationId: '' })
+		expect(axios.post.mock.calls[0][1]).toMatchObject({
+			frequency: 'monthly',
+			administrationId: '',
+		})
 		expect(vm.error).toBe('The schedule could not be drawn up.')
 		expect(vm.draft).toBe(null)
 		expect(vm.submitting).toBe(false)
 	})
 
 	it('activates the drawn-up plan, refreshes the page and closes with it', async () => {
-		const vm = instance(AgreePaymentPlanModal, { draft: { plan: { id: 'pp 1' } } })
-		axios.post.mockResolvedValueOnce({ data: { id: 'pp 1', planNumber: 'PP-7' } })
+		const vm = instance(AgreePaymentPlanModal, {
+			draft: { plan: { id: 'pp 1' } },
+		})
+		axios.post.mockResolvedValueOnce({
+			data: { id: 'pp 1', planNumber: 'PP-7' },
+		})
 		await vm.activate()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/payment-plans/pp%201/activate')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/payment-plans/pp%201/activate',
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Payment plan PP-7 is active.')
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(vm.emitted).toEqual([['close', { id: 'pp 1', planNumber: 'PP-7' }]])
@@ -191,7 +264,9 @@ describe('AgreePaymentPlanModal', () => {
 	})
 
 	it('keeps the dialog open when activation is refused, and closes empty', async () => {
-		const vm = instance(AgreePaymentPlanModal, { draft: { plan: { id: 'pp-1' } } })
+		const vm = instance(AgreePaymentPlanModal, {
+			draft: { plan: { id: 'pp-1' } },
+		})
 		axios.post.mockRejectedValueOnce(httpError('Plan already active'))
 		await vm.activate()
 		expect(vm.error).toBe('Plan already active')
@@ -207,11 +282,17 @@ describe('DownPaymentInvoiceModal', () => {
 	it('loads the customers and sales orders of the active administration', async () => {
 		axios.get
 			.mockResolvedValueOnce({ data: { activeAdministrationId: 42 } })
-			.mockResolvedValueOnce({ data: { results: [{ id: 'c-1', legalName: 'Acme' }] } })
-			.mockResolvedValueOnce({ data: { objects: [{ id: 'o-1', orderNumber: 'SO-1' }] } })
+			.mockResolvedValueOnce({
+				data: { results: [{ id: 'c-1', legalName: 'Acme' }] },
+			})
+			.mockResolvedValueOnce({
+				data: { objects: [{ id: 'o-1', orderNumber: 'SO-1' }] },
+			})
 		const vm = instance(DownPaymentInvoiceModal)
 		await DownPaymentInvoiceModal.mounted.call(vm)
-		expect(axios.get.mock.calls[0][0]).toBe('/index.php/apps/shillinq/api/administrations/context')
+		expect(axios.get.mock.calls[0][0]).toBe(
+			'/index.php/apps/shillinq/api/administrations/context',
+		)
 		expect(axios.get.mock.calls[1]).toEqual([
 			'/index.php/apps/openregister/api/objects/shillinq/CustomerMaster',
 			{ params: { administrationId: '42', _limit: 500 } },
@@ -269,17 +350,37 @@ describe('DownPaymentInvoiceModal', () => {
 			{ value: 'o-2', label: 'Second', shillinq: true },
 			{ value: 'o-3', label: 'o-3', shillinq: true },
 		])
-		expect(vm.typedOrder('  PO-9 ')).toEqual({ value: 'PO-9', label: 'PO-9', shillinq: false })
+		expect(vm.typedOrder('  PO-9 ')).toEqual({
+			value: 'PO-9',
+			label: 'PO-9',
+			shillinq: false,
+		})
 	})
 
 	it('allows a submit only with a customer, an order and a positive share', () => {
 		const ready = { customer: { value: 'c' }, order: { value: 'o' } }
-		expect(instance(DownPaymentInvoiceModal, { ...ready, value: '12,5' }).canSubmit).toBe(true)
-		expect(instance(DownPaymentInvoiceModal, { ...ready, value: '0' }).canSubmit).toBe(false)
-		expect(instance(DownPaymentInvoiceModal, { ...ready, value: 'abc' }).canSubmit).toBe(false)
-		expect(instance(DownPaymentInvoiceModal, { ...ready, value: '' }).canSubmit).toBe(false)
-		expect(instance(DownPaymentInvoiceModal, { order: { value: 'o' }, value: '10' }).canSubmit).toBe(false)
-		expect(instance(DownPaymentInvoiceModal, { customer: { value: 'c' }, value: '10' }).canSubmit).toBe(false)
+		expect(
+			instance(DownPaymentInvoiceModal, { ...ready, value: '12,5' }).canSubmit,
+		).toBe(true)
+		expect(
+			instance(DownPaymentInvoiceModal, { ...ready, value: '0' }).canSubmit,
+		).toBe(false)
+		expect(
+			instance(DownPaymentInvoiceModal, { ...ready, value: 'abc' }).canSubmit,
+		).toBe(false)
+		expect(
+			instance(DownPaymentInvoiceModal, { ...ready, value: '' }).canSubmit,
+		).toBe(false)
+		expect(
+			instance(DownPaymentInvoiceModal, { order: { value: 'o' }, value: '10' })
+				.canSubmit,
+		).toBe(false)
+		expect(
+			instance(DownPaymentInvoiceModal, {
+				customer: { value: 'c' },
+				value: '10',
+			}).canSubmit,
+		).toBe(false)
 	})
 
 	it('raises the down payment for a held order and closes with the invoice', async () => {
@@ -294,9 +395,16 @@ describe('DownPaymentInvoiceModal', () => {
 		await vm.submit()
 		const [url, body] = axios.post.mock.calls[0]
 		expect(url).toBe('/index.php/apps/shillinq/api/ar-invoices/down-payments')
-		expect(body).toMatchObject({ administrationId: 'adm', customerId: 'c-1', percentage: 30, invoiceDate: '2026-03-01' })
+		expect(body).toMatchObject({
+			administrationId: 'adm',
+			customerId: 'c-1',
+			percentage: 30,
+			invoiceDate: '2026-03-01',
+		})
 		expect(body).not.toHaveProperty('orderVatBreakdown')
-		expect(showSuccess).toHaveBeenCalledWith('Draft down-payment invoice DP-1 created')
+		expect(showSuccess).toHaveBeenCalledWith(
+			'Draft down-payment invoice DP-1 created',
+		)
 		expect(vm.emitted).toEqual([['close', { invoiceNumber: 'DP-1' }]])
 		expect(vm.submitting).toBe(false)
 	})
@@ -329,7 +437,14 @@ describe('RecurringInvoiceProfileModal', () => {
 
 	it('starts with a blank monthly draft-for-review form and one line', () => {
 		const vm = instance(RecurringInvoiceProfileModal)
-		expect(vm.form).toMatchObject({ frequency: 'monthly', interval: 1, invoiceDay: 1, startDate: '2026-03-10', issueMode: 'draft-for-review', currency: 'EUR' })
+		expect(vm.form).toMatchObject({
+			frequency: 'monthly',
+			interval: 1,
+			invoiceDay: 1,
+			startDate: '2026-03-10',
+			issueMode: 'draft-for-review',
+			currency: 'EUR',
+		})
 		expect(vm.form.lines).toHaveLength(1)
 		expect(vm.frequencyOption.value).toBe('monthly')
 		expect(vm.issueModeOption.value).toBe('draft-for-review')
@@ -381,19 +496,29 @@ describe('RecurringInvoiceProfileModal', () => {
 			{ description: 'Fee {month}/{year}', quantity: 1, unitPrice: 0 },
 		]
 		expect(vm.perPeriodNetAmount).toBe(25.01)
-		expect(vm.previewDescriptions).toEqual(['Hosting March 2026', 'Fee March/2026'])
+		expect(vm.previewDescriptions).toEqual([
+			'Hosting March 2026',
+			'Fee March/2026',
+		])
 		expect(vm.formatEuro(1234.5).replace(/\s/g, ' ')).toBe('€ 1.234,50')
 		expect(vm.formatEuro('x').replace(/\s/g, ' ')).toBe('€ 0,00')
 	})
 
 	it('resets the form when opened and loads the record being edited', async () => {
-		axios.get.mockResolvedValueOnce({ data: { object: { name: 'Hosting', lines: [] } } })
-		const vm = instance(RecurringInvoiceProfileModal, { recordId: 'rp-1', errors: ['old'] })
+		axios.get.mockResolvedValueOnce({
+			data: { object: { name: 'Hosting', lines: [] } },
+		})
+		const vm = instance(RecurringInvoiceProfileModal, {
+			recordId: 'rp-1',
+			errors: ['old'],
+		})
 		vm.form.name = 'stale'
 		RecurringInvoiceProfileModal.watch.open.call(vm, true)
 		expect(vm.errors).toEqual([])
 		await vi.waitFor(() => expect(vm.form.name).toBe('Hosting'))
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/RecurringInvoiceProfile/rp-1')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/RecurringInvoiceProfile/rp-1',
+		)
 		expect(vm.form.lines).toHaveLength(1)
 		expect(vm.form.frequency).toBe('monthly')
 
@@ -407,7 +532,9 @@ describe('RecurringInvoiceProfileModal', () => {
 	})
 
 	it('keeps the loaded lines and reports a failed load', async () => {
-		axios.get.mockResolvedValueOnce({ data: { name: 'Raw', lines: [{ description: 'L' }] } })
+		axios.get.mockResolvedValueOnce({
+			data: { name: 'Raw', lines: [{ description: 'L' }] },
+		})
 		const vm = instance(RecurringInvoiceProfileModal, { recordId: 'rp-1' })
 		await vm.fetchProfile()
 		expect(vm.form.name).toBe('Raw')
@@ -438,7 +565,9 @@ describe('RecurringInvoiceProfileModal', () => {
 	function fill(vm) {
 		vm.form.name = ' Hosting '
 		vm.form.customerReference = 'c-1'
-		vm.form.lines = [{ description: 'Hosting', quantity: 1, unitPrice: 10, vatCode: 21 }]
+		vm.form.lines = [
+			{ description: 'Hosting', quantity: 1, unitPrice: 10, vatCode: 21 },
+		]
 	}
 
 	it('creates a new profile and closes', async () => {
@@ -447,8 +576,14 @@ describe('RecurringInvoiceProfileModal', () => {
 		axios.post.mockResolvedValueOnce({ data: {} })
 		await vm.onSave()
 		const [url, body] = axios.post.mock.calls[0]
-		expect(url).toBe('/index.php/apps/openregister/api/objects/shillinq/RecurringInvoiceProfile')
-		expect(body).toMatchObject({ name: 'Hosting', customerReference: 'c-1', status: 'draft' })
+		expect(url).toBe(
+			'/index.php/apps/openregister/api/objects/shillinq/RecurringInvoiceProfile',
+		)
+		expect(body).toMatchObject({
+			name: 'Hosting',
+			customerReference: 'c-1',
+			status: 'draft',
+		})
 		expect(showSuccess).toHaveBeenCalledWith('Recurring profile created.')
 		expect(vm.emitted).toEqual([['saved'], ['close']])
 		expect(vm.saving).toBe(false)
@@ -459,14 +594,21 @@ describe('RecurringInvoiceProfileModal', () => {
 		fill(vm)
 		axios.put.mockResolvedValueOnce({ data: {} })
 		await vm.onSave()
-		expect(axios.put.mock.calls[0][0]).toBe('/index.php/apps/openregister/api/objects/shillinq/RecurringInvoiceProfile/rp-1')
+		expect(axios.put.mock.calls[0][0]).toBe(
+			'/index.php/apps/openregister/api/objects/shillinq/RecurringInvoiceProfile/rp-1',
+		)
 		expect(axios.post).not.toHaveBeenCalled()
 		expect(showSuccess).toHaveBeenCalledWith('Recurring profile updated.')
 	})
 
 	it('shows the server error, else the error message, else the fallback', async () => {
 		const cases = [
-			[Object.assign(new Error('m'), { response: { data: { error: 'Server says no' } } }), 'Server says no'],
+			[
+				Object.assign(new Error('m'), {
+					response: { data: { error: 'Server says no' } },
+				}),
+				'Server says no',
+			],
 			[new Error('Network down'), 'Network down'],
 			[{}, 'Failed to save recurring profile.'],
 		]

@@ -78,9 +78,10 @@ import { initializeStores } from './store/store.js'
  *
  * @spec openspec/changes/shillinq-manifest-tier4/tasks.md#2.2
  */
-const CnObjectSidebar = defineAsyncComponent(
-	() => import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js')
-		.then((m) => m.default),
+const CnObjectSidebar = defineAsyncComponent(() =>
+	import('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js').then(
+		(m) => m.default,
+	),
 )
 
 export default {

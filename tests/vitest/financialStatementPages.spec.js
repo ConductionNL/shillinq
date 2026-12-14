@@ -22,14 +22,17 @@ import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '..', '..')
 const read = (file) => fs.readFileSync(path.join(root, file), 'utf8')
-const fragment = JSON.parse(read('src/manifest.d/reporting-financial-statements.json'))
+const fragment = JSON.parse(
+	read('src/manifest.d/reporting-financial-statements.json'),
+)
 const manifest = JSON.parse(read('src/manifest.json'))
 const routes = read('appinfo/routes.php')
 const calculator = read('lib/Reporting/StatementCalculator.php')
 const comparison = read('lib/Reporting/ProfitLossComparison.php')
 const nl = JSON.parse(read('l10n/source/nl.json')).translations
 const page = (id) => fragment.pages.find((candidate) => candidate.id === id)
-const widget = (pageId, id) => page(pageId).config.widgets.find((candidate) => candidate.id === id)
+const widget = (pageId, id) =>
+	page(pageId).config.widgets.find((candidate) => candidate.id === id)
 
 /**
  * Every user-visible string of a page config.
@@ -43,7 +46,10 @@ function labels(node, found = new Set()) {
 		node.forEach((child) => labels(child, found))
 	} else if (node && typeof node === 'object') {
 		for (const [key, value] of Object.entries(node)) {
-			if (['label', 'title', 'description', 'emptyText'].includes(key) && typeof value === 'string') {
+			if (
+				['label', 'title', 'description', 'emptyText'].includes(key)
+				&& typeof value === 'string'
+			) {
 				found.add(value)
 			} else {
 				labels(value, found)
@@ -60,14 +66,18 @@ describe('profit and loss page (REQ-RFS-001)', () => {
 		expect(page(id).route).toBe('/reports/profit-and-loss')
 		expect(page(id).config.dateRange.enabled).toBe(true)
 		for (const entry of page(id).config.widgets) {
-			expect(entry.content.endpointSource.url).toBe('/apps/shillinq/api/statements/profit-and-loss')
+			expect(entry.content.endpointSource.url).toBe(
+				'/apps/shillinq/api/statements/profit-and-loss',
+			)
 			expect(entry.content.endpointSource.params).toEqual({
 				from: '@workspace.dateFrom?',
 				to: '@workspace.dateTo?',
 				compare: 'previous-period,previous-year',
 			})
 		}
-		expect(routes).toMatch(/'financialStatement#profitAndLoss', 'url' => '\/api\/statements\/profit-and-loss', 'verb' => 'GET'/)
+		expect(routes).toMatch(
+			/'financialStatement#profitAndLoss', 'url' => '\/api\/statements\/profit-and-loss', 'verb' => 'GET'/,
+		)
 	})
 
 	it('shows each account with the amount, both comparisons and their differences', () => {
@@ -88,12 +98,22 @@ describe('profit and loss page (REQ-RFS-001)', () => {
 		expect(comparison).toMatch(/'differences'\] = \$this->differences\(/)
 	})
 
-	it('shows the totals the comparison returns, with last year\'s result', () => {
-		expect(widget(id, 'profit-loss-revenue').content.valueField).toBe('totals.revenue.amounts.current')
-		expect(widget(id, 'profit-loss-expense').content.valueField).toBe('totals.expense.amounts.current')
-		expect(widget(id, 'profit-loss-result').content.valueField).toBe('totals.result.amounts.current')
-		expect(widget(id, 'profit-loss-result-last-year').content.valueField).toBe('totals.result.amounts.previous-year')
-		expect(comparison).toMatch(/return \['amounts' => \$amounts, 'differences' =>/)
+	it("shows the totals the comparison returns, with last year's result", () => {
+		expect(widget(id, 'profit-loss-revenue').content.valueField).toBe(
+			'totals.revenue.amounts.current',
+		)
+		expect(widget(id, 'profit-loss-expense').content.valueField).toBe(
+			'totals.expense.amounts.current',
+		)
+		expect(widget(id, 'profit-loss-result').content.valueField).toBe(
+			'totals.result.amounts.current',
+		)
+		expect(widget(id, 'profit-loss-result-last-year').content.valueField).toBe(
+			'totals.result.amounts.previous-year',
+		)
+		expect(comparison).toMatch(
+			/return \['amounts' => \$amounts, 'differences' =>/,
+		)
 	})
 })
 
@@ -103,17 +123,32 @@ describe('balance sheet page (REQ-RFS-002)', () => {
 	it('reads the balance sheet as of the end date of the chosen range', () => {
 		expect(page(id).route).toBe('/reports/balance-sheet')
 		for (const entry of page(id).config.widgets) {
-			expect(entry.content.endpointSource.url).toBe('/apps/shillinq/api/statements/balance-sheet')
-			expect(entry.content.endpointSource.params).toEqual({ asOf: '@workspace.dateTo?' })
+			expect(entry.content.endpointSource.url).toBe(
+				'/apps/shillinq/api/statements/balance-sheet',
+			)
+			expect(entry.content.endpointSource.params).toEqual({
+				asOf: '@workspace.dateTo?',
+			})
 		}
-		expect(routes).toMatch(/'financialStatement#balanceSheet', 'url' => '\/api\/statements\/balance-sheet', 'verb' => 'GET'/)
+		expect(routes).toMatch(
+			/'financialStatement#balanceSheet', 'url' => '\/api\/statements\/balance-sheet', 'verb' => 'GET'/,
+		)
 	})
 
 	it('lists assets, liabilities and equity, and shows both sides so they can be seen to balance', () => {
-		expect(['assets', 'liabilities', 'equity'].map((section) => widget(id, `balance-sheet-${section}-accounts`).content.endpointSource.responsePath))
-			.toEqual(['assets', 'liabilities', 'equity'])
-		expect(widget(id, 'balance-sheet-assets').content.valueField).toBe('totals.assets')
-		expect(widget(id, 'balance-sheet-liabilities-equity').content.valueField).toBe('totals.liabilitiesAndEquity')
+		expect(
+			['assets', 'liabilities', 'equity'].map(
+				(section) =>
+					widget(id, `balance-sheet-${section}-accounts`).content
+						.endpointSource.responsePath,
+			),
+		).toEqual(['assets', 'liabilities', 'equity'])
+		expect(widget(id, 'balance-sheet-assets').content.valueField).toBe(
+			'totals.assets',
+		)
+		expect(
+			widget(id, 'balance-sheet-liabilities-equity').content.valueField,
+		).toBe('totals.liabilitiesAndEquity')
 		expect(calculator).toMatch(/'liabilitiesAndEquity' => self::round\(/)
 		expect(calculator).toMatch(/'equity' => \$sections\['equity'\]/)
 	})
@@ -131,29 +166,51 @@ describe('every figure opens the lines behind it (REQ-RFS-003)', () => {
 	it('routes every account row of both statements to the lines page by its lines key', () => {
 		for (const [pageId, id] of tables) {
 			const table = widget(pageId, id)
-			expect([id, table.content.rowRoute, table.content.rowIdField]).toEqual([id, 'LedgerLinesForAccount', 'linesKey'])
+			expect([id, table.content.rowRoute, table.content.rowIdField]).toEqual([
+				id,
+				'LedgerLinesForAccount',
+				'linesKey',
+			])
 		}
-		expect(calculator).toMatch(/'linesKey' => self::accountLinesKey\(account: \$account/)
-		expect(comparison).toMatch(/\['linesKey'\] = StatementCalculator::accountLinesKey\(/)
+		expect(calculator).toMatch(
+			/'linesKey' => self::accountLinesKey\(account: \$account/,
+		)
+		expect(comparison).toMatch(
+			/\['linesKey'\] = StatementCalculator::accountLinesKey\(/,
+		)
 	})
 
-	it('has the lines page read the key from its own route and open each line\'s transaction', () => {
+	it("has the lines page read the key from its own route and open each line's transaction", () => {
 		const lines = page('LedgerLinesForAccount')
 		expect(lines.route).toBe('/ledger/lines/:id')
-		const table = lines.config.widgets.find((candidate) => candidate.id === 'ledger-lines')
+		const table = lines.config.widgets.find(
+			(candidate) => candidate.id === 'ledger-lines',
+		)
 		expect(table.content.endpointSource).toEqual({
 			url: '/apps/shillinq/api/statements/lines',
 			params: { key: '@route.id' },
 			responsePath: 'lines',
 		})
-		expect([table.content.rowRoute, table.content.rowIdField]).toEqual(['GeneralLedgerDetail', 'transactionId'])
-		const total = lines.config.widgets.find((candidate) => candidate.id === 'ledger-lines-total')
-		expect([total.content.endpointSource.params.key, total.content.valueField]).toEqual(['@route.id', 'total'])
-		expect(routes).toMatch(/'financialStatement#accountLines', 'url' => '\/api\/statements\/lines', 'verb' => 'GET'/)
+		expect([table.content.rowRoute, table.content.rowIdField]).toEqual([
+			'GeneralLedgerDetail',
+			'transactionId',
+		])
+		const total = lines.config.widgets.find(
+			(candidate) => candidate.id === 'ledger-lines-total',
+		)
+		expect([
+			total.content.endpointSource.params.key,
+			total.content.valueField,
+		]).toEqual(['@route.id', 'total'])
+		expect(routes).toMatch(
+			/'financialStatement#accountLines', 'url' => '\/api\/statements\/lines', 'verb' => 'GET'/,
+		)
 	})
 
 	it('routes the trial balance lines to the same page', () => {
-		const trialBalance = manifest.pages.find((candidate) => candidate.id === 'TrialBalanceLines')
+		const trialBalance = manifest.pages.find(
+			(candidate) => candidate.id === 'TrialBalanceLines',
+		)
 		expect(trialBalance.config.rowRoute).toBe('LedgerLinesForAccount')
 		expect(calculator).toMatch(/schema: 'TrialBalanceLine'/)
 	})
@@ -162,14 +219,19 @@ describe('every figure opens the lines behind it (REQ-RFS-003)', () => {
 describe('both pages', () => {
 	it('lay out every widget once, the lines page too', () => {
 		for (const entry of fragment.pages) {
-			expect(entry.config.layout.map((cell) => cell.widgetId).sort())
-				.toEqual(entry.config.widgets.map((candidate) => candidate.id).sort())
+			expect(entry.config.layout.map((cell) => cell.widgetId).sort()).toEqual(
+				entry.config.widgets.map((candidate) => candidate.id).sort(),
+			)
 		}
 	})
 
 	it('are opened from a card on the Reports page', () => {
-		const cards = manifest.pages.find((candidate) => candidate.id === 'Reports').config.cards
-		for (const id of ['FinancialStatementProfitLoss', 'FinancialStatementBalanceSheet']) {
+		const cards = manifest.pages.find((candidate) => candidate.id === 'Reports')
+			.config.cards
+		for (const id of [
+			'FinancialStatementProfitLoss',
+			'FinancialStatementBalanceSheet',
+		]) {
 			const card = cards.find((candidate) => candidate.id === id)
 			expect([card.route, card.category]).toEqual([id, 'financial'])
 			expect(nl[card.label]).toBeTruthy()

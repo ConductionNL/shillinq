@@ -16,7 +16,11 @@ import { generateUrl } from '@nextcloud/router'
  */
 export const MAX_OCCURRENCES = 366
 
-const FREQUENCIES = Object.freeze({ daily: 'DAILY', weekly: 'WEEKLY', monthly: 'MONTHLY' })
+const FREQUENCIES = Object.freeze({
+	daily: 'DAILY',
+	weekly: 'WEEKLY',
+	monthly: 'MONTHLY',
+})
 
 /**
  * The RRULE for a repeat choice, or '' when the choice is incomplete.
@@ -82,14 +86,22 @@ export function seriesProblem(form, translate) {
 	if (form.repeat.endType === 'count') {
 		const count = Math.trunc(Number(form.repeat.count))
 		if (!(count >= 2 && count <= MAX_OCCURRENCES)) {
-			return translate('shillinq', 'Repeat 2 to {max} times.', { max: MAX_OCCURRENCES })
+			return translate('shillinq', 'Repeat 2 to {max} times.', {
+				max: MAX_OCCURRENCES,
+			})
 		}
 	}
-	if (form.repeat.endType === 'until' && !(String(form.repeat.until || '') > form.startTime.slice(0, 10))) {
+	if (
+		form.repeat.endType === 'until'
+		&& !(String(form.repeat.until || '') > form.startTime.slice(0, 10))
+	) {
 		return translate('shillinq', 'The last date is after the first appointment.')
 	}
 	if (recurrenceRule(form.repeat) === '') {
-		return translate('shillinq', 'Choose how often the appointment repeats and when it ends.')
+		return translate(
+			'shillinq',
+			'Choose how often the appointment repeats and when it ends.',
+		)
 	}
 	return ''
 }
@@ -104,7 +116,12 @@ export function newSeriesId() {
 	if (globalThis.crypto?.randomUUID) {
 		return 'series-' + globalThis.crypto.randomUUID()
 	}
-	return 'series-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 10)
+	return (
+		'series-'
+		+ Date.now().toString(36)
+		+ '-'
+		+ Math.random().toString(36).slice(2, 10)
+	)
 }
 
 /**
@@ -140,7 +157,10 @@ export function seriesPayload(form, administrationId, seriesId) {
  * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/specs/bookings-recurring-series/spec.md#requirement-the-booking-form-offers-a-repeat-option-that-creates-the-series-req-brs-004
  */
 export async function createAppointmentSeries(payload) {
-	const response = await axios.post(generateUrl('/apps/shillinq/api/v1/appointment-series'), payload)
+	const response = await axios.post(
+		generateUrl('/apps/shillinq/api/v1/appointment-series'),
+		payload,
+	)
 	return response.data
 }
 
@@ -154,11 +174,18 @@ export async function createAppointmentSeries(payload) {
  * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.4
  */
 export async function loadOptions(schema, administrationId, idField) {
-	const response = await axios.get(generateUrl('/apps/openregister/api/objects/shillinq/' + schema), {
-		params: { administrationId, status: 'active', _limit: 200 },
-	})
+	const response = await axios.get(
+		generateUrl('/apps/openregister/api/objects/shillinq/' + schema),
+		{
+			params: { administrationId, status: 'active', _limit: 200 },
+		},
+	)
 	const rows = Array.isArray(response.data?.results) ? response.data.results : []
 	return rows
 		.filter((row) => row && row[idField])
-		.map((row) => ({ id: String(row[idField]), label: String(row.name || row[idField]), duration: Number(row.duration || 0) }))
+		.map((row) => ({
+			id: String(row[idField]),
+			label: String(row.name || row[idField]),
+			duration: Number(row.duration || 0),
+		}))
 }

@@ -69,7 +69,9 @@ function timelineByProgramme(rows) {
 		if (!grouped.has(code)) {
 			grouped.set(code, new Array(12).fill(0))
 		}
-		grouped.get(code)[timelineMonthIndex(row)] = centsToEuro(row.cumulativeSpendCents)
+		grouped.get(code)[timelineMonthIndex(row)] = centsToEuro(
+			row.cumulativeSpendCents,
+		)
 	}
 	return grouped
 }
@@ -178,7 +180,9 @@ export default {
 				.filter((programme) => programme.programmeCode)
 				.map((programme) => ({
 					name: seriesName(programme),
-					data: grouped.get(programme.programmeCode) || new Array(12).fill(0),
+					data:
+						grouped.get(programme.programmeCode)
+						|| new Array(12).fill(0),
 				}))
 		},
 

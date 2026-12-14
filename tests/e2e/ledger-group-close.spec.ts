@@ -64,9 +64,21 @@ const SUB = `${UNIQUE_PREFIX}-sub`
 const RELATION_ID = `${UNIQUE_PREFIX}-ic-sale`
 const PERIOD = '2026-10'
 const NEEDED = [
-	'Administration', 'AdministrationMembership', 'Account', 'GLTransaction', 'GLLine',
-	'IntercompanyRelation', 'IntercompanyTransaction', 'IntercompanyMatch', 'EliminationJournal',
-	'ConsolidationGroup', 'GroupEntity', 'ConsolidationPeriod', 'ConsolidatedBalance', 'ConsolidatedIncomeStatement', 'PeriodStatus',
+	'Administration',
+	'AdministrationMembership',
+	'Account',
+	'GLTransaction',
+	'GLLine',
+	'IntercompanyRelation',
+	'IntercompanyTransaction',
+	'IntercompanyMatch',
+	'EliminationJournal',
+	'ConsolidationGroup',
+	'GroupEntity',
+	'ConsolidationPeriod',
+	'ConsolidatedBalance',
+	'ConsolidatedIncomeStatement',
+	'PeriodStatus',
 ]
 
 /** One line of a booking: account, side and amount in EUR. */
@@ -77,7 +89,7 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	let fx: OrFixtures
 	let token = ''
 	/** Objects the server wrote on the test's behalf, removed in afterAll. */
-	const written: Array<{ schema: string, id: string }> = []
+	const written: Array<{ schema: string; id: string }> = []
 
 	/**
 	 * The CSRF token shillinq's own write routes need beside the session cookie.
@@ -99,14 +111,25 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	 * @param filters Field filters.
 	 * @return The objects.
 	 */
-	async function list(schema: string, filters: Record<string, string>): Promise<Array<Record<string, unknown>>> {
+	async function list(
+		schema: string,
+		filters: Record<string, string>,
+	): Promise<Array<Record<string, unknown>>> {
 		const query = new URLSearchParams({ ...filters, _limit: '50' })
-		const res = await api.get(`${OBJECTS}/${schema}?${query.toString()}`, { headers: { 'OCS-APIRequest': 'true' } })
+		const res = await api.get(`${OBJECTS}/${schema}?${query.toString()}`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(res.ok(), `list ${schema}: HTTP ${res.status()}`).toBeTruthy()
 		const body = await res.json()
-		const rows = (body.results ?? body.items ?? []) as Array<Record<string, unknown>>
+		const rows = (body.results ?? body.items ?? []) as Array<
+			Record<string, unknown>
+		>
 		// Keep only exact matches, whatever the list route does with an unknown filter.
-		return rows.filter((row) => Object.entries(filters).every(([field, value]) => String(row[field] ?? '') === value))
+		return rows.filter((row) =>
+			Object.entries(filters).every(
+				([field, value]) => String(row[field] ?? '') === value,
+			),
+		)
 	}
 
 	/**
@@ -116,7 +139,11 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	 * @return Its id.
 	 */
 	function idOf(row: Record<string, unknown>): string {
-		return String((row['@self'] as Record<string, unknown> | undefined)?.id ?? row.id ?? '')
+		return String(
+			(row['@self'] as Record<string, unknown> | undefined)?.id
+				?? row.id
+				?? '',
+		)
 	}
 
 	/**
@@ -128,7 +155,12 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	function track(schema: string, rows: Array<Record<string, unknown>>): void {
 		for (const row of rows) {
 			const id = idOf(row)
-			if (id !== '' && !written.some((entry) => entry.schema === schema && entry.id === id)) {
+			if (
+				id !== ''
+				&& !written.some(
+					(entry) => entry.schema === schema && entry.id === id,
+				)
+			) {
 				written.push({ schema, id })
 			}
 		}
@@ -143,13 +175,22 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	 * @param want   The wanted state.
 	 * @param action The transition that reaches it.
 	 */
-	async function reach(schema: string, id: string, field: string, want: string, action: string): Promise<void> {
+	async function reach(
+		schema: string,
+		id: string,
+		field: string,
+		want: string,
+		action: string,
+	): Promise<void> {
 		const stored = await fx.get(schema, id)
 		if (String(stored[field] ?? '') === want) {
 			return
 		}
 		const res = await fx.transition(id, action)
-		expect(res.ok(), `${schema} ${action}: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`${schema} ${action}: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 		expect(String((await fx.get(schema, id))[field] ?? '')).toBe(want)
 	}
 
@@ -159,7 +200,10 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	 * @param administrationId The administration.
 	 * @param accounts         Account number and type pairs.
 	 */
-	async function administration(administrationId: string, accounts: Array<[string, string]>): Promise<void> {
+	async function administration(
+		administrationId: string,
+		accounts: Array<[string, string]>,
+	): Promise<void> {
 		await fx.create('AdministrationMembership', {
 			userId: ADMIN_USER,
 			administrationId,
@@ -187,7 +231,10 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	 * @param administrationId The administration.
 	 * @param lines            The lines.
 	 */
-	async function booking(administrationId: string, lines: BookingLine[]): Promise<void> {
+	async function booking(
+		administrationId: string,
+		lines: BookingLine[],
+	): Promise<void> {
 		const { id: transactionId } = await fx.create('GLTransaction', {
 			transactionNumber: `${UNIQUE_PREFIX}-${administrationId.slice(-6)}`,
 			postingDate: `${PERIOD}-31`,
@@ -200,7 +247,15 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 		let lineNumber = 0
 		for (const [accountNumber, side, amount] of lines) {
 			lineNumber++
-			await fx.create('GLLine', { transactionId, periodId: PERIOD, lineNumber, accountNumber, side, amount, currency: 'EUR' })
+			await fx.create('GLLine', {
+				transactionId,
+				periodId: PERIOD,
+				lineNumber,
+				accountNumber,
+				side,
+				amount,
+				currency: 'EUR',
+			})
 		}
 	}
 
@@ -212,7 +267,12 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	 * @param groupId   The consolidation group.
 	 * @param glAccount The account it was booked on.
 	 */
-	async function intercompanySide(source: string, target: string, groupId: string, glAccount: string): Promise<void> {
+	async function intercompanySide(
+		source: string,
+		target: string,
+		groupId: string,
+		glAccount: string,
+	): Promise<void> {
 		await fx.create('IntercompanyTransaction', {
 			relationId: RELATION_ID,
 			sourceAdministrationId: source,
@@ -243,7 +303,10 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -255,15 +318,33 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 		await api?.dispose()
 	})
 
-	test('the soft close eliminates the EUR 12,000 sale and the consolidation shows EUR 688,000 total assets @spec REQ-ICE-011 @spec REQ-CONS-011', async ({ page }) => {
+	test('the soft close eliminates the EUR 12,000 sale and the consolidation shows EUR 688,000 total assets @spec REQ-ICE-011 @spec REQ-CONS-011', async ({
+		page,
+	}) => {
 		const missing = await fx.missingSchema(NEEDED)
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		// 1. The two administrations and their October books.
-		await administration(PARENT, [['0500', 'equity'], ['1000', 'assets'], ['1300', 'assets']])
-		await administration(SUB, [['0500', 'equity'], ['1000', 'assets'], ['1600', 'liabilities']])
-		await booking(PARENT, [['1000', 'debit', 488000], ['1300', 'debit', 12000], ['0500', 'credit', 500000]])
-		await booking(SUB, [['1000', 'debit', 200000], ['1600', 'credit', 12000], ['0500', 'credit', 188000]])
+		await administration(PARENT, [
+			['0500', 'equity'],
+			['1000', 'assets'],
+			['1300', 'assets'],
+		])
+		await administration(SUB, [
+			['0500', 'equity'],
+			['1000', 'assets'],
+			['1600', 'liabilities'],
+		])
+		await booking(PARENT, [
+			['1000', 'debit', 488000],
+			['1300', 'debit', 12000],
+			['0500', 'credit', 500000],
+		])
+		await booking(SUB, [
+			['1000', 'debit', 200000],
+			['1600', 'credit', 12000],
+			['0500', 'credit', 188000],
+		])
 
 		// The group: the parent and the subsidiary in full.
 		const { id: groupId } = await fx.create('ConsolidationGroup', {
@@ -313,21 +394,42 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 		await intercompanySide(SUB, PARENT, groupId, '1600')
 
 		// 3. The soft close of the parent for 2026-10 writes the elimination.
-		const closed = await api.post(`${APP}/api/v2/soft-close/${encodeURIComponent(PARENT)}/execute-now`, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
-			data: { periodId: PERIOD },
-		})
+		const closed = await api.post(
+			`${APP}/api/v2/soft-close/${encodeURIComponent(PARENT)}/execute-now`,
+			{
+				headers: {
+					requesttoken: await requestToken(),
+					'OCS-APIRequest': 'true',
+					'Content-Type': 'application/json',
+				},
+				data: { periodId: PERIOD },
+			},
+		)
 		const closeText = await closed.text()
-		track('PeriodStatus', await list('PeriodStatus', { administrationId: PARENT }))
-		track('IntercompanyMatch', await list('IntercompanyMatch', { relationId: RELATION_ID }))
-		const journals = await list('EliminationJournal', { eliminationId: `elim-match-${RELATION_ID}-${PERIOD}` })
+		track(
+			'PeriodStatus',
+			await list('PeriodStatus', { administrationId: PARENT }),
+		)
+		track(
+			'IntercompanyMatch',
+			await list('IntercompanyMatch', { relationId: RELATION_ID }),
+		)
+		const journals = await list('EliminationJournal', {
+			eliminationId: `elim-match-${RELATION_ID}-${PERIOD}`,
+		})
 		track('EliminationJournal', journals)
 		expect(closed.status(), closeText).toBe(200)
 		const report = JSON.parse(closeText).data
 		expect(report.status).toBe('completed')
-		expect(report.intercompanyMatches, 'the one relation of the parent is matched').toBe(1)
+		expect(
+			report.intercompanyMatches,
+			'the one relation of the parent is matched',
+		).toBe(1)
 
-		const [match] = await list('IntercompanyMatch', { relationId: RELATION_ID, periodId: PERIOD })
+		const [match] = await list('IntercompanyMatch', {
+			relationId: RELATION_ID,
+			periodId: PERIOD,
+		})
 		expect(match?.matchStatus).toBe('perfect-match')
 		expect(journals, 'one elimination entry for the pair').toHaveLength(1)
 		const journal = journals[0]
@@ -348,17 +450,36 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 			fiscalYearStartMonth: 1,
 			fiscalYearStartDay: 1,
 		})
-		const writeHeaders = { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
-		const context = await api.get(`${APP}/api/administrations/context`, { headers: { 'OCS-APIRequest': 'true' } })
-		const previousActive = String((await context.json())?.activeAdministrationId ?? '')
-		const switched = await api.post(`${APP}/api/administrations/switch`, { headers: writeHeaders, data: { administrationId: PARENT } })
+		const writeHeaders = {
+			requesttoken: await requestToken(),
+			'OCS-APIRequest': 'true',
+			'Content-Type': 'application/json',
+		}
+		const context = await api.get(`${APP}/api/administrations/context`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		const previousActive = String(
+			(await context.json())?.activeAdministrationId ?? '',
+		)
+		const switched = await api.post(`${APP}/api/administrations/switch`, {
+			headers: writeHeaders,
+			data: { administrationId: PARENT },
+		})
 		expect(switched.status(), await switched.text()).toBe(200)
 		try {
 			await page.goto(`${APP}/consolidation/eliminations`)
-			await expect(page.getByRole('row').filter({ hasText: `IC elimination ${RELATION_ID}` }).first()).toBeVisible({ timeout: 20_000 })
+			await expect(
+				page
+					.getByRole('row')
+					.filter({ hasText: `IC elimination ${RELATION_ID}` })
+					.first(),
+			).toBeVisible({ timeout: 20_000 })
 		} finally {
 			if (previousActive !== '') {
-				await api.post(`${APP}/api/administrations/switch`, { headers: writeHeaders, data: { administrationId: previousActive } })
+				await api.post(`${APP}/api/administrations/switch`, {
+					headers: writeHeaders,
+					data: { administrationId: previousActive },
+				})
 			}
 		}
 
@@ -370,13 +491,29 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 			executor: ADMIN_USER,
 			status: 'open',
 		})
-		await reach('ConsolidationPeriod', periodId, 'status', 'eliminationPhase', 'startElimination')
+		await reach(
+			'ConsolidationPeriod',
+			periodId,
+			'status',
+			'eliminationPhase',
+			'startElimination',
+		)
 		const run = await fx.transition(periodId, 'runConsolidation')
 		const runText = await run.text()
-		const balances = await list('ConsolidatedBalance', { consolidationPeriodId: periodId })
+		const balances = await list('ConsolidatedBalance', {
+			consolidationPeriodId: periodId,
+		})
 		track('ConsolidatedBalance', balances)
-		track('ConsolidatedIncomeStatement', await list('ConsolidatedIncomeStatement', { consolidationPeriodId: periodId }))
-		expect(run.ok(), `runConsolidation: HTTP ${run.status()} ${runText}`).toBeTruthy()
+		track(
+			'ConsolidatedIncomeStatement',
+			await list('ConsolidatedIncomeStatement', {
+				consolidationPeriodId: periodId,
+			}),
+		)
+		expect(
+			run.ok(),
+			`runConsolidation: HTTP ${run.status()} ${runText}`,
+		).toBeTruthy()
 
 		expect(balances, 'one consolidated balance for the period').toHaveLength(1)
 		const balance = balances[0]
@@ -386,13 +523,17 @@ test.describe('ledger-group-close: elimination in the soft close and the consoli
 		expect(money(Number(balance.totalLiabilities))).toBe(0)
 		expect(money(Number(balance.totalEquity))).toBe(688000)
 		const lines = (balance.lines ?? []) as Array<Record<string, unknown>>
-		const receivable = lines.find((line) => line.rapportageregelnummer === '1300')
+		const receivable = lines.find(
+			(line) => line.rapportageregelnummer === '1300',
+		)
 		expect(receivable, 'the receivable has a report line').toBeTruthy()
 		expect(money(Number(receivable?.preEliminationTotal))).toBe(12000)
 		expect(money(Number(receivable?.postEliminationTotal))).toBe(0)
 
 		await page.goto(`${APP}/consolidation/reports/${idOf(balance)}`)
-		await expect(page.getByText(/688[.,\s\u00a0]?000/).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(/688[.,\s\u00a0]?000/).first()).toBeVisible({
+			timeout: 20_000,
+		})
 	})
 
 	// SoftCloseJob runs SoftCloseSwingCheck (FluxService) after a completed

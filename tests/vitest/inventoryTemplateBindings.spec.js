@@ -26,14 +26,21 @@ vi.mock('../../src/store/modules/inventoryMobileScanner.js', () => ({
 	useInventoryMobileScannerStore: () => scanner.store,
 }))
 
-const { default: ReceiveOp } = await import('../../src/components/inventory/ReceiveOp.vue')
-const { default: TransferOp } = await import('../../src/components/inventory/TransferOp.vue')
+const { default: ReceiveOp } =
+	await import('../../src/components/inventory/ReceiveOp.vue')
+const { default: TransferOp } =
+	await import('../../src/components/inventory/TransferOp.vue')
 const { default: PickOp } = await import('../../src/components/inventory/PickOp.vue')
-const { default: CountOp } = await import('../../src/components/inventory/CountOp.vue')
-const { default: InventoryOperationForm } = await import('../../src/components/inventory/InventoryOperationForm.vue')
-const { default: InventoryLocationField } = await import('../../src/components/inventory/InventoryLocationField.vue')
-const { default: BarcodeScanner } = await import('../../src/components/inventory/BarcodeScanner.vue')
-const { default: SyncStatusBadge } = await import('../../src/components/inventory/SyncStatusBadge.vue')
+const { default: CountOp } =
+	await import('../../src/components/inventory/CountOp.vue')
+const { default: InventoryOperationForm } =
+	await import('../../src/components/inventory/InventoryOperationForm.vue')
+const { default: InventoryLocationField } =
+	await import('../../src/components/inventory/InventoryLocationField.vue')
+const { default: BarcodeScanner } =
+	await import('../../src/components/inventory/BarcodeScanner.vue')
+const { default: SyncStatusBadge } =
+	await import('../../src/components/inventory/SyncStatusBadge.vue')
 
 const LOCATIONS = [
 	{ code: 'A', name: 'Aisle A' },
@@ -48,9 +55,19 @@ const render = renderWithStandIns
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) => html.replace(/<!--[^>]*-->/g, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+const text = (html) =>
+	html
+		.replace(/<!--[^>]*-->/g, '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
 
-const OP_CHILDREN = ['InventoryOperationForm', 'InventoryLocationField', 'InventorySkuField', 'InventoryQuantityField']
+const OP_CHILDREN = [
+	'InventoryOperationForm',
+	'InventoryLocationField',
+	'InventorySkuField',
+	'InventoryQuantityField',
+]
 
 afterEach(() => {
 	scanner.store = null
@@ -62,22 +79,25 @@ describe('warehouse operations bind their fields to their own state', () => {
 		['ReceiveOp', ReceiveOp],
 		['PickOp', PickOp],
 		['CountOp', CountOp],
-	])('%s writes the chosen location, the typed SKU and a scan request back', async (_name, component) => {
-		scanner.store = { db: null, locations: LOCATIONS }
-		const { vm, seen } = await render(component, { record: OP_CHILDREN })
+	])(
+		'%s writes the chosen location, the typed SKU and a scan request back',
+		async (_name, component) => {
+			scanner.store = { db: null, locations: LOCATIONS }
+			const { vm, seen } = await render(component, { record: OP_CHILDREN })
 
-		const [location] = seen.InventoryLocationField
-		expect(location.locations).toBe(LOCATIONS)
-		location['onUpdate:modelValue']('B')
-		expect(vm.location).toBe('B')
+			const [location] = seen.InventoryLocationField
+			expect(location.locations).toBe(LOCATIONS)
+			location['onUpdate:modelValue']('B')
+			expect(vm.location).toBe('B')
 
-		const [sku] = seen.InventorySkuField
-		sku['onUpdate:modelValue']('SKU-9')
-		expect(vm.sku).toBe('SKU-9')
-		expect(vm.scanning).toBe(false)
-		sku.onScan()
-		expect(vm.scanning).toBe(true)
-	})
+			const [sku] = seen.InventorySkuField
+			sku['onUpdate:modelValue']('SKU-9')
+			expect(vm.sku).toBe('SKU-9')
+			expect(vm.scanning).toBe(false)
+			sku.onScan()
+			expect(vm.scanning).toBe(true)
+		},
+	)
 
 	it.each([
 		['ReceiveOp', ReceiveOp],
@@ -121,11 +141,18 @@ describe('warehouse operations bind their fields to their own state', () => {
 })
 
 describe('InventoryOperationForm', () => {
-	it('relays the scanner\'s scan value and cancel as its own events', async () => {
+	it("relays the scanner's scan value and cancel as its own events", async () => {
 		const onScan = vi.fn()
 		const onCancel = vi.fn()
 		const { seen } = await render(InventoryOperationForm, {
-			props: { title: 'Receive', submitLabel: 'Go', scanning: true, fallbackToManual: true, onScan, onCancel },
+			props: {
+				title: 'Receive',
+				submitLabel: 'Go',
+				scanning: true,
+				fallbackToManual: true,
+				onScan,
+				onCancel,
+			},
 			record: ['BarcodeScanner'],
 		})
 
@@ -150,7 +177,11 @@ describe('InventoryOperationForm', () => {
 describe('InventoryLocationField', () => {
 	it('offers only the empty option when no locations are passed', async () => {
 		const { html } = await render(InventoryLocationField, {
-			props: { label: 'Location', selectLabel: 'Pick one', placeholder: 'Select' },
+			props: {
+				label: 'Location',
+				selectLabel: 'Pick one',
+				placeholder: 'Select',
+			},
 		})
 		expect(html.match(/<option/g)).toHaveLength(1)
 		expect(text(html)).toBe('Location Select')
@@ -159,16 +190,22 @@ describe('InventoryLocationField', () => {
 
 describe('BarcodeScanner', () => {
 	it('shows the camera error instead of a viewport', async () => {
-		const { html } = await render(BarcodeScanner, { data: { cameraError: 'Camera unavailable; use manual entry.' } })
+		const { html } = await render(BarcodeScanner, {
+			data: { cameraError: 'Camera unavailable; use manual entry.' },
+		})
 		expect(html).toContain('role="status"')
 		expect(text(html)).toContain('Camera unavailable; use manual entry.')
 		expect(html).not.toContain('<video')
 	})
 
 	it('shows the live viewport and its hint once the camera is ready', async () => {
-		const { html } = await render(BarcodeScanner, { data: { cameraReady: true } })
+		const { html } = await render(BarcodeScanner, {
+			data: { cameraReady: true },
+		})
 		expect(html).toContain('<video')
-		expect(html).toContain('aria-label="Live camera preview for barcode scanning"')
+		expect(html).toContain(
+			'aria-label="Live camera preview for barcode scanning"',
+		)
 		expect(text(html)).toContain('Point the camera at the barcode')
 		expect(html).not.toContain('barcode-scanner__error')
 	})

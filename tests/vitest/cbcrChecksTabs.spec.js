@@ -21,9 +21,17 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const root = path.resolve(__dirname, '../..')
-const fragment = JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.d/tax-cbcr-and-pillar2-returns.json'), 'utf8'))
+const fragment = JSON.parse(
+	fs.readFileSync(
+		path.join(root, 'src/manifest.d/tax-cbcr-and-pillar2-returns.json'),
+		'utf8',
+	),
+)
 const routes = fs.readFileSync(path.join(root, 'appinfo/routes.php'), 'utf8')
-const controller = fs.readFileSync(path.join(root, 'lib/Controller/CbcrController.php'), 'utf8')
+const controller = fs.readFileSync(
+	path.join(root, 'lib/Controller/CbcrController.php'),
+	'utf8',
+)
 
 /**
  * The sidebar tab of a detail page.
@@ -34,7 +42,9 @@ const controller = fs.readFileSync(path.join(root, 'lib/Controller/CbcrControlle
  */
 function tab(pageId, tabId) {
 	const page = fragment.pages.find((entry) => entry.id === pageId)
-	return (page?.config?.sidebarProps?.tabs ?? []).find((entry) => entry.id === tabId)
+	return (page?.config?.sidebarProps?.tabs ?? []).find(
+		(entry) => entry.id === tabId,
+	)
 }
 
 /**
@@ -44,21 +54,29 @@ function tab(pageId, tabId) {
  * @return {boolean}
  */
 function declared(url) {
-	const pattern = url.replace('/apps/shillinq', '').replace('@objectId', '{returnId}')
+	const pattern = url
+		.replace('/apps/shillinq', '')
+		.replace('@objectId', '{returnId}')
 	return routes.includes(`'url' => '${pattern}', 'verb' => 'GET'`)
 }
 
 describe('Checks tabs of the CbC report and the minimum tax return', () => {
 	it.each([
 		['CbcrReturnDetail', '/apps/shillinq/api/cbcr/returns/@objectId/checks'],
-		['GlobeInformationReturnDetail', '/apps/shillinq/api/cbcr/minimum-tax-returns/@objectId/checks'],
+		[
+			'GlobeInformationReturnDetail',
+			'/apps/shillinq/api/cbcr/minimum-tax-returns/@objectId/checks',
+		],
 	])('%s reads its checks from a declared route', (pageId, url) => {
 		const checks = tab(pageId, 'checks')
 		expect(checks).toBeDefined()
 
 		const widget = checks.widgets[0]
 		expect(widget.type).toBe('record-list')
-		expect(widget.content.endpointSource).toEqual({ url, responsePath: 'checks' })
+		expect(widget.content.endpointSource).toEqual({
+			url,
+			responsePath: 'checks',
+		})
 		expect(declared(url)).toBe(true)
 	})
 
@@ -76,7 +94,10 @@ describe('Checks tabs of the CbC report and the minimum tax return', () => {
 	})
 
 	it('labels a passed check before a blocking one, so a passed blocking check reads Passed', () => {
-		const labels = tab('GlobeInformationReturnDetail', 'checks').widgets[0].content.pill.cases.map((entry) => entry.label)
+		const labels = tab(
+			'GlobeInformationReturnDetail',
+			'checks',
+		).widgets[0].content.pill.cases.map((entry) => entry.label)
 		expect(labels).toEqual(['Passed', 'Blocking'])
 	})
 })
@@ -94,6 +115,11 @@ describe('Reconciliation tab of the CbC report', () => {
 
 	it('orders the tabs Reconciliation, Checks, Files, Audit trail', () => {
 		const page = fragment.pages.find((entry) => entry.id === 'CbcrReturnDetail')
-		expect(page.config.sidebarProps.tabs.map((entry) => entry.id)).toEqual(['reconciliation', 'checks', 'files', 'audit'])
+		expect(page.config.sidebarProps.tabs.map((entry) => entry.id)).toEqual([
+			'reconciliation',
+			'checks',
+			'files',
+			'audit',
+		])
 	})
 })

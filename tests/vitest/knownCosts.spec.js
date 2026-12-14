@@ -26,12 +26,18 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } })
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			vars && key in vars ? String(vars[key]) : m,
+		),
 	translatePlural: (app, one, many) => many,
 }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
-vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn(() => 'dialog') }))
+vi.mock('@nextcloud/vue/functions/dialog', () => ({
+	spawnDialog: vi.fn(() => 'dialog'),
+}))
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..')
 
@@ -49,15 +55,24 @@ function instance() {
 		vm[name] = method.bind(vm)
 	}
 	for (const [name, getter] of Object.entries(Comp.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			configurable: true,
+		})
 	}
 	Object.assign(vm, Comp.data.call(vm))
 	return vm
 }
 
-const httpError = (status) => Object.assign(new Error('x'), { response: { status, data: {} } })
+const httpError = (status) =>
+	Object.assign(new Error('x'), { response: { status, data: {} } })
 
-const RESULT = { created: 2, updated: 1, overridden: 1, skippedFiscalYears: [2025, 2027] }
+const RESULT = {
+	created: 2,
+	updated: 1,
+	overridden: 1,
+	skippedFiscalYears: [2025, 2027],
+}
 
 beforeEach(() => {
 	axios.post.mockReset()
@@ -73,7 +88,10 @@ describe('regenerateKnownCosts', () => {
 
 		expect(axios.post.mock.calls).toEqual([
 			['/index.php/apps/shillinq/api/v1/budgets/known-costs/regenerate', {}],
-			['/index.php/apps/shillinq/api/v1/budgets/known-costs/regenerate', { administrationId: 'adm-2' }],
+			[
+				'/index.php/apps/shillinq/api/v1/budgets/known-costs/regenerate',
+				{ administrationId: 'adm-2' },
+			],
 		])
 	})
 })
@@ -88,9 +106,14 @@ describe('summaryLines', () => {
 	})
 
 	it('leaves out the lines with nothing to say', () => {
-		expect(summaryLines({ created: 0, updated: 0, overridden: 0, skippedFiscalYears: [] })).toEqual([
-			'Budget lines created: 0. Updated: 0.',
-		])
+		expect(
+			summaryLines({
+				created: 0,
+				updated: 0,
+				overridden: 0,
+				skippedFiscalYears: [],
+			}),
+		).toEqual(['Budget lines created: 0. Updated: 0.'])
 		expect(summaryLines({})).toEqual(['Budget lines created: 0. Updated: 0.'])
 	})
 })
@@ -101,8 +124,12 @@ describe('regenerateErrorText', () => {
 		expect(regenerateErrorText(httpError(401))).toBe(refused)
 		expect(regenerateErrorText(httpError(403))).toBe(refused)
 		expect(regenerateErrorText(httpError(404))).toBe(refused)
-		expect(regenerateErrorText(httpError(500))).toMatch(/could not be regenerated/)
-		expect(regenerateErrorText(new Error('offline'))).toMatch(/could not be regenerated/)
+		expect(regenerateErrorText(httpError(500))).toMatch(
+			/could not be regenerated/,
+		)
+		expect(regenerateErrorText(new Error('offline'))).toMatch(
+			/could not be regenerated/,
+		)
 	})
 })
 
@@ -113,17 +140,25 @@ describe('the Regenerate known costs action', () => {
 		// Imported for real the registry pulls in every dialog of the app, so
 		// its source is read: imported once and listed in the frozen map.
 		const registry = readFileSync(join(ROOT, 'src/manifestActions.js'), 'utf8')
-		expect(registry).toContain("import { openRegenerateKnownCosts } from './utils/knownCostActions.js'")
+		expect(registry).toContain(
+			"import { openRegenerateKnownCosts } from './utils/knownCostActions.js'",
+		)
 		expect(registry).toMatch(/\n\topenRegenerateKnownCosts,\n/)
 	})
 
 	it('is a header action of the Derivations index page', () => {
 		const fragment = JSON.parse(
-			readFileSync(join(ROOT, 'src/manifest.d/budget-known-costs.json'), 'utf8'),
+			readFileSync(
+				join(ROOT, 'src/manifest.d/budget-known-costs.json'),
+				'utf8',
+			),
 		)
 		const page = fragment.pages.find((p) => p.id === 'BudgetLineDerivations')
 		expect(page.config.headerActions).toContainEqual(
-			expect.objectContaining({ id: 'regenerate-known-costs', handler: 'openRegenerateKnownCosts' }),
+			expect.objectContaining({
+				id: 'regenerate-known-costs',
+				handler: 'openRegenerateKnownCosts',
+			}),
 		)
 	})
 })
@@ -150,7 +185,9 @@ describe('RegenerateKnownCostsModal', () => {
 
 		expect(vm.result).toBeNull()
 		expect(vm.lines).toEqual([])
-		expect(vm.error).toBe('You cannot regenerate the budget of this administration.')
+		expect(vm.error).toBe(
+			'You cannot regenerate the budget of this administration.',
+		)
 		vm.close()
 		expect(vm.emitted).toEqual([['close', null]])
 	})

@@ -79,7 +79,7 @@ interface AdministrationContext {
  * @param object The object.
  * @return Its id.
  */
-function idOf(object: { id?: string, '@self'?: { id?: string } }): string {
+function idOf(object: { id?: string; '@self'?: { id?: string } }): string {
 	return String(object.id ?? object['@self']?.id ?? '')
 }
 
@@ -90,11 +90,15 @@ function idOf(object: { id?: string, '@self'?: { id?: string } }): string {
  * @return Its id, or '' without one.
  */
 async function activeAdministration(request: APIRequestContext): Promise<string> {
-	const res = await request.get(`${API}/administrations/context`, { headers: HEADERS })
+	const res = await request.get(`${API}/administrations/context`, {
+		headers: HEADERS,
+	})
 	if (!res.ok()) {
 		return ''
 	}
-	return String(((await res.json()) as AdministrationContext).activeAdministrationId ?? '')
+	return String(
+		((await res.json()) as AdministrationContext).activeAdministrationId ?? '',
+	)
 }
 
 /**
@@ -104,13 +108,24 @@ async function activeAdministration(request: APIRequestContext): Promise<string>
  * @param administrationId The administration.
  * @return The transactions with a seal sequence.
  */
-async function sealedChain(request: APIRequestContext, administrationId: string): Promise<GLTransaction[]> {
+async function sealedChain(
+	request: APIRequestContext,
+	administrationId: string,
+): Promise<GLTransaction[]> {
 	const all: GLTransaction[] = []
 	for (let page = 1; page <= 50; page++) {
-		const query = new URLSearchParams({ administrationId, _limit: '200', _page: String(page) })
-		const res = await request.get(`${OBJECTS}/GLTransaction?${query.toString()}`, { headers: HEADERS })
+		const query = new URLSearchParams({
+			administrationId,
+			_limit: '200',
+			_page: String(page),
+		})
+		const res = await request.get(
+			`${OBJECTS}/GLTransaction?${query.toString()}`,
+			{ headers: HEADERS },
+		)
 		expect(res.ok(), await res.text()).toBe(true)
-		const rows = ((await res.json()) as { results?: GLTransaction[] }).results ?? []
+		const rows =
+			((await res.json()) as { results?: GLTransaction[] }).results ?? []
 		all.push(...rows)
 		if (rows.length < 200) {
 			break
@@ -128,8 +143,14 @@ async function sealedChain(request: APIRequestContext, administrationId: string)
  * @param administrationId The administration.
  * @return The answer.
  */
-async function sealCheck(request: APIRequestContext, administrationId: string): Promise<SealCheck> {
-	const res = await request.get(`${API}/v1/ledger/seal-check?administrationId=${encodeURIComponent(administrationId)}`, { headers: HEADERS })
+async function sealCheck(
+	request: APIRequestContext,
+	administrationId: string,
+): Promise<SealCheck> {
+	const res = await request.get(
+		`${API}/v1/ledger/seal-check?administrationId=${encodeURIComponent(administrationId)}`,
+		{ headers: HEADERS },
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	return (await res.json()) as SealCheck
 }
@@ -143,7 +164,9 @@ async function dismissOverlays(page: Page): Promise<void> {
 }
 
 test.describe('ledger-sealed-entries: the seal chain', () => {
-	test('every sealed transaction chains onto the one before it @spec REQ-LSE-001', async ({ request }) => {
+	test('every sealed transaction chains onto the one before it @spec REQ-LSE-001', async ({
+		request,
+	}) => {
 		const administrationId = await activeAdministration(request)
 		test.skip(administrationId === '', 'the caller has no active administration')
 		const chain = await sealedChain(request, administrationId)
@@ -152,11 +175,25 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 		let previous = GENESIS
 		chain.forEach((transaction, index) => {
 			const label = transaction.transactionNumber || idOf(transaction)
-			expect(transaction.sealSequence, `${label}: no gap or repeat in the sequence`).toBe(index + 1)
-			expect(['posted', 'reversed'], `${label}: only a posted transaction is sealed`).toContain(transaction.state)
-			expect(transaction.sealHash ?? '', `${label}: a SHA-256 seal`).toMatch(/^[0-9a-f]{64}$/)
-			expect(transaction.previousSealHash, `${label}: chained onto its predecessor`).toBe(previous)
-			expect(Number.isNaN(Date.parse(String(transaction.sealedAt))), `${label}: sealedAt is a time`).toBe(false)
+			expect(
+				transaction.sealSequence,
+				`${label}: no gap or repeat in the sequence`,
+			).toBe(index + 1)
+			expect(
+				['posted', 'reversed'],
+				`${label}: only a posted transaction is sealed`,
+			).toContain(transaction.state)
+			expect(transaction.sealHash ?? '', `${label}: a SHA-256 seal`).toMatch(
+				/^[0-9a-f]{64}$/,
+			)
+			expect(
+				transaction.previousSealHash,
+				`${label}: chained onto its predecessor`,
+			).toBe(previous)
+			expect(
+				Number.isNaN(Date.parse(String(transaction.sealedAt))),
+				`${label}: sealedAt is a time`,
+			).toBe(false)
 			previous = String(transaction.sealHash)
 		})
 	})
@@ -165,13 +202,17 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 		// Missing: GeneralLedgerDetail's Details widget (src/manifest.d/ledger-booking-rules.json) does not include sealSequence or sealHash.
 	})
 
-	test('the seal check answers over the sealed transactions @spec REQ-LSE-002', async ({ request }) => {
+	test('the seal check answers over the sealed transactions @spec REQ-LSE-002', async ({
+		request,
+	}) => {
 		const administrationId = await activeAdministration(request)
 		test.skip(administrationId === '', 'the caller has no active administration')
 		const chain = await sealedChain(request, administrationId)
 		const result = await sealCheck(request, administrationId)
 
-		expect(result.entries, 'the check walks every sealed transaction').toBe(chain.length)
+		expect(result.entries, 'the check walks every sealed transaction').toBe(
+			chain.length,
+		)
 		expect(result.message.trim()).not.toBe('')
 		if (result.intact) {
 			expect(result.transactionNumber).toBeNull()
@@ -180,18 +221,30 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 			expect(result.message).toContain(String(result.entries))
 		} else {
 			expect(['content', 'link', 'sequence']).toContain(result.reason)
-			expect(chain.map(idOf), 'the break is a sealed transaction').toContain(result.transactionId)
+			expect(chain.map(idOf), 'the break is a sealed transaction').toContain(
+				result.transactionId,
+			)
 		}
 	})
 
-	test('the seal check refuses an anonymous caller @spec REQ-LSE-002', async ({ playwright }) => {
-		const anonymous = await playwright.request.newContext({ baseURL: resolveBaseURL() })
-		const res = await anonymous.get(`${API}/v1/ledger/seal-check?administrationId=any`, { headers: HEADERS })
+	test('the seal check refuses an anonymous caller @spec REQ-LSE-002', async ({
+		playwright,
+	}) => {
+		const anonymous = await playwright.request.newContext({
+			baseURL: resolveBaseURL(),
+		})
+		const res = await anonymous.get(
+			`${API}/v1/ledger/seal-check?administrationId=any`,
+			{ headers: HEADERS },
+		)
 		expect(res.status()).not.toBe(200)
 		await anonymous.dispose()
 	})
 
-	test('Check ledger seal on the general ledger page shows the result @spec REQ-LSE-002', async ({ page, request }) => {
+	test('Check ledger seal on the general ledger page shows the result @spec REQ-LSE-002', async ({
+		page,
+		request,
+	}) => {
 		const administrationId = await activeAdministration(request)
 		test.skip(administrationId === '', 'the caller has no active administration')
 		const result = await sealCheck(request, administrationId)
@@ -200,11 +253,22 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
 		// A header action of an index page sits in its Actions menu.
-		await page.getByTestId('cn-actions').getByRole('button', { name: 'Actions' }).click({ timeout: 20_000 })
-		await page.getByRole('menuitem', { name: /^(Check ledger seal|Grootboekzegel controleren)$/i }).click()
+		await page
+			.getByTestId('cn-actions')
+			.getByRole('button', { name: 'Actions' })
+			.click({ timeout: 20_000 })
+		await page
+			.getByRole('menuitem', {
+				name: /^(Check ledger seal|Grootboekzegel controleren)$/i,
+			})
+			.click()
 		const dialog = page.locator('[data-testid="ledger-seal-modal"]')
 		await expect(dialog).toBeVisible()
-		const outcome = page.locator(result.intact ? '[data-testid="ledger-seal-intact"]' : '[data-testid="ledger-seal-broken"]')
+		const outcome = page.locator(
+			result.intact
+				? '[data-testid="ledger-seal-intact"]'
+				: '[data-testid="ledger-seal-broken"]',
+		)
 		await expect(outcome).toBeVisible({ timeout: 30_000 })
 		await expect(outcome).toHaveText(result.message)
 	})
@@ -213,11 +277,15 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 		// Missing: a browser cannot change a stored line past OpenRegister; LedgerSealServiceTest tampers with the fixture instead.
 	})
 
-	test('a reversed transaction is never the first break @spec REQ-LSE-003', async ({ request }) => {
+	test('a reversed transaction is never the first break @spec REQ-LSE-003', async ({
+		request,
+	}) => {
 		const administrationId = await activeAdministration(request)
 		test.skip(administrationId === '', 'the caller has no active administration')
 		const chain = await sealedChain(request, administrationId)
-		const reversals = chain.filter((transaction) => Boolean(transaction.reversesTransactionId))
+		const reversals = chain.filter((transaction) =>
+			Boolean(transaction.reversesTransactionId),
+		)
 		test.skip(reversals.length === 0, 'the chain holds no reversal')
 
 		const involved = new Set<string>()
@@ -228,7 +296,10 @@ test.describe('ledger-sealed-entries: the seal chain', () => {
 
 		const result = await sealCheck(request, administrationId)
 		if (!result.intact) {
-			expect(involved.has(String(result.transactionId)), `the break at ${result.transactionNumber} is not a reversal pair`).toBe(false)
+			expect(
+				involved.has(String(result.transactionId)),
+				`the break at ${result.transactionNumber} is not a reversal pair`,
+			).toBe(false)
 		}
 	})
 })

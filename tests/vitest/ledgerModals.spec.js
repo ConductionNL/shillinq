@@ -27,11 +27,24 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => {
 	const translate = (app, text, vars) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m))
-	return { translate, translatePlural: (app, one, many, count, vars) => translate(app, count === 1 ? one : many, vars) }
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			vars && key in vars ? String(vars[key]) : m,
+		)
+	return {
+		translate,
+		translatePlural: (app, one, many, count, vars) =>
+			translate(app, count === 1 ? one : many, vars),
+	}
 })
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {}, NcTextField: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	CnDialog: {},
+	NcSelect: {},
+	NcTextField: {},
+}))
 vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn() }))
 
 /**
@@ -49,13 +62,17 @@ function instance(Comp, state = {}) {
 		vm[name] = method.bind(vm)
 	}
 	for (const [name, getter] of Object.entries(Comp.computed || {})) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			configurable: true,
+		})
 	}
 	Object.assign(vm, Comp.data ? Comp.data.call(vm) : {}, state)
 	return vm
 }
 
-const httpError = (data, status) => Object.assign(new Error('x'), { response: { data, status } })
+const httpError = (data, status) =>
+	Object.assign(new Error('x'), { response: { data, status } })
 
 beforeEach(() => {
 	for (const fn of [axios.get, axios.post, axios.patch, showSuccess, emit]) {
@@ -129,7 +146,11 @@ describe('PrepareVatReturnModal', () => {
 
 	it('defaults to the last finished quarter and resets per period kind', () => {
 		const vm = instance(PrepareVatReturnModal)
-		expect([vm.period, vm.periodYear, vm.periodNumber]).toEqual(['quarter', '2026', '1'])
+		expect([vm.period, vm.periodYear, vm.periodNumber]).toEqual([
+			'quarter',
+			'2026',
+			'1',
+		])
 		expect(vm.periodNumberLabel).toBe('Quarter (1 to 4)')
 		vm.period = 'month'
 		vm.resetPeriod()
@@ -138,23 +159,51 @@ describe('PrepareVatReturnModal', () => {
 		vm.period = 'year'
 		vm.resetPeriod()
 		expect([vm.periodYear, vm.periodNumber]).toEqual(['2025', '1'])
-		expect(vm.periodOptions.map((o) => o.id)).toEqual(['quarter', 'month', 'year'])
-		expect(vm.regimeOptions.map((o) => o.id)).toEqual(['standard', 'kor', 'reverse-charge'])
+		expect(vm.periodOptions.map((o) => o.id)).toEqual([
+			'quarter',
+			'month',
+			'year',
+		])
+		expect(vm.regimeOptions.map((o) => o.id)).toEqual([
+			'standard',
+			'kor',
+			'reverse-charge',
+		])
 	})
 
 	it('allows a submit only with an administration, a year and a period number', () => {
 		expect(instance(PrepareVatReturnModal).canSubmit).toBe(false)
-		expect(instance(PrepareVatReturnModal, { administrationId: 'a' }).canSubmit).toBe(true)
-		expect(instance(PrepareVatReturnModal, { administrationId: 'a', periodYear: '0' }).canSubmit).toBe(false)
-		expect(instance(PrepareVatReturnModal, { administrationId: 'a', periodNumber: '' }).canSubmit).toBe(false)
-		expect(instance(PrepareVatReturnModal, { administrationId: 'a', period: 'year', periodNumber: '' }).canSubmit).toBe(true)
+		expect(
+			instance(PrepareVatReturnModal, { administrationId: 'a' }).canSubmit,
+		).toBe(true)
+		expect(
+			instance(PrepareVatReturnModal, {
+				administrationId: 'a',
+				periodYear: '0',
+			}).canSubmit,
+		).toBe(false)
+		expect(
+			instance(PrepareVatReturnModal, {
+				administrationId: 'a',
+				periodNumber: '',
+			}).canSubmit,
+		).toBe(false)
+		expect(
+			instance(PrepareVatReturnModal, {
+				administrationId: 'a',
+				period: 'year',
+				periodNumber: '',
+			}).canSubmit,
+		).toBe(true)
 	})
 
 	it('reads the active administration, or says to choose one', async () => {
 		axios.get.mockResolvedValueOnce({ data: { activeAdministrationId: 7 } })
 		const vm = instance(PrepareVatReturnModal)
 		await PrepareVatReturnModal.mounted.call(vm)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/context')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/context',
+		)
 		expect(vm.administrationId).toBe('7')
 		expect(vm.error).toBe('')
 
@@ -170,17 +219,26 @@ describe('PrepareVatReturnModal', () => {
 	})
 
 	it('prepares the return, links it and closes with it', async () => {
-		const vm = instance(PrepareVatReturnModal, { administrationId: 'adm', regime: 'kor', error: 'old' })
-		expect(vm.returnUrl).toBe('/index.php/apps/shillinq/vat-returns/')
-		axios.post.mockResolvedValueOnce({ data: { data: { '@self': { id: 'vr 1' } } } })
-		await vm.submit()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/vat-returns', {
+		const vm = instance(PrepareVatReturnModal, {
 			administrationId: 'adm',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 1,
 			regime: 'kor',
+			error: 'old',
 		})
+		expect(vm.returnUrl).toBe('/index.php/apps/shillinq/vat-returns/')
+		axios.post.mockResolvedValueOnce({
+			data: { data: { '@self': { id: 'vr 1' } } },
+		})
+		await vm.submit()
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/vat-returns',
+			{
+				administrationId: 'adm',
+				period: 'quarter',
+				periodYear: 2026,
+				periodNumber: 1,
+				regime: 'kor',
+			},
+		)
 		expect(vm.error).toBe('')
 		expect(vm.submitting).toBe(false)
 		expect(vm.returnUrl).toBe('/index.php/apps/shillinq/vat-returns/vr%201')
@@ -192,10 +250,22 @@ describe('PrepareVatReturnModal', () => {
 
 	it('explains a refused return by its status', async () => {
 		const cases = [
-			[httpError({ error: 'period-in-future' }, 400), 'That period has not ended yet. Prepare a return for a period that is over.'],
-			[httpError({ error: 'bad' }, 400), 'Choose a period kind, a year from 2020 and a period number that fits it.'],
-			[httpError({}, 403), 'You cannot prepare a return for this administration.'],
-			[new Error('down'), 'The return could not be prepared. Try again, or ask your administrator to check the log.'],
+			[
+				httpError({ error: 'period-in-future' }, 400),
+				'That period has not ended yet. Prepare a return for a period that is over.',
+			],
+			[
+				httpError({ error: 'bad' }, 400),
+				'Choose a period kind, a year from 2020 and a period number that fits it.',
+			],
+			[
+				httpError({}, 403),
+				'You cannot prepare a return for this administration.',
+			],
+			[
+				new Error('down'),
+				'The return could not be prepared. Try again, or ask your administrator to check the log.',
+			],
 		]
 		for (const [failure, message] of cases) {
 			const vm = instance(PrepareVatReturnModal, { administrationId: 'adm' })
@@ -210,11 +280,17 @@ describe('PrepareVatReturnModal', () => {
 
 describe('MissedDepreciationDialog', () => {
 	it('reads the missed months for the asset', async () => {
-		axios.get.mockResolvedValueOnce({ data: { rows: [{ month: '2026-01' }], total: 250 } })
+		axios.get.mockResolvedValueOnce({
+			data: { rows: [{ month: '2026-01' }], total: 250 },
+		})
 		const vm = instance(MissedDepreciationDialog, { assetId: 'fa 1' })
-		expect(vm.url).toBe('/index.php/apps/shillinq/api/fixed-assets/fa%201/missed-depreciation')
+		expect(vm.url).toBe(
+			'/index.php/apps/shillinq/api/fixed-assets/fa%201/missed-depreciation',
+		)
 		await MissedDepreciationDialog.mounted.call(vm)
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/fixed-assets/fa%201/missed-depreciation')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/fixed-assets/fa%201/missed-depreciation',
+		)
 		expect(vm.rows).toEqual([{ month: '2026-01' }])
 		expect(vm.total).toBe(250)
 		expect(vm.loading).toBe(false)
@@ -251,7 +327,9 @@ describe('MissedDepreciationDialog', () => {
 		axios.post.mockResolvedValueOnce({ data: { rows: [{}, {}, {}] } })
 		const vm = instance(MissedDepreciationDialog, { assetId: 'fa-1' })
 		await vm.post()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/fixed-assets/fa-1/missed-depreciation')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/fixed-assets/fa-1/missed-depreciation',
+		)
 		expect(showSuccess).toHaveBeenCalledWith('Posted 3 months of depreciation.')
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(vm.emitted).toEqual([['close']])
@@ -288,19 +366,31 @@ describe('MeterReadingImportModal', () => {
 	})
 
 	it('parses the chosen file into rows', async () => {
-		const vm = instance(MeterReadingImportModal, { administrationId: 'a', error: 'old' })
+		const vm = instance(MeterReadingImportModal, {
+			administrationId: 'a',
+			error: 'old',
+		})
 		expect(vm.canSubmit).toBe(false)
-		const file = { text: async () => 'meterId;quantity;other\nM-1;12;x\nM-2;"3,5";y\n' }
+		const file = {
+			text: async () => 'meterId;quantity;other\nM-1;12;x\nM-2;"3,5";y\n',
+		}
 		await vm.onFile({ target: { files: [file] } })
-		expect(vm.rows).toEqual([{ meterId: 'M-1', quantity: '12' }, { meterId: 'M-2', quantity: '3,5' }])
+		expect(vm.rows).toEqual([
+			{ meterId: 'M-1', quantity: '12' },
+			{ meterId: 'M-2', quantity: '3,5' },
+		])
 		expect(vm.error).toBe('')
 		expect(vm.canSubmit).toBe(true)
-		expect(instance(MeterReadingImportModal, { rows: vm.rows }).canSubmit).toBe(false)
+		expect(instance(MeterReadingImportModal, { rows: vm.rows }).canSubmit).toBe(
+			false,
+		)
 	})
 
 	it('says so when the file has no readings, and clears on no file', async () => {
 		const vm = instance(MeterReadingImportModal)
-		await vm.onFile({ target: { files: [{ text: async () => 'meterId,quantity\n' }] } })
+		await vm.onFile({
+			target: { files: [{ text: async () => 'meterId,quantity\n' }] },
+		})
 		expect(vm.rows).toEqual([])
 		expect(vm.error).toBe('The file has no readings below its header line.')
 		vm.rows = [{ meterId: 'x' }]
@@ -313,10 +403,16 @@ describe('MeterReadingImportModal', () => {
 
 	it('imports the rows and closes with the result', async () => {
 		const rows = [{ meterId: 'M-1' }]
-		const vm = instance(MeterReadingImportModal, { administrationId: 'adm', rows })
+		const vm = instance(MeterReadingImportModal, {
+			administrationId: 'adm',
+			rows,
+		})
 		axios.post.mockResolvedValueOnce({ data: { imported: 1 } })
 		await vm.submit()
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/meter-readings/import', { administrationId: 'adm', rows })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/meter-readings/import',
+			{ administrationId: 'adm', rows },
+		)
 		expect(vm.result).toEqual({ imported: 1 })
 		expect(vm.submitting).toBe(false)
 		vm.close()
@@ -324,7 +420,10 @@ describe('MeterReadingImportModal', () => {
 	})
 
 	it('reports a refused import', async () => {
-		const vm = instance(MeterReadingImportModal, { administrationId: 'adm', rows: [{}] })
+		const vm = instance(MeterReadingImportModal, {
+			administrationId: 'adm',
+			rows: [{}],
+		})
 		axios.post.mockRejectedValueOnce(new Error('down'))
 		await vm.submit()
 		expect(vm.error).toBe('The readings could not be imported.')
@@ -354,7 +453,10 @@ describe('ReopenPeriodDialog', () => {
 
 	it('clears the reason and focuses the input on open', () => {
 		const focus = vi.fn()
-		const vm = instance(ReopenPeriodDialog, { closeReason: 'old', $refs: { reasonInput: { focus } } })
+		const vm = instance(ReopenPeriodDialog, {
+			closeReason: 'old',
+			$refs: { reasonInput: { focus } },
+		})
 		vm.$nextTick = (fn) => fn()
 		ReopenPeriodDialog.watch.open.call(vm, false)
 		expect(vm.closeReason).toBe('old')
@@ -368,16 +470,41 @@ describe('ReopenPeriodDialog', () => {
 
 describe('BookingNotificationConfigModal', () => {
 	const triggers = [
-		{ slug: 'confirm', name: 'Confirm', triggerType: 'created', channels: ['email'], status: 'disabled', appliesToBookingSlug: 'b-1' },
+		{
+			slug: 'confirm',
+			name: 'Confirm',
+			triggerType: 'created',
+			channels: ['email'],
+			status: 'disabled',
+			appliesToBookingSlug: 'b-1',
+		},
 		{ slug: 'remind', name: 'Remind', triggerType: 'before', channels: 'email' },
 	]
 
 	it('copies the triggers so edits do not touch the originals', () => {
-		const vm = instance(BookingNotificationConfigModal, { bookingId: 'b-1', triggers, error: 'old' })
+		const vm = instance(BookingNotificationConfigModal, {
+			bookingId: 'b-1',
+			triggers,
+			error: 'old',
+		})
 		BookingNotificationConfigModal.watch.triggers.handler.call(vm)
 		expect(vm.editableTriggers).toEqual([
-			{ slug: 'confirm', name: 'Confirm', triggerType: 'created', channels: ['email'], status: 'disabled', appliesToBookingSlug: 'b-1' },
-			{ slug: 'remind', name: 'Remind', triggerType: 'before', channels: [], status: 'enabled', appliesToBookingSlug: null },
+			{
+				slug: 'confirm',
+				name: 'Confirm',
+				triggerType: 'created',
+				channels: ['email'],
+				status: 'disabled',
+				appliesToBookingSlug: 'b-1',
+			},
+			{
+				slug: 'remind',
+				name: 'Remind',
+				triggerType: 'before',
+				channels: [],
+				status: 'enabled',
+				appliesToBookingSlug: null,
+			},
 		])
 		expect(vm.error).toBe('')
 		vm.toggleChannel(vm.editableTriggers[0], 'sms', true)
@@ -385,7 +512,10 @@ describe('BookingNotificationConfigModal', () => {
 	})
 
 	it('restores the originals when reopened', () => {
-		const vm = instance(BookingNotificationConfigModal, { bookingId: 'b-1', triggers })
+		const vm = instance(BookingNotificationConfigModal, {
+			bookingId: 'b-1',
+			triggers,
+		})
 		vm.reset()
 		vm.setEnabled(vm.editableTriggers[0], true)
 		BookingNotificationConfigModal.watch.open.call(vm, false)
@@ -410,23 +540,33 @@ describe('BookingNotificationConfigModal', () => {
 	})
 
 	it('emits the save payload for the caller to persist', () => {
-		const vm = instance(BookingNotificationConfigModal, { bookingId: 'b-1', triggers })
+		const vm = instance(BookingNotificationConfigModal, {
+			bookingId: 'b-1',
+			triggers,
+		})
 		vm.reset()
 		vm.toggleChannel(vm.editableTriggers[1], 'teams', true)
 		vm.save()
-		expect(vm.emitted).toEqual([['save', {
-			bookingId: 'b-1',
-			updates: [
-				{ slug: 'confirm', status: 'disabled', channels: ['email'] },
-				{ slug: 'remind', status: 'enabled', channels: ['teams'] },
+		expect(vm.emitted).toEqual([
+			[
+				'save',
+				{
+					bookingId: 'b-1',
+					updates: [
+						{ slug: 'confirm', status: 'disabled', channels: ['email'] },
+						{ slug: 'remind', status: 'enabled', channels: ['teams'] },
+					],
+				},
 			],
-		}]])
+		])
 		expect(vm.saving).toBe(false)
 	})
 
 	it('labels channels and translates through the global t when present', () => {
 		const vm = instance(BookingNotificationConfigModal)
-		expect(['email', 'sms', 'chat', 'teams', 'slack', 'fax'].map(vm.channelLabel)).toEqual(['Email', 'SMS', 'Chat', 'Teams', 'Slack', 'fax'])
+		expect(
+			['email', 'sms', 'chat', 'teams', 'slack', 'fax'].map(vm.channelLabel),
+		).toEqual(['Email', 'SMS', 'Chat', 'Teams', 'Slack', 'fax'])
 		expect(vm.label('Save')).toBe('Save')
 		vi.stubGlobal('window', { t: (app, key) => `${app}:${key}` })
 		try {

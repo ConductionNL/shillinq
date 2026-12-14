@@ -21,8 +21,14 @@ vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
 const PIVOT = {
 	rowAxis: 'accountGroup',
 	columnAxis: 'quarter',
-	rows: [{ key: 'omzet', label: 'Omzet' }, { key: 'none', label: null }],
-	columns: [{ key: 'Q1', label: 'Q1' }, { key: 'Q2', label: 'Q2' }],
+	rows: [
+		{ key: 'omzet', label: 'Omzet' },
+		{ key: 'none', label: null },
+	],
+	columns: [
+		{ key: 'Q1', label: 'Q1' },
+		{ key: 'Q2', label: 'Q2' },
+	],
 	cells: { omzet: { Q1: 100, Q2: 50 }, none: { Q2: -20 } },
 	rowTotals: { omzet: 150, none: -20 },
 	columnTotals: { Q1: 100, Q2: 30 },
@@ -38,9 +44,17 @@ const PIVOT = {
  * @return {object} The context.
  */
 function ctx(overrides = {}) {
-	const self = { ...FinancialPivot.data.call({}), ...FinancialPivot.methods, ...overrides }
-	Object.defineProperty(self, 'axes', { get: () => FinancialPivot.computed.axes.call(self) })
-	Object.defineProperty(self, 'table', { get: () => FinancialPivot.computed.table.call(self) })
+	const self = {
+		...FinancialPivot.data.call({}),
+		...FinancialPivot.methods,
+		...overrides,
+	}
+	Object.defineProperty(self, 'axes', {
+		get: () => FinancialPivot.computed.axes.call(self),
+	})
+	Object.defineProperty(self, 'table', {
+		get: () => FinancialPivot.computed.table.call(self),
+	})
 	return self
 }
 
@@ -64,7 +78,13 @@ describe('FinancialPivot data', () => {
 
 	it('offers the seven axes the endpoint accepts', () => {
 		expect(ctx().axes.map((axis) => axis.value)).toEqual([
-			'account', 'accountGroup', 'period', 'quarter', 'costCenter', 'project', 'customer',
+			'account',
+			'accountGroup',
+			'period',
+			'quarter',
+			'costCenter',
+			'project',
+			'customer',
 		])
 	})
 })
@@ -72,20 +92,35 @@ describe('FinancialPivot data', () => {
 describe('FinancialPivot load', () => {
 	it('asks for the chosen axes and range and keeps the answer', async () => {
 		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: PIVOT })
-		const self = ctx({ rowAxis: 'account', columnAxis: 'period', from: '2026-01-01', to: '2026-06-30' })
+		const self = ctx({
+			rowAxis: 'account',
+			columnAxis: 'period',
+			from: '2026-01-01',
+			to: '2026-06-30',
+		})
 
 		await self.load()
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/analysis/pivot', {
-			params: { rows: 'account', columns: 'period', from: '2026-01-01', to: '2026-06-30' },
-		})
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/analysis/pivot',
+			{
+				params: {
+					rows: 'account',
+					columns: 'period',
+					from: '2026-01-01',
+					to: '2026-06-30',
+				},
+			},
+		)
 		expect(self.pivot).toBe(PIVOT)
 		expect(self.loading).toBe(false)
 		expect(self.error).toBe('')
 	})
 
 	it('shows the server error and drops an earlier pivot', async () => {
-		vi.spyOn(axios, 'get').mockRejectedValue({ response: { data: { error: 'Range too long' } } })
+		vi.spyOn(axios, 'get').mockRejectedValue({
+			response: { data: { error: 'Range too long' } },
+		})
 		const self = ctx({ pivot: PIVOT })
 
 		await self.load()
@@ -143,12 +178,15 @@ describe('FinancialPivot exports', () => {
 	 */
 	function captureDownload() {
 		const captured = { parts: null, type: null, link: null, revoked: [] }
-		vi.stubGlobal('Blob', class {
-			constructor(parts, options) {
-				captured.parts = parts
-				captured.type = options.type
-			}
-		})
+		vi.stubGlobal(
+			'Blob',
+			class {
+				constructor(parts, options) {
+					captured.parts = parts
+					captured.type = options.type
+				}
+			},
+		)
 		vi.stubGlobal('URL', {
 			createObjectURL: () => 'blob:1',
 			revokeObjectURL: (url) => captured.revoked.push(url),
@@ -166,9 +204,13 @@ describe('FinancialPivot exports', () => {
 		self.exportCsv()
 
 		expect(captured.type).toBe('text/csv')
-		expect(captured.parts[0]).toBe('Account group,Q1,Q2,Total\nOmzet,100.00,50.00,150.00\nNot set,,-20.00,-20.00\nTotal,100.00,30.00,130.00\n')
+		expect(captured.parts[0]).toBe(
+			'Account group,Q1,Q2,Total\nOmzet,100.00,50.00,150.00\nNot set,,-20.00,-20.00\nTotal,100.00,30.00,130.00\n',
+		)
 		expect(captured.link.href).toBe('blob:1')
-		expect(captured.link.download).toBe('pivot-accountGroup-quarter-2026-01-01-2026-03-31.csv')
+		expect(captured.link.download).toBe(
+			'pivot-accountGroup-quarter-2026-01-01-2026-03-31.csv',
+		)
 		expect(captured.link.click).toHaveBeenCalledOnce()
 		expect(captured.revoked).toEqual(['blob:1'])
 	})
@@ -182,6 +224,8 @@ describe('FinancialPivot exports', () => {
 		expect(captured.type).toBe('application/vnd.ms-excel')
 		expect(captured.parts[0]).toContain('Financial pivot')
 		expect(captured.parts[0]).toContain('Omzet')
-		expect(captured.link.download).toBe('pivot-accountGroup-quarter-2026-01-01-2026-03-31.xls')
+		expect(captured.link.download).toBe(
+			'pivot-accountGroup-quarter-2026-01-01-2026-03-31.xls',
+		)
 	})
 })

@@ -30,8 +30,10 @@
 					class="ilp__logo"
 					:src="logoUrl"
 					:alt="t('shillinq', 'Logo')"
-					data-testid="invoice-layout-preview-logo">
-				<span v-else class="ilp__no-logo">{{ t('shillinq', 'No logo') }}</span>
+					data-testid="invoice-layout-preview-logo" />
+				<span v-else class="ilp__no-logo">{{
+					t('shillinq', 'No logo')
+				}}</span>
 				<h3 class="ilp__title">
 					{{ t('shillinq', 'Invoice') }}
 				</h3>
@@ -50,15 +52,11 @@
 				<tbody>
 					<tr>
 						<td>{{ t('shillinq', 'Advice, October') }}</td>
-						<td class="ilp__amount">
-							1.000,00
-						</td>
+						<td class="ilp__amount">1.000,00</td>
 					</tr>
 				</tbody>
 			</table>
-			<p class="ilp__total">
-				{{ t('shillinq', 'Total') }} 1.210,00
-			</p>
+			<p class="ilp__total">{{ t('shillinq', 'Total') }} 1.210,00</p>
 			<p v-if="showQr" class="ilp__qr" data-testid="invoice-layout-preview-qr">
 				{{ t('shillinq', 'QR codes to pay are printed here.') }}
 			</p>
@@ -205,11 +203,17 @@ export default {
 			return [
 				{
 					id: 'primary',
-					...contrastVerdict(t('shillinq', 'Primary colour'), this.primaryColor),
+					...contrastVerdict(
+						t('shillinq', 'Primary colour'),
+						this.primaryColor,
+					),
 				},
 				{
 					id: 'accent',
-					...contrastVerdict(t('shillinq', 'Accent colour'), this.accentColor),
+					...contrastVerdict(
+						t('shillinq', 'Accent colour'),
+						this.accentColor,
+					),
 				},
 			]
 		},

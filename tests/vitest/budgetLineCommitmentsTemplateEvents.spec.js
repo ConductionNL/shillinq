@@ -26,7 +26,8 @@ vi.mock('@nextcloud/vue', async () => {
 	}
 })
 
-const { default: Commitments } = await import('../../src/views/BudgetLineCommitments.vue')
+const { default: Commitments } =
+	await import('../../src/views/BudgetLineCommitments.vue')
 
 const globals = { t: (app, text) => text }
 const DRILLDOWN_URL = '/index.php/apps/shillinq/api/v1/budget-line-commitments/lines'
@@ -60,7 +61,11 @@ function rowsOf(view) {
 
 describe('BudgetLineCommitments template events', () => {
 	it('opens the drilldown of a clicked row with the request for its commitments', async () => {
-		http.get.mockResolvedValue({ data: { results: [{ id: 'c1', commitment: 'PO-1', amount_excl_vat: 1200 }] } })
+		http.get.mockResolvedValue({
+			data: {
+				results: [{ id: 'c1', commitment: 'PO-1', amount_excl_vat: 1200 }],
+			},
+		})
 		const view = await renderWithStandIns(Commitments, { data: LOADED, globals })
 
 		const [row] = rowsOf(view)
@@ -70,9 +75,16 @@ describe('BudgetLineCommitments template events', () => {
 		expect(http.get).toHaveBeenCalledTimes(1)
 		const [url, { params }] = http.get.mock.calls[0]
 		expect(url).toBe(DRILLDOWN_URL)
-		expect(params).toEqual({ programme: '5.1', costCentre: 'FAC-2026', financialYear: 2026, generalLedgerAccount: '4000' })
+		expect(params).toEqual({
+			programme: '5.1',
+			costCentre: 'FAC-2026',
+			financialYear: 2026,
+			generalLedgerAccount: '4000',
+		})
 		expect(view.vm.expandedKey).toBe(ROW.key)
-		expect(view.vm.drilldownItems).toEqual([{ id: 'c1', commitment: 'PO-1', amount_excl_vat: 1200 }])
+		expect(view.vm.drilldownItems).toEqual([
+			{ id: 'c1', commitment: 'PO-1', amount_excl_vat: 1200 },
+		])
 
 		const open = await view.rerender()
 		expect(rowsOf(open)[0].props['aria-expanded']).toBe(true)
@@ -92,7 +104,9 @@ describe('BudgetLineCommitments template events', () => {
 		await row.props.onKeyup(domEvent({ key: 'Enter' }))
 		expect(view.vm.expandedKey).toBe(ROW.key)
 		const empty = await view.rerender()
-		expect(empty.html).toContain('No underlying commitments found for this line.')
+		expect(empty.html).toContain(
+			'No underlying commitments found for this line.',
+		)
 
 		await row.props.onKeyup(domEvent({ key: 'Enter' }))
 		expect(view.vm.expandedKey).toBeNull()
@@ -101,7 +115,12 @@ describe('BudgetLineCommitments template events', () => {
 
 	it('renders the drilldown loading icon and the error in the vnode branch', async () => {
 		const busy = await renderWithStandIns(Commitments, {
-			data: { ...LOADED, expandedKey: ROW.key, drilldownLoading: true, errorMessage: 'Nope.' },
+			data: {
+				...LOADED,
+				expandedKey: ROW.key,
+				drilldownLoading: true,
+				errorMessage: 'Nope.',
+			},
 			globals,
 		})
 		expect(busy.standIns('NcLoadingIcon')).toEqual([{ size: 20 }])
@@ -110,13 +129,28 @@ describe('BudgetLineCommitments template events', () => {
 	})
 
 	it('renders every state when the components render their slots the server way', async () => {
-		const loading = await renderWithStandIns(Commitments, { globals, slots: 'ssr' })
-		expect(loading.standIns('NcLoadingIcon')).toEqual([{ size: 32, name: 'Loading budget lines' }])
+		const loading = await renderWithStandIns(Commitments, {
+			globals,
+			slots: 'ssr',
+		})
+		expect(loading.standIns('NcLoadingIcon')).toEqual([
+			{ size: 32, name: 'Loading budget lines' },
+		])
 
-		const empty = await renderWithStandIns(Commitments, { data: { loading: false }, globals, slots: 'ssr' })
-		expect(empty.standIns('NcEmptyContent').map((attrs) => attrs.name)).toEqual(['No budget lines'])
+		const empty = await renderWithStandIns(Commitments, {
+			data: { loading: false },
+			globals,
+			slots: 'ssr',
+		})
+		expect(empty.standIns('NcEmptyContent').map((attrs) => attrs.name)).toEqual([
+			'No budget lines',
+		])
 
-		const rows = await renderWithStandIns(Commitments, { data: { ...LOADED, errorMessage: 'Nope.' }, globals, slots: 'ssr' })
+		const rows = await renderWithStandIns(Commitments, {
+			data: { ...LOADED, errorMessage: 'Nope.' },
+			globals,
+			slots: 'ssr',
+		})
 		expect(rows.html.match(/data-testid="budget-line-row"/g)).toHaveLength(1)
 		expect(rows.html).toContain('FAC-2026')
 		expect(rows.html).toContain('budget-line-commitments__amount-cell--negative')
@@ -130,14 +164,21 @@ describe('BudgetLineCommitments template events', () => {
 		})
 		expect(drilling.standIns('NcLoadingIcon')).toEqual([{ size: 20 }])
 
-		const none = await renderWithStandIns(Commitments, { data: { ...LOADED, expandedKey: ROW.key }, globals, slots: 'ssr' })
+		const none = await renderWithStandIns(Commitments, {
+			data: { ...LOADED, expandedKey: ROW.key },
+			globals,
+			slots: 'ssr',
+		})
 		expect(none.html).toContain('No underlying commitments found for this line.')
 
 		const listed = await renderWithStandIns(Commitments, {
 			data: {
 				...LOADED,
 				expandedKey: ROW.key,
-				drilldownItems: [{ id: 'c1', commitment: 'PO-1', amount_excl_vat: 1200 }, { commitment: 'CT-9', amount_excl_vat: 300 }],
+				drilldownItems: [
+					{ id: 'c1', commitment: 'PO-1', amount_excl_vat: 1200 },
+					{ commitment: 'CT-9', amount_excl_vat: 300 },
+				],
 			},
 			globals,
 			slots: 'ssr',

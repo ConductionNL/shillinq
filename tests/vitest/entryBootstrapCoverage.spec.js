@@ -68,7 +68,9 @@ describe('integration-init.js', () => {
 		globalThis.window = {
 			OCA: {
 				OpenRegister: {
-					integrations: { register: (descriptor) => registered.push(descriptor) },
+					integrations: {
+						register: (descriptor) => registered.push(descriptor),
+					},
 				},
 			},
 		}

@@ -74,7 +74,7 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 	 * @param credit The credit amount; 100 balances the entry.
 	 * @return The entry id and number.
 	 */
-	async function draft(credit: number): Promise<{ id: string, number: string }> {
+	async function draft(credit: number): Promise<{ id: string; number: string }> {
 		const number = `E2E-JEP-${RUN}-${++seq}`
 		const res = await api.post(`${OBJECTS}/JournalEntry`, {
 			data: {
@@ -93,7 +93,7 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 			},
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
-		const id = idOf(await res.json() as OrObject)
+		const id = idOf((await res.json()) as OrObject)
 		entries.push(id)
 		return { id, number }
 	}
@@ -108,7 +108,7 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 	async function stored(schema: string, id: string): Promise<OrObject> {
 		const res = await api.get(`${OBJECTS}/${schema}/${id}`)
 		expect(res.ok(), `${schema} ${id} is stored`).toBe(true)
-		return await res.json() as OrObject
+		return (await res.json()) as OrObject
 	}
 
 	/**
@@ -118,11 +118,21 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 	 * @param id     The entry id.
 	 * @param action The menu item.
 	 */
-	async function pressAction(page: Page, id: string, action: RegExp): Promise<void> {
+	async function pressAction(
+		page: Page,
+		id: string,
+		action: RegExp,
+	): Promise<void> {
 		await page.goto(`${APP}/journals/${id}`)
-		await expect(page.locator('main')).toContainText('Lines', { timeout: 30_000 })
+		await expect(page.locator('main')).toContainText('Lines', {
+			timeout: 30_000,
+		})
 		await page.getByRole('button', { name: 'More' }).click()
-		const transition = page.waitForResponse((r) => r.request().method() === 'POST' && r.url().includes(`/objects/${id}/transition`))
+		const transition = page.waitForResponse(
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes(`/objects/${id}/transition`),
+		)
 		await page.getByRole('menuitem', { name: action }).click()
 		await transition
 	}
@@ -134,19 +144,32 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 	 * @return Its locator.
 	 */
 	function stateField(page: Page) {
-		return page.locator('main').getByText(/^(draft|pending|posted|voided)$/).first()
+		return page
+			.locator('main')
+			.getByText(/^(draft|pending|posted|voided)$/)
+			.first()
 	}
 
 	test.beforeAll(async () => {
 		api = await playwrightRequest.newContext({
 			baseURL: resolveBaseURL(),
-			httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER ?? 'admin',
+				password: process.env.NC_ADMIN_PASS ?? 'admin',
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const res = await api.get(`${APP}/api/administrations/context`)
 		expect(res.ok(), 'the administration context answers').toBe(true)
-		administrationId = String(((await res.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		administrationId = String(
+			((await res.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 	})
 
 	test.afterAll(async () => {
@@ -160,13 +183,22 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 	})
 
 	// @e2e bookkeeping-journal-entries::index-page-lists-journals-with-type-and-state
-	test('the index shows number, date, description, type, state and approval state', async ({ page }) => {
+	test('the index shows number, date, description, type, state and approval state', async ({
+		page,
+	}) => {
 		const { number } = await draft(100)
 		await page.goto(`${APP}/journals`)
 		const header = page.locator('thead')
 		await expect(header).toBeVisible({ timeout: 30_000 })
 		const columns = (await header.innerText()).toLowerCase()
-		for (const column of ['number', 'date', 'description', 'type', 'state', 'approval']) {
+		for (const column of [
+			'number',
+			'date',
+			'description',
+			'type',
+			'state',
+			'approval',
+		]) {
 			expect(columns, `the index has a ${column} column`).toContain(column)
 		}
 		await page.getByPlaceholder('Search in this list').fill(number)
@@ -180,7 +212,9 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 	// @e2e bookkeeping-journal-entries::posting-a-balanced-manual-journal-succeeds
 	// @e2e bookkeeping-journal-entries::a-bookkeeper-posts-a-journal-entry-without-approval
 	// @e2e bookkeeping-journal-entries::below-threshold-journal-posts-without-approval
-	test('Post without approval posts a balanced EUR 100 entry and materialises its transaction', async ({ page }) => {
+	test('Post without approval posts a balanced EUR 100 entry and materialises its transaction', async ({
+		page,
+	}) => {
 		const { id } = await draft(100)
 		await pressAction(page, id, /Post without approval/)
 		await expect(stateField(page)).toHaveText('posted', { timeout: 30_000 })
@@ -192,37 +226,58 @@ test.describe('journal entries: pages, Post without approval and Void', () => {
 		const transactionId = String(entry.glTransactionId ?? '')
 		expect(transactionId, 'the entry references its GL transaction').not.toBe('')
 		await page.reload()
-		await expect(page.locator('main')).toContainText(transactionId, { timeout: 30_000 })
+		await expect(page.locator('main')).toContainText(transactionId, {
+			timeout: 30_000,
+		})
 
 		expect((await stored('GLTransaction', transactionId)).state).toBe('posted')
-		const lines = await api.get(`${OBJECTS}/GLLine?transactionId=${transactionId}&_limit=50`)
+		const lines = await api.get(
+			`${OBJECTS}/GLLine?transactionId=${transactionId}&_limit=50`,
+		)
 		const rows = ((await lines.json()) as { results: OrObject[] }).results
-		expect(rows.map((l) => `${l.accountNumber} ${l.side} ${Number(l.amount)}`).sort()).toEqual(['1100 credit 100', '4000 debit 100'])
+		expect(
+			rows
+				.map((l) => `${l.accountNumber} ${l.side} ${Number(l.amount)}`)
+				.sort(),
+		).toEqual(['1100 credit 100', '4000 debit 100'])
 	})
 
 	// @e2e bookkeeping-journal-entries::posting-an-unbalanced-journal-fails-atomically
-	test('an unbalanced entry is refused, stays draft and writes no transaction', async ({ page }) => {
+	test('an unbalanced entry is refused, stays draft and writes no transaction', async ({
+		page,
+	}) => {
 		const { id } = await draft(90)
 		await pressAction(page, id, /Post without approval/)
-		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(/cannot be posted.*debits must equal its credits/, { timeout: 30_000 })
+		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveText(
+			/cannot be posted.*debits must equal its credits/,
+			{ timeout: 30_000 },
+		)
 		await page.reload()
 		await expect(stateField(page)).toHaveText('draft', { timeout: 30_000 })
 
 		const entry = await stored('JournalEntry', id)
 		expect(entry.state).toBe('draft')
 		expect(entry.glTransactionId ?? null).toBeNull()
-		const written = await api.get(`${OBJECTS}/GLTransaction?journalEntryId=${id}&_limit=5`)
-		expect(((await written.json()) as { results: OrObject[] }).results).toHaveLength(0)
+		const written = await api.get(
+			`${OBJECTS}/GLTransaction?journalEntryId=${id}&_limit=5`,
+		)
+		expect(
+			((await written.json()) as { results: OrObject[] }).results,
+		).toHaveLength(0)
 	})
 
 	// @e2e bookkeeping-journal-entries::voiding-without-reversal-fails
-	test('Void on a posted entry whose transaction is not reversed is refused', async ({ page }) => {
+	test('Void on a posted entry whose transaction is not reversed is refused', async ({
+		page,
+	}) => {
 		const { id } = await draft(100)
 		await pressAction(page, id, /Post without approval/)
 		await expect(stateField(page)).toHaveText('posted', { timeout: 30_000 })
 
 		await pressAction(page, id, /^Void$/)
-		await expect(page.getByTestId('cn-lifecycle-actions-error')).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByTestId('cn-lifecycle-actions-error')).toBeVisible({
+			timeout: 30_000,
+		})
 		await page.reload()
 		await expect(stateField(page)).toHaveText('posted', { timeout: 30_000 })
 		expect((await stored('JournalEntry', id)).state).toBe('posted')

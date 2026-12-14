@@ -17,11 +17,20 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithStandIns } from './helpers/renderWithStandIns.js'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (_app, text, vars = {}) => text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m)) }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (_app, text, vars = {}) =>
+		text.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m)),
+}))
 
-const { default: BudgetBBVMappingDetail } = await import('../../src/components/BudgetBBVMapping/BudgetBBVMappingDetail.vue')
+const { default: BudgetBBVMappingDetail } =
+	await import('../../src/components/BudgetBBVMapping/BudgetBBVMappingDetail.vue')
 
-const CHILDREN = ['CnDetailPage', 'GlAccountPicker', 'BBVProgrammePicker', 'DeleteBudgetMappingDialog']
+const CHILDREN = [
+	'CnDetailPage',
+	'GlAccountPicker',
+	'BBVProgrammePicker',
+	'DeleteBudgetMappingDialog',
+]
 const originalGet = axios.get
 
 /**
@@ -30,7 +39,12 @@ const originalGet = axios.get
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) => html.replace(/<!--[^>]*-->/g, '').replace(/<[^>]+>/g, ' ').replace(/[ \t\r\n]+/g, ' ').trim()
+const text = (html) =>
+	html
+		.replace(/<!--[^>]*-->/g, '')
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/[ \t\r\n]+/g, ' ')
+		.trim()
 
 /**
  * Render the detail page.
@@ -40,7 +54,11 @@ const text = (html) => html.replace(/<!--[^>]*-->/g, '').replace(/<[^>]+>/g, ' '
  * @return {Promise<{html: string, vm: object, seen: object}>} The result.
  */
 function render(props, data = {}) {
-	return renderWithStandIns(BudgetBBVMappingDetail, { props, data, record: CHILDREN })
+	return renderWithStandIns(BudgetBBVMappingDetail, {
+		props,
+		data,
+		record: CHILDREN,
+	})
 }
 
 /**
@@ -54,7 +72,15 @@ function ctx(state = {}) {
 	const c = {
 		id: 'm-1',
 		administrationId: '',
-		form: { glAccountNumber: '', programmeCode: '', allocationPercentage: 0, effectiveFrom: '2027-01-01', effectiveTo: '', status: 'active', administrationId: '' },
+		form: {
+			glAccountNumber: '',
+			programmeCode: '',
+			allocationPercentage: 0,
+			effectiveFrom: '2027-01-01',
+			effectiveTo: '',
+			status: 'active',
+			administrationId: '',
+		},
 		allocationFeedback: { message: '', severity: 'info' },
 		allocationCheckTimer: null,
 		...state,
@@ -62,8 +88,16 @@ function ctx(state = {}) {
 	for (const [name, fn] of Object.entries(BudgetBBVMappingDetail.methods)) {
 		c[name] = fn.bind(c)
 	}
-	for (const name of ['isCreate', 'recordId', 'fiscalYearOfMapping', 'glAccountSummary']) {
-		Object.defineProperty(c, name, { get: () => BudgetBBVMappingDetail.computed[name].call(c), configurable: true })
+	for (const name of [
+		'isCreate',
+		'recordId',
+		'fiscalYearOfMapping',
+		'glAccountSummary',
+	]) {
+		Object.defineProperty(c, name, {
+			get: () => BudgetBBVMappingDetail.computed[name].call(c),
+			configurable: true,
+		})
 	}
 	return c
 }
@@ -78,7 +112,13 @@ describe('BudgetBBVMappingDetail template', () => {
 		const { html, seen } = await render({ id: 'new' })
 
 		expect(html).not.toContain('bbv-mapping-detail-delete')
-		expect(text(html.match(/<button[^>]*bbv-mapping-detail-save[^>]*>(.*?)<\/button>/s)[1])).toBe('Create')
+		expect(
+			text(
+				html.match(
+					/<button[^>]*bbv-mapping-detail-save[^>]*>(.*?)<\/button>/s,
+				)[1],
+			),
+		).toBe('Create')
 		expect(seen.CnDetailPage[0].objectId).toBe('')
 		expect(seen.CnDetailPage[0].title).toBe('New Budget Mapping')
 	})
@@ -92,13 +132,34 @@ describe('BudgetBBVMappingDetail template', () => {
 	})
 
 	it('shows the account and programme hints once both are chosen', async () => {
-		const { html } = await render({ id: 'new' }, {
-			selectedAccount: { accountName: 'Personeel', accountType: 'expenses' },
-			selectedProgramme: { programmeCode: 'P01', programmeName: 'Veiligheid' },
-		})
+		const { html } = await render(
+			{ id: 'new' },
+			{
+				selectedAccount: {
+					accountName: 'Personeel',
+					accountType: 'expenses',
+				},
+				selectedProgramme: {
+					programmeCode: 'P01',
+					programmeName: 'Veiligheid',
+				},
+			},
+		)
 
-		expect(text(html.match(/data-testid="bbv-mapping-detail-gl-hint"[^>]*>(.*?)<\/p>/s)[1])).toBe('Personeel · expenses')
-		expect(text(html.match(/data-testid="bbv-mapping-detail-programme-hint"[^>]*>(.*?)<\/p>/s)[1])).toBe('P01 · Veiligheid')
+		expect(
+			text(
+				html.match(
+					/data-testid="bbv-mapping-detail-gl-hint"[^>]*>(.*?)<\/p>/s,
+				)[1],
+			),
+		).toBe('Personeel · expenses')
+		expect(
+			text(
+				html.match(
+					/data-testid="bbv-mapping-detail-programme-hint"[^>]*>(.*?)<\/p>/s,
+				)[1],
+			),
+		).toBe('P01 · Veiligheid')
 	})
 
 	it('renders no hints, feedback or error for an untouched form', async () => {
@@ -114,8 +175,13 @@ describe('BudgetBBVMappingDetail template', () => {
 		['error', 'bbv-mapping-detail__alloc--error'],
 		['info', 'bbv-mapping-detail__alloc--info'],
 	])('colours %s allocation feedback', async (severity, cls) => {
-		const { html } = await render({ id: 'new' }, { allocationFeedback: { severity, message: 'Remaining 20 %' } })
-		const box = html.match(/<div[^>]*bbv-mapping-detail-alloc-feedback[^>]*>(.*?)<\/div>/s)
+		const { html } = await render(
+			{ id: 'new' },
+			{ allocationFeedback: { severity, message: 'Remaining 20 %' } },
+		)
+		const box = html.match(
+			/<div[^>]*bbv-mapping-detail-alloc-feedback[^>]*>(.*?)<\/div>/s,
+		)
 
 		expect(box[0]).toContain(cls)
 		expect(text(box[1])).toBe('Remaining 20 %')
@@ -124,20 +190,28 @@ describe('BudgetBBVMappingDetail template', () => {
 	it('shows the save error as an alert', async () => {
 		const { html } = await render({ id: 'new' }, { saveError: 'Server said no' })
 
-		expect(html).toMatch(/<p[^>]*bbv-mapping-detail-save-error[^>]*role="alert"[^>]*>\s*Server said no\s*<\/p>/)
+		expect(html).toMatch(
+			/<p[^>]*bbv-mapping-detail-save-error[^>]*role="alert"[^>]*>\s*Server said no\s*<\/p>/,
+		)
 	})
 
-	it('writes the pickers\' choices into the form', async () => {
+	it("writes the pickers' choices into the form", async () => {
 		const { vm, seen } = await render({ id: 'new' })
 
 		seen.GlAccountPicker[0]['onUpdate:modelValue']('4000')
 		seen.BBVProgrammePicker[0]['onUpdate:modelValue']('P02')
-		expect([vm.form.glAccountNumber, vm.form.programmeCode]).toEqual(['4000', 'P02'])
+		expect([vm.form.glAccountNumber, vm.form.programmeCode]).toEqual([
+			'4000',
+			'P02',
+		])
 		expect(seen.BBVProgrammePicker[0].fiscalYear).toBe(new Date().getFullYear())
 	})
 
 	it('wires the delete dialog to close and confirm', async () => {
-		const { vm, seen } = await render({ id: 'm-7' }, { deleteDialogOpen: true, record: { id: 'm-7' } })
+		const { vm, seen } = await render(
+			{ id: 'm-7' },
+			{ deleteDialogOpen: true, record: { id: 'm-7' } },
+		)
 		const [dialog] = seen.DeleteBudgetMappingDialog
 
 		expect(dialog.open).toBe(true)
@@ -160,7 +234,9 @@ describe('BudgetBBVMappingDetail behaviour branches', () => {
 
 	it('debounces the projection, restarting the timer on each change', () => {
 		vi.useFakeTimers()
-		const c = ctx({ form: { allocationPercentage: 30, effectiveFrom: '2027-01-01' } })
+		const c = ctx({
+			form: { allocationPercentage: 30, effectiveFrom: '2027-01-01' },
+		})
 		c.refreshAllocationProjection = vi.fn()
 
 		c.scheduleAllocationCheck()
@@ -179,7 +255,10 @@ describe('BudgetBBVMappingDetail behaviour branches', () => {
 
 		c.scheduleAllocationCheck()
 		vi.advanceTimersByTime(1000)
-		expect(c.allocationFeedback).toEqual({ severity: 'error', message: 'Allocation must be between 0 % and 100 %.' })
+		expect(c.allocationFeedback).toEqual({
+			severity: 'error',
+			message: 'Allocation must be between 0 % and 100 %.',
+		})
 		expect(c.allocationCheckTimer).toBeNull()
 		expect(c.refreshAllocationProjection).not.toHaveBeenCalled()
 	})
@@ -188,20 +267,31 @@ describe('BudgetBBVMappingDetail behaviour branches', () => {
 		const c = ctx()
 		c.onProgrammeSelected({ programmeCode: 'P01', administrationId: 'adm-9' })
 		expect(c.form.administrationId).toBe('adm-9')
-		c.onProgrammeSelected({ programmeCode: 'P02', administrationId: 'adm-other' })
+		c.onProgrammeSelected({
+			programmeCode: 'P02',
+			administrationId: 'adm-other',
+		})
 		expect(c.form.administrationId).toBe('adm-9')
 		c.onProgrammeSelected(undefined)
 		expect(c.selectedProgramme).toBeNull()
 	})
 
 	it('falls back to the current year for a missing or unparsable start date', () => {
-		expect(ctx({ form: { effectiveFrom: '' } }).fiscalYearOfMapping).toBe(new Date().getFullYear())
-		expect(ctx({ form: { effectiveFrom: 'abcd-01-01' } }).fiscalYearOfMapping).toBe(new Date().getFullYear())
-		expect(ctx({ form: { effectiveFrom: '2031-06-01' } }).fiscalYearOfMapping).toBe(2031)
+		expect(ctx({ form: { effectiveFrom: '' } }).fiscalYearOfMapping).toBe(
+			new Date().getFullYear(),
+		)
+		expect(
+			ctx({ form: { effectiveFrom: 'abcd-01-01' } }).fiscalYearOfMapping,
+		).toBe(new Date().getFullYear())
+		expect(
+			ctx({ form: { effectiveFrom: '2031-06-01' } }).fiscalYearOfMapping,
+		).toBe(2031)
 	})
 
 	it('summarises an account from its alternative name, type and balance fields', () => {
-		const c = ctx({ selectedAccount: { title: 'Kas', type: 'assets', balanceCents: 12345 } })
+		const c = ctx({
+			selectedAccount: { title: 'Kas', type: 'assets', balanceCents: 12345 },
+		})
 		c.formatEuro = (cents) => `EUR ${cents}`
 		expect(c.glAccountSummary).toBe('Kas · assets · EUR 12345')
 		c.selectedAccount = { name: 'Bank' }
@@ -235,7 +325,9 @@ describe('BudgetBBVMappingDetail behaviour branches', () => {
 		const c = ctx({ form: { administrationId: '' } })
 
 		expect(await c.fetchActiveMappings('4000')).toEqual(rows)
-		expect(axios.get.mock.calls[0][1]).toEqual({ params: { glAccountNumber: '4000', status: 'active' } })
+		expect(axios.get.mock.calls[0][1]).toEqual({
+			params: { glAccountNumber: '4000', status: 'active' },
+		})
 	})
 
 	it('counts a non-numeric current allocation as zero in the projection', () => {

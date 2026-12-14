@@ -32,7 +32,11 @@
 					data-testid="spread-periods-line" />
 				<NcTextField
 					v-model="form.resultAccount"
-					:label="side === 'ar' ? t('shillinq', 'Revenue account') : t('shillinq', 'Cost account')"
+					:label="
+						side === 'ar'
+							? t('shillinq', 'Revenue account')
+							: t('shillinq', 'Cost account')
+					"
 					data-testid="spread-periods-result-account" />
 				<NcTextField
 					v-model="form.balanceAccount"
@@ -54,7 +58,18 @@
 					class="spread__releases"
 					data-testid="spread-periods-releases">
 					<caption>
-						{{ n('shillinq', '{count} release, EUR {total} in total', '{count} releases, EUR {total} in total', preview.releases.length, { count: preview.releases.length, total: euros(preview.totalCents) }) }}
+						{{
+							n(
+								'shillinq',
+								'{count} release, EUR {total} in total',
+								'{count} releases, EUR {total} in total',
+								preview.releases.length,
+								{
+									count: preview.releases.length,
+									total: euros(preview.totalCents),
+								},
+							)
+						}}
 					</caption>
 					<thead>
 						<tr>
@@ -64,7 +79,9 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="release in preview.releases" :key="release.periodId">
+						<tr
+							v-for="release in preview.releases"
+							:key="release.periodId">
 							<td>{{ release.periodId }}</td>
 							<td>{{ release.days }}</td>
 							<td>EUR {{ euros(release.amountCents) }}</td>
@@ -73,7 +90,15 @@
 				</table>
 			</template>
 			<p v-else data-testid="spread-periods-done">
-				{{ n('shillinq', 'The line is spread over {count} period. The nightly close releases each period after it ends.', 'The line is spread over {count} periods. The nightly close releases each period after it ends.', preview.releases.length, { count: preview.releases.length }) }}
+				{{
+					n(
+						'shillinq',
+						'The line is spread over {count} period. The nightly close releases each period after it ends.',
+						'The line is spread over {count} periods. The nightly close releases each period after it ends.',
+						preview.releases.length,
+						{ count: preview.releases.length },
+					)
+				}}
 			</p>
 			<p
 				v-if="error"
@@ -190,7 +215,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-an-invoice-line-spanning-several-periods-is-spread-over-them-req-lpe-004
 		 */
 		lineOptions() {
-			return this.lines.map((line) => ({ ...line, label: `${line.label} · EUR ${euros(line.cents)}` }))
+			return this.lines.map((line) => ({
+				...line,
+				label: `${line.label} · EUR ${euros(line.cents)}`,
+			}))
 		},
 
 		/**
@@ -204,7 +232,8 @@ export default {
 			return {
 				administrationId: String(this.loaded?.administrationId || ''),
 				sourceReference: this.chosenLine?.reference || '',
-				description: `${this.loaded?.invoiceNumber || ''} ${this.lines.find((line) => line.key === this.chosenLine?.key)?.label || ''}`.trim(),
+				description:
+					`${this.loaded?.invoiceNumber || ''} ${this.lines.find((line) => line.key === this.chosenLine?.key)?.label || ''}`.trim(),
 				kind: (SIDES[this.side] || SIDES.ap).kind,
 				resultAccount: this.form.resultAccount.trim(),
 				balanceAccount: this.form.balanceAccount.trim(),
@@ -219,7 +248,14 @@ export default {
 		 */
 		complete() {
 			const body = this.body
-			return body.sourceReference !== '' && body.totalCents > 0 && body.resultAccount !== '' && body.balanceAccount !== '' && body.periodFrom !== '' && body.periodTo !== ''
+			return (
+				body.sourceReference !== ''
+				&& body.totalCents > 0
+				&& body.resultAccount !== ''
+				&& body.balanceAccount !== ''
+				&& body.periodFrom !== ''
+				&& body.periodTo !== ''
+			)
 		},
 	},
 
@@ -256,11 +292,17 @@ export default {
 	async mounted() {
 		try {
 			if (!this.loaded) {
-				this.loaded = await loadInvoice(this.side, String(this.objectId || this.$route?.params?.id || ''))
+				this.loaded = await loadInvoice(
+					this.side,
+					String(this.objectId || this.$route?.params?.id || ''),
+				)
 			}
 			this.takeInvoice()
 		} catch (err) {
-			this.error = errorMessage(err, t('shillinq', 'The invoice could not be loaded.'))
+			this.error = errorMessage(
+				err,
+				t('shillinq', 'The invoice could not be loaded.'),
+			)
 		}
 	},
 
@@ -275,13 +317,23 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-an-invoice-line-spanning-several-periods-is-spread-over-them-req-lpe-004
 		 */
 		takeInvoice() {
-			this.chosenLine = this.lineOptions.find((line) => line.key === this.lineKey) || (this.lineOptions.length === 1 ? this.lineOptions[0] : null)
+			this.chosenLine =
+				this.lineOptions.find((line) => line.key === this.lineKey)
+				|| (this.lineOptions.length === 1 ? this.lineOptions[0] : null)
 			if (this.chosenLine?.account) {
 				this.form.resultAccount = this.chosenLine.account
 			}
-			if (this.loaded?.invoicingPeriodStart && this.loaded?.invoicingPeriodEnd) {
-				this.form.periodFrom = String(this.loaded.invoicingPeriodStart).slice(0, 10)
-				this.form.periodTo = String(this.loaded.invoicingPeriodEnd).slice(0, 10)
+			if (
+				this.loaded?.invoicingPeriodStart
+				&& this.loaded?.invoicingPeriodEnd
+			) {
+				this.form.periodFrom = String(
+					this.loaded.invoicingPeriodStart,
+				).slice(0, 10)
+				this.form.periodTo = String(this.loaded.invoicingPeriodEnd).slice(
+					0,
+					10,
+				)
 			}
 		},
 
@@ -289,19 +341,25 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-an-invoice-line-spanning-several-periods-is-spread-over-them-req-lpe-004
 		 */
 		async showPreview() {
-			await this.run(async () => {
-				this.preview = await previewSchedule(this.body)
-			}, t('shillinq', 'The releases could not be worked out.'))
+			await this.run(
+				async () => {
+					this.preview = await previewSchedule(this.body)
+				},
+				t('shillinq', 'The releases could not be worked out.'),
+			)
 		},
 
 		/**
 		 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-an-invoice-line-spanning-several-periods-is-spread-over-them-req-lpe-004
 		 */
 		async submit() {
-			await this.run(async () => {
-				this.preview = await createSchedule(this.body)
-				this.done = true
-			}, t('shillinq', 'The invoice line could not be spread.'))
+			await this.run(
+				async () => {
+					this.preview = await createSchedule(this.body)
+					this.done = true
+				},
+				t('shillinq', 'The invoice line could not be spread.'),
+			)
 		},
 
 		/**

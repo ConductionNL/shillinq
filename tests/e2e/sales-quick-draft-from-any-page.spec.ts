@@ -57,14 +57,18 @@ async function stubCustomersAndDrafts(page: Page): Promise<object[]> {
 		/\/apps\/openregister\/api\/(v1\/)?objects\/shillinq\/CustomerMaster(\/|\?|$)/,
 		(route: Route) => {
 			const path = new URL(route.request().url()).pathname
-			const id = decodeURIComponent(path.split('/CustomerMaster/')[1] ?? '').split('/')[0]
+			const id = decodeURIComponent(
+				path.split('/CustomerMaster/')[1] ?? '',
+			).split('/')[0]
 			if (id !== '') {
 				const one = [GEMEENTE, KORENAAR].find((c) => c.id === id)
 				return one
 					? route.fulfill({ json: one })
 					: route.fulfill({ status: 404, json: { message: 'Not found' } })
 			}
-			return route.fulfill({ json: { results: [GEMEENTE, KORENAAR], total: 2 } })
+			return route.fulfill({
+				json: { results: [GEMEENTE, KORENAAR], total: 2 },
+			})
 		},
 	)
 	await page.route(
@@ -73,7 +77,11 @@ async function stubCustomersAndDrafts(page: Page): Promise<object[]> {
 			posted.push(route.request().postDataJSON())
 			return route.fulfill({
 				status: 201,
-				json: { id: 'ar-quick-1', invoiceNumber: 'CONCEPT-1', status: 'draft' },
+				json: {
+					id: 'ar-quick-1',
+					invoiceNumber: 'CONCEPT-1',
+					status: 'draft',
+				},
 			})
 		},
 	)
@@ -124,7 +132,11 @@ async function chooseCreateInvoiceInNav(page: Page): Promise<void> {
 		await inline.click()
 		return
 	}
-	await nav.getByTestId('cn-action-children-new-booking').getByRole('button').first().click()
+	await nav
+		.getByTestId('cn-action-children-new-booking')
+		.getByRole('button')
+		.first()
+		.click()
 	await page.getByRole('menuitem', { name: 'Create invoice' }).click()
 }
 
@@ -164,13 +176,17 @@ test.describe('shillinq-invoice-quick-draft — from any page', () => {
 	test('the customer page starts the draft for its customer', async ({ page }) => {
 		const posted = await stubCustomersAndDrafts(page)
 		await open(page, '/bookkeeping/customers/' + GEMEENTE.id)
-		await expect(page.getByRole('button', { name: 'More', exact: true }).first()).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByRole('button', { name: 'More', exact: true }).first(),
+		).toBeVisible({ timeout: 15_000 })
 		const before = page.url()
 
 		await chooseCreateInvoiceOnPage(page)
 		const modal = page.getByTestId('invoice-quick-draft-modal')
 		await expect(modal).toBeVisible({ timeout: 10_000 })
-		await expect(page.getByTestId('iqd-customer')).toContainText(GEMEENTE.legalName)
+		await expect(page.getByTestId('iqd-customer')).toContainText(
+			GEMEENTE.legalName,
+		)
 		expect(page.url()).toBe(before)
 
 		await fillOneLine(page)
@@ -185,13 +201,17 @@ test.describe('shillinq-invoice-quick-draft — from any page', () => {
 	/**
 	 * @e2e shillinq-invoice-quick-draft::a-bookkeeper-drafts-an-invoice-from-the-purchase-invoices-page
 	 */
-	test('a bookkeeper drafts an invoice from the purchase invoices page', async ({ page }) => {
+	test('a bookkeeper drafts an invoice from the purchase invoices page', async ({
+		page,
+	}) => {
 		const posted = await stubCustomersAndDrafts(page)
 		await open(page, '/inkoop/supplier-invoices')
 		const before = page.url()
 
 		await chooseCreateInvoiceInNav(page)
-		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeVisible({ timeout: 10_000 })
+		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeVisible({
+			timeout: 10_000,
+		})
 		await page.getByTestId('iqd-customer').click()
 		await page.getByText(KORENAAR.legalName, { exact: true }).first().click()
 		await fillOneLine(page)
@@ -199,7 +219,9 @@ test.describe('shillinq-invoice-quick-draft — from any page', () => {
 
 		await expect.poll(() => posted.length).toBe(1)
 		expect(JSON.stringify(posted[0])).toContain(KORENAAR.customerId)
-		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeHidden({ timeout: 10_000 })
+		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeHidden({
+			timeout: 10_000,
+		})
 		expect(page.url()).toBe(before)
 	})
 
@@ -212,10 +234,14 @@ test.describe('shillinq-invoice-quick-draft — from any page', () => {
 		const before = page.url()
 
 		await chooseCreateInvoiceInNav(page)
-		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeVisible({ timeout: 10_000 })
+		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeVisible({
+			timeout: 10_000,
+		})
 		await page.getByTestId('iqd-cancel').click()
 
-		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeHidden({ timeout: 10_000 })
+		await expect(page.getByTestId('invoice-quick-draft-modal')).toBeHidden({
+			timeout: 10_000,
+		})
 		expect(posted).toHaveLength(0)
 		expect(page.url()).toBe(before)
 	})
