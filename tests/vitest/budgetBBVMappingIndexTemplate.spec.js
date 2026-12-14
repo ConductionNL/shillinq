@@ -66,11 +66,12 @@ const CnIndexPage = {
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 /**
  * Render the index for a state.
@@ -78,11 +79,12 @@ const text = (html) =>
  * @param {object} data Preset data.
  * @return {Promise<string>} The HTML.
  */
-const render = (data) =>
-	renderTemplate(BudgetBBVMappingIndex, {
+function render(data) {
+	return renderTemplate(BudgetBBVMappingIndex, {
 		data: { loading: false, ...data },
 		components: { CnIndexPage },
 	})
+}
 
 describe('BudgetBBVMappingIndex template', () => {
 	it('lays out the filter bar, with the fiscal year of the scope when there is one', async () => {

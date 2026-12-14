@@ -94,8 +94,9 @@ async function dialog(props, state = {}) {
 	}
 }
 
-const field = (view, label) =>
-	view.attrsOf('NcTextField').find((attrs) => attrs.label === label)
+function field(view, label) {
+	return view.attrsOf('NcTextField').find((attrs) => attrs.label === label)
+}
 
 beforeEach(() => {
 	axios.post.mockReset()

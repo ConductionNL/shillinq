@@ -234,6 +234,7 @@ export default {
 				sourceReference: this.chosenLine?.reference || '',
 				description:
 					`${this.loaded?.invoiceNumber || ''} ${this.lines.find((line) => line.key === this.chosenLine?.key)?.label || ''}`.trim(),
+
 				kind: (SIDES[this.side] || SIDES.ap).kind,
 				resultAccount: this.form.resultAccount.trim(),
 				balanceAccount: this.form.balanceAccount.trim(),

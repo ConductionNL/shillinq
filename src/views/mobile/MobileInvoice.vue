@@ -155,6 +155,7 @@ export default {
 				reference: '',
 				lines: [defaultDraftLine()],
 			},
+
 			customers: [],
 			vatRates: VAT_RATES,
 			saving: false,

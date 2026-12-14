@@ -56,11 +56,12 @@ const multiYearParts = Object.fromEntries(
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 const ADMINISTRATIONS = [
 	{ administrationId: 'a1', administrationCode: '001', name: 'Gemeente Noord' },

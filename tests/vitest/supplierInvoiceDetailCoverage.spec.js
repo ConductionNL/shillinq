@@ -40,10 +40,11 @@ vi.mock('@nextcloud/vue', () => ({
 const { default: SupplierInvoiceDetail } =
 	await import('../../src/components/supplier-invoice/SupplierInvoiceDetail.vue')
 
-const t = (app, text, vars) =>
-	text.replace(/\{(\w+)\}/g, (m, key) =>
+function t(app, text, vars) {
+	return text.replace(/\{(\w+)\}/g, (m, key) =>
 		vars && key in vars ? String(vars[key]) : m,
 	)
+}
 
 const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq'
 

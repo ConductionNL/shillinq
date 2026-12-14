@@ -34,11 +34,12 @@ const components = {
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 /**
  * The labels of the buttons in a piece of HTML.
@@ -46,12 +47,13 @@ const text = (html) =>
  * @param {string} html The HTML.
  * @return {Array<string>} The labels.
  */
-const buttons = (html) =>
-	[
+function buttons(html) {
+	return [
 		...html.matchAll(
 			/<cn-stub data-name="NcButton"[^>]*>([\s\S]*?)<\/cn-stub>/g,
 		),
 	].map((m) => text(m[1]))
+}
 
 /**
  * The HTML of one request row.
@@ -72,8 +74,9 @@ function row(html, id) {
  * @param {object} props Props.
  * @return {Promise<string>} The HTML.
  */
-const render = (data, props = {}) =>
-	renderTemplate(Panel, { props, data, components })
+function render(data, props = {}) {
+	return renderTemplate(Panel, { props, data, components })
+}
 
 const REQUESTS = [
 	{

@@ -30,12 +30,13 @@ const components = {
  * @param {object} data Preset data.
  * @return {Promise<string>} The HTML.
  */
-const render = (data) =>
-	renderTemplate(PeriodCloseDetail, {
+function render(data) {
+	return renderTemplate(PeriodCloseDetail, {
 		props: { id: 'p-1' },
 		data: { loading: false, ...data },
 		components,
 	})
+}
 
 /**
  * The text of the HTML, tags removed and whitespace collapsed.
@@ -43,11 +44,12 @@ const render = (data) =>
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 /**
  * The labels of the buttons rendered.
@@ -55,12 +57,13 @@ const text = (html) =>
  * @param {string} html The HTML.
  * @return {Array<string>} The labels.
  */
-const buttons = (html) =>
-	[
+function buttons(html) {
+	return [
 		...html.matchAll(
 			/<cn-stub data-name="NcButton"[^>]*>([\s\S]*?)<\/cn-stub>/g,
 		),
 	].map((m) => text(m[1]))
+}
 
 beforeAll(() => {
 	globalThis.t = (_app, value) => value

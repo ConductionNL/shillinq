@@ -45,13 +45,15 @@ vi.mock('@nextcloud/vue', () => ({
 		},
 	},
 }))
-const stub = (name) => ({
-	default: {
-		render() {
-			return h('div', { 'data-stub': name })
+function stub(name) {
+	return {
+		default: {
+			render() {
+				return h('div', { 'data-stub': name })
+			},
 		},
-	},
-})
+	}
+}
 vi.mock('vue-material-design-icons/ChartLine.vue', () => stub('ChartLine'))
 vi.mock('vue-material-design-icons/ChevronDown.vue', () => stub('ChevronDown'))
 vi.mock('vue-material-design-icons/ChevronRight.vue', () => stub('ChevronRight'))

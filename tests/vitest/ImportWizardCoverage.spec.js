@@ -40,8 +40,9 @@ const STUBBED = [
 	'NcNoteCard',
 	'NcSelect',
 ]
-const TRANSITION = (id) =>
-	`/index.php/apps/openregister/api/objects/${id}/transition`
+function TRANSITION(id) {
+	return `/index.php/apps/openregister/api/objects/${id}/transition`
+}
 
 /**
  * Render the wizard with part of its data replaced.

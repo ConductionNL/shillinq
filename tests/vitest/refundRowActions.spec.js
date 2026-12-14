@@ -33,10 +33,12 @@ vi.mock('@nextcloud/axios', () => ({ default: { post: mocks.post } }))
 const { approveRefund, newestRefundState, openRefundPaid } =
 	await import('../../src/utils/refundActions.js')
 
-const request = (...states) => ({
-	id: 'pr 1',
-	refunds: states.map((state) => ({ state })),
-})
+function request(...states) {
+	return {
+		id: 'pr 1',
+		refunds: states.map((state) => ({ state })),
+	}
+}
 
 beforeEach(() => {
 	Object.values(mocks).forEach((mock) => mock.mockClear())

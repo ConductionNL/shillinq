@@ -31,18 +31,22 @@ vi.mock('@conduction/nextcloud-vue', async () => ({
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
-const EURO = (amount) =>
-	new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(
-		amount,
-	)
-const line = (over) => ({
-	description: '',
-	quantity: 1,
-	unitPrice: 0,
-	vatCode: 21,
-	revenueAccount: '',
-	...over,
-})
+function EURO(amount) {
+	return new Intl.NumberFormat('nl-NL', {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(amount)
+}
+function line(over) {
+	return {
+		description: '',
+		quantity: 1,
+		unitPrice: 0,
+		vatCode: 21,
+		revenueAccount: '',
+		...over,
+	}
+}
 
 /**
  * Render the modal with part of its form replaced.
@@ -97,10 +101,12 @@ async function render(props, state = {}) {
 	return { html, view, vm }
 }
 
-const select = (view, id) =>
-	view.attrsOf('NcSelect').filter((a) => a['data-testid'] === id)
-const vnodeSelect = (view, id) =>
-	view.vnodes((vnode) => vnode.props?.['data-testid'] === id)
+function select(view, id) {
+	return view.attrsOf('NcSelect').filter((a) => a['data-testid'] === id)
+}
+function vnodeSelect(view, id) {
+	return view.vnodes((vnode) => vnode.props?.['data-testid'] === id)
+}
 
 beforeEach(() => {
 	vi.useFakeTimers({ toFake: ['Date'] })

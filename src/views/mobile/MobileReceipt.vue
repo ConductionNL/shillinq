@@ -121,6 +121,7 @@ export default {
 				category: 'travel',
 				description: '',
 			},
+
 			photo: null,
 			preview: '',
 			saving: false,

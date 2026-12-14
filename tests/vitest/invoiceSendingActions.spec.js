@@ -18,8 +18,9 @@ import {
 	sendInvoiceEndpoint,
 } from '../../src/components/ar-invoice/arEInvoiceActions.js'
 
-const t = (app, text, vars = {}) =>
-	text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''))
+function t(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_, name) => String(vars[name] ?? ''))
+}
 
 describe('the Send by email action', () => {
 	it('is open for an issued or overdue invoice only', () => {

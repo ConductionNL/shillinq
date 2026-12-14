@@ -103,19 +103,26 @@ function step(html, step) {
 	)[1]
 }
 
-const testids = (view, name) =>
-	view.attrsOf(name).map((attrs) => attrs['data-testid'])
-const source = (over) => ({
-	billingModel: 't_and_m',
-	projectId: '',
-	fromDate: '2026-01-01',
-	toDate: '2026-01-31',
-	fixedFee: '',
-	milestoneId: '',
-	...over,
-})
-const money = (value) =>
-	Number(value).toLocaleString(undefined, { style: 'currency', currency: 'EUR' })
+function testids(view, name) {
+	return view.attrsOf(name).map((attrs) => attrs['data-testid'])
+}
+function source(over) {
+	return {
+		billingModel: 't_and_m',
+		projectId: '',
+		fromDate: '2026-01-01',
+		toDate: '2026-01-31',
+		fixedFee: '',
+		milestoneId: '',
+		...over,
+	}
+}
+function money(value) {
+	return Number(value).toLocaleString(undefined, {
+		style: 'currency',
+		currency: 'EUR',
+	})
+}
 
 const CANDIDATES = {
 	timeEntries: [

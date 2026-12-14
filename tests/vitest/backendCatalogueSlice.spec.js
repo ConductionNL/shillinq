@@ -21,8 +21,10 @@ const {
 } = require('../../scripts/backend-l10n-keys.js')
 const { backendEntries, isIdentity } = require('../../scripts/build-l10n-js.js')
 
-const read = (...parts) =>
-	JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8')).translations
+function read(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+		.translations
+}
 
 describe('the server catalogue', () => {
 	it('keeps a backend key with a translation and drops the rest', () => {

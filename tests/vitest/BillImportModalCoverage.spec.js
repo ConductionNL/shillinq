@@ -109,8 +109,9 @@ function bodyVnodes(view, match) {
 	return found
 }
 
-const byTestId = (view, id) =>
-	bodyVnodes(view, (vnode) => vnode.props?.['data-testid'] === id)[0]
+function byTestId(view, id) {
+	return bodyVnodes(view, (vnode) => vnode.props?.['data-testid'] === id)[0]
+}
 
 /**
  * Render the opened modal with part of its data replaced.

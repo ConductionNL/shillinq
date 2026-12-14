@@ -16,8 +16,9 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const readJson = (...parts) =>
-	JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const manifest = readJson('src', 'manifest.json')
 const page = manifest.pages.find((p) => p.id === 'AccountsReceivable')

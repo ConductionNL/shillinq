@@ -86,10 +86,12 @@ const COMPONENTS = {
  * @param {number} cents The amount in cents.
  * @return {string} The formatted amount.
  */
-const eur = (cents) =>
-	new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR' }).format(
-		cents / 100,
-	)
+function eur(cents) {
+	return new Intl.NumberFormat('nl-NL', {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(cents / 100)
+}
 
 /**
  * The text of the HTML, tags removed and whitespace collapsed.
@@ -97,12 +99,13 @@ const eur = (cents) =>
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<!--[^>]*-->/g, '')
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/[ \t\r\n]+/g, ' ')
 		.trim()
+}
 
 /**
  * The cells of one table body row, by its row header.

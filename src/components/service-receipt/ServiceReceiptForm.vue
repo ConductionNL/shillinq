@@ -219,6 +219,7 @@ export default {
 					'shillinq',
 					'Percentage complete (0–100)',
 				),
+
 				amountConfirmedCents: this.t('shillinq', 'Amount delivered (EUR)'),
 			}
 			return labels[mode] || ''

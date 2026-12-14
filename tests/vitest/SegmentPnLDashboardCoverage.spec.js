@@ -86,16 +86,18 @@ function register(aggregation) {
 	}))
 }
 
-const row = (key, over = {}) => ({
-	key,
-	name: '',
-	parent: '',
-	revenue: 0,
-	costs: 0,
-	result: 0,
-	depth: 0,
-	...over,
-})
+function row(key, over = {}) {
+	return {
+		key,
+		name: '',
+		parent: '',
+		revenue: 0,
+		costs: 0,
+		result: 0,
+		depth: 0,
+		...over,
+	}
+}
 
 beforeEach(() => {
 	axios.get.mockReset()

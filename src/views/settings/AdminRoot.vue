@@ -206,6 +206,7 @@ export default {
 					pattern: '^/.*',
 					patternMessage:
 						'Use an absolute path on the server, starting with /',
+
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
 				{
@@ -359,6 +360,7 @@ export default {
 					pattern: '^\\s*\\d{1,3}(\\s*,\\s*\\d{1,3})*\\s*$',
 					patternMessage:
 						'Use whole numbers of days separated by commas, such as 7,1',
+
 					hint: 'Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.',
 				},
 			]

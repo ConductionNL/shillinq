@@ -81,26 +81,30 @@ function instance(view, over = {}) {
 	return self
 }
 
-const appointment = (over = {}) => ({
-	appointmentId: 'a-1',
-	serviceName: 'Paspoort',
-	startTime: '2026-12-01T09:30:00Z',
-	endTime: '',
-	location: 'Stadhuis',
-	notes: 'Neem ID mee',
-	status: 'pending_confirmation',
-	confirmationDeadline: '',
-	...over,
-})
-const portal = (over) => ({
-	loading: false,
-	confirming: false,
-	resending: false,
-	confirmed: false,
-	error: null,
-	appointment: appointment(),
-	...over,
-})
+function appointment(over = {}) {
+	return {
+		appointmentId: 'a-1',
+		serviceName: 'Paspoort',
+		startTime: '2026-12-01T09:30:00Z',
+		endTime: '',
+		location: 'Stadhuis',
+		notes: 'Neem ID mee',
+		status: 'pending_confirmation',
+		confirmationDeadline: '',
+		...over,
+	}
+}
+function portal(over) {
+	return {
+		loading: false,
+		confirming: false,
+		resending: false,
+		confirmed: false,
+		error: null,
+		appointment: appointment(),
+		...over,
+	}
+}
 
 describe('ConfirmationPortal render', () => {
 	it('shows the link check while loading', async () => {

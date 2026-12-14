@@ -55,12 +55,13 @@ const render = renderWithStandIns
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<!--[^>]*-->/g, '')
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 const OP_CHILDREN = [
 	'InventoryOperationForm',

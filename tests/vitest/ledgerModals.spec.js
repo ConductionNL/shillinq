@@ -71,8 +71,9 @@ function instance(Comp, state = {}) {
 	return vm
 }
 
-const httpError = (data, status) =>
-	Object.assign(new Error('x'), { response: { data, status } })
+function httpError(data, status) {
+	return Object.assign(new Error('x'), { response: { data, status } })
+}
 
 beforeEach(() => {
 	for (const fn of [axios.get, axios.post, axios.patch, showSuccess, emit]) {

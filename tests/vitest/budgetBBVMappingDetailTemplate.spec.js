@@ -39,12 +39,13 @@ const originalGet = axios.get
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<!--[^>]*-->/g, '')
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/[ \t\r\n]+/g, ' ')
 		.trim()
+}
 
 /**
  * Render the detail page.

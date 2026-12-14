@@ -30,11 +30,12 @@ const { default: BudgetLinesEditor } =
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 /**
  * Render the grid for a state.
@@ -42,12 +43,13 @@ const text = (html) =>
  * @param {object} data Preset data.
  * @return {Promise<string>} The HTML.
  */
-const render = (data) =>
-	renderTemplate(BudgetLinesEditor, {
+function render(data) {
+	return renderTemplate(BudgetLinesEditor, {
 		props: { administrationId: 'adm' },
 		data,
 		components: { NcButton: standIn('NcButton') },
 	})
+}
 
 const months = (cents) => Array.from({ length: 12 }, (_, i) => cents + i)
 

@@ -48,10 +48,9 @@ const { openPrepareVatReturn } = await import('../../src/utils/vatReturnActions.
  * @param {number} n The call index.
  * @return {Array} [name, props].
  */
-const opened = (n = 0) => [
-	spawnDialog.mock.calls[n][0].name,
-	spawnDialog.mock.calls[n][1],
-]
+function opened(n = 0) {
+	return [spawnDialog.mock.calls[n][0].name, spawnDialog.mock.calls[n][1]]
+}
 
 beforeEach(() => {
 	vi.clearAllMocks()

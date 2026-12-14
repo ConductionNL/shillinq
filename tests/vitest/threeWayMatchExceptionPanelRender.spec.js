@@ -22,16 +22,18 @@ const { default: Panel } =
 
 const t = (app, text) => text
 
-const match = (over = {}) => ({
-	id: 'm-1',
-	invoiceId: 'inv-1',
-	matchStatus: 'exception_price',
-	matchedPoIds: ['po-1'],
-	matchedGrnIds: ['grn-1'],
-	createdAt: '2026-11-01T10:00:00Z',
-	divergenceDetails: [],
-	...over,
-})
+function match(over = {}) {
+	return {
+		id: 'm-1',
+		invoiceId: 'inv-1',
+		matchStatus: 'exception_price',
+		matchedPoIds: ['po-1'],
+		matchedGrnIds: ['grn-1'],
+		createdAt: '2026-11-01T10:00:00Z',
+		divergenceDetails: [],
+		...over,
+	}
+}
 const po = {
 	poNumber: 'PO-1',
 	expectedDeliveryDate: '2026-10-01',

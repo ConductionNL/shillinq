@@ -20,8 +20,9 @@ vi.mock('../../src/store/modules/budgetBBVMappingStore.js', () => ({
 	useBudgetBBVMappingStore: () => ({}),
 }))
 
-const t = (_app, text, vars) =>
-	vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text
+function t(_app, text, vars) {
+	return vars ? text.replace(/\{(\w+)\}/g, (m, key) => String(vars[key])) : text
+}
 
 /**
  * A fake index instance over a store double.

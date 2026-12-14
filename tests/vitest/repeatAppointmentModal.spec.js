@@ -55,8 +55,9 @@ const { openRepeatAppointment } =
 const { recurrenceRule, seriesPayload, seriesProblem, newSeriesId } =
 	await import('../../src/utils/appointmentSeriesApi.js')
 
-const echo = (app, text, vars = {}) =>
-	text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key]))
+function echo(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (_, key) => String(vars[key]))
+}
 
 /**
  * A plain instance of the dialog, its computed values readable.

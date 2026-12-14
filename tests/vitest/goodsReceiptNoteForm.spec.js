@@ -106,13 +106,15 @@ function answer(answers) {
 	})
 }
 
-const LINE = (id, received = 0) => ({
-	quantityReceived: received,
-	quantityAccepted: 0,
-	quantityRejected: 0,
-	rejectionReason: '',
-	batchReference: '',
-})
+function LINE(id, received = 0) {
+	return {
+		quantityReceived: received,
+		quantityAccepted: 0,
+		quantityRejected: 0,
+		rejectionReason: '',
+		batchReference: '',
+	}
+}
 
 beforeEach(() => {
 	http.get.mockReset()

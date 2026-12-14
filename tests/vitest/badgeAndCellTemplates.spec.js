@@ -32,11 +32,12 @@ const NOW = Date.parse('2026-06-01T12:00:00Z')
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 /**
  * Render the badge for a store state, at NOW.
@@ -70,13 +71,14 @@ const colour = (html) => html.match(/sync-status-badge__button--(\w+)/)[1]
  * @param {number} cents The amount in cents.
  * @return {string} The formatted amount.
  */
-const eur = (cents) =>
-	new Intl.NumberFormat(undefined, {
+function eur(cents) {
+	return new Intl.NumberFormat(undefined, {
 		style: 'currency',
 		currency: 'EUR',
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2,
 	}).format(cents / 100)
+}
 
 describe('SyncStatusBadge template', () => {
 	afterEach(() => {

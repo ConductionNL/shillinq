@@ -30,8 +30,11 @@ vi.mock('../../src/modals/ReopenPeriodDialog.vue', async () => {
 	return { default: standIn('ReopenPeriodDialog') }
 })
 
-const translate = (app, text, vars = {}) =>
-	text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all))
+function translate(app, text, vars = {}) {
+	return text.replace(/\{(\w+)\}/g, (all, key) =>
+		key in vars ? String(vars[key]) : all,
+	)
+}
 globalThis.t = translate
 
 // The page loads its period on create; the specs hand it the period instead.

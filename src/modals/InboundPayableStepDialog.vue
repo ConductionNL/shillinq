@@ -184,6 +184,7 @@ export default {
 						'shillinq',
 						'Fill in the bank reference and the bank ledger account.',
 					),
+
 					'bad-date': t('shillinq', 'The paid date must read YYYY-MM-DD.'),
 					'missing-reason': t(
 						'shillinq',

@@ -64,8 +64,9 @@ function instance() {
 	return vm
 }
 
-const httpError = (status) =>
-	Object.assign(new Error('x'), { response: { status, data: {} } })
+function httpError(status) {
+	return Object.assign(new Error('x'), { response: { status, data: {} } })
+}
 
 const RESULT = {
 	created: 2,

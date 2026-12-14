@@ -31,8 +31,9 @@ const calculator = read('lib/Reporting/StatementCalculator.php')
 const comparison = read('lib/Reporting/ProfitLossComparison.php')
 const nl = JSON.parse(read('l10n/source/nl.json')).translations
 const page = (id) => fragment.pages.find((candidate) => candidate.id === id)
-const widget = (pageId, id) =>
-	page(pageId).config.widgets.find((candidate) => candidate.id === id)
+function widget(pageId, id) {
+	return page(pageId).config.widgets.find((candidate) => candidate.id === id)
+}
 
 /**
  * Every user-visible string of a page config.

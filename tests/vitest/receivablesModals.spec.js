@@ -63,8 +63,9 @@ function instance(Comp, state = {}) {
 	return vm
 }
 
-const httpError = (message) =>
-	Object.assign(new Error('x'), { response: { data: { message } } })
+function httpError(message) {
+	return Object.assign(new Error('x'), { response: { data: { message } } })
+}
 
 beforeEach(() => {
 	for (const fn of [

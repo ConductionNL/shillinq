@@ -40,11 +40,12 @@ const ALL_GRANTS = {
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) =>
-	html
+function text(html) {
+	return html
 		.replace(/<[^>]+>/g, ' ')
 		.replace(/\s+/g, ' ')
 		.trim()
+}
 
 /**
  * Euros as the panel writes them.
@@ -52,13 +53,14 @@ const text = (html) =>
  * @param {number} amount The amount.
  * @return {string} The text.
  */
-const eur = (amount) =>
-	text(
+function eur(amount) {
+	return text(
 		new Intl.NumberFormat('nl-NL', {
 			style: 'currency',
 			currency: 'EUR',
 		}).format(amount),
 	)
+}
 
 /**
  * The labels of the buttons in a piece of HTML.
@@ -66,12 +68,13 @@ const eur = (amount) =>
  * @param {string} html The HTML.
  * @return {Array<string>} The labels.
  */
-const buttons = (html) =>
-	[
+function buttons(html) {
+	return [
 		...html.matchAll(
 			/<cn-stub data-name="NcButton"[^>]*>([\s\S]*?)<\/cn-stub>/g,
 		),
 	].map((m) => text(m[1]))
+}
 
 /**
  * The HTML of one document row.
@@ -92,8 +95,9 @@ function row(html, id) {
  * @param {object} props Props.
  * @return {Promise<string>} The HTML.
  */
-const render = (data, props = {}) =>
-	renderTemplate(Panel, { props, data, components })
+function render(data, props = {}) {
+	return renderTemplate(Panel, { props, data, components })
+}
 
 const ROWS = [
 	{
