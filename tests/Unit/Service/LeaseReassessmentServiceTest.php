@@ -247,6 +247,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 		self::assertSame('catch-up-adjustment', $event['remeasurementApproach']);
 		self::assertSame('VH-2024-001-reassess-001', $event['reassessmentNumber']);
 		self::assertSame('lease-v', $event['sourceLease']);
+		self::assertSame('lease-v', $event['leaseContract'], 'the schema requires leaseContract: without it the event is never saved');
 		self::assertSame(1000.0, $event['oldContractSnapshot']['basePaymentAmount']);
 		self::assertSame(1021.0, $event['newContractSnapshot']['basePaymentAmount']);
 		self::assertGreaterThan($event['preEventLeaseLiability'], $event['postEventLeaseLiability']);
@@ -560,7 +561,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 			[
 				'eventType', 'remeasurementApproach', 'oldContractSnapshot', 'newContractSnapshot', 'preEventLeaseLiability',
 				'postEventLeaseLiability', 'rouAssetAdjustment', 'plImpact', 'triggerDescription', 'approver', 'glLines',
-				'reassessmentNumber', 'sourceLease', 'lease', 'administrationId', 'status', 'postedToGl', 'approvalDate',
+				'reassessmentNumber', 'sourceLease', 'lease', 'leaseContract', 'administrationId', 'status', 'postedToGl', 'approvalDate',
 			],
 			array_keys($rows[0])
 		);
@@ -590,7 +591,7 @@ final class LeaseReassessmentServiceTest extends TestCase {
 
 		$golden = json_encode($rows, JSON_THROW_ON_ERROR);
 		self::assertSame(
-			'12c0667d',
+			'6f2e7dc7',
 			substr(hash('sha256', $golden), 0, 8),
 			'Saved event rows changed: ' . $golden
 		);

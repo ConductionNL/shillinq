@@ -541,6 +541,9 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 				'eventDate' => $this->today(),
 				'sourceLease' => $sourceLease,
 				'lease' => $sourceLease,
+				// The schema's own (required) reference to the lease: without it
+				// OpenRegister refuses the save and the event is silently lost.
+				'leaseContract' => $sourceLease,
 				'administrationId' => $administrationId,
 				'status' => $status,
 				'postedToGl' => null,
@@ -559,6 +562,11 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 			}
 
 			if (is_array($saved) === true) {
+				// The stored row (id, @self) over the computed one: fields the
+				// schema does not declare (status, glLines, sourceLease) are not
+				// stored, but the caller and the webhook below still need them.
+				$saved = array_merge($row, $saved);
+
 				// Task 8.2: fire decidesk approval webhook for material events.
 				// Fail-soft per ADR-005 — the persisted event is the audit record.
 				$this->fireDecideskWebhook(event: $saved);
