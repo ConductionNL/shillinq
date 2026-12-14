@@ -1,0 +1,1827 @@
+{
+ "info": {
+  "name": "shillinq-api-success-paths-16",
+  "description": "Success path with depth for POST /api/purchase-orders (draft, VAT per line, totals in euros and cents, numbering, approval chain by amount), the approval-chain preview by amount, and the refusals for create (400 per rule, 404 non-member, 401) and for send / transmit/email / transmit/peppol (409 not approved, 404, 400, 401). The sent success needs a completed approval chain and is not asserted. Seeds a membership and removes what it creates.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  },
+  {
+   "key": "admin_token",
+   "value": ""
+  },
+  {
+   "key": "administration_id",
+   "value": ""
+  },
+  {
+   "key": "membership_id",
+   "value": ""
+  },
+  {
+   "key": "po_a",
+   "value": ""
+  },
+  {
+   "key": "po_b",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Setup",
+   "item": [
+    {
+     "name": "app password for {{admin_user}}",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+         "pm.collectionVariables.set('administration_id', 'newman-po16-' + Date.now());"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership of {{admin_user}} in the administration",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('membership stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('membership_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Purchase orders",
+   "item": [
+    {
+     "name": "create: a small order is stored as draft with VAT, totals in euros and cents,",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"Chair\", \"quantity\": 2, \"unitPrice\": 10, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('created answers 201', function () { pm.response.to.have.status(201); });",
+         "var r = pm.response.json();",
+         "pm.test('draft with the totals', function () { pm.expect(r.statusCode).to.eql('draft'); pm.expect(r.totalAmount).to.eql(20); pm.expect(r.totalExclVat).to.eql(2000); pm.expect(r.currency).to.eql('EUR'); });",
+         "pm.test('line carries its VAT amount', function () { pm.expect(r.lines.length).to.eql(1); pm.expect(r.lines[0].lineTotal).to.eql(20); pm.expect(r.lines[0].vatAmount).to.eql(4.2); pm.expect(r.lines[0].lineNumber).to.eql(1); });",
+         "pm.test('requester and first PO number', function () { pm.expect(r.requesterId).to.eql('admin'); pm.expect(r.poNumber).to.eql('PO-' + new Date().getFullYear() + '-' + pm.collectionVariables.get('administration_id') + '-000001'); });",
+         "pm.collectionVariables.set('po_a', r.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create: a large order takes the next number",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"Server\", \"quantity\": 1, \"unitPrice\": 25000, \"vatRate\": 0.21, \"glAccount\": \"4020\"}, {\"productCode\": \"Rack\", \"quantity\": 1, \"unitPrice\": 10, \"vatRate\": 0.21, \"glAccount\": \"4020\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('created answers 201', function () { pm.response.to.have.status(201); });",
+         "var r = pm.response.json();",
+         "pm.test('totals sum both lines', function () { pm.expect(r.totalAmount).to.eql(25010); pm.expect(r.totalExclVat).to.eql(2501000); pm.expect(r.lines[1].lineNumber).to.eql(2); });",
+         "pm.test('second PO number', function () { pm.expect(r.poNumber).to.match(/-000002$/); });",
+         "pm.collectionVariables.set('po_b', r.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: no supplier",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('no supplier answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: no cost center",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('no cost center answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: no lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": []}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('no lines answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a VAT rate of 21 instead of the fraction 0.21",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a VAT rate of 21 instead of the fraction 0.21 answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a line with quantity 0",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 0, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a line with quantity 0 answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a line without a GL account",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a line without a GL account answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a zero total",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 0, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('a zero total answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error is purchase-order-create-invalid', function () { pm.expect(pm.response.json().error).to.eql('purchase-order-create-invalid'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: an administration the caller is not a member of",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-po16-other\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('non-member answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Administration not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"X\", \"quantity\": 1, \"unitPrice\": 1, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous call answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approval chain preview for 2000 cents lists 1 approver(s)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/approval-chain?administrationId={{administration_id}}&amount=2000",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('preview answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('roles in order', function () { pm.expect(pm.response.json().chain.map(function (x) { return x.role; })).to.eql([\"teamleider\"]); pm.expect(pm.response.json().chain.map(function (x) { return x.order; })).to.eql([1]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approval chain preview for 500000 cents lists 3 approver(s)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/approval-chain?administrationId={{administration_id}}&amount=500000",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('preview answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('roles in order', function () { pm.expect(pm.response.json().chain.map(function (x) { return x.role; })).to.eql([\"teamleider\", \"facility_manager\", \"procurement_manager\"]); pm.expect(pm.response.json().chain.map(function (x) { return x.order; })).to.eql([1, 2, 3]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "approval chain preview: no amount means no chain",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/approval-chain?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('preview answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('empty chain', function () { pm.expect(pm.response.json().chain).to.eql([]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "send refused: a draft order is not approved",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/send",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('send of a draft answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order cannot be sent: it is not approved'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "send refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/does-not-exist/send",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('send of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "send refused: another administration does not see the order",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/send",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-po16-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('send from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "send refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/send",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('send without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "send refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/send",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous send answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/email refused: a draft order is not approved",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/email",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/email of a draft answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order cannot be sent: it is not approved'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/email refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/does-not-exist/transmit/email",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/email of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/email refused: another administration does not see the order",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/email",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-po16-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/email from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/email refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/email",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/email without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/email refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/email",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous transmit/email answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/peppol refused: a draft order is not approved",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/peppol",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/peppol of a draft answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order cannot be sent: it is not approved'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/peppol refused: a made-up id is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/does-not-exist/transmit/peppol",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/peppol of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/peppol refused: another administration does not see the order",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/peppol",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-po16-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/peppol from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/peppol refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/peppol",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('transmit/peppol without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "transmit/peppol refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders/{{po_a}}/transmit/peppol",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous transmit/peppol answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Teardown",
+   "item": [
+    {
+     "name": "delete order A",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PurchaseOrder/{{po_a}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete order B",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PurchaseOrder/{{po_b}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete membership",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
