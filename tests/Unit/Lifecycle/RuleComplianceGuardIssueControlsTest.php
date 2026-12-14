@@ -28,6 +28,7 @@ use OCA\Shillinq\Lifecycle\PostingRestrictionGuard;
 use OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter;
 use OCA\Shillinq\Lifecycle\RuleComplianceGuard;
 use OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard;
+use OCA\Shillinq\Lifecycle\VatPreconditionGuard;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Service\Tax\ReverseChargeNotice;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
@@ -43,6 +44,9 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Shillinq\Lifecycle\RuleComplianceGuard
  * @uses   \OCA\Shillinq\Lifecycle\SalesInvoiceApprovalGuard
+ * @uses   \OCA\Shillinq\Lifecycle\VatPreconditionGuard
+ * @uses   \OCA\Shillinq\Lifecycle\VatPreconditionRun
+ * @uses   \OCA\Shillinq\Util\ObjectRows
  * @uses   \OCA\Shillinq\Lifecycle\Action\AssignInvoiceNumberAction
  * @uses   \OCA\Shillinq\Lifecycle\RegisterRequiresGuardAdapter
  * @uses   \OCA\Shillinq\Lifecycle\LedgerPostingRegistration
@@ -90,14 +94,16 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 	 * The guard over Adviesbureau Van Dijk (threshold EUR 10,000) and the given stored invoices.
 	 *
 	 * @param array<int, array<string, mixed>> $invoices The stored ARInvoice rows.
+	 * @param array<int, array<string, mixed>> $lines    The stored InvoiceLine rows.
 	 *
 	 * @return RuleComplianceGuard The guard.
 	 */
-	private function guard(array $invoices): RuleComplianceGuard {
+	private function guard(array $invoices, array $lines = []): RuleComplianceGuard {
 		$store = new InMemoryObjectServiceStub(
 			data: [
 				'Administration' => [['id' => 'adm-vd', 'salesInvoiceApprovalThreshold' => 10000]],
 				'ARInvoice' => $invoices,
+				'InvoiceLine' => $lines,
 			]
 		);
 		$appConfig = $this->createMock(IAppConfig::class);
@@ -119,7 +125,8 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 			balanceGuard: new BalanceGuard($container, $appConfig, $this->createMock(LoggerInterface::class)),
 			objectService: $store,
 			restrictions: new PostingRestrictionGuard($appConfig, $store, $l10n),
-			approvals: new SalesInvoiceApprovalGuard(objectService: $store, registerLocation: $location, userSession: $this->createMock(IUserSession::class))
+			approvals: new SalesInvoiceApprovalGuard(objectService: $store, registerLocation: $location, userSession: $this->createMock(IUserSession::class)),
+			vat: new VatPreconditionGuard(appConfig: $appConfig, logger: $logger, objectService: $store)
 		);
 	}//end guard()
 
@@ -198,6 +205,37 @@ class RuleComplianceGuardIssueControlsTest extends TestCase {
 		$this->assertFalse($allowed);
 		$this->assertNotEmpty(array_filter($this->warnings, static fn (string $w): bool => str_contains($w, 'en16931-br-07')));
 	}//end testAnApprovedLargeInvoiceReachesTheRuleCheck()
+
+	/**
+	 * A line at a rate its service category forbids stops the issue before the rule check (REQ-VAT-002).
+	 *
+	 * @return void
+	 */
+	public function testALineAtAForbiddenVatRateRefusesTheIssue(): void {
+		$invoice = $this->invoice(net: 100.0, extra: ['invoiceNumber' => '2026-0043']);
+		$lines = [['id' => 'l-1', 'invoiceId' => 'ar-1', 'serviceCategory' => 'exempt', 'vatRate' => 21]];
+
+		$allowed = $this->guard(invoices: [$invoice], lines: $lines)->validateInvoice($invoice);
+
+		$this->assertFalse($allowed);
+		$this->assertEmpty(array_filter($this->warnings, static fn (string $w): bool => str_contains($w, 'en16931-br-07')));
+		$this->assertNotEmpty(array_filter($this->warnings, static fn (string $w): bool => str_contains($w, 'does not permit vatRate')));
+	}//end testALineAtAForbiddenVatRateRefusesTheIssue()
+
+	/**
+	 * An ordinary 9% goods line and a missing VATGLAccounts row do not block the issue: the verdict is the rule engine's.
+	 *
+	 * @return void
+	 */
+	public function testANinePercentGoodsLineWithoutVatGlAccountsReachesTheRuleCheck(): void {
+		$invoice = $this->invoice(net: 100.0, extra: ['invoiceNumber' => '2026-0044']);
+		$lines = [['id' => 'l-1', 'invoiceId' => 'ar-1', 'vatRate' => 9]];
+
+		$this->guard(invoices: [$invoice], lines: $lines)->validateInvoice($invoice);
+
+		$this->assertEmpty(array_filter($this->warnings, static fn (string $w): bool => str_contains($w, 'does not permit vatRate')));
+		$this->assertNotEmpty(array_filter($this->warnings, static fn (string $w): bool => str_contains($w, 'VAT GL accounts not configured')));
+	}//end testANinePercentGoodsLineWithoutVatGlAccountsReachesTheRuleCheck()
 
 	/**
 	 * A draft without a number is judged as numbered: the issue's first action numbers it.
