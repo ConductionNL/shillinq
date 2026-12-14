@@ -9080,7 +9080,15 @@ OC.L10N.register(
         "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.": "Datum waarop het besluit over verlenging of beëindiging uiterlijk genomen moet zijn: endDate min renewalTerms.noticePeriodDays (zonder opzegtermijn endDate zelf). Wordt berekend bij het opslaan; leeg bij een contract voor onbepaalde tijd.",
         "Renewal Decision Date": "Uiterste besluitdatum verlenging",
         "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.": "Het portaalsubject van de inwoner of het bedrijf wiens aanvraag dit legesverzoek opleverde, overgenomen van het object waarover het gaat. Het inwoners- en ondernemersportaal tonen en betalen een verzoek op basis hiervan, zoals ze de zaak op dezelfde waarde tonen.",
-        "Portal subject": "Portaalsubject"
+        "Portal subject": "Portaalsubject",
+        "Audit pack": "Controledossier",
+        "Posted transactions": "Geboekte transacties",
+        "Sample fingerprint": "Vingerafdruk van de steekproef",
+        "Sample of posted transactions": "Steekproef uit de geboekte transacties",
+        "Council export: totals per account": "Export voor de raad: totalen per rekening",
+        "Council export: transactions without personal details": "Export voor de raad: transacties zonder persoonsgegevens",
+        "No posted transactions in this period.": "Geen geboekte transacties in deze periode.",
+        "Description (hashed)": "Omschrijving (gehasht)"
     },
     "nplurals=2; plural=(n != 1);"
 )
