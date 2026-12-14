@@ -413,7 +413,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	private function routePoException(ThreeWayMatchRun $run, array $poIds): array {
 		$divergences = [['field' => 'po', 'expected' => 'matched', 'actual' => 'missing']];
 		if (count($poIds) > 1) {
-			$divergences = [['field' => 'multi_po', 'expected' => 1, 'actual' => count($poIds)]];
+			$divergences = [['field' => 'multi_po', 'expected' => '1', 'actual' => (string)count($poIds)]];
 		}
 
 		$route = new ExceptionRoute(invoice: $run->invoice, matchStatus: self::STATUS_EXCEPTION_MISSING_PO);
