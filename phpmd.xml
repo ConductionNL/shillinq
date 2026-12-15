@@ -89,12 +89,23 @@
         array) are pure functions of their arguments on the same testable claim
         as (f): final, NO constructor, NO properties, NO collaborators. Remove an
         entry if that stops being true.
+        (p) The controllers' request value objects PayrollScope, OssReturnRequest,
+        OssRateQuery and DeadlineCategoryChange are category (a): final, a
+        private constructor, built only by their static factory from the request
+        or entry they are given, immutable after that. RevenueWindow::isIsoDate()
+        is a pure function of its argument (a pattern match). Remove an entry if
+        a factory gains a collaborator.
     -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
             <property name="exceptions" value="
                 DateTimeImmutable,
                 OCP\Server,
+                OCA\Shillinq\Controller\PayrollScope,
+                OCA\Shillinq\Controller\OssReturnRequest,
+                OCA\Shillinq\Controller\OssRateQuery,
+                OCA\Shillinq\Controller\DeadlineCategoryChange,
+                OCA\Shillinq\Controller\RevenueWindow,
                 OCA\Shillinq\Support\FleetAppId,
                 OCA\Shillinq\Service\Sbr\XbrlInstanceWriter,
                 OCA\Shillinq\Support\DateWindow,
