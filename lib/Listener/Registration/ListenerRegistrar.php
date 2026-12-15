@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Listener\Registration;
 
 use OCA\OpenRegister\Event\DeepLinkRegistrationEvent;
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
+use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectTransitionedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatedEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
@@ -57,6 +58,7 @@ use OCA\Shillinq\Listener\InvestmentAssetListener;
 use OCA\Shillinq\Listener\InvoiceCommitmentListener;
 use OCA\Shillinq\Listener\ChartTemplateVersionListener;
 use OCA\Shillinq\Listener\InvoiceNumberLockListener;
+use OCA\Shillinq\Listener\InvoiceSourceReferenceListener;
 use OCA\Shillinq\Listener\LeaseActivationListener;
 use OCA\Shillinq\Listener\WebshopOrderListener;
 use OCA\Shillinq\Listener\OfferHelperAgentTemplate;
@@ -356,6 +358,10 @@ final class ListenerRegistrar {
 
 		// An assigned AR invoice number cannot be changed (sales-invoice-issue-controls REQ-SIIC-002).
 		$context->registerEventListener(event: ObjectUpdatingEvent::class, listener: InvoiceNumberLockListener::class);
+		// An invoice's string source reference fills its typed sourceLead / sourceContract (commercial-invoice-facts D3).
+		foreach ([ObjectCreatingEvent::class, ObjectUpdatingEvent::class] as $event) {
+			$context->registerEventListener(event: $event, listener: InvoiceSourceReferenceListener::class);
+		}
 
 		(new PaymentControlsRegistration())->register(context: $context);
 
