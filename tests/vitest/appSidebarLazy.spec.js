@@ -14,9 +14,14 @@ import { describe, expect, it, vi } from 'vitest'
 
 const SidebarStub = vi.hoisted(() => ({ name: 'CnObjectSidebarStub' }))
 
-vi.mock('../../src/store/store.js', () => ({ initializeStores: vi.fn(async () => {}) }))
+vi.mock('../../src/store/store.js', () => ({
+	initializeStores: vi.fn(async () => {}),
+}))
 vi.mock('@conduction/nextcloud-vue', () => ({ CnAppRoot: { name: 'CnAppRoot' } }))
-vi.mock('@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js', () => ({ default: SidebarStub }))
+vi.mock(
+	'@conduction/nextcloud-vue/dist/esm/components/CnObjectSidebar/CnObjectSidebar.vue.js',
+	() => ({ default: SidebarStub }),
+)
 
 const { default: App } = await import('../../src/App.vue')
 
@@ -29,7 +34,9 @@ describe('App object sidebar', () => {
 
 	it('is not imported from the library index', () => {
 		const source = readFileSync(join(__dirname, '../../src/App.vue'), 'utf8')
-		const indexImport = source.match(/import\s*\{([^}]*)\}\s*from '@conduction\/nextcloud-vue'/)
+		const indexImport = source.match(
+			/import\s*\{([^}]*)\}\s*from '@conduction\/nextcloud-vue'/,
+		)
 		expect(indexImport).not.toBeNull()
 		expect(indexImport[1]).not.toMatch(/CnObjectSidebar/)
 	})

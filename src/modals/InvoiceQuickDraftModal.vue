@@ -97,7 +97,9 @@
 					:key="idx"
 					class="iqd__line-block"
 					data-testid="iqd-line">
-					<div v-if="productChoices.length > 0" class="iqd__line iqd__line--product">
+					<div
+						v-if="productChoices.length > 0"
+						class="iqd__line iqd__line--product">
 						<NcSelect
 							:modelValue="productOptionFor(line)"
 							:options="productChoices"
@@ -122,50 +124,50 @@
 							@update:modelValue="(o) => onVariantSelected(line, o)" />
 					</div>
 					<div class="iqd__line">
-					<input
-						v-model="line.description"
-						type="text"
-						class="iqd__input iqd__input--desc"
-						:aria-label="t('shillinq', 'Line description')"
-						:placeholder="t('shillinq', 'Description')"
-						data-testid="iqd-line-description" />
-					<input
-						v-model.number="line.quantity"
-						type="number"
-						min="0"
-						step="0.01"
-						class="iqd__input iqd__input--qty"
-						:aria-label="t('shillinq', 'Line quantity')"
-						:placeholder="t('shillinq', 'Qty')"
-						data-testid="iqd-line-quantity" />
-					<input
-						v-model.number="line.unitPrice"
-						type="number"
-						min="0"
-						step="0.01"
-						class="iqd__input iqd__input--price"
-						:aria-label="t('shillinq', 'Line unit price')"
-						:placeholder="t('shillinq', 'Unit price')"
-						data-testid="iqd-line-unit-price" />
-					<NcSelect
-						:modelValue="vatOptionFor(line)"
-						:options="vatOptions"
-						:inputLabel="t('shillinq', 'VAT')"
-						:clearable="false"
-						label="display"
-						trackBy="value"
-						class="iqd__input--vat"
-						data-testid="iqd-line-vat"
-						@update:modelValue="(o) => onVatSelected(line, o)" />
-					<button
-						type="button"
-						class="iqd__line-remove"
-						:disabled="form.lines.length <= 1"
-						:aria-label="t('shillinq', 'Remove line')"
-						data-testid="iqd-line-remove"
-						@click="removeLine(idx)">
-						×
-					</button>
+						<input
+							v-model="line.description"
+							type="text"
+							class="iqd__input iqd__input--desc"
+							:aria-label="t('shillinq', 'Line description')"
+							:placeholder="t('shillinq', 'Description')"
+							data-testid="iqd-line-description" />
+						<input
+							v-model.number="line.quantity"
+							type="number"
+							min="0"
+							step="0.01"
+							class="iqd__input iqd__input--qty"
+							:aria-label="t('shillinq', 'Line quantity')"
+							:placeholder="t('shillinq', 'Qty')"
+							data-testid="iqd-line-quantity" />
+						<input
+							v-model.number="line.unitPrice"
+							type="number"
+							min="0"
+							step="0.01"
+							class="iqd__input iqd__input--price"
+							:aria-label="t('shillinq', 'Line unit price')"
+							:placeholder="t('shillinq', 'Unit price')"
+							data-testid="iqd-line-unit-price" />
+						<NcSelect
+							:modelValue="vatOptionFor(line)"
+							:options="vatOptions"
+							:inputLabel="t('shillinq', 'VAT')"
+							:clearable="false"
+							label="display"
+							trackBy="value"
+							class="iqd__input--vat"
+							data-testid="iqd-line-vat"
+							@update:modelValue="(o) => onVatSelected(line, o)" />
+						<button
+							type="button"
+							class="iqd__line-remove"
+							:disabled="form.lines.length <= 1"
+							:aria-label="t('shillinq', 'Remove line')"
+							data-testid="iqd-line-remove"
+							@click="removeLine(idx)">
+							×
+						</button>
 					</div>
 				</div>
 				<button
@@ -430,7 +432,9 @@ export default {
 		 */
 		async fetchProducts() {
 			try {
-				const response = await axios.get(generateUrl('/apps/shillinq/api/inventory/products'))
+				const response = await axios.get(
+					generateUrl('/apps/shillinq/api/inventory/products'),
+				)
 				this.productChoices = productOptions(response.data)
 			} catch {
 				this.productChoices = []
@@ -446,7 +450,10 @@ export default {
 		 */
 		productOptionFor(line) {
 			if (!line.productId) return null
-			return this.productChoices.find((o) => o.value === String(line.productId)) || null
+			return (
+				this.productChoices.find((o) => o.value === String(line.productId))
+				|| null
+			)
 		},
 
 		/**
@@ -468,7 +475,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
 		 */
 		variantOptionFor(line) {
-			return this.variantChoicesFor(line).find((o) => o.value === String(line.sellersItemId)) || null
+			return (
+				this.variantChoicesFor(line).find(
+					(o) => o.value === String(line.sellersItemId),
+				) || null
+			)
 		},
 
 		/**
@@ -486,7 +497,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-30-invoice-line-product-variant/specs/shillinq-invoice-quick-draft/spec.md#requirement-req-iqd-010-a-quick-draft-line-can-be-picked-from-the-product-master-with-its-variant
 		 */
 		onVariantSelected(line, option) {
-			applyVariantToLine(line, this.productOptionFor(line)?.product || null, option?.variant || null)
+			applyVariantToLine(
+				line,
+				this.productOptionFor(line)?.product || null,
+				option?.variant || null,
+			)
 		},
 
 		/**
@@ -512,7 +527,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-sales-quick-draft-from-any-page/specs/shillinq-invoice-quick-draft/spec.md#requirement-the-quick-draft-opens-from-every-page-of-the-app-req-iqd-009
 		 */
 		selectStartingCustomer() {
-			const option = startingCustomerOption(this.customerOptions, this.startingCustomerRef())
+			const option = startingCustomerOption(
+				this.customerOptions,
+				this.startingCustomerRef(),
+			)
 			if (option !== null) {
 				this.onCustomerSelected(option)
 			}
@@ -545,7 +563,10 @@ export default {
 					? customerOrEvent
 					: this.selectedCustomer?.customer
 			// The customer's own payment term (sales-invoice-sending REQ-SIS-005).
-			this.form.dueDate = dueDateFromTerms(this.form.invoiceDate, customerTerms(customer))
+			this.form.dueDate = dueDateFromTerms(
+				this.form.invoiceDate,
+				customerTerms(customer),
+			)
 		},
 
 		/**

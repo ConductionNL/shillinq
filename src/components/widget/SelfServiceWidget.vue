@@ -246,7 +246,10 @@
 			role="status">
 			<strong>{{ t('Booking confirmed') }}</strong>
 			<p>{{ confirmationMessage }}</p>
-			<WithdrawalNotice :link="withdrawalLink" :lastDay="withdrawalLastDay" :t="t" />
+			<WithdrawalNotice
+				:link="withdrawalLink"
+				:lastDay="withdrawalLastDay"
+				:t="t" />
 		</section>
 	</div>
 </template>
@@ -537,7 +540,9 @@ export default {
 		 */
 		slotsRefusal(response) {
 			if (response.status === 401 || response.status === 403) {
-				return this.t('Configuration error. Please contact the website owner.')
+				return this.t(
+					'Configuration error. Please contact the website owner.',
+				)
 			}
 			if (response.status === 404) {
 				return this.t(

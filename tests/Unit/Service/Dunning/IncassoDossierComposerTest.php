@@ -179,4 +179,49 @@ final class IncassoDossierComposerTest extends TestCase {
 		self::assertSame(['Shillinq: IncassoDossierComposer findAll(IncassoKostenBerekening) failed: down'], $warnings);
 
 	}//end testFallsBackOnEmptyRegisterAndFailedLookups()
+	/**
+	 * OpenRegister's findAll() returns entities, not arrays: each row is read
+	 * through jsonSerialize(), so the evidence references and the latest
+	 * calculation come out of entity rows too (regression: the dossier and
+	 * transfer routes answered 500 "Cannot use object of type ObjectEntity as
+	 * array").
+	 *
+	 * @return void
+	 */
+	public function testReadsEntityRowsThroughTheirPayload(): void {
+		$queries = [];
+		$warnings = [];
+		$entity = static function (array $payload): \JsonSerializable {
+			return new class($payload) implements \JsonSerializable {
+				public function __construct(private array $payload) {
+				}
+
+				public function jsonSerialize(): array {
+					return $this->payload;
+				}
+			};
+		};
+		$composer = $this->composer(
+			[
+				'DunningRun' => [$entity(['id' => 'r1', 'renderedPdfHash' => 'abc', 'postageStatus' => ['barcode' => '3SABC']])],
+				'IncassoKostenBerekening' => [
+					$entity(['n' => 1, 'statutoryRente' => ['calculatedOn' => '2026-01-02']]),
+					$entity(['n' => 2, 'statutoryRente' => ['calculatedOn' => '2026-03-01']]),
+				],
+				'DunningPauseDispute' => [$entity(['p' => 1]), 'not-a-row'],
+			],
+			'reg-x',
+			$queries,
+			$warnings
+		);
+
+		$content = $composer->compose('adm-1', 'inv-9', 'cus-4')['content'];
+
+		self::assertSame([['id' => 'r1', 'renderedPdfHash' => 'abc', 'postageStatus' => ['barcode' => '3SABC']]], $content['dunningRuns']);
+		self::assertSame(['dunning-run:r1:sha256=abc', 'postnl:3SABC'], $content['evidenceRefs']);
+		self::assertSame(2, $content['incassoKosten']['n']);
+		self::assertSame([['p' => 1]], $content['pauseEvents']);
+		self::assertSame([], $warnings);
+
+	}//end testReadsEntityRowsThroughTheirPayload()
 }//end class

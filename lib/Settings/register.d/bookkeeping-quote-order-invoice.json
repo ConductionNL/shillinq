@@ -1147,6 +1147,17 @@
             "default": 21,
             "title": "BTW Rate"
           },
+          "serviceCategory": {
+            "type": "string",
+            "enum": [
+              "product",
+              "service",
+              "exempt"
+            ],
+            "default": "product",
+            "description": "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.",
+            "title": "Service Category"
+          },
           "glAccount": {
             "type": "string",
             "description": "FK (slug/uuid) to the revenue GL Account.",

@@ -2657,6 +2657,7 @@
         "Series": "Series",
         "Service": "Service",
         "Service Catalogue": "Service Catalogue",
+        "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.": "Whether the line sells a product, a service or something exempt. It decides which VAT rates the line may carry: product and service 0, 9 or 21, exempt only 0.",
         "Service Category": "Service Category",
         "Service Code": "Service Code",
         "Service Cost": "Service Cost",
@@ -6968,7 +6969,15 @@
         "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.": "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.",
         "Renewal Decision Date": "Renewal Decision Date",
         "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.": "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.",
-        "Portal subject": "Portal subject"
+        "Portal subject": "Portal subject",
+        "Audit pack": "Audit pack",
+        "Posted transactions": "Posted transactions",
+        "Sample fingerprint": "Sample fingerprint",
+        "Sample of posted transactions": "Sample of posted transactions",
+        "Council export: totals per account": "Council export: totals per account",
+        "Council export: transactions without personal details": "Council export: transactions without personal details",
+        "No posted transactions in this period.": "No posted transactions in this period.",
+        "Description (hashed)": "Description (hashed)"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

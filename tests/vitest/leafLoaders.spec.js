@@ -30,9 +30,12 @@ vi.mock('vue', () => ({
 }))
 
 const { sharedRegistry } = await import('../../src/integrations/leafMount.js')
-const { contractsPanelDescriptor } = await import('../../src/integrations/registerContractLeaf.js')
-const { financialDocumentsPanelDescriptor } = await import('../../src/integrations/registerFinancialDocumentsLeaf.js')
-const { paymentRequestsPanelDescriptor } = await import('../../src/integrations/registerPaymentRequestsLeaf.js')
+const { contractsPanelDescriptor } =
+	await import('../../src/integrations/registerContractLeaf.js')
+const { financialDocumentsPanelDescriptor } =
+	await import('../../src/integrations/registerFinancialDocumentsLeaf.js')
+const { paymentRequestsPanelDescriptor } =
+	await import('../../src/integrations/registerPaymentRequestsLeaf.js')
 
 describe('leaf descriptors load their own panel on first mount', () => {
 	beforeEach(() => {
@@ -41,8 +44,16 @@ describe('leaf descriptors load their own panel on first mount', () => {
 
 	it.each([
 		['contract', 'ShillinqContractPanel', () => contractsPanelDescriptor],
-		['financial documents', 'ShillinqFinancialDocumentsPanel', () => financialDocumentsPanelDescriptor],
-		['payment requests', 'ShillinqPaymentRequestsPanel', () => paymentRequestsPanelDescriptor],
+		[
+			'financial documents',
+			'ShillinqFinancialDocumentsPanel',
+			() => financialDocumentsPanelDescriptor,
+		],
+		[
+			'payment requests',
+			'ShillinqPaymentRequestsPanel',
+			() => paymentRequestsPanelDescriptor,
+		],
 	])('the %s leaf resolves to %s', async (_label, panelName, descriptorOf) => {
 		const descriptor = descriptorOf()
 		const el = {}

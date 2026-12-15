@@ -11,13 +11,19 @@
 -->
 <template>
 	<p v-if="usable" class="wsw-widget__withdrawal">
-		{{ t('Changed your mind? You can withdraw from this booking without a fee until') }}
+		{{
+			t(
+				'Changed your mind? You can withdraw from this booking without a fee until',
+			)
+		}}
 		<time :datetime="lastDay">{{ lastDay }}</time>.
 		<a
 			class="wsw-widget__withdrawal-link"
 			:href="link"
 			target="_blank"
-			rel="noopener noreferrer">{{ t('Withdraw from this booking') }}</a>
+			rel="noopener noreferrer"
+			>{{ t('Withdraw from this booking') }}</a
+		>
 	</p>
 </template>
 
@@ -42,7 +48,10 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.4
 		 */
 		usable() {
-			return /^https:\/\//i.test(this.link) && /^\d{4}-\d{2}-\d{2}$/.test(this.lastDay)
+			return (
+				/^https:\/\//i.test(this.link)
+				&& /^\d{4}-\d{2}-\d{2}$/.test(this.lastDay)
+			)
 		},
 	},
 }

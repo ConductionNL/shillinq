@@ -29,7 +29,7 @@ const CLAIM_NUMBER = `EC-E2E-${RUN}`
 
 let api: APIRequestContext
 let administration = ''
-const created: Array<{ schema: string, id: string }> = []
+const created: Array<{ schema: string; id: string }> = []
 let claimId = ''
 
 /**
@@ -61,7 +61,10 @@ async function storedClaim(): Promise<Record<string, unknown>> {
 test.beforeAll(async ({ baseURL }) => {
 	api = await request.newContext({
 		baseURL,
-		httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASSWORD ?? 'admin' },
+		httpCredentials: {
+			username: process.env.NC_ADMIN_USER ?? 'admin',
+			password: process.env.NC_ADMIN_PASSWORD ?? 'admin',
+		},
 		extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 	})
 	const settings = await api.get(`${APP}/api/settings`)
@@ -103,17 +106,26 @@ test.afterAll(async () => {
 })
 
 // @e2e expense-capture-core::an-uncategorised-receipt-stops-the-post
-test('posting a claim with an uncategorised receipt is refused naming that receipt, and the claim stays approved', async ({ page }) => {
+test('posting a claim with an uncategorised receipt is refused naming that receipt, and the claim stays approved', async ({
+	page,
+}) => {
 	await page.setViewportSize({ width: 1600, height: 1000 })
 	await page.goto(`${APP}/inkoop/expense-claims/${claimId}`)
-	await expect(page.getByText(CLAIM_NUMBER).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CLAIM_NUMBER).first()).toBeVisible({
+		timeout: 30_000,
+	})
 
 	await page.getByRole('button', { name: 'More' }).click()
 	const post = page.getByRole('menuitem', { name: 'Post' })
 	await expect(post, 'the claim page offers Post').toBeVisible({ timeout: 15_000 })
 
-	const answered = page.waitForResponse((res) => res.request().method() === 'POST'
-		&& new URL(res.url()).pathname.endsWith(`/objects/${claimId}/transition`))
+	const answered = page.waitForResponse(
+		(res) =>
+			res.request().method() === 'POST'
+			&& new URL(res.url()).pathname.endsWith(
+				`/objects/${claimId}/transition`,
+			),
+	)
 	await post.click()
 	expect((await answered).status(), 'the server refuses the post').toBe(422)
 
@@ -128,6 +140,8 @@ test('posting a claim with an uncategorised receipt is refused naming that recei
 	expect(claim.glTransactionId ?? null, 'no GL transaction').toBeNull()
 
 	await page.reload()
-	await expect(page.getByText(CLAIM_NUMBER).first()).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByText(CLAIM_NUMBER).first()).toBeVisible({
+		timeout: 30_000,
+	})
 	await expect(page.getByText('approved').first()).toBeVisible()
 })

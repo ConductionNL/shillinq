@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Service\Dunning;
 
 use OCA\Shillinq\Kernel\Contracts\IncassoDossierComposerInterface;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -169,11 +170,11 @@ class IncassoDossierComposer implements IncassoDossierComposerInterface {
 				->setRegister($register)
 				->setSchema($schema)
 				->findAll(['filters' => $filters]);
-			if (is_array($rows) === true) {
-				return $rows;
-			}
 
-			return [];
+			// OpenRegister findAll() hands back ObjectEntity rows, not arrays: read each
+			// one through its payload, or every caller below fails on
+			// $row['...'] with "Cannot use object of type ObjectEntity as array".
+			return ObjectRows::all(rows: $rows);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Shillinq: IncassoDossierComposer findAll(' . $schema . ') failed: ' . $e->getMessage());
 			return [];

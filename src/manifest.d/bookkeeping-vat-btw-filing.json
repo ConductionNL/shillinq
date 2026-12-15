@@ -312,7 +312,8 @@
 					}
 				],
 				"auditTrail": true,
-				"sidebarProps": {
+				"sidebar": {
+					"enabled": true,
 					"tabs": [
 						{"id": "checks", "label": "Checks", "icon": "ShieldCheckOutline", "order": 70, "widgets": [
 							{"type": "VatReturnChecksPanel"}

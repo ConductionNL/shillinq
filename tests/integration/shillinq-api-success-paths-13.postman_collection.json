@@ -1,0 +1,839 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-13",
+		"description": "Success path with depth for POST /api/inventory/nrv-writedown: lower of cost or NRV per SKU (a balanced NRV journal and the valuation revalued and marked adjusted; never a write-up), a second run that writes nothing twice, and the refusals (empty map, non-numeric NRV, no period, non-member, anonymous). Seeds a membership and two valuations and removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success13-' + Date.now());",
+									"pm.collectionVariables.set('invoice_id', 'newman-success13-inv-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}} in the administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "valuation: A 10 at 25",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/InventoryValuation",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"productId\": \"{{sku_prefix}}A\", \"quantity\": 10, \"unitCost\": 25, \"totalValue\": 250, \"valuationMethod\": \"FIFO\", \"date\": \"2026-12-01T00:00:00+00:00\", \"status\": \"active\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the valuation is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('val_a', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.collectionVariables.set('sku_prefix', 'NM13-' + Date.now() + '-');"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "valuation: B 5 at 8",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/InventoryValuation",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"productId\": \"{{sku_prefix}}B\", \"quantity\": 5, \"unitCost\": 8, \"totalValue\": 40, \"valuationMethod\": \"FIFO\", \"date\": \"2026-12-01T00:00:00+00:00\", \"status\": \"active\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the valuation is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('val_b', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "NRV write-down",
+			"item": [
+				{
+					"name": "nrv: stock above its NRV is written down, stock below is left",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"period_id\": \"2026-12\", \"nrv_by_sku\": {\"{{sku_prefix}}A\": 20, \"{{sku_prefix}}B\": 9, \"{{sku_prefix}}X\": 1}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the run answers', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('one write-down of EUR 50 (10 x (25 - 20)), in cents', function () { pm.expect(b.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(b.periodId).to.eql('2026-12'); pm.expect(b.writeDownCount).to.eql(1); pm.expect(b.totalWriteDownCents).to.eql(5000); });",
+									"const pfx = pm.collectionVariables.get('sku_prefix');",
+									"const a = b.results.find(r => r.valuation && r.valuation.productId === pfx + 'A');",
+									"const bb = b.results.find(r => r.valuation && r.valuation.productId === pfx + 'B');",
+									"pm.test('only the two valued SKUs are evaluated', function () { pm.expect(b.results.length).to.eql(2); });",
+									"pm.test('A is posted as a balanced NRV journal', function () { pm.expect(a.posted).to.eql(true); pm.expect(a.writeDownCents).to.eql(5000); pm.expect(a.posting.balanced).to.eql(true); pm.expect(a.posting.debitCents).to.eql(5000); pm.expect(a.posting.creditCents).to.eql(5000); pm.expect(a.posting.transaction.transactionNumber).to.eql('NRV-2026-' + pfx + 'A'); pm.expect(a.posting.transaction.periodId).to.eql('2026-12'); pm.collectionVariables.set('gl_id', a.posting.transaction.id); });",
+									"pm.test('A is revalued to its NRV and marked adjusted', function () { pm.expect(a.valuation.unitCost).to.eql(20); pm.expect(a.valuation.totalValue).to.eql(200); pm.expect(a.valuation.status).to.eql('adjusted'); });",
+									"pm.test('B, with NRV above cost, is never written up', function () { pm.expect(bb.posted).to.eql(false); pm.expect(bb.message).to.include('never writes up'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "nrv: a second run finds A already adjusted",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"period_id\": \"2026-12\", \"nrv_by_sku\": {\"{{sku_prefix}}A\": 20, \"{{sku_prefix}}B\": 9, \"{{sku_prefix}}X\": 1}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the run answers', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('nothing is written down twice', function () { pm.expect(b.writeDownCount).to.eql(0); pm.expect(b.totalWriteDownCents).to.eql(0); pm.expect(b.results.length).to.eql(1); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "nrv: the NRV map is required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"period_id\": \"2026-12\", \"nrv_by_sku\": {}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an empty map answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "nrv: NRV values must be numbers",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"period_id\": \"2026-12\", \"nrv_by_sku\": {\"{{sku_prefix}}A\": \"laag\"}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-numeric NRV answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "nrv: the period is required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"nrv_by_sku\": {\"{{sku_prefix}}A\": 20, \"{{sku_prefix}}B\": 9, \"{{sku_prefix}}X\": 1}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('no period_id answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "nrv: another administration is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"newman-success13-nobody\", \"period_id\": \"2026-12\", \"nrv_by_sku\": {\"{{sku_prefix}}A\": 20, \"{{sku_prefix}}B\": 9, \"{{sku_prefix}}X\": 1}}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "nrv: anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/nrv-writedown",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"period_id\": \"2026-12\", \"nrv_by_sku\": {\"{{sku_prefix}}A\": 20, \"{{sku_prefix}}B\": 9, \"{{sku_prefix}}X\": 1}}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an anonymous call answers 401', function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "delete NRV journal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GLTransaction/{{gl_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete valuation A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/InventoryValuation/{{val_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete valuation B",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/InventoryValuation/{{val_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "invoice_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "sku_prefix",
+			"value": ""
+		},
+		{
+			"key": "val_a",
+			"value": ""
+		},
+		{
+			"key": "val_b",
+			"value": ""
+		},
+		{
+			"key": "gl_id",
+			"value": ""
+		}
+	]
+}

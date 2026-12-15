@@ -50,7 +50,10 @@
 								'{count} draft batch, total EUR {total}.',
 								'{count} draft batches, total EUR {total}.',
 								result.batches.length,
-								{ count: result.batches.length, total: total.toFixed(2) },
+								{
+									count: result.batches.length,
+									total: total.toFixed(2),
+								},
 							)
 						}}
 					</p>

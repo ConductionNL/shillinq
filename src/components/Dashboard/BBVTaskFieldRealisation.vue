@@ -22,12 +22,21 @@
 			:loading="loading"
 			rowKey="taskField"
 			:loadingText="t('shillinq', 'Loading task fields…')"
-			:emptyText="t('shillinq', 'No posted lines on a mapped account this fiscal year.')">
+			:emptyText="
+				t(
+					'shillinq',
+					'No posted lines on a mapped account this fiscal year.',
+				)
+			">
 			<template #column-expenses="{ row }">
-				<span class="bbv-task-fields__money">{{ formatEuro(row.expenses) }}</span>
+				<span class="bbv-task-fields__money">{{
+					formatEuro(row.expenses)
+				}}</span>
 			</template>
 			<template #column-income="{ row }">
-				<span class="bbv-task-fields__money">{{ formatEuro(row.income) }}</span>
+				<span class="bbv-task-fields__money">{{
+					formatEuro(row.income)
+				}}</span>
 			</template>
 		</CnDataTable>
 
@@ -43,8 +52,12 @@
 					v-for="row in unmappedRows"
 					:key="row.accountNumber"
 					:data-testid="`bbv-unmapped-${row.accountNumber}`">
-					<span class="bbv-task-fields__account">{{ row.accountNumber }}</span>
-					<span class="bbv-task-fields__money">{{ formatEuro(row.amount) }}</span>
+					<span class="bbv-task-fields__account">{{
+						row.accountNumber
+					}}</span>
+					<span class="bbv-task-fields__money">{{
+						formatEuro(row.amount)
+					}}</span>
 					<a :href="row.href" class="bbv-task-fields__link">
 						{{ t('shillinq', 'Map to a task field') }}
 					</a>
@@ -89,7 +102,9 @@ export default {
 		},
 
 		taskFieldRows() {
-			const fields = Array.isArray(this.realisation?.taskFields) ? this.realisation.taskFields : []
+			const fields = Array.isArray(this.realisation?.taskFields)
+				? this.realisation.taskFields
+				: []
 			return fields
 				.filter((row) => row && String(row.taskField ?? '') !== '')
 				.map((row) => ({
@@ -100,7 +115,9 @@ export default {
 		},
 
 		unmappedRows() {
-			const accounts = Array.isArray(this.realisation?.unmapped) ? this.realisation.unmapped : []
+			const accounts = Array.isArray(this.realisation?.unmapped)
+				? this.realisation.unmapped
+				: []
 			return accounts
 				.filter((row) => row && String(row.accountNumber ?? '') !== '')
 				.map((row) => ({
@@ -121,7 +138,10 @@ export default {
 		 * @return {string}
 		 */
 		mappingHref(page) {
-			const path = typeof page === 'string' && page.startsWith('/') ? page : DEFAULT_MAPPING_PAGE
+			const path =
+				typeof page === 'string' && page.startsWith('/')
+					? page
+					: DEFAULT_MAPPING_PAGE
 			return generateUrl(`/apps/shillinq${path}`)
 		},
 

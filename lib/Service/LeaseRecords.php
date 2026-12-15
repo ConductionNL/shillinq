@@ -111,7 +111,9 @@ final class LeaseRecords {
 				[
 					'filters' => [
 						'administrationId' => $administrationId,
-						'sourceLease' => $sourceLease,
+						// The schema property is leaseContract; sourceLease is not
+						// one, so OpenRegister would not filter on it.
+						'leaseContract' => $sourceLease,
 					],
 				]
 			);

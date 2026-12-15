@@ -19,7 +19,9 @@ import QRCode from 'qrcode'
  */
 export async function takePayment(invoiceId) {
 	const response = await axios.post(
-		generateUrl(`/apps/shillinq/api/financial-documents/invoices/${encodeURIComponent(String(invoiceId))}/take-payment`),
+		generateUrl(
+			`/apps/shillinq/api/financial-documents/invoices/${encodeURIComponent(String(invoiceId))}/take-payment`,
+		),
 	)
 	const data = response?.data ?? {}
 	return {
@@ -68,12 +70,19 @@ export async function checkoutQrImage(checkoutUrl) {
  *   invoice and the started payment, `device` or `qr` as for Take payment now.
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-3.2
  */
-export async function startCounterSale({ administrationId, lines, customerId = '' }) {
+export async function startCounterSale({
+	administrationId,
+	lines,
+	customerId = '',
+}) {
 	const body = { administrationId: String(administrationId || ''), lines }
 	if (customerId) {
 		body.customerId = String(customerId)
 	}
-	const response = await axios.post(generateUrl('/apps/shillinq/api/financial-documents/counter-sales'), body)
+	const response = await axios.post(
+		generateUrl('/apps/shillinq/api/financial-documents/counter-sales'),
+		body,
+	)
 	const data = response?.data ?? {}
 	return {
 		invoice: data.invoice ?? {},
@@ -92,7 +101,9 @@ export async function startCounterSale({ administrationId, lines, customerId = '
  */
 export async function cancelCounterSale(invoiceId) {
 	const response = await axios.post(
-		generateUrl(`/apps/shillinq/api/financial-documents/counter-sales/${encodeURIComponent(String(invoiceId))}/cancel`),
+		generateUrl(
+			`/apps/shillinq/api/financial-documents/counter-sales/${encodeURIComponent(String(invoiceId))}/cancel`,
+		),
 	)
 	return response?.data?.invoice ?? {}
 }

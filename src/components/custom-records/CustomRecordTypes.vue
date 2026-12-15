@@ -16,13 +16,24 @@
 			v-if="unavailable"
 			type="warning"
 			data-testid="custom-record-types-unavailable">
-			{{ t('shillinq', 'The record type "{type}" is not available in shillinq.', { type: unavailable }) }}
+			{{
+				t(
+					'shillinq',
+					'The record type "{type}" is not available in shillinq.',
+					{ type: unavailable },
+				)
+			}}
 		</NcNoteCard>
 		<NcLoadingIcon v-if="loading" :size="32" />
 		<NcEmptyContent
 			v-else-if="sections.length === 0"
 			:name="t('shillinq', 'No own records yet')"
-			:description="t('shillinq', 'An administrator can show record types they added to the shillinq register in Open Register, in the shillinq admin settings.')"
+			:description="
+				t(
+					'shillinq',
+					'An administrator can show record types they added to the shillinq register in Open Register, in the shillinq admin settings.',
+				)
+			"
 			data-testid="custom-record-types-empty">
 			<template #icon>
 				<DatabaseOutline />

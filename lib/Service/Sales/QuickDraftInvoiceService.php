@@ -221,11 +221,29 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 	private static function dueDateFor(array $request, string $invoiceDate, array $customer): string {
 		$dueDate = trim((string)($request['dueDate'] ?? ''));
 		if (self::isDate(value: $dueDate) === false || $dueDate < $invoiceDate) {
-			$dueDate = self::addDays(date: $invoiceDate, days: self::termDays(terms: (string)($customer['paymentTerms'] ?? '')));
+			$dueDate = self::addDays(date: $invoiceDate, days: self::customerTermDays(customer: $customer));
 		}
 
 		return $dueDate;
 	}//end dueDateFor()
+
+	/**
+	 * The customer's payment term in days: CustomerMaster.paymentTermDays (0 to
+	 * 365, as InvoiceGenerationService and InvoiceBatchService read it), else
+	 * the days in a free-form paymentTerms such as `net14`, else the default.
+	 *
+	 * @param array<string,mixed> $customer The customer.
+	 *
+	 * @return int
+	 */
+	private static function customerTermDays(array $customer): int {
+		$days = filter_var(($customer['paymentTermDays'] ?? null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
+		if ($days !== false) {
+			return $days;
+		}
+
+		return self::termDays(terms: (string)($customer['paymentTerms'] ?? ''));
+	}//end customerTermDays()
 
 	/**
 	 * The customer, by business key or id, only when it is the administration's.

@@ -31,7 +31,7 @@ const RETIRED_NAME = `Oude categorie ${STAMP}`
 let api: APIRequestContext
 let administration = ''
 let receiptId = ''
-const created: Array<{ schema: string, id: string }> = []
+const created: Array<{ schema: string; id: string }> = []
 
 /**
  * Create one object and remember it for clean-up.
@@ -61,18 +61,38 @@ test.beforeAll(async ({ baseURL }) => {
 			'OCS-APIRequest': 'true',
 		},
 	})
-	const context = await api.get('/index.php/apps/shillinq/api/administrations/context')
+	const context = await api.get(
+		'/index.php/apps/shillinq/api/administrations/context',
+	)
 	expect(context.status(), await context.text()).toBe(200)
 	administration = String((await context.json()).activeAdministrationId ?? '')
 	expect(administration, 'the admin has an active administration').not.toBe('')
 
 	// The category account guard wants an expense account in the chart.
-	const found = await api.get(`${OBJECTS}/Account?accountNumber=4440&administrationId=${administration}&_limit=5`)
-	const rows = ((await found.json()).results ?? []) as Array<Record<string, unknown>>
-	if (!rows.some((row) => row.accountNumber === '4440' && row.administrationId === administration)) {
-		await make('Account', { accountNumber: '4440', name: 'Representatiekosten', accountType: 'expenses', administrationId: administration })
+	const found = await api.get(
+		`${OBJECTS}/Account?accountNumber=4440&administrationId=${administration}&_limit=5`,
+	)
+	const rows = ((await found.json()).results ?? []) as Array<
+		Record<string, unknown>
+	>
+	if (
+		!rows.some(
+			(row) =>
+				row.accountNumber === '4440'
+				&& row.administrationId === administration,
+		)
+	) {
+		await make('Account', {
+			accountNumber: '4440',
+			name: 'Representatiekosten',
+			accountType: 'expenses',
+			administrationId: administration,
+		})
 	}
-	for (const [code, name, active] of [[MEALS, MEALS_NAME, true], [RETIRED, RETIRED_NAME, false]] as const) {
+	for (const [code, name, active] of [
+		[MEALS, MEALS_NAME, true],
+		[RETIRED, RETIRED_NAME, false],
+	] as const) {
 		await make('ExpenseCategory', {
 			code,
 			name: { nl: name, en: name },
@@ -103,9 +123,13 @@ test.afterAll(async () => {
 	await api?.dispose()
 })
 
-test('the consultant chooses Maaltijden en representatie from the list of active categories, and Save stores it', async ({ page }) => {
+test('the consultant chooses Maaltijden en representatie from the list of active categories, and Save stores it', async ({
+	page,
+}) => {
 	await page.goto(`${APP}/inkoop/receipts/${receiptId}`)
-	await expect(page.getByTestId('rc-amount')).toHaveValue(/37[.,]5/, { timeout: 30_000 })
+	await expect(page.getByTestId('rc-amount')).toHaveValue(/37[.,]5/, {
+		timeout: 30_000,
+	})
 
 	const picker = page.getByTestId('rc-category')
 	await expect(picker).toBeVisible()
@@ -120,7 +144,9 @@ test('the consultant chooses Maaltijden en representatie from the list of active
 	// An inactive category is not offered.
 	await picker.locator('input').fill(STAMP)
 	await expect(meals).toHaveCount(1)
-	await expect(page.getByRole('option').filter({ hasText: 'Oude categorie' })).toHaveCount(0)
+	await expect(
+		page.getByRole('option').filter({ hasText: 'Oude categorie' }),
+	).toHaveCount(0)
 	// Text that names no category offers nothing to keep.
 	await picker.locator('input').fill(`Lunch ${STAMP} zzz`)
 	await expect(meals).toHaveCount(0)
@@ -129,13 +155,18 @@ test('the consultant chooses Maaltijden en representatie from the list of active
 	await meals.click()
 	await expect(picker).toContainText(MEALS_NAME)
 
-	const saved = page.waitForResponse((res) => ['PUT', 'PATCH'].includes(res.request().method())
-		&& res.url().includes(receiptId))
+	const saved = page.waitForResponse(
+		(res) =>
+			['PUT', 'PATCH'].includes(res.request().method())
+			&& res.url().includes(receiptId),
+	)
 	await page.getByTestId('rc-save').click()
 	expect((await saved).status()).toBeLessThan(300)
 
-	await expect.poll(async () => {
-		const res = await api.get(`${OBJECTS}/Receipt/${receiptId}`)
-		return String((await res.json()).category ?? '')
-	}).toBe(MEALS)
+	await expect
+		.poll(async () => {
+			const res = await api.get(`${OBJECTS}/Receipt/${receiptId}`)
+			return String((await res.json()).category ?? '')
+		})
+		.toBe(MEALS)
 })

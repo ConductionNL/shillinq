@@ -145,7 +145,10 @@ async function headerAction(page: Page, name: string): Promise<void> {
 		await button.click()
 		return
 	}
-	await detail.getByRole('button', { name: /^more$/i }).first().click()
+	await detail
+		.getByRole('button', { name: /^more$/i })
+		.first()
+		.click()
 	await page.getByRole('menuitem', { name }).click()
 }
 

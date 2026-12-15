@@ -407,6 +407,59 @@ or malformed parameter 400, an anonymous caller 401. This is the `redactionProfi
 - **WHEN** the caller asks for its council export
 - **THEN** the answer SHALL be 404, the same as for an administration that does not exist
 
+### Requirement: The audit-pack documents resolve to docudesk templates (REQ-REK-004)
+
+Each aggregation of the audit pack in `lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json`
+SHALL name its document as `shillinq/<templateId>`, and `lib/Settings/docudesk-templates.json` SHALL
+hold exactly one entry with that `templateId`, namespace `shillinq`, category `<templateId>`, the
+name of the aggregation it serves and the endpoint whose answer it renders: `steekproef-werkpapier`
+over `GET /api/audit/sample` (REQ-REK-002) and `raadsleden-export` over
+`GET /api/audit/council-export` (REQ-REK-003), each listing the data keys and row keys that endpoint
+returns, so a docudesk template author knows what to render. The council report SHALL receive its
+data already redacted and SHALL hold no redaction of its own. The NIVRA-bestand entry
+`nivra-bestand-xml` SHALL name the Auditfile Financieel (XAF 3.2) export,
+`GET /api/administrations/{id}/export` written by `XafAuditfileGenerator`: its layout is fixed by the
+published XAF schema, so it is not rendered from a template and docudesk only files and signs it.
+Until a docudesk Template object with that namespace and category exists, the entry documents the
+data and rendering fails closed, as for the report templates.
+
+#### Scenario: Every audit-pack document has a registry entry
+@e2e exclude configuration consistency between two shipped JSON files, with no screen of its own
+- **GIVEN** the three audit-pack aggregations nivraBericht, steekproef and ledenraadpleging
+- **WHEN** their `template` references are looked up in `docudesk-templates.json`
+- **THEN** each SHALL resolve to exactly one entry in namespace `shillinq` whose category is the referenced id and whose `aggregation` names it back
+
+#### Scenario: The council report is handed redacted data
+@e2e exclude configuration consistency between two shipped JSON files, with no screen of its own
+- **GIVEN** a posted transaction "Salaris Jan Bakker maart 2026"
+- **WHEN** the data for the `raadsleden-export` template is drawn up
+- **THEN** its keys SHALL be the ones the registry entry lists and the name SHALL appear nowhere in it
+
+### Requirement: The audit pack is a menu entry behind the gov-rekenkamer feature (REQ-REK-005)
+
+Shillinq SHALL offer the audit pack as Bookkeeping > Audit pack, declared in
+`src/manifest.d/bookkeeping-rekenkamer-audit-pack.json` with `visibleIf: {feature: gov-rekenkamer}`.
+The feature is declared default-off in `src/manifest.json` and in the register configuration, and
+`DashboardControllerFactory` hands the administrator's setting to the page as initial state, so the
+entry MUST NOT appear while the feature is off. The entry SHALL open a list of fiscal periods; a
+period's page SHALL show, for that period's `administrationId` and `periodId`, the reproducible
+sample of `GET /api/audit/sample` (REQ-REK-002) with its population and `seedHash`, and the
+council export of `GET /api/audit/council-export` (REQ-REK-003) as totals per account and as
+redacted transactions. The page's sample SHALL use the period's object id as seed and 25 as
+sample size, so every visit draws the same sample. The page is read-only and stores nothing of
+its own (REQ-RAP-010); access to the administration is checked by the two endpoints.
+
+#### Scenario: The audit pack stays hidden while the feature is off
+- **GIVEN** the `gov-rekenkamer` feature is off (its default)
+- **WHEN** a bookkeeper opens shillinq
+- **THEN** the Bookkeeping menu SHALL NOT offer "Audit pack"
+
+#### Scenario: An auditor opens a period's audit pack
+- **GIVEN** an administrator turned the `gov-rekenkamer` feature on and period 2026-03 has posted transactions
+- **WHEN** the auditor opens Bookkeeping > Audit pack and picks period 2026-03
+- **THEN** the page SHALL show the period's sample with its fingerprint and the council export's totals per account and redacted transactions
+- **AND** opening the page again SHALL show the same sample and fingerprint
+
 ## Verification
 
 `openspec validate` must exit clean on the change folder.

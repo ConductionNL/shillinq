@@ -141,7 +141,7 @@ final class LeaseRecordsTest extends TestCase {
 		self::assertSame($rows, $records->events('lease-1', 'adm-1'));
 		self::assertSame('reg', $seen['register']);
 		self::assertSame('LeaseReassessmentEvent', $seen['schema']);
-		self::assertSame(['filters' => ['administrationId' => 'adm-1', 'sourceLease' => 'lease-1']], $seen['query']);
+		self::assertSame(['filters' => ['administrationId' => 'adm-1', 'leaseContract' => 'lease-1']], $seen['query']);
 	}
 
 	/**

@@ -30,7 +30,7 @@ const CODE = `software-e2e-${Date.now().toString(36)}`
 const CATEGORY_NAME = 'Software en abonnementen'
 
 let api: APIRequestContext
-const created: Array<{ schema: string, id: string }> = []
+const created: Array<{ schema: string; id: string }> = []
 let categoryId = ''
 let administration = ''
 
@@ -56,16 +56,33 @@ async function make(schema: string, data: Record<string, unknown>): Promise<stri
  * @param name The account name when it has to be created.
  * @param accountType The type the account must have.
  */
-async function account(number: string, name: string, accountType: string): Promise<void> {
-	const res = await api.get(`${OBJECTS}/Account?accountNumber=${number}&administrationId=${administration}&_limit=5`)
+async function account(
+	number: string,
+	name: string,
+	accountType: string,
+): Promise<void> {
+	const res = await api.get(
+		`${OBJECTS}/Account?accountNumber=${number}&administrationId=${administration}&_limit=5`,
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const rows = ((await res.json()).results ?? []) as Array<Record<string, unknown>>
-	const found = rows.find((row) => row.accountNumber === number && row.administrationId === administration)
+	const found = rows.find(
+		(row) =>
+			row.accountNumber === number && row.administrationId === administration,
+	)
 	if (found) {
-		expect(found.accountType, `CONTROL: account ${number} is of type ${accountType}`).toBe(accountType)
+		expect(
+			found.accountType,
+			`CONTROL: account ${number} is of type ${accountType}`,
+		).toBe(accountType)
 		return
 	}
-	await make('Account', { accountNumber: number, name, accountType, administrationId: administration })
+	await make('Account', {
+		accountNumber: number,
+		name,
+		accountType,
+		administrationId: administration,
+	})
 }
 
 /**
@@ -88,7 +105,9 @@ async function storedAccount(): Promise<string> {
  */
 async function enterAccount(page: Page, account: string) {
 	await page.goto(`${APP}/expense-categories/${categoryId}`)
-	await expect(page.getByRole('heading', { name: CATEGORY_NAME })).toBeVisible({ timeout: 30_000 })
+	await expect(page.getByRole('heading', { name: CATEGORY_NAME })).toBeVisible({
+		timeout: 30_000,
+	})
 	await page.getByTestId('cn-detail-page-edit').click()
 	const dialog = page.getByRole('dialog').last()
 	const field = dialog.getByLabel(/Expense account/i).first()
@@ -110,7 +129,9 @@ test.beforeAll(async ({ baseURL }) => {
 			'OCS-APIRequest': 'true',
 		},
 	})
-	const context = await api.get('/index.php/apps/shillinq/api/administrations/context')
+	const context = await api.get(
+		'/index.php/apps/shillinq/api/administrations/context',
+	)
 	expect(context.status(), await context.text()).toBe(200)
 	administration = String((await context.json()).activeAdministrationId ?? '')
 	expect(administration, 'the admin has an active administration').not.toBe('')
@@ -135,10 +156,15 @@ test.afterAll(async () => {
 	await api?.dispose()
 })
 
-test('a bookkeeper sets Software en abonnementen to 4340 and the list shows 4340 Software en SaaS-abonnementen', async ({ page }) => {
+test('a bookkeeper sets Software en abonnementen to 4340 and the list shows 4340 Software en SaaS-abonnementen', async ({
+	page,
+}) => {
 	const dialog = await enterAccount(page, '4340')
-	const saved = page.waitForResponse((res) => ['PUT', 'PATCH'].includes(res.request().method())
-		&& res.url().includes(`/ExpenseCategory/${categoryId}`))
+	const saved = page.waitForResponse(
+		(res) =>
+			['PUT', 'PATCH'].includes(res.request().method())
+			&& res.url().includes(`/ExpenseCategory/${categoryId}`),
+	)
 	await dialog.getByRole('button', { name: /^Save/ }).click()
 	expect((await saved).status()).toBeLessThan(300)
 	await expect.poll(storedAccount).toBe('4340')
@@ -150,16 +176,23 @@ test('a bookkeeper sets Software en abonnementen to 4340 and the list shows 4340
 	await expect(row).toContainText('4340 Software en SaaS-abonnementen')
 })
 
-test('setting the category to balance sheet account 1100 is refused with the not-an-expense-account message', async ({ page }) => {
+test('setting the category to balance sheet account 1100 is refused with the not-an-expense-account message', async ({
+	page,
+}) => {
 	const before = await storedAccount()
 	expect(before, 'CONTROL: the category holds an expense account').toBe('4340')
 
 	const dialog = await enterAccount(page, '1100')
-	const refused = page.waitForResponse((res) => ['PUT', 'PATCH'].includes(res.request().method())
-		&& res.url().includes(`/ExpenseCategory/${categoryId}`))
+	const refused = page.waitForResponse(
+		(res) =>
+			['PUT', 'PATCH'].includes(res.request().method())
+			&& res.url().includes(`/ExpenseCategory/${categoryId}`),
+	)
 	await dialog.getByRole('button', { name: /^Save/ }).click()
 	expect((await refused).status()).toBe(422)
 
-	await expect(dialog.getByText(/Account 1100 .* is not an expense account/)).toBeVisible()
+	await expect(
+		dialog.getByText(/Account 1100 .* is not an expense account/),
+	).toBeVisible()
 	expect(await storedAccount(), 'nothing is stored').toBe('4340')
 })

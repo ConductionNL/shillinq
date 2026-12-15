@@ -13,12 +13,16 @@
 import { describe, expect, it, vi } from 'vitest'
 import { renderTemplate, standIn } from './helpers/renderTemplate.js'
 
-vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn(), put: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { get: vi.fn(), post: vi.fn(), put: vi.fn() },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
-globalThis.t = (_app, value, vars = {}) => value.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
+globalThis.t = (_app, value, vars = {}) =>
+	value.replace(/{(\w+)}/g, (m, key) => (key in vars ? String(vars[key]) : m))
 
-const { default: BudgetLinesEditor } = await import('../../src/components/BudgetLinesEditor.vue')
+const { default: BudgetLinesEditor } =
+	await import('../../src/components/BudgetLinesEditor.vue')
 
 /**
  * The text of the HTML, tags removed and whitespace collapsed.
@@ -26,7 +30,12 @@ const { default: BudgetLinesEditor } = await import('../../src/components/Budget
  * @param {string} html The HTML.
  * @return {string} The text.
  */
-const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
+function text(html) {
+	return html
+		.replace(/<[^>]+>/g, ' ')
+		.replace(/\s+/g, ' ')
+		.trim()
+}
 
 /**
  * Render the grid for a state.
@@ -34,19 +43,50 @@ const text = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim()
  * @param {object} data Preset data.
  * @return {Promise<string>} The HTML.
  */
-const render = (data) => renderTemplate(BudgetLinesEditor, { props: { administrationId: 'adm' }, data, components: { NcButton: standIn('NcButton') } })
+function render(data) {
+	return renderTemplate(BudgetLinesEditor, {
+		props: { administrationId: 'adm' },
+		data,
+		components: { NcButton: standIn('NcButton') },
+	})
+}
 
 const months = (cents) => Array.from({ length: 12 }, (_, i) => cents + i)
 
 const ROWS = [
-	{ ledgerGroupId: 'g1', name: 'Personeel', depth: 0, editable: true, months: months(100000), total: 1200066 },
-	{ ledgerGroupId: 'g2', name: 'Huur', depth: 1, editable: false, source: 'contract', months: months(50000), total: 600066 },
-	{ ledgerGroupId: 'g3', name: 'Scenario', depth: 1, editable: false, source: 'unknown-source', months: months(0), total: 66 },
+	{
+		ledgerGroupId: 'g1',
+		name: 'Personeel',
+		depth: 0,
+		editable: true,
+		months: months(100000),
+		total: 1200066,
+	},
+	{
+		ledgerGroupId: 'g2',
+		name: 'Huur',
+		depth: 1,
+		editable: false,
+		source: 'contract',
+		months: months(50000),
+		total: 600066,
+	},
+	{
+		ledgerGroupId: 'g3',
+		name: 'Scenario',
+		depth: 1,
+		editable: false,
+		source: 'unknown-source',
+		months: months(0),
+		total: 66,
+	},
 ]
 
 describe('BudgetLinesEditor template', () => {
 	it('offers the budgets to choose from and shows no grid before one is chosen', async () => {
-		const html = await render({ budgets: [{ annualBudgetId: 'b1', fiscalYear: 2026, name: 'Begroting' }] })
+		const html = await render({
+			budgets: [{ annualBudgetId: 'b1', fiscalYear: 2026, name: 'Begroting' }],
+		})
 
 		expect(text(html)).toContain('Choose a budget 2026: Begroting')
 		expect(html).toContain('<option value="b1"')
@@ -55,12 +95,22 @@ describe('BudgetLinesEditor template', () => {
 	})
 
 	it('lays out a typed row as twelve inputs and a spread button, other sources read-only and named', async () => {
-		const html = await render({ annualBudgetId: 'b1', rows: ROWS, drafts: { '0-1': '1.234,5' }, message: 'The amount could not be saved.' })
-		const rows = html.split('data-testid="budget-entry-row"').slice(1).map((part) => '<tr ' + part)
+		const html = await render({
+			annualBudgetId: 'b1',
+			rows: ROWS,
+			drafts: { '0-1': '1.234,5' },
+			message: 'The amount could not be saved.',
+		})
+		const rows = html
+			.split('data-testid="budget-entry-row"')
+			.slice(1)
+			.map((part) => '<tr ' + part)
 
 		expect(text(html)).toContain('The amount could not be saved.')
 		expect(rows).toHaveLength(3)
-		const inputs = [...rows[0].matchAll(/<input[^>]*value="([^"]*)"/g)].map((m) => m[1])
+		const inputs = [...rows[0].matchAll(/<input[^>]*value="([^"]*)"/g)].map(
+			(m) => m[1],
+		)
 		expect(inputs).toHaveLength(12)
 		expect(inputs.slice(0, 3)).toEqual(['1000', '1.234,5', '1000.02'])
 		expect(rows[0]).toContain('padding-inline-start:8px')
@@ -78,7 +128,12 @@ describe('BudgetLinesEditor template', () => {
 	})
 
 	it('shows the spread form for the chosen row', async () => {
-		const html = await render({ annualBudgetId: 'b1', rows: ROWS, spreadRow: 0, yearly: '12000' })
+		const html = await render({
+			annualBudgetId: 'b1',
+			rows: ROWS,
+			spreadRow: 0,
+			yearly: '12000',
+		})
 		const form = html.slice(html.indexOf('budget-entry-spread-form'))
 
 		expect(text(form)).toContain('Yearly amount for Personeel')
@@ -88,7 +143,16 @@ describe('BudgetLinesEditor template', () => {
 
 	it('names every known source', () => {
 		const label = BudgetLinesEditor.methods.sourceLabel
-		expect(['contract', 'recurring', 'projected', 'scenario', 'other'].map((s) => label(s)))
-			.toEqual(['from contracts', 'from recurring items', 'projected', 'from a scenario', 'other'])
+		expect(
+			['contract', 'recurring', 'projected', 'scenario', 'other'].map((s) =>
+				label(s),
+			),
+		).toEqual([
+			'from contracts',
+			'from recurring items',
+			'projected',
+			'from a scenario',
+			'other',
+		])
 	})
 })
