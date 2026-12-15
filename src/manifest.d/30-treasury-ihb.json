@@ -61,7 +61,7 @@
 					{ "key": "interestAllocationMethod", "label": "Allocation", "sortable": true },
 					{ "key": "state", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "CashPoolDetail"
 			}
 		},
@@ -218,7 +218,7 @@
 					{ "key": "maturityDate", "label": "Maturity", "sortable": true },
 					{ "key": "state", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "maturityDate",
+				"defaultSort": [{"field": "maturityDate", "order": "asc"}],
 				"detailRoute": "IntercompanyLoanDetail"
 			}
 		},
@@ -388,7 +388,7 @@
 					{ "key": "hedgeDesignation", "label": "Hedge designation", "sortable": true },
 					{ "key": "state", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "settlementDate",
+				"defaultSort": [{"field": "settlementDate", "order": "asc"}],
 				"detailRoute": "FXHedgeDetail"
 			}
 		},

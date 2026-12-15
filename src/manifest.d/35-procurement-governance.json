@@ -40,7 +40,7 @@
 					{ "key": "iban", "label": "IBAN", "sortable": true },
 					{ "key": "statusCode", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "supplierName",
+				"defaultSort": [{"field": "supplierName", "order": "asc"}],
 				"detailRoute": "SupplierQualificationDetail",
 				"description": "Suppliers onboarded for qualification; a qualified supplier with valid documents may receive purchase orders."
 			}
@@ -147,7 +147,7 @@
 					{ "key": "drawnAmount", "label": "Drawn (cents)", "sortable": true },
 					{ "key": "statusCode", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "-agreementNumber",
+				"defaultSort": [{"field": "agreementNumber", "order": "desc"}],
 				"detailRoute": "FrameworkAgreementDetail",
 				"description": "Framework agreements with a spend ceiling; purchase-order call-offs draw down against the remaining ceiling."
 			}

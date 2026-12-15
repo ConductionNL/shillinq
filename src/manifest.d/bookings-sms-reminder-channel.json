@@ -32,7 +32,7 @@
 					{ "key": "senderId", "label": "Sender ID", "sortable": false },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "SmsReminderChannelDetail"
 			}
 		},
