@@ -63,7 +63,8 @@ export function isScopedSchema(schema) {
  */
 export function loadActiveAdministrationId() {
 	if (activeAdministration === null) {
-		activeAdministration = axios.get(generateUrl('/apps/shillinq/api/administrations/context'))
+		activeAdministration = axios
+			.get(generateUrl('/apps/shillinq/api/administrations/context'))
 			.then((response) => String(response?.data?.activeAdministrationId || ''))
 			.catch(() => {
 				activeAdministration = null
@@ -95,8 +96,18 @@ export function scopedProps(attrs, administrationId) {
 	if (!isScopedSchema(attrs.schema) || administrationId === '') {
 		return attrs
 	}
-	const filter = (attrs.filter && typeof attrs.filter === 'object' && !Array.isArray(attrs.filter)) ? attrs.filter : {}
-	const defaults = (attrs.createDefaults && typeof attrs.createDefaults === 'object' && !Array.isArray(attrs.createDefaults)) ? attrs.createDefaults : {}
+	const filter =
+		attrs.filter
+		&& typeof attrs.filter === 'object'
+		&& !Array.isArray(attrs.filter)
+			? attrs.filter
+			: {}
+	const defaults =
+		attrs.createDefaults
+		&& typeof attrs.createDefaults === 'object'
+		&& !Array.isArray(attrs.createDefaults)
+			? attrs.createDefaults
+			: {}
 	return {
 		...attrs,
 		filter: { ...filter, [SCOPE_FIELD]: administrationId },

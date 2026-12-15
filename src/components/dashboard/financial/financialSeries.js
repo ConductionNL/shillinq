@@ -534,7 +534,11 @@ function ledgerKpis({ accounts, transactions, lines }, now) {
 	})
 	const turnoverYtd = round2(sum(series.revenue))
 	const marginYtd = round2(sum(series.margin))
-	return { turnoverYtd, marginYtd, marginPctYtd: percentOf(marginYtd, turnoverYtd) }
+	return {
+		turnoverYtd,
+		marginYtd,
+		marginPctYtd: percentOf(marginYtd, turnoverYtd),
+	}
 }
 
 /**

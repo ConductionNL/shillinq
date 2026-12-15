@@ -17,7 +17,10 @@ import BudgetScenarioComparison from '../../src/views/BudgetScenarioComparison.v
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
 
 const originalGet = axios.get
 
@@ -57,7 +60,9 @@ describe('loadAdministrationContext', () => {
 			},
 		}))
 		await vm.loadAdministrationContext()
-		expect(axios.get).toHaveBeenCalledWith('/apps/shillinq/api/administrations/context')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/apps/shillinq/api/administrations/context',
+		)
 		expect(vm.administrationOptions).toEqual([
 			{ value: 'a1', label: 'One' },
 			{ value: 'a2', label: 'TWO' },
@@ -73,7 +78,9 @@ describe('loadAdministrationContext', () => {
 		const vm = view()
 		vm.loadScenarios = vi.fn()
 		vm.loadLedgerGroupNames = vi.fn()
-		axios.get = vi.fn(async () => ({ data: { administrations: [{ administrationId: 'a1' }] } }))
+		axios.get = vi.fn(async () => ({
+			data: { administrations: [{ administrationId: 'a1' }] },
+		}))
 		await vm.loadAdministrationContext()
 		expect(vm.administrationId).toBe('a1')
 	})
@@ -82,7 +89,9 @@ describe('loadAdministrationContext', () => {
 		const vm = view()
 		vm.loadScenarios = vi.fn()
 		vm.loadLedgerGroupNames = vi.fn()
-		axios.get = vi.fn(async () => { throw new Error('down') })
+		axios.get = vi.fn(async () => {
+			throw new Error('down')
+		})
 		await vm.loadAdministrationContext()
 		expect(vm.errorMessage).toBe('Failed to load administration context')
 		expect(vm.loadScenarios).not.toHaveBeenCalled()
@@ -94,7 +103,9 @@ describe('loadScenarios', () => {
 	it('asks for the administration scenarios, picks the default one and evaluates it', async () => {
 		const vm = view({ administrationId: 'adm-1' })
 		vm.loadComparison = vi.fn()
-		axios.get = vi.fn(async () => ({ data: { results: [{ id: 's1' }, { id: 's2', isDefault: true }] } }))
+		axios.get = vi.fn(async () => ({
+			data: { results: [{ id: 's1' }, { id: 's2', isDefault: true }] },
+		}))
 		await vm.loadScenarios()
 		expect(axios.get).toHaveBeenCalledWith(
 			'/apps/openregister/api/objects/shillinq/BudgetScenario',
@@ -121,7 +132,9 @@ describe('loadScenarios', () => {
 
 	it('empties the scenarios and shows the failure', async () => {
 		const vm = view({ administrationId: 'adm-1', scenarios: [{ id: 'old' }] })
-		axios.get = vi.fn(async () => { throw new Error('x') })
+		axios.get = vi.fn(async () => {
+			throw new Error('x')
+		})
 		await vm.loadScenarios()
 		expect(vm.scenarios).toEqual([])
 		expect(vm.errorMessage).toBe('Failed to load scenarios')
@@ -138,8 +151,15 @@ describe('loadComparison', () => {
 	})
 
 	it('evaluates the scenario for the administration and year', async () => {
-		const vm = view({ scenarioId: 's1', administrationId: 'adm-1', fiscalYear: 2027, errorMessage: 'old' })
-		axios.get = vi.fn(async () => ({ data: { data: { cells: [{ ledgerGroupId: 'g' }] } } }))
+		const vm = view({
+			scenarioId: 's1',
+			administrationId: 'adm-1',
+			fiscalYear: 2027,
+			errorMessage: 'old',
+		})
+		axios.get = vi.fn(async () => ({
+			data: { data: { cells: [{ ledgerGroupId: 'g' }] } },
+		}))
 		await vm.loadComparison()
 		expect(axios.get).toHaveBeenCalledWith(
 			'/apps/shillinq/api/v1/budget-scenarios/s1/evaluate',
@@ -156,7 +176,9 @@ describe('loadComparison', () => {
 
 	it('empties the cells and shows the failure', async () => {
 		const vm = view({ scenarioId: 's1', cells: [{ x: 1 }] })
-		axios.get = vi.fn(async () => { throw new Error('x') })
+		axios.get = vi.fn(async () => {
+			throw new Error('x')
+		})
 		await vm.loadComparison()
 		expect(vm.cells).toEqual([])
 		expect(vm.errorMessage).toBe('Failed to evaluate this scenario')
@@ -193,9 +215,27 @@ describe('grouping and labels', () => {
 		const ctx = {
 			ledgerGroupNames: { g1: 'Zeta', g2: 'Alpha' },
 			cells: [
-				{ ledgerGroupId: 'g1', month: '2027-03', base: 1, scenario: 2, delta: 1 },
-				{ ledgerGroupId: 'g2', month: '2027-12', base: 5, scenario: 4, delta: -1 },
-				{ ledgerGroupId: 'g3', month: '2027-13', base: 9, scenario: 9, delta: 0 },
+				{
+					ledgerGroupId: 'g1',
+					month: '2027-03',
+					base: 1,
+					scenario: 2,
+					delta: 1,
+				},
+				{
+					ledgerGroupId: 'g2',
+					month: '2027-12',
+					base: 5,
+					scenario: 4,
+					delta: -1,
+				},
+				{
+					ledgerGroupId: 'g3',
+					month: '2027-13',
+					base: 9,
+					scenario: 9,
+					delta: 0,
+				},
 			],
 		}
 		const rows = BudgetScenarioComparison.computed.groupedRows.call(ctx)
@@ -215,7 +255,9 @@ describe('grouping and labels', () => {
 
 	it('flags the default scenario and falls back to the id', () => {
 		const vm = view()
-		expect(vm.scenarioLabel({ name: 'Plan', isDefault: true })).toBe('Plan (default)')
+		expect(vm.scenarioLabel({ name: 'Plan', isDefault: true })).toBe(
+			'Plan (default)',
+		)
 		expect(vm.scenarioLabel({ name: 'Plan' })).toBe('Plan')
 		expect(vm.scenarioLabel({ id: 's9' })).toBe('s9')
 	})

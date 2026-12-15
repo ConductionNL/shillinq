@@ -41,11 +41,26 @@ test.describe('a BTW return: the Checks tab', () => {
 	let returnId = ''
 
 	test.beforeAll(async ({ request }) => {
-		const context = await request.get(`${API}/administrations/context`, { headers: HEADERS })
-		const administrationId = String(((await context.json()) as { activeAdministrationId?: string | null }).activeAdministrationId ?? '')
-		test.skip(administrationId === '', 'the e2e user works in no administration on this stack')
-		const found = await request.get(`${OBJECTS}?returnNumber=${RETURN_NUMBER}&_limit=50`, { headers: HEADERS })
-		for (const row of ((await found.json().catch(() => ({}))) as { results?: Array<Record<string, any>> }).results ?? []) {
+		const context = await request.get(`${API}/administrations/context`, {
+			headers: HEADERS,
+		})
+		const administrationId = String(
+			((await context.json()) as { activeAdministrationId?: string | null })
+				.activeAdministrationId ?? '',
+		)
+		test.skip(
+			administrationId === '',
+			'the e2e user works in no administration on this stack',
+		)
+		const found = await request.get(
+			`${OBJECTS}?returnNumber=${RETURN_NUMBER}&_limit=50`,
+			{ headers: HEADERS },
+		)
+		for (const row of (
+			(await found.json().catch(() => ({}))) as {
+				results?: Array<Record<string, any>>
+			}
+		).results ?? []) {
 			const id = row.id ?? row['@self']?.id
 			if (id && row.returnNumber === RETURN_NUMBER) {
 				await request.delete(`${OBJECTS}/${id}`, { headers: HEADERS })
@@ -53,7 +68,13 @@ test.describe('a BTW return: the Checks tab', () => {
 		}
 		const created = await request.post(`${API}/vat-returns`, {
 			headers: HEADERS,
-			data: { administrationId, period: 'quarter', periodYear: YEAR, periodNumber: QUARTER, regime: 'standard' },
+			data: {
+				administrationId,
+				period: 'quarter',
+				periodYear: YEAR,
+				periodNumber: QUARTER,
+				regime: 'standard',
+			},
 		})
 		expect(created.status(), await created.text()).toBeLessThan(300)
 		const body = await created.json()
@@ -67,26 +88,41 @@ test.describe('a BTW return: the Checks tab', () => {
 		}
 	})
 
-	test('the sidebar opens on a Checks tab that names every check with a written state', async ({ page }) => {
+	test('the sidebar opens on a Checks tab that names every check with a written state', async ({
+		page,
+	}) => {
 		await page.goto('/index.php/apps/shillinq/vat-returns')
-		const row = page.locator('tr[data-testid="cn-object-row"]').filter({ hasText: RETURN_NUMBER })
+		const row = page
+			.locator('tr[data-testid="cn-object-row"]')
+			.filter({ hasText: RETURN_NUMBER })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await row.locator('a[data-testid="cn-row-link"]').first().click()
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 15_000,
+		})
 
 		await page.getByRole('button', { name: 'More' }).click()
 		await page.getByRole('menuitem', { name: 'Open sidebar' }).click()
-		await page.getByTestId('cn-object-sidebar-tab-checks').waitFor({ state: 'attached', timeout: 15_000 })
+		await page
+			.getByTestId('cn-object-sidebar-tab-checks')
+			.waitFor({ state: 'attached', timeout: 15_000 })
 		await expect(page.getByRole('tab', { name: /Checks/ })).toBeVisible()
 
 		const panel = page.getByTestId('vat-return-checks')
 		await expect(panel).toBeVisible({ timeout: 30_000 })
 		const rows = panel.locator('[data-testid^="vat-return-check-"]')
 		await expect(rows).toHaveCount(CHECK_NAMES.length, { timeout: 30_000 })
-		const texts = (await rows.allInnerTexts()).map((t) => t.split('\n').map((l) => l.trim()).filter(Boolean))
+		const texts = (await rows.allInnerTexts()).map((t) =>
+			t
+				.split('\n')
+				.map((l) => l.trim())
+				.filter(Boolean),
+		)
 		expect(texts.map((t) => t[0])).toEqual(CHECK_NAMES)
 		for (const [name, state] of texts) {
-			expect(state, `${name} states its outcome in words`).toMatch(/^(Passed|Failed|Warning)/)
+			expect(state, `${name} states its outcome in words`).toMatch(
+				/^(Passed|Failed|Warning)/,
+			)
 		}
 	})
 })

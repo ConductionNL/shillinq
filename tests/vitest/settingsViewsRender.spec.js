@@ -17,14 +17,23 @@ import { renderToString } from 'vue/server-renderer'
 
 const axiosMock = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
 const initializeStoresMock = vi.hoisted(() => vi.fn())
-const settingsStoreMock = vi.hoisted(() => ({ settings: null, saveSettings: vi.fn() }))
+const settingsStoreMock = vi.hoisted(() => ({
+	settings: null,
+	saveSettings: vi.fn(),
+}))
 
 vi.mock('@nextcloud/axios', () => ({ default: axiosMock }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('../../src/store/store.js', () => ({ initializeStores: initializeStoresMock }))
-vi.mock('../../src/store/modules/settings.js', () => ({ useSettingsStore: () => settingsStoreMock }))
-vi.mock('../../src/api/administrationApi.js', () => ({ fetchAdministrationContext: vi.fn() }))
+vi.mock('../../src/store/store.js', () => ({
+	initializeStores: initializeStoresMock,
+}))
+vi.mock('../../src/store/modules/settings.js', () => ({
+	useSettingsStore: () => settingsStoreMock,
+}))
+vi.mock('../../src/api/administrationApi.js', () => ({
+	fetchAdministrationContext: vi.fn(),
+}))
 vi.mock('@nextcloud/vue', () => {
 	const slotted = (name, tag = 'div') => ({
 		name,
@@ -54,43 +63,72 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnSettingsFieldsSection',
 		props: ['appId', 'name', 'description', 'url', 'fields'],
 		render() {
-			return h('section', { 'data-stub': 'CnSettingsFieldsSection' }, [h('h3', this.name), h('p', this.description)])
+			return h('section', { 'data-stub': 'CnSettingsFieldsSection' }, [
+				h('h3', this.name),
+				h('p', this.description),
+			])
 		},
 	},
 	CnSettingsSection: {
 		name: 'CnSettingsSection',
 		props: ['name', 'description', 'wide'],
 		render() {
-			return h('section', { 'data-stub': 'CnSettingsSection' }, [h('h3', this.name), h('p', this.description), this.$slots.default?.()])
+			return h('section', { 'data-stub': 'CnSettingsSection' }, [
+				h('h3', this.name),
+				h('p', this.description),
+				this.$slots.default?.(),
+			])
 		},
 	},
 	CnToggleTableWidget: {
 		name: 'CnToggleTableWidget',
 		props: ['content'],
 		render() {
-			return h('div', { 'data-stub': 'CnToggleTableWidget', 'data-schema': this.content?.schema || '' })
+			return h('div', {
+				'data-stub': 'CnToggleTableWidget',
+				'data-schema': this.content?.schema || '',
+			})
 		},
 	},
 	CnAdminSettingsShell: {
 		name: 'CnAdminSettingsShell',
 		props: ['tabs', 'breadcrumbs', 'breadcrumbNote', 'title'],
 		render() {
-			const tabSlots = Object.keys(this.$slots).filter((name) => name.startsWith('tab-'))
+			const tabSlots = Object.keys(this.$slots).filter((name) =>
+				name.startsWith('tab-'),
+			)
 			return h('div', { 'data-stub': 'CnAdminSettingsShell' }, [
-				h('nav', this.tabs.map((tab) => h('span', { 'data-tab': tab.id }, tab.label + (tab.count !== undefined ? ` (${tab.count})` : '')))),
-				h('ol', this.breadcrumbs.map((crumb) => h('li', crumb.label))),
+				h(
+					'nav',
+					this.tabs.map((tab) =>
+						h(
+							'span',
+							{ 'data-tab': tab.id },
+							tab.label
+								+ (tab.count !== undefined ? ` (${tab.count})` : ''),
+						),
+					),
+				),
+				h(
+					'ol',
+					this.breadcrumbs.map((crumb) => h('li', crumb.label)),
+				),
 				h('p', this.breadcrumbNote),
 				this.$slots.default?.(),
-				...tabSlots.map((name) => h('div', { 'data-slot': name }, this.$slots[name]())),
+				...tabSlots.map((name) =>
+					h('div', { 'data-slot': name }, this.$slots[name]()),
+				),
 			])
 		},
 	},
 }))
 
-globalThis.t = (app, text, vars) => (vars ? text.replace(/\{(\w+)\}/g, (_m, key) => vars[key]) : text)
+globalThis.t = (app, text, vars) =>
+	vars ? text.replace(/\{(\w+)\}/g, (_m, key) => vars[key]) : text
 
 const { default: AdminRoot } = await import('../../src/views/settings/AdminRoot.vue')
-const { default: StandardsPolicyEditor } = await import('../../src/views/settings/StandardsPolicyEditor.vue')
+const { default: StandardsPolicyEditor } =
+	await import('../../src/views/settings/StandardsPolicyEditor.vue')
 
 /**
  * Render a view, its data laid over its own starting data.
@@ -101,7 +139,12 @@ const { default: StandardsPolicyEditor } = await import('../../src/views/setting
  */
 async function render(view, state = {}) {
 	const own = view.data
-	const app = createSSRApp({ ...view, data() { return { ...own.call(this), ...state } } })
+	const app = createSSRApp({
+		...view,
+		data() {
+			return { ...own.call(this), ...state }
+		},
+	})
 	app.config.globalProperties.t = globalThis.t
 	// Fragment and v-if markers are SSR bookkeeping, not what a reader sees.
 	return (await renderToString(app)).replace(/<!--[\s\S]*?-->/g, '')
@@ -143,28 +186,58 @@ describe('StandardsPolicyEditor', () => {
 	it('asks for an administration first, and offers nothing to change', async () => {
 		const html = await render(StandardsPolicyEditor, { loading: false })
 
-		expect(html).toContain('Choose an administration to see its standards policy.')
-		expect(html).toMatch(/data-testid="standards-policy-resolved"[\s\S]*<strong[^>]*>—<\/strong>/)
+		expect(html).toContain(
+			'Choose an administration to see its standards policy.',
+		)
+		expect(html).toMatch(
+			/data-testid="standards-policy-resolved"[\s\S]*<strong[^>]*>—<\/strong>/,
+		)
 		expect(html).toMatch(/<button[^>]*disabled[^>]*>[\s\S]*?Save policy/)
 	})
 
 	it('tells a non-owner only an owner can change the policy', async () => {
-		const html = await render(StandardsPolicyEditor, { loading: false, administrationId: 'adm-1' })
+		const html = await render(StandardsPolicyEditor, {
+			loading: false,
+			administrationId: 'adm-1',
+		})
 
-		expect(html).toContain('Only an owner of this administration can change its standards policy.')
+		expect(html).toContain(
+			'Only an owner of this administration can change its standards policy.',
+		)
 	})
 
 	it('lets an owner reorder and save, ranks the rows, and resolves the highest enabled one', async () => {
 		const editor = { ...StandardsPolicyEditor.data.call({}) }
-		const rows = editor.rows.slice(0, 3).map((row, index) => ({ ...row, enabled: index > 0 }))
-		const html = await render(StandardsPolicyEditor, { loading: false, administrationId: 'adm-1', canEdit: true, rows })
+		const rows = editor.rows
+			.slice(0, 3)
+			.map((row, index) => ({ ...row, enabled: index > 0 }))
+		const html = await render(StandardsPolicyEditor, {
+			loading: false,
+			administrationId: 'adm-1',
+			canEdit: true,
+			rows,
+		})
 
 		expect(html).not.toContain('data-testid="standards-policy-readonly"')
-		expect(html.match(/class="standards-policy__rank"[^>]*>(\d)</g).map((m) => m.slice(-2, -1))).toEqual(['1', '2', '3'])
+		expect(
+			html
+				.match(/class="standards-policy__rank"[^>]*>(\d)</g)
+				.map((m) => m.slice(-2, -1)),
+		).toEqual(['1', '2', '3'])
 		expect(html).toContain(`data-testid="standards-policy-row-${rows[0].key}"`)
-		expect(html).toMatch(new RegExp(`aria-label="Read about ${rows[1].label.replace(/[()+/]/g, '.')} \\(opens in a new tab\\)"`))
-		expect(html).toMatch(/data-testid="standards-policy-resolved"[\s\S]*?<strong[^>]*>([^<]+)<\/strong>/)
-		expect(html.match(/data-testid="standards-policy-resolved"[\s\S]*?<strong[^>]*>([^<]+)<\/strong>/)[1]).toBe(rows[1].label)
+		expect(html).toMatch(
+			new RegExp(
+				`aria-label="Read about ${rows[1].label.replace(/[()+/]/g, '.')} \\(opens in a new tab\\)"`,
+			),
+		)
+		expect(html).toMatch(
+			/data-testid="standards-policy-resolved"[\s\S]*?<strong[^>]*>([^<]+)<\/strong>/,
+		)
+		expect(
+			html.match(
+				/data-testid="standards-policy-resolved"[\s\S]*?<strong[^>]*>([^<]+)<\/strong>/,
+			)[1],
+		).toBe(rows[1].label)
 		// The first row cannot move up and the last cannot move down; the rest can.
 		expect(html.match(/<button[^>]*disabled[^>]*>/g)).toHaveLength(2)
 		expect(html.match(/data-checked="true"/g)).toHaveLength(2)
@@ -179,12 +252,24 @@ describe('AdminRoot', () => {
 	it('opens on the tab the address names and draws a section per tab with its link', async () => {
 		const html = await render(AdminRoot)
 
-		expect(html).toMatch(/<span data-tab="general">General<\/span><span data-tab="required-fields">Required fields<\/span><span data-tab="custom-record-types">Own records<\/span><span data-tab="connections">Connections<\/span><span data-tab="appointments">Appointments<\/span>/)
-		expect(html).toMatch(/<ol><li>Administration settings<\/li><li>Shillinq<\/li><li>Connections<\/li><\/ol>/)
-		expect(html).toContain('only for administrators, each section saves on its own')
-		expect(html).toMatch(/data-slot="tab-required-fields"[\s\S]*?data-stub="CnToggleTableWidget"[\s\S]*?href="\/index.php\/apps\/shillinq\/settings\/required-fields"[^>]*>\s*Manage required fields/)
-		expect(html).toMatch(/data-slot="tab-connections"[\s\S]*?href="\/index.php\/apps\/shillinq\/external-adapters"[^>]*>\s*Open the connections/)
-		expect(html).toMatch(/data-slot="tab-custom-record-types"[\s\S]*?data-stub="CnToggleTableWidget"[\s\S]*?href="\/index.php\/apps\/shillinq\/records"[^>]*>\s*Open own records/)
+		expect(html).toMatch(
+			/<span data-tab="general">General<\/span><span data-tab="required-fields">Required fields<\/span><span data-tab="custom-record-types">Own records<\/span><span data-tab="connections">Connections<\/span><span data-tab="appointments">Appointments<\/span>/,
+		)
+		expect(html).toMatch(
+			/<ol><li>Administration settings<\/li><li>Shillinq<\/li><li>Connections<\/li><\/ol>/,
+		)
+		expect(html).toContain(
+			'only for administrators, each section saves on its own',
+		)
+		expect(html).toMatch(
+			/data-slot="tab-required-fields"[\s\S]*?data-stub="CnToggleTableWidget"[\s\S]*?href="\/index.php\/apps\/shillinq\/settings\/required-fields"[^>]*>\s*Manage required fields/,
+		)
+		expect(html).toMatch(
+			/data-slot="tab-connections"[\s\S]*?href="\/index.php\/apps\/shillinq\/external-adapters"[^>]*>\s*Open the connections/,
+		)
+		expect(html).toMatch(
+			/data-slot="tab-custom-record-types"[\s\S]*?data-stub="CnToggleTableWidget"[\s\S]*?href="\/index.php\/apps\/shillinq\/records"[^>]*>\s*Open own records/,
+		)
 		expect(html.match(/data-stub="CnToggleTableWidget"/g)).toHaveLength(2)
 	})
 
@@ -202,7 +287,10 @@ describe('AdminRoot', () => {
 	it('reads the required field count when it is created', async () => {
 		await render(AdminRoot)
 
-		expect(axiosMock.get).toHaveBeenCalledWith('/index.php/apps/openregister/api/objects/shillinq/FieldRequirement', { params: { _limit: 1 } })
+		expect(axiosMock.get).toHaveBeenCalledWith(
+			'/index.php/apps/openregister/api/objects/shillinq/FieldRequirement',
+			{ params: { _limit: 1 } },
+		)
 	})
 
 	it('opens on General without a tab in the address', async () => {

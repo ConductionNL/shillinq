@@ -16,7 +16,9 @@ import { describe, expect, it } from 'vitest'
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
 const manifest = JSON.parse(read('src/manifest.json'))
-const fragment = JSON.parse(read('src/manifest.d/bookkeeping-rekenkamer-audit-pack.json'))
+const fragment = JSON.parse(
+	read('src/manifest.d/bookkeeping-rekenkamer-audit-pack.json'),
+)
 const shell = JSON.parse(read('src/manifest.d.shell.json'))
 const routes = read('appinfo/routes.php')
 
@@ -44,7 +46,9 @@ describe('rekenkamer audit pack', () => {
 	})
 
 	it('reads only endpoints the app serves, for the period on screen', () => {
-		const urls = page('AuditPackPeriod').config.widgets.map((w) => w.content.endpointSource.url)
+		const urls = page('AuditPackPeriod').config.widgets.map(
+			(w) => w.content.endpointSource.url,
+		)
 		expect(urls.length).toBeGreaterThan(0)
 		for (const url of urls) {
 			const route = url.replace('/apps/shillinq', '').split('?')[0]
@@ -56,8 +60,11 @@ describe('rekenkamer audit pack', () => {
 	})
 
 	it('draws the same sample every time the page opens', () => {
-		const seeds = page('AuditPackPeriod').config.widgets
-			.map((w) => new URLSearchParams(w.content.endpointSource.url.split('?')[1]))
+		const seeds = page('AuditPackPeriod')
+			.config.widgets.map(
+				(w) =>
+					new URLSearchParams(w.content.endpointSource.url.split('?')[1]),
+			)
 			.filter((q) => q.has('seed'))
 			.map((q) => `${q.get('seed')}/${q.get('sampleSize')}`)
 		expect(seeds.length).toBeGreaterThan(0)

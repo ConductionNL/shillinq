@@ -90,7 +90,9 @@ test.describe('app chrome (ADR-114)', () => {
 
 		const help = footer.locator('[data-testid="cn-nav-help"]')
 		await expect(help).toContainText(/Help and guidance/i)
-		await expect(help.locator('svg, .material-design-icon').first()).toBeAttached()
+		await expect(
+			help.locator('svg, .material-design-icon').first(),
+		).toBeAttached()
 
 		const moved = [
 			['cn-nav-entry-Documentation', /Documentation/i],
@@ -100,13 +102,17 @@ test.describe('app chrome (ADR-114)', () => {
 		const settings = nav.locator('.cn-app-nav__settings-list')
 		const ids = await settings
 			.locator('li[data-testid]')
-			.evaluateAll((rows) => rows.map((row) => row.getAttribute('data-testid')))
+			.evaluateAll((rows) =>
+				rows.map((row) => row.getAttribute('data-testid')),
+			)
 		// In this order, and last.
 		expect(ids.slice(-3)).toEqual(moved.map(([id]) => id))
 		for (const [id, label] of moved) {
 			const row = settings.locator(`[data-testid="${id}"]`)
 			await expect(row).toContainText(label)
-			await expect(row.locator('svg, .material-design-icon').first()).toBeAttached()
+			await expect(
+				row.locator('svg, .material-design-icon').first(),
+			).toBeAttached()
 		}
 	})
 

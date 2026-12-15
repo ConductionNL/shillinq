@@ -11,15 +11,21 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithStandIns, vnodeText } from './helpers/standInRender.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => (key in vars ? String(vars[key]) : match)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) =>
+			key in vars ? String(vars[key]) : match,
+		),
 }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return { NcButton: standIn('NcButton'), CnDialog: standIn('CnDialog') }
 })
 
-const { default: VatPositionLinesModal } = await import('../../src/modals/VatPositionLinesModal.vue')
+const { default: VatPositionLinesModal } =
+	await import('../../src/modals/VatPositionLinesModal.vue')
 
 /**
  * Render the modal for a box, its slots the server way.
@@ -28,7 +34,10 @@ const { default: VatPositionLinesModal } = await import('../../src/modals/VatPos
  * @return {Promise<string>} The HTML, without fragment comments or scope ids.
  */
 async function render(box) {
-	const view = await renderWithStandIns(VatPositionLinesModal, { props: { box }, slots: 'ssr' })
+	const view = await renderWithStandIns(VatPositionLinesModal, {
+		props: { box },
+		slots: 'ssr',
+	})
 	return view.html.replace(/<!--[[\]]-->/g, '').replace(/ data-v-[0-9a-f]+/g, '')
 }
 
@@ -39,12 +48,21 @@ async function render(box) {
  * @return {string} The formatted amount.
  */
 function euro(value) {
-	return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(value)
+	return new Intl.NumberFormat(undefined, {
+		style: 'currency',
+		currency: 'EUR',
+	}).format(value)
 }
 
 describe('VatPositionLinesModal', () => {
 	it('names the box it shows the lines of', async () => {
-		expect((await renderWithStandIns(VatPositionLinesModal, { props: { box: { returnBox: '1a', lines: [] } } })).standIns('CnDialog')[0].name).toBe('Lines behind box 1a')
+		expect(
+			(
+				await renderWithStandIns(VatPositionLinesModal, {
+					props: { box: { returnBox: '1a', lines: [] } },
+				})
+			).standIns('CnDialog')[0].name,
+		).toBe('Lines behind box 1a')
 	})
 
 	it('says no lines make up the box when there are none, and draws no table', async () => {
@@ -55,7 +73,13 @@ describe('VatPositionLinesModal', () => {
 
 	it('treats a box without a line list as empty', async () => {
 		const html = await render({ returnBox: '' })
-		expect((await renderWithStandIns(VatPositionLinesModal, { props: { box: {} } })).standIns('CnDialog')[0].name).toBe('Lines behind box ')
+		expect(
+			(
+				await renderWithStandIns(VatPositionLinesModal, {
+					props: { box: {} },
+				})
+			).standIns('CnDialog')[0].name,
+		).toBe('Lines behind box ')
 		expect(html).toContain('No posted lines make up this box yet.')
 	})
 
@@ -63,8 +87,21 @@ describe('VatPositionLinesModal', () => {
 		const html = await render({
 			returnBox: '1a',
 			lines: [
-				{ glAccountNumber: '8000', description: 'Omzet hoog', glTransactionId: 'gl-1', lineNumber: 1, taxableAmount: 100.1, vatAmount: 21.02 },
-				{ glAccountNumber: '8010', description: 'Omzet laag', glTransactionId: 'gl-2', taxableAmount: '0.2', vatAmount: 'x' },
+				{
+					glAccountNumber: '8000',
+					description: 'Omzet hoog',
+					glTransactionId: 'gl-1',
+					lineNumber: 1,
+					taxableAmount: 100.1,
+					vatAmount: 21.02,
+				},
+				{
+					glAccountNumber: '8010',
+					description: 'Omzet laag',
+					glTransactionId: 'gl-2',
+					taxableAmount: '0.2',
+					vatAmount: 'x',
+				},
 			],
 		})
 
@@ -84,17 +121,35 @@ describe('VatPositionLinesModal', () => {
 	it('builds the same table as vnodes and closes from the dialog and the button', async () => {
 		const onClose = vi.fn()
 		const view = await renderWithStandIns(VatPositionLinesModal, {
-			props: { onClose, box: { returnBox: '2a', lines: [{ glAccountNumber: '1500', description: 'Voorbelasting', glTransactionId: 'gl-9', taxableAmount: 10, vatAmount: 2.1 }] } },
+			props: {
+				onClose,
+				box: {
+					returnBox: '2a',
+					lines: [
+						{
+							glAccountNumber: '1500',
+							description: 'Voorbelasting',
+							glTransactionId: 'gl-9',
+							taxableAmount: 10,
+							vatAmount: 2.1,
+						},
+					],
+				},
+			},
 		})
 
-		expect(vnodeText(view.byTestId('vat-position-lines'))).toContain('1500 Voorbelasting gl-9')
+		expect(vnodeText(view.byTestId('vat-position-lines'))).toContain(
+			'1500 Voorbelasting gl-9',
+		)
 		expect(vnodeText(view.byTestId('vat-position-lines'))).toContain(euro(2.1))
 
 		view.standIns('CnDialog')[0].onClosing()
 		view.standIns('NcButton')[0].onClick()
 		expect(onClose).toHaveBeenCalledTimes(2)
 
-		const empty = await renderWithStandIns(VatPositionLinesModal, { props: { box: { lines: [] } } })
+		const empty = await renderWithStandIns(VatPositionLinesModal, {
+			props: { box: { lines: [] } },
+		})
 		expect(empty.byTestId('vat-position-lines')).toBeUndefined()
 		expect(empty.html).toContain('No posted lines make up this box yet.')
 	})

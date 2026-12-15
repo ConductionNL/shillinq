@@ -23,7 +23,10 @@
 			{{ t('shillinq', 'Counter sale') }}
 		</h2>
 
-		<form v-if="stage === 'edit'" class="csp__form" @submit.prevent="takePayment">
+		<form
+			v-if="stage === 'edit'"
+			class="csp__form"
+			@submit.prevent="takePayment">
 			<fieldset
 				v-for="(line, index) in lines"
 				:key="line.key"
@@ -39,7 +42,7 @@
 						type="text"
 						maxlength="200"
 						required
-						:data-testid="'counter-sale-description-' + index">
+						:data-testid="'counter-sale-description-' + index" />
 				</label>
 				<div class="csp__row">
 					<label class="csp__field csp__field--small">
@@ -50,7 +53,7 @@
 							min="0.001"
 							step="any"
 							inputmode="decimal"
-							required>
+							required />
 					</label>
 					<label class="csp__field csp__field--small">
 						<span>{{ t('shillinq', 'Price incl. VAT') }}</span>
@@ -61,12 +64,17 @@
 							step="0.01"
 							inputmode="decimal"
 							required
-							:data-testid="'counter-sale-price-' + index">
+							:data-testid="'counter-sale-price-' + index" />
 					</label>
 					<label class="csp__field csp__field--small">
 						<span>{{ t('shillinq', 'VAT') }}</span>
-						<select v-model.number="line.vatRate" :data-testid="'counter-sale-vat-' + index">
-							<option v-for="rate in vatRates" :key="rate" :value="rate">
+						<select
+							v-model.number="line.vatRate"
+							:data-testid="'counter-sale-vat-' + index">
+							<option
+								v-for="rate in vatRates"
+								:key="rate"
+								:value="rate">
 								{{ rate }}%
 							</option>
 						</select>
@@ -75,7 +83,9 @@
 				<NcButton
 					v-if="lines.length > 1"
 					variant="tertiary"
-					:aria-label="t('shillinq', 'Remove line {number}', { number: index + 1 })"
+					:aria-label="
+						t('shillinq', 'Remove line {number}', { number: index + 1 })
+					"
 					@click="removeLine(index)">
 					{{ t('shillinq', 'Remove line') }}
 				</NcButton>
@@ -91,14 +101,21 @@
 					<option value="">
 						{{ t('shillinq', 'Counter sales, no named customer') }}
 					</option>
-					<option v-for="customer in customers" :key="customer.id" :value="customer.id">
-						{{ customer.legalName || customer.customerId || customer.id }}
+					<option
+						v-for="customer in customers"
+						:key="customer.id"
+						:value="customer.id">
+						{{
+							customer.legalName || customer.customerId || customer.id
+						}}
 					</option>
 				</select>
 			</label>
 
 			<p class="csp__total" data-testid="counter-sale-total">
-				{{ t('shillinq', 'Total {amount}', { amount: formatAmount(total) }) }}
+				{{
+					t('shillinq', 'Total {amount}', { amount: formatAmount(total) })
+				}}
 			</p>
 
 			<NcButton
@@ -113,23 +130,42 @@
 
 		<div v-else-if="stage === 'paying'" class="csp__paying">
 			<p v-if="sale.mode === 'device'" data-testid="counter-sale-on-device">
-				{{ t('shillinq', 'The payment of {amount} is on your phone. Once the customer has paid, the sale is issued as a paid invoice.', { amount: formatAmount(total) }) }}
+				{{
+					t(
+						'shillinq',
+						'The payment of {amount} is on your phone. Once the customer has paid, the sale is issued as a paid invoice.',
+						{ amount: formatAmount(total) },
+					)
+				}}
 			</p>
 			<template v-else>
 				<p data-testid="counter-sale-qr-intro">
-					{{ t('shillinq', 'Your phone cannot take this payment. Let the customer scan this code to pay.') }}
+					{{
+						t(
+							'shillinq',
+							'Your phone cannot take this payment. Let the customer scan this code to pay.',
+						)
+					}}
 				</p>
 				<img
 					v-if="qrImage"
 					class="csp__qr"
 					:src="qrImage"
 					:alt="t('shillinq', 'QR code of the payment page')"
-					data-testid="counter-sale-qr">
+					data-testid="counter-sale-qr" />
 			</template>
-			<NcButton :wide="true" data-testid="counter-sale-walked-away" :disabled="submitting" @click="walkedAway">
+			<NcButton
+				:wide="true"
+				data-testid="counter-sale-walked-away"
+				:disabled="submitting"
+				@click="walkedAway">
 				{{ t('shillinq', 'Customer walked away') }}
 			</NcButton>
-			<NcButton variant="primary" :wide="true" data-testid="counter-sale-next" @click="reset">
+			<NcButton
+				variant="primary"
+				:wide="true"
+				data-testid="counter-sale-next"
+				@click="reset">
 				{{ t('shillinq', 'Next sale') }}
 			</NcButton>
 		</div>
@@ -143,10 +179,18 @@
 			</NcButton>
 		</div>
 
-		<p v-if="!administrationId && loaded" class="csp__error" role="alert" data-testid="counter-sale-no-administration">
+		<p
+			v-if="!administrationId && loaded"
+			class="csp__error"
+			role="alert"
+			data-testid="counter-sale-no-administration">
 			{{ t('shillinq', 'Choose the administration you work in first.') }}
 		</p>
-		<p v-if="error" class="csp__error" role="alert" data-testid="counter-sale-error">
+		<p
+			v-if="error"
+			class="csp__error"
+			role="alert"
+			data-testid="counter-sale-error">
 			{{ error }}
 		</p>
 	</div>
@@ -174,7 +218,13 @@ let nextKey = 1
  * @return {object}
  */
 function emptyLine() {
-	return { key: nextKey++, description: '', quantity: 1, unitPrice: null, vatRate: 21 }
+	return {
+		key: nextKey++,
+		description: '',
+		quantity: 1,
+		unitPrice: null,
+		vatRate: 21,
+	}
 }
 
 export default {
@@ -231,12 +281,21 @@ export default {
 				return
 			}
 			try {
-				const response = await axios.get(generateUrl('/apps/openregister/api/objects/shillinq/CustomerMaster'), {
-					params: { administrationId: this.administrationId, _limit: 100 },
-				})
+				const response = await axios.get(
+					generateUrl(
+						'/apps/openregister/api/objects/shillinq/CustomerMaster',
+					),
+					{
+						params: {
+							administrationId: this.administrationId,
+							_limit: 100,
+						},
+					},
+				)
 				const rows = response?.data?.results ?? response?.data?.objects ?? []
-				this.customers = (Array.isArray(rows) ? rows : [])
-					.filter((row) => row?.id && row.customerId !== 'COUNTER-SALES')
+				this.customers = (Array.isArray(rows) ? rows : []).filter(
+					(row) => row?.id && row.customerId !== 'COUNTER-SALES',
+				)
 			} catch {
 				// The picker is optional: without it every sale goes to the counter-sales debtor.
 				this.customers = []
@@ -263,7 +322,10 @@ export default {
 		 * @return {string}
 		 */
 		formatAmount(amount) {
-			return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(amount)
+			return new Intl.NumberFormat(undefined, {
+				style: 'currency',
+				currency: 'EUR',
+			}).format(amount)
 		},
 
 		/**
@@ -285,11 +347,15 @@ export default {
 						vatRate: Number(line.vatRate),
 					})),
 				})
-				this.qrImage = sale.mode === 'qr' ? await checkoutQrImage(sale.checkoutUrl) : ''
+				this.qrImage =
+					sale.mode === 'qr' ? await checkoutQrImage(sale.checkoutUrl) : ''
 				this.sale = sale
 				this.stage = 'paying'
 			} catch (error) {
-				this.error = refusalMessage(error, t('shillinq', 'The payment could not be started.'))
+				this.error = refusalMessage(
+					error,
+					t('shillinq', 'The payment could not be started.'),
+				)
 			} finally {
 				this.submitting = false
 			}
@@ -307,7 +373,10 @@ export default {
 				await cancelCounterSale(this.sale?.invoice?.id)
 				this.stage = 'cancelled'
 			} catch (error) {
-				this.error = refusalMessage(error, t('shillinq', 'The sale could not be cancelled.'))
+				this.error = refusalMessage(
+					error,
+					t('shillinq', 'The sale could not be cancelled.'),
+				)
 			} finally {
 				this.submitting = false
 			}

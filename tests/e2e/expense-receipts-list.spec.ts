@@ -31,7 +31,10 @@ test.describe('the Receipts page', () => {
 	const ids: string[] = []
 
 	test.beforeAll(async ({ request }) => {
-		for (const [category, vendor, amount] of [[TRAVEL, `NS Reizigers ${STAMP}`, 23.4], [MEALS, `Broodje Bert ${STAMP}`, 8.75]] as const) {
+		for (const [category, vendor, amount] of [
+			[TRAVEL, `NS Reizigers ${STAMP}`, 23.4],
+			[MEALS, `Broodje Bert ${STAMP}`, 8.75],
+		] as const) {
 			const res = await request.post(OBJECTS, {
 				headers: HEADERS,
 				data: {
@@ -59,10 +62,18 @@ test.describe('the Receipts page', () => {
 	})
 
 	// @e2e expense-capture-core::receipts-page-lists-and-filters-by-category
-	test('lists receipts with date, vendor, category and amount, and filters by category', async ({ page }) => {
+	test('lists receipts with date, vendor, category and amount, and filters by category', async ({
+		page,
+	}) => {
 		await page.goto(PAGE)
 		for (const label of ['Date', 'Vendor', 'Category', 'Amount (EUR)']) {
-			await expect(page.getByRole('columnheader', { name: new RegExp(`^\\s*${label.replace(/[()]/g, '\\$&')}`) }).first()).toBeVisible({ timeout: 30_000 })
+			await expect(
+				page
+					.getByRole('columnheader', {
+						name: new RegExp(`^\\s*${label.replace(/[()]/g, '\\$&')}`),
+					})
+					.first(),
+			).toBeVisible({ timeout: 30_000 })
 		}
 		const rows = page.locator('tr[data-testid="cn-object-row"]')
 		const travel = rows.filter({ hasText: TRAVEL })
@@ -76,7 +87,9 @@ test.describe('the Receipts page', () => {
 
 		// Filter on Category.
 		await page.getByRole('button', { name: 'Filter by Category' }).click()
-		const popover = page.getByRole('dialog').filter({ hasText: 'Filter Category' })
+		const popover = page
+			.getByRole('dialog')
+			.filter({ hasText: 'Filter Category' })
 		await expect(popover).toBeVisible()
 		await popover.getByRole('textbox').first().fill(TRAVEL)
 		await popover.getByRole('button', { name: /^Apply$/ }).click()
@@ -88,6 +101,8 @@ test.describe('the Receipts page', () => {
 		}
 
 		// The date column can be filtered too.
-		await expect(page.getByRole('button', { name: 'Filter by Date' })).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'Filter by Date' }),
+		).toBeVisible()
 	})
 })

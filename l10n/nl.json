@@ -1934,7 +1934,10 @@
         "the contract owner": "de contracteigenaar",
         "Accrual Amount": "Overlopend bedrag",
         "Renewal Decision Date": "Uiterste besluitdatum verlenging",
-        "Portal subject": "Portaalsubject"
+        "Portal subject": "Portaalsubject",
+        "Paid at": "Betaald op",
+        "Source lead": "Bronlead",
+        "Source contract": "Broncontract"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

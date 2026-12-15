@@ -132,13 +132,25 @@
 				data-testid="billable-hours">
 				<legend>{{ t('shillinq', 'Hours to bill') }}</legend>
 				<p v-if="!work.hours.available" role="status">
-					{{ t('shillinq', 'Hours are not available: the hours app is not connected.') }}
+					{{
+						t(
+							'shillinq',
+							'Hours are not available: the hours app is not connected.',
+						)
+					}}
 				</p>
 				<p v-else-if="!form.projectId">
-					{{ t('shillinq', 'Choose a project to list its unbilled hours.') }}
+					{{
+						t('shillinq', 'Choose a project to list its unbilled hours.')
+					}}
 				</p>
 				<p v-else-if="work.hours.entries.length === 0">
-					{{ t('shillinq', 'Every approved hour in this period is already on an invoice.') }}
+					{{
+						t(
+							'shillinq',
+							'Every approved hour in this period is already on an invoice.',
+						)
+					}}
 				</p>
 				<template v-else>
 					<label
@@ -152,7 +164,11 @@
 						{{ hourLabel(hour) }}
 					</label>
 					<p class="invoice-generator__subtotal">
-						{{ t('shillinq', 'Ticked hours: EUR {amount}', { amount: formatMoney(tickedHoursAmount) }) }}
+						{{
+							t('shillinq', 'Ticked hours: EUR {amount}', {
+								amount: formatMoney(tickedHoursAmount),
+							})
+						}}
 					</p>
 				</template>
 			</fieldset>
@@ -163,7 +179,12 @@
 				data-testid="billable-expenses">
 				<legend>{{ t('shillinq', 'Pass-through expenses to bill') }}</legend>
 				<p v-if="work.expenses.length === 0">
-					{{ t('shillinq', 'This customer has no pass-through expenses that are not on an invoice yet.') }}
+					{{
+						t(
+							'shillinq',
+							'This customer has no pass-through expenses that are not on an invoice yet.',
+						)
+					}}
 				</p>
 				<div
 					v-for="item in work.expenses"
@@ -345,7 +366,11 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-sales-usage-billing/tasks.md#task-2.2
 		 */
 		payload() {
-			const ticked = this.needsUsage ? [] : this.work.expenses.filter((item) => this.expenseItemIds.includes(item.id))
+			const ticked = this.needsUsage
+				? []
+				: this.work.expenses.filter((item) =>
+						this.expenseItemIds.includes(item.id),
+					)
 			return {
 				...this.form,
 				rateCardId: this.needsRateCard ? this.form.rateCardId : '',
@@ -442,9 +467,14 @@ export default {
 					hours: { ...emptyWork().hours, ...(work?.hours || {}) },
 					expenses: Array.isArray(work?.expenses) ? work.expenses : [],
 				}
-				this.work.hours.entries = Array.isArray(this.work.hours.entries) ? this.work.hours.entries : []
+				this.work.hours.entries = Array.isArray(this.work.hours.entries)
+					? this.work.hours.entries
+					: []
 			} catch {
-				this.workError = t('shillinq', 'The billable hours and expenses could not be loaded.')
+				this.workError = t(
+					'shillinq',
+					'The billable hours and expenses could not be loaded.',
+				)
 			}
 		},
 
@@ -457,19 +487,31 @@ export default {
 		 */
 		hourLabel(hour) {
 			if (hour.amount === null || hour.amount === undefined) {
-				return n('shillinq', '{date} {person}: {hours} hour', '{date} {person}: {hours} hours', Number(hour.hours), {
+				return n(
+					'shillinq',
+					'{date} {person}: {hours} hour',
+					'{date} {person}: {hours} hours',
+					Number(hour.hours),
+					{
+						date: hour.date || '',
+						person: hour.person || '',
+						hours: hour.hours,
+					},
+				)
+			}
+			return n(
+				'shillinq',
+				'{date} {person}: {hours} hour at EUR {rate}, EUR {amount}',
+				'{date} {person}: {hours} hours at EUR {rate}, EUR {amount}',
+				Number(hour.hours),
+				{
 					date: hour.date || '',
 					person: hour.person || '',
 					hours: hour.hours,
-				})
-			}
-			return n('shillinq', '{date} {person}: {hours} hour at EUR {rate}, EUR {amount}', '{date} {person}: {hours} hours at EUR {rate}, EUR {amount}', Number(hour.hours), {
-				date: hour.date || '',
-				person: hour.person || '',
-				hours: hour.hours,
-				rate: this.formatMoney(hour.rate),
-				amount: this.formatMoney(hour.amount),
-			})
+					rate: this.formatMoney(hour.rate),
+					amount: this.formatMoney(hour.amount),
+				},
+			)
 		},
 
 		/**
@@ -480,13 +522,17 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/tasks.md#task-4.1
 		 */
 		expenseLabel(item) {
-			return t('shillinq', '{date} {description}: cost EUR {cost}, markup EUR {markup}, EUR {amount}', {
-				date: item.date || '',
-				description: item.description || item.kind,
-				cost: this.formatMoney(item.cost),
-				markup: this.formatMoney(item.markup),
-				amount: this.formatMoney(item.amount),
-			})
+			return t(
+				'shillinq',
+				'{date} {description}: cost EUR {cost}, markup EUR {markup}, EUR {amount}',
+				{
+					date: item.date || '',
+					description: item.description || item.kind,
+					cost: this.formatMoney(item.cost),
+					markup: this.formatMoney(item.markup),
+					amount: this.formatMoney(item.amount),
+				},
+			)
 		},
 
 		/**

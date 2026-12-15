@@ -205,7 +205,16 @@ describe('validate-nav-reachability — baseline diff (REQ-NAVR-003)', () => {
 describe('validate-nav-reachability — card and open-page edges', () => {
 	const pages = [
 		{ id: 'Reports', config: { cards: [{ id: 'pl', route: 'ProfitLoss' }] } },
-		{ id: 'ProfitLoss', config: { headerActions: [{ id: 'check', type: 'open-page', target: 'AccountCheck' }, { id: 'run', type: 'handler', route: 'NotALink' }, { id: 'old', type: 'open-page', route: 'NotALink' }] } },
+		{
+			id: 'ProfitLoss',
+			config: {
+				headerActions: [
+					{ id: 'check', type: 'open-page', target: 'AccountCheck' },
+					{ id: 'run', type: 'handler', route: 'NotALink' },
+					{ id: 'old', type: 'open-page', route: 'NotALink' },
+				],
+			},
+		},
 		{ id: 'AccountCheck', config: {} },
 		{ id: 'NotALink', config: {} },
 	]
@@ -219,7 +228,10 @@ describe('validate-nav-reachability — card and open-page edges', () => {
 	})
 
 	it('reaches a card target and its open-page target transitively from a menu entry', () => {
-		const { orphans } = computeReachable({ pages, menu: [{ id: 'reports', route: 'Reports' }] })
+		const { orphans } = computeReachable({
+			pages,
+			menu: [{ id: 'reports', route: 'Reports' }],
+		})
 
 		expect(orphans).toEqual(['NotALink'])
 	})
@@ -227,6 +239,11 @@ describe('validate-nav-reachability — card and open-page edges', () => {
 	it('reaches nothing through cards of a page no menu entry reaches', () => {
 		const { orphans } = computeReachable({ pages, menu: [] })
 
-		expect(orphans).toEqual(['AccountCheck', 'NotALink', 'ProfitLoss', 'Reports'])
+		expect(orphans).toEqual([
+			'AccountCheck',
+			'NotALink',
+			'ProfitLoss',
+			'Reports',
+		])
 	})
 })

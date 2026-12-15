@@ -16,8 +16,20 @@ const REGISTER_SLUG = 'shillinq'
 
 /** Per side: the invoice schema, the schedule kind and the default accounts. */
 export const SIDES = {
-	ap: { schema: 'SupplierInvoice', kind: 'prepaid-cost', prefix: 'ap-invoice', resultAccount: '', balanceAccount: '1900' },
-	ar: { schema: 'ARInvoice', kind: 'deferred-revenue', prefix: 'ar-invoice', resultAccount: '8000', balanceAccount: '1600' },
+	ap: {
+		schema: 'SupplierInvoice',
+		kind: 'prepaid-cost',
+		prefix: 'ap-invoice',
+		resultAccount: '',
+		balanceAccount: '1900',
+	},
+	ar: {
+		schema: 'ARInvoice',
+		kind: 'deferred-revenue',
+		prefix: 'ar-invoice',
+		resultAccount: '8000',
+		balanceAccount: '1600',
+	},
 }
 
 /**
@@ -31,7 +43,11 @@ export const SIDES = {
  */
 export async function loadInvoice(side, id) {
 	const schema = (SIDES[side] || SIDES.ap).schema
-	const response = await axios.get(generateUrl(`/apps/openregister/api/objects/${REGISTER_SLUG}/${schema}/${encodeURIComponent(id)}`))
+	const response = await axios.get(
+		generateUrl(
+			`/apps/openregister/api/objects/${REGISTER_SLUG}/${schema}/${encodeURIComponent(id)}`,
+		),
+	)
 	return response?.data || {}
 }
 
@@ -48,7 +64,9 @@ export async function loadInvoice(side, id) {
 export function spreadableLines(side, invoice) {
 	const number = invoice?.invoiceNumber || invoice?.id || ''
 	if (side === 'ar') {
-		return (Array.isArray(invoice?.invoiceLines) ? invoice.invoiceLines : []).map((line, index) => {
+		return (
+			Array.isArray(invoice?.invoiceLines) ? invoice.invoiceLines : []
+		).map((line, index) => {
 			const key = String(line.lineId || index + 1)
 			return {
 				key,
@@ -59,16 +77,18 @@ export function spreadableLines(side, invoice) {
 			}
 		})
 	}
-	return (Array.isArray(invoice?.lines) ? invoice.lines : []).map((line, index) => {
-		const key = String(line.lineNumber || index + 1)
-		return {
-			key,
-			label: line.description || key,
-			cents: Math.round(Number(line.lineExtension || 0)),
-			account: line.accountNumber || '',
-			reference: `${SIDES.ap.prefix}:${number}#line-${key}`,
-		}
-	})
+	return (Array.isArray(invoice?.lines) ? invoice.lines : []).map(
+		(line, index) => {
+			const key = String(line.lineNumber || index + 1)
+			return {
+				key,
+				label: line.description || key,
+				cents: Math.round(Number(line.lineExtension || 0)),
+				account: line.accountNumber || '',
+				reference: `${SIDES.ap.prefix}:${number}#line-${key}`,
+			}
+		},
+	)
 }
 
 /**
@@ -80,7 +100,10 @@ export function spreadableLines(side, invoice) {
  * @return {Promise<object>} The schedule with its releases.
  */
 export async function previewSchedule(body) {
-	const response = await axios.post(generateUrl('/apps/shillinq/api/deferral-schedules/preview'), body)
+	const response = await axios.post(
+		generateUrl('/apps/shillinq/api/deferral-schedules/preview'),
+		body,
+	)
 	return response?.data?.data || {}
 }
 
@@ -93,7 +116,10 @@ export async function previewSchedule(body) {
  * @return {Promise<object>} The stored schedule.
  */
 export async function createSchedule(body) {
-	const response = await axios.post(generateUrl('/apps/shillinq/api/deferral-schedules'), body)
+	const response = await axios.post(
+		generateUrl('/apps/shillinq/api/deferral-schedules'),
+		body,
+	)
 	return response?.data?.data || {}
 }
 

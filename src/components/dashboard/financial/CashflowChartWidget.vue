@@ -82,8 +82,14 @@ function padHead(count, data) {
  */
 function forecastSeries(forecast, realizedCount) {
 	return [
-		columnSeries(t('shillinq', 'Forecast in'), padHead(realizedCount, forecast.cashIn)),
-		columnSeries(t('shillinq', 'Forecast out'), padHead(realizedCount, forecast.cashOut)),
+		columnSeries(
+			t('shillinq', 'Forecast in'),
+			padHead(realizedCount, forecast.cashIn),
+		),
+		columnSeries(
+			t('shillinq', 'Forecast out'),
+			padHead(realizedCount, forecast.cashOut),
+		),
 	]
 }
 
@@ -110,8 +116,14 @@ export default {
 			if (!this.glSeries) return []
 			const forecastCount = this.forecast.months.length
 			const series = [
-				columnSeries(t('shillinq', 'Money in'), padTail(this.glSeries.cashIn, forecastCount)),
-				columnSeries(t('shillinq', 'Money out'), padTail(this.glSeries.cashOut, forecastCount)),
+				columnSeries(
+					t('shillinq', 'Money in'),
+					padTail(this.glSeries.cashIn, forecastCount),
+				),
+				columnSeries(
+					t('shillinq', 'Money out'),
+					padTail(this.glSeries.cashOut, forecastCount),
+				),
 				{
 					name: t('shillinq', 'Net'),
 					type: 'line',
@@ -119,7 +131,11 @@ export default {
 				},
 			]
 			if (forecastCount > 0) {
-				series.splice(2, 0, ...forecastSeries(this.forecast, this.months.length))
+				series.splice(
+					2,
+					0,
+					...forecastSeries(this.forecast, this.months.length),
+				)
 			}
 			return series
 		},

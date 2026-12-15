@@ -24,9 +24,15 @@
 		@closing="close">
 		<p>
 			{{
-				n('shillinq', '{count} item selected.', '{count} items selected.', selectedIds.length, {
-					count: selectedIds.length,
-				})
+				n(
+					'shillinq',
+					'{count} item selected.',
+					'{count} items selected.',
+					selectedIds.length,
+					{
+						count: selectedIds.length,
+					},
+				)
 			}}
 		</p>
 		<NcTextField
@@ -162,9 +168,15 @@ export default {
 				return
 			}
 			showSuccess(
-				n('shillinq', '{count} item classified.', '{count} items classified.', result.applied, {
-					count: result.applied,
-				}),
+				n(
+					'shillinq',
+					'{count} item classified.',
+					'{count} items classified.',
+					result.applied,
+					{
+						count: result.applied,
+					},
+				),
 			)
 		},
 

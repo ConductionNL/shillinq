@@ -20,7 +20,12 @@
 		<CnSettingsFieldsSection
 			appId="shillinq"
 			:name="t('shillinq', 'Configuration')"
-			:description="t('shillinq', 'The register Shillinq keeps its data in, and where a payment sends a person back to.')"
+			:description="
+				t(
+					'shillinq',
+					'The register Shillinq keeps its data in, and where a payment sends a person back to.',
+				)
+			"
 			:url="settingsUrl"
 			:fields="configurationFields"
 			data-testid="admin-section-configuration" />
@@ -28,7 +33,12 @@
 		<CnSettingsFieldsSection
 			appId="shillinq"
 			:name="t('shillinq', 'Revenue accounts for payment requests')"
-			:description="t('shillinq', 'The ledger account a paid request books against, per kind of request. A paid request whose kind has no account waits until one is set.')"
+			:description="
+				t(
+					'shillinq',
+					'The ledger account a paid request books against, per kind of request. A paid request whose kind has no account waits until one is set.',
+				)
+			"
 			:url="revenueAccountsUrl"
 			:fields="revenueAccountFields"
 			data-testid="admin-section-revenue-accounts" />
@@ -36,7 +46,12 @@
 		<CnSettingsFieldsSection
 			appId="shillinq"
 			:name="t('shillinq', 'Pipelinq integration')"
-			:description="t('shillinq', 'The connection to Pipelinq, which adds customer details to bookings.')"
+			:description="
+				t(
+					'shillinq',
+					'The connection to Pipelinq, which adds customer details to bookings.',
+				)
+			"
 			:url="pipelinqSettingsUrl"
 			saveMethod="POST"
 			:saveAll="true"
@@ -47,7 +62,12 @@
 			<CnSettingsFieldsSection
 				appId="shillinq"
 				:name="t('shillinq', 'Exchange rates')"
-				:description="t('shillinq', 'Whether the daily exchange-rate import runs. Rates themselves are kept on the exchange rates page.')"
+				:description="
+					t(
+						'shillinq',
+						'Whether the daily exchange-rate import runs. Rates themselves are kept on the exchange rates page.',
+					)
+				"
 				:url="fxImportStatusUrl"
 				:fields="fxImportStatusFields"
 				data-testid="admin-section-exchange-rates" />
@@ -59,7 +79,12 @@
 			<CnSettingsFieldsSection
 				appId="shillinq"
 				:name="t('shillinq', 'Deadline reminders')"
-				:description="t('shillinq', 'On which days before a tax deadline the people who follow it get a reminder.')"
+				:description="
+					t(
+						'shillinq',
+						'On which days before a tax deadline the people who follow it get a reminder.',
+					)
+				"
 				:url="settingsUrl"
 				:fields="vpbFields"
 				data-testid="admin-section-vpb" />
@@ -179,7 +204,9 @@ export default {
 					label: 'OECD schema folder',
 					type: 'text',
 					pattern: '^/.*',
-					patternMessage: 'Use an absolute path on the server, starting with /',
+					patternMessage:
+						'Use an absolute path on the server, starting with /',
+
 					hint: 'The folder on the server holding the OECD XML schemas you downloaded (oecd-cbc-v2.0 and oecd-gir-2025-01). Country-by-country and minimum tax files are refused until it holds them.',
 				},
 				{
@@ -188,7 +215,7 @@ export default {
 					type: 'switch',
 					trueValue: 'true',
 					falseValue: 'false',
-					hint: 'For test instances only. When on, a payment through Integriq\'s log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.',
+					hint: "For test instances only. When on, a payment through Integriq's log provider gets its sandbox checkout, which marks the payment paid without charging anyone. Leave it off on a live instance.",
 				},
 			]
 		},
@@ -200,7 +227,9 @@ export default {
 		 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 		 */
 		revenueAccountsUrl() {
-			return generateUrl('/apps/shillinq/api/settings/payment-revenue-accounts')
+			return generateUrl(
+				'/apps/shillinq/api/settings/payment-revenue-accounts',
+			)
 		},
 
 		/**
@@ -214,15 +243,59 @@ export default {
 		 */
 		revenueAccountFields() {
 			const accountPattern = '^[A-Za-z0-9._-]{1,32}$'
-			const accountMessage = 'Use an account number of letters, digits, dots or dashes'
+			const accountMessage =
+				'Use an account number of letters, digits, dots or dashes'
 			return [
-				{ key: 'leges', label: 'Fees (leges)', type: 'text', pattern: accountPattern, patternMessage: accountMessage },
-				{ key: 'dwangsom', label: 'Penalty payments (dwangsom)', type: 'text', pattern: accountPattern, patternMessage: accountMessage },
-				{ key: 'deposit', label: 'Deposits', type: 'text', pattern: accountPattern, patternMessage: accountMessage },
-				{ key: 'contribution', label: 'Contributions', type: 'text', pattern: accountPattern, patternMessage: accountMessage },
-				{ key: 'event-fee', label: 'Event fees', type: 'text', pattern: accountPattern, patternMessage: accountMessage },
-				{ key: 'other', label: 'Other requests', type: 'text', pattern: accountPattern, patternMessage: accountMessage },
-				{ key: 'clearing', label: 'Clearing account', type: 'text', pattern: accountPattern, patternMessage: accountMessage, hint: 'The account the money arrives through before it is booked to revenue.' },
+				{
+					key: 'leges',
+					label: 'Fees (leges)',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+				},
+				{
+					key: 'dwangsom',
+					label: 'Penalty payments (dwangsom)',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+				},
+				{
+					key: 'deposit',
+					label: 'Deposits',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+				},
+				{
+					key: 'contribution',
+					label: 'Contributions',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+				},
+				{
+					key: 'event-fee',
+					label: 'Event fees',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+				},
+				{
+					key: 'other',
+					label: 'Other requests',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+				},
+				{
+					key: 'clearing',
+					label: 'Clearing account',
+					type: 'text',
+					pattern: accountPattern,
+					patternMessage: accountMessage,
+					hint: 'The account the money arrives through before it is booked to revenue.',
+				},
 			]
 		},
 
@@ -245,9 +318,29 @@ export default {
 		 */
 		pipelinqFields() {
 			return [
-				{ key: 'endpoint', label: 'API endpoint', type: 'text', placeholder: 'https://pipelinq.example.com/api', pattern: '^https?://.+', patternMessage: 'Enter an address that starts with https://' },
-				{ key: 'token', label: 'API token', type: 'secret', setKey: 'hasToken', hint: 'Stored in the Nextcloud secrets store and never shown again. Paste a new token to replace it.' },
-				{ key: 'test', label: 'Test connection', type: 'action', url: generateUrl('/apps/shillinq/api/pipelinq/settings/test'), okPath: 'success', resultPath: 'message' },
+				{
+					key: 'endpoint',
+					label: 'API endpoint',
+					type: 'text',
+					placeholder: 'https://pipelinq.example.com/api',
+					pattern: '^https?://.+',
+					patternMessage: 'Enter an address that starts with https://',
+				},
+				{
+					key: 'token',
+					label: 'API token',
+					type: 'secret',
+					setKey: 'hasToken',
+					hint: 'Stored in the Nextcloud secrets store and never shown again. Paste a new token to replace it.',
+				},
+				{
+					key: 'test',
+					label: 'Test connection',
+					type: 'action',
+					url: generateUrl('/apps/shillinq/api/pipelinq/settings/test'),
+					okPath: 'success',
+					resultPath: 'message',
+				},
 			]
 		},
 
@@ -265,7 +358,9 @@ export default {
 					label: 'Reminder days before a deadline',
 					type: 'text',
 					pattern: '^\\s*\\d{1,3}(\\s*,\\s*\\d{1,3})*\\s*$',
-					patternMessage: 'Use whole numbers of days separated by commas, such as 7,1',
+					patternMessage:
+						'Use whole numbers of days separated by commas, such as 7,1',
+
 					hint: 'Whole days before the deadline, separated by commas. Leave it empty for 7 and 1 days before.',
 				},
 			]
@@ -295,10 +390,15 @@ export default {
 					textMap: {
 						ok: 'The daily import runs.',
 						'never-ran': 'The daily import has not run yet.',
-						dormant: 'No rate source is connected, so only rates entered by hand are used.',
+						dormant:
+							'No rate source is connected, so only rates entered by hand are used.',
 					},
 
-					toneMap: { ok: 'success', 'never-ran': 'warning', dormant: 'warning' },
+					toneMap: {
+						ok: 'success',
+						'never-ran': 'warning',
+						dormant: 'warning',
+					},
 				},
 				{
 					key: 'lastRunAt',
@@ -386,7 +486,10 @@ export default {
 						? { count: this.requiredFieldCount }
 						: {}),
 				})),
-				{ id: 'exchange-rates', label: this.t('shillinq', 'Exchange rates') },
+				{
+					id: 'exchange-rates',
+					label: this.t('shillinq', 'Exchange rates'),
+				},
 				{ id: 'vpb', label: this.t('shillinq', 'Corporate tax') },
 			]
 		},

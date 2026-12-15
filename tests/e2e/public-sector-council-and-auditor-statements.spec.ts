@@ -77,7 +77,7 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 	let api: APIRequestContext
 	let fx: OrFixtures
 	let token = ''
-	const written: Array<{ schema: string, id: string }> = []
+	const written: Array<{ schema: string; id: string }> = []
 
 	/**
 	 * The CSRF token shillinq's and OpenRegister's write routes need beside the session cookie.
@@ -98,7 +98,11 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 	 * @return The headers.
 	 */
 	async function writeHeaders(): Promise<Record<string, string>> {
-		return { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
+		return {
+			requesttoken: await requestToken(),
+			'OCS-APIRequest': 'true',
+			'Content-Type': 'application/json',
+		}
 	}
 
 	/**
@@ -122,8 +126,14 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 	 * @param filters Equality filters.
 	 * @return The matching objects.
 	 */
-	async function list(schema: string, filters: Record<string, string>): Promise<Array<Record<string, unknown>>> {
-		const res = await api.get(`${OBJECTS}/${schema}`, { headers: { 'OCS-APIRequest': 'true' }, params: { ...filters, _limit: '200' } })
+	async function list(
+		schema: string,
+		filters: Record<string, string>,
+	): Promise<Array<Record<string, unknown>>> {
+		const res = await api.get(`${OBJECTS}/${schema}`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			params: { ...filters, _limit: '200' },
+		})
 		expect(res.ok(), `list ${schema}: HTTP ${res.status()}`).toBeTruthy()
 		const body = await res.json()
 		return (body.results ?? []) as Array<Record<string, unknown>>
@@ -168,7 +178,12 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 	 * @param lines            The lines.
 	 * @return The transaction's state as stored and the ids of its lines.
 	 */
-	async function posted(administrationId: string, number: string, day: string, lines: LedgerLine[]): Promise<{ state: string, lineIds: string[] }> {
+	async function posted(
+		administrationId: string,
+		number: string,
+		day: string,
+		lines: LedgerLine[],
+	): Promise<{ state: string; lineIds: string[] }> {
 		const periodId = `${administrationId}-${day.slice(0, 7)}`
 		const { id: transactionId } = await fx.create('GLTransaction', {
 			administrationId,
@@ -197,7 +212,10 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -210,7 +228,15 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 	})
 
 	test('the 2026 paragraph with one error finding exceeds the tolerance @spec REQ-RV-011', async () => {
-		const missing = await fx.missingSchema(['AdministrationMembership', 'Account', 'GLTransaction', 'GLLine', 'Tolerantiegrens', 'Rechtmatigheidsbevinding', 'Rechtmatigheidsparagraaf'])
+		const missing = await fx.missingSchema([
+			'AdministrationMembership',
+			'Account',
+			'GLTransaction',
+			'GLLine',
+			'Tolerantiegrens',
+			'Rechtmatigheidsbevinding',
+			'Rechtmatigheidsparagraaf',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const administrationId = await administration('rv')
@@ -226,7 +252,10 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 			{ accountNumber: '4000', side: 'debit', amount: 200_000_000 },
 			{ accountNumber: '1100', side: 'credit', amount: 200_000_000 },
 		])
-		test.skip(ledger.state !== 'posted', 'the instance keeps a seeded GLTransaction out of `posted`; the paragraph sums posted lines only')
+		test.skip(
+			ledger.state !== 'posted',
+			'the instance keeps a seeded GLTransaction out of `posted`; the paragraph sums posted lines only',
+		)
 
 		await fx.create('Tolerantiegrens', {
 			administrationId,
@@ -254,18 +283,36 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 		})
 
 		const res = await transition(paragraphId, 'compute')
-		expect(res.ok(), `compute: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+		expect(
+			res.ok(),
+			`compute: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 
 		const paragraph = await fx.get('Rechtmatigheidsparagraaf', paragraphId)
-		expect(money(Number(paragraph.total_expenses_including_reserve_movements))).toBe(200_000_000)
-		expect(money(Number(paragraph.tolerance_error_amount)), 'the error tolerance is 1 percent of the expenses').toBe(2_000_000)
+		expect(
+			money(Number(paragraph.total_expenses_including_reserve_movements)),
+		).toBe(200_000_000)
+		expect(
+			money(Number(paragraph.tolerance_error_amount)),
+			'the error tolerance is 1 percent of the expenses',
+		).toBe(2_000_000)
 		expect(money(Number(paragraph.total_identified_errors))).toBe(2_500_000)
-		expect(paragraph.within_tolerance, 'the errors exceed the tolerance').toBe(false)
-		expect(paragraph.status, 'compute keeps the paragraph in draft').toBe('draft')
+		expect(paragraph.within_tolerance, 'the errors exceed the tolerance').toBe(
+			false,
+		)
+		expect(paragraph.status, 'compute keeps the paragraph in draft').toBe(
+			'draft',
+		)
 	})
 
 	test('an auditor draws a sample of 25 twice with seed 20261 and gets the same lines @spec REQ-011', async () => {
-		const missing = await fx.missingSchema(['AdministrationMembership', 'GLTransaction', 'GLLine', 'Controleprotocol', 'AuditSample'])
+		const missing = await fx.missingSchema([
+			'AdministrationMembership',
+			'GLTransaction',
+			'GLLine',
+			'Controleprotocol',
+			'AuditSample',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const administrationId = await administration('bado')
@@ -274,8 +321,16 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 			lines.push({ accountNumber: '4400', side: 'debit', amount: 100 + i })
 			lines.push({ accountNumber: '1600', side: 'credit', amount: 100 + i })
 		}
-		const ledger = await posted(administrationId, 'BADO-1', `${YEAR}-03-31`, lines)
-		test.skip(ledger.state !== 'posted', 'the instance keeps a seeded GLTransaction out of `posted`; the population is the posted lines only')
+		const ledger = await posted(
+			administrationId,
+			'BADO-1',
+			`${YEAR}-03-31`,
+			lines,
+		)
+		test.skip(
+			ledger.state !== 'posted',
+			'the instance keeps a seeded GLTransaction out of `posted`; the population is the posted lines only',
+		)
 
 		const { id: protocolId } = await fx.create('Controleprotocol', {
 			organisationId: administrationId,
@@ -298,7 +353,10 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 				headers: await writeHeaders(),
 				data: { protocol_id: protocolId, size: 25, seed: SEED },
 			})
-			test.skip(res.status() === 404, `the administrator's membership of ${administrationId} does not reach the protocol guard`)
+			test.skip(
+				res.status() === 404,
+				`the administrator's membership of ${administrationId} does not reach the protocol guard`,
+			)
 			expect(res.status(), await res.text()).toBe(201)
 			const sample = (await res.json()) as DrawnSample
 			written.push({ schema: 'AuditSample', id: String(sample.id) })
@@ -306,11 +364,16 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 		}
 
 		const first = await draw()
-		expect(first.populationSize, 'the population is the 30 posted lines').toBe(30)
+		expect(first.populationSize, 'the population is the 30 posted lines').toBe(
+			30,
+		)
 		expect(first.sampledLineIds).toHaveLength(25)
 		expect(new Set(first.sampledLineIds).size, 'no line is drawn twice').toBe(25)
 		const population = new Set(ledger.lineIds)
-		expect(first.sampledLineIds.every((id) => population.has(String(id))), 'every drawn line is a posted line of the protocol').toBe(true)
+		expect(
+			first.sampledLineIds.every((id) => population.has(String(id))),
+			'every drawn line is a posted line of the protocol',
+		).toBe(true)
 		expect(first.reproducibleSeed).toBe(String(SEED))
 
 		const stored = await fx.get('AuditSample', first.id)
@@ -319,12 +382,23 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 		expect(Number(stored.sampleSize)).toBe(25)
 
 		const second = await draw()
-		expect(second.id, 'the second draw is stored as a sample of its own').not.toBe(first.id)
-		expect(second.sampledLineIds, 'the same seed draws the same 25 lines').toEqual(first.sampledLineIds)
+		expect(
+			second.id,
+			'the second draw is stored as a sample of its own',
+		).not.toBe(first.id)
+		expect(
+			second.sampledLineIds,
+			'the same seed draws the same 25 lines',
+		).toEqual(first.sampledLineIds)
 	})
 
 	test('an ENSIA cycle reaches college approval with its findings and statement, and its XML downloads @spec REQ-ENSIA-011 @spec REQ-ENSIA-012', async () => {
-		const missing = await fx.missingSchema(['AdministrationMembership', 'ENSIAJaarcyclus', 'Evaluatievraag', 'Bevinding'])
+		const missing = await fx.missingSchema([
+			'AdministrationMembership',
+			'ENSIAJaarcyclus',
+			'Evaluatievraag',
+			'Bevinding',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const administrationId = await administration('ensia')
@@ -336,7 +410,11 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 			processOwner: 'admin',
 			questionSetVersion: `${YEAR}.1`,
 		})
-		const answers: Array<[string, string]> = [['BIO-01', 'nee'], ['BIO-02', 'nee'], ['BIO-03', 'ja']]
+		const answers: Array<[string, string]> = [
+			['BIO-01', 'nee'],
+			['BIO-02', 'nee'],
+			['BIO-03', 'ja'],
+		]
 		const questionIds: Record<string, string> = {}
 		for (const [code, answer] of answers) {
 			const { id } = await fx.create('Evaluatievraag', {
@@ -352,46 +430,93 @@ test.describe('public-sector-council-and-auditor-statements: lawfulness, audit s
 		}
 
 		const start = await transition(cycleId, 'startUitvoering')
-		test.skip(start.status() === 403, 'the administrator holds no proces-eigenaar role on this instance; the ENSIA transitions are role-gated')
-		expect(start.ok(), `startUitvoering: HTTP ${start.status()} ${await start.text()}`).toBeTruthy()
+		test.skip(
+			start.status() === 403,
+			'the administrator holds no proces-eigenaar role on this instance; the ENSIA transitions are role-gated',
+		)
+		expect(
+			start.ok(),
+			`startUitvoering: HTTP ${start.status()} ${await start.text()}`,
+		).toBeTruthy()
 
 		// Peer review: one finding per question answered nee.
 		const review = await transition(cycleId, 'naarPeerReview')
-		expect(review.ok(), `naarPeerReview: HTTP ${review.status()} ${await review.text()}`).toBeTruthy()
-		const mine = (await list('Bevinding', { cyclusId: cycleId })).filter((finding) => finding.cyclusId === cycleId)
+		expect(
+			review.ok(),
+			`naarPeerReview: HTTP ${review.status()} ${await review.text()}`,
+		).toBeTruthy()
+		const mine = (await list('Bevinding', { cyclusId: cycleId })).filter(
+			(finding) => finding.cyclusId === cycleId,
+		)
 		for (const finding of mine) {
 			written.push({ schema: 'Bevinding', id: idOf(finding) })
 		}
 		expect(mine, 'two findings exist for the cycle').toHaveLength(2)
-		expect(mine.map((finding) => String(finding.questionId)).sort()).toEqual([questionIds['BIO-01'], questionIds['BIO-02']].sort())
-		expect(mine.every((finding) => finding.status === 'open' && finding.type === 'tekortkoming')).toBe(true)
+		expect(mine.map((finding) => String(finding.questionId)).sort()).toEqual(
+			[questionIds['BIO-01'], questionIds['BIO-02']].sort(),
+		)
+		expect(
+			mine.every(
+				(finding) =>
+					finding.status === 'open' && finding.type === 'tekortkoming',
+			),
+		).toBe(true)
 
 		// College approval stores the statement file.
 		const approval = await transition(cycleId, 'naarCollegeAkkoord')
-		expect(approval.ok(), `naarCollegeAkkoord: HTTP ${approval.status()} ${await approval.text()}`).toBeTruthy()
+		expect(
+			approval.ok(),
+			`naarCollegeAkkoord: HTTP ${approval.status()} ${await approval.text()}`,
+		).toBeTruthy()
 		const approved = await fx.get('ENSIAJaarcyclus', cycleId)
 		expect(approved.status).toBe('college-akkoord')
-		expect(String(approved.declarationFile ?? ''), 'the statement file is named on the cycle').toMatch(/\.docx$/)
+		expect(
+			String(approved.declarationFile ?? ''),
+			'the statement file is named on the cycle',
+		).toMatch(/\.docx$/)
 
-		const statement = await api.get(`${APP_API}/v1/public-sector/ensia/${encodeURIComponent(cycleId)}/statement`, { headers: { 'OCS-APIRequest': 'true' } })
+		const statement = await api.get(
+			`${APP_API}/v1/public-sector/ensia/${encodeURIComponent(cycleId)}/statement`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 		expect(statement.status(), 'the college statement downloads').toBe(200)
-		expect(statement.headers()['content-type'] ?? '').toContain('wordprocessingml')
-		expect(statement.headers()['content-disposition'] ?? '').toContain(`college-verklaring-ensia-${administrationId}-${YEAR}.docx`)
-		expect((await statement.body()).subarray(0, 2).toString('latin1'), 'a DOCX is a zip').toBe('PK')
+		expect(statement.headers()['content-type'] ?? '').toContain(
+			'wordprocessingml',
+		)
+		expect(statement.headers()['content-disposition'] ?? '').toContain(
+			`college-verklaring-ensia-${administrationId}-${YEAR}.docx`,
+		)
+		expect(
+			(await statement.body()).subarray(0, 2).toString('latin1'),
+			'a DOCX is a zip',
+		).toBe('PK')
 
 		// No XML before submission; then submit and download it.
-		const early = await api.get(`${APP_API}/v1/public-sector/ensia/${encodeURIComponent(cycleId)}/xml`, { headers: { 'OCS-APIRequest': 'true' } })
-		expect(early.status(), 'an approved, unsubmitted cycle has no XML yet').toBe(409)
+		const early = await api.get(
+			`${APP_API}/v1/public-sector/ensia/${encodeURIComponent(cycleId)}/xml`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
+		expect(early.status(), 'an approved, unsubmitted cycle has no XML yet').toBe(
+			409,
+		)
 
 		const submit = await transition(cycleId, 'indienen')
-		expect(submit.ok(), `indienen: HTTP ${submit.status()} ${await submit.text()}`).toBeTruthy()
+		expect(
+			submit.ok(),
+			`indienen: HTTP ${submit.status()} ${await submit.text()}`,
+		).toBeTruthy()
 		const submitted = await fx.get('ENSIAJaarcyclus', cycleId)
 		expect(submitted.status).toBe('submitted')
 
-		const xml = await api.get(`${APP_API}/v1/public-sector/ensia/${encodeURIComponent(cycleId)}/xml`, { headers: { 'OCS-APIRequest': 'true' } })
+		const xml = await api.get(
+			`${APP_API}/v1/public-sector/ensia/${encodeURIComponent(cycleId)}/xml`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 		expect(xml.status(), 'the submission XML downloads').toBe(200)
 		expect(xml.headers()['content-type'] ?? '').toContain('xml')
-		expect(xml.headers()['content-disposition'] ?? '').toContain(`ensia-${administrationId}-${YEAR}.xml`)
+		expect(xml.headers()['content-disposition'] ?? '').toContain(
+			`ensia-${administrationId}-${YEAR}.xml`,
+		)
 		const text = await xml.text()
 		expect(text).toContain('ensiaZelfevaluatie')
 		expect(text).toContain(`<year>${YEAR}</year>`)

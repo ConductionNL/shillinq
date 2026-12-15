@@ -106,7 +106,9 @@
 						)
 					}}
 				</p>
-				<p v-if="Number(result.skipped || 0) > 0" data-testid="repeat-appointment-skipped">
+				<p
+					v-if="Number(result.skipped || 0) > 0"
+					data-testid="repeat-appointment-skipped">
 					{{
 						n(
 							'shillinq',
@@ -138,7 +140,11 @@
 				:disabled="submitting || administrationId === ''"
 				data-testid="repeat-appointment-submit"
 				@click="submit">
-				{{ submitting ? t('shillinq', 'Saving…') : t('shillinq', 'Book the series') }}
+				{{
+					submitting
+						? t('shillinq', 'Saving…')
+						: t('shillinq', 'Book the series')
+				}}
 			</NcButton>
 		</template>
 	</CnDialog>
@@ -210,7 +216,10 @@ export default {
 		 */
 		endOptions() {
 			return [
-				{ id: 'count', label: t('shillinq', 'After a number of appointments') },
+				{
+					id: 'count',
+					label: t('shillinq', 'After a number of appointments'),
+				},
 				{ id: 'until', label: t('shillinq', 'On a date') },
 			]
 		},
@@ -246,14 +255,29 @@ export default {
 	async mounted() {
 		this.loading = true
 		try {
-			const context = await axios.get(generateUrl('/apps/shillinq/api/administrations/context'))
-			this.administrationId = String(context.data?.activeAdministrationId || '')
+			const context = await axios.get(
+				generateUrl('/apps/shillinq/api/administrations/context'),
+			)
+			this.administrationId = String(
+				context.data?.activeAdministrationId || '',
+			)
 			if (this.administrationId !== '') {
-				this.services = await loadOptions('Service', this.administrationId, 'serviceId')
-				this.resources = await loadOptions('Resource', this.administrationId, 'resourceId')
+				this.services = await loadOptions(
+					'Service',
+					this.administrationId,
+					'serviceId',
+				)
+				this.resources = await loadOptions(
+					'Resource',
+					this.administrationId,
+					'resourceId',
+				)
 			}
 		} catch (error) {
-			this.error = errorMessage(error, t('shillinq', 'The services and resources could not be loaded.'))
+			this.error = errorMessage(
+				error,
+				t('shillinq', 'The services and resources could not be loaded.'),
+			)
 		} finally {
 			this.loading = false
 		}
@@ -288,9 +312,14 @@ export default {
 
 			this.submitting = true
 			try {
-				this.result = await createAppointmentSeries(seriesPayload(this.form, this.administrationId, newSeriesId()))
+				this.result = await createAppointmentSeries(
+					seriesPayload(this.form, this.administrationId, newSeriesId()),
+				)
 			} catch (error) {
-				this.error = errorMessage(error, t('shillinq', 'The series could not be booked.'))
+				this.error = errorMessage(
+					error,
+					t('shillinq', 'The series could not be booked.'),
+				)
 			} finally {
 				this.submitting = false
 			}

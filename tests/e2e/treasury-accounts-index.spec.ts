@@ -34,7 +34,10 @@ test.describe('the Treasury Accounts page', () => {
 		}
 	})
 
-	test('lists a stored account with its IBAN, name, master-list status and lifecycle state', async ({ page, request }) => {
+	test('lists a stored account with its IBAN, name, master-list status and lifecycle state', async ({
+		page,
+		request,
+	}) => {
 		const created = await request.post(OBJECTS, {
 			headers: HEADERS,
 			data: {

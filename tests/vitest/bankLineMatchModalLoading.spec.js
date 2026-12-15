@@ -22,7 +22,10 @@ vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn() }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `${app}:${text}` }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
-vi.mock('../../src/utils/paymentPlanApi.js', () => ({ payPlanFromLine: vi.fn(), planCandidates: vi.fn() }))
+vi.mock('../../src/utils/paymentPlanApi.js', () => ({
+	payPlanFromLine: vi.fn(),
+	planCandidates: vi.fn(),
+}))
 
 const BASE = '/index.php/apps/openregister/api/objects/shillinq'
 
@@ -64,17 +67,24 @@ describe('BankLineMatchModal loading', () => {
 	})
 
 	it('falls back to the lineId business key', async () => {
-		axios.get.mockRejectedValueOnce(new Error('404')).mockResolvedValueOnce({ data: { results: [{ id: 'bl-9' }] } })
+		axios.get
+			.mockRejectedValueOnce(new Error('404'))
+			.mockResolvedValueOnce({ data: { results: [{ id: 'bl-9' }] } })
 		const vm = modal('L-9')
 
 		await vm.loadLine()
 
-		expect(axios.get).toHaveBeenLastCalledWith(`${BASE}/BankStatementLine`, { params: { lineId: 'L-9', _limit: 1 } })
+		expect(axios.get).toHaveBeenLastCalledWith(`${BASE}/BankStatementLine`, {
+			params: { lineId: 'L-9', _limit: 1 },
+		})
 		expect(vm.line).toEqual({ id: 'bl-9' })
 	})
 
 	it('reports a line that is found neither way', async () => {
-		for (const second of [() => axios.get.mockResolvedValueOnce({ data: { objects: [] } }), () => axios.get.mockRejectedValueOnce(new Error('down'))]) {
+		for (const second of [
+			() => axios.get.mockResolvedValueOnce({ data: { objects: [] } }),
+			() => axios.get.mockRejectedValueOnce(new Error('down')),
+		]) {
 			axios.get.mockReset()
 			axios.get.mockRejectedValueOnce(new Error('404'))
 			second()
@@ -82,7 +92,10 @@ describe('BankLineMatchModal loading', () => {
 
 			await vm.loadLine()
 
-			expect([vm.line, vm.loadError]).toEqual([null, 'shillinq:Bank line not found'])
+			expect([vm.line, vm.loadError]).toEqual([
+				null,
+				'shillinq:Bank line not found',
+			])
 		}
 	})
 
@@ -90,8 +103,20 @@ describe('BankLineMatchModal loading', () => {
 		axios.get.mockResolvedValue({
 			data: {
 				results: [
-					{ id: 'i1', invoiceNumber: 'F-1', buyerName: 'Acme', lifecycleState: 'issued', amountDue: 50, grossAmount: 60 },
-					{ id: 'i2', customerId: 'c-2', lifecycleState: 'overdue', grossAmount: 70 },
+					{
+						id: 'i1',
+						invoiceNumber: 'F-1',
+						buyerName: 'Acme',
+						lifecycleState: 'issued',
+						amountDue: 50,
+						grossAmount: 60,
+					},
+					{
+						id: 'i2',
+						customerId: 'c-2',
+						lifecycleState: 'overdue',
+						grossAmount: 70,
+					},
 					{ id: 'i3', lifecycleState: 'paid', amountDue: 10 },
 				],
 			},
@@ -101,7 +126,9 @@ describe('BankLineMatchModal loading', () => {
 
 		await vm.loadInvoices()
 
-		expect(axios.get).toHaveBeenCalledWith(`${BASE}/ARInvoice`, { params: { administrationId: 'adm-1', _limit: 500 } })
+		expect(axios.get).toHaveBeenCalledWith(`${BASE}/ARInvoice`, {
+			params: { administrationId: 'adm-1', _limit: 500 },
+		})
 		expect(vm.invoices).toEqual([
 			{ id: 'i1', number: 'F-1', counterparty: 'Acme', amount: 50 },
 			{ id: 'i2', number: 'i2', counterparty: 'c-2', amount: 70 },
@@ -111,7 +138,13 @@ describe('BankLineMatchModal loading', () => {
 	it('loads open payables, including part-paid ones, for an outgoing line', async () => {
 		axios.get.mockResolvedValue({
 			data: [
-				{ id: 'p1', invoiceNumber: 'B-1', vendorId: 'v-1', state: 'partially-paid', totalAmount: 30 },
+				{
+					id: 'p1',
+					invoiceNumber: 'B-1',
+					vendorId: 'v-1',
+					state: 'partially-paid',
+					totalAmount: 30,
+				},
 				{ id: 'p2', state: 'issued' },
 				{ id: 'p3', state: 'draft', totalAmount: 5 },
 			],
@@ -121,7 +154,9 @@ describe('BankLineMatchModal loading', () => {
 
 		await vm.loadInvoices()
 
-		expect(axios.get).toHaveBeenCalledWith(`${BASE}/APTransaction`, { params: { administrationId: 'adm-1', _limit: 500 } })
+		expect(axios.get).toHaveBeenCalledWith(`${BASE}/APTransaction`, {
+			params: { administrationId: 'adm-1', _limit: 500 },
+		})
 		expect(vm.invoices).toEqual([
 			{ id: 'p1', number: 'B-1', counterparty: 'v-1', amount: 30 },
 			{ id: 'p2', number: 'p2', counterparty: '', amount: 0 },
@@ -129,14 +164,26 @@ describe('BankLineMatchModal loading', () => {
 	})
 
 	it('loads the administration accounts and treats a non-list answer as none', async () => {
-		axios.get.mockResolvedValueOnce({ data: { results: [{ accountNumber: '4000', name: 'Kosten' }, { accountNumber: '1300' }] } })
+		axios.get.mockResolvedValueOnce({
+			data: {
+				results: [
+					{ accountNumber: '4000', name: 'Kosten' },
+					{ accountNumber: '1300' },
+				],
+			},
+		})
 		const vm = modal()
 		vm.line = { id: 'bl-1', administrationId: 'adm-1' }
 
 		await vm.loadAccounts()
 
-		expect(axios.get).toHaveBeenCalledWith(`${BASE}/Account`, { params: { administrationId: 'adm-1', _limit: 1000 } })
-		expect(vm.accountOptions).toEqual([{ value: '4000', label: '4000 Kosten' }, { value: '1300', label: '1300' }])
+		expect(axios.get).toHaveBeenCalledWith(`${BASE}/Account`, {
+			params: { administrationId: 'adm-1', _limit: 1000 },
+		})
+		expect(vm.accountOptions).toEqual([
+			{ value: '4000', label: '4000 Kosten' },
+			{ value: '1300', label: '1300' },
+		])
 
 		axios.get.mockResolvedValueOnce({ data: { results: 'nope' } })
 		await vm.loadAccounts()
@@ -144,7 +191,10 @@ describe('BankLineMatchModal loading', () => {
 	})
 
 	it('preselects a high-confidence plan for an incoming line only', async () => {
-		planCandidates.mockResolvedValue([{ planId: 'pp-1', confidence: 'high' }, { planId: 'pp-2', confidence: 'low' }])
+		planCandidates.mockResolvedValue([
+			{ planId: 'pp-1', confidence: 'high' },
+			{ planId: 'pp-2', confidence: 'low' },
+		])
 		const vm = modal()
 		vm.line = { id: 'bl-1', amount: 20 }
 
@@ -174,7 +224,10 @@ describe('BankLineMatchModal loading', () => {
 	it('mounts by loading the line and then the rest, or only the line when it is missing', async () => {
 		const vm = modal()
 		const calls = []
-		vm.loadLine = async () => { calls.push('line'); vm.line = { id: 'bl-1' } }
+		vm.loadLine = async () => {
+			calls.push('line')
+			vm.line = { id: 'bl-1' }
+		}
 		vm.loadInvoices = async () => calls.push('invoices')
 		vm.loadAccounts = async () => calls.push('accounts')
 		vm.loadPlans = async () => calls.push('plans')
@@ -183,7 +236,10 @@ describe('BankLineMatchModal loading', () => {
 		expect(calls).toEqual(['line', 'invoices', 'accounts', 'plans'])
 
 		calls.length = 0
-		vm.loadLine = async () => { calls.push('line'); vm.line = null }
+		vm.loadLine = async () => {
+			calls.push('line')
+			vm.line = null
+		}
 		await BankLineMatchModal.mounted.call(vm)
 		expect(calls).toEqual(['line'])
 	})
@@ -194,7 +250,12 @@ describe('BankLineMatchModal derived state', () => {
 		const vm = modal()
 		expect(vm.lineSummary).toBe('')
 
-		vm.line = { valueDate: '2026-05-01', counterpartyName: 'Acme', amount: -12.5, reference: 'REF-1' }
+		vm.line = {
+			valueDate: '2026-05-01',
+			counterpartyName: 'Acme',
+			amount: -12.5,
+			reference: 'REF-1',
+		}
 		expect(vm.lineSummary).toBe('2026-05-01 · Acme · EUR 12.50 · REF-1')
 
 		vm.line = { amount: 3, remittanceInfo: 'Factuur 7', reference: 'REF-2' }
@@ -222,7 +283,10 @@ describe('BankLineMatchModal derived state', () => {
 
 	it('toggles selections and totals the selected invoices', () => {
 		const vm = modal()
-		vm.invoices = [{ id: 'a', amount: 10 }, { id: 'b', amount: 2.5 }]
+		vm.invoices = [
+			{ id: 'a', amount: 10 },
+			{ id: 'b', amount: 2.5 },
+		]
 
 		vm.toggle('a')
 		vm.toggle('b')
@@ -292,14 +356,23 @@ describe('BankLineMatchModal pay to plan', () => {
 		await vm.confirm()
 
 		expect(payPlanFromLine).toHaveBeenCalledWith('pp-1', 'bl-1')
-		expect(showSuccess).toHaveBeenCalledWith('shillinq:Bank line paid to the payment plan.')
+		expect(showSuccess).toHaveBeenCalledWith(
+			'shillinq:Bank line paid to the payment plan.',
+		)
 		expect(emit).toHaveBeenCalledWith('cn:page:refresh', {})
-		expect([vm.emitted, vm.submitting, vm.error]).toEqual([[['close', { matchId: 'm-1' }]], false, ''])
+		expect([vm.emitted, vm.submitting, vm.error]).toEqual([
+			[['close', { matchId: 'm-1' }]],
+			false,
+			'',
+		])
 	})
 
 	it('shows the server message, or the generic one, when paying fails', async () => {
 		const errors = []
-		for (const failure of [{ response: { data: { message: 'Plan closed' } } }, new Error('x')]) {
+		for (const failure of [
+			{ response: { data: { message: 'Plan closed' } } },
+			new Error('x'),
+		]) {
 			payPlanFromLine.mockRejectedValueOnce(failure)
 			const vm = modal()
 			vm.line = { id: 'bl-1' }
@@ -311,6 +384,9 @@ describe('BankLineMatchModal pay to plan', () => {
 			errors.push([vm.error, vm.submitting, vm.emitted.length])
 		}
 
-		expect(errors).toEqual([['Plan closed', false, 0], ['shillinq:The bank line could not be matched.', false, 0]])
+		expect(errors).toEqual([
+			['Plan closed', false, 0],
+			['shillinq:The bank line could not be matched.', false, 0],
+		])
 	})
 })

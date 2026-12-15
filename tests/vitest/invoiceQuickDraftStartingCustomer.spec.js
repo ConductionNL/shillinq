@@ -15,10 +15,21 @@ import InvoiceQuickDraftModal from '../../src/modals/InvoiceQuickDraftModal.vue'
 import { startingCustomerOption } from '../../src/modals/invoiceQuickDraft.js'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
 
-const VOORBEELD = { id: 'uuid-voorbeeld', customerId: 'C-0042', legalName: 'Gemeente Voorbeeld' }
-const KORENAAR = { '@self': { id: 'uuid-korenaar' }, customerId: 'C-0007', legalName: 'Bakkerij De Korenaar B.V.' }
+const VOORBEELD = {
+	id: 'uuid-voorbeeld',
+	customerId: 'C-0042',
+	legalName: 'Gemeente Voorbeeld',
+}
+const KORENAAR = {
+	'@self': { id: 'uuid-korenaar' },
+	customerId: 'C-0007',
+	legalName: 'Bakkerij De Korenaar B.V.',
+}
 const OPTIONS = [
 	{ value: 'C-0007', display: 'Bakkerij De Korenaar B.V.', customer: KORENAAR },
 	{ value: 'C-0042', display: 'Gemeente Voorbeeld', customer: VOORBEELD },
@@ -57,25 +68,37 @@ describe('startingCustomerOption', () => {
 
 describe('InvoiceQuickDraftModal — the starting customer', () => {
 	it('selects the customer of the customer page it was opened on', () => {
-		const ctx = vm({ from: 'customer', objectId: '' }, { params: { id: 'uuid-voorbeeld' } })
+		const ctx = vm(
+			{ from: 'customer', objectId: '' },
+			{ params: { id: 'uuid-voorbeeld' } },
+		)
 		ctx.selectStartingCustomer()
 		expect(ctx.selected).toEqual([OPTIONS[1]])
 	})
 
 	it('prefers an explicit object id over the route', () => {
-		const ctx = vm({ from: 'customer', objectId: 'uuid-korenaar' }, { params: { id: 'uuid-voorbeeld' } })
+		const ctx = vm(
+			{ from: 'customer', objectId: 'uuid-korenaar' },
+			{ params: { id: 'uuid-voorbeeld' } },
+		)
 		ctx.selectStartingCustomer()
 		expect(ctx.selected).toEqual([OPTIONS[0]])
 	})
 
 	it('starts without a customer when not opened from a customer page', () => {
-		const ctx = vm({ from: '', objectId: '' }, { params: { id: 'uuid-voorbeeld' } })
+		const ctx = vm(
+			{ from: '', objectId: '' },
+			{ params: { id: 'uuid-voorbeeld' } },
+		)
 		ctx.selectStartingCustomer()
 		expect(ctx.selected).toEqual([])
 	})
 
 	it('starts without a customer when the page names none in the list', () => {
-		const ctx = vm({ from: 'customer', objectId: '' }, { params: { id: 'uuid-elders' } })
+		const ctx = vm(
+			{ from: 'customer', objectId: '' },
+			{ params: { id: 'uuid-elders' } },
+		)
 		ctx.selectStartingCustomer()
 		expect(ctx.selected).toEqual([])
 	})
@@ -99,9 +122,16 @@ describe('InvoiceQuickDraftModal — the starting customer', () => {
 
 describe('the customer page offers Create invoice', () => {
 	it('opens the quick draft from CustomerDetail with the customer as its starting point', () => {
-		const manifest = JSON.parse(readFileSync(new URL('../../src/manifest.json', import.meta.url), 'utf8'))
+		const manifest = JSON.parse(
+			readFileSync(
+				new URL('../../src/manifest.json', import.meta.url),
+				'utf8',
+			),
+		)
 		const page = manifest.pages.find((p) => p.id === 'CustomerDetail')
-		const action = page.config.headerActions.find((a) => a.id === 'create-invoice')
+		const action = page.config.headerActions.find(
+			(a) => a.id === 'create-invoice',
+		)
 		expect(action).toMatchObject({
 			type: 'open-modal',
 			target: 'InvoiceQuickDraftModal',

@@ -11,21 +11,37 @@
 <template>
 	<div class="shillinq-leges-step" data-testid="shillinq-leges-step">
 		<NcLoadingIcon v-if="loading" :name="t('shillinq', 'Looking up the fee')" />
-		<NcNoteCard v-else-if="error" type="error" data-testid="shillinq-leges-step-error">
+		<NcNoteCard
+			v-else-if="error"
+			type="error"
+			data-testid="shillinq-leges-step-error">
 			{{ error }}
 		</NcNoteCard>
 		<template v-else-if="answer">
-			<p v-if="answer.outcome === 'noFee'" data-testid="shillinq-leges-step-no-fee">
+			<p
+				v-if="answer.outcome === 'noFee'"
+				data-testid="shillinq-leges-step-no-fee">
 				{{ t('shillinq', 'There is no fee for this application.') }}
 			</p>
-			<p v-else-if="answer.outcome === 'unpriced'" data-testid="shillinq-leges-step-unpriced">
-				{{ t('shillinq', 'A fee applies, but its amount is not known yet. Nothing is charged now.') }}
+			<p
+				v-else-if="answer.outcome === 'unpriced'"
+				data-testid="shillinq-leges-step-unpriced">
+				{{
+					t(
+						'shillinq',
+						'A fee applies, but its amount is not known yet. Nothing is charged now.',
+					)
+				}}
 			</p>
 			<template v-else-if="answer.request">
-				<p class="shillinq-leges-step__amount" data-testid="shillinq-leges-step-amount">
+				<p
+					class="shillinq-leges-step__amount"
+					data-testid="shillinq-leges-step-amount">
 					{{ t('shillinq', 'Fee: {amount}', { amount: amountLabel }) }}
 				</p>
-				<p v-if="answer.request.description" data-testid="shillinq-leges-step-description">
+				<p
+					v-if="answer.request.description"
+					data-testid="shillinq-leges-step-description">
 					{{ answer.request.description }}
 				</p>
 				<p v-if="isPaid" data-testid="shillinq-leges-step-paid">
@@ -33,7 +49,12 @@
 				</p>
 				<template v-else-if="answer.outcome === 'blocked'">
 					<p data-testid="shillinq-leges-step-blocked">
-						{{ t('shillinq', 'Pay the fee under Payments in your portal. Then check again here.') }}
+						{{
+							t(
+								'shillinq',
+								'Pay the fee under Payments in your portal. Then check again here.',
+							)
+						}}
 					</p>
 					<NcButton
 						variant="primary"
@@ -44,7 +65,12 @@
 					</NcButton>
 				</template>
 				<p v-else data-testid="shillinq-leges-step-later">
-					{{ t('shillinq', 'You can pay the fee later. The payment link comes with your receipt.') }}
+					{{
+						t(
+							'shillinq',
+							'You can pay the fee later. The payment link comes with your receipt.',
+						)
+					}}
 				</p>
 			</template>
 		</template>
@@ -122,17 +148,27 @@ export default {
 		async evaluate() {
 			const target = legesStepTarget(this.subject, this.step)
 			if (target === null) {
-				this.error = t('shillinq', 'The fee cannot be looked up: it is not clear which application it is for.')
+				this.error = t(
+					'shillinq',
+					'The fee cannot be looked up: it is not clear which application it is for.',
+				)
 				return
 			}
 			this.loading = true
 			this.error = ''
 			try {
 				this.answer = await evaluateLegesStep(target)
-				this.$emit('outcome', { outcome: this.answer.outcome, requestId: this.answer.requestId || null })
+				this.$emit('outcome', {
+					outcome: this.answer.outcome,
+					requestId: this.answer.requestId || null,
+				})
 			} catch (e) {
-				this.error = (e && e.response && e.response.data && e.response.data.error)
-					|| t('shillinq', 'The fee could not be looked up. Try again later.')
+				this.error =
+					(e && e.response && e.response.data && e.response.data.error)
+					|| t(
+						'shillinq',
+						'The fee could not be looked up. Try again later.',
+					)
 			} finally {
 				this.loading = false
 			}

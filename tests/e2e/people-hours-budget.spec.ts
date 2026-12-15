@@ -47,9 +47,8 @@ test.describe('people-hours-budget', () => {
 	test('the project page shows 96 of 120 hours and 80 percent used', async ({
 		page,
 	}) => {
-		await page.route(
-			`**/objects/shillinq/engagement/${projectId}**`,
-			(route) => route.fulfill({ json: project }),
+		await page.route(`**/objects/shillinq/engagement/${projectId}**`, (route) =>
+			route.fulfill({ json: project }),
 		)
 		await page.route('**/objects/shillinq/ProjectAssignment**', (route) =>
 			route.fulfill({
@@ -60,9 +59,13 @@ test.describe('people-hours-budget', () => {
 			`/index.php/apps/shillinq/bookkeeping/dimensions/projects/${projectId}`,
 		)
 
-		await expect(page.getByRole('heading', { name: 'Hours budget' })).toBeVisible()
+		await expect(
+			page.getByRole('heading', { name: 'Hours budget' }),
+		).toBeVisible()
 		// The assignments sit below the fold, and a detail grid cell mounts only near the screen.
-		await page.getByRole('group', { name: 'project-assignments' }).scrollIntoViewIfNeeded()
+		await page
+			.getByRole('group', { name: 'project-assignments' })
+			.scrollIntoViewIfNeeded()
 		const row = page.getByRole('row', { name: /a\.bakker/ })
 		await expect(row).toContainText('96')
 		await expect(row).toContainText('80')

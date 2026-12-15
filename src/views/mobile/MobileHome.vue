@@ -34,7 +34,9 @@
 			}}
 		</p>
 
-		<nav class="mobile-home__actions" :aria-label="t('shillinq', 'Mobile actions')">
+		<nav
+			class="mobile-home__actions"
+			:aria-label="t('shillinq', 'Mobile actions')">
 			<router-link to="/mobile/receipt" class="mobile-home__action">
 				{{ t('shillinq', 'Capture a receipt') }}
 			</router-link>
@@ -47,16 +49,20 @@
 			{{ t('shillinq', 'Made on this phone') }}
 		</h2>
 		<p v-if="items.length === 0" class="mobile-home__empty">
-			{{ t('shillinq', 'Nothing yet. Receipts and invoice drafts you make here show up in this list.') }}
+			{{
+				t(
+					'shillinq',
+					'Nothing yet. Receipts and invoice drafts you make here show up in this list.',
+				)
+			}}
 		</p>
 		<ul v-else class="mobile-home__list">
-			<li
-				v-for="item in items"
-				:key="item.clientId"
-				class="mobile-home__item">
+			<li v-for="item in items" :key="item.clientId" class="mobile-home__item">
 				<div class="mobile-home__item-main">
 					<strong>{{ itemTitle(item) }}</strong>
-					<span class="mobile-home__state" :class="`mobile-home__state--${item.state}`">
+					<span
+						class="mobile-home__state"
+						:class="`mobile-home__state--${item.state}`">
 						{{ stateLabel(item) }}
 					</span>
 				</div>
@@ -110,7 +116,9 @@ export default {
 		registerMobileServiceWorker().catch(() => null)
 		this.queue = await mobileQueue()
 		this.persistent = this.queue.persistent
-		this.stopWatching = watchConnectivity((online) => this.onConnectivity(online))
+		this.stopWatching = watchConnectivity((online) =>
+			this.onConnectivity(online),
+		)
 		await this.refresh()
 		if (this.online) {
 			await this.sync()
@@ -183,10 +191,17 @@ export default {
 			this.issuing = item.clientId
 			try {
 				const issued = await issueInvoice(item.recordId)
-				await this.queue.store.put({ ...item, invoiceNumber: issued.invoiceNumber, lifecycleState: issued.lifecycleState })
+				await this.queue.store.put({
+					...item,
+					invoiceNumber: issued.invoiceNumber,
+					lifecycleState: issued.lifecycleState,
+				})
 				await this.refresh()
 			} catch (e) {
-				showError(e?.response?.data?.message || t('shillinq', 'The invoice could not be issued.'))
+				showError(
+					e?.response?.data?.message
+						|| t('shillinq', 'The invoice could not be issued.'),
+				)
 			} finally {
 				this.issuing = null
 			}
@@ -206,9 +221,13 @@ export default {
 				})
 			}
 			if (item.invoiceNumber) {
-				return t('shillinq', 'Invoice {number}', { number: item.invoiceNumber })
+				return t('shillinq', 'Invoice {number}', {
+					number: item.invoiceNumber,
+				})
 			}
-			return t('shillinq', 'Invoice draft {date}', { date: item.payload.invoiceDate })
+			return t('shillinq', 'Invoice draft {date}', {
+				date: item.payload.invoiceDate,
+			})
 		},
 
 		/**
@@ -222,12 +241,14 @@ export default {
 			if (item.invoiceNumber) {
 				return t('shillinq', 'Issued')
 			}
-			return {
-				[QUEUE_STATES.QUEUED]: t('shillinq', 'Queued'),
-				[QUEUE_STATES.SYNCING]: t('shillinq', 'Sending'),
-				[QUEUE_STATES.SYNCED]: t('shillinq', 'Synced'),
-				[QUEUE_STATES.FAILED]: t('shillinq', 'Not sent'),
-			}[item.state] ?? item.state
+			return (
+				{
+					[QUEUE_STATES.QUEUED]: t('shillinq', 'Queued'),
+					[QUEUE_STATES.SYNCING]: t('shillinq', 'Sending'),
+					[QUEUE_STATES.SYNCED]: t('shillinq', 'Synced'),
+					[QUEUE_STATES.FAILED]: t('shillinq', 'Not sent'),
+				}[item.state] ?? item.state
+			)
 		},
 	},
 }

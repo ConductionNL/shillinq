@@ -21,7 +21,12 @@
  */
 
 import { createSSRApp, h } from 'vue'
-import { renderToString, ssrRenderAttrs, ssrRenderSlot, ssrRenderVNode } from 'vue/server-renderer'
+import {
+	renderToString,
+	ssrRenderAttrs,
+	ssrRenderSlot,
+	ssrRenderVNode,
+} from 'vue/server-renderer'
 
 let seen = []
 let slotMode = 'vnode'
@@ -47,9 +52,15 @@ export function standIn(name) {
 				push('</stand-in>')
 				return
 			}
-			const vnodes = Object.values(ctx.$slots).flatMap((slot) => [].concat(slot() ?? []))
+			const vnodes = Object.values(ctx.$slots).flatMap((slot) =>
+				[].concat(slot() ?? []),
+			)
 			seen.push({ name, attrs: { ...ctx.$attrs }, vnodes })
-			ssrRenderVNode(push, h('stand-in', { 'data-stand-in': name }, vnodes), parent)
+			ssrRenderVNode(
+				push,
+				h('stand-in', { 'data-stand-in': name }, vnodes),
+				parent,
+			)
 		},
 	}
 }
@@ -107,14 +118,20 @@ export function vnodeText(vnode) {
  * @return {Promise<object>} `html`, `vm`, `standIns(name)`, `find(predicate)`,
  *   `byTestId(id)` and `rerender()`.
  */
-export async function renderWithStandIns(component, { data = {}, props = {}, globals = {}, slots = 'vnode' } = {}) {
+export async function renderWithStandIns(
+	component,
+	{ data = {}, props = {}, globals = {}, slots = 'vnode' } = {},
+) {
 	seen = []
 	slotMode = slots
 	let vm = null
 	const root = {
 		...component,
 		data() {
-			return { ...(component.data ? component.data.call(this) : {}), ...structuredClone(data) }
+			return {
+				...(component.data ? component.data.call(this) : {}),
+				...structuredClone(data),
+			}
 		},
 		beforeCreate() {
 			vm = this
@@ -133,7 +150,10 @@ export async function renderWithStandIns(component, { data = {}, props = {}, glo
 		 * @param {string} name A stand-in's component name.
 		 * @return {Array<object>} The attributes each render of it received.
 		 */
-		standIns: (name) => recorded.filter((entry) => entry.name === name).map((entry) => entry.attrs),
+		standIns: (name) =>
+			recorded
+				.filter((entry) => entry.name === name)
+				.map((entry) => entry.attrs),
 		/**
 		 * @param {Function} predicate Called with each vnode.
 		 * @return {Array<object>} The matching vnodes.
@@ -143,16 +163,18 @@ export async function renderWithStandIns(component, { data = {}, props = {}, glo
 		 * @param {string} id A `data-testid`.
 		 * @return {object|undefined} The first vnode carrying it.
 		 */
-		byTestId: (id) => vnodes.find((vnode) => vnode.props?.['data-testid'] === id),
+		byTestId: (id) =>
+			vnodes.find((vnode) => vnode.props?.['data-testid'] === id),
 		/**
 		 * @return {Promise<object>} The view rendered again from the live state.
 		 */
-		rerender: () => renderWithStandIns(component, {
-			data: JSON.parse(JSON.stringify(vm.$data)),
-			props,
-			globals,
-			slots,
-		}),
+		rerender: () =>
+			renderWithStandIns(component, {
+				data: JSON.parse(JSON.stringify(vm.$data)),
+				props,
+				globals,
+				slots,
+			}),
 	}
 }
 
