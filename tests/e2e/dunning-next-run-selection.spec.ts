@@ -23,9 +23,10 @@
  * @e2e bookkeeping-credit-control-dunning::a-payment-arrives-in-the-morning
  */
 
-import { randomUUID } from 'node:crypto'
-import { expect, test, request as pwRequest } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
+
+import { expect, request as pwRequest, test } from '@playwright/test'
+import { randomUUID } from 'node:crypto'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const API = '/index.php/apps/shillinq/api'
