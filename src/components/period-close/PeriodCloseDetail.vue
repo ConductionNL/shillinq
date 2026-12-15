@@ -367,6 +367,7 @@ import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import ReopenPeriodDialog from '../../modals/ReopenPeriodDialog.vue'
+import { fetchActiveAdministrationId } from '../../api/administrationApi.js'
 
 const STATE_OPEN = 'open'
 const STATE_CLOSING = 'closing'
@@ -407,6 +408,7 @@ export default {
 
 	data() {
 		return {
+			administrationId: '',
 			period: null,
 			loading: true,
 			loadError: '',
@@ -538,6 +540,10 @@ export default {
 			this.loading = true
 			this.loadError = ''
 			try {
+				// Every period-close call names the administration it works in; the controller refuses one without it.
+				if (this.administrationId === '') {
+					this.administrationId = await fetchActiveAdministrationId()
+				}
 				this.applyLoaded((await axios.get(this.periodUrl('')))?.data?.data)
 			} catch (err) {
 				this.loadError = this.extractErrorMessage(
@@ -584,9 +590,10 @@ export default {
 		 * @return {string} The URL.
 		 */
 		periodUrl(suffix) {
-			return generateUrl(
+			const url = generateUrl(
 				`/apps/shillinq/api/period-close/${encodeURIComponent(this.recordId)}${suffix}`,
 			)
+			return this.administrationId ? `${url}?administration_id=${encodeURIComponent(this.administrationId)}` : url
 		},
 
 		/**
