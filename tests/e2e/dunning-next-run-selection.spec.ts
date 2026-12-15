@@ -62,7 +62,10 @@ test.describe('the stage the daily dunning job picks', () => {
 	 * @param overdueDays How many days past its due date.
 	 * @return The invoice id.
 	 */
-	async function invoice(customerId: string, overdueDays: number): Promise<string> {
+	async function invoice(
+		customerId: string,
+		overdueDays: number,
+	): Promise<string> {
 		const created = await fx.create('ARInvoice', {
 			administrationId: code,
 			customerId: customerId || randomUUID(),
@@ -126,10 +129,30 @@ test.describe('the stage the daily dunning job picks', () => {
 			administrationId: code,
 			lifecycleState: 'active',
 			stages: [
-				{ nr: 1, daysAfterExpiryDate: 7, name: 'Friendly reminder', channel: 'EMAIL' },
-				{ nr: 2, daysAfterExpiryDate: 21, name: 'Second reminder', channel: 'EMAIL' },
-				{ nr: 3, daysAfterExpiryDate: 60, name: 'Collection costs', channel: 'EMAIL' },
-				{ nr: 4, daysAfterExpiryDate: 90, name: 'Collection agency', channel: 'COLLECTION_AGENCY_API' },
+				{
+					nr: 1,
+					daysAfterExpiryDate: 7,
+					name: 'Friendly reminder',
+					channel: 'EMAIL',
+				},
+				{
+					nr: 2,
+					daysAfterExpiryDate: 21,
+					name: 'Second reminder',
+					channel: 'EMAIL',
+				},
+				{
+					nr: 3,
+					daysAfterExpiryDate: 60,
+					name: 'Collection costs',
+					channel: 'EMAIL',
+				},
+				{
+					nr: 4,
+					daysAfterExpiryDate: 90,
+					name: 'Collection agency',
+					channel: 'COLLECTION_AGENCY_API',
+				},
 			],
 		})
 		ladderId = ladder.id
@@ -162,8 +185,18 @@ test.describe('the stage the daily dunning job picks', () => {
 			lifecycleState: 'active',
 			overrides: {
 				stages: [
-					{ nr: 1, daysAfterExpiryDate: 14, name: 'Gentle reminder', channel: 'eMAILPostRegistration' },
-					{ nr: 2, daysAfterExpiryDate: 30, name: 'Gentle second', channel: 'eMAILPostRegistration' },
+					{
+						nr: 1,
+						daysAfterExpiryDate: 14,
+						name: 'Gentle reminder',
+						channel: 'eMAILPostRegistration',
+					},
+					{
+						nr: 2,
+						daysAfterExpiryDate: 30,
+						name: 'Gentle second',
+						channel: 'eMAILPostRegistration',
+					},
 				],
 			},
 		})

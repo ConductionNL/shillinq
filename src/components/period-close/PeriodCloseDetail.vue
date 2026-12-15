@@ -593,7 +593,9 @@ export default {
 			const url = generateUrl(
 				`/apps/shillinq/api/period-close/${encodeURIComponent(this.recordId)}${suffix}`,
 			)
-			return this.administrationId ? `${url}?administration_id=${encodeURIComponent(this.administrationId)}` : url
+			return this.administrationId
+				? `${url}?administration_id=${encodeURIComponent(this.administrationId)}`
+				: url
 		},
 
 		/**
