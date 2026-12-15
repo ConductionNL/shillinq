@@ -27,8 +27,8 @@ namespace OCA\Shillinq\Listener;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
+use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
 use Psr\Log\LoggerInterface;
@@ -134,7 +134,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 			return;
 		}
 
-		foreach (self::SOURCES as $schema => $field) {
+		foreach (self::SOURCES as $field) {
 			if (self::text(value: ($invoice[$field] ?? null)) !== '') {
 				// Already linked: never overwrite, and never link a second kind.
 				return;
@@ -162,7 +162,13 @@ class InvoiceSourceReferenceListener implements IEventListener {
 	private function sourceField(string $uuid): ?string {
 		foreach (self::SOURCES as $schema => $field) {
 			try {
-				$found = $this->objectService->find($uuid, new ObjectFindOptions(register: self::SOURCE_REGISTER, schema: $schema));
+				$scoped = ObjectIdentifier::scopedTo(objectService: $this->objectService, register: self::SOURCE_REGISTER, schema: $schema);
+				if ($scoped === null) {
+					continue;
+				}
+
+				// The helper also refuses an object of another schema with this uuid.
+				$found = ObjectIdentifier::findScopedOrNull(scoped: $scoped, id: $uuid);
 			} catch (Throwable $e) {
 				$this->logger->debug('InvoiceSourceReferenceListener: source not readable', ['schema' => $schema, 'exception' => $e->getMessage()]);
 				continue;

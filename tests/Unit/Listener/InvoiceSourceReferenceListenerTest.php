@@ -24,7 +24,6 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Db\ObjectEntity;
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCA\Shillinq\Listener\InvoiceSourceReferenceListener;
 use OCP\EventDispatcher\Event;
@@ -63,16 +62,29 @@ class InvoiceSourceReferenceListenerTest extends TestCase {
 		);
 
 		$objects = $this->createMock(ObjectServiceInterface::class);
+		$scope   = new \stdClass();
+		$objects->method('setRegister')->willReturnCallback(
+			static function (string|int $register) use ($objects, $scope): ObjectServiceInterface {
+				TestCase::assertSame('pipelinq', $register);
+				$scope->schema = null;
+				return $objects;
+			}
+		);
+		$objects->method('setSchema')->willReturnCallback(
+			static function (string|int $schema) use ($objects, $scope): ObjectServiceInterface {
+				$scope->schema = (string)$schema;
+				return $objects;
+			}
+		);
 		$objects->method('find')->willReturnCallback(
-			function (int|string $id, ?ObjectFindOptions $options = null): ?ObjectEntity {
-				$this->lookups[] = (string)$options?->schema;
-				TestCase::assertSame('pipelinq', $options?->register);
+			function (int|string $id) use ($scope): ?ObjectEntity {
+				$this->lookups[] = (string)$scope->schema;
 				if ($id === 'b3d0f6a1-0000-4000-8000-000000000000') {
 					throw new RuntimeException('register missing');
 				}
 
 				$known = ['lead' => self::LEAD, 'salesContract' => self::CONTRACT];
-				return ($known[(string)$options?->schema] ?? null) === $id ? new ObjectEntity() : null;
+				return ($known[(string)$scope->schema] ?? null) === $id ? new ObjectEntity() : null;
 			}
 		);
 
