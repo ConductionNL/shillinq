@@ -16,6 +16,8 @@
  * @e2e bookkeeping-vat-btw-filing::one-return-holds-every-rate
  * @e2e bookkeeping-vat-btw-filing::an-intra-eu-purchase-is-reverse-charged
  * @e2e bookkeeping-vat-btw-filing::collected-vat-exceeds-paid-vat
+ * @e2e bookkeeping-vat-btw-filing::declaration-totals-match-their-lines
+ * @e2e bookkeeping-vat-btw-filing::a-kor-return-has-zero-totals
  */
 
 import type { APIRequestContext, Page } from '@playwright/test'
@@ -89,6 +91,7 @@ test.describe('returns prepared from the books', () => {
 		page: Page,
 		request: APIRequestContext,
 		quarter: string,
+		regime = '',
 	): Promise<Array<Record<string, unknown>>> {
 		await page.goto(PAGE)
 		const trigger = page.getByRole('button', { name: /Prepare return/ }).first()
@@ -102,6 +105,12 @@ test.describe('returns prepared from the books', () => {
 		await expect(dialog).toBeVisible()
 		await dialog.getByLabel('Year', { exact: true }).fill('2026')
 		await dialog.getByLabel(/Quarter/).fill(quarter)
+		if (regime !== '') {
+			const select = dialog.getByLabel('Regime', { exact: true })
+			await select.click()
+			await select.fill('Small')
+			await page.keyboard.press('Enter')
+		}
 		const prepared = page.waitForResponse(
 			(r) => r.request().method() === 'POST' && r.url().includes('/api/vat-returns'),
 		)
@@ -192,5 +201,45 @@ test.describe('returns prepared from the books', () => {
 		expect(Number(data.totalVATCollected)).toBe(2100)
 		expect(Number(data.totalVATPaid)).toBe(600)
 		expect(Number(data.vatBalance)).toBe(-1500)
+	})
+
+	// @e2e bookkeeping-vat-btw-filing::declaration-totals-match-their-lines
+	test('three lines of 21.00, 42.00 and 63.00 VAT add up to 126.00 in their declaration', async ({
+		page,
+		request,
+	}) => {
+		await post(request, '2026-03-05', [
+			['1500', 'credit', 21, '1a', 'vat', 'high'],
+			['1501', 'credit', 42, '1a', 'vat', 'high'],
+			['1502', 'credit', 63, '1a', 'vat', 'high'],
+		])
+		const rows = await prepare(page, request, '1')
+		const box = rows.find((r) => r.returnBox === '1a')
+		expect(Number(box?.totalVATAmount)).toBe(126)
+		expect(Number(box?.lineCount)).toBe(3)
+	})
+
+	// @e2e bookkeeping-vat-btw-filing::a-kor-return-has-zero-totals
+	test('a KOR return has zero totals and no VAT lines although the quarter holds postings', async ({
+		page,
+		request,
+	}) => {
+		await post(request, '2026-03-05', [
+			['8000', 'credit', 10000, '1a', 'base', 'high'],
+			['1500', 'credit', 2100, '1a', 'vat', 'high'],
+		])
+		const rows = await prepare(page, request, '1', 'Small business scheme (KOR)')
+		expect(rows.length).toBe(0)
+		const res = await request.get(`${API}/vat-returns/${returnId}`, { headers: HEADERS })
+		const data = (await res.json()).data ?? {}
+		expect(data.regime).toBe('kor')
+		expect(Number(data.totalVATCollected)).toBe(0)
+		expect(Number(data.totalVATPaid)).toBe(0)
+		expect(Number(data.vatBalance)).toBe(0)
+		const lines = await request.get(`${API}/vat-returns/${returnId}/lines`, {
+			headers: HEADERS,
+		})
+		const body = await lines.json()
+		expect((body.data ?? body.results ?? body).length).toBe(0)
 	})
 })
