@@ -6978,7 +6978,13 @@
         "Council export: transactions without personal details": "Council export: transactions without personal details",
         "No posted transactions in this period.": "No posted transactions in this period.",
         "Description (hashed)": "Description (hashed)",
-        "Rekenkamer audit pack": "Rekenkamer audit pack"
+        "Rekenkamer audit pack": "Rekenkamer audit pack",
+        "Paid at": "Paid at",
+        "When the invoice was recorded as paid: stamped by the mark-paid and pay-overdue transitions, whichever path (bank match, payment provider, payment plan, webshop) moves it to paid. Not read only: the settling code saves the whole invoice, and OpenRegister refuses a read-only property in a write.": "When the invoice was recorded as paid: stamped by the mark-paid and pay-overdue transitions, whichever path (bank match, payment provider, payment plan, webshop) moves it to paid. Not read only: the settling code saves the whole invoice, and OpenRegister refuses a read-only property in a write.",
+        "Source lead": "Source lead",
+        "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is.": "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is.",
+        "Source contract": "Source contract",
+        "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.": "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
