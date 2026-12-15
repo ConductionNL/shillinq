@@ -1614,8 +1614,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "expiryDate",
-                "defaultSortDirection": "asc",
+                "defaultSort": [{"field": "expiryDate", "order": "asc"}],
                 "detailRoute": "InventoryLotDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
             }
