@@ -280,7 +280,7 @@ XSD;
 	 */
 	public function testABreachIsListedByLineAndElement(): void {
 		$outcome = (new CbcXsdSet($this->folder))->validate(
-			"<cbc:CBC_OECD xmlns:cbc=\"urn:oecd:ties:cbc:v2\">\n<cbc:MessageSpec><cbc:Other/></cbc:MessageSpec></cbc:CBC_OECD>"
+			"<cbc:CBC_OECD xmlns:cbc=\"urn:oecd:ties:cbc:v2\">\n<cbc:MessageSpec></cbc:MessageSpec></cbc:CBC_OECD>"
 		);
 
 		self::assertFalse($outcome['valid']);
