@@ -74,6 +74,7 @@ class SmsReminderJob extends TimedJob {
 	 * @return void
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.3
+	 * @SuppressWarnings(PHPMD.UnusedFormalParameter)
 	 */
 	protected function run(mixed $argument): void {
 		try {
