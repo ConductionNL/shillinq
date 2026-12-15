@@ -1,0 +1,2038 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-26",
+		"description": "Success path with depth for the ICP statement routes: POST icp/statements/prepare (lines aggregated per buyer VAT id and supply type from the period supplies, totals per supply type, quarter and month periodicity, idempotent re-prepare keeps one draft, a submitted statement answers 409), GET xml (the instance carries the period, the lines and a download filename; 404 before a statement is prepared), GET filing (Digipoort availability) and POST file (409 not-filed while filing is unavailable), and per route 400 for a missing or malformed period or administration, 404 for an administration the caller is not in, 401 anonymous. Seeds a membership, five supplies and a submitted statement, removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"an app password is issued\", function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-icp-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('membership_id', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "goods supply to a German buyer in January",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"supplyDate\": \"2026-01-10\", \"buyerVatId\": \"DE123456789\", \"buyerCountry\": \"DE\", \"supplyType\": \"L\", \"amountExclVat\": 1000.5}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('s1', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "goods supply to the same buyer in March",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"supplyDate\": \"2026-03-20\", \"buyerVatId\": \"DE123456789\", \"buyerCountry\": \"DE\", \"supplyType\": \"L\", \"amountExclVat\": 499.5}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('s2', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "service supply to the same buyer in February",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"supplyDate\": \"2026-02-15\", \"buyerVatId\": \"DE123456789\", \"buyerCountry\": \"DE\", \"supplyType\": \"S\", \"amountExclVat\": 250}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('s3', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "triangulation supply to a French buyer in March",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"supplyDate\": \"2026-03-01\", \"buyerVatId\": \"FR12345678901\", \"buyerCountry\": \"FR\", \"supplyType\": \"T\", \"amountExclVat\": 300}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('s4', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "goods supply in the next quarter",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"supplyDate\": \"2026-04-02\", \"buyerVatId\": \"DE123456789\", \"buyerCountry\": \"DE\", \"supplyType\": \"L\", \"amountExclVat\": 999}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('s5', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "statement already submitted for 2025-Q4",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpOpgaaf",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						},
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"period\": \"2025-Q4\", \"periodicity\": \"quarterly\", \"status\": \"submitted\", \"type\": \"initial\", \"lines\": [], \"total\": 0}"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set('submitted_id', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "ICP statement routes",
+			"item": [
+				{
+					"name": "prepare a quarter: lines per buyer and supply type, totals per type, status draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), s = b.statement;",
+									"pm.test(\"the statement is a quarterly initial draft of the administration\", function () { pm.expect(s.period).to.eql(\"2026-Q1\"); pm.expect(s.periodicity).to.eql(\"quarterly\"); pm.expect(s.status).to.eql(\"draft\"); pm.expect(s.type).to.eql(\"initial\"); pm.expect(s.administrationId).to.eql(pm.collectionVariables.get(\"administration_id\")); });",
+									"pm.test(\"two goods supplies of one buyer are one line of 1500, the rest stay apart and sorted, the next quarter is left out\", function () { pm.expect(s.lines).to.eql([{ buyerVatId: \"DE123456789\", supplyType: \"L\", amountExclVat: 1500 }, { buyerVatId: \"DE123456789\", supplyType: \"S\", amountExclVat: 250 }, { buyerVatId: \"FR12345678901\", supplyType: \"T\", amountExclVat: 300 }]); });",
+									"pm.test(\"totals per supply type\", function () { pm.expect(s.total).to.eql(2050); pm.expect(s.totalGoods).to.eql(1800); pm.expect(s.totalServices).to.eql(250); pm.expect(s.totalTriangulation).to.eql(300); });",
+									"pm.test(\"first preparation replaces nothing and reconciles against a missing VAT return\", function () { pm.expect(b.replaced).to.eql(false); pm.expect(b.reconciliation.icpTotal).to.eql(2050); pm.expect(b.reconciliation.missing).to.eql(true); pm.expect(b.reconciliation.matches).to.eql(false); });",
+									"pm.collectionVariables.set(\"statement_id\", s.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare the same quarter again replaces the draft instead of adding one",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test(\"same record, marked replaced, same totals\", function () { pm.expect(b.statement.id).to.eql(pm.collectionVariables.get(\"statement_id\")); pm.expect(b.replaced).to.eql(true); pm.expect(b.statement.total).to.eql(2050); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare a month: monthly periodicity and only that month's supplies",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2026-02",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const s = pm.response.json().statement;",
+									"pm.test(\"one service line of 250 in a monthly statement\", function () { pm.expect(s.periodicity).to.eql(\"monthly\"); pm.expect(s.lines).to.eql([{ buyerVatId: \"DE123456789\", supplyType: \"S\", amountExclVat: 250 }]); pm.expect(s.total).to.eql(250); pm.expect(s.totalServices).to.eql(250); pm.expect(s.totalGoods).to.eql(0); });",
+									"pm.collectionVariables.set(\"month_id\", s.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare a period without supplies gives an empty draft",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2026-Q3",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const s = pm.response.json().statement;",
+									"pm.test(\"no lines and zero totals\", function () { pm.expect(s.lines).to.eql([]); pm.expect(s.total).to.eql(0); pm.expect(s.status).to.eql(\"draft\"); });",
+									"pm.collectionVariables.set(\"empty_id\", s.id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare a period that is neither a quarter nor a month is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2026-13",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"the error says: The period must be a quarter (2026-Q3) or a month (2026-07).\", function () { pm.expect(pm.response.json().error).to.eql(\"The period must be a quarter (2026-Q3) or a month (2026-07).\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare without a period is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"the error says: period is required\", function () { pm.expect(pm.response.json().error).to.eql(\"period is required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare without an administration is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"the error says: administration_id is required\", function () { pm.expect(pm.response.json().error).to.eql(\"administration_id is required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare with a malformed administration id is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id=bad%20id&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"the error says: administration_id must be a valid identifier\", function () { pm.expect(pm.response.json().error).to.eql(\"administration_id must be a valid identifier\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare for an administration the caller is not in is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}-other&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"the error says: Not found\", function () { pm.expect(pm.response.json().error).to.eql(\"Not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare for a statement that is already submitted is 409 and keeps it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2025-Q4",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });",
+									"pm.test(\"the refusal names the state and points to a correction\", function () { const b = pm.response.json(); pm.expect(b.error).to.eql(\"statement-filed\"); pm.expect(b.message).to.eql(\"The ICP statement of 2025-Q4 is submitted and is not replaced. File a correction instead.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "prepare anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/prepare?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "xml of a prepared quarter lists every line and names the download",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/xml?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"an XML attachment named after the period\", function () { pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"application/xml\"); pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"icp-opgaaf-2026-Q1.xml\"); });",
+									"const x = pm.response.text();",
+									"pm.test(\"the period and the three lines with their amounts\", function () { pm.expect(x).to.include(\"<gl-cor:periodIdentifier>2026-Q1</gl-cor:periodIdentifier>\"); pm.expect((x.match(/IntracommunautairePrestatieMutatieSpecificatie>/g) || []).length).to.eql(6); pm.expect(x).to.include(\"<bd-i:supplyCode>L</bd-i:supplyCode>\"); pm.expect(x).to.include(\"<bd-i:amount>1500.00</bd-i:amount>\"); pm.expect(x).to.include(\"<bd-i:buyerVatId>FR12345678901</bd-i:buyerVatId>\"); pm.expect(x).to.include(\"<bd-i:supplyCode>T</bd-i:supplyCode>\"); pm.expect(x).to.not.include(\"999\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "xml of a period nobody prepared is 404 and says to prepare it",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/xml?administration_id={{administration_id}}&period=2027-Q4",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"the error says: No ICP statement has been prepared for 2027-Q4. Prepare it on the ICP page first.\", function () { pm.expect(pm.response.json().error).to.eql(\"No ICP statement has been prepared for 2027-Q4. Prepare it on the ICP page first.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "xml without a period is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/xml?administration_id={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"the error says: period is required\", function () { pm.expect(pm.response.json().error).to.eql(\"period is required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "xml for an administration the caller is not in is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/xml?administration_id={{administration_id}}-other&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"the error says: Not found\", function () { pm.expect(pm.response.json().error).to.eql(\"Not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "xml anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/xml?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "filing availability says Digipoort filing is not available yet",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/filing",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"not available\", function () { pm.expect(pm.response.json()).to.eql({ available: false }); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "filing availability anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/filing",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "file is refused while filing is not available, pointing at the XML download",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/file?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });",
+									"pm.test(\"not-filed with the reason\", function () { const b = pm.response.json(); pm.expect(b.error).to.eql(\"not-filed\"); pm.expect(b.message).to.eql(\"Filing through Digipoort is not available yet. Download the XML and file it yourself.\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "file without a period is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/file?administration_id={{administration_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+									"pm.test(\"the error says: period is required\", function () { pm.expect(pm.response.json().error).to.eql(\"period is required\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "file for an administration the caller is not in is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/file?administration_id={{administration_id}}-other&period=2026-Q1",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"the error says: Not found\", function () { pm.expect(pm.response.json().error).to.eql(\"Not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "file anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/icp/statements/file?administration_id={{administration_id}}&period=2026-Q1",
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Cleanup",
+			"item": [
+				{
+					"name": "delete statement statement_id",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpOpgaaf/{{statement_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete statement month_id",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpOpgaaf/{{month_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete statement empty_id",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpOpgaaf/{{empty_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete statement submitted_id",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpOpgaaf/{{submitted_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete supply s1",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply/{{s1}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete supply s2",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply/{{s2}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete supply s3",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply/{{s3}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete supply s4",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply/{{s4}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete supply s5",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/IcpSupply/{{s5}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"deleted\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "s1",
+			"value": ""
+		},
+		{
+			"key": "s2",
+			"value": ""
+		},
+		{
+			"key": "s3",
+			"value": ""
+		},
+		{
+			"key": "s4",
+			"value": ""
+		},
+		{
+			"key": "s5",
+			"value": ""
+		},
+		{
+			"key": "submitted_id",
+			"value": ""
+		},
+		{
+			"key": "statement_id",
+			"value": ""
+		},
+		{
+			"key": "month_id",
+			"value": ""
+		},
+		{
+			"key": "empty_id",
+			"value": ""
+		}
+	]
+}
