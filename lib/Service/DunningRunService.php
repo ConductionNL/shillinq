@@ -1344,7 +1344,11 @@ class DunningRunService implements DunningRunServiceInterface {
 				->setRegister($this->register())
 				->setSchema($schema)
 				->findAll(['filters' => $filters]);
-			return $rows;
+			// OpenRegister answers ObjectEntity records; every caller reads arrays.
+			return array_map(
+				static fn ($row): array => ($row instanceof \JsonSerializable) ? (array)$row->jsonSerialize() : (array)$row,
+				array_values((array)$rows)
+			);
 		} catch (\Throwable $e) {
 			$this->logger->warning('Shillinq: dunning findAll(' . $schema . ') failed: ' . $e->getMessage());
 			return [];
