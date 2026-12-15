@@ -10,7 +10,6 @@ status: done
 **Depends on:** bookkeeping-general-ledger, bookkeeping-chart-of-accounts,
 bookkeeping-financial-statements, bookkeeping-pension-ias19, bookkeeping-deferred-tax
 
-@e2e exclude pure backend/compliance: IAS 37 / RJ 252 provision recognition,
 measurement, roll-forward and disclosure are schema + lifecycle + aggregation
 metadata — not browser-testable
 

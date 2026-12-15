@@ -298,4 +298,21 @@ class BillableRateServiceTest extends TestCase {
 		$this->assertSame('no-assignment', $service->resolve(hour: ['personId' => 'alice', 'projectId' => 'kade12', 'date' => '2026-10-14', 'hours' => 1])['reason']);
 		$this->assertSame('no-assignment', $service->resolve(hour: ['personId' => 'alice', 'projectId' => 'kade12', 'hours' => 1, 'administrationId' => 'adm-1'])['reason']);
 	}//end testAnHourWithoutScopeHasNoRate()
-}//end class
+
+	/**
+	 * An hour without its own client takes the client tier of the project's customer.
+	 *
+	 * @return void
+	 */
+	public function testTheProjectsCustomerIsTheClientWhenTheHourNamesNone(): void {
+		$data = $this->data();
+		$data['engagement'] = [
+			['id' => 'elsewhere', 'administrationId' => 'adm-1', 'customerId' => 'someone-else'],
+			['id' => 'kade12', 'administrationId' => 'adm-1', 'customerId' => ' het-anker '],
+		];
+
+		$answer = $this->service(data: $data)->resolve(hour: $this->hour(person: 'chris', hours: 2, extra: ['clientId' => '']));
+
+		$this->assertSame(['client', 'anker', 237.5], [$answer['tier'], $answer['scheduleId'], $answer['value']]);
+	}//end testTheProjectsCustomerIsTheClientWhenTheHourNamesNone()
+}

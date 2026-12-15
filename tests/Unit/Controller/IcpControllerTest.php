@@ -229,6 +229,25 @@ final class IcpControllerTest extends TestCase {
 	}//end testLedgerValidReturns200()
 
 	/**
+	 * An administration under another jurisdiction is a 422 naming it, not a 500.
+	 *
+	 * @return void
+	 */
+	public function testAnotherJurisdictionIsUnprocessable(): void {
+		$this->withParams(['period_id' => '2026-Q2', 'administration_id' => 'adm-1']);
+		$this->service->method('ledger')->willThrowException(
+			new \OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException(output: 'ICP listing', jurisdiction: 'BE', required: 'NL')
+		);
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller->ledger();
+
+		self::assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		self::assertSame(['jurisdiction-refused', 'BE'], [$response->getData()['error'], $response->getData()['jurisdiction']]);
+
+	}//end testAnotherJurisdictionIsUnprocessable()
+
+	/**
 	 * A valid reconcile request returns HTTP 200 with the outcome (REQ-ICP-004).
 	 *
 	 * @return void
@@ -412,6 +431,43 @@ final class IcpControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
 	}//end testCorrectionRejectsEmptyLines()
+
+	/**
+	 * A correction of a malformed period is refused before any work.
+	 *
+	 * @return void
+	 */
+	public function testCorrectionRejectsAMalformedPeriod(): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null): mixed => match ($key) {
+				'administration_id' => 'adm-1',
+				'corrects_period' => '../etc',
+				'lines' => [['vatId' => 'DE123']],
+				default => $default,
+			}
+		);
+		$this->filing->expects($this->never())->method(self::anything());
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->correction()->getStatus());
+
+	}//end testCorrectionRejectsAMalformedPeriod()
+
+	/**
+	 * Every ICP endpoint refuses an anonymous session with HTTP 401 before any work.
+	 *
+	 * @return void
+	 */
+	public function testEveryEndpointRequiresAuthentication(): void {
+		$this->service->expects($this->never())->method(self::anything());
+		$this->filing->expects($this->never())->method(self::anything());
+		$this->vies->expects($this->never())->method(self::anything());
+		$controller = $this->anonymousController();
+
+		foreach (['ledger', 'reconcile', 'periodicity', 'lookupVatId', 'correction', 'auditExport'] as $endpoint) {
+			self::assertSame(Http::STATUS_UNAUTHORIZED, $controller->$endpoint()->getStatus(), $endpoint);
+		}
+
+	}//end testEveryEndpointRequiresAuthentication()
 
 	/**
 	 * The auditExport endpoint returns bundle metadata without leaking the server temp path (REQ-ICP-010).

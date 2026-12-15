@@ -330,7 +330,7 @@
         "x-openregister-calculations": {
           "dueDate": {
             "description": "The date the deposit invoice is due: eventDate minus dueOffsetDays. If the event is within dueOffsetDays from today, the deposit is due immediately.",
-            "expression": "(eventDate == null) ? null : addDays(@self.eventDate, -1 * dueOffsetDays)",
+            "expression": {"if": [{"eq": [{"prop": "eventDate"}, {"lit": null}]}, {"lit": null}, {"dateAdd": {"date": {"prop": "eventDate"}, "amount": {"*": [{"lit": -1}, {"coalesce": [{"prop": "dueOffsetDays"}, {"lit": 0}]}]}, "unit": "days"}}]},
             "dependsOn": [
               "eventDate",
               "dueOffsetDays"
@@ -338,7 +338,7 @@
           },
           "vatAmount": {
             "description": "VAT portion of the gross deposit amount, computed inclusive: amount - (amount / (1 + taxRate/100)).",
-            "expression": "round(amount - (amount / (1 + (taxRate / 100))))",
+            "expression": {"round": [{"-": [{"prop": "amount"}, {"/": [{"prop": "amount"}, {"+": [1, {"/": [{"prop": "taxRate"}, 100]}]}]}]}]},
             "dependsOn": [
               "amount",
               "taxRate"
@@ -346,7 +346,7 @@
           },
           "netAmount": {
             "description": "Net (ex-VAT) portion of the gross deposit amount.",
-            "expression": "round(amount / (1 + (taxRate / 100)))",
+            "expression": {"round": [{"/": [{"prop": "amount"}, {"+": [1, {"/": [{"prop": "taxRate"}, 100]}]}]}]},
             "dependsOn": [
               "amount",
               "taxRate"
@@ -362,7 +362,7 @@
           },
           "isOverdue": {
             "description": "True when the deposit is still pending and its due date has passed.",
-            "expression": "(state == 'pending') && (dueDate != null) && (dueDate < today())",
+            "expression": {"and": [{"eq": [{"prop": "state"}, {"lit": "pending"}]}, {"ne": [{"prop": "dueDate"}, {"lit": null}]}, {"lt": [{"prop": "dueDate"}, {"formatDate": [{"now": []}, "Y-m-d"]}]}]},
             "dependsOn": [
               "state",
               "eventDate",

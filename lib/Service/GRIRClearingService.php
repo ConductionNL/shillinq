@@ -78,6 +78,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\GRIRClearingServiceInterface;
@@ -784,7 +785,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		foreach ($lines as $line) {
 			$side = (string)($line['side'] ?? '');
 			$amount = (float)($line['amount'] ?? 0);
-			$cents = (int)round(($amount * 100.0), 0, PHP_ROUND_HALF_UP);
+			$cents = Cents::of(amount: $amount);
 			if ($side === 'debit') {
 				$debitCents += $cents;
 			} elseif ($side === 'credit') {
@@ -1198,17 +1199,16 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 				self::DEFAULT_GR_IR_CLEARING_ACCOUNT
 			)
 		);
-		if ($configured !== '') {
-			return $configured;
-		}
 
-		return self::DEFAULT_GR_IR_CLEARING_ACCOUNT;
+		// Unset key: the RGS default. A key set to blank means "not configured"
+		// and is returned as '' so the posting is refused, not booked on the default.
+		return $configured;
 	}//end grIrClearingAccount()
 
 	/**
 	 * Resolve the Accounts Payable account from app config.
 	 *
-	 * @return string Account number ('' if neither configured nor default).
+	 * @return string Account number ('' when the key is set to blank).
 	 */
 	private function accountsPayableAccount(): string {
 		$configured = trim(
@@ -1218,11 +1218,10 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 				self::DEFAULT_AP_ACCOUNT
 			)
 		);
-		if ($configured !== '') {
-			return $configured;
-		}
 
-		return self::DEFAULT_AP_ACCOUNT;
+		// Unset key: the RGS default. A key set to blank means "not configured"
+		// and is returned as '' so the posting is refused, not booked on the default.
+		return $configured;
 	}//end accountsPayableAccount()
 
 	/**
@@ -1238,11 +1237,10 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 				self::DEFAULT_VAT_ACCOUNT
 			)
 		);
-		if ($configured !== '') {
-			return $configured;
-		}
 
-		return self::DEFAULT_VAT_ACCOUNT;
+		// Unset key: the RGS default. A key set to blank means "not configured"
+		// and is returned as '' so the posting is refused, not booked on the default.
+		return $configured;
 	}//end vatPayableAccount()
 
 	/**

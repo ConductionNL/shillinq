@@ -31,6 +31,7 @@ use PHPUnit\Framework\TestCase;
  * Tests for the realised balance on 1 January.
  */
 #[CoversClass(ReserveBalances::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class ReserveBalancesRealisedTest extends TestCase {
 
 	/**

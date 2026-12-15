@@ -422,4 +422,30 @@ final class InvoiceDeduplicationServiceTest extends TestCase {
 		);
 
 	}//end testConflictReportOverMixedInvoicesIsExact()
+
+	/**
+	 * A findAll() answer that is not a list reads as no invoices, not a crash.
+	 *
+	 * @return void
+	 */
+	public function testANonListAnswerYieldsNoConflicts(): void {
+		$svc = new class() {
+			public function setRegister(string $r): self {
+				return $this;
+			}
+			public function setSchema(string $s): self {
+				return $this;
+			}
+			public function findAll(array $config = []): mixed {
+				return new \ArrayIterator([['id' => 'inv-1', 'status' => 'draft', 'timeEntryIds' => ['t1']]]);
+			}
+		};
+		$this->container->method('get')->willReturn($svc);
+		$this->logger->expects(self::never())->method('error');
+
+		$result = $this->svc()->deduplicateSourceIds('admin-1', ['t1'], []);
+
+		self::assertSame(['hasConflicts' => false, 'conflicts' => []], $result);
+
+	}//end testANonListAnswerYieldsNoConflicts()
 }//end class

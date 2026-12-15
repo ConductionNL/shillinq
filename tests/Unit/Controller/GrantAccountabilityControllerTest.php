@@ -83,6 +83,10 @@ final class GrantAccountabilityControllerTest extends TestCase {
 		$objects->method('find')->willReturnCallback(
 			static function (int|string $id) use ($entity, $project, &$scope): ?ObjectEntityInterface {
 				TestCase::assertSame('shillinq', $scope['register']);
+				if ($id === 'grant-boom') {
+					throw new RuntimeException('register down');
+				}
+
 				if ($id === 'grant-1' && $scope['schema'] === 'Subsidie') {
 					return $entity;
 				}
@@ -177,7 +181,7 @@ final class GrantAccountabilityControllerTest extends TestCase {
 
 	/**
 	 * Logged out is 401; another administration's grant, a missing grant and an
-	 * empty id are 404, and none of them reaches the report.
+	 * empty id or a failing lookup are 404, and none of them reaches the report.
 	 *
 	 * @return void
 	 */
@@ -186,6 +190,7 @@ final class GrantAccountabilityControllerTest extends TestCase {
 		self::assertSame(404, $this->controller(member: false)->report(id: 'grant-1')->getStatus());
 		self::assertSame(404, $this->controller()->report(id: 'grant-9')->getStatus());
 		self::assertSame(404, $this->controller()->report(id: ' ')->getStatus());
+		self::assertSame(404, $this->controller()->report(id: 'grant-boom')->getStatus());
 		self::assertSame([], $this->reported);
 
 	}//end testRefusalsReachNoReport()

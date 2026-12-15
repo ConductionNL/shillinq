@@ -21,7 +21,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Match by hand')"
 		size="large"
 		data-testid="bank-line-match-modal"
@@ -163,10 +163,11 @@
 				{{ t('shillinq', 'Confirm') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
@@ -175,7 +176,6 @@ import { generateUrl } from '@nextcloud/router'
 import {
 	NcButton,
 	NcCheckboxRadioSwitch,
-	NcDialog,
 	NcSelect,
 	NcTextField,
 } from '@nextcloud/vue'
@@ -200,7 +200,7 @@ export default {
 	components: {
 		NcButton,
 		NcCheckboxRadioSwitch,
-		NcDialog,
+		CnDialog,
 		NcSelect,
 		NcTextField,
 	},

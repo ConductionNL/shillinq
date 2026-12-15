@@ -48,7 +48,7 @@
 
 		<div v-if="plaintextKey" class="shillinq-widget-keys__key" role="status">
 			<strong>{{
-				t('shillinq', 'Copy this key now — it will not be shown again')
+				t('shillinq', 'Copy this key now. It will not be shown again')
 			}}</strong>
 			<code>{{ plaintextKey }}</code>
 		</div>

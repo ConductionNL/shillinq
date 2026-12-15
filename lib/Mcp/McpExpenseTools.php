@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -39,7 +39,7 @@ use Throwable;
  * OpenRegister's transition engine as the signed-in user, so the approval
  * workflow's own checks decide who may.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 class McpExpenseTools {
 
@@ -115,7 +115,7 @@ class McpExpenseTools {
 	 *
 	 * @return array<string, mixed> `{receipt}`, or the refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function bookReceipt(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -165,7 +165,7 @@ class McpExpenseTools {
 	 *
 	 * @return array<string, mixed> `{claim}`, or the refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function decideClaim(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -221,7 +221,7 @@ class McpExpenseTools {
 	 *
 	 * @return array<string, mixed>|null The refusal, or null.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private static function bookingRefusal(array $receipt, array $claim): ?array {
 		$state = (string)($claim['state'] ?? '');
@@ -248,7 +248,7 @@ class McpExpenseTools {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private static function bookingFields(array $args, array $claim): array {
 		$fields = array_intersect_key($args, array_flip(self::CORRECTABLE));
@@ -264,7 +264,7 @@ class McpExpenseTools {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private static function missing(array $receipt): array {
 		$missing = [];
@@ -293,7 +293,7 @@ class McpExpenseTools {
 	 *
 	 * @return list<string>
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private static function identifiers(array $record): array {
 		return array_values(array_filter(
@@ -310,7 +310,7 @@ class McpExpenseTools {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private function record(string $schema, string $id): ?array {
 		return ObjectIdentifier::findOne(scoped: $this->objects->setRegister('shillinq')->setSchema($schema), id: $id);

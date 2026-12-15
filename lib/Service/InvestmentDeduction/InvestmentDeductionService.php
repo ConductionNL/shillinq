@@ -35,6 +35,7 @@ use OCA\Shillinq\Guard\AssetEligibilityCheck;
 use OCA\Shillinq\Guard\InvesteringsaftrekEligibilityGuard;
 use OCA\Shillinq\Guard\KiaSchalenLookup;
 use OCA\Shillinq\Service\RegisterBinding;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Eligibility per asset and the yearly claims.
@@ -355,7 +356,7 @@ class InvestmentDeductionService {
 			return 0;
 		}
 
-		return (int)round((float)$amount * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 
 	/**

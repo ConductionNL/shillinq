@@ -17,6 +17,8 @@ namespace OCA\Shillinq\Tests\Unit\PublicSector;
 
 use DomainException;
 use OCA\OpenRegister\Lifecycle\LifecycleActionContext;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Lifecycle\Action\SettleGrantAction;
 use OCA\Shillinq\Service\PublicSector\GrantSettlement;
 use OCA\Shillinq\Service\SubsidieVerantwoordingService;
@@ -36,6 +38,8 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * @uses   \OCA\Shillinq\Service\SubsidieVerantwoordingService
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
+ * @uses   \OCA\Shillinq\Service\SettingsService
  */
 final class GrantSettlementTest extends TestCase {
 
@@ -284,4 +288,82 @@ final class GrantSettlementTest extends TestCase {
 		$this->settlement->report(grant: self::grant(['subsidyNumber' => '']));
 
 	}//end testASmallGrantNeedsNoAuditorStatementAndAnUnnumberedGrantIsRefused()
+
+	/**
+	 * The settlement over a mocked object service.
+	 *
+	 * @param list<mixed>  $found What findAll() answers.
+	 * @param array<mixed> $saved What the saved entity serialises to.
+	 * @param list<array>  $written Collects the saved objects.
+	 *
+	 * @return GrantSettlement
+	 */
+	private function mockedSettlement(array $found, array $saved, array &$written): GrantSettlement {
+		$config = $this->createStub(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? 'shillinq' : $default)
+		);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn($found);
+		$objects->method('saveObject')->willReturnCallback(
+			function (array $object) use ($saved, &$written): ObjectEntityInterface {
+				$written[] = $object;
+				$entity = $this->createMock(ObjectEntityInterface::class);
+				$entity->method('jsonSerialize')->willReturn($saved);
+				return $entity;
+			}
+		);
+
+		return new GrantSettlement(appConfig: $config, objectService: $objects, verantwoording: new SubsidieVerantwoordingService(appConfig: $config));
+
+	}//end mockedSettlement()
+
+	/**
+	 * Without a determination date the reclaim is dated today and due 30 days later.
+	 *
+	 * @return void
+	 */
+	public function testAReclaimWithoutDeterminationDateIsDatedToday(): void {
+		$written = [];
+		$settled = $this->mockedSettlement([], ['id' => 'inv-1'], $written)->settle(grant: self::grant(['determinationDate' => null]));
+
+		self::assertSame('inv-1', $settled['reclaimInvoiceId']);
+		$today = new \DateTimeImmutable('today');
+		self::assertSame($today->format('Y-m-d'), $written[0]['invoiceDate']);
+		self::assertSame($today->modify('+30 days')->format('Y-m-d'), $written[0]['dueDate']);
+
+	}//end testAReclaimWithoutDeterminationDateIsDatedToday()
+
+	/**
+	 * A store that returns no identifier for the reclaim is a refusal, not a silent success.
+	 *
+	 * @return void
+	 */
+	public function testAReclaimTheStoreGivesNoIdIsRefused(): void {
+		$written = [];
+		$this->expectException(DomainException::class);
+		$this->expectExceptionMessage('The ARInvoice for the grant could not be written.');
+
+		$this->mockedSettlement([], ['invoiceNumber' => 'TV-SUB-2026-014'], $written)->settle(grant: self::grant());
+
+	}//end testAReclaimTheStoreGivesNoIdIsRefused()
+
+	/**
+	 * An existing report found as an entity is serialised and reused, not written again.
+	 *
+	 * @return void
+	 */
+	public function testAnExistingReportEntityIsReused(): void {
+		$existing = $this->createMock(ObjectEntityInterface::class);
+		$existing->method('jsonSerialize')->willReturn(['id' => 'rep-7']);
+		$written = [];
+
+		$result = $this->mockedSettlement([$existing], ['id' => 'never'], $written)->report(grant: self::grant());
+
+		self::assertSame('rep-7', $result['verantwoordingId']);
+		self::assertSame([], $written);
+
+	}//end testAnExistingReportEntityIsReused()
 }//end class

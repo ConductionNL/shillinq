@@ -22,8 +22,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Repair;
 
+require_once __DIR__ . '/Support/FunctionShadow.php';
+
 use OCA\Shillinq\Repair\MapExpenseCategories;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\Migration\IOutput;
@@ -188,6 +191,92 @@ final class MapExpenseCategoriesTest extends TestCase {
 		);
 		$step->run(output: $output);
 	}//end testWithoutOpenRegisterNothingRuns()
+
+	/**
+	 * The step names itself.
+	 *
+	 * @return void
+	 */
+	public function testName(): void {
+		$this->assertSame('Shillinq: seed expense categories and map receipt categories to them', $this->step()->getName());
+	}//end testName()
+
+	/**
+	 * A failing store warns and logs instead of stopping the upgrade.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreIsFailSoft(): void {
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('isOpenRegisterAvailable')->willReturn(true);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$store = new class (data: []) extends InMemoryObjectServiceStub {
+			/**
+			 * Always fails.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation) {
+				throw new \RuntimeException('store down');
+			}//end runAsSystem()
+		};
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('Shillinq: mapping expense categories failed', ['exception' => 'store down']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('warning')->with('Shillinq: mapping expense categories failed: store down');
+
+		(new MapExpenseCategories(objectService: $store, registerLocation: $location, logger: $logger))->run(output: $output);
+	}//end testAFailingStoreIsFailSoft()
+
+	/**
+	 * An unreadable or non-object seed fails soft before anything is written.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableSeedIsFailSoft(): void {
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('isOpenRegisterAvailable')->willReturn(true);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$store = new class (data: []) extends InMemoryObjectServiceStub {
+			/**
+			 * Must not be reached.
+			 *
+			 * @param callable $operation The operation.
+			 *
+			 * @return mixed
+			 */
+			public function runAsSystem(callable $operation) {
+				throw new \LogicException('the store must not be used');
+			}//end runAsSystem()
+		};
+		$answers = [false, '"not an object"'];
+		$read = [];
+		FunctionShadow::set(
+			'file_get_contents',
+			static function (string $file) use (&$answers, &$read): string|false {
+				$read[] = $file;
+				return array_shift($answers);
+			}
+		);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->exactly(2))->method('warning')
+			->with('Shillinq: mapping expense categories failed', ['exception' => 'the expense category seed cannot be read.']);
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->exactly(2))->method('warning')
+			->with('Shillinq: mapping expense categories failed: the expense category seed cannot be read.');
+
+		try {
+			$step = new MapExpenseCategories(objectService: $store, registerLocation: $location, logger: $logger);
+			$step->run(output: $output);
+			$step->run(output: $output);
+		} finally {
+			FunctionShadow::reset();
+		}
+
+		$this->assertSame([MapExpenseCategories::SEED_FILE, MapExpenseCategories::SEED_FILE], $read);
+	}//end testAnUnreadableSeedIsFailSoft()
 
 	/**
 	 * The step over two administrations, one on the RGS chart.

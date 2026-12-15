@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -228,6 +228,16 @@ class McpPeriodCloseParityTest extends TestCase {
 		$this->logger->expects($this->once())->method('error')->with($this->stringContains('period close close failed'));
 
 		$result = $this->tools(signedIn: true)->close(['administrationId' => 'adm-1', 'periodId' => '2026-10']);
+
+		$this->assertSame('failed', $result['error']);
+		$this->assertStringNotContainsString('database gone', $result['message']);
+	}
+
+	public function testAFailingStatusReadIsLoggedAndAnsweredGenerically(): void {
+		$this->periods->method('getPeriodForClose')->willThrowException(new RuntimeException('database gone'));
+		$this->logger->expects($this->once())->method('error')->with($this->stringContains('period close status failed'));
+
+		$result = $this->tools(signedIn: true)->status(['administrationId' => 'adm-1', 'periodId' => '2026-10']);
 
 		$this->assertSame('failed', $result['error']);
 		$this->assertStringNotContainsString('database gone', $result['message']);

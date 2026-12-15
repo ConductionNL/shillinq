@@ -122,4 +122,36 @@ class SequenceTypeGuardTest extends TestCase {
 		self::assertTrue($this->guard->canScheduleCollection(mandate: ['type' => 'recurring', 'status' => 'active']));
 		// phpcs:enable CustomSniffs.Functions.NamedParameters
 	}//end testBlockingMandateStatesRefuseCollection()
+	/**
+	 * A malformed (non-array) prior collection is skipped, not counted.
+	 *
+	 * @return void
+	 */
+	public function testNonArrayPriorCollectionIsSkipped(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$mandate = ['type' => 'recurring', 'status' => 'active'];
+		self::assertSame('FRST', $this->guard->deriveSequenceType(mandate: $mandate, priorCollections: ['succeeded', null]));
+		self::assertSame('RCUR', $this->guard->deriveSequenceType(mandate: $mandate, priorCollections: ['succeeded', ['status' => 'succeeded']]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testNonArrayPriorCollectionIsSkipped()
+
+	/**
+	 * A status that cannot be read as text fails closed and is logged.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableStatusFailsClosed(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())
+			->method('error')
+			->with(
+				'SequenceTypeGuard: schedule check failed — denying collection (fail-closed)',
+				self::callback(static fn (array $context): bool => str_contains((string)($context['exception'] ?? ''), 'stdClass'))
+			);
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$guard = new SequenceTypeGuard($logger);
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($guard->canScheduleCollection(mandate: ['type' => 'recurring', 'status' => new \stdClass()]));
+	}//end testUnreadableStatusFailsClosed()
 }//end class

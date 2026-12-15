@@ -19,7 +19,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Propose direct debit')"
 		size="normal"
 		data-testid="propose-direct-debit-modal"
@@ -50,7 +50,10 @@
 								'{count} draft batch, total EUR {total}.',
 								'{count} draft batches, total EUR {total}.',
 								result.batches.length,
-								{ count: result.batches.length, total: total.toFixed(2) },
+								{
+									count: result.batches.length,
+									total: total.toFixed(2),
+								},
 							)
 						}}
 					</p>
@@ -97,14 +100,15 @@
 				{{ t('shillinq', 'Propose') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import {
 	proposalTotal,
 	proposeDirectDebitBatches,
@@ -115,7 +119,7 @@ import { errorMessage } from '../utils/downPaymentApi.js'
 export default {
 	name: 'ProposeDirectDebitModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	emits: ['close'],
 

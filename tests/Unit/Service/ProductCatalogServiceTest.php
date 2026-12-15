@@ -460,4 +460,20 @@ final class ProductCatalogServiceTest extends TestCase {
 		$this->assertGreaterThan(0, $result['total']);
 
 	}//end testAReachableMasterWithoutAttributeNamesStillYieldsRows()
-}//end class
+
+	/**
+	 * A malformed modifierGroups value contributes no attribute names; the
+	 * variants' names are still read.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedModifierGroupsValueIsIgnored(): void {
+		$seed = ['product' => [['id' => 'prod-x', 'name' => 'X', 'variants' => [['attributes' => ['Colour' => 'red']]], 'modifierGroups' => 'Warranty']]];
+
+		$result = $this->subject($seed)->listAttributes();
+
+		$this->assertSame(ProductCatalogService::SOURCE_MASTER, $result['source']);
+		$this->assertSame(['Colour'], array_column($result['attributes'], 'name'));
+
+	}//end testAMalformedModifierGroupsValueIsIgnored()
+}

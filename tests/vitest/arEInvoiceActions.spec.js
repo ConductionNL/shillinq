@@ -98,7 +98,7 @@ describe('arEInvoiceActions — mapSendResult', () => {
 		)
 		expect(mapped.deliveryStatus).toBe('not-sent')
 		expect(mapped.fallbackNotice).toBe(
-			'Peppol sending is not available on this instance — send the invoice by email instead.',
+			'Peppol sending is not available on this instance. Send the invoice by email instead.',
 		)
 	})
 
@@ -112,7 +112,7 @@ describe('arEInvoiceActions — mapSendResult', () => {
 			t,
 		)
 		expect(mapped.fallbackNotice).toBe(
-			'The e-invoice file could not be stored — send the invoice by email instead.',
+			'The e-invoice file could not be stored. Send the invoice by email instead.',
 		)
 	})
 

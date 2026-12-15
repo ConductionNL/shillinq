@@ -131,6 +131,15 @@ final class EInvoiceArtefactStoreTest extends TestCase {
 		self::assertSame('/jan/files/Shillinq/adm-1/e-invoices/' . date('Y') . '/invoice-INV-2026-07.xml', $path);
 	}
 
+	public function testNamesWithNothingSafeLeftFallBack(): void {
+		$this->signIn(uid: 'jan');
+		$this->root->method('getUserFolder')->willReturn($this->emptyFolder(path: '/jan/files'));
+
+		$path = $this->store()->store('../..', ['invoiceNumber' => '///', 'invoiceDate' => '2026-03-01'], 'pdf', 'xml');
+
+		self::assertSame('/jan/files/Shillinq/administration/e-invoices/2026/invoice-unnumbered.xml', $path);
+	}
+
 	public function testAnEarlierSendOfTheSameInvoiceIsReplaced(): void {
 		$this->signIn(uid: 'jan');
 		$xml = $this->createMock(File::class);

@@ -38,6 +38,8 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Lifecycle\ConsolidationGuard
  * @uses \OCA\Shillinq\Lifecycle\GuardObjectLookup
  * @uses \OCA\Shillinq\Lifecycle\GuardSubject
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class ConsolidationGuardLookupTest extends TestCase {
 

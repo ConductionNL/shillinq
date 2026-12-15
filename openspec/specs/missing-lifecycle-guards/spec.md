@@ -57,7 +57,6 @@ The `requires` value on Subsidie's `afhandelenVanuitTeruggevorderd` transition M
 - THEN `SubsidieRepaymentGuard::requireZeroRepaymentBalance()` returns `false`
 - AND WHEN every RepaymentInstallment for that Subsidie is `paid` THEN it returns `true`
 
-@e2e exclude: same as REQ-LCG-001/002 — backend business-rule logic; covered by PHPUnit unit tests plus a JSON-shape assertion in the register-fixture test suite.
 
 ### Requirement: REQ-LCG-004: Two false guard declarations that referenced dead, unconsumed JSON keys MUST be removed rather than implemented
 The system MUST remove the `RateResolutionGuard::resolveByTierPrecedence` (declared under `x-openregister-aggregations.resolveRate.fallbackGuard`) and `SteekproefSampler::computeDeterministicSample` (declared under `x-openregister-aggregations.steekproef.guard`) declarations from the register.d/monolith source rather than implement them, because both reference JSON keys OpenRegister's aggregation engine (AggregationRunner) never reads under any circumstance — implementing them would produce dead code that still could never be invoked.
@@ -68,5 +67,4 @@ The system MUST remove the `RateResolutionGuard::resolveByTierPrecedence` (decla
 - THEN no `fallbackGuard` key is present
 - AND GIVEN `lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json`'s `steekproef` aggregation WHEN inspected THEN no `guard` key is present
 
-@e2e exclude: a config-content assertion with no runtime/UI behaviour to drive; covered by a JSON-content unit test.
 

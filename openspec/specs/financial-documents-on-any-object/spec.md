@@ -23,7 +23,6 @@ request with a `subject` and no `linkedObjects` a one-item list holding that sub
 - GIVEN cases `c-1` and `c-2` in register `dossiq`, schema `case`
 - WHEN an invoice is written with both in `linkedObjects`
 - THEN the stored ARInvoice carries both references
-- @e2e exclude schema property; covered by `LinkedObjectsFragmentTest`
 
 #### Scenario: An issued invoice keeps its list
 
@@ -44,7 +43,6 @@ request with a `subject` and no `linkedObjects` a one-item list holding that sub
 - GIVEN dossiq raises a payout with `PayableRaisedEvent` and its case in `linkedObjects`
 - WHEN shillinq stores the InboundPayable
 - THEN the payable carries the case in `linkedObjects`
-- @e2e exclude event contract; covered by `InboundPayableServiceTest`
 
 #### Scenario: Existing payment requests get their subject as a list
 
@@ -73,7 +71,6 @@ numbers.
 - GIVEN a user who may open case `c-1` but is not a member of its administration
 - WHEN the leaf is read for `c-1`
 - THEN it answers a count of two and the payment states, and no amount, number or link
-- @e2e exclude authorization guard; covered by PHPUnit on `FinancialDocumentLeafProvider`
 
 ### Requirement: The panel shows and creates documents, narrowed per placement (REQ-FDO-003)
 
@@ -99,7 +96,6 @@ card as the payment request panel does.
 - GIVEN a user without `invoice.issue`
 - WHEN the panel opens, and when the user posts an invoice to the leaf anyway
 - THEN "Issue invoice" is not shown, and the post is refused with 403
-- @e2e exclude authorization guard; covered by PHPUnit and vitest
 
 ### Requirement: An invoice on an object is payable through shillinq (REQ-FDO-004)
 
@@ -135,7 +131,6 @@ action and the app is enabled, and SHALL record the app as `app:<appId>`. No app
 - GIVEN a page that places `shillinq-payment-requests-panel`
 - WHEN it opens after this change
 - THEN it shows the same requests and acts as before
-- @e2e exclude unchanged component; covered by the existing panel tests
 
 ### Requirement: A payout settled before finance kept it can be recorded (REQ-FDO-007)
 
@@ -152,7 +147,6 @@ as YYYY-MM-DD. Any other historical state SHALL be refused and nothing written.
 - GIVEN dossiq migrates a payout of 1,442 euros paid on 3 March 2026 with bank reference ERP-9
 - WHEN it raises the payout with `historicalState: paid`
 - THEN shillinq stores it as paid and historical, books nothing and calls nobody back
-- @e2e exclude event contract; covered by `InboundPayableServiceTest`
 
 ### Requirement: The raising app reads its payouts back (REQ-FDO-008)
 
@@ -166,7 +160,6 @@ answer with another app's payouts, and SHALL refuse an app that is not installed
 - GIVEN dossiq raised one payout paid in 2026, one paid in 2025, and larpinq one paid in 2026
 - WHEN dossiq asks for its payouts paid in 2026
 - THEN shillinq answers with dossiq's 2026 payout only
-- @e2e exclude event contract; covered by `InboundPayableServiceTest`
 
 ### Requirement: The panel starts a quote, credits an invoice and raises a payout (REQ-FDO-009)
 
@@ -186,11 +179,9 @@ Each act SHALL be refused before anything is written.
 - GIVEN an issued invoice of 121 euros on case `c-1`
 - WHEN the handler chooses "Credit invoice"
 - THEN an issued credit note of minus 121 euros, referring to the invoice, is linked to case `c-1`
-- @e2e exclude unit only; covered by `FinancialDocumentAuthoringTest`
 
 #### Scenario: A quote is started on a case
 
 - GIVEN a handler holding `quote.create`
 - WHEN they start a quote of 4,500 euros for a customer on case `c-1`
 - THEN a draft quote with one line of 4,500 euros is linked to case `c-1`
-- @e2e exclude unit only; covered by `FinancialDocumentAuthoringTest`

@@ -33,6 +33,8 @@ use RuntimeException;
  * supporting document itself; only a 64-character hex hash certifies.
  *
  * @covers \OCA\Shillinq\Lifecycle\SupportingDocumentGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class SupportingDocumentGuardLookupTest extends TestCase {
 

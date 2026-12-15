@@ -91,14 +91,23 @@ final class CbcrControllerTest extends TestCase {
 	private CbcrCorrectionService $corrections;
 
 	/**
+	 * The logger.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface $logger;
+
+	/**
 	 * The controller with the given request parameters, for a member of adm-holding and adm-productie only.
 	 *
 	 * @param array<string,mixed> $parameters The request parameters.
 	 * @param IL10N|null          $l10n       The translator, or one that answers the text as given.
+	 * @param object|null         $objects    The object service, or the in-memory register.
+	 * @param string|null         $register   The configured register slug, or the default.
 	 *
 	 * @return CbcrController
 	 */
-	private function controller(array $parameters = [], ?IL10N $l10n = null): CbcrController {
+	private function controller(array $parameters = [], ?IL10N $l10n = null, ?object $objects = null, ?string $register = null): CbcrController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($parameters[$key] ?? $default));
 
@@ -121,7 +130,10 @@ final class CbcrControllerTest extends TestCase {
 					['id' => 'cbc-2026', 'reportingEntity' => 'ge-productie', 'period' => 'FY2026'],
 					['id' => 'cbc-other', 'reportingEntity' => 'ge-other', 'period' => 'FY2026', 'state' => 'submitted'],
 				],
-				'GlobeInformationReturn' => [['id' => 'gir-2026', 'ultimateParent' => 'ge-other', 'period' => 'FY2026']],
+				'GlobeInformationReturn' => [
+					['id' => 'gir-2026', 'ultimateParent' => 'ge-other', 'period' => 'FY2026'],
+					['id' => 'gir-holding', 'ultimateParent' => 'ge-holding', 'period' => 'FY2027'],
+				],
 			]
 		);
 		$context = $this->createMock(AdministrationContextServiceInterface::class);
@@ -135,7 +147,7 @@ final class CbcrControllerTest extends TestCase {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturn($user);
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => ($register ?? $default));
 		if ($l10n === null) {
 			$l10n = $this->createMock(IL10N::class);
 			$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
@@ -148,12 +160,12 @@ final class CbcrControllerTest extends TestCase {
 			$this->safeHarbour,
 			$this->checks,
 			$this->corrections,
-			$store,
+			($objects ?? $store),
 			$context,
 			$session,
 			$appConfig,
 			$l10n,
-			$this->createMock(LoggerInterface::class)
+			$this->logger
 		);
 	}//end controller()
 
@@ -168,6 +180,7 @@ final class CbcrControllerTest extends TestCase {
 		$this->safeHarbour = $this->createMock(Pillar2SafeHarbourService::class);
 		$this->checks      = $this->createMock(CbcrCheckRunner::class);
 		$this->corrections = $this->createMock(CbcrCorrectionService::class);
+		$this->logger      = $this->createMock(LoggerInterface::class);
 	}//end setUp()
 
 	/**
@@ -360,4 +373,76 @@ final class CbcrControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
 		$this->assertSame(['error' => $refusal], $response->getData());
 	}//end testCreateCorrectionIsRefusedOutsideTheGroupOrBeforeSubmission()
+	/**
+	 * Every entity- and report-keyed action answers 404 for another group, and runs nothing.
+	 *
+	 * @return void
+	 */
+	public function testEveryActionRefusesAnotherGroup(): void {
+		$this->figures->expects($this->never())->method('summarise');
+		$this->safeHarbour->expects($this->never())->method('test');
+		$this->safeHarbour->expects($this->never())->method('applyQdmtt');
+		$this->checks->expects($this->never())->method('runCbc');
+		$controller = $this->controller(['fiscalYear' => 2026]);
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->prepare('ge-other')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->safeHarbour('ge-other')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->qdmtt('comp-missing')->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->cbcChecks('cbc-other')->getStatus());
+		$this->assertSame(['error' => 'Not found'], $controller->cbcChecks('cbc-other')->getData());
+	}//end testEveryActionRefusesAnotherGroup()
+
+	/**
+	 * The GloBE report actions run for the group and the year the report names.
+	 *
+	 * @return void
+	 */
+	public function testTheGlobeReportActionsRunForTheReportsGroupAndYear(): void {
+		$this->safeHarbour->expects($this->once())->method('test')->with('ge-holding', 2027)->willReturn(['NL' => ['passed' => []]]);
+		$this->checks->expects($this->once())->method('runGir')
+			->with($this->callback(static fn (array $return): bool => $return['id'] === 'gir-holding'))
+			->willReturn([['id' => 'gir-x', 'severity' => 'mandatory', 'passed' => false, 'source' => 's', 'statement' => 'z']]);
+		$controller = $this->controller();
+
+		$this->assertSame(['jurisdictions' => ['NL' => ['passed' => []]]], $controller->safeHarbourReturn('gir-holding')->getData());
+		$checks = $controller->girChecks('gir-holding')->getData();
+		$this->assertSame(['gir-x'], $checks['blocking']);
+	}//end testTheGlobeReportActionsRunForTheReportsGroupAndYear()
+
+	/**
+	 * A refusal from QDMTT is a 422; an unexpected error is logged and a generic 500.
+	 *
+	 * @return void
+	 */
+	public function testQdmttRefusalIs422AndAnUnexpectedErrorIsALogged500(): void {
+		$this->safeHarbour->method('applyQdmtt')->willReturnOnConsecutiveCalls(
+			$this->throwException(new InvalidArgumentException('No ETR.')),
+			$this->throwException(new \LogicException('boom'))
+		);
+		$this->logger->expects($this->once())->method('error')->with('CbcrController: action failed', ['exception' => 'boom']);
+		$controller = $this->controller();
+
+		$refused = $controller->qdmtt('comp-nl');
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $refused->getStatus());
+		$this->assertSame(['error' => 'No ETR.'], $refused->getData());
+
+		$failed = $controller->qdmtt('comp-nl');
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
+		$this->assertSame(['error' => 'The action could not be completed.'], $failed->getData());
+	}//end testQdmttRefusalIs422AndAnUnexpectedErrorIsALogged500()
+
+	/**
+	 * An unreadable register reads as an absent record (404); an empty register setting falls back to shillinq.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableRegisterIsNotFoundAndAnEmptySettingMeansShillinq(): void {
+		$broken = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$broken->method('setRegister')->willThrowException(new RuntimeException('down'));
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(['fiscalYear' => 2026], null, $broken)->safeHarbour('ge-holding')->getStatus());
+
+		$seen = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$seen->expects($this->atLeastOnce())->method('setRegister')->with('shillinq')->willThrowException(new RuntimeException('stop'));
+		$this->controller(['fiscalYear' => 2026], null, $seen, '')->safeHarbour('ge-holding');
+	}//end testAnUnreadableRegisterIsNotFoundAndAnEmptySettingMeansShillinq()
 }//end class

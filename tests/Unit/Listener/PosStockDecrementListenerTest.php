@@ -593,6 +593,37 @@ class PosStockDecrementListenerTest extends TestCase {
 	}//end testUnmatchedLineIsAuditedNotDropped()
 
 	/**
+	 * A failing InventoryStock probe is logged at debug level and the line is audited as unmatched, never issued.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStockProbeAuditsTheLineAsUnmatched(): void {
+		$this->setUpListener(inventoryStock: []);
+		$broken = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$broken->method('setRegister')->willThrowException(new \RuntimeException('store down'));
+		$this->listener = new PosStockDecrementListener(
+			dispatchService: $this->dispatchService,
+			appConfig: $this->appConfig,
+			groupManager: $this->groupManager,
+			notificationMgr: $this->notificationMgr,
+			logger: $this->logger,
+			objectService: $broken,
+		);
+		$this->dispatchService->expects(self::never())->method('issueForDelivery');
+		$this->logger->expects(self::once())->method('debug')->with(
+			'PosStockDecrementListener: InventoryStock existence probe failed; treating as unmatched',
+			['sku' => 'SKU-1', 'exception' => 'store down']
+		);
+
+		$this->listener->handle(
+			$this->makeEvent(posTxnId: 'tx-9', lines: [['productRef' => 'SKU-1', 'qty' => 1.0, 'unit' => 'pcs', 'location' => '']])
+		);
+
+		self::assertCount(1, $this->notifiedNotifications);
+		self::assertSame('SKU-1', $this->notifiedNotifications[0]->getSubjectParameters()['productRef']);
+	}//end testAFailingStockProbeAuditsTheLineAsUnmatched()
+
+	/**
 	 * A line with an empty productRef (pipelinq itself could not resolve a
 	 * SKU) is also audited, not dropped, and never reaches the InventoryStock
 	 * probe / issueForDelivery().

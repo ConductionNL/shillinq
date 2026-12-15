@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\InnovatieboxSbrExportService;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -32,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[CoversClass(InnovatieboxSbrExportService::class)]
 final class InnovatieboxSbrExportServiceTest extends TestCase {
 
 	/**
@@ -198,4 +200,105 @@ final class InnovatieboxSbrExportServiceTest extends TestCase {
 		$this->assertNull($ctx['flatRate']);
 
 	}//end testPdfRenderContextMirrorsSbrNumerics()
+
+	/**
+	 * The PDF context for the forfaitaire method carries no per-asset rows and
+	 * the capped flat-rate line, with capApplied above EUR 25.000.
+	 *
+	 * @return void
+	 */
+	public function testPdfRenderContextForfaitairCarriesCappedLine(): void {
+		$aggregation = [
+			'data' => [['qualifying_asset_id' => 'asset-1', 'name' => 'X', 'winst_voor_nexus' => 40000.0]],
+			'totals' => [
+				'qualifying_profit_for_nexus' => 40000.004,
+				'qualifying_profit_after_nexus' => 25000.0,
+				'vpb_on_innovation_share' => 2250.0,
+				'benefit_innovation_box' => 4225.0,
+			],
+		];
+
+		$ctx = $this->svc->toPdfRenderContext($aggregation, 'adm-1', 2026, 'flat_rate_25pct');
+
+		$this->assertSame('flat_rate_25pct', $ctx['method']);
+		$this->assertSame([], $ctx['perAsset']);
+		$this->assertSame(
+			['kwalifVoorCap' => 40000.0, 'kwalifNaCap' => 25000.0, 'capEur' => 25000, 'capApplied' => true],
+			$ctx['flatRate']
+		);
+		$this->assertSame(25000.0, $ctx['totals']['winst_na_nexus']);
+
+	}//end testPdfRenderContextForfaitairCarriesCappedLine()
+
+	/**
+	 * The forfaitaire PDF line below the cap reports capApplied false.
+	 *
+	 * @return void
+	 */
+	public function testPdfRenderContextForfaitairBelowCap(): void {
+		$ctx = $this->svc->toPdfRenderContext(['totals' => ['qualifying_profit_for_nexus' => 25000.0]], 'adm-1', 2026, 'flat_rate_25pct');
+
+		$this->assertFalse($ctx['flatRate']['capApplied']);
+		$this->assertSame(25000.0, $ctx['flatRate']['kwalifVoorCap']);
+		$this->assertSame(0.0, $ctx['flatRate']['kwalifNaCap']);
+
+	}//end testPdfRenderContextForfaitairBelowCap()
+
+	/**
+	 * The `rows` shape is accepted, non-array rows are skipped, fallback field
+	 * names are read, and a missing totals envelope renders as zeroes.
+	 *
+	 * @return void
+	 */
+	public function testRowsShapeWithoutTotalsSkipsNonArrayRows(): void {
+		$aggregation = [
+			'rows' => [
+				'not-a-row',
+				[
+					'qualifying_asset_id' => 'asset-9',
+					'name' => 'Octrooi',
+					'qualifying_profit_for_nexus' => 1000.005,
+					'nexus_fraction_applied' => 0.5,
+					'qualifying_profit_after_nexus' => 500.0,
+					'effective_rate' => 0.09,
+					'vpb_on_innovation_share' => 45.0,
+				],
+			],
+		];
+
+		$payload = $this->svc->toSbrInstancePayload($aggregation, 'adm-1', 2026);
+
+		$this->assertSame(
+			[
+				[
+					'qualifying_asset_id' => 'asset-9',
+					'name' => 'Octrooi',
+					'winst_voor_nexus' => round(1000.005, 2),
+					'nexus_percent' => 0.5,
+					'winst_na_nexus' => 500.0,
+					'tariff' => 0.09,
+					'vpb_impact' => 45.0,
+				],
+			],
+			$payload['perAssetRows']
+		);
+		$this->assertSame(0.0, $payload['regel23_kwalifWinst']);
+		$this->assertSame(0.0, $payload['regel23_vpbInnovatie']);
+		$this->assertSame(0.0, $payload['regel23_voordeel']);
+
+	}//end testRowsShapeWithoutTotalsSkipsNonArrayRows()
+
+	/**
+	 * An aggregation with neither `data` nor `rows` renders no rows.
+	 *
+	 * @return void
+	 */
+	public function testAggregationWithoutRowsRendersNone(): void {
+		$ctx = $this->svc->toPdfRenderContext(['data' => 'broken', 'rows' => 'broken', 'totals' => 'broken'], 'adm-1', 2026);
+
+		$this->assertSame([], $ctx['perAsset']);
+		$this->assertNull($ctx['flatRate']);
+		$this->assertSame(0.0, $ctx['totals']['voordeel']);
+
+	}//end testAggregationWithoutRowsRendersNone()
 }//end class

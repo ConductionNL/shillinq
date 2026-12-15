@@ -1888,9 +1888,9 @@ class SettingsService implements SettingsServiceInterface {
 	 *
 	 * Reads the four JSON files under `lib/Settings/seeds/commercial-activities/`:
 	 *
-	 *   - sportaccommodaties-municipality.json      → CommercialActivity records (state=paused)
+	 *   - sportaccommodaties-gemeente.json      → CommercialActivity records (state=paused)
 	 *   - waterschap-slibruimte.json            → CommercialActivity records (state=paused)
-	 *   - abb-example-municipality.json             → AlgemeenBelangBesluit records (status=concept)
+	 *   - abb-example-gemeente.json             → AlgemeenBelangBesluit records (status=concept)
 	 *   - integral-cost-price-example-q1-2026.json → IntegralCostPrice records (status=voorlopig)
 	 *
 	 * Each record is stamped with the configured administrationId and deduped on its
@@ -1997,9 +1997,9 @@ class SettingsService implements SettingsServiceInterface {
 	 */
 	private function wmoSeedFiles(): array {
 		return [
-			'sportaccommodaties-municipality.json' => ['CommercialActivity', 'activities', 'code'],
+			'sportaccommodaties-gemeente.json' => ['CommercialActivity', 'activities', 'code'],
 			'waterschap-slibruimte.json' => ['CommercialActivity', 'activities', 'code'],
-			'abb-example-municipality.json' => ['AlgemeenBelangBesluit', 'besluiten', 'reference'],
+			'abb-example-gemeente.json' => ['AlgemeenBelangBesluit', 'besluiten', 'reference'],
 			'integral-cost-price-example-q1-2026.json' => ['IntegralCostPrice', 'ikp', '__ikpKey'],
 		];
 	}//end wmoSeedFiles()

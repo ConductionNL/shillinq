@@ -46,6 +46,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
@@ -688,7 +689,7 @@ class SupplierInvoiceImportController extends Controller {
 			return null;
 		}
 
-		return (int)round(((float)$normalised * 100), 0, PHP_ROUND_HALF_UP);
+		return Cents::of(amount: (float)$normalised);
 	}//end toCents()
 
 	/**

@@ -69,4 +69,15 @@ class RawPayloadTextTest extends TestCase {
 		self::assertFalse(condition: RawPayloadText::needsRewrite(line: []));
 
 	}//end testNeedsRewrite()
+
+	/**
+	 * A scalar payload is JSON-encoded, and a false field reads as "false".
+	 *
+	 * @return void
+	 */
+	public function testAScalarIsEncodedAndFalseIsSpelledOut(): void {
+		$this->assertSame('42', RawPayloadText::fromSource(42));
+		$this->assertSame('1.5', RawPayloadText::fromSource(1.5));
+		$this->assertSame("booked: false\nreversed: true", RawPayloadText::fromSource(['booked' => false, 'reversed' => true]));
+	}//end testAScalarIsEncodedAndFalseIsSpelledOut()
 }//end class

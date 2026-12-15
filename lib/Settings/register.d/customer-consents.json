@@ -1,0 +1,91 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "customer-consents",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "What a customer allowed the company: a signed mandate (a subsidy applied for on her behalf) or a consent she switches on and off herself (looking along with her heat pump from a distance, a photo of her installation on the website). One object per consent, so the customer portal lists them under Mijn gegevens and the customer switches a consent with the portal's own update actions (board zuidwaard/PtAccount 'Machtigingen en toestemmingen')."
+  },
+  "components": {
+    "schemas": {
+      "CustomerConsent": {
+        "slug": "CustomerConsent",
+        "icon": "ShieldCheckOutline",
+        "version": "0.1.0",
+        "title": "Customer Consent",
+        "description": "One thing a customer allowed: a signed mandate or a consent she switches herself. The customer reads it in the portal; a switchable consent (kind switch) she turns on and off there, a signed mandate (kind signed) only reads. The lifecycle on state is the guard: a write that moves a signed mandate to on or off is refused, whatever a screen offers.",
+        "x-openregister-lifecycle": {
+          "field": "state",
+          "states": {
+            "on": { "label": "On", "description": "A switch the customer turned on." },
+            "off": { "label": "Off", "description": "A switch the customer turned off, or never turned on." },
+            "signed": { "label": "Signed", "description": "A mandate the customer signed; it holds until it ends or she withdraws it." },
+            "withdrawn": { "label": "Withdrawn", "description": "A mandate the customer withdrew; it stops from that moment, what was already applied for runs on." }
+          },
+          "transitions": {
+            "switchOn": { "from": "off", "to": "on", "label": "Turn on", "description": "The customer turns a switch on." },
+            "switchOff": { "from": "on", "to": "off", "label": "Turn off", "description": "The customer turns a switch off." },
+            "withdraw": { "from": "signed", "to": "withdrawn", "label": "Withdraw", "description": "The customer withdraws a signed mandate." }
+          }
+        },
+        "x-openregister-audit-trail": {
+          "enabled": true,
+          "description": "Every switch is recorded: when a customer turned a consent on or off is evidence of what she allowed at that moment."
+        },
+        "type": "object",
+        "required": [
+          "customerId",
+          "title",
+          "kind",
+          "state"
+        ],
+        "properties": {
+          "customerId": {
+            "type": "string",
+            "format": "uuid",
+            "$ref": "CustomerMaster",
+            "title": "Customer",
+            "description": "The CustomerMaster object this consent belongs to; the customer portal scopes by it.",
+            "example": "0b6c1d6e-2a4c-4f5e-9d3b-1f0e8c7a6b5d"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title",
+            "description": "What is allowed, in the customer's words.",
+            "example": "Foto van je installatie op onze website"
+          },
+          "description": {
+            "type": "string",
+            "title": "Description",
+            "description": "What it means for the customer: what is seen or done, and what it is needed for.",
+            "example": "alleen de techniek, zonder adres of naam"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "switch",
+              "signed"
+            ],
+            "default": "switch",
+            "title": "Kind",
+            "description": "switch: the customer turns it on and off herself; signed: a mandate she signed, which only reads.",
+            "example": "switch"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off",
+              "signed",
+              "withdrawn"
+            ],
+            "default": "off",
+            "title": "State",
+            "description": "on or off for a switch; signed or withdrawn for a mandate.",
+            "example": "on"
+          }
+        }
+      }
+    }
+  }
+}

@@ -166,4 +166,62 @@ final class RequisitionConversionGuardTest extends TestCase {
 		self::assertFalse($guard->canConvert(requisitionId: 'req-1', object: null));
 
 	}//end testCanConvertFalseOnLookupException()
+
+	/**
+	 * A requisition found in the register is judged by its status.
+	 *
+	 * @return void
+	 */
+	public function testALookedUpApprovedRequisitionConverts(): void {
+		$stub = new class {
+			/**
+			 * @param string $register Ignored.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * @param string $schema Ignored.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * @param array<string,mixed> $config The query.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $config): array {
+				return [['id' => $config['filters']['id'], 'statusCode' => 'approved'], ['id' => 'other', 'statusCode' => 'draft']];
+			}//end findAll()
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($stub);
+		$guard = new RequisitionConversionGuard(container: $container, appConfig: $this->appConfig, logger: $this->logger);
+
+		self::assertTrue($guard->canConvert(requisitionId: 'req-1'));
+
+	}//end testALookedUpApprovedRequisitionConverts()
+
+	/**
+	 * A status that cannot be read denies conversion (fail-closed) and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableStatusDeniesConversion(): void {
+		$guard = new RequisitionConversionGuard(container: $this->createMock(ContainerInterface::class), appConfig: $this->appConfig, logger: $this->logger);
+		$this->logger->expects(self::once())->method('error')->with(
+			'RequisitionConversionGuard: canConvert failed — denying conversion (fail-closed)',
+			self::callback(static fn (array $context): bool => $context['requisitionId'] === 'req-1' && $context['exception'] !== '')
+		);
+
+		self::assertFalse($guard->canConvert(requisitionId: 'req-1', object: ['statusCode' => new \stdClass()]));
+
+	}//end testAnUnreadableStatusDeniesConversion()
 }//end class

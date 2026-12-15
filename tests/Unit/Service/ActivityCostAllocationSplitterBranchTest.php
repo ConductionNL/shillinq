@@ -196,4 +196,30 @@ final class ActivityCostAllocationSplitterBranchTest extends TestCase {
 		$this->svc->composeOverride(['approvedBy' => ['a', 'b'], 'originalAllocation' => []]);
 
 	}//end testAnOverrideWithoutReasonIsRefused()
+
+	/**
+	 * Materialising skips non-array and zero splits and sides each line by its sign.
+	 *
+	 * @return void
+	 */
+	public function testMaterialiseSkipsMalformedAndZeroSplits(): void {
+		$entries = $this->svc->materialiseSplits(
+			[
+				'not-a-split',
+				['amount' => 0, 'costObject' => 'KD-0'],
+				['amount' => 120.5, 'costObject' => 'KD-1', 'dimension' => 'IT'],
+				['amount' => -20.0, 'costObject' => 'KD-2', 'generalLedger' => '4999'],
+			],
+			'443'
+		);
+
+		self::assertSame(
+			[
+				['generalLedger' => '443IT', 'amount' => 120.5, 'costObject' => 'KD-1', 'dimension' => 'IT', 'side' => 'debit'],
+				['generalLedger' => '4999', 'amount' => -20.0, 'costObject' => 'KD-2', 'dimension' => 'MO', 'side' => 'credit'],
+			],
+			$entries
+		);
+
+	}//end testMaterialiseSkipsMalformedAndZeroSplits()
 }//end class

@@ -19,7 +19,6 @@ This specification defines the requirements for bookkeeping cashflow 13wk in the
 
 ## Requirements
 
-@e2e exclude unbuilt UI: cashflow dashboard pages not yet implemented
 
 
 ### Requirement: REQ-CF-000: Cashflow forecast horizon SHALL be a 13-week rolling window per IAS 7 + RJ 360

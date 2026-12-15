@@ -119,6 +119,26 @@ final class PaymentBlockReleaseListenerTest extends TestCase {
 		self::assertSame([], $other->getErrors(), 'Another schema is not checked.');
 	}
 
+	public function testOtherEventsAndHalfEventsAreIgnored(): void {
+		$resolver = $this->createMock(ListenerSchemaResolverInterface::class);
+		$resolver->expects(self::never())->method('matchesSchema');
+		$session = $this->createMock(IUserSession::class);
+		$session->expects(self::never())->method('getUser');
+		$listener = new PaymentBlockReleaseListener($resolver, $session, $this->createMock(IGroupManager::class));
+
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		$withoutOld = new ObjectUpdatingEvent(self::entity(['paymentBlocked' => false]), null);
+		$listener->handle($withoutOld);
+		self::assertSame([], $withoutOld->getErrors());
+		self::assertFalse($withoutOld->isPropagationStopped());
+
+		$withoutNew = new ObjectUpdatingEvent(null, self::entity(self::BLOCKED));
+		$listener->handle($withoutNew);
+		self::assertSame([], $withoutNew->getErrors());
+		self::assertFalse($withoutNew->isPropagationStopped());
+	}
+
 	public function testASystemSaveNeedsNoRoleButStillAReason(): void {
 		$listener = $this->listener(groups: null);
 

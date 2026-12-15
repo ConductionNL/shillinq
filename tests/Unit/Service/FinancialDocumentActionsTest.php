@@ -277,6 +277,25 @@ final class FinancialDocumentActionsTest extends TestCase {
 		self::assertSame(['id' => 'inv-9'], $issued);
 	}//end testIssueInvoiceIssuesOneInvoiceLinkedToTheObject()
 
+	/**
+	 * A signed-in caller who names an administration issues into that one (trimmed), not their default.
+	 *
+	 * @return void
+	 */
+	public function testIssueInvoiceUsesTheAdministrationTheCallerNames(): void {
+		$invoices = $this->createMock(ObjectRequestInvoiceService::class);
+		$invoices->expects(self::once())->method('issue')->with(self::anything(), 'adm-7', self::anything())->willReturn('inv-10');
+
+		$issued = $this->actions(['invoice.issue'], new ActionDocumentStore([]), $invoices)->issueInvoice(
+			register: 'dossiq',
+			schema: 'case',
+			objectId: self::CASE_ID,
+			payload: ['administrationId' => ' adm-7 ', 'amount' => 10, 'debtor' => ['name' => 'X', 'email' => 'x@example.nl']],
+		);
+
+		self::assertSame(['id' => 'inv-10'], $issued);
+	}//end testIssueInvoiceUsesTheAdministrationTheCallerNames()
+
 	public function testIssueInvoiceIsRefusedBeforeAnythingIsIssued(): void {
 		$cases = [
 			'no action' => [[], true, ['amount' => 10, 'debtor' => ['name' => 'X', 'email' => 'x@example.nl']], 403],

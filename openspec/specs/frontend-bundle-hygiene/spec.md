@@ -19,7 +19,6 @@ production `npm run build` MUST NOT emit any `*.js.map` file into `js/`.
 - **WHEN** `NODE_ENV=production npx webpack --config webpack.config.js` runs
   to completion
 - **THEN** `find js/ -name '*.map'` returns zero files
-- @e2e exclude verified by direct build inspection (`find js/ -name
   '*.map' | wc -l` before/after this change, recorded in `tasks.md`
   Validation) — a build-artifact check, not a browser flow; source maps are
   never requested by a normal page load so there is no user-facing behaviour
@@ -32,7 +31,6 @@ production `npm run build` MUST NOT emit any `*.js.map` file into `js/`.
   runs
 - **THEN** `webpackConfig.devtool` evaluates to `'cheap-source-map'`,
   unchanged from before this change
-- @e2e exclude verified by code inspection of the `isDev ? 'cheap-source-map'
   : false` ternary — the development branch is a literal no-op vs. the
   pre-change value; a config-level check, not a browser flow.
 
@@ -68,7 +66,6 @@ chunk.
 - **THEN** neither `shillinq-main.js` nor `shillinq-settings.js` contains a
   second, independent copy of the modules matched by those cacheGroups'
   `test` patterns
-- @e2e exclude verified by build-artifact inspection (presence of the two
   new chunk files; webpack's own stats output listing them as initial chunks
   of both the `main` and `adminSettings` entrypoints) — recorded in
 
@@ -130,7 +127,6 @@ or any other chunk this change introduces.
   its output)
 - **THEN** `js/widget.js` is not listed as a chunk of `shillinq-shared-nc-
   vue.js` or `shillinq-shared-vendor.js`, and vice versa
-- @e2e exclude verified by comparing `js/widget.js` size before/after this
   change (recorded in `tasks.md` Validation) — the widget's actual runtime
   behaviour (mounting into a partner site's container div) already has
   Playwright coverage elsewhere in this repo's widget test suite,
@@ -154,7 +150,6 @@ openregister/custom_apps/shillinq/js/` copy hook in `package.json`.
 
 - **WHEN** this change's diff is inspected
 - **THEN** `src/main.js` has zero lines changed
-- @e2e exclude verified by `git diff src/main.js` showing no changes; a
   diff-inspection check, not a browser flow.
 
 #### Scenario: The dev-instance copy hook keeps working with the new chunk set
@@ -168,7 +163,6 @@ openregister/custom_apps/shillinq/js/` copy hook in `package.json`.
   directory — the hook copies the directory's contents (`cp -r js/. ...`)
   rather than a hardcoded file list, so it requires no change to keep
   working
-- @e2e exclude verified by code inspection of the unmodified `postbuild`
   script (`cp -r js/. ...`, a directory copy with no per-file enumeration)
   plus a local `npm run build` + manual check that the destination directory
   (when present) receives every new chunk file; this is a local dev-tooling

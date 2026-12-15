@@ -335,13 +335,15 @@ class PaymentRunController extends Controller {
 	 * @param string $id The PaymentRun id / uuid.
 	 *
 	 * @return array<string, mixed>|null
+	 *
+	 * @spec openspec/specs/payment-run-sepa-export/spec.md
 	 */
 	private function resolveRun(string $id): ?array {
 		if (trim($id) === '') {
 			return null;
 		}
 
-		$run = ObjectIdentifier::findScoped(
+		$run = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister(self::REGISTER_SLUG)->setSchema('PaymentRun'),
 			id: $id
 		);

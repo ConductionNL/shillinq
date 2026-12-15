@@ -13,7 +13,6 @@ MUST NOT be the user who PREPARED it. Preparer identity is derived exclusively f
 immutable audit trail (ADR-022), never a hand-rolled parallel actor log, and the control fails
 closed whenever it cannot positively establish that the approver differs from the preparer.
 
-@e2e exclude pure backend control: server-side lifecycle guard on a register transition, proven by unit tests exercising `check()` directly — not browser-testable
 
 ## Requirements
 
@@ -56,17 +55,20 @@ unidentifiable batch (no resolvable object id), an audit trail with no rows or n
 segregation check SHALL NOT be reported as satisfied.
 
 #### Scenario: Preparer indeterminate from the audit trail
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - **WHEN** the batch's audit trail yields no determinable `create` actor (empty trail, or a
   `create` row with an unknown actor)
 - **THEN** the `approve` transition is DENIED (fail-closed), not allowed
 
 #### Scenario: Unknown approver is blocked before any audit read
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - **WHEN** the approving user's identity cannot be determined (empty caller uid)
 - **THEN** the transition is DENIED and no audit-trail read is performed
 
 #### Scenario: Audit-trail read failure fails closed
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - **WHEN** reading the batch's audit trail throws
 - **THEN** the transition is DENIED (fail-closed) rather than proceeding

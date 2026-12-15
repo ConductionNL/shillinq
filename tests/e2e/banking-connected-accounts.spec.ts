@@ -54,7 +54,8 @@ test.describe('bookkeeping-treasury-ihb', () => {
 })
 
 test.describe('bookkeeping-bank-connectors', () => {
-	const OR_BANK_ACCOUNTS = '/index.php/apps/openregister/api/objects/shillinq/BankAccount'
+	const OR_BANK_ACCOUNTS =
+		'/index.php/apps/openregister/api/objects/shillinq/BankAccount'
 
 	/**
 	 * @e2e bookkeeping-bank-connectors::a-controller-sees-which-accounts-are-connected
@@ -64,12 +65,23 @@ test.describe('bookkeeping-bank-connectors', () => {
 	 * account there first. "Connect a bank" is a header action, which the
 	 * index places in its Actions menu.
 	 */
-	test('a controller sees which accounts are connected', async ({ page, request }) => {
-		const context = await request.get('/index.php/apps/shillinq/api/administrations/context', {
-			headers: { 'OCS-APIRequest': 'true' },
-		})
-		const administrationId = String((await context.json())?.activeAdministrationId ?? '')
-		test.skip(administrationId === '', 'The e2e user works in no administration on this stack.')
+	test('a controller sees which accounts are connected', async ({
+		page,
+		request,
+	}) => {
+		const context = await request.get(
+			'/index.php/apps/shillinq/api/administrations/context',
+			{
+				headers: { 'OCS-APIRequest': 'true' },
+			},
+		)
+		const administrationId = String(
+			(await context.json())?.activeAdministrationId ?? '',
+		)
+		test.skip(
+			administrationId === '',
+			'The e2e user works in no administration on this stack.',
+		)
 
 		const accountName = `E2E connected ${Date.now().toString(36)}`
 		const created = await request.post(OR_BANK_ACCOUNTS, {
@@ -85,13 +97,18 @@ test.describe('bookkeeping-bank-connectors', () => {
 				lifecycleState: 'active',
 			},
 		})
-		expect(created.ok(), `filing a BankAccount must succeed, got HTTP ${created.status()}`).toBeTruthy()
+		expect(
+			created.ok(),
+			`filing a BankAccount must succeed, got HTTP ${created.status()}`,
+		).toBeTruthy()
 		const id = String((await created.json())?.id ?? '')
 
 		try {
 			await page.goto('/index.php/apps/shillinq/bookkeeping/bank-accounts')
 
-			await expect(page.getByRole('row').filter({ hasText: accountName })).toBeVisible({ timeout: 15_000 })
+			await expect(
+				page.getByRole('row').filter({ hasText: accountName }),
+			).toBeVisible({ timeout: 15_000 })
 			await expect(
 				page.getByRole('columnheader', { name: 'Ledger account' }),
 			).toBeVisible()
@@ -99,13 +116,18 @@ test.describe('bookkeeping-bank-connectors', () => {
 				page.getByRole('columnheader', { name: 'Last sync' }),
 			).toBeVisible()
 
-			await page.getByTestId('cn-actions').getByRole('button', { name: 'Actions' }).click()
+			await page
+				.getByTestId('cn-actions')
+				.getByRole('button', { name: 'Actions' })
+				.click()
 			await expect(
 				page.getByRole('menuitem', { name: 'Connect a bank' }),
 			).toBeVisible()
 		} finally {
 			if (id !== '') {
-				await request.delete(`${OR_BANK_ACCOUNTS}/${id}`, { headers: { 'OCS-APIRequest': 'true' } })
+				await request.delete(`${OR_BANK_ACCOUNTS}/${id}`, {
+					headers: { 'OCS-APIRequest': 'true' },
+				})
 			}
 		}
 	})

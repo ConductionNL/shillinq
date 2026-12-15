@@ -72,7 +72,6 @@ sufficiency — a `Requisition` never auto-skips to `approved`.
 - **WHEN** `rejectRequisition()` runs with a blank/whitespace-only reason
 - **THEN** it throws "rejectionReason is required" and the Requisition is not mutated
 
-@e2e exclude: backend service logic proven against a REAL, unmodified BudgetBlocker (ADR-009) via `RequisitionServiceTest`; no dedicated Playwright suite exists yet for this manifest page type in this app.
 
 ### Requirement: REQ-REQ-003: Converting an approved Requisition to a PurchaseOrder MUST be fail-closed and MUST reuse PurchaseOrderService unmodified
 
@@ -102,7 +101,6 @@ Requisition's id as `requisitionId` (link intact both ways).
 - **WHEN** `convertToPurchaseOrder()` runs
 - **THEN** it throws before calling `PurchaseOrderService::createPurchaseOrder()`
 
-@e2e exclude: backend service logic proven against a REAL, unmodified PurchaseOrderService (ADR-009) via `RequisitionConversionServiceTest`/`RequisitionConversionGuardTest`.
 
 ### Requirement: REQ-REQ-004: PurchaseOrderService MAY optionally require an approved Requisition, gated by a default-OFF policy flag
 
@@ -138,7 +136,6 @@ request body.
 - **WHEN** any Requisition endpoint is called with `administrationId=adm-1`
 - **THEN** the response is 404 with a generic "not found" message, not a distinct "forbidden" status
 
-@e2e exclude: security/IDOR backend contract, proven by `RequisitionServiceTest`/`RequisitionConversionServiceTest`'s cross-tenant denial cases; no dedicated Playwright suite for this manifest page type in this app yet.
 
 ### Requirement: REQ-REQ-006: The convert-to-purchase-order UI action MUST NOT be exposed as a generic lifecycle-transition
 
@@ -154,4 +151,22 @@ OR's generic transition engine, because the generic engine can only flip
 - **WHEN** the `RequisitionDetail` page's `actions` array is inspected
 - **THEN** the `convert-to-purchase-order` action has `type: "api-call"` with `url` pointing at the dedicated controller endpoint, not `type: "lifecycle-transition"`
 
-@e2e exclude: manifest configuration, not runtime behaviour; verified by inspection/JSON-parse validation.
+
+### Requirement: REQ-REQ-007: The Requisitions pages MUST be reachable and render as the manifest declares them
+
+The `Requisitions` index and `RequisitionDetail` pages MUST resolve to the generic typed pages (`cn-index-page`, `cn-detail-page`) declared in `src/manifest.json`. The index MUST show the manifest's columns and MUST be reachable from the Purchasing navigation cluster, not only by URL. A row MUST open that requisition's detail page.
+
+#### Scenario: Requisitions index resolves and renders columns
+- **GIVEN** an authenticated user
+- **WHEN** they open the Requisitions route
+- **THEN** the typed index page titled "Requisitions" renders with the columns Requisition #, Requester, Cost Centre, Fiscal Year, Needed By, Amount (excl. VAT) and Status
+
+#### Scenario: Requisitions reachable through navigation
+- **GIVEN** the Purchasing navigation cluster collapsed
+- **WHEN** the user expands Purchasing and clicks Requisitions
+- **THEN** the Requisitions index page opens
+
+#### Scenario: Requisition row opens its detail page
+- **GIVEN** a requisition in the user's administration
+- **WHEN** the user clicks its row on the Requisitions index
+- **THEN** RequisitionDetail opens for that requisition

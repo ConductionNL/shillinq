@@ -261,4 +261,23 @@ final class PaymentLinkCreatorTest extends TestCase {
 		self::assertSame([], $creator->linkFieldsFor(request: self::request(['amount' => 'n/a'])));
 		self::assertSame([], $creator->linkFieldsFor(request: self::request(['amount' => true])));
 	}//end testARequestThatCannotBeChargedIsNotSentToTheProvider()
-}//end class
+
+	/**
+	 * A well-formed URL on this host but with a non-web scheme is not a return address.
+	 *
+	 * @return void
+	 */
+	public function testANonWebSchemeOnThisHostIsIgnored(): void {
+		$seen = null;
+		$this->provider->method('createSession')->willReturnCallback(
+			function (PaymentSessionRequest $session) use (&$seen): PaymentSessionResult {
+				$seen = $session->redirectUrl;
+				return new PaymentSessionResult(dormant: false, checkoutUrl: 'https://www.mollie.com/checkout/tr_9', paymentIntentId: 'tr_9');
+			}
+		);
+
+		$this->creator()->linkFieldsFor(request: self::request(), returnUrl: 'ftp://instance.example/index.php/apps/portaliq/site');
+
+		self::assertSame('https://instance.example/', $seen);
+	}//end testANonWebSchemeOnThisHostIsIgnored()
+}

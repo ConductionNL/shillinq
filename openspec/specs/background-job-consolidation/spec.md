@@ -34,7 +34,6 @@ returning "No such file or directory"; not a browser flow.
 - **WHEN** each moved file's `namespace` declaration is read
 - **THEN** it reads `namespace OCA\Shillinq\BackgroundJob;`
 
-@e2e exclude verified by `php -l` + `class_exists()` against the moved files
 via `BackgroundJobRegistrationContractTest`, a PHPUnit-level static check,
 not a browser flow.
 
@@ -115,5 +114,4 @@ browser flow.
   contributed by the new `BackgroundJobRegistrationContractTest` (3 tests /
   13 assertions), with no other test count regression
 
-@e2e exclude full-suite PHPUnit run, captured in the final verification
 report; not a browser flow.

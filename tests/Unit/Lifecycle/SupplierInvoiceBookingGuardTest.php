@@ -272,4 +272,31 @@ class SupplierInvoiceBookingGuardTest extends TestCase {
 		);
 
 	}//end testTheDuplicateIsReportedBeforeTheIbanAndABlankReasonDoesNotCount()
+	/**
+	 * Without a supplier default, an invoice whose every line is coded may be booked.
+	 *
+	 * @return void
+	 */
+	public function testEveryLineCodedNeedsNoSupplierDefault(): void {
+		$this->assertTrue(
+			$this->guardOver(records: $this->recordsWithoutDefaultAccount())->check($this->invoice(), 'bookWithoutOrder', 'alice')->isAllowed()
+		);
+
+	}//end testEveryLineCodedNeedsNoSupplierDefault()
+
+	/**
+	 * Checks that cannot be completed refuse the booking (fail-closed).
+	 *
+	 * @return void
+	 */
+	public function testChecksThatThrowRefuse(): void {
+		$checks = $this->createMock(\OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface::class);
+		$checks->method('payee')->willThrowException(new \RuntimeException('register down'));
+
+		$result = (new SupplierInvoiceBookingGuard($checks))->check($this->invoice(), 'bookWithoutOrder', 'alice');
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame('The invoice cannot be booked: its checks could not be completed.', $result->getMessage());
+
+	}//end testChecksThatThrowRefuse()
 }//end class

@@ -858,7 +858,8 @@
 								},
 								"paymentLines": {
 									"order": 8,
-									"label": "Payment Lines"
+									"label": "Payment Lines",
+									"gridColumn": 4
 								},
 								"exportedFileRef": {
 									"order": 9,
@@ -892,6 +893,11 @@
 				],
 				"lifecycleActions": true,
 				"indexRoute": "PaymentRuns",
+				"titleTemplate": "Payment run {runNumber}",
+				"breadcrumb": {
+					"label": "Payment Runs",
+					"route": "PaymentRuns"
+				},
 				"sidebarProps": {
 					"tabs": [
 						{

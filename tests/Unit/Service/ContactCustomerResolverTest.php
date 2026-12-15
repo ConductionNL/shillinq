@@ -122,4 +122,27 @@ class ContactCustomerResolverTest extends TestCase {
 
 		$this->assertNull((new ContactCustomerResolver(contacts: $contacts))->resolve(reference: 'contact:linde', customers: self::CUSTOMERS));
 	}//end testAFailingContactsLookupResolvesToNothing()
+
+	/**
+	 * A fuzzy hit for another UID, or a non-record hit, is skipped; the exact UID still resolves.
+	 *
+	 * @return void
+	 */
+	public function testOnlyTheExactContactIsRead(): void {
+		$contacts = $this->createMock(IContactsManager::class);
+		$contacts->method('search')->willReturn(['junk', ['UID' => 'linde-old', 'EMAIL' => 'twin@example.org'], ['UID' => 'linde', 'EMAIL' => 'info@linde.example']]);
+
+		$this->assertSame('cm-2', (new ContactCustomerResolver(contacts: $contacts))->resolve(reference: 'contact:linde', customers: self::CUSTOMERS));
+	}//end testOnlyTheExactContactIsRead()
+
+	/**
+	 * A single matching customer without an id resolves to nothing.
+	 *
+	 * @return void
+	 */
+	public function testAMatchWithoutAnIdResolvesToNothing(): void {
+		$resolver = $this->resolver(['anon' => 'anon@example.org']);
+
+		$this->assertNull($resolver->resolve(reference: 'contact:anon', customers: [['name' => 'Anon', 'email' => 'anon@example.org']]));
+	}//end testAMatchWithoutAnIdResolvesToNothing()
 }//end class

@@ -46,6 +46,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Derives the second framework's entry and the bridge line on post.
@@ -161,7 +162,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 			return null;
 		}
 
-		return (int)round(abs((float)$value) * 100);
+		return Cents::of(amount: abs((float)$value));
 	}//end otherAmountCents()
 
 	/**
@@ -177,7 +178,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 		$total = 0;
 		foreach ($lines as $line) {
 			if ((string)($line['side'] ?? '') === 'debit') {
-				$total += (int)round(abs((float)($line['amount'] ?? 0)) * 100);
+				$total += Cents::of(amount: abs((float)($line['amount'] ?? 0)));
 			}
 		}
 
@@ -208,7 +209,7 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 				continue;
 			}
 
-			$lineCents = (int)round(abs((float)($line['amount'] ?? 0)) * 100);
+			$lineCents = Cents::of(amount: abs((float)($line['amount'] ?? 0)));
 			$cents = (int)round($lineCents * $targetCents / $fromCents);
 			$scaled[$index] = ['accountNumber' => (string)($line['accountNumber'] ?? ''), 'side' => $side, 'cents' => $cents];
 			$sums[$side] += $cents;
@@ -246,9 +247,9 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 	public static function withAdjustment(array $bridge, array $adjustment): array {
 		$adjustments = array_values((array)($bridge['adjustments'] ?? []));
 		$adjustments[] = $adjustment;
-		$cents = (int)round((float)($bridge['openingBalanceRj'] ?? 0) * 100);
+		$cents = Cents::of(amount: ($bridge['openingBalanceRj'] ?? 0));
 		foreach ($adjustments as $row) {
-			$cents += (int)round((float)((array)$row)['amount'] * 100);
+			$cents += Cents::of(amount: (float)((array)$row)['amount']);
 		}
 
 		$bridge['adjustments'] = $adjustments;

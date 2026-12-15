@@ -3,8 +3,8 @@
 /**
  * Unit tests for WbsoDocumentService.
  *
- * Covers REQ-WBSO-003 (schema), REQ-WBSO-007 (file lifecycle gate) and
- * REQ-WBSO-009 (seven-year retention boundary).
+ * The Documents list reads the administration's quotes, invoices, payment
+ * requests and payouts in the financial-documents row shape (REQ-WBSO-008).
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Service
@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-33
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -26,384 +26,192 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use InvalidArgumentException;
+use OCA\Shillinq\Service\FinancialDocumentRows;
 use OCA\Shillinq\Service\WbsoDocumentService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
-use OCP\IUser;
-use OCP\IUserSession;
-use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
-use RuntimeException;
 
 /**
- * @spec openspec/changes/bookkeeping-wbso-sno-administratie/tasks.md#task-33
+ * @spec openspec/changes/archive/2026-12-07-wbso-lists-read-the-ledger/tasks.md#task-1.2
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class WbsoDocumentServiceTest extends TestCase {
-
 	/**
-	 * Container mock.
+	 * The in-memory store: schema => rows, and the reads it served.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var object
 	 */
-	private ContainerInterface&MockObject $container;
+	private object $store;
 
 	/**
-	 * App-config mock.
+	 * Build the service over an in-memory store.
 	 *
-	 * @var IAppConfig&MockObject
-	 */
-	private IAppConfig&MockObject $appConfig;
-
-	/**
-	 * Session mock.
-	 *
-	 * @var IUserSession&MockObject
-	 */
-	private IUserSession&MockObject $session;
-
-	/**
-	 * Set up fixtures.
-	 *
-	 * @return void
-	 */
-	protected function setUp(): void {
-		parent::setUp();
-		$this->container = $this->createMock(ContainerInterface::class);
-		$this->appConfig = $this->createMock(IAppConfig::class);
-		$this->appConfig->method('getValueString')->willReturn('shillinq');
-		$this->session = $this->createMock(IUserSession::class);
-		$user = $this->createMock(IUser::class);
-		$user->method('getUID')->willReturn('bob');
-		$this->session->method('getUser')->willReturn($user);
-	}//end setUp()
-
-	/**
-	 * Build service.
-	 *
-	 * @param array<int,array<string,mixed>> $docs Docs.
+	 * @param array<string,array<int,array<string,mixed>>> $rows Per schema the rows.
 	 *
 	 * @return WbsoDocumentService
 	 */
-	private function buildService(array $docs): WbsoDocumentService {
-		$stub = new class($docs) {
+	private function service(array $rows): WbsoDocumentService {
+		$this->store = new class($rows) {
+			/**
+			 * The schema set last.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
 
 			/**
-			 * Backing.
+			 * The reads served, as "schema filters".
 			 *
-			 * @var array<int,array<string,mixed>>
+			 * @var array<int,string>
 			 */
-			public array $docs;
+			public array $reads = [];
 
 			/**
 			 * Constructor.
 			 *
-			 * @param array<int,array<string,mixed>> $docs Docs.
+			 * @param array<string,array<int,array<string,mixed>>> $rows Per schema the rows.
 			 */
-			public function __construct(array $docs) {
-				$this->docs = $docs;
+			public function __construct(public array $rows) {
 			}
 
 			/**
-			 * @param string $r Register.
+			 * Fluent.
+			 *
+			 * @param string $register Register.
 			 *
 			 * @return static
 			 */
-			public function setRegister(string $r): static {
+			public function setRegister(string $register): static {
 				return $this;
 			}
 
 			/**
-			 * @param string $s Schema.
+			 * Fluent.
+			 *
+			 * @param string $schema Schema.
 			 *
 			 * @return static
 			 */
-			public function setSchema(string $s): static {
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
 				return $this;
 			}
 
 			/**
-			 * @param array<string,mixed> $p Params.
+			 * The rows of the schema that match the filters.
+			 *
+			 * @param array<string,mixed> $query Query.
 			 *
 			 * @return array<int,array<string,mixed>>
 			 */
-			public function findAll(array $p = []): array {
-				$filters = ($p['filters'] ?? []);
-				if ($filters === []) {
-					return $this->docs;
-				}
-
-				return array_values(array_filter(
-					$this->docs,
-					static function (array $row) use ($filters): bool {
-						foreach ($filters as $k => $v) {
-							if (($row[$k] ?? null) !== $v) {
-								return false;
-							}
-						}
-						return true;
-					}
-				));
-			}
-
-			/**
-			 * Save.
-			 *
-			 * @param array<string,mixed> $object Object.
-			 *
-			 * @return array<string,mixed>
-			 */
-			public function saveObject(array $object): array {
-				if (isset($object['id']) === true) {
-					foreach ($this->docs as $i => $row) {
-						if (($row['id'] ?? null) === $object['id']) {
-							$this->docs[$i] = $object;
-							return $object;
-						}
-					}
-				}
-
-				$this->docs[] = $object;
-
-				return $object;
+			public function findAll(array $query = []): array {
+				$filters = ($query['filters'] ?? []);
+				$this->reads[] = $this->schema . ' ' . json_encode($filters);
+				return array_values(
+					array_filter(
+						($this->rows[$this->schema] ?? []),
+						static fn (array $row): bool => array_intersect_assoc($filters, $row) === $filters
+					)
+				);
 			}
 		};
 
-		$this->container->method('get')->willReturn($stub);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
 
-		return new WbsoDocumentService(
-			appConfig: $this->appConfig,
-			userSession: $this->session,
-			objectService: new DuckObjectServiceAdapter($stub),
-		);
+		return new WbsoDocumentService(appConfig: $appConfig, objectService: new DuckObjectServiceAdapter($this->store), rows: new FinancialDocumentRows());
 
-	}//end buildService()
+	}//end service()
 
 	/**
-	 * Create defaults to draft.
+	 * Documents of adm-1 in three schemas, and one of adm-2.
 	 *
-	 * @return void
+	 * @return array<string,array<int,array<string,mixed>>>
 	 */
-	public function testCreateDocumentIsDraft(): void {
-		$service = $this->buildService([]);
-		$row = $service->createDocument(
-			administrationId: 'adm-1',
-			payload: [
-				'documentType' => 'invoice',
-				'documentNumber' => 'DOC-1',
-				'documentDate' => '2026-01-15',
-			]
-		);
-
-		self::assertSame('draft', $row['status']);
-		self::assertSame('bob', $row['createdBy']);
-
-	}//end testCreateDocumentIsDraft()
-
-	/**
-	 * Filing requires fileReference.
-	 *
-	 * @return void
-	 */
-	public function testFileRejectsMissingFileReference(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'd-1',
-				'documentNumber' => 'DOC-1',
-				'documentType' => 'invoice',
-				'documentDate' => '2026-01-15',
-				'status' => 'draft',
-				'administrationId' => 'adm-1',
+	private static function documents(): array {
+		return [
+			'ARInvoice' => [
+				['id' => 'inv-1', 'invoiceNumber' => 'INV-2026-0042', 'lifecycleState' => 'sent', 'grossAmount' => 121.0, 'currency' => 'EUR', 'invoiceDate' => '2026-04-02', 'administrationId' => 'adm-1'],
+				['id' => 'cn-1', 'invoiceNumber' => 'CN-2026-0001', 'invoiceType' => 'credit-note', 'lifecycleState' => 'sent', 'grossAmount' => 21.0, 'currency' => 'EUR', 'invoiceDate' => '2026-04-03', 'administrationId' => 'adm-1'],
+				['id' => 'inv-9', 'invoiceNumber' => 'INV-OTHER', 'lifecycleState' => 'sent', 'grossAmount' => 1.0, 'currency' => 'EUR', 'invoiceDate' => '2026-04-02', 'administrationId' => 'adm-2'],
 			],
-		]);
-
-		$this->expectException(RuntimeException::class);
-		$service->fileDocument(administrationId: 'adm-1', documentId: 'd-1', approver: 'admin');
-
-	}//end testFileRejectsMissingFileReference()
-
-	/**
-	 * Successful filing flips status and captures filedAt.
-	 *
-	 * @return void
-	 */
-	public function testFileTransitionsToFiled(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'd-2',
-				'documentNumber' => 'DOC-2',
-				'documentType' => 'invoice',
-				'documentDate' => '2026-01-15',
-				'status' => 'draft',
-				'fileReference' => 'docudesk://invoices/d-2.pdf',
-				'administrationId' => 'adm-1',
+			'Quote' => [
+				['id' => 'q-1', 'quoteNumber' => 'Q-7', 'status' => 'accepted', 'acceptedAt' => '2026-02-10T09:00:00Z', 'administrationId' => 'adm-1'],
 			],
-		]);
-
-		$row = $service->fileDocument(administrationId: 'adm-1', documentId: 'd-2', approver: 'admin');
-
-		self::assertSame('filed', $row['status']);
-		self::assertNotEmpty($row['filedAt']);
-		self::assertSame('admin', $row['filedBy']);
-
-	}//end testFileTransitionsToFiled()
-
-	/**
-	 * Early archive without admin override is rejected.
-	 *
-	 * @return void
-	 */
-	public function testArchiveRequiresRetentionWindow(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'd-3',
-				'documentNumber' => 'DOC-3',
-				'documentType' => 'invoice',
-				'documentDate' => '2026-01-15',
-				'status' => 'filed',
-				'filedAt' => '2026-01-15T10:00:00+00:00',
-				'administrationId' => 'adm-1',
+			'PaymentRequest' => [
+				['id' => 'pr-1', 'paymentReference' => 'PAY-1', 'state' => 'captured', 'amount' => 35.0, 'currency' => 'EUR', 'requestedAt' => '2026-03-01', 'administrationId' => 'adm-1'],
 			],
-		]);
+		];
 
-		$this->expectException(RuntimeException::class);
-		$service->archiveDocument(administrationId: 'adm-1', documentId: 'd-3', reason: 'too early');
-
-	}//end testArchiveRequiresRetentionWindow()
+	}//end documents()
 
 	/**
-	 * Admin override bypasses the retention boundary.
+	 * The list reads every financial-document schema of the administration
+	 * and gives each in the list shape, with the invoice's page as its link.
 	 *
 	 * @return void
 	 */
-	public function testArchiveOverrideBypassesRetention(): void {
-		$service = $this->buildService([
-			[
-				'id' => 'd-4',
-				'documentNumber' => 'DOC-4',
-				'documentType' => 'invoice',
-				'documentDate' => '2026-01-15',
-				'status' => 'filed',
-				'filedAt' => '2026-01-15T10:00:00+00:00',
-				'administrationId' => 'adm-1',
-			],
-		]);
-
-		$row = $service->archiveDocument(
-			administrationId: 'adm-1',
-			documentId: 'd-4',
-			reason: 'compliance signed off',
-			allowEarly: true,
-		);
-
-		self::assertSame('archived', $row['status']);
-		self::assertNotEmpty($row['archivedAt']);
-
-	}//end testArchiveOverrideBypassesRetention()
-
-	/**
-	 * Retention math: seven years in the past returns true.
-	 *
-	 * @return void
-	 */
-	public function testRetentionElapsedAfterSevenYears(): void {
-		$service = $this->buildService([]);
-		$past = (new \DateTimeImmutable('-8 years'))->format(\DateTimeInterface::ATOM);
-
-		self::assertTrue($service->isRetentionElapsed($past));
-		self::assertFalse($service->isRetentionElapsed(date(\DateTimeInterface::ATOM)));
-
-	}//end testRetentionElapsedAfterSevenYears()
-
-	/**
-	 * getDocumentsByType filters as expected.
-	 *
-	 * @return void
-	 */
-	public function testFilterByType(): void {
-		$service = $this->buildService([
-			['documentType' => 'invoice', 'documentNumber' => 'DOC-1', 'administrationId' => 'adm-1', 'status' => 'filed', 'documentDate' => '2026-01-01'],
-			['documentType' => 'memo', 'documentNumber' => 'MEM-1', 'administrationId' => 'adm-1', 'status' => 'draft', 'documentDate' => '2026-02-01'],
-		]);
-
-		$rows = $service->getDocumentsByType(administrationId: 'adm-1', type: 'invoice');
-		self::assertCount(1, $rows);
-		self::assertSame('DOC-1', $rows[0]['documentNumber']);
-
-	}//end testFilterByType()
-
-	/**
-	 * getDocumentsByType rejects unknown types.
-	 *
-	 * @return void
-	 */
-	public function testFilterRejectsUnknownType(): void {
-		$service = $this->buildService([]);
-
-		$this->expectException(InvalidArgumentException::class);
-		$service->getDocumentsByType(administrationId: 'adm-1', type: 'unknown');
-
-	}//end testFilterRejectsUnknownType()
-
-	/**
-	 * Golden: the archived record, found by number, with an old document date standing in for filedAt.
-	 *
-	 * @return void
-	 */
-	public function testArchiveGolden(): void {
-		$service = $this->buildService([
-			['id' => 'd-9', 'documentNumber' => 'DOC-9', 'status' => 'filed', 'documentDate' => '2015-01-01', 'administrationId' => 'adm-1', 'note' => 'kept'],
-		]);
-
-		$row = $service->archiveDocument(administrationId: 'adm-1', documentId: 'DOC-9', reason: 'retention over');
-
-		self::assertSame(['id', 'documentNumber', 'status', 'documentDate', 'administrationId', 'note', 'archivedAt', 'archivalReason'], array_keys($row));
-		self::assertSame(['d-9', 'archived', 'kept', 'retention over'], [$row['id'], $row['status'], $row['note'], $row['archivalReason']]);
-		self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}[+-]\d{2}:\d{2}$/', $row['archivedAt']);
-
-	}//end testArchiveGolden()
-
-	/**
-	 * Golden: each refusal, in the order the gates run.
-	 *
-	 * @return void
-	 */
-	public function testArchiveRefusalsGolden(): void {
-		$service = $this->buildService([
-			['id' => 'd-1', 'status' => 'draft', 'filedAt' => '2010-01-01T00:00:00+00:00', 'administrationId' => 'adm-1'],
-			['id' => 'd-2', 'status' => 'filed', 'administrationId' => 'adm-1'],
-			['id' => 'd-3', 'status' => 'filed', 'filedAt' => '2010-01-01T00:00:00+00:00', 'administrationId' => 'adm-2'],
-		]);
-
-		$outcome = static function (callable $call): string {
-			try {
-				$call();
-				return 'ok';
-			} catch (\Throwable $e) {
-				return get_class($e).': '.$e->getMessage();
-			}
-		};
+	public function testTheListReadsTheFinancialDocumentsOfTheAdministration(): void {
+		$rows = $this->service(self::documents())->getDocumentsByAdministration('adm-1');
 
 		self::assertSame(
 			[
-				'InvalidArgumentException: Document not found',
-				'RuntimeException: Only filed documents can be archived',
-				'RuntimeException: Only filed documents can be archived',
-				'RuntimeException: Documents must have been filed for at least seven years before archival',
-				'InvalidArgumentException: Document not found',
-				'ok',
+				'id' => 'inv-1',
+				'documentNumber' => 'INV-2026-0042',
+				'documentType' => 'invoice',
+				'documentDate' => '2026-04-02',
+				'status' => 'sent',
+				'amount' => 121.0,
+				'currency' => 'EUR',
+				'fileReference' => '/apps/shillinq/bookkeeping/accounts-receivable/inv-1',
 			],
+			$rows[1]
+		);
+		self::assertSame(['q-1', 'inv-1', 'cn-1', 'pr-1'], array_column($rows, 'id'));
+		self::assertSame(['quote', 'invoice', 'credit-note', 'payment-request'], array_column($rows, 'documentType'));
+		self::assertSame(['', '2026-02-10', '2026-03-01'], [$rows[0]['fileReference'], $rows[0]['documentDate'], $rows[3]['documentDate']]);
+		self::assertSame(
 			[
-				$outcome(static fn () => $service->archiveDocument(administrationId: 'adm-1', documentId: 'missing', reason: 'r')),
-				$outcome(static fn () => $service->archiveDocument(administrationId: 'adm-1', documentId: 'd-1', reason: 'r')),
-				$outcome(static fn () => $service->archiveDocument(administrationId: 'adm-1', documentId: 'd-1', reason: 'r', allowEarly: true)),
-				$outcome(static fn () => $service->archiveDocument(administrationId: 'adm-1', documentId: 'd-2', reason: 'r')),
-				$outcome(static fn () => $service->archiveDocument(administrationId: 'adm-1', documentId: 'd-3', reason: 'r', allowEarly: true)),
-				$outcome(static fn () => $service->archiveDocument(administrationId: 'adm-1', documentId: 'd-2', reason: 'r', allowEarly: true)),
-			]
+				'Quote {"administrationId":"adm-1"}',
+				'ARInvoice {"administrationId":"adm-1"}',
+				'PaymentRequest {"administrationId":"adm-1"}',
+				'InboundPayable {"administrationId":"adm-1"}',
+			],
+			$this->store->reads
 		);
 
-	}//end testArchiveRefusalsGolden()
+	}//end testTheListReadsTheFinancialDocumentsOfTheAdministration()
+
+	/**
+	 * A type narrows the list; an unknown type is refused.
+	 *
+	 * @return void
+	 */
+	public function testATypeNarrowsTheList(): void {
+		$service = $this->service(self::documents());
+
+		self::assertSame(['cn-1'], array_column($service->getDocumentsByType('adm-1', 'credit-note'), 'id'));
+		self::assertSame([], $service->getDocumentsByType('adm-1', 'payout'));
+
+		$this->expectException(InvalidArgumentException::class);
+		$service->getDocumentsByType('adm-1', 'memo');
+
+	}//end testATypeNarrowsTheList()
+
+	/**
+	 * One document is found by id or number, only in its administration.
+	 *
+	 * @return void
+	 */
+	public function testOneDocumentByIdOrNumber(): void {
+		$service = $this->service(self::documents());
+
+		self::assertSame('pr-1', $service->getDocument('adm-1', 'PAY-1')['id']);
+		self::assertSame('Q-7', $service->getDocument('adm-1', 'q-1')['documentNumber']);
+		self::assertNull($service->getDocument('adm-1', 'inv-9'), 'another administration\'s document is not found');
+		self::assertNull($service->getDocument('adm-1', 'INV-OTHER'));
+
+	}//end testOneDocumentByIdOrNumber()
 }//end class

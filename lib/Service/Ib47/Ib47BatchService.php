@@ -31,6 +31,7 @@ use OCA\Shillinq\Kernel\Contracts\Ib47BatchServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * The annual IB47 batch, filled from the payments to third parties.
@@ -198,7 +199,7 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 					continue;
 				}
 
-				$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + (int)round(((float)($line['amount'] ?? 0)) * 100));
+				$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::of(amount: ($line['amount'] ?? 0)));
 			}
 		}//end foreach
 

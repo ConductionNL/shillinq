@@ -21,14 +21,12 @@ when `subjectKind = object`; `invoiceReference` SHALL be required when
 - GIVEN a `PaymentRequest` with `subjectKind = object`, a `subject` naming a case, `requestType = dwangsom` and an `amount`
 - WHEN it is saved
 - THEN OpenRegister accepts it and the existing invoice calculation does not run
-- @e2e exclude schema validation; covered by PHPUnit on the register import and the calculation guard
 
 #### Scenario: A second pending request of the same type is refused
 
 - GIVEN a `pending` `leges` request on a case
 - WHEN a second `leges` request is created on that case
 - THEN validation refuses it and names the existing request
-- @e2e exclude uniqueness invariant; covered by PHPUnit
 
 ### Requirement: Settlement of an object request books a receipt (REQ-SOPR-002)
 
@@ -45,14 +43,12 @@ app SHALL NOT book the receipt itself (ADR-107).
 - GIVEN `paymentRevenueAccounts` maps `dwangsom` to account 8400 and a `pending` dwangsom request
 - WHEN the signed webhook reports the payment captured
 - THEN the request is `captured` and one `GLTransaction` exists with a line on 8400 for the amount and the case in its memo
-- @e2e exclude webhook and ledger posting; covered by PHPUnit on the reconciliation branch with a signed fixture
 
 #### Scenario: An unmapped type does not book
 
 - GIVEN no mapping for `deposit`
 - WHEN a deposit request is captured
 - THEN the request is `captured_unapplied`, the reason names `deposit`, and no `GLTransaction` exists
-- @e2e exclude covered by the same PHPUnit suite
 
 ### Requirement: Requests are a data-provider leaf with append (REQ-SOPR-003)
 
@@ -77,7 +73,6 @@ decision 2).
 - GIVEN a user whose groups are not mapped to `payment.request`
 - WHEN that user calls `create`
 - THEN the provider answers 403 and no request exists
-- @e2e exclude authorization guard; covered by PHPUnit on `PaymentRequestLeafProvider::create()`
 
 ### Requirement: A panel shows and acts on the requests (REQ-SOPR-004)
 
@@ -116,7 +111,6 @@ to another master SHALL be unreachable, as REQ-SPC-021 requires.
 - GIVEN a `pending` leges request whose debtor is the logged-in portal subject's master
 - WHEN the subject activates pay
 - THEN a checkout URL is returned for exactly the request's amount and the request moves to `authorized` on the provider's callback
-- @e2e exclude needs a live provider round trip; the amount derivation is covered by PHPUnit on the initiation endpoint with an object request fixture
 
 ### Requirement: REQ-SOPR-009: The requester of a leaf payment request SHALL be kept
 
@@ -129,7 +123,6 @@ writes SHALL be a declared PaymentRequest property.
 - GIVEN a mapped caller raising a request on a host object
 - WHEN the leaf builds the request
 - THEN `requestedBy` is the caller and every key is declared on PaymentRequest
-- @e2e exclude leaf provider; covered by `PaymentRequestLeafProviderTest::testEveryWrittenKeyIsADeclaredPaymentRequestProperty`
 
 ### Requirement: A granted app raises a request without a user (REQ-SOPR-010)
 
@@ -157,14 +150,12 @@ as REQ-SOPR-003 has it: no payload key SHALL make it act for an app.
 - GIVEN `paymentActionApps` names only dossiq for `payment.request`
 - WHEN larpinq calls `createAsApp('larpinq', ...)`
 - THEN the leaf answers 403 and no request exists
-- @e2e exclude authorization guard; covered by PHPUnit on `PaymentRequestLeafProvider::createAsApp()`
 
 #### Scenario: A request cannot claim an app
 
 - GIVEN larpinq carries the grant
 - WHEN an anonymous caller posts to the leaf's create route with `callerApp: larpinq` in the body
 - THEN the leaf answers 403 and no request exists
-- @e2e exclude authorization guard; covered by PHPUnit on `PaymentRequestLeafProvider::create()`
 
 ### Requirement: A fee rule has a name and a calculation
 
@@ -271,3 +262,79 @@ The payment leaf SHALL offer `listAsApp(appId, register, schema, objectId)` for 
 - **GIVEN** larpinq is not granted `payment.request`
 - **WHEN** larpinq calls `listAsApp`
 - **THEN** it is refused with a 403 and nothing is read
+
+### Requirement: A fee schedule per type value (REQ-SOPR-006)
+
+Shillinq SHALL declare a `feeSchedule` schema with `targetApp`,
+`register`, `schema`, `typeProperty`, `typeValue`, `productRef`, `amount`,
+`currency`, `revenueAccount`, `payAtIntake` (enum `required`, `optional`,
+`later`), `validFrom` and `validTo`. When `productRef` is set the amount
+SHALL be read from the pipelinq product (ADR-107). At most one schedule
+SHALL be valid per tuple on a given day.
+
+#### Scenario: Two overlapping schedules for one type are refused
+
+- GIVEN a schedule for `dossiq/case` `caseType = bouwvergunning` valid all of 2026
+- WHEN a second one for the same tuple valid from 2026-06-01 is saved
+- THEN validation refuses it and names the overlapping schedule
+
+### Requirement: The fee schedule page shows the revenue account's task field (REQ-SOPR-011)
+
+Decided by Ruben on 9 Oct (Q-shillinq-2). `Account` SHALL carry an
+optional `taskField`: the BBV task field (taakveld, for example `8.3`)
+the account books to. When a fee schedule is saved, shillinq SHALL copy
+the task field of its `revenueAccount` into the schedule's read-only
+`revenueTaskField`, and the fee schedule page SHALL show it as a column.
+An account without a task field, or a schedule without a revenue account,
+leaves the column empty; nothing is guessed. The IV3 generator SHALL read
+the same `Account.taskField` when a ledger line carries none.
+
+#### Scenario: A schedule shows where its leges land
+
+- GIVEN account 8300 with task field 8.3
+- WHEN a fee schedule with revenue account 8300 is saved
+- THEN the schedule's task field reads 8.3 on the fee schedule page
+
+#### Scenario: An account without a task field leaves the column empty
+
+- GIVEN account 8300 without a task field
+- WHEN a fee schedule with revenue account 8300 is saved
+- THEN the schedule's task field is empty
+
+### Requirement: The journey raises the request and renders the checkout (REQ-SOPR-007)
+
+A journey step of kind `payment` with provider `shillinq` SHALL, after the
+object is written, resolve the schedule for the object's type value and
+date, append one `leges` request on the object through
+`shillinq-payment-requests`, and render the checkout of
+`portal-payment-initiation`. `required` SHALL block completion until the
+request is `authorized`; `optional` and `later` SHALL complete with the
+request `pending` and the link in the receipt. No schedule SHALL complete
+the step with `noFee` and no request. A resumed run SHALL reuse its
+request.
+
+#### Scenario: A citizen pays leges at the end of the application
+
+- GIVEN a schedule of 245.00 EUR with `payAtIntake = required` for `bouwvergunning` and a journey with a `payment` step after the write
+- WHEN the citizen reaches the step
+- THEN one `pending` leges request of 245.00 exists on the new case, the checkout renders, and the journey completes only after the provider reports `authorized`
+
+#### Scenario: A type without a fee skips the step
+
+- GIVEN no schedule for `melding`
+- WHEN a `melding` journey reaches the payment step
+- THEN the step completes with `noFee` and no request exists
+
+### Requirement: The desk sees the fee and raises it in one click (REQ-SOPR-008)
+
+`shillinq-payment-requests`'s `list` on a type object SHALL include the
+valid schedule as `fee`. The panel on a created object of that type SHALL
+offer "Raise leges request" with the amount, which appends the request
+through `create` as the calling user.
+
+#### Scenario: A clerk raises leges after a desk intake
+
+- GIVEN a case of type `bouwvergunning` created at the desk and a valid schedule
+- WHEN the clerk activates "Raise leges request" in the panel
+- THEN one `pending` leges request of the schedule's amount exists on the case and the panel shows its link
+- e2e: `tests/e2e/payment-request-panel.spec.ts`

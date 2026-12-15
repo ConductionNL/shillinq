@@ -185,10 +185,9 @@ async function restoreCiSeedBaseline(baseURL: string): Promise<void> {
 			data: {},
 		})
 		// Same decision ci-seed.sh records: no example data, step dealt with.
-		await ctx.post(
-			'/index.php/apps/shillinq/api/setup/action/skip-demo-data',
-			{ data: {} },
-		)
+		await ctx.post('/index.php/apps/shillinq/api/setup/action/skip-demo-data', {
+			data: {},
+		})
 		const status = await ctx.get('/index.php/apps/shillinq/api/setup/status')
 		const body = await status.json().catch(() => ({}))
 		if (body?.completed !== true) {
@@ -259,7 +258,9 @@ test.describe('Setup wizard — English source text (REQ-SWE-005)', () => {
 		await restoreCiSeedBaseline(resolveBaseURL())
 	})
 
-	test('the wizard gates the shell and walks all 8 steps in English @e2e REQ-SWE-001 REQ-SWE-005', async ({
+	// @e2e setup-wizard-english::every-wizard-step-renders-english-source-text
+	// @e2e setup-wizard-english::the-wizard-shows-english-copy-on-a-genuinely-first-run-instance
+	test('the wizard gates the shell and walks all 8 steps in English (REQ-SWE-001, REQ-SWE-005)', async ({
 		page,
 	}) => {
 		// `playwright.config.ts`'s suite-wide per-test `timeout` is 60_000ms,
@@ -422,7 +423,9 @@ test.describe('Setup wizard — English source text (REQ-SWE-005)', () => {
 		await clickContinue(dialog)
 
 		// ── Step 7: done (summary) ────────────────────────────────────────
-		await expect(dialog.getByRole('heading', { name: 'Done', exact: true })).toBeVisible()
+		await expect(
+			dialog.getByRole('heading', { name: 'Done', exact: true }),
+		).toBeVisible()
 		await expect(
 			dialog.getByText(
 				'Review your choices below and complete the installation.',
@@ -615,11 +618,15 @@ async function selectOption(page: Page, label: string): Promise<void> {
 async function waitForActionComplete(
 	scope: ReturnType<Page['getByRole']>,
 ): Promise<void> {
-	await expect(scope.getByRole('button', { name: /run again/i }).first()).toBeEnabled({
+	await expect(
+		scope.getByRole('button', { name: /run again/i }).first(),
+	).toBeEnabled({
 		timeout: 120_000,
 	})
 	await expect(
-		scope.locator('.cn-wizard-dialog__step-body .notecard--error, .cn-wizard-dialog__step-body [class*="error"]'),
+		scope.locator(
+			'.cn-wizard-dialog__step-body .notecard--error, .cn-wizard-dialog__step-body [class*="error"]',
+		),
 		'the run-action step must not end with an error note',
 	).toHaveCount(0)
 }

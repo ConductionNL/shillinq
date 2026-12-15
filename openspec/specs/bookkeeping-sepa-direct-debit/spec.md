@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping sepa direct debit in
 
 ## Requirements
 
-@e2e exclude unbuilt UI: SEPA direct debit pages not yet implemented
 
 ### REQ-SDD-001: Mandate registration with scheme rules enforced
 

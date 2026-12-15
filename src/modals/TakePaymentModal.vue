@@ -16,7 +16,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Take payment now')"
 		size="normal"
@@ -32,7 +32,9 @@
 				}}
 			</p>
 
-			<p v-else-if="result.mode === 'device'" data-testid="take-payment-on-device">
+			<p
+				v-else-if="result.mode === 'device'"
+				data-testid="take-payment-on-device">
 				{{
 					t(
 						'shillinq',
@@ -55,7 +57,7 @@
 					class="tpm__qr"
 					:src="qrImage"
 					:alt="t('shillinq', 'QR code of the payment page')"
-					data-testid="take-payment-qr">
+					data-testid="take-payment-qr" />
 				<a
 					:href="result.checkoutUrl"
 					target="_blank"
@@ -86,21 +88,26 @@
 				{{ t('shillinq', 'Take payment') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog } from '@nextcloud/vue'
-import { checkoutQrImage, refusalMessage, takePayment } from '../utils/pointOfSaleApi.js'
+import { NcButton } from '@nextcloud/vue'
+import {
+	checkoutQrImage,
+	refusalMessage,
+	takePayment,
+} from '../utils/pointOfSaleApi.js'
 
 export default {
 	name: 'TakePaymentModal',
 
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {

@@ -65,6 +65,13 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 	private array $accessible = ['adm-prov-zh'];
 
 	/**
+	 * Whether the faked fiscal-year resolver finds no active window.
+	 *
+	 * @var boolean
+	 */
+	private bool $windowless = false;
+
+	/**
 	 * Build the subject over a seeded in-memory OpenRegister.
 	 *
 	 * @param array<string,array<int,array<string,mixed>>> $rows Schema slug => rows.
@@ -81,13 +88,13 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 			->willReturnCallback(fn (): array => $this->accessible);
 
 		$fiscalYearContext = $this->createMock(FiscalYearContextService::class);
-		$fiscalYearContext->method('resolveActiveWindow')->willReturn(
-			[
+		$fiscalYearContext->method('resolveActiveWindow')->willReturnCallback(
+			fn (string $administrationId): ?array => ($this->windowless === true ? null : [
 				'fiscalYear' => $fiscalYear,
 				'startDate' => sprintf('%d-01-01', $fiscalYear),
 				'endDate' => sprintf('%d-12-31', $fiscalYear),
 				'administrationId' => 'adm-prov-zh',
-			]
+			])
 		);
 
 		return new BbvProgrammeBudgetService(
@@ -641,4 +648,69 @@ final class BbvProgrammeBudgetServiceTest extends TestCase {
 		$expected = json_decode((string) file_get_contents($golden), true, 512, JSON_THROW_ON_ERROR);
 		$this->assertSame(json_encode($expected, JSON_PRESERVE_ZERO_FRACTION), json_encode($cases + ['facets' => $facets], JSON_PRESERVE_ZERO_FRACTION));
 	}//end testEnvelopesMatchGolden()
+
+	/**
+	 * No accessible administration yields empty facets, and an account
+	 * without a type or number is left out of the account-type facet.
+	 *
+	 * @return void
+	 */
+	public function testFacetsAreEmptyWithoutAccessAndSkipIncompleteAccounts(): void {
+		$rows = $this->seed();
+		$rows['Account'][] = ['accountNumber' => '9999', 'accountType' => '', 'administrationId' => 'adm-prov-zh'];
+		$rows['Account'][] = ['accountNumber' => '', 'accountType' => 'revenue', 'administrationId' => 'adm-prov-zh'];
+		$facets = $this->subject($rows)->glLineFacets();
+		$this->assertSame(['assets', 'expenses'], array_values(array_unique(array_column($facets['accountTypes'], 'value'))));
+
+		$this->accessible = [];
+		$this->assertSame(
+			['accountTypes' => [], 'programmes' => [], 'assignmentStatuses' => []],
+			$this->subject($this->seed())->glLineFacets()
+		);
+	}//end testFacetsAreEmptyWithoutAccessAndSkipIncompleteAccounts()
+
+	/**
+	 * Without any active fiscal-year window there is no window, and an
+	 * unparseable date is not shifted.
+	 *
+	 * @return void
+	 */
+	public function testNoActiveWindowAndUnparseableDatesAreLeftAlone(): void {
+		$this->windowless = true;
+		$service = $this->subject($this->seed());
+
+		$resolve = new \ReflectionMethod($service, 'resolveWindow');
+		$this->assertNull($resolve->invoke($service, ['adm-prov-zh', 'adm-other'], 2025));
+
+		$shift = new \ReflectionMethod($service, 'shiftYear');
+		$this->assertSame('31-12-2026', $shift->invoke($service, '31-12-2026', -1));
+		$this->assertSame('2025-04-01', $shift->invoke($service, '2026-04-01', -1));
+	}//end testNoActiveWindowAndUnparseableDatesAreLeftAlone()
+
+	/**
+	 * Budgets without a programme are left out of the per-programme totals,
+	 * and a programme's budgets add up.
+	 *
+	 * @return void
+	 */
+	public function testBudgetsWithoutAProgrammeAreLeftOut(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$reader = new BbvProgrammeBudgetReader(
+			appConfig: $appConfig,
+			logger: new NullLogger(),
+			objectService: new InMemoryObjectServiceStub([]),
+		);
+
+		$totals = $reader->budgetByProgramme(
+			[
+				['programmeStructure' => '', 'totalAmount' => 999.0],
+				['totalAmount' => 5.0],
+				['programmeStructure' => 'P-MOB', 'totalAmount' => 100.0],
+				['programmeStructure' => 'P-MOB', 'totalAmount' => 50.5],
+			]
+		);
+
+		self::assertSame(['P-MOB' => 150.5], $totals);
+	}//end testBudgetsWithoutAProgrammeAreLeftOut()
 }//end class

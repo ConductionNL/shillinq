@@ -22,6 +22,8 @@
  *
  * Every refusal is written on the event, never thrown, so the asking app can
  * record why no invoice exists. Nothing is written before every check passed.
+ * A line with a negative unit price or quantity is a credit line (a refund)
+ * on the same invoice; a month whose lines add up below zero is refused.
  *
  * @category Service
  * @package  OCA\Shillinq\Service
@@ -47,6 +49,7 @@ use OCA\Shillinq\Request\InvoiceGenerationRequest;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use Psr\Log\LoggerInterface;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Drafts the invoice an BillablePeriodClosedEvent asks for, or refuses it.
@@ -188,7 +191,7 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 	 *
 	 * @return array<int, array{description:string, quantity:float, unitPriceCents:int}>
 	 *
-	 * @throws InvalidArgumentException When there is no line or a line cannot be priced.
+	 * @throws InvalidArgumentException When there is no line, a line cannot be priced or the lines add up below zero.
 	 */
 	private function normaliseLines(array $lines): array {
 		if ($lines === []) {
@@ -196,8 +199,19 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 		}
 
 		$normalised = [];
+		$totalCents = 0.0;
 		foreach ($lines as $index => $line) {
-			$normalised[] = $this->normaliseLine(index: $index, line: $line);
+			$read        = $this->normaliseLine(index: $index, line: $line);
+			$totalCents += ($read['quantity'] * $read['unitPriceCents']);
+			$normalised[] = $read;
+		}
+
+		// A line with a negative unit price is a credit line (a refund) on the
+		// same invoice; the month as a whole may not fall below zero.
+		if ($totalCents < 0.0) {
+			throw new InvalidArgumentException(
+				sprintf('The lines add up to %.2f EUR, below zero; shillinq drafts no negative invoice for a month.', ($totalCents / 100))
+			);
 		}
 
 		return $normalised;
@@ -221,16 +235,26 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 			$description = 'usage';
 		}
 
+		// A credit may arrive as a negative quantity or as a negative price; it
+		// is stored one way: a positive quantity at a negative unit price.
+		$quantity  = (float)$line['quantity'];
+		$unitPrice = (float)$line['unitPrice'];
+		if ($quantity < 0.0) {
+			$quantity  = -$quantity;
+			$unitPrice = -$unitPrice;
+		}
+
 		return [
 			'description'    => $description,
-			'quantity'       => (float)$line['quantity'],
-			'unitPriceCents' => (int)round(((float)$line['unitPrice']) * 100),
+			'quantity'       => $quantity,
+			'unitPriceCents' => Cents::of(amount: $unitPrice),
 		];
 	}//end normaliseLine()
 
 	/**
-	 * Refuse a line without a readable positive quantity and unit price, or
-	 * in another currency than EUR.
+	 * Refuse a line without a readable, non-zero quantity and a readable unit
+	 * price, or in another currency than EUR. A negative quantity or a negative
+	 * unit price is a credit line and is read like any other.
 	 *
 	 * @param int                  $index The line's position (0-based).
 	 * @param array<string, mixed> $line  The event's line.
@@ -243,7 +267,7 @@ class BillablePeriodInvoiceService implements BillablePeriodInvoiceServiceInterf
 		$quantity  = ($line['quantity'] ?? null);
 		$unitPrice = ($line['unitPrice'] ?? null);
 		$currency  = strtoupper((string)($line['currency'] ?? self::CURRENCY));
-		if (is_numeric($quantity) === false || is_numeric($unitPrice) === false || (float)$quantity <= 0.0) {
+		if (is_numeric($quantity) === false || is_numeric($unitPrice) === false || (float)$quantity === 0.0) {
 			throw new InvalidArgumentException(sprintf('Line %d has no readable quantity or unit price.', ($index + 1)));
 		}
 

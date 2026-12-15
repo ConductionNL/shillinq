@@ -905,4 +905,26 @@ class BbvComplianceGuardTest extends TestCase {
 			}//end findAll()
 		};
 	}//end buildBudgetStub()
+
+	/**
+	 * A non-BBV administration passes the meerjarenraming and MVA activation
+	 * checks unconditionally, whatever the record says.
+	 *
+	 * @return void
+	 */
+	public function testNonBbvTenantPassesMeerjarenramingAndMvaChecks(): void {
+		$this->container->expects(self::never())->method('get');
+
+		self::assertTrue(
+			$this->guard->requireMeerjarenramingSluitend(
+				['administrationType' => 'commercial', 'meerjarenraming' => [['jaar' => 2027, 'saldo' => -500000]]]
+			)
+		);
+		self::assertTrue(
+			$this->guard->requireMvaActivation(
+				['bbvCompliance' => false, 'aanschafwaarde' => 9_000_000, 'activeringsStatus' => 'niet-geactiveerd']
+			)
+		);
+
+	}//end testNonBbvTenantPassesMeerjarenramingAndMvaChecks()
 }//end class

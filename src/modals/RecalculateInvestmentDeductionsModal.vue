@@ -18,7 +18,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Recalculate investment deductions')"
 		size="normal"
 		data-testid="recalculate-investment-deductions-modal"
@@ -46,12 +46,20 @@
 						t(
 							'shillinq',
 							'Year {year}. Claims calculated: {claims}. Kept from a tax return: {kept}.',
-							{ year: result.year, claims: result.claims, kept: result.kept },
+							{
+								year: result.year,
+								claims: result.claims,
+								kept: result.kept,
+							},
 						)
 					}}
 				</p>
 				<table class="rid__totals" data-testid="recalculate-totals">
-					<caption>{{ t('shillinq', 'Total per scheme') }}</caption>
+					<caption>
+						{{
+							t('shillinq', 'Total per scheme')
+						}}
+					</caption>
 					<tbody>
 						<tr v-for="row in totals" :key="row.scheme">
 							<th scope="row">
@@ -85,12 +93,13 @@
 				{{ t('shillinq', 'Recalculate') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import {
 	defaultYear,
 	recalculateErrorText,
@@ -101,7 +110,7 @@ import {
 export default {
 	name: 'RecalculateInvestmentDeductionsModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	emits: ['close'],
 

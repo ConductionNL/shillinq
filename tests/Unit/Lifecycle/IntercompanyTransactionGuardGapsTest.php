@@ -37,6 +37,8 @@ use RuntimeException;
  * arm's-length warning in IntercompanyTransactionGuard.
  *
  * @covers \OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class IntercompanyTransactionGuardGapsTest extends TestCase {
 

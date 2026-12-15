@@ -197,4 +197,26 @@ final class WebshopVatRouteTest extends TestCase {
 	public function testARateKeyDropsTrailingZeros(): void {
 		self::assertSame(['21', '9', '0', '5.5'], [WebshopVatRoute::rateKey(rate: 21.0), WebshopVatRoute::rateKey(rate: 9.00), WebshopVatRoute::rateKey(rate: 0.0), WebshopVatRoute::rateKey(rate: 5.50)]);
 	}//end testARateKeyDropsTrailingZeros()
-}//end class
+
+	/**
+	 * A route the router cannot place in OSS or ICP (here: the router deems the
+	 * country domestic) refuses the order instead of guessing a VAT route.
+	 *
+	 * @return void
+	 */
+	public function testAnUndeterminedRouteIsRefused(): void {
+		$routerStates = $this->createMock(OssRateResolver::class);
+		$routerStates->method('isOssDestination')->willReturn(false);
+		$rates = $this->createMock(OssRateResolverInterface::class);
+		$rates->method('isOssDestination')->willReturn(true);
+		$rates->expects(self::never())->method('resolve');
+
+		$route = (new WebshopVatRoute(router: new OssInvoiceRouter(rateResolver: $routerStates), rates: $rates, vies: $this->vies))
+			->routeFor(order: self::order(buyer: ['type' => 'consumer', 'countryCode' => 'DE']), invoiceDate: '2026-05-31', adminId: 'adm-1');
+
+		self::assertSame(
+			['route' => 'refused', 'country' => 'DE', 'rates' => [], 'ossContext' => null, 'mention' => null, 'refusal' => 'The VAT route of a sale to DE could not be determined.'],
+			$route
+		);
+	}//end testAnUndeterminedRouteIsRefused()
+}

@@ -33,6 +33,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Service\PublicSector\TaskFieldRealisation
  * @uses   \OCA\Shillinq\Service\LedgerActuals
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class TaskFieldRealisationTest extends TestCase {
 

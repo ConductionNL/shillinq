@@ -438,4 +438,63 @@ class WidgetAuthServiceTest extends TestCase {
 
 	}//end testRevokeApiKeyPersistsTheRevokedStatus()
 
+	/**
+	 * A failed save of the allowed origins is reported, not swallowed as success.
+	 *
+	 * @return void
+	 */
+	public function testUpdateAllowedOriginsReportsAFailedSave(): void {
+		$objectService = new class {
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true): array {
+				return [['id' => 'key-uuid-1', 'businessId' => 'salon-001', 'status' => 'active']];
+			}
+
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions()): array {
+				throw new \RuntimeException('write refused');
+			}
+		};
+		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->settings->method('getRegisterSlug')->willReturn('shillinq');
+		$this->container->method('get')->willReturn($objectService);
+
+		$result = $this->service->updateAllowedOrigins(businessId: 'salon-001', origins: ['https://salon.example'], actor: 'admin');
+
+		self::assertSame(['success' => false, 'message' => 'Failed to persist the allowed origins.'], $result);
+	}//end testUpdateAllowedOriginsReportsAFailedSave()
+
+	/**
+	 * A failing key lookup leaves the key owner unknown and logs why.
+	 *
+	 * @return void
+	 */
+	public function testActiveKeyOwnerIsNullWhenTheLookupFails(): void {
+		$objectService = new class {
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true): array {
+				throw new \RuntimeException('db gone');
+			}
+		};
+		$this->settings->method('isOpenRegisterAvailable')->willReturn(true);
+		$this->settings->method('getRegisterSlug')->willReturn('shillinq');
+		$this->container->method('get')->willReturn($objectService);
+		$this->logger->expects($this->once())->method('error')
+			->with('Shillinq widget auth: key owner lookup failed', ['exception' => 'db gone']);
+
+		self::assertNull($this->service->activeKeyOwner(administrationId: 'adm-1'));
+	}//end testActiveKeyOwnerIsNullWhenTheLookupFails()
 }//end class

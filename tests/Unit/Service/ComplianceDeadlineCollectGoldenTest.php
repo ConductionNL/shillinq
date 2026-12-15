@@ -48,6 +48,9 @@ use Stringable;
  * @covers \OCA\Shillinq\Service\ComplianceDeadlineCalendarService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Service\DeadlineCalendarEvents
+ * @uses \OCA\Shillinq\Service\FilingPeriodRow
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class ComplianceDeadlineCollectGoldenTest extends TestCase {
 

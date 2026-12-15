@@ -190,4 +190,26 @@ class OssRateResolverTest extends TestCase {
 		);
 
 	}//end testResolveNormalisesRowsAndQueriesExactly()
+	/**
+	 * Plain array rows from findAll() pass through asArray() unchanged.
+	 *
+	 * @return void
+	 */
+	public function testResolveAcceptsPlainArrayRows(): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnSelf();
+		$store->method('findAll')->willReturn([
+			['id' => 'be-red', 'validFrom' => '2024-01-01', 'ratePercentage' => '6'],
+		]);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$resolver = new OssRateResolver($config, objectService: $store);
+
+		self::assertSame(
+			['appliedVatRate' => 6.0, 'appliedRateCategory' => 'reduced', 'tedbRateVersion' => 'be-red'],
+			$resolver->resolve('BE', 'reduced', '2025-01-01')
+		);
+
+	}//end testResolveAcceptsPlainArrayRows()
 }//end class

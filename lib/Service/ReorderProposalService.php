@@ -35,6 +35,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -296,7 +297,7 @@ class ReorderProposalService {
 		string $createdAt,
 		string $notes,
 	): array {
-		$unitCents  = (int)round(($unitPrice * 100), 0, PHP_ROUND_HALF_UP);
+		$unitCents  = Cents::of(amount: $unitPrice);
 		$totalCents = (int)round(($unitCents * $quantity), 0, PHP_ROUND_HALF_UP);
 
 		return [

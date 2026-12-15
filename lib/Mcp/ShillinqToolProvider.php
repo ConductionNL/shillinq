@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -40,7 +40,7 @@ use OCA\OpenRegister\Mcp\IMcpToolProvider;
  * `dossier` resolves to `external` and the read would need a grant. The
  * descriptors are advisory: the gate and the service decide.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 class ShillinqToolProvider implements IMcpToolProvider {
 
@@ -99,7 +99,7 @@ class ShillinqToolProvider implements IMcpToolProvider {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function getAppId(): string {
 		return self::APP_ID;
@@ -110,7 +110,7 @@ class ShillinqToolProvider implements IMcpToolProvider {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function getTools(): array {
 		return self::tools();
@@ -121,7 +121,7 @@ class ShillinqToolProvider implements IMcpToolProvider {
 	 *
 	 * @return list<array<string, mixed>>
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private static function tools(): array {
 		if (self::$tools === null) {
@@ -140,7 +140,7 @@ class ShillinqToolProvider implements IMcpToolProvider {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function invokeTool(string $toolId, array $arguments): array {
 		$result = $this->run(toolId: $toolId, arguments: $arguments);

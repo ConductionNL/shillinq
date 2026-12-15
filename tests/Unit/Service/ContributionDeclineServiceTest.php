@@ -296,12 +296,14 @@ final class ContributionDeclineServiceTest extends TestCase {
 		$this->os->data['shillinq']['ARInvoice']['inv-foreign'] = $this->invoice(['customerId' => self::OTHER]);
 		$this->os->data['shillinq']['ARInvoice']['inv-paid'] = $this->invoice(['lifecycleState' => 'paid']);
 		$this->os->data['shillinq']['ARInvoice']['inv-plain'] = ['customerId' => self::CUSTOMER, 'lifecycleState' => 'issued'];
+		$this->os->data['shillinq']['ARInvoice']['inv-empty'] = [];
 
 		$cases = [
 			['inv-compulsory', $this->claims()],
 			['inv-foreign', $this->claims()],
 			['inv-paid', $this->claims()],
 			['inv-plain', $this->claims()],
+			['inv-empty', $this->claims()],
 			['inv-missing', $this->claims()],
 			['https://attacker.example/x', $this->claims()],
 			['../' . self::INVOICE, $this->claims()],
@@ -355,4 +357,21 @@ final class ContributionDeclineServiceTest extends TestCase {
 		$service = new ContributionDeclineService(container: $container, logger: new NullLogger());
 		self::assertSame(ContributionDeclineService::DOWNSTREAM_ERROR, $service->decline(claims: $this->claims(), target: self::INVOICE));
 	}//end testAnOutageIsADownstreamError()
+
+	/**
+	 * A pending request row without an id cannot be voided and is skipped; the rest still are.
+	 *
+	 * @return void
+	 */
+	public function testAPendingRequestWithoutAnIdIsSkipped(): void {
+		$this->os->data['shillinq']['PaymentRequest']['pr-anon'] = ['invoiceReference' => self::INVOICE, 'state' => 'pending', 'id' => ''];
+
+		$result = $this->service()->decline(claims: $this->claims(), target: self::INVOICE);
+
+		self::assertSame(ContributionDeclineService::DECLINED, $result);
+		self::assertSame('voided', $this->os->data['shillinq']['PaymentRequest']['pr-pending']['state']);
+		self::assertSame('pending', $this->os->data['shillinq']['PaymentRequest']['pr-anon']['state']);
+		self::assertSame(['ARInvoice', 'PaymentRequest'], array_column($this->os->saved, 'schema'));
+		self::assertSame([self::INVOICE, 'pr-pending'], array_column($this->os->saved, 'uuid'));
+	}//end testAPendingRequestWithoutAnIdIsSkipped()
 }//end class

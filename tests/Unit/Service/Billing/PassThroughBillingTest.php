@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Billing;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Billing\PassThroughBilling;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\PassThroughMarkupResolver;
@@ -230,6 +231,51 @@ final class PassThroughBillingTest extends TestCase {
 	}//end testAClaimBilledInTwoInvoicesIsMarkedInvoicedAfterTheSecond()
 
 	/**
+	 * A posted invoice of another administration never counts as billing an
+	 * item, even when the store hands it back despite the administration
+	 * filter: its item ids stay out of the billed set and the claim stays open.
+	 *
+	 * @return void
+	 */
+	public function testAnotherAdministrationsPostedInvoiceDoesNotCloseTheClaim(): void {
+		$this->store = new class (data: [
+			'ExpenseClaimEntry' => [
+				['id' => 'c-1', 'administrationId' => 'adm-1', 'state' => 'posted', 'receiptIds' => ['r-train', 'r-parking']],
+			],
+			'Receipt' => [
+				['id' => 'r-train', 'administrationId' => 'adm-1', 'claimId' => 'c-1', 'settlementMode' => 'pass-through'],
+				['id' => 'r-parking', 'administrationId' => 'adm-1', 'claimId' => 'c-1', 'settlementMode' => 'pass-through'],
+			],
+			'BillableInvoice' => [
+				['id' => 'inv-x', 'administrationId' => 'adm-2', 'status' => 'posted',
+					'expenseItemRefs' => [['schema' => 'Receipt', 'id' => 'r-train', 'claimId' => 'c-1']]],
+			],
+		]) extends InMemoryObjectServiceStub {
+			/**
+			 * A store that ignores the administration filter.
+			 *
+			 * @param array<string,mixed> $config        The query.
+			 * @param bool                $_rbac         Unused.
+			 * @param bool                $_multitenancy Unused.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				unset($config['filters']['administrationId']);
+				return parent::findAll(config: $config, _rbac: $_rbac, _multitenancy: $_multitenancy);
+			}
+		};
+		$this->transitions->expects(self::never())->method('run');
+
+		$marked = $this->billing()->markBilledClaims(
+			invoice: ['id' => 'inv-2', 'administrationId' => 'adm-1', 'status' => 'posted',
+				'expenseItemRefs' => [['schema' => 'Receipt', 'id' => 'r-parking', 'claimId' => 'c-1']]]
+		);
+
+		self::assertSame([], $marked);
+	}//end testAnotherAdministrationsPostedInvoiceDoesNotCloseTheClaim()
+
+	/**
 	 * A draft invoice holding the other item does not count as billed.
 	 *
 	 * @return void
@@ -272,4 +318,71 @@ final class PassThroughBillingTest extends TestCase {
 		self::assertSame([], $unposted);
 		self::assertSame([], $refused);
 	}//end testAnUnpostedClaimIsLeftAndARefusalIsLogged()
+
+	/**
+	 * An unlocked item without a category takes its source's category, and the rules of its own year.
+	 *
+	 * @return void
+	 */
+	public function testAnUnlockedItemTakesItsSourceCategoryAndYear(): void {
+		$this->store->saveObject(
+			object: ['id' => 'm-1', 'administrationId' => 'adm-1', 'claimId' => 'c-1', 'settlementMode' => 'pass-through', 'linkedCustomerId' => 'anker',
+				'description' => 'Kilometers Zwolle', 'totalAmount' => 30.00, 'journeyDate' => '2026-09-01'],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'MileageEntry'))
+		);
+		$this->store->saveObject(
+			object: ['id' => 'rule-mileage', 'administrationId' => 'adm-1', 'effectiveFromYear' => ['lte' => 2026], 'targetCustomerId' => 'anker',
+				'targetCategory' => 'travel', 'markupType' => 'percentage', 'markupValue' => 0.20],
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'PassThroughMarkupRule'))
+		);
+		$this->store->saved = [];
+
+		$rows = $this->billing()->expenseRows(
+			refs: [['schema' => 'MileageEntry', 'id' => 'm-1', 'disbursement' => false]],
+			administrationId: 'adm-1',
+			customerId: 'anker'
+		);
+
+		self::assertSame(3000, $rows[0]['costAmountCents']);
+		self::assertSame('rule-mileage', $rows[0]['recharge']['markupRuleId']);
+		self::assertSame(600, $rows[0]['recharge']['markupAmountCents']);
+		self::assertSame('MileageEntry', $this->store->saved[0]['schema']);
+	}//end testAnUnlockedItemTakesItsSourceCategoryAndYear()
+
+	/**
+	 * An invoice without claims, or without an administration, marks nothing.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsMarkedWithoutClaimsOrAdministration(): void {
+		$this->transitions->expects(self::never())->method('run');
+
+		self::assertSame([], $this->billing()->markBilledClaims(invoice: ['id' => 'inv-5', 'administrationId' => 'adm-1', 'expenseItemRefs' => []]));
+		self::assertSame([], $this->billing()->markBilledClaims(
+			invoice: ['id' => 'inv-6', 'expenseItemRefs' => [['schema' => 'Receipt', 'id' => 'r-train', 'claimId' => 'c-1']]]
+		));
+	}//end testNothingIsMarkedWithoutClaimsOrAdministration()
+
+	/**
+	 * An unreachable register bills nothing and marks nothing, without throwing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableRegisterBillsAndMarksNothing(): void {
+		$broken = $this->createMock(ObjectServiceInterface::class);
+		$broken->method('setRegister')->willThrowException(new RuntimeException('down'));
+		$broken->expects(self::never())->method('saveObject');
+		$this->transitions->expects(self::never())->method('run');
+		$billing = new PassThroughBilling(
+			objectService: $broken,
+			location: $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
+			transitions: $this->transitions,
+			logger: $this->logger,
+		);
+
+		self::assertSame([], $billing->expenseRows(refs: [self::receipt(id: 'r-train')], administrationId: 'adm-1', customerId: 'anker'));
+		self::assertSame([], $billing->markBilledClaims(
+			invoice: ['id' => 'inv-7', 'administrationId' => 'adm-1', 'expenseItemRefs' => [['schema' => 'Receipt', 'id' => 'r-train', 'claimId' => 'c-1']]]
+		));
+	}//end testAnUnreachableRegisterBillsAndMarksNothing()
 }//end class

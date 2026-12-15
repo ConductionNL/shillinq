@@ -485,4 +485,120 @@ class RetainerGuardTest extends TestCase {
 		self::assertFalse($this->guard->canApproveTrueUp(trueUpId: 'TU-1', object: $trueUp));
 
 	}//end testTrueUpWithoutApproverCannotApprove()
+
+	/**
+	 * Rebuild the guard on a store that throws on every lookup.
+	 *
+	 * @return void
+	 */
+	private function stubFailingObjectService(): void {
+		$store = new class {
+			// phpcs:disable CustomSniffs.Functions.NamedParameters
+
+			/**
+			 * Always fails.
+			 *
+			 * @param string $r Register slug.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $r): self {
+				throw new \RuntimeException('register offline');
+			}//end setRegister()
+
+			// phpcs:enable CustomSniffs.Functions.NamedParameters
+		};
+
+		$this->guard = new RetainerGuard(
+			appConfig: $this->appConfig,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($store),
+		);
+
+	}//end stubFailingObjectService()
+
+	/**
+	 * Without an object or an id there is nothing to materialize or approve.
+	 *
+	 * @return void
+	 */
+	public function testNoObjectAndNoIdIsRefused(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: ''));
+		self::assertFalse($this->guard->canApproveTrueUp(trueUpId: ''));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testNoObjectAndNoIdIsRefused()
+
+	/**
+	 * A drawdown missing one of its figures, or with a negative one, is refused.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteOrNegativeDrawdownCannotMaterialize(): void {
+		$base = ['poolId' => 'RETN-1', 'hoursOrAmount' => 2, 'drawdownRate' => 10, 'drawdownAmount' => 20];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: array_diff_key($base, ['drawdownAmount' => true])));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['hoursOrAmount' => -2, 'drawdownAmount' => -20] + $base));
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: ['drawdownRate' => -10, 'drawdownAmount' => -20] + $base));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testIncompleteOrNegativeDrawdownCannotMaterialize()
+
+	/**
+	 * A failing pool lookup denies materialization and logs the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailingPoolLookupDeniesMaterialization(): void {
+		$this->stubFailingObjectService();
+		$this->logger->expects(self::once())->method('error')->with(
+			'RetainerGuard: drawdown materialize check failed — denying transition (fail-closed)',
+			['drawdownId' => 'DD-1', 'exception' => 'register offline']
+		);
+
+		$drawdown = ['poolId' => 'RETN-1', 'hoursOrAmount' => 2, 'drawdownRate' => 10, 'drawdownAmount' => 20];
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canMaterializeDrawdown(drawdownId: 'DD-1', object: $drawdown));
+
+	}//end testAFailingPoolLookupDeniesMaterialization()
+
+	/**
+	 * A failing true-up lookup denies approval and logs the reason.
+	 *
+	 * @return void
+	 */
+	public function testAFailingTrueUpLookupDeniesApproval(): void {
+		$this->stubFailingObjectService();
+		$this->logger->expects(self::once())->method('error')->with(
+			'RetainerGuard: true-up approve check failed — denying transition (fail-closed)',
+			['trueUpId' => 'TU-1', 'exception' => 'register offline']
+		);
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canApproveTrueUp(trueUpId: 'TU-1'));
+
+	}//end testAFailingTrueUpLookupDeniesApproval()
+
+	/**
+	 * A sibling pool without a full period cannot overlap.
+	 *
+	 * @return void
+	 */
+	public function testSiblingWithoutPeriodDoesNotConflict(): void {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		$this->stubObjectService(
+			rows: [
+				['poolId' => 'RETN-2', 'clientId' => 'c1', 'projectId' => '', 'periodStart' => '2026-01-01', 'periodEnd' => '', 'status' => 'active'],
+			]
+		);
+
+		$pool = ['poolId' => 'RETN-1', 'clientId' => 'c1', 'projectId' => '', 'periodStart' => '2026-01-01', 'periodEnd' => '2026-01-31'];
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($this->guard->canActivatePool(poolId: 'RETN-1', object: $pool));
+
+	}//end testSiblingWithoutPeriodDoesNotConflict()
 }//end class

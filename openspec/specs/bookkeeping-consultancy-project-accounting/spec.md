@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping consultancy project 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: project accounting pages not yet implemented
 
 ### REQ-CPA-001: The system SHALL administer multi-project consultancy work as OpenRegister-managed registers
 

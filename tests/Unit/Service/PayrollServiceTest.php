@@ -338,6 +338,101 @@ final class PayrollServiceTest extends TestCase {
 	}//end testBerekenLHAfdrachtAggregates()
 
 	/**
+	 * An employee whose employer is not in the administration is refused,
+	 * and the refusal logs identifiers only.
+	 *
+	 * @return void
+	 */
+	public function testMissingEmployerIsRefused(): void {
+		$data = $this->dataset();
+		$data['Werkgever'] = [];
+		$saved = [];
+		$service = $this->buildService($data, $saved);
+		$this->logger->expects(self::once())->method('warning')->with(
+			'Payslip refused: employer not resolvable in this administration.',
+			['administrationId' => 'adm-1', 'periodId' => 'lp-1', 'employeeId' => 'wn-1', 'employerId' => 'wg-1']
+		);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Werkgever niet gevonden in deze administratie.');
+		$service->berekenLoonStrook('adm-1', 'wn-1', 'lp-1');
+
+	}//end testMissingEmployerIsRefused()
+
+	/**
+	 * Without a period gross the annual gross is spread over the period, the
+	 * home-office allowance counts the period's weeks, and no tax table
+	 * with brackets means zero wage tax.
+	 *
+	 * @return void
+	 */
+	public function testAnnualGrossAndWeeksPerPeriodType(): void {
+		$calculator = new PayrollCalculator();
+		$cases = [
+			'WEEK' => [52, 1.0],
+			'4_WEEKS' => [13, 4.0],
+		];
+		foreach ($cases as $periodType => [$periods, $weeks]) {
+			$data = $this->dataset();
+			unset($data['Werknemer'][0]['periodeBruto']);
+			$data['Werknemer'][0]['annualPayGross'] = 52000.0;
+			$data['Werknemer'][0]['thuiswerkdagenPerWeek'] = 2;
+			$data['LoonPeriode'][0]['periodType'] = $periodType;
+			unset($data['LoonPeriode'][0]['payrollTaxTableId']);
+			$data['LoonheffingTabel2026'] = [
+				['id' => 'lht-x', 'colour' => 'WHITE', 'period' => $periodType, 'withDiscount' => true],
+			];
+			$saved = [];
+			$slip = $this->buildService($data, $saved)->berekenLoonStrook('adm-1', 'wn-1', 'lp-1');
+
+			self::assertSame(round(52000.0 / $periods, 2), $slip['contribution_pay_sv'], $periodType);
+			self::assertSame(
+				$calculator->thuiswerkvergoeding(thuiswerkdagen: 2 * $weeks),
+				$slip['grossComponents']['thuiswerkvergoeding'],
+				$periodType
+			);
+			self::assertSame(0.0, $slip['payrollTax'], $periodType);
+		}
+
+	}//end testAnnualGrossAndWeeksPerPeriodType()
+
+	/**
+	 * Without any annual gross the period gross is zero.
+	 *
+	 * @return void
+	 */
+	public function testNoGrossAtAllIsAZeroSalary(): void {
+		$data = $this->dataset();
+		unset($data['Werknemer'][0]['periodeBruto']);
+		$saved = [];
+
+		$slip = $this->buildService($data, $saved)->berekenLoonStrook('adm-1', 'wn-1', 'lp-1');
+
+		self::assertSame(0.0, $slip['contribution_pay_sv']);
+		self::assertSame(0.0, $slip['fiscalPay']);
+
+	}//end testNoGrossAtAllIsAZeroSalary()
+
+	/**
+	 * A remittance whose period has no (or an unparseable) end has no due date.
+	 *
+	 * @return void
+	 */
+	public function testRemittanceWithoutUsablePeriodEndHasNoDueDate(): void {
+		foreach (['', 'not a date'] as $end) {
+			$data = $this->dataset();
+			$data['LoonPeriode'][0]['periodEnd'] = $end;
+			$saved = [];
+
+			$remittance = $this->buildService($data, $saved)->berekenLHAfdracht('adm-1', 'lp-1');
+
+			self::assertNull($remittance['dueDateRemittance'], $end);
+			self::assertSame('wg-1', $remittance['employerId']);
+		}
+
+	}//end testRemittanceWithoutUsablePeriodEndHasNoDueDate()
+
+	/**
 	 * The bouwLoonjournaalpost method produces a balanced journal (REQ-PAY-012).
 	 *
 	 * @return void

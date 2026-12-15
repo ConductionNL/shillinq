@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free WMO compliance arithmetic helper.
  *
@@ -87,7 +89,7 @@ class WmoComplianceCalculator {
 	 * @spec openspec/specs/bookkeeping-market-government-separation/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

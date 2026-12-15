@@ -41,6 +41,15 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Shillinq\Service\ReorderProposalService
  * @covers \OCA\Shillinq\Service\PurchaseOrderService
+ * @uses \OCA\Shillinq\Lifecycle\FrameworkAgreementDrawdownGuard
+ * @uses \OCA\Shillinq\Lifecycle\SupplierQualificationGuard
+ * @uses \OCA\Shillinq\Service\Peppol\LogPeppolTransmissionAdapter
+ * @uses \OCA\Shillinq\Service\PurchaseOrderApprovalTiers
+ * @uses \OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class ReorderProposalServiceTest extends TestCase {
 
@@ -61,11 +70,12 @@ final class ReorderProposalServiceTest extends TestCase {
 	/**
 	 * Build the service over an in-memory store.
 	 *
-	 * @param array<string,array<int,array<string,mixed>>> $data Schema => rows.
+	 * @param array<string,array<int,array<string,mixed>>> $data     Schema => rows.
+	 * @param string                                       $register The configured register slug.
 	 *
 	 * @return ReorderProposalService
 	 */
-	private function service(array $data): ReorderProposalService {
+	private function service(array $data, string $register = 'shillinq'): ReorderProposalService {
 		$this->store = new class($data) {
 
 			/**
@@ -95,6 +105,13 @@ final class ReorderProposalServiceTest extends TestCase {
 			 * @var array<string,bool>
 			 */
 			public array $failSave = [];
+
+			/**
+			 * Registers selected, as keys.
+			 *
+			 * @var array<string,bool>
+			 */
+			public array $registers = [];
 
 			/**
 			 * Active schema.
@@ -127,6 +144,7 @@ final class ReorderProposalServiceTest extends TestCase {
 			 * @return static
 			 */
 			public function setRegister(string $register): static {
+				$this->registers[$register] = true;
 				return $this;
 			}//end setRegister()
 
@@ -206,7 +224,7 @@ final class ReorderProposalServiceTest extends TestCase {
 
 		$objectService = new DuckObjectServiceAdapter($this->store);
 		$appConfig     = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($register);
 		$this->logger = $this->createMock(LoggerInterface::class);
 
 		$purchaseOrders = new PurchaseOrderService(
@@ -319,6 +337,21 @@ final class ReorderProposalServiceTest extends TestCase {
 			$this->store->saved[1][1]
 		);
 	}//end testLowStockRaisesTheAlertAndADraftOrder()
+
+	/**
+	 * An empty register setting reads and writes the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRegisterSettingFallsBackToShillinq(): void {
+		$service = $this->service(['InventoryReorderRule' => [$this->rule()], 'InventoryStock' => [$this->stock()]], register: '');
+
+		$report = $service->proposeAll(now: $this->now());
+
+		self::assertSame(1, $report['proposed']);
+		self::assertArrayHasKey('shillinq', $this->store->registers);
+		self::assertArrayNotHasKey('', $this->store->registers);
+	}//end testAnEmptyRegisterSettingFallsBackToShillinq()
 
 	/**
 	 * The whole pass runs inside ObjectService::runAsSystem(): nothing is read

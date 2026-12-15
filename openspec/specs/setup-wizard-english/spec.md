@@ -42,7 +42,6 @@ surrounding descriptive prose around them translates.
 - WHEN the manifest field is rewritten to its English source string
 - THEN `l10n/nl.json` contains that exact key (the new English string) mapped to the original Dutch value
 - AND `l10n/en.json` contains the same key mapped to itself
-- @e2e exclude verified by `node tests/l10n/check-l10n-parity.js` (content-equality is a diff check, not a browser flow)
 
 ### Requirement: Dutch page titles, widget titles, and menu labels become English source (REQ-SWE-002)
 
@@ -83,7 +82,6 @@ anywhere in `src/`, `manifest.json`, or `manifest.d/`), remove it from
 - GIVEN `l10n/en.json` and `l10n/nl.json` at the end of this change
 - WHEN their key sets are diffed in both directions
 - THEN the symmetric difference is empty
-- @e2e exclude verified by `node tests/l10n/check-l10n-parity.js` (a JSON diff, not a browser flow)
 
 ### Requirement: The parity and Dutch-key gates run in CI and fail on any gap (REQ-SWE-004)
 
@@ -103,7 +101,6 @@ silently recur.
 - GIVEN a PR that adds a key to `l10n/en.json` without a matching `l10n/nl.json` translation
 - WHEN the `l10n` CI job runs
 - THEN it fails, naming the missing key and locale
-- @e2e exclude CI workflow behaviour, verified by running the wired job locally (`node tests/l10n/check-l10n-parity.js`), not a browser flow
 
 #### Scenario: CI fails when a Dutch string is added as manifest source text
 

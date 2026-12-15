@@ -50,6 +50,7 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Shillinq\Kernel\Exception\PaymentPlanRefusedException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * The payment plan flow.
@@ -571,8 +572,8 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		$monthCents = 0;
 		$monthOpen = 0;
 		foreach ($this->allocator->instalments(planId: $planId) as $instalment) {
-			$amount = (int)round((float)($instalment['amount'] ?? 0) * 100);
-			$paidCents = (int)round((float)($instalment['paidAmount'] ?? 0) * 100);
+			$amount = Cents::of(amount: ($instalment['amount'] ?? 0));
+			$paidCents = Cents::of(amount: ($instalment['paidAmount'] ?? 0));
 			$paid += $paidCents;
 			if (str_starts_with((string)($instalment['dueDate'] ?? ''), $month) === true) {
 				$monthCents += $amount;

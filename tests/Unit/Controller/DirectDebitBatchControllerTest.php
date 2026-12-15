@@ -100,10 +100,12 @@ class DirectDebitBatchControllerTest extends TestCase {
 	 * @param array<string, string>        $params  The request params.
 	 * @param bool                         $user    Whether a user is logged in.
 	 * @param DirectDebitBatchService|null $batches The proposal service, else the real one.
+	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface|null $lookup The store the controller looks batches up in; the seeded one when null.
+	 * @param LoggerInterface|null                                   $logger The controller's logger; a mock when null.
 	 *
 	 * @return DirectDebitBatchController
 	 */
-	private function controller(array $params=[], bool $user=true, ?DirectDebitBatchService $batches=null): DirectDebitBatchController {
+	private function controller(array $params=[], bool $user=true, ?DirectDebitBatchService $batches=null, ?\OCA\OpenRegister\Contract\ObjectServiceInterface $lookup=null, ?LoggerInterface $logger=null): DirectDebitBatchController {
 		$store = new InMemoryObjectServiceStub(data: self::records(), findAllRendersEntities: true);
 		$location = $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']);
 		$request = $this->createMock(IRequest::class);
@@ -130,10 +132,10 @@ class DirectDebitBatchControllerTest extends TestCase {
 				validator: new SepaPain008Validator()
 			),
 			administrations: $context,
-			objectService: $store,
+			objectService: ($lookup ?? $store),
 			registerLocation: $location,
 			session: $session,
-			logger: $this->createMock(LoggerInterface::class)
+			logger: ($logger ?? $this->createMock(LoggerInterface::class))
 		);
 
 	}//end controller()
@@ -239,4 +241,21 @@ class DirectDebitBatchControllerTest extends TestCase {
 		$this->assertSame(['error' => 'proposal-failed'], $failed->getData());
 
 	}//end testAProposalIsRefusedOrEmptyWhenItCannotCollect()
+	/**
+	 * A batch lookup that fails is logged and answers 404.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupAnswersNotFound(): void {
+		$lookup = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$lookup->method('setRegister')->willThrowException(new RuntimeException('store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('DirectDebitBatchController: batch lookup failed', ['exception' => 'store down']);
+
+		$response = $this->controller(lookup: $lookup, logger: $logger)->file(id: 'b-gen');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame([], $this->asked);
+
+	}//end testAFailingLookupAnswersNotFound()
 }//end class

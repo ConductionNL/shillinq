@@ -247,4 +247,82 @@ final class IntegriqPurchaseOrderMailerTest extends TestCase {
 		$long['lines'] = array_fill(0, 70, ['description' => 'Folder', 'quantity' => 1, 'unitPrice' => 1]);
 		self::assertStringContainsString('/Count 2', $renderer->render(purchaseOrder: $long, supplierName: 'Drukkerij'));
 	}//end testThePdfListsTheOrderAndPages()
+	/**
+	 * A mailer over the given object service, with integriq's dispatcher recording into this test.
+	 *
+	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface $objects The object service.
+	 *
+	 * @return IntegriqPurchaseOrderMailer
+	 */
+	private function mailerOver(\OCA\OpenRegister\Contract\ObjectServiceInterface $objects): IntegriqPurchaseOrderMailer {
+		$test = $this;
+		$dispatcher = new class($test) {
+			public function __construct(private IntegriqPurchaseOrderMailerTest $test) {
+			}
+
+			/**
+			 * Record the payload.
+			 *
+			 * @param array<string,mixed> $payload The payload.
+			 *
+			 * @return bool
+			 */
+			public function dispatch(array $payload): bool {
+				$this->test->dispatched[] = $payload;
+				return true;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($dispatcher);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+
+		return new IntegriqPurchaseOrderMailer(
+			container: $container,
+			objectService: $objects,
+			appConfig: $appConfig,
+			pdfRenderer: new PurchaseOrderPdfRenderer(),
+			logger: new NullLogger(),
+		);
+	}//end mailerOver()
+
+	/**
+	 * A supplier answered as an entity is read through jsonSerialize(); an
+	 * order without a supplier, or a store that fails, sends nothing.
+	 *
+	 * @return void
+	 */
+	public function testTheSupplierIsReadFromAnEntityOrNotAtAll(): void {
+		$entity = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(['name' => 'Groen', 'email' => 'groen@example.nl']);
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->with('Payee')->willReturnSelf();
+		$objects->expects(self::once())->method('findAll')
+			->with(['filters' => ['id' => 'sup-groen', 'administrationId' => 'adm-1']])
+			->willReturn([$entity]);
+		$mailer = $this->mailerOver($objects);
+
+		self::assertFalse($mailer->sendPurchaseOrderEmail(administrationId: 'adm-1', purchaseOrder: ['supplierId' => ''] + self::ORDER));
+		self::assertTrue($mailer->sendPurchaseOrderEmail(administrationId: 'adm-1', purchaseOrder: self::ORDER));
+		self::assertSame('groen@example.nl', $this->dispatched[0]['to']);
+
+		$failing = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$failing->method('setRegister')->willThrowException(new RuntimeException('store down'));
+		self::assertFalse($this->mailerOver($failing)->sendPurchaseOrderEmail(administrationId: 'adm-1', purchaseOrder: self::ORDER));
+		self::assertCount(1, $this->dispatched);
+	}//end testTheSupplierIsReadFromAnEntityOrNotAtAll()
+
+	/**
+	 * Without a name or an order number the mail greets "supplier" and names
+	 * the file purchase-order.pdf.
+	 *
+	 * @return void
+	 */
+	public function testTheMailFallsBackWithoutNameOrNumber(): void {
+		$payload = $this->mailer()->payload(purchaseOrder: ['poNumber' => ''] + self::ORDER, supplier: [], email: 'x@example.nl');
+
+		self::assertStringStartsWith('Dear supplier,', $payload['body']);
+		self::assertSame('purchase-order.pdf', $payload['attachments'][0]['filename']);
+	}//end testTheMailFallsBackWithoutNameOrNumber()
 }//end class

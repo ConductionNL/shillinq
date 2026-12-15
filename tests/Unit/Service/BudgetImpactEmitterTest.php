@@ -230,6 +230,24 @@ final class BudgetImpactEmitterTest extends TestCase {
 	}//end testEmitMilestoneCompletedShapesAndDispatchesPayload()
 
 	/**
+	 * A supportingDocuments value that is not a list counts as no bewijsstukken.
+	 *
+	 * @return void
+	 */
+	public function testEmitMilestoneCompletedCountsANonListAsNoDocuments(): void {
+		$dispatcher = $this->recordingDispatcher();
+		$emitter = new BudgetImpactEmitter($dispatcher, new NullLogger());
+
+		$emitter->emitMilestoneCompleted(['commitmentId' => 'TN-1', 'supportingDocuments' => 'doc-1']);
+
+		$args = $dispatcher->events[0]['event']->getArguments();
+		$this->assertSame(0, $args['bewijsstukCount']);
+		$this->assertFalse($args['approved']);
+		$this->assertSame('', $args['milestoneId']);
+
+	}//end testEmitMilestoneCompletedCountsANonListAsNoDocuments()
+
+	/**
 	 * A dispatcher exception is swallowed (fail-soft contract).
 	 *
 	 * @return void

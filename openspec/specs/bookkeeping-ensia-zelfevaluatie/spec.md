@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping ensia zelfevaluatie 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: ENSIA menu entry declared in manifest but page not yet implemented
 
 
 ### REQ-ENSIA-001: ENSIA Jaarcyclus initialiseren met VNG-vragenset

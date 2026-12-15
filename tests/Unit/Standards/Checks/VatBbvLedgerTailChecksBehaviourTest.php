@@ -247,6 +247,10 @@ final class VatBbvLedgerTailChecksBehaviourTest extends TestCase {
 		$this->assertFalse(self::passes('BbvStatement', $rule, ['documentType' => 'jaarstukken', 'parts' => ['programmaverantwoording']]));
 		$this->assertTrue(self::passes('BbvStatement', $rule, ['documentType' => 'begroting']));
 
+		// Complete annual accounts pass; the part code is matched case-insensitively.
+		$complete = ['overviewRevenueExpenses' => true, 'balance' => true, 'lawfulnessAccountability' => true, 'auditorsStatement' => true];
+		$this->assertTrue(self::passes('BbvStatement', $rule, ['documentType' => 'jaarstukken', 'parts' => ['jaarverslag', 'annualAccounts'], 'annualAccounts' => $complete]));
+
 	}//end testAnnualAccountsWithoutTheirPartsFail()
 
 	/**

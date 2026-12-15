@@ -149,6 +149,28 @@ final class AssignmentHoursTest extends TestCase {
 	}//end testAnUpToDateAssignmentWritesNothing()
 
 	/**
+	 * Re-arming an assignment with no flag raised clears nothing and writes
+	 * nothing when the budget is already current.
+	 *
+	 * @return void
+	 */
+	public function testRearmingAnUnwarnedUpToDateAssignmentWritesNothing(): void {
+		$hours = $this->hours(
+			[
+				'ProjectAssignment' => [
+					['id' => 'pa-1', 'estimatedHours' => 40, 'loggedHours' => 12, 'remainingHours' => 28, 'hoursWarnedAt80' => false, 'hoursWarnedAt100' => false],
+				],
+				'UrenRegistratie' => [
+					['id' => 'u-1', 'projectAssignmentId' => 'pa-1', 'hours' => 12],
+				],
+			]
+		);
+
+		self::assertFalse($hours->rearm('pa-1'));
+		self::assertSame([], $this->saved);
+	}//end testRearmingAnUnwarnedUpToDateAssignmentWritesNothing()
+
+	/**
 	 * The ids of every assignment that has one.
 	 *
 	 * @return void

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -239,7 +239,7 @@ class ShillinqToolProviderTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function testEveryReadDeclaresUserReach(): void {
 		$reads = array_values(array_filter(

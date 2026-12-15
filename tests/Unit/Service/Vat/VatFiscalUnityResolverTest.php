@@ -153,4 +153,13 @@ final class VatFiscalUnityResolverTest extends TestCase {
 			register: 'shillinq'
 		);
 	}//end resolver()
+
+	/**
+	 * A unity with neither name, VAT number nor id has no name.
+	 *
+	 * @return void
+	 */
+	public function testAUnityWithoutAnyIdentifierHasNoName(): void {
+		$this->assertSame('', VatFiscalUnityResolver::nameOf(unity: ['name' => ' ', 'vatNumber' => '']));
+	}//end testAUnityWithoutAnyIdentifierHasNoName()
 }//end class

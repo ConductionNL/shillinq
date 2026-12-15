@@ -44,6 +44,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindOptions;
  */
 #[CoversClass(PaymentPlanAllocator::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class PaymentPlanAllocatorTest extends TestCase {
 	/**
 	 * The store.

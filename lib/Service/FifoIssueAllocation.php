@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * The oldest-first allocation of one outbound quantity over FIFO lots.
  *
@@ -125,7 +127,7 @@ final class FifoIssueAllocation {
 		}
 
 		$take = min($lotQty, $this->remaining);
-		$this->cogsCents += (int)round($take * $lotCost * 100);
+		$this->cogsCents += Cents::of(amount: $take * $lotCost);
 		$this->cogsBasis[] = [
 			'lotCost' => $lotCost,
 			'quantity' => $take,

@@ -33,6 +33,8 @@ use RuntimeException;
  * irregularity report itself; the OLAF threshold is inclusive.
  *
  * @covers \OCA\Shillinq\Lifecycle\IrregularityReportGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class IrregularityReportGuardLookupTest extends TestCase {
 

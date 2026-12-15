@@ -488,6 +488,30 @@ final class ReconciliationResolutionControllerTest extends TestCase {
 	}//end testBulkResolveMatchesRequiresAReason()
 
 	/**
+	 * The match-id bulk call refuses a missing or empty matchIds list before anything else.
+	 *
+	 * @return void
+	 */
+	public function testBulkResolveMatchesRefusesAnEmptyOrMissingList(): void {
+		$this->service->expects(self::never())->method('resolveMatches');
+
+		$matchIds = null;
+		$this->request->method('getParam')->willReturnCallback(
+			static function (string $key, mixed $default = null) use (&$matchIds): mixed {
+				return ['matchIds' => $matchIds, 'resolutionStatus' => 'timing', 'resolutionReason' => 'Betaling onderweg'][$key] ?? $default;
+			}
+		);
+
+		foreach ([[], 'a,b', null] as $matchIds) {
+			$response = $this->controller()->bulkResolveMatches();
+
+			self::assertSame(400, $response->getStatus(), var_export($matchIds, true));
+			self::assertSame(['error' => 'matchIds must be a non-empty array'], $response->getData());
+		}
+
+	}//end testBulkResolveMatchesRefusesAnEmptyOrMissingList()
+
+	/**
 	 * resolve(): the id and payload refusals in order, then the forbidden
 	 * session; nothing reaches the service.
 	 *

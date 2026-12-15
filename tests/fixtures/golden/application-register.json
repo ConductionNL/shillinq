@@ -21,10 +21,11 @@
         ]
     ],
     [
-        "registerServiceAlias",
+        "registerEventListener",
         [
-            "'OCA\\\\OpenRegister\\\\Mcp\\\\IMcpToolProvider::shillinq'",
-            "'OCA\\\\Shillinq\\\\Mcp\\\\ShillinqToolProvider'"
+            "'OCA\\\\OpenRegister\\\\Mcp\\\\RegisterMcpToolProvidersEvent'",
+            "'OCA\\\\Shillinq\\\\Mcp\\\\McpProviderListener'",
+            "0"
         ]
     ],
     [
@@ -1192,6 +1193,20 @@
     [
         "registerServiceAlias",
         [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\TokenConfirmationRunnerInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\Booking\\\\TokenConfirmationRunner'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\TransactionSampleServiceInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\TransactionSampleService'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\ConflictDetectionServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\ConflictDetectionService'"
         ]
@@ -1229,6 +1244,13 @@
         [
             "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\ContributionRaiseServiceInterface'",
             "'OCA\\\\Shillinq\\\\Service\\\\ContributionRaiseService'"
+        ]
+    ],
+    [
+        "registerServiceAlias",
+        [
+            "'OCA\\\\Shillinq\\\\Kernel\\\\Contracts\\\\CouncilExportServiceInterface'",
+            "'OCA\\\\Shillinq\\\\Service\\\\CouncilExportService'"
         ]
     ],
     [
@@ -3923,6 +3945,22 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Service\\\\OssPaymentReconciliation::canMarkPaid'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canEnableVoluntary'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canDeregister'",
             "Closure",
             "true"
         ]

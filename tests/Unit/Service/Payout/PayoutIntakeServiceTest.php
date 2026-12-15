@@ -46,6 +46,7 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Service\Payout\PayoutPostingRule
  * @uses   \OCA\Shillinq\Service\PaymentRevenueAccountResolver
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.1
  */
@@ -66,6 +67,13 @@ final class PayoutIntakeServiceTest extends TestCase {
 	private ObjectTransitionRunnerInterface $transitions;
 
 	/**
+	 * Whether the store saves a journal entry without giving it an id.
+	 *
+	 * @var bool
+	 */
+	private bool $journalWithoutId = false;
+
+	/**
 	 * Seed the requests the settlement's payments paid.
 	 *
 	 * @return void
@@ -83,9 +91,11 @@ final class PayoutIntakeServiceTest extends TestCase {
 	/**
 	 * The service over an in-memory store that filters on properties as OpenRegister does.
 	 *
+	 * @param PayoutMatchingService|null $matching A matcher to use instead of the real one.
+	 *
 	 * @return PayoutIntakeService
 	 */
-	private function service(): PayoutIntakeService {
+	private function service(?PayoutMatchingService $matching = null): PayoutIntakeService {
 		$schema = '';
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('setRegister')->willReturnSelf();
@@ -115,6 +125,11 @@ final class PayoutIntakeServiceTest extends TestCase {
 		);
 		$objects->method('saveObject')->willReturnCallback(
 			function (array $object) use (&$schema): ObjectEntityInterface {
+				if ($schema === 'JournalEntry' && $this->journalWithoutId === true) {
+					$this->rows[$schema][] = $object;
+					return new ObjectEntityStub(payload: $object, register: 'shillinq', schema: $schema);
+				}
+
 				$object['id'] = strtolower($schema) . '-' . (count($this->rows[$schema] ?? []) + 1);
 				$this->rows[$schema][] = $object;
 				return new ObjectEntityStub(payload: $object, register: 'shillinq', schema: $schema);
@@ -128,7 +143,7 @@ final class PayoutIntakeServiceTest extends TestCase {
 		return new PayoutIntakeService(
 			objectService: $objects,
 			registerLocation: $location,
-			matching: new PayoutMatchingService(objectService: $objects, appConfig: $config),
+			matching: ($matching ?? new PayoutMatchingService(objectService: $objects, appConfig: $config)),
 			posting: new PayoutPostingRule(appConfig: $config),
 			transitions: $this->transitions,
 			logger: new NullLogger(),
@@ -241,6 +256,23 @@ final class PayoutIntakeServiceTest extends TestCase {
 	}//end testAPayoutThatCannotBePostedIsKeptMatched()
 
 	/**
+	 * A journal entry saved without an id is never posted; the payout stays matched.
+	 *
+	 * @return void
+	 */
+	public function testAJournalEntrySavedWithoutAnIdLeavesThePayoutMatched(): void {
+		$this->journalWithoutId = true;
+		$this->transitions->expects($this->never())->method('runAsSystem');
+
+		$outcome = $this->service()->record(settlement: self::settlement());
+
+		$this->assertSame(PayoutIntakeService::RESULT_RECORDED, $outcome['result']);
+		$this->assertCount(1, $this->rows['JournalEntry']);
+		$this->assertSame('matched', $this->rows['ProviderPayout'][0]['state']);
+		$this->assertArrayNotHasKey('glTransactionId', $this->rows['ProviderPayout'][0]);
+	}//end testAJournalEntrySavedWithoutAnIdLeavesThePayoutMatched()
+
+	/**
 	 * Amounts that do not add up are not booked: the payout stays matched and no journal entry is written.
 	 *
 	 * @return void
@@ -255,6 +287,23 @@ final class PayoutIntakeServiceTest extends TestCase {
 		$this->assertSame('matched', $this->rows['ProviderPayout'][0]['state']);
 		$this->assertArrayNotHasKey('JournalEntry', $this->rows);
 	}//end testAPayoutThatDoesNotAddUpIsNotBooked()
+
+	/**
+	 * A payout the matcher leaves unmatched is kept as received and never booked.
+	 *
+	 * @return void
+	 */
+	public function testAnUnmatchedPayoutIsNotBooked(): void {
+		$matching = $this->createMock(PayoutMatchingService::class);
+		$matching->expects($this->once())->method('match')->willReturnArgument(0);
+		$this->transitions->expects($this->never())->method('runAsSystem');
+
+		$result = $this->service(matching: $matching)->record(settlement: self::settlement());
+
+		$this->assertSame(PayoutIntakeService::RESULT_RECORDED, $result['result']);
+		$this->assertSame('received', $this->rows['ProviderPayout'][0]['state']);
+		$this->assertArrayNotHasKey('JournalEntry', $this->rows);
+	}//end testAnUnmatchedPayoutIsNotBooked()
 
 	/**
 	 * Without a reference or a net amount nothing is written.

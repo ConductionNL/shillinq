@@ -69,6 +69,7 @@ class RuleComplianceGuard {
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service.
 	 * @param PostingRestrictionGuard $restrictions The booking rules (ledger-booking-rules).
 	 * @param SalesInvoiceApprovalGuard|null $approvals The approval threshold of an issue (REQ-SIIC-003).
+	 * @param VatPreconditionGuard|null $vat The VAT rate per service category check of an issue (REQ-VAT-002).
 	 */
 	public function __construct(
 		private readonly IAppConfig $appConfig,
@@ -77,6 +78,7 @@ class RuleComplianceGuard {
 		private readonly ObjectServiceInterface $objectService,
 		private readonly PostingRestrictionGuard $restrictions,
 		private readonly ?SalesInvoiceApprovalGuard $approvals = null,
+		private readonly ?VatPreconditionGuard $vat = null,
 	) {
 
 	}//end __construct()
@@ -115,6 +117,15 @@ class RuleComplianceGuard {
 			// (sales-invoice-issue-controls REQ-SIIC-003): issue takes one
 			// `requires`, so the approval check is delegated from here.
 			if ($this->approvals !== null && $this->approvals->canIssue(invoice: $invoice) === false) {
+				return false;
+			}
+
+			// Every line at a rate its service category permits (bookings-nl-btw-invoice
+			// REQ-VAT-002): issue takes one `requires`, so VatPreconditionGuard is
+			// delegated from here. Missing VAT GL accounts only warn (REQ-VAT-006).
+			if ($this->vat !== null
+				&& $this->vat->validate(invoiceId: $id, administrationId: (string)($invoice['administrationId'] ?? '')) === false
+			) {
 				return false;
 			}
 

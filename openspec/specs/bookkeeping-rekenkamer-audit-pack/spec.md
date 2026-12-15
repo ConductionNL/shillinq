@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping rekenkamer audit pac
 
 ## Requirements
 
-@e2e exclude unbuilt UI: rekenkamer audit pack pages not yet implemented
 
 
 ### REQ-RAP-001: Every financial and procurement register SHALL declare `x-openregister-audit: true` to enable OR's audit-trail-immutable abstraction
@@ -334,6 +333,132 @@ per ADR-022. Any PR introducing these patterns MUST be rejected at code review.
 - **GIVEN** a PR introduces `lib/Service/AuditService.php`
 - **WHEN** the code reviewer runs `scripts/run-hydra-gates.sh`
 - **THEN** the gate MUST fail with a message citing ADR-022 and this REQ.
+
+### Requirement: An auditor draws a reproducible sample of posted transactions (REQ-REK-002)
+
+`GET /api/audit/sample` with `periodId`, `sampleSize` (1 to 500) and `seed` (1 to 128 characters),
+and optionally `administrationId` (else the caller's active administration), SHALL return a sample
+of the `GLTransaction` records of that administration and period whose state is `posted`. Each
+posted transaction SHALL be ranked by the SHA-256 of the seed and its id, and the `sampleSize`
+lowest ranks SHALL be returned in rank order with their position, transaction number, posting date,
+description, journal entry and lines, so the same seed over the same postings SHALL return the same
+transactions in the same order, and a posting added later SHALL NOT reorder the transactions ranked
+ahead of it. The answer SHALL carry the population size and a `seedHash` over period,
+administration, sample size and seed, so a working paper can name the draw it was made from. A
+caller who may not read the administration SHALL get 404, a missing or malformed parameter 400,
+an anonymous caller 401. The archived design's `steekproef` aggregation
+(`register.d/add-shillinq-rekenkamer-audit-pack.json`) asks OpenRegister for a `deterministic-sample`
+operation it does not have; this endpoint is the fallback its `adimensionalNote` names.
+
+#### Scenario: The same seed draws the same sample
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** 1500 posted GL transactions in period 2025 Q1 of an administration the auditor may read
+- **WHEN** the auditor asks twice for a sample of 25 with seed `audit-2025-q1`
+- **THEN** both answers SHALL list the same 25 transactions in the same order, numbered 1 to 25, with population 1500
+
+#### Scenario: Another seed draws another sample
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** the same 1500 posted transactions
+- **WHEN** the auditor asks for 25 with seed `audit-2025-q2`
+- **THEN** the sample SHALL differ from the one drawn with `audit-2025-q1`
+
+#### Scenario: Drafts and other periods are not sampled
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** a draft and a reversed transaction in period 2025 Q1, and a posted one in 2025 Q2
+- **WHEN** the auditor asks for a sample of period 2025 Q1
+- **THEN** none of those three SHALL be in the population or the sample
+
+#### Scenario: Another administration's books stay closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** an administration the auditor may not read
+- **WHEN** the auditor asks for a sample of it
+- **THEN** the answer SHALL be 404, the same as for an administration that does not exist
+
+### Requirement: Council members get the posted transactions of a period without personal details (REQ-REK-003)
+
+`GET /api/audit/council-export` with `periodId`, and optionally `administrationId` (else the
+caller's active administration), SHALL return the `GLTransaction` records of that administration
+and period whose state is `posted`, each with its `GLLine` records in line order, for council
+members (raadsleden). A transaction's and a line's free-text `description` SHALL be replaced by
+`sha256:` and the SHA-256 of the text, so the same text always gives the same hash; a transaction's
+`sourceReference` and a line's `subLedgerRef` SHALL be replaced by `[REDACTED]`; an empty text or
+reference SHALL stay empty. Transaction number, posting date, currency, account number, side,
+amount, sub-ledger type and the cost centre, cost carrier and project codes SHALL stay as they are,
+and the answer SHALL carry the debit and credit totals per account of those lines. No other line
+field SHALL be in the answer. A caller who may not read the administration SHALL get 404, a missing
+or malformed parameter 400, an anonymous caller 401. This is the `redactionProfile` the archived
+`ledenraadpleging` aggregation declares, which OpenRegister does not apply.
+
+#### Scenario: A salary posting reaches the council without the employee's name
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** a posted transaction "Salaris Jan Bakker maart 2026", source reference PAY-0042, with a debit line on account 4000 for 3200.10 whose sub-ledger reference is the employee
+- **WHEN** the council export of that period is drawn up
+- **THEN** the description SHALL be a `sha256:` hash, the source and sub-ledger references `[REDACTED]`, and account 4000 with 3200.10 debit SHALL still be there, and the name SHALL appear nowhere in the answer
+
+#### Scenario: The totals per account cover only posted transactions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** two posted transactions and a draft one in the period
+- **WHEN** the council export is drawn up
+- **THEN** the totals per account SHALL add up the lines of the two posted transactions only
+
+#### Scenario: Another administration's books stay closed
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
+- **GIVEN** an administration the caller may not read
+- **WHEN** the caller asks for its council export
+- **THEN** the answer SHALL be 404, the same as for an administration that does not exist
+
+### Requirement: The audit-pack documents resolve to docudesk templates (REQ-REK-004)
+
+Each aggregation of the audit pack in `lib/Settings/register.d/add-shillinq-rekenkamer-audit-pack.json`
+SHALL name its document as `shillinq/<templateId>`, and `lib/Settings/docudesk-templates.json` SHALL
+hold exactly one entry with that `templateId`, namespace `shillinq`, category `<templateId>`, the
+name of the aggregation it serves and the endpoint whose answer it renders: `steekproef-werkpapier`
+over `GET /api/audit/sample` (REQ-REK-002) and `raadsleden-export` over
+`GET /api/audit/council-export` (REQ-REK-003), each listing the data keys and row keys that endpoint
+returns, so a docudesk template author knows what to render. The council report SHALL receive its
+data already redacted and SHALL hold no redaction of its own. The NIVRA-bestand entry
+`nivra-bestand-xml` SHALL name the Auditfile Financieel (XAF 3.2) export,
+`GET /api/administrations/{id}/export` written by `XafAuditfileGenerator`: its layout is fixed by the
+published XAF schema, so it is not rendered from a template and docudesk only files and signs it.
+Until a docudesk Template object with that namespace and category exists, the entry documents the
+data and rendering fails closed, as for the report templates.
+
+#### Scenario: Every audit-pack document has a registry entry
+@e2e exclude configuration consistency between two shipped JSON files, with no screen of its own
+- **GIVEN** the three audit-pack aggregations nivraBericht, steekproef and ledenraadpleging
+- **WHEN** their `template` references are looked up in `docudesk-templates.json`
+- **THEN** each SHALL resolve to exactly one entry in namespace `shillinq` whose category is the referenced id and whose `aggregation` names it back
+
+#### Scenario: The council report is handed redacted data
+@e2e exclude configuration consistency between two shipped JSON files, with no screen of its own
+- **GIVEN** a posted transaction "Salaris Jan Bakker maart 2026"
+- **WHEN** the data for the `raadsleden-export` template is drawn up
+- **THEN** its keys SHALL be the ones the registry entry lists and the name SHALL appear nowhere in it
+
+### Requirement: The audit pack is a menu entry behind the gov-rekenkamer feature (REQ-REK-005)
+
+Shillinq SHALL offer the audit pack as Bookkeeping > Audit pack, declared in
+`src/manifest.d/bookkeeping-rekenkamer-audit-pack.json` with `visibleIf: {feature: gov-rekenkamer}`.
+The feature is declared default-off in `src/manifest.json` and in the register configuration, and
+`DashboardControllerFactory` hands the administrator's setting to the page as initial state, so the
+entry MUST NOT appear while the feature is off. The entry SHALL open a list of fiscal periods; a
+period's page SHALL show, for that period's `administrationId` and `periodId`, the reproducible
+sample of `GET /api/audit/sample` (REQ-REK-002) with its population and `seedHash`, and the
+council export of `GET /api/audit/council-export` (REQ-REK-003) as totals per account and as
+redacted transactions. The page's sample SHALL use the period's object id as seed and 25 as
+sample size, so every visit draws the same sample. The page is read-only and stores nothing of
+its own (REQ-RAP-010); access to the administration is checked by the two endpoints.
+
+#### Scenario: The audit pack stays hidden while the feature is off
+- **GIVEN** the `gov-rekenkamer` feature is off (its default)
+- **WHEN** a bookkeeper opens shillinq
+- **THEN** the Bookkeeping menu SHALL NOT offer "Audit pack"
+
+#### Scenario: An auditor opens a period's audit pack
+- **GIVEN** an administrator turned the `gov-rekenkamer` feature on and period 2026-03 has posted transactions
+- **WHEN** the auditor opens Bookkeeping > Audit pack and picks period 2026-03
+- **THEN** the page SHALL show the period's sample with its fingerprint and the council export's totals per account and redacted transactions
+- **AND** opening the page again SHALL show the same sample and fingerprint
 
 ## Verification
 

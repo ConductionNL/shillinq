@@ -38,7 +38,6 @@ Eight new entities are declared:
 
 ## Requirements
 
-@e2e exclude unbuilt UI: IB-aangifte pages not yet implemented
 
 
 ### Requirement: REQ-IB-001 Automated aangifte aggregation from GL

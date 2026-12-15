@@ -11,7 +11,7 @@
  The status badge maps the server-computed complianceStatus
  (slice-02 aggregation, REQ-BBVW-005) to the design.md emoji palette:
    on-track       🟢
-   at-risk        🟡  (tooltip: "Projected to exceed budget — review allocations")
+   at-risk        🟡  (tooltip: "Projected to exceed budget. Review allocations")
    non-compliant  🔴
    unconfigured   ⚪
 
@@ -278,7 +278,7 @@ export default {
 			if (status === 'at-risk') {
 				return this.t(
 					'shillinq',
-					'Projected to exceed budget — review allocations',
+					'Projected to exceed budget. Review allocations',
 				)
 			}
 			if (status === 'non-compliant') {

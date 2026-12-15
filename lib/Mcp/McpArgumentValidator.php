@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -34,7 +34,7 @@ namespace OCA\Shillinq\Mcp;
  * field past the tool (the controller ignores body fields it does not read;
  * a tool names every field it reads).
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 class McpArgumentValidator {
 
@@ -46,7 +46,7 @@ class McpArgumentValidator {
 	 *
 	 * @return list<string> One line per problem, naming the argument.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function problems(array $schema, array $arguments): array {
 		$properties = (array)($schema['properties'] ?? []);

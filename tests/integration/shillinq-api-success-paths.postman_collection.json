@@ -1,0 +1,756 @@
+{
+  "info": {
+    "name": "Shillinq API success paths",
+    "description": "Report endpoints answered for a caller who is a member of the administration: status, body shape and the refusal of an unknown axis, dimension or month. Seeds its own AdministrationMembership on a fresh administration id and removes it again; depends on no demo data.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "app password for {{admin_user}}",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+                  "pm.collectionVariables.set('administration_id', 'newman-success-' + Date.now());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "POST AdministrationMembership for {{admin_user}}",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true, \"mayCloseFiscalYear\": true}"
+            },
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+                  "const b = pm.response.json();",
+                  "pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+                  "pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Reports for a member",
+      "item": [
+        {
+          "name": "GET profit and loss for a member's administration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/statements/profit-and-loss?administrationId={{administration_id}}&from=2025-01-01&to=2025-12-31",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('profit and loss answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('administrationId is string', function () { pm.expect(body).to.have.property('administrationId'); pm.expect(body['administrationId']).to.be.a('string'); });",
+                  "pm.test('columns is array', function () { pm.expect(body).to.have.property('columns'); pm.expect(body['columns']).to.be.an('array'); });",
+                  "pm.test('revenue is array', function () { pm.expect(body).to.have.property('revenue'); pm.expect(body['revenue']).to.be.an('array'); });",
+                  "pm.test('expense is array', function () { pm.expect(body).to.have.property('expense'); pm.expect(body['expense']).to.be.an('array'); });",
+                  "pm.test('totals is object', function () { pm.expect(body).to.have.property('totals'); pm.expect(body['totals']).to.be.an('object'); });",
+                  "pm.test('the one column is the asked period', function () { pm.expect(body.columns[0].from).to.eql('2025-01-01'); pm.expect(body.columns[0].to).to.eql('2025-12-31'); });",
+                  "pm.test('the administration asked for is answered', function () { pm.expect(body.administrationId).to.eql(pm.collectionVariables.get('administration_id')); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET balance sheet for a member's administration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/statements/balance-sheet?administrationId={{administration_id}}&asOf=2025-12-31",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('balance sheet answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('asOf is string', function () { pm.expect(body).to.have.property('asOf'); pm.expect(body['asOf']).to.be.a('string'); });",
+                  "pm.test('assets is array', function () { pm.expect(body).to.have.property('assets'); pm.expect(body['assets']).to.be.an('array'); });",
+                  "pm.test('liabilities is array', function () { pm.expect(body).to.have.property('liabilities'); pm.expect(body['liabilities']).to.be.an('array'); });",
+                  "pm.test('equity is array', function () { pm.expect(body).to.have.property('equity'); pm.expect(body['equity']).to.be.an('array'); });",
+                  "pm.test('totals is object', function () { pm.expect(body).to.have.property('totals'); pm.expect(body['totals']).to.be.an('object'); });",
+                  "pm.test('asOf echoes the asked day', function () { pm.expect(body.asOf).to.eql('2025-12-31'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET cash flow for a member's administration",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/statements/cash-flow?administrationId={{administration_id}}&from=2025-01-01&to=2025-12-31",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('cash flow answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('method is string', function () { pm.expect(body).to.have.property('method'); pm.expect(body['method']).to.be.a('string'); });",
+                  "pm.test('operating is object', function () { pm.expect(body).to.have.property('operating'); pm.expect(body['operating']).to.be.an('object'); });",
+                  "pm.test('investing is object', function () { pm.expect(body).to.have.property('investing'); pm.expect(body['investing']).to.be.an('object'); });",
+                  "pm.test('financing is object', function () { pm.expect(body).to.have.property('financing'); pm.expect(body['financing']).to.be.an('object'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET ledger pivot account x quarter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analysis/pivot?administrationId={{administration_id}}&rows=account&columns=quarter&from=2025-01-01&to=2025-12-31",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the pivot answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('rowAxis is string', function () { pm.expect(body).to.have.property('rowAxis'); pm.expect(body['rowAxis']).to.be.a('string'); });",
+                  "pm.test('columnAxis is string', function () { pm.expect(body).to.have.property('columnAxis'); pm.expect(body['columnAxis']).to.be.a('string'); });",
+                  "pm.test('rows is array', function () { pm.expect(body).to.have.property('rows'); pm.expect(body['rows']).to.be.an('array'); });",
+                  "pm.test('columns is array', function () { pm.expect(body).to.have.property('columns'); pm.expect(body['columns']).to.be.an('array'); });",
+                  "pm.test('cells is array', function () { pm.expect(body).to.have.property('cells'); pm.expect(body['cells']).to.be.an('array'); });",
+                  "pm.test('total is number', function () { pm.expect(body).to.have.property('total'); pm.expect(body['total']).to.be.a('number'); });",
+                  "pm.test('the axes echo the request', function () { pm.expect(body.rowAxis).to.eql('account'); pm.expect(body.columnAxis).to.eql('quarter'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET ledger pivot with an unknown axis is 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analysis/pivot?administrationId={{administration_id}}&rows=nonsense&columns=quarter&from=2025-01-01&to=2025-12-31",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('an unknown axis answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('the error names the problem', function () { pm.expect(pm.response.json().error).to.be.a('string').and.not.empty; });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET spend by supplier",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analytics/spend?administration_id={{administration_id}}&dimension=supplier",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('spend by supplier answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('dimension is string', function () { pm.expect(body).to.have.property('dimension'); pm.expect(body['dimension']).to.be.a('string'); });",
+                  "pm.test('groups is array', function () { pm.expect(body).to.have.property('groups'); pm.expect(body['groups']).to.be.an('array'); });",
+                  "pm.test('total is number', function () { pm.expect(body).to.have.property('total'); pm.expect(body['total']).to.be.a('number'); });",
+                  "pm.test('label is string', function () { pm.expect(body).to.have.property('label'); pm.expect(body['label']).to.be.a('string'); });",
+                  "pm.test('the dimension echoes the request', function () { pm.expect(body.dimension).to.eql('supplier'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET spend by category",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analytics/spend?administration_id={{administration_id}}&dimension=category",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('spend by category answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('dimension is string', function () { pm.expect(body).to.have.property('dimension'); pm.expect(body['dimension']).to.be.a('string'); });",
+                  "pm.test('groups is array', function () { pm.expect(body).to.have.property('groups'); pm.expect(body['groups']).to.be.an('array'); });",
+                  "pm.test('total is number', function () { pm.expect(body).to.have.property('total'); pm.expect(body['total']).to.be.a('number'); });",
+                  "pm.test('label is string', function () { pm.expect(body).to.have.property('label'); pm.expect(body['label']).to.be.a('string'); });",
+                  "pm.test('the dimension echoes the request', function () { pm.expect(body.dimension).to.eql('category'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET spend by costCentre",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analytics/spend?administration_id={{administration_id}}&dimension=costCentre",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('spend by costCentre answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('dimension is string', function () { pm.expect(body).to.have.property('dimension'); pm.expect(body['dimension']).to.be.a('string'); });",
+                  "pm.test('groups is array', function () { pm.expect(body).to.have.property('groups'); pm.expect(body['groups']).to.be.an('array'); });",
+                  "pm.test('total is number', function () { pm.expect(body).to.have.property('total'); pm.expect(body['total']).to.be.a('number'); });",
+                  "pm.test('label is string', function () { pm.expect(body).to.have.property('label'); pm.expect(body['label']).to.be.a('string'); });",
+                  "pm.test('the dimension echoes the request', function () { pm.expect(body.dimension).to.eql('costCentre'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET spend by period",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analytics/spend?administration_id={{administration_id}}&dimension=period",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('spend by period answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('dimension is string', function () { pm.expect(body).to.have.property('dimension'); pm.expect(body['dimension']).to.be.a('string'); });",
+                  "pm.test('groups is array', function () { pm.expect(body).to.have.property('groups'); pm.expect(body['groups']).to.be.an('array'); });",
+                  "pm.test('total is number', function () { pm.expect(body).to.have.property('total'); pm.expect(body['total']).to.be.a('number'); });",
+                  "pm.test('label is string', function () { pm.expect(body).to.have.property('label'); pm.expect(body['label']).to.be.a('string'); });",
+                  "pm.test('the dimension echoes the request', function () { pm.expect(body.dimension).to.eql('period'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET spend with an unknown dimension is 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/analytics/spend?administration_id={{administration_id}}&dimension=colour",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('an unknown dimension answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('the error lists the dimensions', function () { pm.expect(pm.response.json().error).to.include('dimension must be one of'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET budget chart series for 2025",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/budget-charts/series?administrationId={{administration_id}}&from=2025-01&to=2025-12",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('the chart series answers 200', function () { pm.response.to.have.status(200); });",
+                  "const body = pm.response.json();",
+                  "pm.test('the body is a report object, not an error', function () { pm.expect(body).to.be.an('object'); pm.expect(body).to.not.have.property('error'); });",
+                  "pm.test('months is array', function () { pm.expect(body).to.have.property('months'); pm.expect(body['months']).to.be.an('array'); });",
+                  "pm.test('accounts is array', function () { pm.expect(body).to.have.property('accounts'); pm.expect(body['accounts']).to.be.an('array'); });",
+                  "pm.test('ledgerGroups is array', function () { pm.expect(body).to.have.property('ledgerGroups'); pm.expect(body['ledgerGroups']).to.be.an('array'); });",
+                  "pm.test('twelve months from 2025-01 to 2025-12', function () { pm.expect(body.months).to.have.lengthOf(12); pm.expect(body.months[0]).to.eql('2025-01'); pm.expect(body.months[11]).to.eql('2025-12'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "GET budget chart series with a bad month is 400",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/budget-charts/series?administrationId={{administration_id}}&from=2025-13&to=2025-12",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('a month outside the year answers 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teardown",
+      "item": [
+        {
+          "name": "DELETE the AdministrationMembership",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "if (!pm.collectionVariables.get('membership_id')) { return; }",
+                  "pm.test('the membership is removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "administration_id",
+      "value": ""
+    },
+    {
+      "key": "membership_id",
+      "value": ""
+    }
+  ]
+}

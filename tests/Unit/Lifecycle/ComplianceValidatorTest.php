@@ -729,4 +729,45 @@ class ComplianceValidatorTest extends TestCase {
 		);
 
 	}//end testSegregationRuleSkipsCheckWhenCheckDuplicatesIsFalse()
+	/**
+	 * An account without an IBAN fails the IBAN-format rule.
+	 *
+	 * @return void
+	 */
+	public function testAMissingIbanFailsTheIbanFormatRule(): void {
+		$rules = [
+			[
+				'ruleNumber' => 'rule-iban-format',
+				'ruleType' => 'iban-format',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['pattern' => '^NL[0-9]{2}[A-Z]{4}[0-9]{10}$'],
+			],
+		];
+		$this->validator = $this->buildValidator(store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertFalse($this->validator->isCompliant(account: $this->buildAccount(overrides: ['iban' => ''])));
+
+	}//end testAMissingIbanFailsTheIbanFormatRule()
+
+	/**
+	 * A rule that does not require treasurer approval passes a pending account.
+	 *
+	 * @return void
+	 */
+	public function testApprovalNotRequiredPassesAPendingAccount(): void {
+		$rules = [
+			[
+				'ruleNumber' => 'rule-approval-required',
+				'ruleType' => 'approval-required',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['requiresTreasurerApproval' => false],
+			],
+		];
+		$this->validator = $this->buildValidator(store: $this->buildObjectServiceMock(bankingRuleRules: $rules));
+
+		$this->assertTrue($this->validator->isCompliant(account: $this->buildAccount(overrides: ['approvalStatus' => 'pending'])));
+
+	}//end testApprovalNotRequiredPassesAPendingAccount()
 }//end class

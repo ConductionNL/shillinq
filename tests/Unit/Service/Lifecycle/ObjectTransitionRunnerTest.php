@@ -24,9 +24,11 @@ namespace OCA\Shillinq\Tests\Unit\Service\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
+use OCP\IUser;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
+
 
 /**
  * @covers \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
@@ -72,11 +74,18 @@ class ObjectTransitionRunnerTest extends TestCase {
 			 * @param string $id     Object id.
 			 * @param string $action Action.
 			 * @param array  $data   Data.
+			 * @param IUser|null $actor The user acted for.
 			 *
-			 * @return void
+			 * @return mixed
 			 */
-			public function transition(string $id, string $action, array $data): void {
-				$this->calls[] = ['transition', $id, $action, $data];
+			public function transition(string $id, string $action, array $data, ?IUser $actor=null): mixed {
+				if ($actor === null) {
+					$this->calls[] = ['transition', $id, $action, $data];
+					return null;
+				}
+
+				$this->calls[] = ['transition', $id, $action, $data, $actor];
+				return ['state' => 'confirmed'];
 			}
 
 			/**
@@ -108,6 +117,34 @@ class ObjectTransitionRunnerTest extends TestCase {
 
 		$this->assertSame([['transition', 'inv-1', 'approve', ['note' => 'ok']]], $engine->calls);
 	}//end testRunPassesTheTransitionToTheEngine()
+
+	/**
+	 * A transition on behalf of a user hands the engine that user as the
+	 * actor and answers the saved object; nothing runs as the system.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function testRunOnBehalfOfHandsTheEngineTheActor(): void {
+		$engine = self::engine();
+		$actor = $this->createMock(originalClassName: IUser::class);
+
+		$saved = (new ObjectTransitionRunner($this->container($engine)))->runOnBehalfOf($actor, 'apt-1', 'confirmViaToken', ['confirmedAt' => 'now']);
+
+		$this->assertSame(['state' => 'confirmed'], $saved);
+		$this->assertSame([['transition', 'apt-1', 'confirmViaToken', ['confirmedAt' => 'now'], $actor]], $engine->calls);
+	}//end testRunOnBehalfOfHandsTheEngineTheActor()
+
+	/**
+	 * Without the engine a transition on behalf of a user is refused.
+	 *
+	 * @return void
+	 */
+	public function testRunOnBehalfOfWithoutTheEngineIsRefused(): void {
+		$this->expectException(\RuntimeException::class);
+		(new ObjectTransitionRunner($this->container(null)))->runOnBehalfOf($this->createMock(originalClassName: IUser::class), 'apt-1', 'confirmViaToken');
+	}//end testRunOnBehalfOfWithoutTheEngineIsRefused()
 
 	/**
 	 * A system transition names this app and answers the engine's result.

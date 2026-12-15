@@ -389,4 +389,21 @@ final class VatLineBackfillEdgeCaseTest extends TestCase {
 		$this->assertNull($this->stamps()['l2'][1]);
 
 	}//end testReversedTransactionsAreStamped()
+	/**
+	 * A transaction without an id has no lines to find, so nothing is stamped or saved.
+	 *
+	 * @return void
+	 */
+	public function testATransactionWithoutAnIdIsSkipped(): void {
+		$result = $this->backfill(
+			[
+				'GLTransaction' => [self::transaction('')],
+				'GLLine' => [self::line('l1', '', '7000', ['vatTariffCode' => 'high'])],
+			]
+		)->run();
+
+		$this->assertSame(['stamped' => 0, 'unresolved' => 0], $result);
+		$this->assertSame([], $this->saved);
+
+	}//end testATransactionWithoutAnIdIsSkipped()
 }//end class

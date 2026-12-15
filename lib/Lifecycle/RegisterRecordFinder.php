@@ -27,6 +27,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 
@@ -74,7 +75,8 @@ final class RegisterRecordFinder {
 			return [];
 		}
 
-		return array_values($result);
+		// OpenRegister returns ObjectEntity rows; every caller reads plain arrays.
+		return ObjectRows::all(rows: $result);
 	}//end records()
 
 	/**

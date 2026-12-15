@@ -55,6 +55,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VATReturnServiceInterface;
+use OCA\Shillinq\Lifecycle\FilingNotConfiguredException;
 use OCA\Shillinq\Lifecycle\PostingRefusedException;
 use OCA\Shillinq\Lifecycle\VatReturnChecksGuard;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityMemberException;
@@ -504,6 +505,12 @@ class VATReturnController extends Controller {
 			return new JSONResponse(
 				['message' => $e->getMessage(), 'error' => 'vat-return-checks-failed'],
 				Http::STATUS_CONFLICT,
+			);
+		} catch (FilingNotConfiguredException $e) {
+			// No Digipoort connection: the filing service is missing, not the return in a wrong state.
+			return new JSONResponse(
+				['message' => $e->getMessage(), 'error' => 'sbr-filing-not-configured'],
+				Http::STATUS_SERVICE_UNAVAILABLE,
 			);
 		} catch (\RuntimeException $e) {
 			$message = $this->l10n->t('Unable to submit VAT return');

@@ -42,16 +42,17 @@ class RelationControllerTest extends TestCase {
 	 *
 	 * @param string                $role   The membership role.
 	 * @param array<string, string> $params The request parameters.
+	 * @param string|null           $userId The signed-in user, or null when nobody is.
 	 *
 	 * @return RelationController The controller.
 	 */
-	private function controller(string $role, array $params = []): RelationController {
+	private function controller(string $role, array $params = [], ?string $userId = 'petra'): RelationController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(
 			static fn (string $key, mixed $default = null): mixed => ($params[$key] ?? $default)
 		);
 		$context = $this->createMock(AdministrationContextService::class);
-		$context->method('currentUserId')->willReturn('petra');
+		$context->method('currentUserId')->willReturn($userId);
 		$context->method('buildContext')->willReturn(
 			[
 				'activeAdministrationId' => RelationFixture::ADM,
@@ -142,5 +143,54 @@ class RelationControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller('inkijker', ['customerId' => 'c-noord', 'payeeId' => 'p-noord'])->link()->getStatus());
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller('inkijker', ['customerId' => 'c-noord', 'payeeId' => 'p-noord'])->dismiss()->getStatus());
 		$this->assertSame(Http::STATUS_FORBIDDEN, $this->controller('inkijker')->unlink('c-zuid')->getStatus());
+	}
+	/**
+	 * Every endpoint refuses before acting: anonymous callers get 401, another
+	 * administration 404, and an unreadable period 400.
+	 *
+	 * @return void
+	 */
+	public function testEveryEndpointChecksTheScopeFirst(): void {
+		$calls = [
+			'bothSides' => static fn (RelationController $c) => $c->bothSides('c-zuid'),
+			'payeeBothSides' => static fn (RelationController $c) => $c->payeeBothSides('p-zuid'),
+			'report' => static fn (RelationController $c) => $c->report(),
+			'suggestions' => static fn (RelationController $c) => $c->suggestions(),
+			'link' => static fn (RelationController $c) => $c->link(),
+			'dismiss' => static fn (RelationController $c) => $c->dismiss(),
+			'unlink' => static fn (RelationController $c) => $c->unlink('c-zuid'),
+		];
+		$params = ['customerId' => 'c-noord', 'payeeId' => 'p-noord', 'matchedOn' => 'vat'];
+
+		foreach ($calls as $name => $call) {
+			$anonymous = $call($this->controller('boekhouder', $params, null));
+			$this->assertSame(Http::STATUS_UNAUTHORIZED, $anonymous->getStatus(), $name);
+			$this->assertSame(['error' => 'Not authenticated'], $anonymous->getData(), $name);
+
+			$elsewhere = $call($this->controller('boekhouder', $params + ['administrationId' => 'adm-other']));
+			$this->assertSame(Http::STATUS_NOT_FOUND, $elsewhere->getStatus(), $name);
+			$this->assertSame(['error' => 'Not found'], $elsewhere->getData(), $name);
+
+			$badPeriod = $call($this->controller('boekhouder', $params + ['from' => '2026-12-31', 'to' => '2026-01-01']));
+			$this->assertSame(Http::STATUS_BAD_REQUEST, $badPeriod->getStatus(), $name);
+		}
+
+		// Nothing was linked by any of the refused calls.
+		$this->assertSame('p-noord', $this->controller('boekhouder')->suggestions()->getData()['suggestions'][0]['payeeId']);
+	}
+
+	/**
+	 * Dismissing or unlinking an unknown customer is a 404, not a conflict.
+	 *
+	 * @return void
+	 */
+	public function testDismissAndUnlinkOfAnUnknownCustomerAreNotFound(): void {
+		$dismissed = $this->controller('boekhouder', ['customerId' => 'c-missing', 'payeeId' => 'p-noord'])->dismiss();
+		$unlinked = $this->controller('boekhouder')->unlink('c-missing');
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $dismissed->getStatus());
+		$this->assertSame(['error' => 'Not found'], $dismissed->getData());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $unlinked->getStatus());
+		$this->assertSame(['error' => 'Not found'], $unlinked->getData());
 	}
 }

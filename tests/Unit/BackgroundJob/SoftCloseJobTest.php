@@ -333,4 +333,34 @@ final class SoftCloseJobTest extends TestCase {
 	}//end testAFailingSwingCheckIsLogged()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * A row whose id cannot be read as a string aborts the run with one
+	 * top-level error, and no administration is closed.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableAdministrationRowIsLoggedAsTopLevelFailure(): void {
+		$this->appConfig->method('getValueString')->willReturn('shillinq');
+		$this->executor->expects(self::never())->method('execute');
+		$this->logger->expects(self::once())->method('error')->with(
+			'SoftCloseJob: top-level failure',
+			self::callback(static fn (array $context): bool => str_contains((string)$context['exception'], 'could not be converted to string'))
+		);
+
+		$objectService = new class {
+			public function setRegister(string $r): self {
+				return $this;
+			}
+			public function setSchema(string $s): self {
+				return $this;
+			}
+			public function findAll(array $opts): array {
+				return [['id' => new \stdClass()], ['id' => 'adm-1']];
+			}
+		};
+		$this->container->method('get')->willReturn($objectService);
+
+		$this->invokeRun($this->makeJob());
+	}//end testAnUnreadableAdministrationRowIsLoggedAsTopLevelFailure()
 }//end class

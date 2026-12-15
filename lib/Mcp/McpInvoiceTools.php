@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -45,7 +45,7 @@ use Throwable;
  * Every call names its administration; an invoice or profile is acted on only
  * when it belongs to it.
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 class McpInvoiceTools {
 
@@ -98,7 +98,7 @@ class McpInvoiceTools {
 	 *
 	 * @return array<string, mixed> `{invoice}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function draft(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -141,7 +141,7 @@ class McpInvoiceTools {
 	 *
 	 * @return array<string, mixed> `{invoice}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function issue(array $args): array {
 		try {
@@ -171,7 +171,7 @@ class McpInvoiceTools {
 	 *
 	 * @return array<string, mixed> `{filename, html}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function renderPdf(array $args): array {
 		$invoiceId = (string)$args['invoiceId'];
@@ -198,7 +198,7 @@ class McpInvoiceTools {
 	 *
 	 * @return array<string, mixed> The dispatch result, or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function sendEInvoice(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -232,7 +232,7 @@ class McpInvoiceTools {
 	 *
 	 * @return array<string, mixed> `{invoice, profile, created, billingPeriod}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function generateRecurring(array $args): array {
 		try {

@@ -70,7 +70,7 @@ class SubjectCostServiceTest extends TestCase {
 	 *
 	 * @return SubjectCostService The service.
 	 */
-	private function service(array $rows, array $rates = [], bool $readThrows = false): SubjectCostService {
+	private function service(mixed $rows, array $rates = [], bool $readThrows = false): SubjectCostService {
 		$test = $this;
 		$objectService = new class($rows, $readThrows, $test) {
 			/**
@@ -79,7 +79,7 @@ class SubjectCostServiceTest extends TestCase {
 			 * @param SubjectCostServiceTest $test The test, for filter capture.
 			 */
 			public function __construct(
-				private array $rows,
+				private mixed $rows,
 				private bool $readThrows,
 				private SubjectCostServiceTest $test,
 			) {
@@ -106,9 +106,9 @@ class SubjectCostServiceTest extends TestCase {
 			/**
 			 * @param array<string, mixed> $query The query.
 			 *
-			 * @return array<int, mixed> The rows.
+			 * @return mixed The rows.
 			 */
-			public function findAll(array $query): array {
+			public function findAll(array $query): mixed {
 				if ($this->readThrows === true) {
 					throw new RuntimeException('register unreachable');
 				}
@@ -320,6 +320,53 @@ class SubjectCostServiceTest extends TestCase {
 		$result = $this->service([$row], ['p1' => 1000])->costFor('dossiq', 'case-1', ['adm-1']);
 
 		self::assertSame(2.0, $result['hours']);
+	}
+
+	/**
+	 * An entity row exposing only getObject() is normalised too; a row that
+	 * serialises to a non-array falls through to getObject().
+	 *
+	 * @return void
+	 */
+	public function testGetObjectRowsAreNormalised(): void {
+		$entity = new class {
+			/**
+			 * @return array<string, mixed> The object.
+			 */
+			public function getObject(): array {
+				return ['employeeId' => 'p1', 'hours' => 3.0, 'administrationId' => 'adm-1'];
+			}
+		};
+		$both = new class {
+			/**
+			 * @return string Not an array.
+			 */
+			public function jsonSerialize(): string {
+				return 'x';
+			}
+
+			/**
+			 * @return array<string, mixed> The object.
+			 */
+			public function getObject(): array {
+				return ['employeeId' => 'p1', 'hours' => 1.5, 'administrationId' => 'adm-1'];
+			}
+		};
+
+		$result = $this->service([$entity, $both], ['p1' => 1000])->costFor('dossiq', 'case-1', ['adm-1']);
+
+		self::assertSame(4.5, $result['hours']);
+	}
+
+	/**
+	 * A register answering something other than a list is treated as unavailable.
+	 *
+	 * @return void
+	 */
+	public function testANonArrayReadYieldsAnUnavailableAggregate(): void {
+		$result = $this->service('not rows', ['p1' => 1000])->costFor('dossiq', 'case-1', ['adm-1']);
+
+		self::assertNull($result['hours']);
 	}
 
 	/**

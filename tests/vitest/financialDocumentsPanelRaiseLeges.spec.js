@@ -8,7 +8,7 @@
  * request on the record is outstanding; it needs no form, posts only the
  * record and reads again. Only HTTP is replaced.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 
 import axios from '@nextcloud/axios'
@@ -20,7 +20,17 @@ import ShillinqFinancialDocumentsPanel, {
 
 const HOST = { register: 'dossiq', schema: 'case', objectId: 'c-1' }
 const FEE = { amount: 125.5, currency: 'EUR', typeValue: 'omgevingsvergunning' }
-const LEGES = { id: 'p-1', kind: 'payment-request', requestType: 'leges', amount: 125.5, currency: 'EUR', paymentState: 'outstanding', restricted: false, path: '', dueOn: '' }
+const LEGES = {
+	id: 'p-1',
+	kind: 'payment-request',
+	requestType: 'leges',
+	amount: 125.5,
+	currency: 'EUR',
+	paymentState: 'outstanding',
+	restricted: false,
+	path: '',
+	dueOn: '',
+}
 
 /**
  * A fake panel instance: its props, data, own and mixin methods, and computed as getters.
@@ -30,7 +40,14 @@ const LEGES = { id: 'p-1', kind: 'payment-request', requestType: 'leges', amount
  */
 function panel(props = {}) {
 	const component = ShillinqFinancialDocumentsPanel
-	const full = { ...HOST, integrationContext: {}, kinds: ALL_KINDS, actions: ALL_ACTIONS, objectType: 'case', ...props }
+	const full = {
+		...HOST,
+		integrationContext: {},
+		kinds: ALL_KINDS,
+		actions: ALL_ACTIONS,
+		objectType: 'case',
+		...props,
+	}
 	const vm = { $props: full, ...full, onHeader: null, onSummary: null }
 	Object.assign(vm, component.data.call(vm))
 	for (const part of [...component.mixins, component]) {
@@ -38,7 +55,10 @@ function panel(props = {}) {
 			vm[name] = fn.bind(vm)
 		}
 		for (const [name, getter] of Object.entries(part.computed || {})) {
-			Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+			Object.defineProperty(vm, name, {
+				get: () => getter.call(vm),
+				configurable: true,
+			})
 		}
 	}
 	return vm
@@ -60,7 +80,9 @@ describe('financial documents panel: Raise leges request', () => {
 	})
 
 	it('reads the fee off the leaf and offers the act with the amount', async () => {
-		vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [], acts: { raiseLeges: true }, fee: FEE } })
+		vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [], acts: { raiseLeges: true }, fee: FEE },
+		})
 		const vm = panel()
 
 		await vm.load()
@@ -85,7 +107,10 @@ describe('financial documents panel: Raise leges request', () => {
 		vm.rows = [LEGES]
 		expect(topIds(vm)).not.toContain('raise-leges')
 
-		vm.rows = [{ ...LEGES, paymentState: 'paid' }, { ...LEGES, id: 'p-2', requestType: 'invoice' }]
+		vm.rows = [
+			{ ...LEGES, paymentState: 'paid' },
+			{ ...LEGES, id: 'p-2', requestType: 'invoice' },
+		]
 		expect(topIds(vm)).toContain('raise-leges')
 
 		const narrowed = panel({ actions: ['issue-invoice'] })
@@ -95,8 +120,12 @@ describe('financial documents panel: Raise leges request', () => {
 	})
 
 	it('raises without a form: posts only the record, reads again, says so', async () => {
-		const post = vi.spyOn(axios, 'post').mockResolvedValue({ data: { request: { id: 'p-1' }, fee: FEE } })
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { items: [LEGES], acts: { raiseLeges: true }, fee: FEE } })
+		const post = vi
+			.spyOn(axios, 'post')
+			.mockResolvedValue({ data: { request: { id: 'p-1' }, fee: FEE } })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: { items: [LEGES], acts: { raiseLeges: true }, fee: FEE },
+		})
 		const vm = panel()
 		vm.acts = { ...vm.acts, raiseLeges: true }
 		vm.fee = FEE
@@ -104,7 +133,10 @@ describe('financial documents panel: Raise leges request', () => {
 		await vm.runTopAct('raise-leges')
 
 		expect(vm.formFor).toBe('')
-		expect(post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/payment-requests/leges', HOST)
+		expect(post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/payment-requests/leges',
+			HOST,
+		)
 		expect(get).toHaveBeenCalledTimes(1)
 		expect(vm.raiseNotice).toBe('The leges request is on the record.')
 		expect(vm.raising).toBe(false)
@@ -112,12 +144,20 @@ describe('financial documents panel: Raise leges request', () => {
 	})
 
 	it('words the refusal, and other top acts still open their form', async () => {
-		vi.spyOn(axios, 'post').mockRejectedValue({ response: { data: { error: 'Raising a payment request needs the payment.request action.' } } })
+		vi.spyOn(axios, 'post').mockRejectedValue({
+			response: {
+				data: {
+					error: 'Raising a payment request needs the payment.request action.',
+				},
+			},
+		})
 		const vm = panel()
 		vm.fee = FEE
 
 		await vm.raise()
-		expect(vm.raiseNotice).toBe('Raising a payment request needs the payment.request action.')
+		expect(vm.raiseNotice).toBe(
+			'Raising a payment request needs the payment.request action.',
+		)
 
 		vm.runTopAct('issue-invoice')
 		expect(vm.formFor).toBe('issue-invoice')
@@ -130,7 +170,9 @@ describe('financial documents panel: Raise leges request', () => {
 		vm.acts = { ...vm.acts, raiseLeges: true }
 		vm.fee = FEE
 
-		const action = vm.leafReport.actions.find((a) => a.label.startsWith('Raise leges request'))
+		const action = vm.leafReport.actions.find((a) =>
+			a.label.startsWith('Raise leges request'),
+		)
 		await action.run()
 
 		expect(post).toHaveBeenCalledTimes(1)

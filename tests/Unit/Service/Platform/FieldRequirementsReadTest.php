@@ -25,7 +25,9 @@ namespace OCA\Shillinq\Tests\Unit\Service\Platform;
 use OCA\Shillinq\Service\Platform\FieldRequirements;
 use OCA\Shillinq\Service\Platform\SchemaDefinitions;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
+use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IL10N;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -140,4 +142,32 @@ final class FieldRequirementsReadTest extends TestCase {
 		$this->assertSame([true, false, true], array_column($listed, 'enabled'));
 		$this->assertSame(['Cost centre on Invoice', 'Cost centre on Invoice', 'ref on Gone'], array_column($listed, 'title'));
 	}//end testListedTitlesAndDefaultsEachRequirement()
+
+	/**
+	 * A requirement the register answers as an entity is listed under the
+	 * entity's uuid, not the id in its payload; one without a uuid keeps its payload.
+	 *
+	 * @return void
+	 */
+	public function testListedEntitiesCarryTheirUuid(): void {
+		$objects = $this->createStub(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn(
+			[
+				new ObjectEntityStub(['uuid' => 'uuid-1', 'administrationId' => 'adm-1', 'schema' => 'Invoice', 'field' => 'costCenter']),
+				new ObjectEntityStub(['administrationId' => 'adm-1', 'schema' => 'Invoice', 'field' => 'costCenter', 'enabled' => false]),
+			]
+		);
+		$settings = $this->createStub(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$l10n = $this->createStub(IL10N::class);
+		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
+
+		$listed = (new FieldRequirements($objects, $settings, $this->createStub(SchemaDefinitions::class), $l10n))->listed(['adm-1']);
+
+		$this->assertSame('uuid-1', $listed[0]['id']);
+		$this->assertArrayNotHasKey('id', $listed[1]);
+		$this->assertSame([true, false], array_column($listed, 'enabled'));
+	}//end testListedEntitiesCarryTheirUuid()
 }//end class

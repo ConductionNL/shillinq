@@ -117,10 +117,11 @@ final class ConfirmationMailerTest extends TestCase {
 	 * no send(), so a container lookup finds nothing that sends mail.
 	 *
 	 * @param string $guestPage The portal guest page for the withdrawal link, '' for none.
+	 * @param bool   $withLinks Whether the optional withdrawal-link service is wired.
 	 *
 	 * @return ConfirmationMailer
 	 */
-	private function makeMailer(string $guestPage = 'https://portal.example.nl/withdraw'): ConfirmationMailer {
+	private function makeMailer(string $guestPage = 'https://portal.example.nl/withdraw', bool $withLinks = true): ConfirmationMailer {
 		$url = $this->createMock(IURLGenerator::class);
 		$url->method('linkToRouteAbsolute')->willReturn('https://example.nl/index.php/apps/shillinq/confirm');
 		$url->method('linkToRoute')->willReturnCallback(
@@ -165,6 +166,10 @@ final class ConfirmationMailerTest extends TestCase {
 		foreach ($constructor->getParameters() as $parameter) {
 			$type = $parameter->getType();
 			self::assertInstanceOf(ReflectionNamedType::class, $type);
+			if ($withLinks === false && $type->getName() === WithdrawalLinkService::class) {
+				continue;
+			}
+
 			self::assertArrayHasKey($type->getName(), $byType, 'No test double for ' . $type->getName());
 			$arguments[$parameter->getName()] = $byType[$type->getName()];
 		}
@@ -293,4 +298,16 @@ final class ConfirmationMailerTest extends TestCase {
 
 		self::assertFalse($this->makeMailer()->send(appointment: $this->appointment(), rawToken: 'tok'));
 	}//end testSendReturnsFalseWhenTheRecipientIsRefused()
+	/**
+	 * Without the withdrawal-link service an online booking's mail has no withdrawal line.
+	 *
+	 * @return void
+	 */
+	public function testNoWithdrawalLineWithoutTheLinkService(): void {
+		$this->mailer->method('send')->willReturn([]);
+		$online = ['id' => 'apt-7', 'source' => 'widget', '@self' => ['created' => '2026-09-20T10:00:00+02:00']] + $this->appointment();
+
+		self::assertTrue($this->makeMailer(withLinks: false)->send(appointment: $online, rawToken: 'tok'));
+		self::assertStringNotContainsString('withdraw', $this->sent['body']);
+	}//end testNoWithdrawalLineWithoutTheLinkService()
 }//end class

@@ -19,7 +19,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Mark refund paid')"
 		size="small"
 		data-testid="refund-paid-modal"
@@ -63,21 +63,22 @@
 				{{ t('shillinq', 'Mark paid') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import { refundError, refundStepUrl } from '../utils/refundApi.js'
 
 export default {
 	name: 'RefundPaidModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	props: {
 		// The PaymentRequest row whose newest refund is approved.
@@ -168,7 +169,10 @@ export default {
 			try {
 				await this.postPaid(fields)
 			} catch (error) {
-				this.error = refundError(error, t('shillinq', 'The refund could not be marked paid.'))
+				this.error = refundError(
+					error,
+					t('shillinq', 'The refund could not be marked paid.'),
+				)
 			} finally {
 				this.submitting = false
 			}
@@ -199,7 +203,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async postPaid(fields) {
-			const response = await axios.post(refundStepUrl(this.paymentRequest.id, 'paid'), fields)
+			const response = await axios.post(
+				refundStepUrl(this.paymentRequest.id, 'paid'),
+				fields,
+			)
 			showSuccess(t('shillinq', 'Refund marked paid.'))
 			this.$emit('close', response.data)
 		},

@@ -409,4 +409,66 @@ final class KnownCostBudgetWriterTest extends TestCase {
 		self::assertSame(['administrationId' => 'adm-1', 'annualBudgetId' => 'ab-2027', 'ledgerGroupId' => 'lg-1', 'source' => 'recurring', 'month01Amount' => 85000], array_slice($fresh, 0, 5));
 
 	}//end testSummariesAndRecordsThroughEveryPath()
+
+	/**
+	 * Rows without a usable validFrom touch no fiscal year, a CPI row with no
+	 * rate contributes 0 (never a fabricated amount), and a derivation whose
+	 * budgetLineId is empty is treated as gone and recreated fresh.
+	 *
+	 * @return void
+	 */
+	public function testUnusableRowsContributeNothingAndAnEmptyLineIdIsRecreated(): void {
+		$data = $this->fixture();
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-nodate', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 500.0, 'indexationRule' => 'FIXED', 'validFrom' => '', 'validTo' => '2027-12-31'];
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-baddate', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 500.0, 'indexationRule' => 'FIXED', 'validFrom' => 'not-a-date', 'validTo' => '2027-12-31'];
+		$data['CashflowRecurring'][] = ['recurId' => 'rec-cpi', 'administrationId' => 'adm-1', 'accountNumberExpense' => '4300', 'frequency' => 'MONTHLY', 'standardAmount' => 999.0, 'indexationRule' => 'CPI_PAST_YEAR', 'validFrom' => '2027-01-01', 'validTo' => '2027-12-31', 'dagFromMonth' => 1];
+		$data['BudgetLineDerivation'][] = ['id' => 'd-stale', 'administrationId' => 'adm-1', 'annualBudgetId' => 'ab-2027', 'ledgerGroupId' => 'lg-1', 'sourceType' => 'recurring', 'budgetLineId' => '', 'overridden' => true];
+		[$writer, $store] = $this->buildWriter($data);
+
+		$summary = $writer->run('adm-1');
+
+		self::assertSame([1, 0, 0], [$summary['created'], $summary['updated'], $summary['overridden']]);
+		$lines = $store->dump('BudgetLine');
+		self::assertCount(1, $lines);
+		self::assertSame(85000, $lines[0]['month01Amount']);
+		self::assertSame(85000, $lines[0]['month12Amount']);
+
+	}//end testUnusableRowsContributeNothingAndAnEmptyLineIdIsRecreated()
+
+	/**
+	 * serialize() passes arrays through and falls back to [] when neither
+	 * jsonSerialize() nor getObject() yields an array.
+	 *
+	 * @return void
+	 */
+	public function testSerializeNormalisesEveryResultShape(): void {
+		[$writer] = $this->buildWriter($this->fixture());
+		$serialize = new \ReflectionMethod(KnownCostBudgetWriter::class, 'serialize');
+
+		self::assertSame(['id' => 'x'], $serialize->invoke($writer, ['id' => 'x']));
+		self::assertSame([], $serialize->invoke($writer, 'scalar'));
+		self::assertSame(
+			[],
+			$serialize->invoke(
+				$writer,
+				new class {
+					public function getObject(): string {
+						return 'not an array';
+					}
+				}
+			)
+		);
+		self::assertSame(
+			['id' => 'y'],
+			$serialize->invoke(
+				$writer,
+				new class {
+					public function getObject(): array {
+						return ['id' => 'y'];
+					}
+				}
+			)
+		);
+
+	}//end testSerializeNormalisesEveryResultShape()
 }//end class

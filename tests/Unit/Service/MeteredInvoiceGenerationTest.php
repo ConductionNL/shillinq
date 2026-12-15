@@ -289,4 +289,56 @@ final class MeteredInvoiceGenerationTest extends TestCase {
 		// VAT at 21% of €370 = €77.70.
 		self::assertSame(77.70, $lines[0]['vatAmount']);
 	}//end testMeteredReadingRatesAndLandsOnInvoice()
+
+	/**
+	 * A reading on a plan with a negative unit price is a credit line: it lands
+	 * with a negative cost and VAT, and lowers the invoice net (a refund on a
+	 * billed month, REQ-UMB-005).
+	 *
+	 * @return void
+	 */
+	public function testACreditReadingLowersTheInvoice(): void {
+		$this->objectService->store['UsageRatePlan'][] = [
+			'id' => 'urp-refund',
+			'administrationId' => 'adm-holding-nl',
+			'name' => 'Refund',
+			'resourceType' => 'case_refund',
+			'unit' => 'unit',
+			'ratingMethod' => 'flat',
+			'unitPriceCents' => -120,
+			'vatRate' => 21,
+		];
+		$this->objectService->store['MeterReading'][] = [
+			'id' => 'mr-2',
+			'administrationId' => 'adm-holding-nl',
+			'meterId' => 'meter-api-cust-42',
+			'customerId' => 'cust-42',
+			'resourceType' => 'case_refund',
+			'quantity' => 1,
+			'unit' => 'unit',
+			'ratePlanId' => 'urp-refund',
+			'description' => 'case_refund',
+			'periodStart' => '2026-03-01',
+			'periodEnd' => '2026-03-31',
+			'status' => 'rated',
+		];
+
+		$invoice = $this->service->draftInvoice(
+			new InvoiceGenerationRequest(
+				administrationId: 'adm-holding-nl',
+				billingModel: 'usage',
+				customerId: 'cust-42',
+				fromDate: '2026-03-01',
+				toDate: '2026-03-31',
+				meterReadingIds: ['mr-1', 'mr-2'],
+			)
+		);
+
+		// 370.00 usage minus a 1.20 refund.
+		self::assertSame(368.80, $invoice['netAmount']);
+		$lines = $this->objectService->saved['BillableInvoiceLine'] ?? [];
+		self::assertCount(2, $lines);
+		self::assertSame(-1.20, $lines[1]['costAmount']);
+		self::assertSame(-0.25, $lines[1]['vatAmount']);
+	}//end testACreditReadingLowersTheInvoice()
 }//end class

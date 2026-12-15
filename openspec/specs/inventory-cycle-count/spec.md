@@ -16,7 +16,6 @@ This specification defines the requirements for inventory cycle count in the Shi
 
 ## Requirements
 
-@e2e exclude pure backend/schema: cycle count register — not browser-testable
 
 
 ### Requirement: REQ-ICC-001: Inventory Cycle Count SHALL be declared as `InventoryCycleCount` + `InventoryCycleCountLine` registers
@@ -35,6 +34,7 @@ is declarative or (if conditional logic required) guarded by a single exception-
 method.
 
 #### Scenario: No parallel inventory-count table exists
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes or `appinfo/info.xml` declarations naming 
@@ -80,6 +80,7 @@ Schema.org annotation: `schema:InventoryCount` (custom extension).
   submitted.
 
 #### Scenario: Partial count requires a location or category filter
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema
 - **WHEN** attempting to create a count with `countType:"partial"` but neither `locationFilter` 
@@ -109,6 +110,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
 | `notes` | string | No | Line-level investigation or annotation |
 
 #### Scenario: Expected quantity populated from InventoryStock snapshot
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `InventoryCycleCount` transitioned to `submitted` for `countType: full`
 - **WHEN** the `InventoryCycleCountLine` records are created
@@ -116,6 +118,7 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
   `InventoryStock.quantity` for that SKU; no line SHALL remain without an expected quantity.
 
 #### Scenario: Variance fields null until count is entered
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a cycle count line at creation with `expectedQuantity: 50` and no counted input
 - **WHEN** the line is inspected
@@ -147,6 +150,7 @@ requiresReason = true IF (|quantityVariance| > expectedQuantity × quantityVaria
 ```
 
 #### Scenario: Small variance under threshold not flagged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** configuration: `quantityVarianceThresholdPercent: 5%`, `valueVarianceThresholdAbsolute: €500`
 - **WHEN** a line has `expectedQuantity: 100`, `countedQuantity: 99` (variance: -1, 
@@ -154,6 +158,7 @@ requiresReason = true IF (|quantityVariance| > expectedQuantity × quantityVaria
 - **THEN** `requiresReason` MUST be false; the line does not require a reason code.
 
 #### Scenario: Variance exceeding % threshold flagged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** configuration: `quantityVarianceThresholdPercent: 5%`
 - **WHEN** a line has `expectedQuantity: 100`, `countedQuantity: 94` (variance: -6, 
@@ -162,6 +167,7 @@ requiresReason = true IF (|quantityVariance| > expectedQuantity × quantityVaria
   posts.
 
 #### Scenario: Variance exceeding cost threshold flagged
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** configuration: `valueVarianceThresholdAbsolute: €500`
 - **WHEN** a line has `expectedQuantity: 100`, `countedQuantity: 50` (variance: -50), 
@@ -195,6 +201,7 @@ System-seed default reason codes (per administration creation):
 - `OTHER` / "Other" / `other`
 
 #### Scenario: Reason code is mandatory for flagged lines
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a line with `requiresReason: true`
 - **WHEN** attempting to transition the count to `posted` without populating `reasonCode`
@@ -240,6 +247,7 @@ the schema (or guarded by a single-method exception if conditional logic is requ
 - **THEN** the transition MUST fail; the UI MUST highlight the line requiring investigation.
 
 #### Scenario: Cancelling a count at any state
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a count in state `counting`
 - **WHEN** supervisor cancels (e.g., discrepancy discovered, count to be re-done)
@@ -262,6 +270,7 @@ If multiple counts are in-flight for overlapping SKUs, adjustments MUST be seria
 reported.
 
 #### Scenario: Variance adjustment updates inventory
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an `InventoryCycleCount` in state `posted` with a line: 
   `sku: SKU-001`, `expectedQuantity: 100`, `countedQuantity: 95`, `unitCost: €50`, 
@@ -272,6 +281,7 @@ reported.
   the variance with reason-code `ERR-COUNT` for GL audit trail.
 
 #### Scenario: GL posting reflects reason code
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an adjustment with `valueVariance: -€500` and `reasonCode: DMG`
 - **WHEN** the adjustment is posted
@@ -292,6 +302,7 @@ When `countType: partial`, the system MUST:
 No bespoke indexing or custom SQL queries are required; standard OR query filters suffice.
 
 #### Scenario: Partial count by location
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a request to create a partial count for `locationFilter: "warehouse-a"`
 - **WHEN** the count is submitted
@@ -300,6 +311,7 @@ No bespoke indexing or custom SQL queries are required; standard OR query filter
   warehouse-a inventory value only.
 
 #### Scenario: Full count includes all locations
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a count with `countType: full` and no location/category filter
 - **WHEN** the count is submitted
@@ -337,6 +349,7 @@ Response:
 Manual count-line entry via the UI is the primary path (REQ-ICC-003, REQ-ICC-006).
 
 #### Scenario: Webhook shape documented, not implemented in T2
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** the spec
 - **WHEN** reviewed for T2 scope

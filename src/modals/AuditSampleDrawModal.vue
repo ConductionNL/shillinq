@@ -18,14 +18,19 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Draw sample')"
 		size="small"
 		data-testid="audit-sample-draw-modal"
 		@closing="onClose">
 		<div class="asd">
 			<p>
-				{{ t('shillinq', 'The sample is drawn from the posted ledger lines of the audit year. Enter a seed to draw the same lines again.') }}
+				{{
+					t(
+						'shillinq',
+						'The sample is drawn from the posted ledger lines of the audit year. Enter a seed to draw the same lines again.',
+					)
+				}}
 			</p>
 			<NcTextField
 				v-model="size"
@@ -68,18 +73,19 @@
 				{{ t('shillinq', 'Draw') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { drawAuditSample, drawFields, sampleError } from '../utils/auditSampleApi.js'
 
 export default {
 	name: 'AuditSampleDrawModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		// The Controleprotocol id.
@@ -113,11 +119,15 @@ export default {
 			if (!this.drawn) {
 				return ''
 			}
-			return t('shillinq', '{count} of {population} lines drawn with seed {seed}.', {
-				count: (this.drawn.sampledLineIds || []).length,
-				population: this.drawn.populationSize,
-				seed: this.drawn.reproducibleSeed,
-			})
+			return t(
+				'shillinq',
+				'{count} of {population} lines drawn with seed {seed}.',
+				{
+					count: (this.drawn.sampledLineIds || []).length,
+					population: this.drawn.populationSize,
+					seed: this.drawn.reproducibleSeed,
+				},
+			)
 		},
 	},
 
@@ -131,9 +141,16 @@ export default {
 		 */
 		async submit() {
 			this.error = ''
-			const fields = drawFields({ size: this.size, seed: this.seed, accountPrefix: this.accountPrefix })
+			const fields = drawFields({
+				size: this.size,
+				seed: this.seed,
+				accountPrefix: this.accountPrefix,
+			})
 			if (fields === null) {
-				this.error = t('shillinq', 'The number of lines and the seed are positive whole numbers.')
+				this.error = t(
+					'shillinq',
+					'The number of lines and the seed are positive whole numbers.',
+				)
 				return
 			}
 			this.submitting = true

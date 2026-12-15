@@ -66,7 +66,13 @@ class AuditSampleControllerTest extends TestCase {
 		$session->method('getUser')->willReturn($user === true ? $this->createMock(IUser::class) : null);
 		$protocols = $this->createMock(BadoControleprotocolServiceInterface::class);
 		$protocols->method('organisationIdFor')->willReturnCallback(
-			static fn (string $protocolId): ?string => (['prot-1' => 'adm-1', 'prot-2' => 'adm-2'][$protocolId] ?? null)
+			static function (string $protocolId): ?string {
+				if ($protocolId === 'prot-boom') {
+					throw new RuntimeException('register down');
+				}
+
+				return (['prot-1' => 'adm-1', 'prot-2' => 'adm-2'][$protocolId] ?? null);
+			}
 		);
 		$context = $this->createMock(AdministrationContextServiceInterface::class);
 		$context->method('canAccess')->willReturnCallback(static fn (string $administrationId): bool => $administrationId === 'adm-1');
@@ -167,4 +173,16 @@ class AuditSampleControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $failed->getStatus());
 		$this->assertSame(['error' => 'The sample could not be drawn.'], $failed->getData());
 	}//end testFailuresAreTranslated()
+	/**
+	 * A protocol lookup that fails is masked as not found and nothing is drawn.
+	 *
+	 * @return void
+	 */
+	public function testAFailedProtocolLookupIsMaskedAsNotFound(): void {
+		$response = $this->controller(['protocol_id' => 'prot-boom', 'size' => '3', 'seed' => '7'])->draw();
+
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		$this->assertSame(['error' => 'Controleprotocol not found'], $response->getData());
+		$this->assertSame([], $this->draws);
+	}//end testAFailedProtocolLookupIsMaskedAsNotFound()
 }//end class

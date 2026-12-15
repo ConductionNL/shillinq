@@ -1,6 +1,18 @@
 {
 	"set": "zuiddrecht",
 	"$comment": "shillinq's part of the Zuiddrecht example set: the finance records the ShAsset, ShVatReturn, ShBudget, ShPaymentRun and ShPurchaseOrder boards open, in the shipped default administration ADM-001 that the demo employee Pieter is a member of (the fixed asset names it by uuid, the other records by code, as their schemas declare). A fixed asset (the parking enforcement truck), the VAT return for Q3 2026 ready to file, the draft budget 2027, a payment run waiting for its second approval, and a partly received purchase order with the green maintenance supplier, who is also a payee of the run. Install with `occ openregister:example-set:install zuiddrecht`. Three fee rules for dossiq's omgevingsvergunning (bouwen per euro bouwkosten, kappen per boom on the Kappen variant, a refund on withdrawal within four weeks) fill the Legesregels of dossiq's VTH settings.",
+	"groups": [
+		{
+			"group": "shillinq_bookkeeper",
+			"members": ["pieter"],
+			"$comment": "Pieter books and reads the set's records: the fixed asset, the VAT return, the payment run and the purchase order grant read to shillinq_bookkeeper, not to the municipality's groups."
+		},
+		{
+			"group": "shillinq_controller",
+			"members": ["pieter"],
+			"$comment": "The payment run waits for a controller's second approval (ShPaymentRun); Pieter's ADM-001 membership has the controller role."
+		}
+	],
 	"appConfig": [
 		{
 			"key": "paymentActionApps",
@@ -9,6 +21,22 @@
 		}
 	],
 	"objects": [
+		{
+			"key": "membership-pieter-adm-001",
+			"register": "shillinq",
+			"schema": "AdministrationMembership",
+			"$comment": "Makes Pieter a member of the shipped default administration ADM-001, as this set's records assume. Access to an administration is granted only by a membership (REQ-MA-003); without it every administration-scoped surface (dashboard figures and series, the administration context) answers 403 'No accessible administration' for every user of the set.",
+			"data": {
+				"userId": "{{cast:pieter.uid}}",
+				"administrationId": "ADM-001",
+				"role": "controller",
+				"mayPostJournalEntries": true,
+				"mayCloseFiscalYear": true,
+				"validFrom": "2026-01-01",
+				"validUntil": null,
+				"grantedBy": "admin"
+			}
+		},
 		{
 			"key": "payee-de-linde",
 			"register": "shillinq",

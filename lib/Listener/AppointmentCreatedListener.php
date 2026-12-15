@@ -35,6 +35,7 @@ namespace OCA\Shillinq\Listener;
 
 use OCA\OpenRegister\Event\ObjectCreatedEvent;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\WidgetAuthServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ListenerSchemaResolverInterface;
 use OCP\EventDispatcher\Event;
 use OCP\EventDispatcher\IEventListener;
@@ -56,11 +57,13 @@ class AppointmentCreatedListener implements IEventListener {
 	 * @param ConfirmationTokenServiceInterface $tokens Token + email dispatcher.
 	 * @param ListenerSchemaResolverInterface $schemaResolver Resolves the entity's schema id to its slug.
 	 * @param LoggerInterface $logger Logger for fail-soft.
+	 * @param WidgetAuthServiceInterface $widgetKeys The widget keys, whose owner issues a guest booking's token.
 	 */
 	public function __construct(
 		private readonly ConfirmationTokenServiceInterface $tokens,
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
 		private readonly LoggerInterface $logger,
+		private readonly WidgetAuthServiceInterface $widgetKeys,
 	) {
 	}//end __construct()
 
@@ -70,6 +73,8 @@ class AppointmentCreatedListener implements IEventListener {
 	 * @param Event $event Event from OpenRegister.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatedEvent === false) {
@@ -79,7 +84,11 @@ class AppointmentCreatedListener implements IEventListener {
 		try {
 			$appointment = $this->pendingAppointment(event: $event);
 			if ($appointment !== null) {
-				$this->tokens->issueAndSend($appointment, $this->customerOf(appointment: $appointment));
+				$this->tokens->issueAndSend(
+					$appointment,
+					$this->customerOf(appointment: $appointment),
+					$this->issuerOf(appointment: $appointment, owner: $event->getObject()?->getOwner()),
+				);
 			}
 		} catch (Throwable $e) {
 			// Never fail an appointment create because of a downstream
@@ -150,6 +159,40 @@ class AppointmentCreatedListener implements IEventListener {
 			&& (string)($appointment['appointmentId'] ?? '') !== '';
 
 	}//end awaitsConfirmation()
+
+	/**
+	 * The user the confirmation token is issued for, on whose behalf the
+	 * customer's confirmation runs (ADR-099 rule 9: no system run on the
+	 * request path).
+	 *
+	 * The appointment's owner when a user created it; for a guest booking
+	 * through the public widget, which has no session user, the owner of
+	 * the administration's live widget key: the user who published the
+	 * widget. 'system' when neither exists; such a token is confirmed by a
+	 * queued job instead.
+	 *
+	 * @param array<string,mixed> $appointment The appointment.
+	 * @param string|null         $owner       The stored object's owner.
+	 *
+	 * @return string The issuing user id, or 'system'.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	private function issuerOf(array $appointment, ?string $owner): string {
+		if ($owner !== null && $owner !== '') {
+			return $owner;
+		}
+
+		if ((string)($appointment['source'] ?? '') === 'widget') {
+			$keyOwner = $this->widgetKeys->activeKeyOwner(administrationId: (string)($appointment['administrationId'] ?? ''));
+			if ($keyOwner !== null) {
+				return $keyOwner;
+			}
+		}
+
+		return 'system';
+
+	}//end issuerOf()
 
 	/**
 	 * The customer the confirmation goes to, as the token service expects it.

@@ -96,6 +96,21 @@ class CbcrCheckRunner {
 	}//end runGir()
 
 	/**
+	 * A check statement as the key to translate it by. Nextcloud runs every
+	 * translation through vsprintf(), so a literal percent sign is written
+	 * doubled in the key and the catalogue ("1%%"); unescaped it throws.
+	 *
+	 * @param string $statement The statement as the rule catalogue holds it.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-5.1
+	 */
+	public static function statementKey(string $statement): string {
+		return str_replace('%', '%%', $statement);
+	}//end statementKey()
+
+	/**
 	 * The ids of the mandatory checks that failed.
 	 *
 	 * @param array<int,array{id:string,severity:string,passed:bool}> $results The check results.

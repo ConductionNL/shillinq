@@ -118,7 +118,7 @@
 						"content": {
 							"columns": 2,
 							"include": [
-								"weeknummer",
+								"weekNumber",
 								"weekStart",
 								"weekEnd",
 								"openingBalance",
@@ -126,7 +126,7 @@
 								"inflows_pipeline",
 								"inflows_total",
 								"outflows_ap_geprognosticeerd",
-								"outflows_recurring_huur",
+								"outflows_recurring_rent",
 								"outflows_recurring_dga_pay",
 								"outflows_vat_remittance",
 								"outflows_ib_assessment",
@@ -137,7 +137,7 @@
 								"administrationId"
 							],
 							"overrides": {
-								"weeknummer": {
+								"weekNumber": {
 									"order": 1,
 									"label": "Week"
 								},
@@ -169,7 +169,7 @@
 									"order": 8,
 									"label": "AP outflows"
 								},
-								"outflows_recurring_huur": {
+								"outflows_recurring_rent": {
 									"order": 9,
 									"label": "Rent"
 								},
@@ -254,7 +254,7 @@
 				"_relatedCollectionsNote": "KEY: the prop is `relatedCollections`; a `relatedLists` block is not a prop on any Cn page component, lands in $attrs and renders nothing while every gate stays green. TOKEN: `@object.horizonId`, NOT `@objectId` — this is a SIBLING list (CashflowWeek filtered against CashflowWeek): both sides carry the same flat `horizonId` FK onto the parent CashflowForecastHorizon (example 'hor-2026-w22-adm1'), which is exactly what 'other weeks in this horizon' means. `@objectId` would resolve to THIS week's own UUID and match at most itself. Confirmed by OCA\\Shillinq\\BackgroundJob\\CrisisModeRefreshJob, which reads weeks back with `'filters' => ['horizonId' => $horizonId]`.",
 				"relatedCollections": [
 					{"title": "Other weeks in this horizon", "register": "shillinq", "schema": "CashflowWeek", "filter": {"horizonId": "@object.horizonId"}, "columns": [
-						{"key": "weeknummer", "label": "Week"},
+						{"key": "weekNumber", "label": "Week"},
 						{"key": "inflows_total", "label": "Inflows"},
 						{"key": "outflows_total", "label": "Outflows"},
 						{"key": "closingBalance", "label": "Closing balance"},
@@ -437,8 +437,8 @@
 							"include": [
 								"policy",
 								"berekendeBuffer",
-								"alertVooralarm",
-								"alertOndergrens",
+								"alertPreAlert",
+								"alertLowerLimit",
 								"administrationId"
 							],
 							"overrides": {
@@ -450,11 +450,11 @@
 									"order": 2,
 									"label": "Calculated buffer"
 								},
-								"alertVooralarm": {
+								"alertPreAlert": {
 									"order": 3,
 									"label": "Pre-alert threshold"
 								},
-								"alertOndergrens": {
+								"alertLowerLimit": {
 									"order": 4,
 									"label": "Critical threshold"
 								},

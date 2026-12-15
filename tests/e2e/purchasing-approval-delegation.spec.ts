@@ -37,10 +37,10 @@
  * The step's outcome buttons and the step rows are matched on their English
  * and Dutch labels both, because this instance may render either.
  *
- * @e2e purchasing-approval-delegation::teamleider-approves-purchase-order
- * @e2e purchasing-approval-delegation::requester-refused-on-own-order
- * @e2e purchasing-approval-delegation::controller-approves-large-matched-invoice
- * @e2e purchasing-approval-delegation::hand-approval-to-colleague
+ * @e2e bookkeeping-purchase-order-3way::a-facility-manager-completes-the-approval-of-a-large-order
+ * @e2e bookkeeping-purchase-order-3way::the-requester-cannot-approve-their-own-order
+ * @e2e bookkeeping-purchase-order-3way::a-large-matched-invoice-waits-for-the-controller
+ * @e2e bookkeeping-purchase-order-3way::a-teamleider-hands-an-approval-to-a-colleague-before-leave
  * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md
  */
 
@@ -55,7 +55,7 @@ const SUPPLIER_INVOICES = '/inkoop/supplier-invoices'
 const APPROVE = /^(Approve|Goedkeuren)$/
 const APPROVED = /(Approved|Goedgekeurd)/
 
-type Account = { user: string, pass: string }
+type Account = { user: string; pass: string }
 
 /** The account in `<PREFIX>_USER` / `<PREFIX>_PASS`, or null when unset. */
 function account(prefix: string): Account | null {
@@ -66,23 +66,36 @@ function account(prefix: string): Account | null {
 
 /** A fresh, logged-in page for one user, in a context with an empty storage state. */
 async function pageAs(browser: Browser, who: Account): Promise<Page> {
-	const context = await browser.newContext({ storageState: { cookies: [], origins: [] } })
+	const context = await browser.newContext({
+		storageState: { cookies: [], origins: [] },
+	})
 	const page = await context.newPage()
 	await page.setViewportSize({ width: 1600, height: 1200 })
 	await page.goto('/index.php/login')
 	await page.locator('input[name="user"]').fill(who.user)
 	await page.locator('input[name="password"]').fill(who.pass)
 	await page.locator('button[type="submit"]').first().click()
-	await page.waitForURL((url) => !/\/login(\?|$|\/)/.test(url.toString()), { timeout: 30_000 })
+	await page.waitForURL((url) => !/\/login(\?|$|\/)/.test(url.toString()), {
+		timeout: 30_000,
+	})
 	return page
 }
 
 /** Open the detail page of the row whose text contains `number`, from an index route. */
-async function openByNumber(page: Page, route: string, number: string): Promise<void> {
+async function openByNumber(
+	page: Page,
+	route: string,
+	number: string,
+): Promise<void> {
 	await page.goto(APP + route, { waitUntil: 'domcontentloaded', timeout: 25_000 })
 	await expect(page.getByTestId('cn-index-page')).toBeVisible({ timeout: 15_000 })
-	const row = page.getByTestId('cn-object-list-table').locator('tr', { hasText: number }).first()
-	await expect(row, `${number} must be listed on ${route}`).toBeVisible({ timeout: 15_000 })
+	const row = page
+		.getByTestId('cn-object-list-table')
+		.locator('tr', { hasText: number })
+		.first()
+	await expect(row, `${number} must be listed on ${route}`).toBeVisible({
+		timeout: 15_000,
+	})
 	await row.click()
 	await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 15_000 })
 }
@@ -104,7 +117,9 @@ test.describe('purchasing-approval-delegation — approval on OpenRegister', () 
 	 * Task 1.2 / REQ-PAD-001: Karin de Wit, teamleider, approves PO-2026-040
 	 * from the order's Approval tab, and the step reads approved.
 	 */
-	test('a teamleider approves PO-2026-040 from the Approval tab', async ({ browser }) => {
+	test('a teamleider approves PO-2026-040 from the Approval tab', async ({
+		browser,
+	}) => {
 		const karin = account('SHILLINQ_E2E_TEAMLEIDER')
 		test.skip(karin === null, 'SHILLINQ_E2E_TEAMLEIDER_USER / _PASS are not set')
 
@@ -113,9 +128,14 @@ test.describe('purchasing-approval-delegation — approval on OpenRegister', () 
 		const panel = await openApprovalTab(page)
 
 		const approve = panel.getByRole('button', { name: APPROVE }).first()
-		await expect(approve, 'the teamleider may decide the pending step').toBeVisible({ timeout: 15_000 })
+		await expect(
+			approve,
+			'the teamleider may decide the pending step',
+		).toBeVisible({ timeout: 15_000 })
 		await approve.click()
-		await expect(panel.getByText(APPROVED).first()).toBeVisible({ timeout: 15_000 })
+		await expect(panel.getByText(APPROVED).first()).toBeVisible({
+			timeout: 15_000,
+		})
 		await page.context().close()
 	})
 
@@ -123,15 +143,22 @@ test.describe('purchasing-approval-delegation — approval on OpenRegister', () 
 	 * Task 1.2 / REQ-PAD-001: separation of duties. The requester of
 	 * PO-2026-041 sees its steps but is offered no decision on them.
 	 */
-	test('the requester is refused a decision on their own order PO-2026-041', async ({ browser }) => {
+	test('the requester is refused a decision on their own order PO-2026-041', async ({
+		browser,
+	}) => {
 		const requester = account('SHILLINQ_E2E_REQUESTER')
-		test.skip(requester === null, 'SHILLINQ_E2E_REQUESTER_USER / _PASS are not set')
+		test.skip(
+			requester === null,
+			'SHILLINQ_E2E_REQUESTER_USER / _PASS are not set',
+		)
 
 		const page = await pageAs(browser, requester as Account)
 		await openByNumber(page, PURCHASE_ORDERS, 'PO-2026-041')
 		const panel = await openApprovalTab(page)
 
-		await expect(panel.locator('tr, li').first()).toBeVisible({ timeout: 15_000 })
+		await expect(panel.locator('tr, li').first()).toBeVisible({
+			timeout: 15_000,
+		})
 		await expect(panel.getByRole('button', { name: APPROVE })).toHaveCount(0)
 		await page.context().close()
 	})
@@ -141,10 +168,15 @@ test.describe('purchasing-approval-delegation — approval on OpenRegister', () 
 	 * matched for the controller; the controller approves it from the
 	 * invoice's Approval tab.
 	 */
-	test('a controller approves a large matched supplier invoice', async ({ browser }) => {
+	test('a controller approves a large matched supplier invoice', async ({
+		browser,
+	}) => {
 		const controller = account('SHILLINQ_E2E_CONTROLLER')
 		const invoice = process.env.SHILLINQ_E2E_LARGE_MATCHED_INVOICE?.trim() ?? ''
-		test.skip(controller === null, 'SHILLINQ_E2E_CONTROLLER_USER / _PASS are not set')
+		test.skip(
+			controller === null,
+			'SHILLINQ_E2E_CONTROLLER_USER / _PASS are not set',
+		)
 		test.skip(invoice === '', 'SHILLINQ_E2E_LARGE_MATCHED_INVOICE is not set')
 
 		const page = await pageAs(browser, controller as Account)
@@ -152,9 +184,13 @@ test.describe('purchasing-approval-delegation — approval on OpenRegister', () 
 		const panel = await openApprovalTab(page)
 
 		const approve = panel.getByRole('button', { name: APPROVE }).first()
-		await expect(approve, 'the controller step is pending').toBeVisible({ timeout: 15_000 })
+		await expect(approve, 'the controller step is pending').toBeVisible({
+			timeout: 15_000,
+		})
 		await approve.click()
-		await expect(panel.getByText(APPROVED).first()).toBeVisible({ timeout: 15_000 })
+		await expect(panel.getByText(APPROVED).first()).toBeVisible({
+			timeout: 15_000,
+		})
 		await page.context().close()
 	})
 })
@@ -182,12 +218,18 @@ test.describe('purchasing-approval-delegation — delegation', () => {
 	 *   step is pending (PO-2026-040 in the scenario; a separate order keeps
 	 *   this test independent of the approve test above).
 	 */
-	test('an approver hands a pending step to Karin de Wit with a mandate', async ({ browser }) => {
+	test('an approver hands a pending step to Karin de Wit with a mandate', async ({
+		browser,
+	}) => {
 		const approver = account('SHILLINQ_E2E_APPROVER')
 		const karin = account('SHILLINQ_E2E_TEAMLEIDER')
 		const order = process.env.SHILLINQ_E2E_DELEGATE_ORDER?.trim() ?? ''
-		const karinName = process.env.SHILLINQ_E2E_TEAMLEIDER_NAME?.trim() || 'Karin de Wit'
-		test.skip(approver === null, 'SHILLINQ_E2E_APPROVER_USER / _PASS are not set')
+		const karinName =
+			process.env.SHILLINQ_E2E_TEAMLEIDER_NAME?.trim() || 'Karin de Wit'
+		test.skip(
+			approver === null,
+			'SHILLINQ_E2E_APPROVER_USER / _PASS are not set',
+		)
 		test.skip(karin === null, 'SHILLINQ_E2E_TEAMLEIDER_USER / _PASS are not set')
 		test.skip(order === '', 'SHILLINQ_E2E_DELEGATE_ORDER is not set')
 
@@ -195,22 +237,38 @@ test.describe('purchasing-approval-delegation — delegation', () => {
 		const page = await pageAs(browser, approver as Account)
 		await openByNumber(page, PURCHASE_ORDERS, order)
 		const panel = await openApprovalTab(page)
-		await expect(panel.getByTestId('cn-tasks-widget-table')).toBeVisible({ timeout: 15_000 })
+		await expect(panel.getByTestId('cn-tasks-widget-table')).toBeVisible({
+			timeout: 15_000,
+		})
 
-		const menu = panel.locator('[data-testid^="cn-tasks-widget-row-"]')
-			.getByRole('button', { name: /(Actions|Acties)/ }).first()
+		const menu = panel
+			.locator('[data-testid^="cn-tasks-widget-row-"]')
+			.getByRole('button', { name: /(Actions|Acties)/ })
+			.first()
 		await menu.click()
 		await page.getByRole('menuitem', { name: HAND_TO_COLLEAGUE }).click()
 
 		const dialog = page.getByTestId('cn-task-delegate-dialog')
 		await expect(dialog).toBeVisible({ timeout: 10_000 })
 		const submit = dialog.getByTestId('cn-task-delegate-submit')
-		await dialog.getByTestId('cn-task-delegate-colleague').locator('input').fill(karinName)
-		await page.getByRole('option', { name: new RegExp(karinName) }).first().click()
+		await dialog
+			.getByTestId('cn-task-delegate-colleague')
+			.locator('input')
+			.fill(karinName)
+		await page
+			.getByRole('option', { name: new RegExp(karinName) })
+			.first()
+			.click()
 
 		// An empty mandate is refused: the hand-over cannot be sent without one.
-		await expect(submit, 'a hand-over without a mandate is refused').toBeDisabled()
-		await dialog.getByTestId('cn-task-delegate-mandate').locator('textarea').fill(MANDATE)
+		await expect(
+			submit,
+			'a hand-over without a mandate is refused',
+		).toBeDisabled()
+		await dialog
+			.getByTestId('cn-task-delegate-mandate')
+			.locator('textarea')
+			.fill(MANDATE)
 		await expect(submit).toBeEnabled()
 		await submit.click()
 		await expect(dialog).toBeHidden({ timeout: 15_000 })
@@ -220,13 +278,25 @@ test.describe('purchasing-approval-delegation — delegation', () => {
 		const colleague = await pageAs(browser, karin as Account)
 		await openByNumber(colleague, PURCHASE_ORDERS, order)
 		const karinPanel = await openApprovalTab(colleague)
-		await expect(karinPanel.locator('[data-testid^="cn-tasks-widget-on-behalf-of-"]').first())
-			.toHaveText(/(on behalf of|namens) /, { timeout: 15_000 })
+		await expect(
+			karinPanel
+				.locator('[data-testid^="cn-tasks-widget-on-behalf-of-"]')
+				.first(),
+		).toHaveText(/(on behalf of|namens) /, { timeout: 15_000 })
 		const approve = karinPanel.getByRole('button', { name: APPROVE }).first()
-		await expect(approve, 'the colleague may decide the handed-over step').toBeVisible({ timeout: 15_000 })
+		await expect(
+			approve,
+			'the colleague may decide the handed-over step',
+		).toBeVisible({ timeout: 15_000 })
 		await approve.click()
-		await expect(karinPanel.getByText(APPROVED).first()).toBeVisible({ timeout: 15_000 })
-		await expect(karinPanel.locator('[data-testid^="cn-tasks-widget-on-behalf-of-"]').first()).toBeVisible()
+		await expect(karinPanel.getByText(APPROVED).first()).toBeVisible({
+			timeout: 15_000,
+		})
+		await expect(
+			karinPanel
+				.locator('[data-testid^="cn-tasks-widget-on-behalf-of-"]')
+				.first(),
+		).toBeVisible()
 		await colleague.context().close()
 	})
 })

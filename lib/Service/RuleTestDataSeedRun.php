@@ -26,6 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\OpenRegister\Kernel\Contracts\Value\SaveActor;
@@ -356,7 +357,7 @@ final class RuleTestDataSeedRun {
 	private static function tax(array $invoice): array {
 		$net = (float) ($invoice['netAmount'] ?? 0);
 		$vat = (float) ($invoice['vatAmount'] ?? 0);
-		if ((int) round($vat * 100) === 0) {
+		if (Cents::of(amount: $vat) === 0) {
 			return ['net' => $net, 'vat' => $vat, 'category' => 'Z', 'rate' => 0.0];
 		}
 

@@ -40,6 +40,8 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(DualGaapGuard::class)]
 #[UsesClass(GuardObjectLookup::class)]
 #[UsesClass(GuardSubject::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class DualGaapGuardEdgesTest extends TestCase {
 
 	/**

@@ -121,4 +121,17 @@ final class PortalSubscriptionCancelControllerTest extends TestCase {
 		$this->assertSame(403, $this->controller(claims: $claims)->cancel()->getStatus());
 		$this->assertSame(502, $this->controller(claims: $claims)->cancel()->getStatus());
 	}//end testRefusalsAndOutagesMapToTheirStatus()
+
+	/**
+	 * An unexpected failure of the cancellation is a 502 without its detail.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsADownstreamError(): void {
+		$this->service->method('cancel')->willThrowException(new \RuntimeException('mollie timeout'));
+
+		$response = $this->controller(claims: ['audience' => 'customer'])->cancel();
+
+		$this->assertSame([502, ['error' => 'downstream_error']], [$response->getStatus(), $response->getData()]);
+	}//end testAnUnexpectedFailureIsADownstreamError()
 }//end class

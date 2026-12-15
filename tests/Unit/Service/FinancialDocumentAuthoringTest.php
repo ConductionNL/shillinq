@@ -212,6 +212,8 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 			'quote without the action' => [[], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, $quote), 403],
 			'quote outside the administration' => [['quote.create'], false, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, $quote), 403],
 			'quote without an amount' => [['quote.create'], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['amount' => 0] + $quote), 400],
+			'quote without a debtor' => [['quote.create'], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['debtor' => 'cm-1'] + $quote), 400],
+			'quote with a debtor lacking a customer and an email' => [['quote.create'], true, static fn ($a) => $a->createQuote('dossiq', 'case', self::CASE_ID, ['debtor' => ['name' => 'X']] + $quote), 400],
 			'credit without the action' => [[], true, static fn ($a) => $a->creditInvoice(invoiceId: 'i-1'), 403],
 			'credit of a draft' => [['invoice.credit'], true, static fn ($a) => $a->creditInvoice(invoiceId: 'i-2'), 409],
 			'credit of a credit note' => [['invoice.credit'], true, static fn ($a) => $a->creditInvoice(invoiceId: 'c-1'), 409],

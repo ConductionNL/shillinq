@@ -14,3 +14,5 @@ export const NcButton = { name: 'NcButton', render: () => null }
 export const NcLoadingIcon = { name: 'NcLoadingIcon', render: () => null }
 // BbvLinkerFilterBar (#866/#862) renders one NcSelect per declared facet.
 export const NcSelect = { name: 'NcSelect', render: () => null }
+// The journey payment step renderer (leges-at-intake 2.2) shows errors in one.
+export const NcNoteCard = { name: 'NcNoteCard', render: () => null }

@@ -89,6 +89,13 @@ final class PayLinkObjectServiceStub {
 	 */
 	public array $saved = [];
 
+	/**
+	 * Whether find() answers its row without the id, as a render may.
+	 *
+	 * @var bool
+	 */
+	public bool $dropIdOnFind = false;
+
 	public function setRegister(string $register): static {
 		$this->register = $register;
 		return $this;
@@ -140,6 +147,10 @@ final class PayLinkObjectServiceStub {
 	public function find(int|string $id, ?array $_extend = [], bool $files = false, mixed $register = null, mixed $schema = null, bool $_rbac = true, bool $_multitenancy = true): array {
 		foreach (($this->data[(string)($register ?? $this->register)][(string)($schema ?? $this->schema)] ?? []) as $row) {
 			if (($row['id'] ?? null) === (string)$id) {
+				if ($this->dropIdOnFind === true) {
+					unset($row['id']);
+				}
+
 				return $row;
 			}
 		}
@@ -487,4 +498,52 @@ final class PortalPaymentPayLinkTest extends TestCase {
 		self::assertSame('tr_portal', $saved['providerPaymentId']);
 		self::assertIsString($saved['checkoutExpiresAt']);
 	}//end testThePortalPayStoresTheCheckoutLink()
+	/**
+	 * An invoice read back without its id is priced under the signed invoice id.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceReadWithoutIdKeepsTheSignedId(): void {
+		$this->objectService->dropIdOnFind = true;
+		$this->provider->expects($this->once())->method('createSession')
+			->with($this->callback(static fn (PaymentSessionRequest $request): bool => $request->metadata['invoiceId'] === self::INVOICE_ID))
+			->willReturn(self::live(id: 'tr_noid'));
+		$token = (string)$this->payLinks->tokenFor(administrationId: self::ADMINISTRATION, invoiceId: self::INVOICE_ID);
+
+		self::assertSame('ok', $this->service()->initiateForPayToken(token: $token)->status);
+	}//end testAnInvoiceReadWithoutIdKeepsTheSignedId()
+
+	/**
+	 * Without OpenRegister a valid token is a downstream error and no provider is called.
+	 *
+	 * @return void
+	 */
+	public function testAValidTokenWithoutOpenRegisterIsADownstreamError(): void {
+		$this->provider->expects($this->never())->method('createSession');
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new \RuntimeException('not installed'));
+		$service = new PortalPaymentSessionService(
+			container: $container,
+			provider: $this->provider,
+			urlGenerator: $this->createMock(IURLGenerator::class),
+			appConfig: $this->createMock(IAppConfig::class),
+			logger: $this->createMock(LoggerInterface::class),
+			payLinks: $this->payLinks,
+		);
+		$token = (string)$this->payLinks->tokenFor(administrationId: self::ADMINISTRATION, invoiceId: self::INVOICE_ID);
+
+		self::assertSame('downstream_error', $service->initiateForPayToken(token: $token)->status);
+	}//end testAValidTokenWithoutOpenRegisterIsADownstreamError()
+
+	/**
+	 * A provider that fails mid-chain is a downstream error.
+	 *
+	 * @return void
+	 */
+	public function testAFailingProviderIsADownstreamError(): void {
+		$this->provider->expects($this->once())->method('createSession')->willThrowException(new \RuntimeException('psp down'));
+		$token = (string)$this->payLinks->tokenFor(administrationId: self::ADMINISTRATION, invoiceId: self::INVOICE_ID);
+
+		self::assertSame('downstream_error', $this->service()->initiateForPayToken(token: $token)->status);
+	}//end testAFailingProviderIsADownstreamError()
 }//end class

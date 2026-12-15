@@ -46,6 +46,7 @@ final class ContractObligationTaskListenerTest extends TestCase {
 	public function testOutcomes(): void {
 		$obligation = ['title' => 'Renew licence'];
 		$cases = [
+			'noEntity' => ['noEntity', 'ContractObligation', $obligation, 7, ['taskLinkStatus' => 'linked']],
 			'otherEvent' => ['event', 'ContractObligation', $obligation, 7, ['taskLinkStatus' => 'linked']],
 			'otherSchema' => ['created', 'Contract', $obligation, 7, ['taskLinkStatus' => 'linked']],
 			'suffixSchema' => ['created', ' Shillinq_ContractObligation ', $obligation, 7, ['taskLinkStatus' => 'linked', 'taskUri' => 'tasks://1']],
@@ -62,6 +63,7 @@ final class ContractObligationTaskListenerTest extends TestCase {
 		}
 
 		$none = ['bridge' => [], 'updates' => [], 'logs' => []];
+		self::assertSame($none, $actual['noEntity']);
 		self::assertSame($none, $actual['otherEvent']);
 		self::assertSame($none, $actual['otherSchema']);
 		self::assertSame($none, $actual['alreadyLinked']);
@@ -160,6 +162,7 @@ final class ContractObligationTaskListenerTest extends TestCase {
 		$entity->setId($entityId);
 		$event = match ($kind) {
 			'created' => new ObjectCreatedEvent($entity),
+			'noEntity' => new ObjectCreatedEvent(null),
 			'updated' => new ObjectUpdatedEvent($entity, $entity),
 			default => new Event(),
 		};

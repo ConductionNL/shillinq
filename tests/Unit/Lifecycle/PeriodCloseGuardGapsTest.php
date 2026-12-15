@@ -39,6 +39,7 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(PeriodCloseGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class PeriodCloseGuardGapsTest extends TestCase {
 
 	/**

@@ -310,16 +310,21 @@ final class FourEyesPaymentRunGuard implements LifecycleGuardInterface {
 	 *
 	 * OpenRegister's `getLogs()` yields `AuditTrail` entities (getAction() /
 	 * getUser()); we also accept the array/jsonSerialize() shape defensively.
+	 * Those getters are magic (Nextcloud's `Entity::__call`, declared only as
+	 * `@method`), so `method_exists()` is false for them: the getter is called
+	 * when it is callable, which covers both declared and magic getters.
 	 *
 	 * @param mixed $log A single audit-trail row.
 	 * @param string $key Array key for the array shape.
 	 * @param string $getter Getter method name for the entity shape.
 	 *
 	 * @return string The trimmed string value, or '' when absent.
+	 *
+	 * @spec openspec/specs/payment-run-four-eyes/spec.md
 	 */
 	private function logField(mixed $log, string $key, string $getter): string {
 		$value = null;
-		if (is_object($log) === true && method_exists($log, $getter) === true) {
+		if (is_object($log) === true && is_callable([$log, $getter]) === true) {
 			$value = $log->{$getter}();
 		} elseif (is_array($log) === true && array_key_exists($key, $log) === true) {
 			$value = $log[$key];

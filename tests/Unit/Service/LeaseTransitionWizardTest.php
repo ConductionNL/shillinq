@@ -186,4 +186,21 @@ final class LeaseTransitionWizardTest extends TestCase {
 		self::assertSame('modified-retrospective', $payload['method']);
 
 	}//end testUnknownMethodFallsBackToModifiedRetrospective()
+
+	/**
+	 * A lease row that is not a record is out of scope and recognised nowhere.
+	 *
+	 * @return void
+	 */
+	public function testAMalformedLeaseRowIsSkipped(): void {
+		$payload = $this->wizard->compute(
+			leases: ['not-a-lease', $this->leaseFixture()],
+			method: 'modified-retrospective',
+			transitionDate: '2026-01-01',
+			practicalExpedients: [],
+		);
+
+		self::assertCount(1, $payload['recognitions']);
+
+	}//end testAMalformedLeaseRowIsSkipped()
 }//end class

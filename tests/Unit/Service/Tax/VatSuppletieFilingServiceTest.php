@@ -43,6 +43,7 @@ use RuntimeException;
 #[CoversClass(VatSuppletieFilingService::class)]
 #[CoversClass(SuppletieFilingUnavailableException::class)]
 #[UsesClass(DigipoortSubmissionResult::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class VatSuppletieFilingServiceTest extends TestCase {
 
 	/**

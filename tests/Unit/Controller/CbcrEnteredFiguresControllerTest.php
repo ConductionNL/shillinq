@@ -26,6 +26,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Controller\CbcrEnteredFiguresController;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Service\Cbcr\CbcrEnteredFiguresService;
@@ -39,6 +42,7 @@ use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use RuntimeException;
 
 /**
  * The controller over the real service and an in-memory register.
@@ -79,15 +83,23 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 	/**
 	 * The controller with the given request parameters, for a member of adm-holding only.
 	 *
-	 * @param array<string,mixed> $parameters The request parameters.
+	 * @param array<string,mixed>                  $parameters The request parameters.
+	 * @param class-string<InMemoryObjectServiceStub> $storeClass The register's class.
+	 * @param LoggerInterface|null                 $logger     The logger, a mock when null.
+	 * @param string|null                          $register   The configured register slug, the default when null.
 	 *
 	 * @return CbcrEnteredFiguresController
 	 */
-	private function controller(array $parameters): CbcrEnteredFiguresController {
+	private function controller(
+		array $parameters,
+		string $storeClass = InMemoryObjectServiceStub::class,
+		?LoggerInterface $logger = null,
+		?string $register = null
+	): CbcrEnteredFiguresController {
 		$request = $this->createMock(IRequest::class);
 		$request->method('getParam')->willReturnCallback(static fn (string $key, mixed $default = null): mixed => ($parameters[$key] ?? $default));
 
-		$this->store = new InMemoryObjectServiceStub(
+		$this->store = new $storeClass(
 			[
 				'GroupEntityRegistry' => [
 					['id' => 'ge-holding', 'entityName' => 'Voorbeeld Groep Holding B.V.', 'administrationId' => 'adm-holding'],
@@ -107,7 +119,7 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 		$context = $this->createMock(AdministrationContextServiceInterface::class);
 		$context->method('canAccess')->willReturnCallback(static fn (string $administrationId): bool => $administrationId === 'adm-holding');
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $register ?? $default);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 
@@ -118,7 +130,7 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 			$context,
 			$appConfig,
 			$l10n,
-			$this->createMock(LoggerInterface::class)
+			$logger ?? $this->createMock(LoggerInterface::class)
 		);
 	}//end controller()
 
@@ -229,4 +241,95 @@ final class CbcrEnteredFiguresControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller(['fiscalYear' => 2026, 'figures' => "turnover;5"])->import('ge-other')->getStatus());
 		self::assertSame([], $this->rows());
 	}//end testImportRefusesAnEmptyOversizedOrUnreadablePaste()
+	/**
+	 * A store that fails while saving answers 500 and logs why; an empty register setting falls back to shillinq.
+	 *
+	 * @return void
+	 */
+	public function testAFailingSaveIsAServerError(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'CbcrEnteredFiguresController: storing figures failed',
+			['exception' => 'disk full']
+		);
+
+		$response = $this->controller(self::gmbhFigures(), FailingSaveStore::class, $logger, '')->enter('ge-gmbh');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame('The figures could not be stored.', $response->getData()['error']);
+		self::assertSame('shillinq', FailingSaveStore::$register);
+	}//end testAFailingSaveIsAServerError()
+
+	/**
+	 * A register that fails to look an entity up finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupIsNotFound(): void {
+		$response = $this->controller(self::gmbhFigures(), FailingScopeStore::class)->enter('ge-gmbh');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+		self::assertSame('Not found', $response->getData()['error']);
+	}//end testAFailingLookupIsNotFound()
+}//end class
+
+/**
+ * A register whose saves fail, remembering the register it was scoped to.
+ */
+class FailingSaveStore extends InMemoryObjectServiceStub {
+
+	/**
+	 * The last register set.
+	 *
+	 * @var string
+	 */
+	public static string $register = '';
+
+	/**
+	 * Remember the register.
+	 *
+	 * @param string|int $register Register slug.
+	 *
+	 * @return static
+	 */
+	public function setRegister(string|int $register): static {
+		self::$register = (string)$register;
+		return parent::setRegister($register);
+	}//end setRegister()
+
+	/**
+	 * Always fails.
+	 *
+	 * @param array                                        $object        The object.
+	 * @param ObjectSaveOptions|PublishedObjectSaveOptions $options       Options.
+	 * @param bool                                         $_rbac         Ignored.
+	 * @param bool                                         $_multitenancy Ignored.
+	 *
+	 * @return ObjectEntityInterface
+	 */
+	public function saveObject(
+		array $object,
+		ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+		bool $_rbac = true,
+		bool $_multitenancy = true
+	): ObjectEntityInterface {
+		throw new RuntimeException('disk full');
+	}//end saveObject()
+}//end class
+
+/**
+ * A register that cannot be scoped to a schema.
+ */
+class FailingScopeStore extends InMemoryObjectServiceStub {
+
+	/**
+	 * Always fails.
+	 *
+	 * @param string|int $schema Schema slug.
+	 *
+	 * @return static
+	 */
+	public function setSchema(string|int $schema): static {
+		throw new RuntimeException('register down');
+	}//end setSchema()
 }//end class

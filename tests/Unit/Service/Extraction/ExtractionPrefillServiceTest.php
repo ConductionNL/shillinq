@@ -142,6 +142,36 @@ final class ExtractionPrefillServiceTest extends TestCase {
 	}//end testBuildDraftCreatesReceipt()
 
 	/**
+	 * An extracted due date is copied as a string; a receipt without any amount defaults to 0.0.
+	 *
+	 * @return void
+	 */
+	public function testBuildDraftCopiesDueDateAndDefaultsAMissingReceiptAmount(): void {
+		$invoice = $this->service->buildDraft(
+			docType: 'supplier-invoice',
+			documentUri: 'docudesk://attachments/x/inv.pdf',
+			fields: ['invoiceNumber' => 'F-1', 'dueDate' => '2026-03-15'],
+			fieldConfidence: [],
+			overallConfidence: 0.5,
+			existingDraft: ['dueDate' => '2026-01-01'],
+			administrationId: 'adm-1'
+		);
+		self::assertSame('2026-03-15', $invoice['dueDate']);
+
+		$receipt = $this->service->buildDraft(
+			docType: 'receipt',
+			documentUri: 'docudesk://attachments/y/receipt.jpg',
+			fields: ['supplierName' => 'Cafe de Jong'],
+			fieldConfidence: [],
+			overallConfidence: 0.4,
+			existingDraft: null,
+			administrationId: 'adm-1'
+		);
+		self::assertSame(0.0, $receipt['amount']);
+
+	}//end testBuildDraftCopiesDueDateAndDefaultsAMissingReceiptAmount()
+
+	/**
 	 * REQ-RXC-005: refreshing an existing draft updates values but does NOT
 	 * touch create-only fields (statusCode, administrationId, category,
 	 * receiptNumber) and resets humanCorrected/extractionStatus.

@@ -51,6 +51,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses   \OCA\Shillinq\Service\RegisterLocation
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class SettingsServiceInventorySeedGoldenTest extends TestCase {
 

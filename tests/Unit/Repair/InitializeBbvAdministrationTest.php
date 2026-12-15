@@ -46,6 +46,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  */
 #[CoversClass(InitializeBbvAdministration::class)]
 #[UsesClass(RunsUnderSystemIdentity::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 class InitializeBbvAdministrationTest extends TestCase {
 
 	/**
@@ -332,6 +333,25 @@ class InitializeBbvAdministrationTest extends TestCase {
 		);
 		$this->assertSame(['BBV-administration bootstrap: 2 algemene reserve(s) created, 0 skipped; 2 reserve-taakveld(en) created.'], $this->info);
 	}//end testSeedsReserveAndTaakveldForBbvAdministrations()
+
+	/**
+	 * A plain object row without jsonSerialize() is read through its public
+	 * properties, so its administration is bootstrapped too.
+	 *
+	 * @return void
+	 */
+	public function testPlainObjectRowsAreReadThroughTheirProperties(): void {
+		$plain = new \stdClass();
+		$plain->id = 'prov-1';
+		$plain->administrationType = 'province';
+		$objects = $this->objects(['Administration' => [$plain]]);
+
+		$this->runStep($objects);
+
+		$reserves = array_values(array_filter($objects->saves, static fn (array $save): bool => $save[0] === 'Reserve'));
+		$this->assertSame(['prov-1'], array_map(static fn (array $save): string => $save[2]['administrationId'], $reserves));
+		$this->assertSame(['BBV-administration bootstrap: 1 algemene reserve(s) created, 0 skipped; 1 reserve-taakveld(en) created.'], $this->info);
+	}//end testPlainObjectRowsAreReadThroughTheirProperties()
 
 	/**
 	 * What already exists is counted as skipped and not written again; an

@@ -22,6 +22,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\Shillinq\Service\Tax\VatTariffRefusedException;
 
 /**
@@ -307,7 +308,7 @@ final class BillableInvoiceRecords {
 	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md#requirement-invoice-generation-service
 	 */
 	public function centsOf(array $invoice, string $field): int {
-		return (int)round(((float)($invoice[$field] ?? 0)) * 100);
+		return Cents::of(amount: (float)($invoice[$field] ?? 0));
 	}//end centsOf()
 
 

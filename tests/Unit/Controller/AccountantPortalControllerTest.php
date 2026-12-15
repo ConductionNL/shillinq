@@ -42,6 +42,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\Files\File;
 use OCP\IRequest;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 
 /**
@@ -165,6 +166,38 @@ final class AccountantPortalControllerTest extends TestCase {
 		self::assertSame($data, $response->getData());
 
 	}//end testDashboardReturnsPayload()
+
+	/**
+	 * A dashboard that fails to build answers 500 with a generic message and
+	 * logs the cause; the exception text never reaches the client.
+	 *
+	 * @return void
+	 */
+	public function testDashboardFailureAnswers500AndLogs(): void {
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('accountant-1');
+		$dashboardService = $this->createMock(AccountantDashboardService::class);
+		$dashboardService->method('buildDashboard')->willThrowException(new \RuntimeException('membership store down'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'AccountantPortalController: failed to build dashboard',
+			['exception' => 'membership store down']
+		);
+
+		$controller = new AccountantPortalController(
+			$this->createMock(IRequest::class),
+			$context,
+			$dashboardService,
+			$this->createMock(ReportGenerationService::class),
+			$logger,
+		);
+
+		$response = $controller->dashboard();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to resolve accountant dashboard'], $response->getData());
+
+	}//end testDashboardFailureAnswers500AndLogs()
 
 	/**
 	 * SECURITY HEADLINE (REQ-ACP-003): a non-granted administration's

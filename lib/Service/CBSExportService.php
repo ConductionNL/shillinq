@@ -59,6 +59,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Aggregates GL data into a CBS IV3-extended submission with declarative
@@ -583,7 +584,7 @@ class CBSExportService implements CBSExportServiceInterface {
 			// treats inflows (credits to revenue / debits to costs) as
 			// positive contributions to the classification total, so we
 			// aggregate the absolute value.
-			$amount = (int)round(((float)($glLine['amount'] ?? 0)) * 100);
+			$amount = Cents::of(amount: ($glLine['amount'] ?? 0));
 			$buckets[$key]['aggregatedAmount'] += $amount;
 			$buckets[$key]['glLineCount'] += 1;
 		}//end foreach

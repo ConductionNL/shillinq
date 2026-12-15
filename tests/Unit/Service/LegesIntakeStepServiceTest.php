@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-007)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-007)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,6 +50,13 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	 *
 	 * @return LegesIntakeStepService The service.
 	 */
+	/**
+	 * What the register app setting answers.
+	 *
+	 * @var string
+	 */
+	private string $registerSetting = 'shillinq';
+
 	private function service(array $rows): LegesIntakeStepService {
 		$saved = &$this->saved;
 		$double = new class($rows, $saved) {
@@ -104,7 +111,7 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		};
 
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($this->registerSetting);
 		$objectService = new DuckObjectServiceAdapter(inner: $double);
 
 		return new LegesIntakeStepService(
@@ -325,6 +332,45 @@ final class LegesIntakeStepServiceTest extends TestCase {
 	}//end testAResumedRunReusesItsRequest()
 
 	/**
+	 * OpenRegister answers ObjectEntity rows, not arrays: the standing request
+	 * is still found, by its @self id, and no second request is raised.
+	 *
+	 * @return void
+	 */
+	public function testAResumedRunFindsItsRequestAmongEntityRows(): void {
+		$row = $this->standingRequest('pending');
+		unset($row['id']);
+		$row['@self'] = ['id' => 'pr-1'];
+		$entity = new class($row) implements \JsonSerializable {
+			/**
+			 * @param array<string, mixed> $row The stored object.
+			 */
+			public function __construct(private readonly array $row) {
+			}
+
+			/**
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return $this->row;
+			}
+		};
+
+		$service = $this->service(
+			[
+				'FeeSchedule' => [$this->schedule()],
+				'PaymentRequest' => [$entity],
+			]
+		);
+
+		$decision = $service->evaluate($this->context());
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertSame('pr-1', $decision['request']['id']);
+		self::assertSame([], $this->saved);
+	}//end testAResumedRunFindsItsRequestAmongEntityRows()
+
+	/**
 	 * A request on ANOTHER case is not this run's request, and a step that reused
 	 * it would let one applicant's payment complete somebody else's application.
 	 *
@@ -343,6 +389,31 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
 		self::assertCount(1, $this->saved);
 	}//end testARequestOnAnotherCaseIsNotReused()
+
+	/**
+	 * Unusable and non-leges rows are not reused, the schedule's revenue
+	 * account travels onto the fresh request, and a blank register setting
+	 * still writes.
+	 *
+	 * @return void
+	 */
+	public function testMalformedRowsAreNotReusedAndTheRevenueAccountTravels(): void {
+		$this->registerSetting = '';
+		$noSubject = $this->standingRequest('authorized');
+		unset($noSubject['subject']);
+		$otherType = $this->standingRequest('authorized');
+		$otherType['requestType'] = 'subscription';
+
+		$service = $this->service(
+			['FeeSchedule' => [$this->schedule(['revenueAccount' => '8400'])], 'PaymentRequest' => ['junk', $noSubject, $otherType]]
+		);
+
+		$decision = $service->evaluate($this->context());
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertCount(1, $this->saved);
+		self::assertSame('8400', $this->saved[0]['revenueAccount']);
+	}//end testMalformedRowsAreNotReusedAndTheRevenueAccountTravels()
 
 	/**
 	 * A failed earlier attempt does not block a fresh one: the citizen gets a new
@@ -376,4 +447,117 @@ final class LegesIntakeStepServiceTest extends TestCase {
 		self::assertNull($decision['request']);
 		self::assertSame([], $this->saved);
 	}//end testAnUnpricedScheduleChargesNothing()
+	/**
+	 * The journey names its subject by register, schema and id; the fee is
+	 * resolved from the object as the desk resolves it, and a required fee
+	 * raises one request on that subject and blocks the step.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAnObjectFromTheJourneyResolvesItsFeeAndBlocks(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$decision = $service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
+			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning'],
+		);
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_BLOCKED, $decision['outcome']);
+		self::assertCount(1, $this->saved);
+		self::assertSame('zaak-9', $this->saved[0]['subject']['id']);
+		self::assertSame('dossiq', $this->saved[0]['subject']['register']);
+		self::assertSame('Zaak', $this->saved[0]['subject']['schema']);
+		self::assertSame(245.0, $this->saved[0]['amount']);
+	}//end testAnObjectFromTheJourneyResolvesItsFeeAndBlocks()
+
+	/**
+	 * An object whose type has no fee completes with `noFee` and raises nothing.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAnObjectOfAFreeTypeCompletesWithNoFee(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$decision = $service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
+			object: ['id' => 'zaak-9', 'caseType' => 'melding'],
+		);
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_NO_FEE, $decision['outcome']);
+		self::assertSame([], $this->saved);
+	}//end testAnObjectOfAFreeTypeCompletesWithNoFee()
+
+	/**
+	 * A resumed journey on the same object reuses the request that stands, and
+	 * an authorized one lets the step complete.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testAResumedJourneyReusesTheAuthorizedRequest(): void {
+		$service = $this->service(
+			[
+				'FeeSchedule' => [$this->schedule(['validTo' => ''])],
+				'PaymentRequest' => [$this->standingRequest('authorized')],
+			]
+		);
+
+		$decision = $service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-7'],
+			object: ['id' => 'zaak-7', 'caseType' => 'bouwvergunning'],
+		);
+
+		self::assertSame(LegesIntakeStepService::OUTCOME_COMPLETE, $decision['outcome']);
+		self::assertSame('pr-1', $decision['request']['id']);
+		self::assertSame([], $this->saved);
+	}//end testAResumedJourneyReusesTheAuthorizedRequest()
+
+	/**
+	 * The applicant's customer on the object scopes the request to their portal.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testTheObjectsDebtorTravelsOntoTheRequest(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
+			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning', 'debtor' => ['customerMasterId' => '20000000-0000-4000-8000-000000000002']],
+		);
+
+		self::assertSame('20000000-0000-4000-8000-000000000002', $this->saved[0]['customerId']);
+	}//end testTheObjectsDebtorTravelsOntoTheRequest()
+
+	/**
+	 * The resident's portal subject on the object travels onto the request, so
+	 * the citizen and business portals list and pay it; an object without one
+	 * raises a request without one (leges-at-intake 2.2).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
+	 */
+	public function testTheObjectsPortalSubjectTravelsOntoTheRequest(): void {
+		$service = $this->service(['FeeSchedule' => [$this->schedule(['validTo' => ''])]]);
+
+		$service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-9'],
+			object: ['id' => 'zaak-9', 'caseType' => 'bouwvergunning', 'portalSubject' => ' 10000000-0000-4000-8000-000000000001 '],
+		);
+		$service->evaluateForObject(
+			subject: ['register' => 'dossiq', 'schema' => 'Zaak', 'id' => 'zaak-10'],
+			object: ['id' => 'zaak-10', 'caseType' => 'bouwvergunning', 'portalSubject' => ''],
+		);
+
+		self::assertCount(2, $this->saved);
+		self::assertSame('10000000-0000-4000-8000-000000000001', $this->saved[0]['portalSubject']);
+		self::assertArrayNotHasKey('portalSubject', $this->saved[1]);
+	}//end testTheObjectsPortalSubjectTravelsOntoTheRequest()
 }//end class

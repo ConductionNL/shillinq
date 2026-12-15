@@ -51,10 +51,12 @@ class InvoiceNumberCheckControllerTest extends TestCase {
 	 * @param string|null            $user       The caller, null for none.
 	 * @param array<int, string>     $accessible The administrations the caller may read.
 	 * @param string                 $active     The caller's active administration.
+	 * @param LoggerInterface|null   $logger     The controller's logger; a mock when null.
+	 * @param bool                   $storeFails Whether every store call throws.
 	 *
 	 * @return InvoiceNumberCheckController The controller.
 	 */
-	private function controller(array $params = [], ?string $user = 'controller', array $accessible = ['adm-vd'], string $active = 'adm-vd'): InvoiceNumberCheckController {
+	private function controller(array $params = [], ?string $user = 'controller', array $accessible = ['adm-vd'], string $active = 'adm-vd', ?LoggerInterface $logger = null, bool $storeFails = false): InvoiceNumberCheckController {
 		$invoices = [];
 		for ($sequence = 1; $sequence <= 43; $sequence++) {
 			if ($sequence !== 17) {
@@ -64,6 +66,11 @@ class InvoiceNumberCheckControllerTest extends TestCase {
 
 		$invoices[] = ['id' => 'inv-dup', 'administrationId' => 'adm-vd', 'invoiceNumber' => '2026-0005', 'lifecycleState' => 'paid'];
 		$store = new InMemoryObjectServiceStub(data: ['ARInvoice' => $invoices]);
+		if ($storeFails === true) {
+			$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+			$store->method('setRegister')->willThrowException(new \RuntimeException('store down'));
+		}
+
 		$location = $this->createMock(RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('shillinq');
 
@@ -83,7 +90,7 @@ class InvoiceNumberCheckControllerTest extends TestCase {
 			audit: new InvoiceNumberAuditService(objectService: $store, registerLocation: $location),
 			sequences: new InvoiceNumberSequenceService(objectService: $store, registerLocation: $location, locks: $this->createMock(ILockingProvider::class)),
 			context: $context,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 			l10n: $l10n
 		);
 	}//end controller()
@@ -145,4 +152,20 @@ class InvoiceNumberCheckControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame(['error' => 'The year must be four digits.'], $response->getData());
 	}//end testAMissingCallerAdministrationOrYearIsRefused()
+	/**
+	 * Without a year the current year is checked; a failing check is logged and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testTheCurrentYearIsTheDefaultAndAFailureAnswers500(): void {
+		$data = $this->controller()->check()->getData();
+		$this->assertSame((int)date('Y'), $data['year']);
+
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('InvoiceNumberCheckController: the check failed', ['exception' => 'store down']);
+		$response = $this->controller(params: ['year' => '2026'], logger: $logger, storeFails: true)->check();
+
+		$this->assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		$this->assertSame(['error' => 'The invoice number check is unavailable'], $response->getData());
+	}//end testTheCurrentYearIsTheDefaultAndAFailureAnswers500()
 }//end class

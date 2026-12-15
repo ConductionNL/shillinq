@@ -85,9 +85,12 @@ final class BillableWorkServiceTest extends TestCase {
 	/**
 	 * The service over a store with customer anker, its project and claims, and a second administration.
 	 *
+	 * @param string                         $register The configured register slug.
+	 * @param InMemoryObjectServiceStub|null $override A store to use instead of the seeded one.
+	 *
 	 * @return BillableWorkService
 	 */
-	private function service(): BillableWorkService {
+	private function service(string $register = 'shillinq', ?InMemoryObjectServiceStub $override = null): BillableWorkService {
 		$store = new InMemoryObjectServiceStub(
 			data: [
 				'engagement' => [
@@ -121,7 +124,8 @@ final class BillableWorkServiceTest extends TestCase {
 			]
 		);
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($register);
+		$store = ($override ?? $store);
 		$dedup = $this->createMock(InvoiceDeduplicationService::class);
 		$dedup->method('deduplicateSourceIds')->willReturnCallback(
 			function (string $administrationId, array $timeEntryIds, array $expenseIds): array {
@@ -230,4 +234,46 @@ final class BillableWorkServiceTest extends TestCase {
 		$this->assertSame([], $service->billableWork(administrationId: '', customerId: 'anker', projectId: 'p-kade', from: '', to: '')['expenses']);
 		$this->assertSame([], $service->billableWork(administrationId: 'adm-1', customerId: '', projectId: 'p-kade', from: '', to: '')['expenses']);
 	}//end testNoAdministrationOrCustomerListsNothing()
+	/**
+	 * Without a rate card the hours are listed unpriced, and no rate is looked up.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARateCardTheHoursAreUnpriced(): void {
+		$this->rates->expects($this->never())->method('resolveRate');
+
+		$work = $this->service()->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31');
+
+		$this->assertSame(['h-1', 'h-2'], array_column($work['hours']['entries'], 'id'));
+		$this->assertSame([null, null], array_column($work['hours']['entries'], 'rate'));
+		$this->assertSame([null, null], array_column($work['hours']['entries'], 'amount'));
+	}//end testWithoutARateCardTheHoursAreUnpriced()
+
+	/**
+	 * A blank register setting reads the default register, and a store that fails lists nothing.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreOnTheDefaultRegisterListsNothing(): void {
+		$store = new class () extends InMemoryObjectServiceStub {
+			public array $registers = [];
+
+			public function setRegister(string|int $register): static {
+				$this->registers[] = (string)$register;
+				return parent::setRegister($register);
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new \RuntimeException('store down');
+			}
+		};
+		$this->hours->expects($this->never())->method('unbilled');
+
+		$work = $this->service(register: '', override: $store)->billableWork(administrationId: 'adm-1', customerId: 'anker', projectId: 'p-kade', from: '2026-10-01', to: '2026-10-31');
+
+		$this->assertSame([], $work['hours']['entries']);
+		$this->assertSame([], $work['expenses']);
+		$this->assertNotSame([], $store->registers);
+		$this->assertSame(['shillinq'], array_values(array_unique($store->registers)));
+	}//end testAFailingStoreOnTheDefaultRegisterListsNothing()
 }//end class

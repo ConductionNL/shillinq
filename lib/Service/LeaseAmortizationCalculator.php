@@ -34,6 +34,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free IFRS 16 lease amortization arithmetic helper.
  *
@@ -66,7 +68,7 @@ class LeaseAmortizationCalculator {
 	 * @spec openspec/specs/bookkeeping-lease-accounting/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

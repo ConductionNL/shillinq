@@ -162,4 +162,23 @@ final class UrenTallyServiceTest extends TestCase {
 
 	}//end testTallyDagGolden()
 
+	/**
+	 * YTD tally skips non-array entries and entries without a category.
+	 *
+	 * @return void
+	 */
+	public function testTallyYearToDateSkipsGarbage(): void {
+		$patch = $this->build()->tallyYearToDate(
+			entries: [
+				'garbage',
+				['hours' => 50],
+				['category' => '', 'hours' => 70],
+				['category' => 'ACQUISITION', 'hours' => 3],
+			],
+			now: '2026-01-31T00:00:00Z'
+		);
+
+		self::assertSame(3.0, $patch['currentHours']);
+
+	}//end testTallyYearToDateSkipsGarbage()
 }//end class

@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -167,4 +167,19 @@ class McpArgumentValidatorTest extends TestCase {
 		$this->assertSame([], $validator->problems($schema, ['ids' => ['m-1', 'm-2']]));
 		$this->assertSame(['ids[1] is not well-formed; ids[2] must be a string'], $validator->problems($schema, ['ids' => ['m-1', '../x', 7]]));
 	}//end testListsOfStringsValidateEachString()
+	/**
+	 * A list argument without an item schema accepts any items once its size is within bounds.
+	 *
+	 * @return void
+	 */
+	public function testListsWithoutAnItemSchemaAcceptAnyItems(): void {
+		$schema = [
+			'type' => 'object',
+			'properties' => ['tags' => ['type' => 'array', 'maxItems' => 2]],
+		];
+		$validator = new McpArgumentValidator();
+
+		$this->assertSame([], $validator->problems($schema, ['tags' => [7, ['x' => 1]]]));
+		$this->assertSame(['tags must have at most 2 items'], $validator->problems($schema, ['tags' => [1, 2, 3]]));
+	}//end testListsWithoutAnItemSchemaAcceptAnyItems()
 }//end class

@@ -599,7 +599,7 @@
         "totalVATPaid": 0,
         "vatBalance": 0,
         "totalTaxableAmount": 4500.0,
-        "notes": "Kleineondernemersregeling — vrijgesteld van BTW; omzet < €20k drempel."
+        "notes": "Kleineondernemersregeling: vrijgesteld van BTW; omzet < €20k drempel."
       },
       {
         "@self": {
@@ -703,7 +703,7 @@
         "totalTaxableAmount": 9500.0,
         "lineCount": 1,
         "administrationId": "adm-smb-1",
-        "notes": "Intra-EU verleggingsregeling — operator self-accounts (rubriek 4b)."
+        "notes": "Intra-EU verleggingsregeling: operator self-accounts (rubriek 4b)."
       },
       {
         "@self": {

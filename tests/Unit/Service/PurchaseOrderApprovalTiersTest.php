@@ -90,6 +90,11 @@ final class PurchaseOrderApprovalTiersTest extends TestCase {
 
 		$path = $this->fragment(chain: ['tiers' => 'cumulative', 'approvers' => [['role' => ' ', 'minAmount' => 0]]]);
 		self::assertSame([], (new PurchaseOrderApprovalTiers(fragmentPath: $path))->rolesFor(cents: 100));
+
+		$unreadable = tempnam(sys_get_temp_dir(), 'po-tiers');
+		file_put_contents($unreadable, 'not json');
+		self::assertSame([], (new PurchaseOrderApprovalTiers(fragmentPath: $unreadable))->chain());
+		unlink($unreadable);
 	}//end testAMissingOrEmptyDeclarationGivesNoRoles()
 
 	/**

@@ -14,7 +14,6 @@ status: done
 This specification defines the requirements for bookings notification triggers in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 ## Requirements
 
-@e2e exclude unbuilt UI: notification config modal not yet implemented
 
 ### REQ-BNT-001: Four trigger types SHALL be supported for booking lifecycle events
 

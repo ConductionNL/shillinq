@@ -913,6 +913,77 @@
         }
       },
       "body": "<html lang=\"{{ invoiceDocument.language|e('html_attr') }}\"><head><meta charset=\"utf-8\"><style>\nbody{font-family:sans-serif;font-size:{{ variant.fontSize }};color:#1a1a1a}\nh1{color:{{ (invoiceDocument.layout.primaryColor ?? '#0F4C81')|e('css') }};margin:0 0 {{ variant.spacing }}}\nth{background:{{ (invoiceDocument.layout.primaryColor ?? '#0F4C81')|e('css') }};color:#fff;text-align:left;padding:{{ variant.cellPadding }}}\ntd{padding:{{ variant.cellPadding }};border-bottom:1px solid #ddd}\n.num{text-align:right}.accent{color:{{ (invoiceDocument.layout.accentColor ?? '#B8461B')|e('css') }}}\n</style></head><body class=\"{{ variant.className }}\">\n<h1>{{ invoiceDocument.labels.title }}</h1>\n<table><tr><td>{{ invoiceDocument.labels.invoiceNumber }}</td><td>{{ invoiceDocument.invoice.number }}</td></tr>\n<tr><td>{{ invoiceDocument.labels.invoiceDate }}</td><td>{{ invoiceDocument.invoice.invoiceDate }}</td></tr>\n<tr><td>{{ invoiceDocument.labels.dueDate }}</td><td>{{ invoiceDocument.invoice.dueDate }}</td></tr></table>\n<p><strong>{{ invoiceDocument.creditor.legalName ?? '' }}</strong><br>{{ invoiceDocument.labels.vatNumber }}: {{ invoiceDocument.creditor.vatNumber ?? '' }}<br>{{ invoiceDocument.labels.iban }}: {{ invoiceDocument.creditor.iban ?? '' }}</p>\n<p>{{ invoiceDocument.labels.customer }}: <strong>{{ invoiceDocument.recipient.legalName ?? '' }}</strong><br>{{ invoiceDocument.labels.vatNumber }}: {{ invoiceDocument.recipient.vatNumber ?? '' }}</p>\n<table><thead><tr><th>#</th><th>{{ invoiceDocument.labels.description }}</th><th class=\"num\">{{ invoiceDocument.labels.quantity }}</th><th class=\"num\">{{ invoiceDocument.labels.price }}</th><th class=\"num\">{{ invoiceDocument.labels.amount }}</th><th class=\"num\">{{ invoiceDocument.labels.vatRate }}</th></tr></thead><tbody>\n{% for line in invoiceDocument.lines %}<tr><td>{{ line.number }}</td><td>{{ line.description }}</td><td class=\"num\">{{ line.quantity }}</td><td class=\"num\">{{ line.price }}</td><td class=\"num\">{{ line.amount }}</td><td class=\"num\">{{ line.vatRate }}</td></tr>{% endfor %}\n</tbody></table>\n<table><tr><td>{{ invoiceDocument.labels.totalExclVat }}</td><td class=\"num\">{{ invoiceDocument.totals.net }}</td></tr>\n<tr><td>{{ invoiceDocument.labels.vat }}</td><td class=\"num\">{{ invoiceDocument.totals.vat }}</td></tr>\n<tr><td><strong>{{ invoiceDocument.labels.total }}</strong></td><td class=\"num\"><strong>{{ invoiceDocument.totals.gross }}</strong></td></tr>\n<tr><td class=\"accent\">{{ invoiceDocument.labels.amountDue }}</td><td class=\"num accent\">{{ invoiceDocument.totals.amountDue }}</td></tr></table>\n{% if invoiceDocument.invoice.paymentTerms %}<p>{{ invoiceDocument.labels.paymentTerms }}: {{ invoiceDocument.invoice.paymentTerms }}</p>{% endif %}\n{% if invoiceDocument.qr.epc %}<p>{{ invoiceDocument.labels.scanToPay }}</p><barcode type=\"QR\" code=\"{{ invoiceDocument.qr.epc|e('html_attr') }}\" size=\"{{ variant.qrSize }}\" />{% endif %}\n{% if invoiceDocument.qr.payLink %}<p>{{ invoiceDocument.labels.payOnline }}: {{ invoiceDocument.qr.payLink }}</p><barcode type=\"QR\" code=\"{{ invoiceDocument.qr.payLink|e('html_attr') }}\" size=\"{{ variant.qrSize }}\" />{% endif %}\n{% if invoiceDocument.layout.footerText is defined and invoiceDocument.layout.footerText %}<p style=\"font-size:smaller\">{{ invoiceDocument.layout.footerText }}</p>{% endif %}\n</body></html>"
+    },
+    {
+      "templateId": "nivra-bestand-xml",
+      "title": "NIVRA-bestand (Auditfile Financieel)",
+      "description": "The NIVRA-bestand of the rekenkamer audit pack (bookkeeping-rekenkamer-audit-pack REQ-REK-001/REQ-REK-004), named by the nivraBericht aggregation in register.d/add-shillinq-rekenkamer-audit-pack.json as shillinq/nivra-bestand-xml. The file is the Auditfile Financieel (XAF 3.2) that succeeded the NIVRA audit file: its layout is fixed by the published XAF schema, so it is written by XafAuditfileGenerator (ReportCatalogue id xaf, GET /api/administrations/{id}/export) and not rendered from a template; docudesk files and signs the produced XML. This entry is the reference that aggregation resolves to.",
+      "register": "shillinq",
+      "namespace": "shillinq",
+      "category": "nivra-bestand-xml",
+      "format": "xml",
+      "aggregation": "nivraBericht",
+      "reportCatalogueId": "xaf",
+      "renderedBy": "XafAuditfileGenerator",
+      "dataSource": "GET /api/administrations/{id}/export",
+      "standardVersion": "auditfile-financieel-3.2"
+    },
+    {
+      "templateId": "steekproef-werkpapier",
+      "title": "Steekproef-werkpapier",
+      "description": "Working paper over a reproducible sample of posted GL transactions (bookkeeping-rekenkamer-audit-pack REQ-REK-002/REQ-REK-004), named by the steekproef aggregation in register.d/add-shillinq-rekenkamer-audit-pack.json as shillinq/steekproef-werkpapier. NOT yet a live docudesk Template object (see shillinq-balans for the fail-closed/follow-up rationale). The data is the answer of GET /api/audit/sample (TransactionSampleService::sample): the header carries periodId, administrationId, sampleSize, seed and seedHash so a reviewer can redraw the same sample; the body lists results in position order, each with its lines.",
+      "register": "shillinq",
+      "namespace": "shillinq",
+      "category": "steekproef-werkpapier",
+      "format": "pdf",
+      "aggregation": "steekproef",
+      "dataSource": "GET /api/audit/sample",
+      "dataRoot": "sample",
+      "dataKeys": [
+        "administrationId",
+        "periodId",
+        "sampleSize",
+        "seed",
+        "seedHash",
+        "population",
+        "results"
+      ],
+      "rowKeys": [
+        "position",
+        "id",
+        "transactionNumber",
+        "postingDate",
+        "description",
+        "journalEntryId",
+        "lines"
+      ]
+    },
+    {
+      "templateId": "raadsleden-export",
+      "title": "Ledenraadpleging-rapport",
+      "description": "Council members' (raadsleden) report of a period's posted transactions without personal details (bookkeeping-rekenkamer-audit-pack REQ-REK-003/REQ-REK-004), named by the ledenraadpleging aggregation in register.d/add-shillinq-rekenkamer-audit-pack.json as shillinq/raadsleden-export. NOT yet a live docudesk Template object (see shillinq-balans for the fail-closed/follow-up rationale). The data is the answer of GET /api/audit/council-export (CouncilExportService::export), already redacted: descriptions arrive as sha256: hashes and source/sub-ledger references as [REDACTED], so the template renders what it is given and holds no redaction of its own.",
+      "register": "shillinq",
+      "namespace": "shillinq",
+      "category": "raadsleden-export",
+      "format": "pdf",
+      "aggregation": "ledenraadpleging",
+      "dataSource": "GET /api/audit/council-export",
+      "dataRoot": "councilExport",
+      "dataKeys": [
+        "administrationId",
+        "periodId",
+        "transactions",
+        "accountTotals"
+      ],
+      "rowKeys": [
+        "id",
+        "transactionNumber",
+        "postingDate",
+        "currency",
+        "description",
+        "sourceReference",
+        "lines"
+      ]
     }
   ]
 }

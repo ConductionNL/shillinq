@@ -56,6 +56,13 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 	 *
 	 * @return Pillar2SafeHarbourService
 	 */
+	/**
+	 * What the register setting answers; null answers the default.
+	 *
+	 * @var string|null
+	 */
+	private ?string $registerSetting = null;
+
 	private function service(array $summaries, array $assessments, array $computations = []): Pillar2SafeHarbourService {
 		$this->store = new InMemoryObjectServiceStub(
 			[
@@ -71,7 +78,10 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 			]
 		);
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$register = $this->registerSetting;
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' && $register !== null ? $register : $default)
+		);
 
 		return new Pillar2SafeHarbourService($this->store, $appConfig);
 	}//end service()
@@ -299,6 +309,47 @@ final class Pillar2SafeHarbourServiceTest extends TestCase {
 		$this->assertTrue($computation['qdmttApplicable']);
 		$this->assertSame(165000.0, $computation['qdmttAmount']);
 	}//end testTheNlTwelvePercentCaseGivesAQdmttOf165000()
+
+	/**
+	 * A foreign ultimate parent files through its first Dutch entity (sorted
+	 * by id); a blank register setting still reads the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testAForeignParentFilesThroughItsFirstDutchEntity(): void {
+		$this->registerSetting = '';
+		$service = $this->service(
+			[],
+			[self::assessment(2027, '2029-08-31')],
+			[
+				[
+					'id' => 'comp-nl', 'ultimateParentEntity' => 'ge-us', 'period' => 'FY2027', 'jurisdiction' => 'NL', 'state' => 'approved',
+					'commercialProfitBeforeTax' => 6000000.0, 'adjustedCoveredTaxes' => 720000.0, 'minimumRate' => 0.15,
+				],
+			]
+		);
+		$this->store->setSchema('GroupEntityRegistry');
+		$this->store->saveObject(['id' => 'ge-us', 'entityName' => 'Example Inc.', 'taxResidency' => 'US']);
+		$this->store->saveObject(['id' => 'ge-nl-zz', 'entityName' => 'Zuid B.V.', 'taxResidency' => 'NL', 'ultimateParentEntity' => 'ge-us']);
+		$this->store->saveObject(['id' => 'ge-nl-aa', 'entityName' => 'Noord B.V.', 'jurisdiction' => 'nl', 'ultimateParentEntity' => 'ge-us']);
+
+		$return = $service->applyQdmtt('comp-nl');
+
+		$this->assertSame('ge-nl-aa', $return['entity']);
+	}//end testAForeignParentFilesThroughItsFirstDutchEntity()
+
+	/**
+	 * An unknown computation is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownComputationIsRefused(): void {
+		$service = $this->service([], [self::assessment(2027)]);
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->expectExceptionMessage('Unknown jurisdiction computation: comp-missing');
+		$service->applyQdmtt('comp-missing');
+	}//end testAnUnknownComputationIsRefused()
 
 	/**
 	 * No QDMTT for another jurisdiction, at or above 15%, or under a safe harbour.

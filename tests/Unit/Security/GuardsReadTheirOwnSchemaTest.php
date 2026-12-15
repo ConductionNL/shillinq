@@ -33,6 +33,8 @@ use Psr\Log\NullLogger;
  * @covers \OCA\Shillinq\Lifecycle\ExpenseReimbursementGuard
  * @covers \OCA\Shillinq\Lifecycle\StockReservationGuard
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class GuardsReadTheirOwnSchemaTest extends TestCase {
 

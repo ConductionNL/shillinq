@@ -29,12 +29,15 @@ use OCA\Shillinq\Portal\PortalContributionProvider;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+require_once __DIR__ . '/CatalogueFactory.php';
+
 /**
  * Compares each audience's contribution with the recorded golden.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class PortalContributionManifestGoldenTest extends TestCase {
+	use CatalogueFactory;
 
 	/**
 	 * Path of the recorded golden.
@@ -70,7 +73,8 @@ final class PortalContributionManifestGoldenTest extends TestCase {
 	 */
 	#[DataProvider('subjects')]
 	public function testContributionMatchesGolden(array $subject): void {
-		$actual = (new PortalContributionProvider())->getContribution($subject);
+		// Recorded as a Dutch portal reads it, through shillinq's nl catalogue.
+		$actual = (new PortalContributionProvider(l10nFactory: $this->catalogueFactory(language: 'nl')))->getContribution($subject);
 		$key = (string)json_encode($subject);
 		$golden = json_decode((string)file_get_contents(self::GOLDEN), true);
 

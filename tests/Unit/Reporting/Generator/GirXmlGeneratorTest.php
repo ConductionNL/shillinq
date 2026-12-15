@@ -51,9 +51,11 @@ use RuntimeException;
 #[UsesClass(CbcXsdSet::class)]
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(SbrRecords::class)]
+#[UsesClass(\OCA\Shillinq\Kernel\Model\GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Service\Cbcr\CbcrCheckRunner::class)]
 final class GirXmlGeneratorTest extends TestCase {
 
-	private const RETURN = ['id' => 'gir-2026', 'period' => 'FY2026', 'ultimateParent' => 'ge-holding', 'state' => 'draft'];
+	private const RETURN = ['id' => 'gir-2026', 'period' => 'FY2026', 'ultimateParent' => 'ge-holding', 'state' => 'draft', 'accountingStandard' => 'IFRS'];
 
 	/**
 	 * The fixture schema folder.
@@ -179,29 +181,30 @@ final class GirXmlGeneratorTest extends TestCase {
 
 		self::assertSame('application/xml', $file->mimeType);
 		self::assertMatchesRegularExpression('/^globe-information-return-2026-NL2026GIR001234567-[0-9a-f]{12}\.xml$/', $file->fileName);
-		self::assertStringContainsString('<gir:SafeHarbour>simplified-etr</gir:SafeHarbour>', $file->content);
+		self::assertStringContainsString('<gir:SafeHarbour>GIR1204</gir:SafeHarbour>', $file->content);
 
 		$stored = $this->stored();
 		self::assertSame([], $stored['missingElements']);
 		self::assertTrue($stored['lastValidation']['valid']);
 		self::assertSame('fp-gir', $stored['lastValidation']['fingerprint']);
 		self::assertSame(
-			['filing-info:gir-2026', 'general-section:gir-2026', 'jurisdiction:DE', 'jurisdiction:NL'],
+			['filing-info:gir-2026', 'general-section:gir-2026', 'summary:DE', 'jurisdiction:DE', 'summary:NL', 'jurisdiction:NL'],
 			array_keys($stored['docRefIds'])
 		);
-		self::assertStringEndsWith('-4', $stored['docRefIds']['jurisdiction:NL']);
+		self::assertStringEndsWith('-6', $stored['docRefIds']['jurisdiction:NL']);
 		self::assertSame([], $this->checked['missingElements']);
 	}//end testEveryJurisdictionUnderSafeHarbourGivesAStoredFile()
 
 	/**
-	 * A computed jurisdiction: the per-entity gaps are written on the return and no file is made.
+	 * A computed jurisdiction whose top-up tax goes to the IIR: the per-entity gaps are written on the return and no file is made.
 	 *
 	 * @return void
 	 */
 	public function testAComputedJurisdictionWritesItsGapsAndStoresNothing(): void {
 		$records                  = GirXmlDocumentTest::safeHarbourRecords();
 		$records['entities'][]    = GirXmlDocumentTest::IRELAND;
-		$records['computations']  = [['jurisdiction' => 'IE', 'state' => 'approved']];
+		$toTheIir                 = ['jurisdiction' => 'IE', 'qdmttApplicable' => false, 'qdmttAmount' => 0, 'iirAmount' => 165000, 'state' => 'approved'];
+		$records['computations']  = [$toTheIir + GirXmlDocumentTest::computedDutchComputation()];
 		$records['jurisdictions'] = ['DE', 'IE', 'NL'];
 
 		try {

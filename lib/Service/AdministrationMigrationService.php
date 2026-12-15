@@ -46,6 +46,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure dual-post logic for AdministrationMigration (REQ-MA-006).
  *
@@ -77,7 +79,7 @@ class AdministrationMigrationService {
 	 * @return int Amount in cents.
 	 */
 	public function toCents(float|int|string $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

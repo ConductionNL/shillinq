@@ -100,6 +100,9 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(DashboardWidgetRegistration::class)]
 #[UsesClass(CommitmentGuardServices::class)]
 #[UsesClass(FleetAppId::class)]
+#[UsesClass(\OCA\Shillinq\Listener\Registration\AssignmentRateRegistration::class)]
+#[UsesClass(\OCA\Shillinq\Listener\Registration\VatDriftRegistration::class)]
+#[UsesClass(\OCA\Shillinq\PaymentRun\PaymentRunLockRegistration::class)]
 final class ListenerRegistrarTest extends TestCase {
 
 	/**

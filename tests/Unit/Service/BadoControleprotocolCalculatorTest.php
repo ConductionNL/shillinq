@@ -39,6 +39,7 @@ use PHPUnit\Framework\TestCase;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  *
  * @covers \OCA\Shillinq\Service\BadoControleprotocolCalculator
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class BadoControleprotocolCalculatorTest extends TestCase {
 
@@ -373,4 +374,17 @@ final class BadoControleprotocolCalculatorTest extends TestCase {
 		self::assertFalse($this->calc->isFourEyeComplete($incomplete));
 
 	}//end testIsFourEyeCompleteDeniesWithoutBothAxes()
-}//end class
+
+	/**
+	 * REQ-006: without explicit axis outcomes a lawfulness-type finding is
+	 * classified on the rechtmatigheid axis (€20k sits between €12k and €36k).
+	 *
+	 * @return void
+	 */
+	public function testClassifySeverityFallsBackToLawfulnessFindingType(): void {
+		$finding = ['amount' => 20000.0, 'findingType' => 'lawfulness'];
+		self::assertSame('te-corrigeren', $this->calc->classifySeverity($finding, $this->defaultRow, 1200000.0));
+		self::assertSame('acceptabel', $this->calc->classifySeverity(['amount' => 20000.0, 'findingType' => 'other'], $this->defaultRow, 1200000.0));
+
+	}//end testClassifySeverityFallsBackToLawfulnessFindingType()
+}

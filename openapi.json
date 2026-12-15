@@ -2,7 +2,7 @@
     "openapi": "3.0.3",
     "info": {
         "title": "Shillinq",
-        "version": "0.5.29-unstable.20261129071303",
+        "version": "0.6.0-dev.0",
         "description": "The JSON API of Shillinq, the finance app for Nextcloud: administrations and their ledgers, invoices, payables and dunning, bank statements and reconciliation, budgets, VAT and other tax returns, assets, inventory and the settings behind them. The financial records themselves are stored in OpenRegister and read and written through its API; this document covers the endpoints Shillinq adds on top.\n\nEvery path is served under `/api/v1/`, the version this document describes. The unversioned `/api/` paths keep working, are deprecated, and name their `/api/v1/` successor in a `Link` header next to a `Deprecation` header. Errors are RFC 9457 problem details (`application/problem+json`), and every response carries an `API-Version` header. Paths that implement an external standard keep the formats of that standard and are not described here.",
         "contact": {
             "name": "Conduction B.V.",
@@ -322,6 +322,10 @@
         {
             "name": "payment-request-action",
             "description": "Sends a payment link and records a settlement by other means."
+        },
+        {
+            "name": "journey-payment-step",
+            "description": "Answers the payment step of an intake journey: the fee an application owes, raised once."
         },
         {
             "name": "payment-run",
@@ -2525,6 +2529,132 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/audit/sample": {
+            "get": {
+                "operationId": "transaction-sample-index",
+                "summary": "A reproducible sample of posted GL transactions",
+                "description": "The steekproef of the rekenkamer audit pack: the posted GL transactions of one period ranked by the SHA-256 of the seed and their id, the lowest `sampleSize` returned in order with their position, number, posting date, description, journal entry and lines, plus the population size and a seed hash. The same seed over the same postings draws the same sample. An administration the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "compliance-export"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "sampleSize",
+                        "in": "query",
+                        "required": true,
+                        "description": "How many transactions to draw, 1 to 500.",
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "seed",
+                        "in": "query",
+                        "required": true,
+                        "description": "The seed, 1 to 128 characters; the same seed draws the same sample.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administrationId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id; without it, the caller's active administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    }
+                }
+            }
+        },
+        "/audit/council-export": {
+            "get": {
+                "operationId": "council-export-index",
+                "summary": "A period's posted transactions for council members, personal details redacted",
+                "description": "The ledenraadpleging export of the rekenkamer audit pack: the posted GL transactions of one period with their lines, where free-text descriptions are replaced by a stable `sha256:` hash and sub-ledger references by `[REDACTED]`; amounts, account numbers, dates and the debit and credit totals per account stay as they are. An administration the caller may not read answers 404. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "compliance-export"
+                ],
+                "parameters": [
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period id.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "administrationId",
+                        "in": "query",
+                        "required": false,
+                        "description": "The administration id; without it, the caller's active administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
                     }
                 }
             }
@@ -5276,7 +5406,7 @@
                 }
             }
         },
-        "/dba/audit-report/{opdrachtId}": {
+        "/dba/audit-report/{assignmentId}": {
             "get": {
                 "operationId": "d-ba-audit-report",
                 "summary": "Generate an audit-rapport PDF stub for an opdracht (REQ-DBA-008, T23)",
@@ -5286,7 +5416,7 @@
                 ],
                 "parameters": [
                     {
-                        "name": "opdrachtId",
+                        "name": "assignmentId",
                         "in": "path",
                         "required": true,
                         "description": "The opdracht id.",
@@ -5762,32 +5892,6 @@
                         "$ref": "#/components/responses/Problem401"
                     }
                 }
-            },
-            "post": {
-                "operationId": "wbso-document-api-create",
-                "summary": "POST /api/v1/documents (bookkeeper or admin)",
-                "description": "POST /api/v1/documents (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-document-api"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
             }
         },
         "/documents/{id}": {
@@ -5804,87 +5908,6 @@
                         "in": "path",
                         "required": true,
                         "description": "Document id or documentNumber.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/documents/{id}/archive": {
-            "post": {
-                "operationId": "wbso-document-api-archive",
-                "summary": "POST /api/v1/documents/{id}/archive (auditor / admin)",
-                "description": "POST /api/v1/documents/{id}/archive (auditor / admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-document-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Document id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    },
-                    "403": {
-                        "$ref": "#/components/responses/Problem403"
-                    }
-                }
-            }
-        },
-        "/documents/{id}/file": {
-            "post": {
-                "operationId": "wbso-document-api-file",
-                "summary": "POST /api/v1/documents/{id}/file (bookkeeper or admin)",
-                "description": "POST /api/v1/documents/{id}/file (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-document-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Document id.",
                         "schema": {
                             "type": "string"
                         }
@@ -9568,6 +9591,72 @@
                 }
             }
         },
+        "/journey/payment-step": {
+            "post": {
+                "operationId": "journey-payment-step-evaluate",
+                "summary": "Decide the payment step of an intake journey for the object an earlier step wrote",
+                "description": "Decide the payment step of an intake journey for the object an earlier step wrote. The subject is read as the caller first, so no read means no fee; when its type has published a fee, the leges request is raised or the open one reused, and the answer says what the applicant pays and where. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "journey-payment-step"
+                ],
+                "requestBody": {
+                    "required": false,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "type": "object",
+                                "properties": {
+                                    "register": {
+                                        "type": "string",
+                                        "description": "The subject's register slug."
+                                    },
+                                    "schema": {
+                                        "type": "string",
+                                        "description": "The subject's schema slug."
+                                    },
+                                    "objectId": {
+                                        "type": "string",
+                                        "description": "The subject's id."
+                                    },
+                                    "intakeChannel": {
+                                        "type": "string",
+                                        "description": "Where the application came in; `portal` by default."
+                                    }
+                                },
+                                "additionalProperties": false
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "409": {
+                        "$ref": "#/components/responses/Problem409"
+                    }
+                }
+            }
+        },
         "/payment-requests/{id}/refund/approve": {
             "post": {
                 "operationId": "object-request-refund-approve",
@@ -10820,6 +10909,58 @@
                     "portal-payment-initiation"
                 ],
                 "security": [],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "403": {
+                        "$ref": "#/components/responses/Problem403"
+                    }
+                }
+            }
+        },
+        "/portal/journey/payment-step/{register}/{schema}": {
+            "post": {
+                "operationId": "portal-journey-payment-step-evaluate",
+                "summary": "Decide a portal journey's leges payment step for the resident's own case",
+                "description": "Decide a portal journey's leges payment step for the resident's own case (leges-at-intake 2.2). Declared in `PortalContributionProvider` for the citizen and business audiences as endpoint-forward action `journeyPaymentStep`, attached to dossiq's case collection; portaliq proves the case under the resident's scope and forwards `POST /apps/shillinq/api/portal/journey/payment-step/dossiq/case` with `{\"objectId\": \"<case id>\"}` and the signed assertion header. Answers what `POST /journey/payment-step` answers: `{outcome, requestId, reason, request, payAtIntake}`. 401 missing/invalid assertion; 403 another audience; 404 a subject this step does not price or that is not the resident's own; 409 when the fee could not be raised. Public: it needs no login.",
+                "tags": [
+                    "journey-payment-step"
+                ],
+                "security": [],
+                "parameters": [
+                    {
+                        "name": "register",
+                        "in": "path",
+                        "required": true,
+                        "description": "The subject's register slug (dossiq).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "schema",
+                        "in": "path",
+                        "required": true,
+                        "description": "The subject's schema slug (case).",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
                 "responses": {
                     "200": {
                         "description": "The request succeeded.",
@@ -13786,32 +13927,6 @@
                         "$ref": "#/components/responses/Problem401"
                     }
                 }
-            },
-            "post": {
-                "operationId": "wbso-transaction-api-create",
-                "summary": "POST /api/v1/transactions (bookkeeper or admin)",
-                "description": "POST /api/v1/transactions (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-transaction-api"
-                ],
-                "responses": {
-                    "201": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
             }
         },
         "/transactions/{id}": {
@@ -13828,84 +13943,6 @@
                         "in": "path",
                         "required": true,
                         "description": "Transaction id or transactionNumber.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/transactions/{id}/post": {
-            "post": {
-                "operationId": "wbso-transaction-api-post",
-                "summary": "POST /api/v1/transactions/{id}/post (bookkeeper or admin)",
-                "description": "POST /api/v1/transactions/{id}/post (bookkeeper or admin). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-transaction-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Transaction id.",
-                        "schema": {
-                            "type": "string"
-                        }
-                    }
-                ],
-                "responses": {
-                    "200": {
-                        "description": "The request succeeded.",
-                        "headers": {
-                            "API-Version": {
-                                "$ref": "#/components/headers/API-Version"
-                            }
-                        },
-                        "content": {
-                            "application/json": {
-                                "schema": {}
-                            }
-                        }
-                    },
-                    "401": {
-                        "$ref": "#/components/responses/Problem401"
-                    }
-                }
-            }
-        },
-        "/transactions/{id}/reverse": {
-            "post": {
-                "operationId": "wbso-transaction-api-reverse",
-                "summary": "POST /api/v1/transactions/{id}/reverse (admin only)",
-                "description": "POST /api/v1/transactions/{id}/reverse (admin only). Needs a signed-in Nextcloud user.",
-                "tags": [
-                    "wbso-transaction-api"
-                ],
-                "parameters": [
-                    {
-                        "name": "id",
-                        "in": "path",
-                        "required": true,
-                        "description": "Transaction id.",
                         "schema": {
                             "type": "string"
                         }

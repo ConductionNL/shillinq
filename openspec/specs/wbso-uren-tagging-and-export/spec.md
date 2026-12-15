@@ -12,7 +12,6 @@ This specification defines the requirements for wbso uren tagging and export in 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: WBSO tags dashboard not yet implemented
 
 
 ### REQ-WBSO-001: WBSO hours tagging SHALL be declared as `WBSOTag` + `WBSOActivityCode` + `TimeEntry` FK, not duplicates of project codes

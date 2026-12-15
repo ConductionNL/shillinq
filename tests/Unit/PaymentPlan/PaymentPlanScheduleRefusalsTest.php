@@ -32,6 +32,7 @@ use PHPUnit\Framework\TestCase;
  * Terms that cannot make a schedule are refused with the reason shown to the user.
  */
 #[CoversClass(PaymentPlanSchedule::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class PaymentPlanScheduleRefusalsTest extends TestCase {
 
 	/**

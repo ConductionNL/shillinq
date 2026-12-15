@@ -17,18 +17,36 @@ const http = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/dialogs', () => ({ showSuccess: vi.fn(), showError: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcSelect: {} }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcSelect: {} }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('../../src/api/administrationApi.js', () => ({
-	fetchAdministrationContext: vi.fn(async () => ({ activeAdministrationId: 'adm-kade' })),
+	fetchAdministrationContext: vi.fn(async () => ({
+		activeAdministrationId: 'adm-kade',
+	})),
 }))
 
-const { customerTermDays, matchCustomer } = await import('../../src/modals/recurringInvoiceProfile.js')
-const { default: Modal } = await import('../../src/modals/RecurringInvoiceProfileModal.vue')
+const { customerTermDays, matchCustomer } =
+	await import('../../src/modals/recurringInvoiceProfile.js')
+const { default: Modal } =
+	await import('../../src/modals/RecurringInvoiceProfileModal.vue')
 
 const CUSTOMERS = [
-	{ id: 'c-1', customerId: 'C-001', legalName: 'Bakkerij De Korenaar B.V.', paymentTermDays: 14 },
-	{ id: 'c-2', customerId: 'C-002', legalName: 'Gemeente Voorbeeld', tradeName: 'Voorbeeld', paymentTermDays: 30 },
+	{
+		id: 'c-1',
+		customerId: 'C-001',
+		legalName: 'Bakkerij De Korenaar B.V.',
+		paymentTermDays: 14,
+	},
+	{
+		id: 'c-2',
+		customerId: 'C-002',
+		legalName: 'Gemeente Voorbeeld',
+		tradeName: 'Voorbeeld',
+		paymentTermDays: 30,
+	},
 	{ id: 'c-3', customerId: 'C-003', legalName: 'Stichting Zonder Termijn' },
 ]
 
@@ -42,7 +60,10 @@ function instance(overrides = {}) {
 	return {
 		recordId: '',
 		termTouched: false,
-		form: { customerReference: ' bakkerij de korenaar b.v. ', paymentTermsDays: 30 },
+		form: {
+			customerReference: ' bakkerij de korenaar b.v. ',
+			paymentTermsDays: 30,
+		},
 		...overrides,
 	}
 }
@@ -82,17 +103,25 @@ describe('applyCustomerTerm', () => {
 		)
 	})
 
-	it('keeps a term the user typed, an edited profile\'s term, and the default for an unknown customer', async () => {
-		const typed = instance({ termTouched: true, form: { customerReference: 'C-001', paymentTermsDays: 45 } })
+	it("keeps a term the user typed, an edited profile's term, and the default for an unknown customer", async () => {
+		const typed = instance({
+			termTouched: true,
+			form: { customerReference: 'C-001', paymentTermsDays: 45 },
+		})
 		await Modal.methods.applyCustomerTerm.call(typed)
 		expect(typed.form.paymentTermsDays).toBe(45)
 
-		const edited = instance({ recordId: 'p-1', form: { customerReference: 'C-001', paymentTermsDays: 60 } })
+		const edited = instance({
+			recordId: 'p-1',
+			form: { customerReference: 'C-001', paymentTermsDays: 60 },
+		})
 		await Modal.methods.applyCustomerTerm.call(edited)
 		expect(edited.form.paymentTermsDays).toBe(60)
 		expect(http.get).not.toHaveBeenCalled()
 
-		const unknown = instance({ form: { customerReference: 'Nobody B.V.', paymentTermsDays: 30 } })
+		const unknown = instance({
+			form: { customerReference: 'Nobody B.V.', paymentTermsDays: 30 },
+		})
 		await Modal.methods.applyCustomerTerm.call(unknown)
 		expect(unknown.form.paymentTermsDays).toBe(30)
 	})

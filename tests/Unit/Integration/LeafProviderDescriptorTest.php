@@ -42,6 +42,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
 #[CoversClass(ContractLeafProvider::class)]
 #[CoversClass(FinancialDocumentLeafProvider::class)]
 #[CoversClass(PaymentRequestLeafProvider::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Kernel\Exception\FinancialDocumentActionRefusedException::class)]
 final class LeafProviderDescriptorTest extends TestCase {
 
 	/**

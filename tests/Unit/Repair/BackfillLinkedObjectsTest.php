@@ -180,4 +180,15 @@ final class BackfillLinkedObjectsTest extends TestCase {
 
 		self::assertSame([], $store->saved);
 	}//end testAFailingReadWarnsInsteadOfBlockingTheUpgrade()
+	/**
+	 * The step names what it does in the upgrade output.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesWhatItDoes(): void {
+		self::assertSame(
+			'Shillinq: list the object each payment request is about in its linked objects',
+			$this->step(store: $this->store())->getName()
+		);
+	}//end testTheStepNamesWhatItDoes()
 }//end class

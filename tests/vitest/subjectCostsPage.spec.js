@@ -16,8 +16,10 @@ import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => fs.readFileSync(path.join(ROOT, file), 'utf8')
-const fragment = JSON.parse(read('src/manifest.d/iv3-report-takes-case-costs-by-case-type.json'))
-const nl = JSON.parse(read('l10n/nl.json')).translations
+const fragment = JSON.parse(
+	read('src/manifest.d/iv3-report-takes-case-costs-by-case-type.json'),
+)
+const nl = JSON.parse(read('l10n/source/nl.json')).translations
 const page = fragment.pages.find((p) => p.id === 'SubjectCosts')
 const widget = (id) => page.config.widgets.find((w) => w.id === id)
 
@@ -26,7 +28,11 @@ describe('the case costs page', () => {
 		const government = fragment.menu.find((m) => m.id === 'Overheid')
 		expect(government.children.map((c) => c.route)).toContain('SubjectCosts')
 		expect(page.route).toBe('/overheid/zaakkosten')
-		expect(page.config.visibility.in).toEqual(['municipality', 'provincie', 'waterschap'])
+		expect(page.config.visibility.in).toEqual([
+			'municipality',
+			'provincie',
+			'waterschap',
+		])
 	})
 
 	it('reads the period the controller types and accepts year, quarter and month', () => {
@@ -44,19 +50,46 @@ describe('the case costs page', () => {
 	it('draws both tables over the subject cost route, per task field and per type, with an export', () => {
 		const field = widget('sc-field').content
 		const type = widget('sc-type').content
-		expect(field.endpointSource).toEqual({ url: '/apps/shillinq/api/reporting/subject-costs', params: { period: '@workspace.costPeriod' }, responsePath: 'rows' })
-		expect(type.endpointSource.params).toEqual({ period: '@workspace.costPeriod', grouping: 'type' })
+		expect(field.endpointSource).toEqual({
+			url: '/apps/shillinq/api/reporting/subject-costs',
+			params: { period: '@workspace.costPeriod' },
+			responsePath: 'rows',
+		})
+		expect(type.endpointSource.params).toEqual({
+			period: '@workspace.costPeriod',
+			grouping: 'type',
+		})
 		expect(field.exportCsv && type.exportCsv).toBe(true)
-		expect(field.columns.map((c) => c.key)).toEqual(['label', 'objects', 'hours', 'cost', 'incomplete', 'types'])
-		expect(type.columns.map((c) => c.key)).toEqual(['label', 'objects', 'hours', 'cost', 'incomplete'])
-		expect(read('appinfo/routes.php')).toMatch(/'subjectCostReport#rows', 'url' => '\/api\/reporting\/subject-costs', 'verb' => 'GET'/)
+		expect(field.columns.map((c) => c.key)).toEqual([
+			'label',
+			'objects',
+			'hours',
+			'cost',
+			'incomplete',
+			'types',
+		])
+		expect(type.columns.map((c) => c.key)).toEqual([
+			'label',
+			'objects',
+			'hours',
+			'cost',
+			'incomplete',
+		])
+		expect(read('appinfo/routes.php')).toMatch(
+			/'subjectCostReport#rows', 'url' => '\/api\/reporting\/subject-costs', 'verb' => 'GET'/,
+		)
 	})
 
 	it('has every label in the Dutch catalogue', () => {
 		const labels = [page.title, fragment.menu[0].children[0].label]
 		for (const w of page.config.widgets) {
-			labels.push(w.title, w.content.label, w.content.submitLabel, w.content.emptyText)
-			for (const column of (w.content.columns || [])) {
+			labels.push(
+				w.title,
+				w.content.label,
+				w.content.submitLabel,
+				w.content.emptyText,
+			)
+			for (const column of w.content.columns || []) {
 				labels.push(column.label)
 			}
 		}

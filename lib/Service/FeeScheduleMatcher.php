@@ -17,7 +17,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -32,7 +32,7 @@ use OCA\Shillinq\Support\DateWindow;
 /**
  * Channel choice and window overlap over fee schedules (stateless).
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  */
 final class FeeScheduleMatcher {
 	/**
@@ -45,7 +45,7 @@ final class FeeScheduleMatcher {
 	 *
 	 * @return array<string, mixed>|null The chosen entry, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function channelEntry(array $entries, string $intakeChannel): ?array {
 		return ($this->exactChannelEntry(entries: $entries, intakeChannel: $intakeChannel) ?? $this->defaultEntry(entries: $entries));
@@ -59,7 +59,7 @@ final class FeeScheduleMatcher {
 	 *
 	 * @return array<string, mixed>|null The entry, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	private function exactChannelEntry(array $entries, string $intakeChannel): ?array {
 		if ($intakeChannel === '') {
@@ -82,7 +82,7 @@ final class FeeScheduleMatcher {
 	 *
 	 * @return array<string, mixed>|null The entry, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	private function defaultEntry(array $entries): ?array {
 		foreach ($entries as $entry) {
@@ -103,7 +103,7 @@ final class FeeScheduleMatcher {
 	 *
 	 * @return bool True when the two overlap.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function overlapsWith(array $schedule, array $candidate): bool {
 		$selfId = (string)($schedule['id'] ?? '');
@@ -130,7 +130,7 @@ final class FeeScheduleMatcher {
 	 *
 	 * @return string The message.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function overlapMessage(array $candidate): string {
 		$until = '';

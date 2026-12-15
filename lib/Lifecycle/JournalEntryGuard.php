@@ -47,6 +47,7 @@ use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Lifecycle precondition guards for JournalEntry post and void transitions.
@@ -158,7 +159,7 @@ class JournalEntryGuard {
 			return null;
 		}
 
-		$cents = (int)round((float)($line['amount'] ?? 0) * 100);
+		$cents = Cents::of(amount: ($line['amount'] ?? 0));
 		if ($cents < 0 || in_array(($line['side'] ?? ''), ['debit', 'credit'], true) === false) {
 			return null;
 		}

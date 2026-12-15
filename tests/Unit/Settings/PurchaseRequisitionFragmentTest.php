@@ -142,7 +142,7 @@ final class PurchaseRequisitionFragmentTest extends TestCase {
 		self::assertArrayHasKey('lineTotal', $line['properties']);
 		self::assertArrayHasKey('x-openregister-calculations', $line);
 		self::assertSame(
-			'round(quantity * unitPrice)',
+			['round' => [['*' => [['prop' => 'quantity'], ['prop' => 'unitPrice']]]]],
 			$line['x-openregister-calculations']['lineTotal']['expression']
 		);
 

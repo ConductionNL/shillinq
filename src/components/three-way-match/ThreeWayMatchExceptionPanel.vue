@@ -102,8 +102,8 @@
 						v-for="(entry, index) in divergenceRows"
 						:key="index"
 						:data-testid="`twm-exception-div-${index}`">
-						<strong>{{ entry.field }}</strong
-						>: {{ t('shillinq', 'expected') }} {{ entry.expected }} ·
+						<strong>{{ entry.field }}</strong>:
+						{{ t('shillinq', 'expected') }} {{ entry.expected }} ·
 						{{ t('shillinq', 'actual') }} {{ entry.actual }}
 						<span
 							v-if="
@@ -280,10 +280,26 @@ export default {
 		comparisonRows() {
 			const docs = this.comparedDocuments()
 			return [
-				{ field: 'reference', label: this.t('shillinq', 'Reference'), ...this.referenceCells(docs) },
-				{ field: 'date', label: this.t('shillinq', 'Date'), ...this.dateCells(docs) },
-				{ field: 'amount', label: this.t('shillinq', 'Amount (incl. VAT)'), ...this.moneyCells(docs, 'totalInclVat') },
-				{ field: 'vat', label: this.t('shillinq', 'VAT'), ...this.moneyCells(docs, 'totalVat') },
+				{
+					field: 'reference',
+					label: this.t('shillinq', 'Reference'),
+					...this.referenceCells(docs),
+				},
+				{
+					field: 'date',
+					label: this.t('shillinq', 'Date'),
+					...this.dateCells(docs),
+				},
+				{
+					field: 'amount',
+					label: this.t('shillinq', 'Amount (incl. VAT)'),
+					...this.moneyCells(docs, 'totalInclVat'),
+				},
+				{
+					field: 'vat',
+					label: this.t('shillinq', 'VAT'),
+					...this.moneyCells(docs, 'totalVat'),
+				},
 			]
 		},
 
@@ -359,7 +375,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005 */
+		/**
+		 * @param {string} poId The purchase order id.
+		 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+		 */
 		async loadPo(poId) {
 			try {
 				const response = await axios.get(
@@ -373,7 +392,10 @@ export default {
 			}
 		},
 
-		/** @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005 */
+		/**
+		 * @param {string} grnId The goods received note id.
+		 * @spec openspec/specs/bookkeeping-purchase-order-3way/spec.md#req-po3w-005
+		 */
 		async loadGrn(grnId) {
 			try {
 				const response = await axios.get(
@@ -407,7 +429,10 @@ export default {
 
 		async submitResolution(path, extra) {
 			if (this.notes.trim() === '') {
-				this.actionError = this.t('shillinq', 'A motivation / reason is required.')
+				this.actionError = this.t(
+					'shillinq',
+					'A motivation / reason is required.',
+				)
 				return
 			}
 			this.submitting = true
@@ -415,7 +440,9 @@ export default {
 			try {
 				await this.postResolution(path, extra)
 			} catch (e) {
-				this.actionError = e?.response?.data?.error || this.t('shillinq', 'Resolution failed')
+				this.actionError =
+					e?.response?.data?.error
+					|| this.t('shillinq', 'Resolution failed')
 			} finally {
 				this.submitting = false
 			}
@@ -429,14 +456,11 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async postResolution(path, extra) {
-			const response = await axios.post(
-				generateUrl(`/apps/shillinq${path}`),
-				{
-					administrationId: this.administrationId,
-					matchId: this.id,
-					...extra,
-				},
-			)
+			const response = await axios.post(generateUrl(`/apps/shillinq${path}`), {
+				administrationId: this.administrationId,
+				matchId: this.id,
+				...extra,
+			})
 			this.applyResolution(response.data)
 			this.notes = ''
 		},
@@ -462,7 +486,11 @@ export default {
 		 * @return {{po: object, grn: object, invoice: object}} The documents.
 		 */
 		comparedDocuments() {
-			return { po: this.po || {}, grn: this.grn || {}, invoice: this.invoice || {} }
+			return {
+				po: this.po || {},
+				grn: this.grn || {},
+				invoice: this.invoice || {},
+			}
 		},
 
 		/**
@@ -532,7 +560,7 @@ export default {
 		resolutionActionLabel(action) {
 			const labels = {
 				accepted: this.t('shillinq', 'Accepted with motivation'),
-				rejected: this.t('shillinq', 'Rejected — payment blocked'),
+				rejected: this.t('shillinq', 'Rejected: payment blocked'),
 				credit_note_requested: this.t(
 					'shillinq',
 					'Dispute filed (UBL CreditNote)',

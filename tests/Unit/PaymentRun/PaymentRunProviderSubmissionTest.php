@@ -496,4 +496,28 @@ final class PaymentRunProviderSubmissionTest extends TestCase {
 		$this->assertSame(expected: 'submitted-not-recorded', actual: $result['error']);
 		$this->assertSame(expected: 'B-77', actual: $result['providerSubmission']['providerBatchId']);
 	}//end testASubmissionThatCannotBeStoredIsStillReported()
+	/**
+	 * A run is looked up through the run store.
+	 *
+	 * @return void
+	 */
+	public function testFindReadsTheRunStore(): void {
+		$this->runs->expects($this->once())->method('find')->with('run-uuid-1')->willReturn(['id' => 'run-uuid-1']);
+
+		$this->assertSame(expected: ['id' => 'run-uuid-1'], actual: $this->subject()->find(id: 'run-uuid-1'));
+	}//end testFindReadsTheRunStore()
+
+	/**
+	 * A run without a run number sends its lines under the PR stem.
+	 *
+	 * @return void
+	 */
+	public function testARunWithoutARunNumberUsesThePrStem(): void {
+		$this->integriqAnswers();
+		$this->runs->method('save')->willReturnCallback(static fn (array $run): array => ['run' => $run]);
+
+		$this->subject()->submit(paymentRun: $this->approvedRun(overrides: ['runNumber' => '']), actor: 'dave');
+
+		$this->assertSame(expected: ['PR-1', 'PR-2'], actual: array_column($this->sent[0]['lines'], 'endToEndId'));
+	}//end testARunWithoutARunNumberUsesThePrStem()
 }//end class

@@ -169,6 +169,32 @@ class SepaPain008GeneratorTest extends TestCase {
 	}//end testTwoCollectionsWriteAValidFileWithTheirControlSum()
 
 	/**
+	 * Missing identifiers fall back, a missing creation time is now (UTC), a
+	 * non-array mandate reads as empty and an empty remittance writes no RmtInf.
+	 *
+	 * @return void
+	 */
+	public function testMissingValuesFallBack(): void {
+		$batch = ['messageId' => '  ', 'creationDateTime' => ''] + self::BATCH;
+		$collection = ['amount' => 5.0, 'currency' => 'EUR', 'remittanceInfo' => '  ', 'mandate' => 'MR-STRING'];
+
+		$before = gmdate('Y-m-d\TH:i');
+		$file = (new SepaPain008Generator())->render(batch: $batch, collections: [$collection], creditor: self::CREDITOR);
+
+		$xpath = self::xpath(xml: $file->content);
+		$value = static fn (string $path): string => (string)$xpath->evaluate('string(' . $path . ')');
+		$this->assertSame('DD-BATCH', $value('//p:GrpHdr/p:MsgId'));
+		$this->assertSame('DD-BATCH', $value('//p:PmtInf/p:PmtInfId'));
+		$this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}$/', $value('//p:GrpHdr/p:CreDtTm'));
+		$this->assertGreaterThanOrEqual($before, substr($value('//p:GrpHdr/p:CreDtTm'), 0, 16));
+		$this->assertSame('NOTPROVIDED', $value('//p:DrctDbtTxInf[1]/p:PmtId/p:EndToEndId'));
+		$this->assertSame('NOTPROVIDED', $value('//p:DrctDbtTxInf[1]//p:MndtRltdInf/p:MndtId'));
+		$this->assertSame(0.0, $xpath->evaluate('count(//p:RmtInf)'));
+		$this->assertSame('DD-BATCH.pain008.xml', $file->fileName);
+
+	}//end testMissingValuesFallBack()
+
+	/**
 	 * A B2B one-off batch says so, and over-long identifiers and names are cut to fit.
 	 *
 	 * @return void

@@ -330,4 +330,53 @@ final class CounterSaleServiceTest extends TestCase {
 			}
 		}
 	}//end testOnlyADraftSaleCanBeAbandoned()
-}//end class
+
+	/**
+	 * When OpenRegister saves the draft without handing back an id the sale is refused with a 502 and no payment starts.
+	 *
+	 * @return void
+	 */
+	public function testADraftSavedWithoutAnIdIsRefused(): void {
+		$store = new class([]) extends InMemoryObjectServiceStub {
+			/**
+			 * Save as usual, but answer an ARInvoice save with an entity that carries no id.
+			 *
+			 * @param array<string, mixed>                                                               $object        The payload.
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options The options.
+			 * @param bool                                                                               $_rbac         RBAC.
+			 * @param bool                                                                               $_multitenancy Multitenancy.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(
+				array $object,
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				$saved = parent::saveObject($object, $options, $_rbac, $_multitenancy);
+				if ($options->target->schema === 'ARInvoice') {
+					return new \OCA\OpenRegister\Db\ObjectEntity();
+				}
+
+				return $saved;
+			}
+		};
+		$this->payments->expects($this->never())->method('payInvoice');
+		$service = new CounterSaleService(
+			objectService: $store,
+			registerLocation: $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
+			guard: $this->guard,
+			payments: $this->payments,
+			transitions: $this->transitions,
+		);
+
+		try {
+			$service->start(administrationId: 'THV', lines: self::TEA_TIN, customerId: null, today: '2026-11-17');
+			$this->fail('A draft without an id must be refused.');
+		} catch (FinancialDocumentActionRefusedException $e) {
+			$this->assertSame(502, $e->getStatus());
+			$this->assertSame('The sale could not be saved. Try again.', $e->getMessage());
+		}
+	}//end testADraftSavedWithoutAnIdIsRefused()
+}

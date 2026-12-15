@@ -19,7 +19,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Propose payment run')"
 		size="normal"
 		data-testid="propose-payment-run-modal"
@@ -113,19 +113,15 @@
 				{{ t('shillinq', 'Propose') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import {
-	NcButton,
-	NcCheckboxRadioSwitch,
-	NcDialog,
-	NcTextField,
-} from '@nextcloud/vue'
+import { NcButton, NcCheckboxRadioSwitch, NcTextField } from '@nextcloud/vue'
 import { errorMessage } from '../utils/downPaymentApi.js'
 import { proposePaymentRun, skipReasonText } from '../utils/paymentRunApi.js'
 
@@ -141,7 +137,7 @@ function today() {
 export default {
 	name: 'ProposePaymentRunModal',
 
-	components: { NcButton, NcCheckboxRadioSwitch, NcDialog, NcTextField },
+	components: { NcButton, NcCheckboxRadioSwitch, CnDialog, NcTextField },
 
 	emits: ['close'],
 

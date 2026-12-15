@@ -47,6 +47,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Computes recognized recurring revenue for a runtime period over SalesOrderLines.
@@ -466,7 +467,7 @@ class RevenueRecognitionService implements RevenueRecognitionServiceInterface {
 	 * @return int Amount in whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

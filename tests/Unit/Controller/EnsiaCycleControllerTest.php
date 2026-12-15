@@ -191,4 +191,40 @@ class EnsiaCycleControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 		$this->assertSame([], $this->asked);
 	}//end testWithoutAUserNothingIsRead()
-}//end class
+
+	/**
+	 * A failing cycle lookup is logged and answers the same 404 as a missing cycle.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupIsNotFound(): void {
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willThrowException(new \RuntimeException('db gone'));
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->createMock(IUser::class));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with('EnsiaCycleController: cycle lookup failed', ['exception' => 'db gone']);
+		$context = $this->createMock(AdministrationContextServiceInterface::class);
+		$context->expects($this->never())->method('canAccess');
+
+		$controller = new EnsiaCycleController(
+			request: $this->createMock(IRequest::class),
+			steps: new EnsiaCycleSteps(
+				records: $this->createMock(PublicSectorRecords::class),
+				findings: new ENSIABevindingGenerator(),
+				statement: new ENSIAVerklaringGenerator(),
+				exporter: new ENSIAXmlExporter()
+			),
+			administrations: $context,
+			objectService: $store,
+			registerLocation: $this->createConfiguredMock(originalClassName: RegisterLocation::class, configuration: ['getRegisterSlug' => 'shillinq']),
+			session: $session,
+			logger: $logger
+		);
+		$response = $controller->xml(id: 'c-sub');
+
+		$this->assertInstanceOf(JSONResponse::class, $response);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}//end testAFailingLookupIsNotFound()
+}

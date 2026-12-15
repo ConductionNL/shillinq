@@ -44,7 +44,9 @@
 					v-if="raiseNotice"
 					class="shillinq-leaf__notice"
 					role="status"
-					data-testid="shillinq-raise-leges-notice">{{ raiseNotice }}</span>
+					data-testid="shillinq-raise-leges-notice"
+					>{{ raiseNotice }}</span
+				>
 			</div>
 
 			<p
@@ -88,7 +90,9 @@
 					<div class="shillinq-leaf__actions">
 						<NcButton
 							:disabled="busyId === request.id || onlinePaymentOff"
-							:title="onlinePaymentOff ? onlinePaymentOffLabel : undefined"
+							:title="
+								onlinePaymentOff ? onlinePaymentOffLabel : undefined
+							"
 							variant="secondary"
 							:data-testid="`shillinq-send-link-${request.id}`"
 							@click="send(request)">
@@ -263,7 +267,10 @@ export default {
 		 * @spec openspec/changes/receivables-payment-links/tasks.md#task-3.3
 		 */
 		onlinePaymentOffLabel() {
-			return t('shillinq', 'Online payment is not set up: configure a payment source in integriq.')
+			return t(
+				'shillinq',
+				'Online payment is not set up: configure a payment source in integriq.',
+			)
 		},
 
 		/** @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-004) */
@@ -323,7 +330,7 @@ export default {
 		 *
 		 * @return {string} The line, or an empty string when no fee is published.
 		 *
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		feeLine() {
 			if (this.fee === null || typeof this.fee !== 'object') {
@@ -345,16 +352,21 @@ export default {
 		 *
 		 * @return {boolean} True when "Raise leges request" is offered.
 		 *
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		canRaiseLeges() {
 			if (this.legesAmount === '') {
 				return false
 			}
-			return this.requests.some((request) => request.requestType === 'leges'
-				&& CLOSED_STATES.includes(String(request.state || '')) === false) === false
+			return (
+				this.requests.some(
+					(request) =>
+						request.requestType === 'leges'
+						&& CLOSED_STATES.includes(String(request.state || ''))
+							=== false,
+				) === false
+			)
 		},
-
 	},
 
 	mounted() {
@@ -372,13 +384,18 @@ export default {
 		async load() {
 			await this.readHostLeaf(PAYMENT_REQUESTS_DATA_LEAF, {
 				apply: (envelope) => {
-					this.requests = Array.isArray(envelope.items) ? envelope.items : []
+					this.requests = Array.isArray(envelope.items)
+						? envelope.items
+						: []
 					this.fee = envelope.fee || null
-					this.onlinePayment = envelope.onlinePayment && typeof envelope.onlinePayment === 'object'
-						? envelope.onlinePayment
-						: null
+					this.onlinePayment =
+						envelope.onlinePayment
+						&& typeof envelope.onlinePayment === 'object'
+							? envelope.onlinePayment
+							: null
 				},
-				failedText: () => t('shillinq', 'The payment requests could not be read.'),
+				failedText: () =>
+					t('shillinq', 'The payment requests could not be read.'),
 			})
 		},
 
@@ -508,7 +525,6 @@ export default {
 				this.busyId = ''
 			}
 		},
-
 	},
 }
 </script>

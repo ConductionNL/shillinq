@@ -36,7 +36,6 @@ Per ADR-031, all deposit-to-invoice logic is declarative: `x-openregister-lifecy
 
 ## Entities & Relationships
 
-@e2e exclude pure backend: deposit-to-invoice conversion — not browser-testable
 
 
 ### 1. Order (existing, extended)
@@ -226,6 +225,7 @@ Created when a booking with an issued invoice is cancelled:
 **Requirement:** If invoice creation fails, the error MUST be logged and the Order MUST remain in `completed` state (not orphaned). A retry mechanism or manual intervention path MUST be available.
 
 #### Scenario: Invoice creation failure handling
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - **GIVEN** Order completes, triggering invoice creation
 - **WHEN** Shillinq API is unavailable

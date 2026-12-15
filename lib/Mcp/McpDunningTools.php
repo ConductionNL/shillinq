@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -41,7 +41,7 @@ use Throwable;
  * a run) stays in DunningRunService. A pause is resumed only when it belongs to
  * the administration the call names.
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 class McpDunningTools {
 
@@ -82,7 +82,7 @@ class McpDunningTools {
 	 *
 	 * @return array<string, mixed> `{dossier}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function dossier(array $args): array {
 		return $this->guarded(
@@ -106,7 +106,7 @@ class McpDunningTools {
 	 *
 	 * @return array<string, mixed> `{dunningRun}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function executeRun(array $args): array {
 		$refusal = $this->gate->refusal(administrationId: (string)$args['administrationId'], notFound: self::ADMINISTRATION_NOT_FOUND);
@@ -130,7 +130,7 @@ class McpDunningTools {
 	 *
 	 * @return array<string, mixed> `{pause}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function pause(array $args): array {
 		return $this->guarded(
@@ -156,7 +156,7 @@ class McpDunningTools {
 	 *
 	 * @return array<string, mixed> `{pause}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function resume(array $args): array {
 		$administrationId = (string)$args['administrationId'];
@@ -203,7 +203,7 @@ class McpDunningTools {
 	 *
 	 * @return array<string, mixed> `{writeOff}` or a structured refusal.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+	 * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
 	 */
 	public function writeOff(array $args): array {
 		$refusal = $this->gate->refusal(administrationId: (string)$args['administrationId'], notFound: self::ADMINISTRATION_NOT_FOUND);

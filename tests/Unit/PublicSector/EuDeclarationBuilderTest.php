@@ -36,6 +36,7 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * @covers \OCA\Shillinq\Lifecycle\Action\SubmitEuDeclarationAction
  * @uses   \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses   \OCA\Shillinq\Support\Cents
  */
 final class EuDeclarationBuilderTest extends TestCase {
 
@@ -286,4 +287,21 @@ final class EuDeclarationBuilderTest extends TestCase {
 		$builder->submit(declaration: ['expenditureIds' => ['', null]]);
 
 	}//end testADeclarationIsSubmittedWholeOrNotAtAll()
+	/**
+	 * A withdrawn declaration releases its expenditure for a new one, and an
+	 * expenditure without a readable quarter is outside every period.
+	 *
+	 * @return void
+	 */
+	public function testAWithdrawnDeclarationHoldsNothingAndAnUnreadableQuarterIsOutside(): void {
+		$builder = $this->builder();
+		$this->store->seed('EuDeclaration', [['id' => 'decl-old', 'euProjectId' => 'eu-1', 'state' => 'withdrawn', 'expenditureIds' => ['exp-a', 'exp-b']]]);
+		$this->store->seed('EuExpenditure', [['id' => 'exp-garbled', 'administrationId' => 'gem-1', 'euProjectId' => 'eu-1', 'declarationPeriod' => 'Q3 2026', 'state' => 'gedeclareerd', 'eligibilityConfirmed' => true, 'declaredAmount' => 50.0]]);
+
+		$declaration = $builder->propose(project: self::PROJECT, periodFrom: '2026-07-01', periodTo: '2026-09-30');
+
+		self::assertSame(['exp-a', 'exp-b'], $declaration['expenditureIds']);
+		self::assertNotContains('exp-garbled', array_column($declaration['leftOut'], 'expenditureId'));
+
+	}//end testAWithdrawnDeclarationHoldsNothingAndAnUnreadableQuarterIsOutside()
 }//end class

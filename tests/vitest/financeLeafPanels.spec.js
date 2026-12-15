@@ -27,7 +27,9 @@ import { leafHostPanelMixin } from '../../src/integrations/leafHostPanel.js'
  */
 async function render(panel, state, props = {}) {
 	const base = panel.data()
-	return renderToString(createSSRApp({ ...panel, data: () => ({ ...base, ...state }) }, props))
+	return renderToString(
+		createSSRApp({ ...panel, data: () => ({ ...base, ...state }) }, props),
+	)
 }
 
 const CONTRACT = {
@@ -58,7 +60,14 @@ describe('ShillinqContractPanel — what it draws', () => {
 
 	it('leaves out the lines a contract has nothing for', async () => {
 		const html = await render(ShillinqContractPanel, {
-			contracts: [{ id: 'c2', contractNumber: 'K-7', status: 'draft', remainingValue: null }],
+			contracts: [
+				{
+					id: 'c2',
+					contractNumber: 'K-7',
+					status: 'draft',
+					remainingValue: null,
+				},
+			],
 		})
 
 		expect(html).toContain('K-7')
@@ -77,14 +86,21 @@ describe('ShillinqContractPanel — what it draws', () => {
 	})
 
 	it('drops its own empty line inside a host card', async () => {
-		const html = await render(ShillinqContractPanel, { contracts: [] }, { onHeader: () => {} })
+		const html = await render(
+			ShillinqContractPanel,
+			{ contracts: [] },
+			{ onHeader: () => {} },
+		)
 
 		expect(html).toContain('data-testid="shillinq-contract-panel"')
 		expect(html).not.toContain('shillinq-contract-empty')
 	})
 
 	it('shows the error instead of the list', async () => {
-		const html = await render(ShillinqContractPanel, { contracts: [CONTRACT], error: 'The contract could not be read.' })
+		const html = await render(ShillinqContractPanel, {
+			contracts: [CONTRACT],
+			error: 'The contract could not be read.',
+		})
 
 		expect(html).toContain('role="alert"')
 		expect(html).toContain('The contract could not be read.')
@@ -92,7 +108,11 @@ describe('ShillinqContractPanel — what it draws', () => {
 	})
 
 	it('draws nothing as a summary in a linked card', async () => {
-		const html = await render(ShillinqContractPanel, { contracts: [CONTRACT] }, { onSummary: () => {} })
+		const html = await render(
+			ShillinqContractPanel,
+			{ contracts: [CONTRACT] },
+			{ onSummary: () => {} },
+		)
 
 		expect(html).not.toContain('shillinq-contract-panel')
 	})
@@ -122,7 +142,10 @@ describe('ShillinqPaymentRequestsPanel — what it draws', () => {
 	})
 
 	it('shows the published fee and the empty line when nothing was asked', async () => {
-		const html = await render(ShillinqPaymentRequestsPanel, { requests: [], fee: { amount: 12, currency: 'EUR' } })
+		const html = await render(ShillinqPaymentRequestsPanel, {
+			requests: [],
+			fee: { amount: 12, currency: 'EUR' },
+		})
 
 		expect(html).toContain('Published fee for this record:')
 		expect(html).toContain('data-testid="shillinq-payment-requests-empty"')
@@ -146,7 +169,10 @@ describe('ShillinqPaymentRequestsPanel — what it draws', () => {
 	})
 
 	it('shows the error instead of the requests', async () => {
-		const html = await render(ShillinqPaymentRequestsPanel, { requests: [REQUEST], error: 'Nope' })
+		const html = await render(ShillinqPaymentRequestsPanel, {
+			requests: [REQUEST],
+			error: 'Nope',
+		})
 
 		expect(html).toContain('Nope')
 		expect(html).not.toContain('shillinq-payment-request-r1')
@@ -202,7 +228,11 @@ describe('ShillinqPaymentRequestsPanel — the actions', () => {
 
 		methods.openSettle.call(vm, { id: 'r1' })
 		expect(vm.settleFor).toBe('r1')
-		expect(vm.settleForm).toEqual({ method: 'pin', settlementReference: '', reason: '' })
+		expect(vm.settleForm).toEqual({
+			method: 'pin',
+			settlementReference: '',
+			reason: '',
+		})
 
 		methods.closeSettle.call(vm)
 		expect(vm.settleFor).toBe('')
@@ -211,7 +241,11 @@ describe('ShillinqPaymentRequestsPanel — the actions', () => {
 	it('records the payment with the form values, closes the form and reloads', async () => {
 		const vm = instance()
 		vm.settleFor = 'r1'
-		vm.settleForm = { method: 'waived', settlementReference: 'REF-1', reason: 'Hardship' }
+		vm.settleForm = {
+			method: 'waived',
+			settlementReference: 'REF-1',
+			reason: 'Hardship',
+		}
 
 		await methods.settle.call(vm, { id: 'r1' })
 

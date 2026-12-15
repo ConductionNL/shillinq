@@ -32,6 +32,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\BcfCompensationCalculatorInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Side-effect-free BCF compensable-VAT arithmetic helper.
@@ -53,7 +54,7 @@ class BcfCompensationCalculator implements BcfCompensationCalculatorInterface {
 	 * @spec openspec/specs/bookkeeping-bcf-vat-compensation/spec.md#req-bcf-004
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

@@ -42,7 +42,7 @@ final class VatBbvLedgerTailChecksRegistryTest extends TestCase {
 			'bbv-art7-begroting-structure' => 'TTT',
 			'bbv-art8-programmaplan' => 'TTT',
 			'bbv-art9-mandatory-paragraphs' => 'FTT',
-			'bbv-art24-jaarstukken' => 'TTF',
+			'bbv-art24-jaarstukken' => 'TTT',
 			'bbv-art59-activeren' => 'FTT',
 			'bbv-art62-verkrijgingsprijs' => 'FTT',
 			'bbv-taakvelden-overview' => 'FTT',

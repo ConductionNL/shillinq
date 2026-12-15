@@ -20,7 +20,6 @@ This specification defines invoice generation from approved time entries and exp
 
 ## Requirements
 
-@e2e exclude unbuilt UI: invoice-from-time-and-expense pages not yet implemented
 
 
 ### Requirement: Invoice Schema Extensions

@@ -42,6 +42,7 @@ use RuntimeException;
 #[UsesClass(RegisterBinding::class)]
 #[UsesClass(RecordStoreLog::class)]
 #[UsesClass(RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ReceiptScopeTest extends TestCase {
 
 	/**

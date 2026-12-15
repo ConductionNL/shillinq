@@ -361,6 +361,38 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 
 	}//end schemaRoles()
 
+	/**
+	 * A rejection on an invoice without an administration is recorded but
+	 * notifies nobody; an objectUri without an id changes nothing.
+	 *
+	 * @return void
+	 */
+	public function testARejectionWithoutAdministrationNotifiesNobodyAndABlankIdMatchesNothing(): void {
+		$this->store->seed(schema: 'ARInvoice', rows: [
+			['id' => self::INVOICE_ID, 'invoiceNumber' => '2026-0070', 'deliveryStatus' => 'queued'],
+		]);
+		$this->seedMemberships(rows: [
+			['id' => 'm-1', 'administrationId' => 'adm-1', 'role' => 'debiteurenadmin', 'userId' => 'controller-1'],
+		]);
+
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => 'openregister://shillinq/ARInvoice/' . self::INVOICE_ID, 'status' => 'rejected', 'detail' => 'No such participant'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+		self::assertSame([], $this->notifications);
+
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => 'openregister://shillinq/ARInvoice/ ', 'status' => 'delivered'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+
+		$this->listener()->handle(
+			$this->deliveryStatus(data: ['objectUri' => '///', 'status' => 'delivered'])
+		);
+		self::assertSame('rejected', $this->invoice()['deliveryStatus']);
+
+	}//end testARejectionWithoutAdministrationNotifiesNobodyAndABlankIdMatchesNothing()
+
 	public function testAnInvoiceNumberInTheObjectUriFindsTheInvoice(): void {
 		$this->seedInvoice(deliveryStatus: 'sent', invoiceNumber: '2026-0052');
 
@@ -371,6 +403,40 @@ final class PeppolDeliveryStatusListenerTest extends TestCase {
 		self::assertSame('delivered', $this->invoice()['deliveryStatus']);
 
 	}//end testAnInvoiceNumberInTheObjectUriFindsTheInvoice()
+
+	/**
+	 * When find() throws for an id that is no uuid, as OpenRegister's does,
+	 * the invoice is still found by its invoice number.
+	 *
+	 * @return void
+	 */
+	public function testAFindThatThrowsFallsBackToTheInvoiceNumber(): void {
+		$store = new class extends \OCA\Shillinq\Tests\Unit\Service\InMemoryObjectService {
+			/** @var list<string> */
+			public array $finds = [];
+
+			/**
+			 * OpenRegister's miss: find() throws.
+			 *
+			 * @param string $id The id.
+			 *
+			 * @return never
+			 */
+			public function find(string $id): never {
+				$this->finds[] = $id;
+				throw new \OCP\AppFramework\Db\DoesNotExistException('not a uuid');
+			}
+		};
+		$store->seed(schema: 'ARInvoice', rows: [['id' => self::INVOICE_ID, 'invoiceNumber' => '2026-0053', 'administrationId' => 'adm-1', 'deliveryStatus' => 'sent']]);
+
+		$this->listener(new DuckObjectServiceAdapter($store))->handle(
+			$this->deliveryStatus(data: ['objectUri' => 'openregister://shillinq/ARInvoice/2026-0053', 'status' => 'delivered'])
+		);
+
+		self::assertSame(['2026-0053'], $store->finds);
+		self::assertSame('delivered', $store->dump(schema: 'ARInvoice')[0]['deliveryStatus']);
+
+	}//end testAFindThatThrowsFallsBackToTheInvoiceNumber()
 
 	/**
 	 * A uuid that answers with an object of another schema is not an invoice:

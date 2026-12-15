@@ -15,7 +15,6 @@ IFRS 16 paragraphs 51–60 mandate detailed quantitative and qualitative disclos
 
 ## Requirements
 
-@e2e exclude unbuilt UI: lease disclosures pages not yet implemented
 
 
 ### Requirement: REQ-LD-001: The system SHALL generate a `lease-disclosure-table` snapshot at period close

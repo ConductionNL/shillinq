@@ -840,4 +840,72 @@ final class AansluitingServiceTest extends TestCase {
 		self::assertSame([], $stub->dump('AansluitingResult'));
 
 	}//end testComputeRejectsAnUnsupportedType()
+	/**
+	 * Every step refuses a result in the wrong state, a resolve the guard
+	 * denies, and an unknown result.
+	 *
+	 * @return void
+	 */
+	public function testStepsRefuseAResultInTheWrongState(): void {
+		$stub = $this->fakeObjectService(
+			[
+				'AansluitingResult' => [
+					['id' => 'r-explained', 'status' => 'explained', 'explanationReasonText' => 'Timing.'],
+					['id' => 'r-blank', 'status' => 'explained', 'explanationReasonText' => ' '],
+					['id' => 'r-open', 'status' => 'open'],
+				],
+			]
+		);
+		$service = $this->buildService(stub: $stub);
+		$cases = [
+			'AansluitingResult r-explained is not open; only an open result can be explained.' => static fn () => $service->explain(resultId: 'r-explained', reasonCode: 'timing', reasonText: 'x', actor: 'a'),
+			'AansluitingResult r-blank does not satisfy the resolution guard.' => static fn () => $service->resolve(resultId: 'r-blank', actor: 'a'),
+			'AansluitingResult r-open is already open.' => static fn () => $service->reopen(resultId: 'r-open', actor: 'a', reason: 'x'),
+			'AansluitingResult r-missing not found' => static fn () => $service->reopen(resultId: 'r-missing', actor: 'a', reason: 'x'),
+			'Aansluiting aansl-missing not found' => static fn () => $service->compute(reconciliationId: 'aansl-missing', periodId: '2026-Q2'),
+		];
+		foreach ($cases as $message => $step) {
+			try {
+				$step();
+				self::fail('accepted: ' . $message);
+			} catch (\Exception $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+		self::assertSame('explained', $stub->dump('AansluitingResult')[0]['status']);
+		self::assertSame('open', $stub->dump('AansluitingResult')[2]['status']);
+
+	}//end testStepsRefuseAResultInTheWrongState()
+
+	/**
+	 * A monthly period matches a filed monthly return, skipping draft and
+	 * period-less returns; a return without an id links no correction.
+	 *
+	 * @return void
+	 */
+	public function testAMonthlyPeriodMatchesTheFiledMonthlyReturn(): void {
+		$stub = $this->fakeObjectService(
+			[
+				'Aansluiting' => [
+					['id' => 'aansl-btw-m', 'reconciliationType' => 'vat-ledger-return', 'toleranceCents' => 100, 'expectedRelationship' => 'equal', 'administrationId' => 'adm-1'],
+				],
+				'BtwAangifte' => [
+					['administrationId' => 'adm-1', 'statusCode' => 'draft', 'period' => 'month', 'periodYear' => 2026, 'periodNumber' => 5],
+					['administrationId' => 'adm-1', 'statusCode' => 'submitted', 'period' => 'month', 'periodNumber' => 5],
+					['administrationId' => 'adm-1', 'statusCode' => 'submitted', 'period' => 'month', 'periodYear' => 2026, 'periodNumber' => 5, 'startDate' => '2026-05-01', 'endDate' => '2026-05-31'],
+				],
+				'VatCorrection' => [
+					['id' => 'vatcorr-x', 'originalVatReturnId' => ''],
+				],
+			]
+		);
+
+		$result = $this->buildService(stub: $stub)->compute(reconciliationId: 'aansl-btw-m', periodId: '2026-05');
+
+		self::assertNull($result['relatedVatCorrectionId']);
+		self::assertSame(0, $result['differenceCents']);
+		self::assertSame('2026-05', $result['periodId']);
+
+	}//end testAMonthlyPeriodMatchesTheFiledMonthlyReturn()
 }//end class

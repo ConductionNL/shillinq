@@ -430,4 +430,69 @@ final class BudgetScenarioDefaultPromoterTest extends TestCase {
 		$this->assertSame(['scn-arch' => [true, 'archived'], 'scn-old' => [false, 'active']], $rows);
 
 	}//end testMismatchRecordAndStoredRowsArePinned()
+	/**
+	 * A failing read of the target is logged and reported as an unknown scenario.
+	 *
+	 * @return void
+	 */
+	public function testAFailingTargetReadIsReportedAsUnknown(): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnSelf();
+		$store->method('find')->willThrowException(new RuntimeException('db down'));
+		$store->expects($this->never())->method('saveObject');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'BudgetScenarioDefaultPromoter: failed to read target scenario',
+			['scenarioId' => 'scn-x', 'exception' => 'db down']
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$promoter = new BudgetScenarioDefaultPromoter(appConfig: $appConfig, logger: $logger, objectService: $store);
+
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('BudgetScenarioDefaultPromoter: no BudgetScenario with id scn-x');
+		$promoter->promote(scenarioId: 'scn-x');
+	}//end testAFailingTargetReadIsReportedAsUnknown()
+
+	/**
+	 * When the defaults cannot be queried nothing is demoted and the promotion
+	 * is reported unverified with zero defaults.
+	 *
+	 * @return void
+	 */
+	public function testAFailingDefaultsQueryLeavesThePromotionUnverified(): void {
+		$entity = new ObjectEntityStub(payload: ['id' => 'scn-a', 'administrationId' => 'adm-1', 'status' => 'draft']);
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnSelf();
+		$store->method('find')->willReturn($entity);
+		$store->method('findAll')->willThrowException(new RuntimeException('index offline'));
+		$saved = [];
+		$store->method('saveObject')->willReturnCallback(
+			static function (array $object) use (&$saved, $entity): ObjectEntityStub {
+				$saved[] = $object;
+				return $entity;
+			}
+		);
+		$errors = [];
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->method('error')->willReturnCallback(
+			static function (string $message) use (&$errors): void {
+				$errors[] = $message;
+			}
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$promoter = new BudgetScenarioDefaultPromoter(appConfig: $appConfig, logger: $logger, objectService: $store);
+
+		$outcome = $promoter->promote(scenarioId: 'scn-a');
+
+		$this->assertNull($outcome['demotedScenarioId']);
+		$this->assertFalse($outcome['verified']);
+		$this->assertSame(0, $outcome['defaultCount']);
+		$this->assertSame([['id' => 'scn-a', 'administrationId' => 'adm-1', 'status' => 'active', 'isDefault' => true]], $saved);
+		$this->assertSame('BudgetScenarioDefaultPromoter: failed to query current defaults', $errors[0]);
+		$this->assertCount(3, $errors);
+	}//end testAFailingDefaultsQueryLeavesThePromotionUnverified()
 }//end class

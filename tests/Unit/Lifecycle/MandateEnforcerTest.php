@@ -372,4 +372,47 @@ class MandateEnforcerTest extends TestCase {
 		);
 
 	}//end testFailClosedOnException()
+	/**
+	 * Fail-closed: a throw escaping the lookup is logged as an error and the
+	 * commitment treated as not mandated.
+	 *
+	 * @return void
+	 */
+	public function testFailClosedLogsEscapingThrow(): void {
+		$this->container->method('get')->willThrowException(new \RuntimeException('boom'));
+		$this->logger->method('debug')->willThrowException(new \RuntimeException('log down'));
+		$this->logger->expects($this->once())->method('error')->with(
+			'MandateEnforcer: hasSufficientMandate failed — treating as not mandated (fail-closed)',
+			['commitment' => 'PO-1', 'exception' => 'log down']
+		);
+
+		$this->assertTrue($this->guard->requiresApproval('PO-1', $this->commitment('purchase_order', 1000)));
+
+	}//end testFailClosedLogsEscapingThrow()
+
+	/**
+	 * Without an object the commitment is looked up by number; none found
+	 * means not mandated.
+	 *
+	 * @return void
+	 */
+	public function testUnknownCommitmentNumberIsNotMandated(): void {
+		$this->withObjectService($this->buildObjectServiceStub(['SpendingMandate' => [$this->mandate()], 'Commitment' => []]));
+
+		$this->assertFalse($this->guard->hasSufficientMandate('PO-404'));
+
+	}//end testUnknownCommitmentNumberIsNotMandated()
+
+	/**
+	 * No second signature without an applicable mandate or without a threshold.
+	 *
+	 * @return void
+	 */
+	public function testNoSecondSignatureWithoutMandateOrThreshold(): void {
+		$this->withObjectService($this->buildObjectServiceStub(['SpendingMandate' => [$this->mandate()]]));
+
+		$this->assertFalse($this->guard->requiresSecondSignature($this->commitment('employment_contract', 3000000)));
+		$this->assertFalse($this->guard->requiresSecondSignature($this->commitment('purchase_order', 3000000)));
+
+	}//end testNoSecondSignatureWithoutMandateOrThreshold()
 }//end class

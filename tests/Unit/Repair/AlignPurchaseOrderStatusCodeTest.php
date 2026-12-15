@@ -118,7 +118,7 @@ final class AlignPurchaseOrderStore {
  * An order sent under the old field gets the declared state once.
  *
  * @covers \OCA\Shillinq\Repair\AlignPurchaseOrderStatusCode
- * @uses \OCA\Shillinq\Repair\Support\ReadsSourceRowsInBatches
+ * @uses \OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches
  * @uses \OCA\Shillinq\Util\ObjectIdentifier
  *
  * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-1.1

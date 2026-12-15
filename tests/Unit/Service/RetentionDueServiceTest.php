@@ -202,4 +202,35 @@ final class RetentionDueServiceTest extends TestCase {
 		);
 		$this->assertSame([], (new RetentionDueService($records, $objects, $settings))->dueFor('', self::today()));
 	}//end testTheListReadsTheAdministrationsRecordsAndHolds()
+
+	/**
+	 * Without a rule for the code no record is read or due; an entity row is
+	 * read through its serialisation.
+	 *
+	 * @return void
+	 */
+	public function testWithoutARuleNothingIsReadAndEntitiesAreSerialised(): void {
+		$records = $this->createMock(RelationRecords::class);
+		$records->method('rows')->willReturnCallback(
+			static fn (string $schema): array => $schema === 'GLTransaction' ? [['id' => 'tx-2018', 'postingDate' => '2018-03-15']] : []
+		);
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+
+		$none = $this->createMock(ObjectServiceInterface::class);
+		$none->method('setRegister')->willReturnSelf();
+		$none->method('setSchema')->willReturnSelf();
+		$none->method('findAll')->willReturn(['not a rule']);
+		$this->assertSame([], (new RetentionDueService($records, $none, $settings))->dueFor('adm-1', self::today()));
+
+		$entity = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$entity->method('jsonSerialize')->willReturn(self::RULE);
+		$objects = $this->createMock(ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willReturn([$entity]);
+		$due = (new RetentionDueService($records, $objects, $settings))->dueFor('adm-1', self::today());
+
+		$this->assertSame(['tx-2018'], array_column($due, 'recordId'));
+	}//end testWithoutARuleNothingIsReadAndEntitiesAreSerialised()
 }//end class

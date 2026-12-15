@@ -19,6 +19,7 @@ use PHPUnit\Framework\TestCase;
  * E threw), and the seed data itself.
  *
  * @covers \OCA\Shillinq\Standards\Checks\InvoicingTailChecks
+ * @uses   \OCA\Shillinq\Support\Cents
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

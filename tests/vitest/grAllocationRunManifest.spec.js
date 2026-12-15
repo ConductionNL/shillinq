@@ -20,7 +20,9 @@ const root = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(root, file), 'utf8'))
 
 const manifest = read('src/manifest.d/public-sector-task-field-allocation.json')
-const register = read('lib/Settings/register.d/public-sector-task-field-allocation.json')
+const register = read(
+	'lib/Settings/register.d/public-sector-task-field-allocation.json',
+)
 const run = register.components.schemas.GRAllocationRun
 const page = (id) => manifest.pages.find((p) => p.id === id)
 
@@ -29,9 +31,13 @@ describe('GR allocation run pages', () => {
 		const base = read('src/manifest.json')
 		const bookkeeping = base.menu.find((m) => m.id === 'Bookkeeping')
 		const keys = bookkeeping.children.find((c) => c.id === 'GRVerdeelsleutels')
-		const consolidated = bookkeeping.children.find((c) => c.id === 'GRConsolidated')
+		const consolidated = bookkeeping.children.find(
+			(c) => c.id === 'GRConsolidated',
+		)
 
-		const entry = manifest.menu.find((m) => m.id === 'Bookkeeping').children.find((c) => c.id === 'GRAllocationRuns')
+		const entry = manifest.menu
+			.find((m) => m.id === 'Bookkeeping')
+			.children.find((c) => c.id === 'GRAllocationRuns')
 		expect(entry.route).toBe('GRAllocationRuns')
 		expect(entry.order).toBeGreaterThan(keys.order)
 		expect(entry.order).toBeLessThan(consolidated.order)
@@ -44,7 +50,10 @@ describe('GR allocation run pages', () => {
 		expect(index).toMatchObject({ type: 'index', route: '/gr/verdeelruns' })
 		expect(index.config.schema).toBe('GRAllocationRun')
 		expect(index.config.detailRoute).toBe(detail.id)
-		expect(detail).toMatchObject({ type: 'detail', route: '/gr/verdeelruns/:id' })
+		expect(detail).toMatchObject({
+			type: 'detail',
+			route: '/gr/verdeelruns/:id',
+		})
 		expect(detail.config.indexRoute).toBe(index.id)
 		for (const column of index.config.columns) {
 			expect(run.properties).toHaveProperty(column.key)
@@ -55,17 +64,28 @@ describe('GR allocation run pages', () => {
 		const actions = page('GRAllocationRunDetail').config.actions
 		const transitions = run['x-openregister-lifecycle'].transitions
 
-		expect(actions.map((a) => a.transition)).toEqual(['propose', 'confirm', 'invoice'])
+		expect(actions.map((a) => a.transition)).toEqual([
+			'propose',
+			'confirm',
+			'invoice',
+		])
 		for (const action of actions) {
 			expect(action.type).toBe('lifecycle-transition')
 			expect(transitions).toHaveProperty(action.transition)
-			expect(action.visibleWhen).toEqual({ field: 'state', op: 'eq', value: transitions[action.transition].from })
+			expect(action.visibleWhen).toEqual({
+				field: 'state',
+				op: 'eq',
+				value: transitions[action.transition].from,
+			})
 		}
 	})
 
 	it('has the propose action run the allocation executor with the propose step', () => {
-		const propose = page('GRAllocationRunDetail').config.actions.find((a) => a.id === 'propose-allocation')
-		const declared = run['x-openregister-lifecycle'].transitions[propose.transition]
+		const propose = page('GRAllocationRunDetail').config.actions.find(
+			(a) => a.id === 'propose-allocation',
+		)
+		const declared =
+			run['x-openregister-lifecycle'].transitions[propose.transition]
 
 		expect(declared.actions).toEqual([
 			expect.objectContaining({

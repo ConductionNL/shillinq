@@ -111,6 +111,33 @@ final class AdministrationManagedWriteListenerTest extends TestCase {
 	}//end testWriteWithoutSessionUserIsNotJudged()
 
 	/**
+	 * Another schema, or an event that is not a write, is never judged.
+	 *
+	 * @return void
+	 */
+	public function testOtherSchemasAndEventsAreIgnored(): void {
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->expects(self::never())->method('currentUserId');
+		$access = $this->createMock(AdministrationManagementAccess::class);
+		$access->expects(self::never())->method('canManage');
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects(self::atLeastOnce())->method('matchesSchema')->willReturn(false);
+		$listener = new AdministrationManagedWriteListener(
+			administrationContext: $context,
+			managementAccess: $access,
+			schemaResolver: $resolver,
+			logger: new NullLogger(),
+		);
+
+		$event = new ObjectCreatingEvent($this->entity('adm-b'));
+		$listener->handle($event);
+		$listener->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertFalse($event->isPropagationStopped());
+
+	}//end testOtherSchemasAndEventsAreIgnored()
+
+	/**
 	 * Build the listener; the caller manages adm-a only.
 	 *
 	 * @param string|null $userId The session user.

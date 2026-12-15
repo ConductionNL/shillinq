@@ -1,0 +1,825 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-8",
+		"description": "Success paths with depth for the incasso dossier and transfer routes: the dossier composed from stored pauses and runs, its refusals (no klantId, non-member, anonymous), and the transfer refusals (no run id, unknown run reported as FAILED, non-member). Seeds an administration membership, a pause and a run, and removes them.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success8-' + Date.now());",
+									"pm.collectionVariables.set('invoice_id', 'newman-success8-inv-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}} in the administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Incasso dossier and transfer",
+			"item": [
+				{
+					"name": "pause: a disputed invoice is paused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/pauses",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}\", \"reason\": \"PAYMENT_PLAN\", \"details\": \"betalingsregeling\", \"evidenceRefs\": [\"docudesk:newman-plan-1\"]}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the pause is created', function () { pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set('pause_id', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "run: stage 1 on another invoice",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/runs/execute",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}-run\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the run is executed', function () { pm.response.to.have.status(201); });",
+									"pm.collectionVariables.set('run_id', pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "dossier: the bundle is composed from the stored records",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/dossier",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}\", \"customerId\": \"newman-klant-1\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the dossier is composed', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the dossier names the invoice, customer and administration', function () { pm.expect(b.invoiceId).to.eql(pm.collectionVariables.get('invoice_id')); pm.expect(b.content.invoice).to.eql({invoiceId: pm.collectionVariables.get('invoice_id'), customerId: 'newman-klant-1', administrationId: pm.collectionVariables.get('administration_id')}); pm.expect(b.content.klantGegevens).to.eql({customerId: 'newman-klant-1'}); });",
+									"pm.test('the pause on the invoice is in the dossier', function () { const ids = b.content.pauseEvents.map(p => p.id); pm.expect(ids).to.include(pm.collectionVariables.get('pause_id')); pm.expect(b.content.pauseEvents[0].reason).to.eql('PAYMENT_PLAN'); });",
+									"pm.test('no runs, costs or evidence for an invoice that was never dunned', function () { pm.expect(b.content.dunningRuns).to.eql([]); pm.expect(b.content.incassoKosten).to.eql(null); pm.expect(b.content.evidenceRefs).to.eql([]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "dossier: the run on its own invoice is in its dossier",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/dossier",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}-run\", \"customerId\": \"newman-klant-1\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the dossier is composed', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the stage-1 run is listed', function () { pm.expect(b.content.dunningRuns.map(r => r.id)).to.include(pm.collectionVariables.get('run_id')); pm.expect(b.content.pauseEvents).to.eql([]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "dossier: a customer id is required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/dossier",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a dossier without klantId answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "dossier: another administration is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/dossier",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"newman-success8-nobody\", \"invoiceId\": \"{{invoice_id}}\", \"customerId\": \"newman-klant-1\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "dossier: anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/dossier",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}\", \"customerId\": \"newman-klant-1\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an anonymous dossier answers 401', function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "transfer: a run id is required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/transfer",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}\", \"customerId\": \"newman-klant-1\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a transfer without dunningRunId answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "transfer: an unknown run is not dispatched",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/transfer",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"invoiceId\": \"{{invoice_id}}\", \"customerId\": \"newman-klant-1\", \"dunningRunId\": \"00000000-0000-0000-0000-000000000000\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the attempt is reported, not an HTTP error', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the outcome is FAILED on the agency channel, naming the run', function () { pm.expect(b.channel).to.eql('COLLECTION_AGENCY_API'); pm.expect(b.deliveryStatus).to.eql('FAILED'); pm.expect(b.errorMessage).to.include('00000000-0000-0000-0000-000000000000').and.include('not dispatched'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "transfer: another administration is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/dunning/incasso/transfer",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"newman-success8-nobody\", \"invoiceId\": \"{{invoice_id}}\", \"customerId\": \"newman-klant-1\", \"dunningRunId\": \"{{run_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "delete run",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/DunningRun/{{run_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete pause",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/DunningPauseDispute/{{pause_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "invoice_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "pause_id",
+			"value": ""
+		},
+		{
+			"key": "run_id",
+			"value": ""
+		}
+	]
+}

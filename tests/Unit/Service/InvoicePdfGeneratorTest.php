@@ -193,4 +193,35 @@ final class InvoicePdfGeneratorTest extends TestCase {
 			$html
 		);
 	}//end testTheHtmlRowReadsEitherLineShape()
+
+	/**
+	 * Each VAT group of the summary breakdown prints one row with its rate,
+	 * net, VAT and gross in Dutch number formatting.
+	 *
+	 * @return void
+	 */
+	public function testTheHtmlPrintsOneRowPerVatBreakdownGroup(): void {
+		$html = (new InvoicePdfGenerator())->generateHtml(
+			invoice: [
+				'invoiceNumber' => '2026-0043',
+				'summary' => [
+					'breakdown' => [
+						['rate' => 21, 'net' => 1000, 'vat' => 210, 'gross' => 1210],
+						['rate' => 9, 'net' => 2500.5, 'vat' => 225.05, 'gross' => 2725.55],
+					],
+				],
+			],
+			lines: []
+		)['html'];
+
+		self::assertStringContainsString(
+			'<tr><td>BTW 21%</td><td class="num">€ 1.000,00</td><td class="num">€ 210,00</td><td class="num">€ 1.210,00</td></tr>',
+			$html
+		);
+		self::assertStringContainsString(
+			'<tr><td>BTW 9%</td><td class="num">€ 2.500,50</td><td class="num">€ 225,05</td><td class="num">€ 2.725,55</td></tr>',
+			$html
+		);
+
+	}//end testTheHtmlPrintsOneRowPerVatBreakdownGroup()
 }//end class

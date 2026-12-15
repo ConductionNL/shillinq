@@ -286,6 +286,19 @@ class FieldRequirementListenerTest extends TestCase {
 	}//end testASaveWithTheFieldGoesThrough()
 
 	/**
+	 * A save on a schema the register does not define is not checked.
+	 *
+	 * @return void
+	 */
+	public function testASaveOnAnUndefinedSchemaIsNotChecked(): void {
+		$event = new ObjectCreatingEvent($this->entity('NoSuchSchema', $this->invoice(self::GEMEENTE)));
+		$this->listener($this->request('POST', '/apps/openregister/api/objects/shillinq/NoSuchSchema'))->handle($event);
+
+		$this->assertFalse($event->isPropagationStopped());
+
+	}//end testASaveOnAnUndefinedSchemaIsNotChecked()
+
+	/**
 	 * REQ-RFS-001: a requirement switched off asks for nothing until it is switched on again.
 	 *
 	 * @return void

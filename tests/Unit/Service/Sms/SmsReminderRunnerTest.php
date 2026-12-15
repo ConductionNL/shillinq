@@ -88,13 +88,21 @@ final class SmsReminderRunnerTest extends TestCase {
 	/**
 	 * The runner over a recording store and the given adapter.
 	 *
-	 * @param SmsProviderAdapterInterface|null $adapter The bound provider; null for a recording one.
+	 * @param SmsProviderAdapterInterface|null $adapter     The bound provider; null for a recording one.
+	 * @param string                           $register    The configured register slug.
+	 * @param \Throwable|null                  $saveFailure Thrown by every save when set (after recording it).
+	 * @param LoggerInterface|null             $logger      The logger; a mock when null.
 	 *
 	 * @return SmsReminderRunner
 	 */
-	private function runner(?SmsProviderAdapterInterface $adapter = null): SmsReminderRunner {
+	private function runner(
+		?SmsProviderAdapterInterface $adapter = null,
+		string $register = 'bookings',
+		?\Throwable $saveFailure = null,
+		?LoggerInterface $logger = null,
+	): SmsReminderRunner {
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('bookings');
+		$appConfig->method('getValueString')->willReturn($register);
 
 		$scope = ['register' => '', 'schema' => ''];
 		$store = $this->createMock(ObjectServiceInterface::class);
@@ -122,8 +130,12 @@ final class SmsReminderRunnerTest extends TestCase {
 			}
 		);
 		$store->method('saveObject')->willReturnCallback(
-			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true): ObjectEntityStub {
+			function (array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true) use ($saveFailure): ObjectEntityStub {
 				$this->saves[] = [(string)$options->target->register, (string)$options->target->schema, $object, $options->uuid, $_rbac];
+				if ($saveFailure !== null) {
+					throw $saveFailure;
+				}
+
 				return new ObjectEntityStub(payload: $object);
 			}
 		);
@@ -163,7 +175,7 @@ final class SmsReminderRunnerTest extends TestCase {
 			appConfig: $appConfig,
 			dispatcher: new SmsReminderDispatcher(new SmsOptOutPolicy(), $normalizer, $renderer, $adapter),
 			adapter: $adapter,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end runner()
 
@@ -357,4 +369,40 @@ final class SmsReminderRunnerTest extends TestCase {
 		$this->rows['BookingSmsReminderChannel'] = new RuntimeException('down');
 		self::assertSame(0, $runner->run(now: new DateTimeImmutable('2026-12-03T09:00:00+00:00'))['channels']);
 	}//end testTheDefaultLeadTimeAndAnUnavailableStore()
+	/**
+	 * Entity rows are read as their JSON form; a start time that is missing
+	 * or does not parse leaves the date and time out of the message; a save
+	 * that fails is logged and the run goes on; an empty register setting
+	 * falls back to shillinq's register.
+	 *
+	 * @return void
+	 */
+	public function testEntitiesUnreadableTimesAndFailedSaves(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::exactly(2))->method('error')->with(
+			'Shillinq: an SMS reminder outcome could not be saved on Appointment',
+			['exception' => 'write refused']
+		);
+		$runner = $this->runner(register: '', saveFailure: new RuntimeException('write refused'), logger: $logger);
+		$this->rows['BookingSmsReminderChannel'] = [new ObjectEntityStub(payload: $this->channel())];
+		$no = $this->appointment(overrides: ['id' => 'ap-2', 'appointmentId' => 'A-0413']);
+		unset($no['startTime']);
+		$this->rows['Appointment'] = [
+			new ObjectEntityStub(payload: $no),
+			$this->appointment(overrides: ['id' => 'ap-3', 'appointmentId' => 'A-0414', 'startTime' => 'half past never']),
+		];
+
+		$report = $runner->run(now: new DateTimeImmutable('2026-12-03T09:00:00+00:00'));
+
+		self::assertSame(['channels' => 1, 'notConnected' => 0, 'sent' => 2, 'pending' => 0, 'failed' => 0, 'skipped' => 0], $report);
+		self::assertSame(
+			[
+				['conn-mb', '+31612345678', 'Hi Ann, see you  at  (A-0413)', 'Kapsalon'],
+				['conn-mb', '+31612345678', 'Hi Ann, see you  at  (A-0414)', 'Kapsalon'],
+			],
+			$this->sends
+		);
+		self::assertSame(['shillinq', 'shillinq'], array_column($this->queries, 0));
+		self::assertSame(['ap-2', 'ap-3'], array_column($this->savesOn(schema: 'Appointment'), 3));
+	}//end testEntitiesUnreadableTimesAndFailedSaves()
 }//end class

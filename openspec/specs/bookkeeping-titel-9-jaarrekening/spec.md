@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping titel 9 jaarrekening
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: Titel 9 jaarrekening — not browser-testable
 
 ### Requirement: REQ-T9-001: The system SHALL automatically determine groottecategorie per art. 2:395a–398 BW
 
@@ -214,6 +213,7 @@ The jaarrekening, once `vastgesteld` (approved by AV assembly) and ready for `ge
 - **THEN** the system generates XBRL-instance-document conforming to NT16-Klein-KVK entry-point, validates all mandatory contexts (balans date 2025-12-31, business-unit identifier, KVK-number), checks arithmetic (balans totals match), and displays a preview with line-item mapping (GL account → XBRL tag). System confirms "Ready for submission."
 
 #### Scenario: Digipoort submission with status tracking
+@e2e exclude an HTTP contract (the WHEN step is an API call) with no screen of its own
 
 - **GIVEN** preview is approved and deponering is initiated
 - **WHEN** system submits XBRL via Digipoort API

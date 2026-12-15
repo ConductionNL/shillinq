@@ -259,6 +259,24 @@ final class EInvoiceRequeueCommandTest extends TestCase {
 	}//end testARequeueHandsTheInvoiceToIntegriq()
 
 	/**
+	 * A stuck invoice whose debtor has no Peppol participant falls back to
+	 * PDF + email: nothing is stored, handed to integriq or saved.
+	 *
+	 * @return void
+	 */
+	public function testARequeueWithoutAPeppolParticipantFallsBack(): void {
+		$result = $this->service(rows: self::register(), participant: null)->requeue(invoice: self::register()[0]);
+
+		self::assertSame('not-sent', $result['deliveryStatus']);
+		self::assertTrue($result['fallback']);
+		self::assertNull($result['transmissionId']);
+		self::assertNull($result['payloadFileUri']);
+		self::assertSame(['peppol_participant_not_found'], array_column($result['warnings'], 'code'));
+		self::assertSame([], $this->published);
+		self::assertSame([], $this->saved);
+	}//end testARequeueWithoutAPeppolParticipantFallsBack()
+
+	/**
 	 * What a requeue refuses, and that nothing is handed over for it.
 	 *
 	 * @return void
@@ -360,4 +378,22 @@ final class EInvoiceRequeueCommandTest extends TestCase {
 		self::assertSame(0, $tester->execute([]));
 		self::assertStringContainsString('No e-invoice is waiting at queued from the old send path.', $tester->getDisplay());
 	}//end testNothingStuck()
+
+	/**
+	 * An invoice the service refuses to requeue is reported with the reason,
+	 * the others are still sent, and the run fails.
+	 *
+	 * @return void
+	 */
+	public function testARefusedRequeueIsReportedAndTheRunFails(): void {
+		$orphan = self::queuedInvoice(number: '2026-0009', payloadFileUri: null);
+		unset($orphan['administrationId']);
+		$tester = new CommandTester(new EInvoiceRequeueCommand(eInvoiceService: $this->service(rows: [self::register()[1], $orphan])));
+
+		$exit = $tester->execute(['--yes' => true]);
+
+		self::assertSame(1, $exit);
+		self::assertStringContainsString('2026-0009: The invoice names no administration or invoice number', $tester->getDisplay());
+		self::assertSame(['2026-0002'], array_column($this->saved, 'invoiceNumber'));
+	}//end testARefusedRequeueIsReportedAndTheRunFails()
 }//end class

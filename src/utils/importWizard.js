@@ -232,7 +232,9 @@ export async function loadMappings(id) {
  */
 export async function confirmSuggestions(batchId) {
 	const response = await axios.post(
-		generateUrl(`/apps/shillinq/api/import-batches/${encodeURIComponent(batchId)}/confirm-suggestions`),
+		generateUrl(
+			`/apps/shillinq/api/import-batches/${encodeURIComponent(batchId)}/confirm-suggestions`,
+		),
 	)
 	return Number(response.data?.confirmed ?? 0)
 }

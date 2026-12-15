@@ -62,7 +62,7 @@ const FRAGMENT_DIR = path.join(SETTINGS_DIR, 'register.d')
 // waiver: 47 schemas are already broken this way and fixing them all is a much
 // larger piece of work than the one this gate was written for. The count may
 // only ever be LOWERED — no new conflicting declaration can land.
-const BASELINE = 44
+const BASELINE = 43
 
 function loadJson(file) {
 	try {

@@ -116,6 +116,12 @@ class LedgerSealControllerTest extends TestCase {
 		$this->assertSame('Transaction 2026-0902 is the first entry that no longer matches its seal.', $response->getData()['message']);
 	}//end testAChangedTransactionIsNamed()
 
+	public function testAChangedTransactionWithoutANumberIsNamedByItsId(): void {
+		$response = $this->controller(seals: $this->seals(['intact' => false, 'entries' => 3, 'transactionNumber' => null, 'transactionId' => 'gl-2', 'reason' => 'content']))->verify();
+
+		$this->assertSame('Transaction gl-2 is the first entry that no longer matches its seal.', $response->getData()['message']);
+	}//end testAChangedTransactionWithoutANumberIsNamedByItsId()
+
 	public function testAnAdminWithoutTheRoleMayCheck(): void {
 		$response = $this->controller(seals: $this->seals(['intact' => true, 'entries' => 0]), role: 'inkijker', isAdmin: true)->verify();
 

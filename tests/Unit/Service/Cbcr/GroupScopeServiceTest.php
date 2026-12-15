@@ -52,10 +52,11 @@ final class GroupScopeServiceTest extends TestCase {
 	 * @param array<int,float> $revenue      Consolidated revenue per year.
 	 * @param string           $yearEnd      The group's fiscal year end.
 	 * @param string           $upeAdmin     The UPE's administration.
+	 * @param string           $register     The configured register setting.
 	 *
 	 * @return GroupScopeService
 	 */
-	private function service(array $revenue, string $yearEnd = '2025-12-31', string $upeAdmin = 'adm-holding'): GroupScopeService {
+	private function service(array $revenue, string $yearEnd = '2025-12-31', string $upeAdmin = 'adm-holding', string $register = 'shillinq'): GroupScopeService {
 		$statements = [];
 		foreach ($revenue as $year => $amount) {
 			// An interim statement first, then the year-end one that counts.
@@ -83,6 +84,13 @@ final class GroupScopeServiceTest extends TestCase {
 			public array $saves = [];
 
 			/**
+			 * The registers selected, in order.
+			 *
+			 * @var array<int,string>
+			 */
+			public array $registers = [];
+
+			/**
 			 * The selected schema.
 			 *
 			 * @var string
@@ -106,6 +114,7 @@ final class GroupScopeServiceTest extends TestCase {
 			 * @return static
 			 */
 			public function setRegister(string $register): static {
+				$this->registers[] = $register;
 				return $this;
 			}//end setRegister()
 
@@ -170,7 +179,7 @@ final class GroupScopeServiceTest extends TestCase {
 		};
 
 		$config = $this->createStub(IAppConfig::class);
-		$config->method('getValueString')->willReturn('shillinq');
+		$config->method('getValueString')->willReturn($register);
 
 		return new GroupScopeService(new DuckObjectServiceAdapter($this->store), $config);
 	}//end service()
@@ -333,4 +342,18 @@ final class GroupScopeServiceTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$service->assess('upe-unknown', 2026);
 	}//end testWithoutStatementsTheEnteredRevenueDecides()
+
+	/**
+	 * An empty register setting falls back to the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRegisterSettingFallsBackToShillinq(): void {
+		$service = $this->service(revenue: [2025 => 805000000.0], register: '');
+
+		$service->assess('upe-1', 2026, [], 'tax.director', new DateTimeImmutable('2026-02-10T09:00:00+00:00'));
+
+		$this->assertNotSame([], $this->store->registers);
+		$this->assertSame(['shillinq'], array_values(array_unique($this->store->registers)));
+	}//end testAnEmptyRegisterSettingFallsBackToShillinq()
 }//end class

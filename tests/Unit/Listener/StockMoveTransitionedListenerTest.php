@@ -292,6 +292,7 @@ final class StockMoveTransitionedListenerTest extends TestCase {
 			'serialisable' => [[$serialisable], 'average'],
 			'entity'       => [[$entity], 'average'],
 			'opaque'       => [[$opaque], 'fifo'],
+			'plain object' => [[new \stdClass()], 'fifo'],
 			'scalar row'   => [['oops'], 'fifo'],
 			'array row'    => [[['valuationMethod' => 'LIFO']], 'fifo'],
 			'empty method' => [[[]], 'fifo'],

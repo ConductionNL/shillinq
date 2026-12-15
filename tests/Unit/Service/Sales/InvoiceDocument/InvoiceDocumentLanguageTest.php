@@ -108,7 +108,7 @@ final class InvoiceDocumentLanguageTest extends TestCase {
 	 */
 	public function testEveryLabelIsTranslated(): void {
 		foreach (['nl', 'de', 'fr'] as $lang) {
-			$catalogue = json_decode((string)file_get_contents(__DIR__ . '/../../../../../l10n/' . $lang . '.json'), true)['translations'];
+			$catalogue = json_decode((string)file_get_contents(__DIR__ . '/../../../../../l10n/source/' . $lang . '.json'), true)['translations'];
 			$untranslated = static fn (string $label): bool => ($catalogue[$label] ?? '') === '';
 			$missing = array_values(array_filter(InvoiceDocumentLanguage::LABELS, $untranslated));
 			$this->assertSame([], $missing, $lang);

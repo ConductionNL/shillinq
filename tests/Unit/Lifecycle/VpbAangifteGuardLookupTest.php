@@ -34,6 +34,8 @@ use RuntimeException;
  * configured register when the transition does not pass them complete.
  *
  * @covers \OCA\Shillinq\Lifecycle\VpbAangifteGuard
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class VpbAangifteGuardLookupTest extends TestCase {
 

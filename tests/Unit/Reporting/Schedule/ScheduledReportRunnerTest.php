@@ -84,17 +84,37 @@ class ScheduledReportRunnerTest extends TestCase {
 	 *
 	 * @return ScheduledReportRunner The runner.
 	 */
-	private function runner(array $schedule): ScheduledReportRunner {
-		$this->store = new InMemoryObjectServiceStub(
-			[
-				'ReportSchedule' => [$schedule],
-				'AdministrationMembership' => [
-					['id' => 'm-1', 'userId' => 'controller-anna', 'administrationId' => 'adm-voorbeeld', 'role' => 'controller'],
-				],
+	private function runner(array $schedule, bool $entities = true, ?object $scheduleRow = null): ScheduledReportRunner {
+		$data = [
+			'ReportSchedule' => [$schedule],
+			'AdministrationMembership' => [
+				['id' => 'm-1', 'userId' => 'controller-anna', 'administrationId' => 'adm-voorbeeld', 'role' => 'controller'],
 			],
-			$this->saved,
-			true
-		);
+		];
+		if ($scheduleRow === null) {
+			$this->store = new InMemoryObjectServiceStub($data, $this->saved, $entities);
+		} else {
+			$this->store = new class ($data, $this->saved, $entities, $scheduleRow) extends InMemoryObjectServiceStub {
+				private string $current = '';
+
+				public function __construct(array $data, array &$saved, bool $entities, private object $row) {
+					parent::__construct($data, $saved, $entities);
+				}
+
+				public function setSchema(string|int $schema): static {
+					$this->current = (string)$schema;
+					return parent::setSchema($schema);
+				}
+
+				public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+					if ($this->current === 'ReportSchedule') {
+						return [$this->row];
+					}
+
+					return parent::findAll($config, $_rbac, $_multitenancy);
+				}
+			};
+		}
 
 		$settings = $this->createMock(RegisterLocation::class);
 		$settings->method('getRegisterSlug')->willReturn('shillinq');
@@ -313,4 +333,71 @@ class ScheduledReportRunnerTest extends TestCase {
 		self::assertSame(['ran' => 0, 'failed' => 1], $runner->runDue(new DateTimeImmutable('2026-10-05T01:00:00Z')));
 
 	}//end testFilingThatFailsTellsNoRecipient()
+	/**
+	 * A plain-array row names its owner under `@self`, and the run happens as that owner.
+	 *
+	 * @return void
+	 */
+	public function testAnArrayRowTakesItsOwnerFromSelf(): void {
+		$schedule = self::schedule();
+		unset($schedule['owner']);
+		$schedule['@self'] = ['owner' => 'controller-anna'];
+		$runner = $this->runner($schedule, false);
+		$this->reports->expects(self::once())->method('generate')
+			->with('budget-vs-actual', '2026-09', 'adm-voorbeeld', 'pdf', 'controller-anna')
+			->willReturn(['id' => 'gen-1', 'fileId' => 42, 'status' => 'ready']);
+		$this->delivery->method('file')->willReturn(['fileId' => 77, 'path' => '/x.pdf']);
+		$this->delivery->method('notifyReady')->willReturn(1);
+
+		self::assertSame(['ran' => 1, 'failed' => 0], $runner->runDue(new DateTimeImmutable('2026-10-05T01:00:00Z')));
+
+	}//end testAnArrayRowTakesItsOwnerFromSelf()
+
+	/**
+	 * A plain-array row without `@self` has no owner, so it produces nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnArrayRowWithoutSelfHasNoOwner(): void {
+		$runner = $this->runner(self::schedule(), false);
+		$this->reports->expects(self::never())->method('generate');
+		$this->delivery->expects(self::once())->method('notifyFailed')
+			->with('', self::anything(), 'The schedule owner has no access to this administration.');
+
+		self::assertSame(['ran' => 0, 'failed' => 1], $runner->runDue(new DateTimeImmutable('2026-10-05T01:00:00Z')));
+
+	}//end testAnArrayRowWithoutSelfHasNoOwner()
+
+	/**
+	 * A row whose owner accessor throws is treated as ownerless rather than aborting the pass.
+	 *
+	 * @return void
+	 */
+	public function testAnOwnerAccessorThatThrowsMeansNoOwner(): void {
+		$schedule = self::schedule();
+		unset($schedule['id'], $schedule['owner']);
+		$row = new class ($schedule) {
+			public function __construct(private array $payload) {
+			}
+
+			public function getObject(): array {
+				return $this->payload;
+			}
+
+			public function jsonSerialize(): array {
+				return ['id' => 'sched-1'] + $this->payload;
+			}
+
+			public function getOwner(): string {
+				throw new \RuntimeException('no owner');
+			}
+		};
+		$runner = $this->runner(self::schedule(), true, $row);
+		$this->reports->expects(self::never())->method('generate');
+		$this->delivery->expects(self::once())->method('notifyFailed')
+			->with('', self::anything(), 'The schedule owner has no access to this administration.');
+
+		self::assertSame(['ran' => 0, 'failed' => 1], $runner->runDue(new DateTimeImmutable('2026-10-05T01:00:00Z')));
+
+	}//end testAnOwnerAccessorThatThrowsMeansNoOwner()
 }//end class

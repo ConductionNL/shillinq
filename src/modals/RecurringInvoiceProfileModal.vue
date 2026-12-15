@@ -22,7 +22,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Recurring invoice profile')"
 		size="large"
@@ -52,9 +52,7 @@
 						type="text"
 						class="rip__input"
 						data-testid="rip-customer"
-						:placeholder="
-							t('shillinq', 'Nextcloud contact reference')
-						"
+						:placeholder="t('shillinq', 'Nextcloud contact reference')"
 						@change="applyCustomerTerm" />
 				</div>
 			</div>
@@ -143,7 +141,7 @@
 					{{
 						t(
 							'shillinq',
-							'Use {period}, {month} and {year} tokens in the description — they expand per generated period.',
+							'Use {period}, {month} and {year} tokens in the description. They expand per generated period.',
 						)
 					}}
 				</p>
@@ -246,15 +244,16 @@
 				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect } from '@nextcloud/vue'
+import { NcButton, NcSelect } from '@nextcloud/vue'
 import { fetchAdministrationContext } from '../api/administrationApi.js'
 import {
 	buildProfilePayload,
@@ -285,7 +284,7 @@ const MONTHS = [
 
 export default {
 	name: 'RecurringInvoiceProfileModal',
-	components: { NcDialog, NcButton, NcSelect },
+	components: { CnDialog, NcButton, NcSelect },
 	props: {
 		open: {
 			type: Boolean,
@@ -460,12 +459,23 @@ export default {
 			try {
 				const context = await fetchAdministrationContext()
 				const response = await axios.get(
-					generateUrl(`/apps/openregister/api/objects/${REGISTER_SLUG}/CustomerMaster`),
-					{ params: { administrationId: context?.activeAdministrationId || '', _limit: 500 } },
+					generateUrl(
+						`/apps/openregister/api/objects/${REGISTER_SLUG}/CustomerMaster`,
+					),
+					{
+						params: {
+							administrationId: context?.activeAdministrationId || '',
+							_limit: 500,
+						},
+					},
 				)
 				const rows = response?.data?.results ?? response?.data?.objects ?? []
 				const days = customerTermDays(matchCustomer(rows, reference))
-				if (days !== null && !this.termTouched && this.form.customerReference.trim() === reference) {
+				if (
+					days !== null
+					&& !this.termTouched
+					&& this.form.customerReference.trim() === reference
+				) {
 					this.form.paymentTermsDays = days
 				}
 			} catch {

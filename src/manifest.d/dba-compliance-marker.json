@@ -40,7 +40,7 @@
 					{"key": "arbeidSubtotaal", "label": "Personal service", "sortable": true},
 					{"key": "financieelSubtotaal", "label": "Financial risk", "sortable": true},
 					{"key": "totalScore", "label": "Total score", "sortable": true},
-					{"key": "interpretatie", "label": "Risk band", "sortable": true}
+					{"key": "interpretation", "label": "Risk band", "sortable": true}
 				],
 				"defaultSort": "filledOn",
 				"detailRoute": "DBAIntakeDetail"
@@ -96,7 +96,7 @@
 								"financieelSubtotaal",
 								"deliverooSubtotaal",
 								"totalScore",
-								"interpretatie",
+								"interpretation",
 								"state"
 							],
 							"overrides": {
@@ -128,7 +128,7 @@
 									"order": 7,
 									"label": "Total score"
 								},
-								"interpretatie": {
+								"interpretation": {
 									"order": 8,
 									"label": "Risk band"
 								},

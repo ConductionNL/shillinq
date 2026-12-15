@@ -138,4 +138,44 @@ final class IntercompanyLinkServiceTest extends TestCase {
 		$this->service([])->linkAndReconcile(['intercompanyNumber' => '  ']);
 
 	}//end testLinkingIsExactOnEveryPath()
+
+	/**
+	 * An entry whose @self is not an array has no id, so a row is matched on the
+	 * administrations alone; a mirror whose entity does not serialise to an
+	 * array is read from getObject().
+	 *
+	 * @return void
+	 */
+	public function testNonArraySelfAndNonArraySerialisationAreHandled(): void {
+		$entry = ['intercompanyNumber' => 'IC-3', '@self' => 'opaque', 'sourceAdministrationId' => 'A', 'destinationAdministrationId' => 'B', 'amount' => 10];
+		$rows = [['@self' => 'opaque', 'sourceAdministrationId' => 'B', 'destinationAdministrationId' => 'A', 'amount' => 10]];
+		self::assertSame($rows[0], $this->service($rows)->findCounterSide($entry));
+
+		$saves = [];
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnSelf();
+		$store->method('findAll')->willReturn([]);
+		$store->method('saveObject')->willReturnCallback(
+			function (array $data) use (&$saves): ObjectEntityInterface {
+				$saves[] = $data;
+				$entity = $this->createMock(ObjectEntityInterface::class);
+				$entity->method('jsonSerialize')->willReturn(null);
+				$entity->method('getObject')->willReturn(['id' => 'mirror-1', 'amount' => 10]);
+				return $entity;
+			}
+		);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('shillinq');
+		$service = new IntercompanyLinkService($config, new IntercompanyJournalService(), $this->createMock(LoggerInterface::class), $store);
+
+		$result = $service->linkAndReconcile($entry);
+
+		self::assertTrue($result['mirrorCreated']);
+		self::assertTrue($result['balanced']);
+		// The mirror, then the variance on the mirror (read back via getObject); the id-less entry gets none.
+		self::assertCount(2, $saves);
+		self::assertSame('mirror-1', $saves[1]['id']);
+
+	}//end testNonArraySelfAndNonArraySerialisationAreHandled()
 }//end class

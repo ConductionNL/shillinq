@@ -187,4 +187,18 @@ final class PeriodStatusGuardTest extends TestCase {
 		self::assertTrue($guard->postingAllowed(transaction: ['periodId' => 'NOT-A-PERIOD']));
 
 	}//end testInvalidPeriodIdAcceptsPosting()
+
+	/**
+	 * A period id with a month outside 1..12 is not gated, even when a locked
+	 * status would otherwise be found.
+	 *
+	 * @return void
+	 */
+	public function testOutOfRangeMonthIsNotGated(): void {
+		$guard = $this->guard(periodStatus: ['stage' => 'locked']);
+		self::assertTrue($guard->postingAllowed(transaction: ['periodId' => '2026-13']));
+		self::assertTrue($guard->postingAllowed(transaction: ['periodId' => '2026-0']));
+		self::assertFalse($guard->postingAllowed(transaction: ['periodId' => '2026-12']));
+
+	}//end testOutOfRangeMonthIsNotGated()
 }

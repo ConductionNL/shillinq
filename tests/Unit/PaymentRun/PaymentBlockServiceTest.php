@@ -163,11 +163,12 @@ final class PaymentBlockServiceTest extends TestCase {
 	/**
 	 * Build the service for a caller in adm-1.
 	 *
-	 * @param string $user The caller.
+	 * @param string                                                 $user    The caller.
+	 * @param \OCA\OpenRegister\Contract\ObjectServiceInterface|null $replace An object service to use instead of the seeded store.
 	 *
 	 * @return PaymentBlockService
 	 */
-	private function service(string $user): PaymentBlockService {
+	private function service(string $user, ?\OCA\OpenRegister\Contract\ObjectServiceInterface $replace = null): PaymentBlockService {
 		$scope   = new PaymentBlockWriteScope();
 		$objects = new class(
 			[
@@ -221,10 +222,28 @@ final class PaymentBlockServiceTest extends TestCase {
 		$groups->method('isAdmin')->willReturn(false);
 
 		return new PaymentBlockService(
-			objectService: $objects,
+			objectService: ($replace ?? $objects),
 			administrations: $administrations,
 			authorizer: new PaymentActionAuthorizer(appConfig: $config, userSession: $session, groupManager: $groups),
 			scope: $scope,
 		);
 	}//end service()
+	/**
+	 * Without a caller nothing is written; an unknown record, or one the
+	 * store reports as not existing, reads as not found.
+	 *
+	 * @return void
+	 */
+	public function testAnonymousCallersAndUnknownRecordsAreRefused(): void {
+		self::assertSame(['status' => 401, 'error' => 'not-logged-in'], $this->service(user: '')->setBlock(schema: 'APTransaction', id: 'ap-1', blocked: true, reason: 'x'));
+		self::assertSame(['status' => 404, 'error' => 'not-found'], $this->service(user: 'bram')->setBlock(schema: 'APTransaction', id: 'ap-missing', blocked: true, reason: 'x'));
+
+		$missing = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$missing->method('setRegister')->willReturnSelf();
+		$missing->method('setSchema')->willReturnSelf();
+		$missing->method('find')->willThrowException(new \OCP\AppFramework\Db\DoesNotExistException('gone'));
+		$missing->expects(self::never())->method('saveObject');
+		self::assertSame(['status' => 404, 'error' => 'not-found'], $this->service(user: 'bram', replace: $missing)->setBlock(schema: 'Payee', id: 'payee-x', blocked: true, reason: 'x'));
+		self::assertSame([], $this->saved);
+	}//end testAnonymousCallersAndUnknownRecordsAreRefused()
 }//end class

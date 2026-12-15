@@ -20,8 +20,10 @@ vi.mock('../../src/store/modules/inventoryMobileScanner.js', () => ({
 	useInventoryMobileScannerStore: () => null,
 }))
 
-const { default: SyncStatusBadge } = await import('../../src/components/inventory/SyncStatusBadge.vue')
-const { cellText } = await import('../../src/components/budget-charts/budgetChartSeries.js')
+const { default: SyncStatusBadge } =
+	await import('../../src/components/inventory/SyncStatusBadge.vue')
+const { cellText } =
+	await import('../../src/components/budget-charts/budgetChartSeries.js')
 
 const NOW = Date.parse('2026-06-01T12:00:00Z')
 
@@ -45,7 +47,9 @@ function badge(fields = {}) {
 		vm[name] = fn.bind(vm)
 	}
 	for (const name of ['isStale', 'badgeClass']) {
-		Object.defineProperty(vm, name, { get: () => SyncStatusBadge.computed[name].call(vm) })
+		Object.defineProperty(vm, name, {
+			get: () => SyncStatusBadge.computed[name].call(vm),
+		})
 	}
 	return vm
 }

@@ -32,6 +32,7 @@ use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Guards the APInvoice match transition with conditional 3-way / 2-way logic.
@@ -106,8 +107,8 @@ class ThreeWayMatchGuard {
 		}
 
 		// Compare amounts in integer cents within a 1-cent tolerance.
-		$invoiceCents = (int)round(((float)($invoice['grossAmount'] ?? 0)) * 100);
-		$grCents = (int)round(((float)($goodsReceipt['grossAmount'] ?? 0)) * 100);
+		$invoiceCents = Cents::of(amount: ($invoice['grossAmount'] ?? 0));
+		$grCents = Cents::of(amount: ($goodsReceipt['grossAmount'] ?? 0));
 
 		return (abs($invoiceCents - $grCents) <= 1);
 	}//end matches()

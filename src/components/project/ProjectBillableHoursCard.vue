@@ -20,7 +20,7 @@ slot widget-project-billable-hours.
 					v-model="month"
 					type="month"
 					data-testid="pbh-month"
-					@change="load">
+					@change="load" />
 			</label>
 		</div>
 
@@ -31,7 +31,12 @@ slot widget-project-billable-hours.
 			{{ error }}
 		</p>
 		<p v-else-if="!available" class="pbh__muted" data-testid="pbh-unavailable">
-			{{ t('shillinq', 'Hours are not available because the hours app is not connected.') }}
+			{{
+				t(
+					'shillinq',
+					'Hours are not available because the hours app is not connected.',
+				)
+			}}
 		</p>
 		<p v-else-if="rows.length === 0" class="pbh__muted" data-testid="pbh-empty">
 			{{ t('shillinq', 'No hours on this project in this month.') }}
@@ -39,16 +44,24 @@ slot widget-project-billable-hours.
 		<template v-else>
 			<table class="pbh__table">
 				<caption class="hidden-visually">
-					{{ t('shillinq', 'Billable hours of {month}', { month }) }}
+					{{
+						t('shillinq', 'Billable hours of {month}', { month })
+					}}
 				</caption>
 				<thead>
 					<tr>
 						<th scope="col">{{ t('shillinq', 'Person') }}</th>
 						<th scope="col">{{ t('shillinq', 'Date') }}</th>
-						<th scope="col" class="pbh__number">{{ t('shillinq', 'Hours') }}</th>
-						<th scope="col" class="pbh__number">{{ t('shillinq', 'Rate') }}</th>
+						<th scope="col" class="pbh__number">
+							{{ t('shillinq', 'Hours') }}
+						</th>
+						<th scope="col" class="pbh__number">
+							{{ t('shillinq', 'Rate') }}
+						</th>
 						<th scope="col">{{ t('shillinq', 'Tier') }}</th>
-						<th scope="col" class="pbh__number">{{ t('shillinq', 'Value') }}</th>
+						<th scope="col" class="pbh__number">
+							{{ t('shillinq', 'Value') }}
+						</th>
 						<th scope="col">{{ t('shillinq', 'Billed') }}</th>
 					</tr>
 				</thead>
@@ -154,7 +167,10 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				const data = await loadProjectBillableHours(String(this.objectId), this.month)
+				const data = await loadProjectBillableHours(
+					String(this.objectId),
+					this.month,
+				)
 				this.available = data.available === true
 				this.rows = Array.isArray(data.rows) ? data.rows : []
 				this.totals = { ...this.totals, ...(data.totals || {}) }
@@ -188,7 +204,8 @@ export default {
 
 .pbh__table th,
 .pbh__table td {
-	padding: calc(var(--default-grid-baseline) * 1) calc(var(--default-grid-baseline) * 2);
+	padding: calc(var(--default-grid-baseline) * 1)
+		calc(var(--default-grid-baseline) * 2);
 	border-bottom: 1px solid var(--color-border);
 	text-align: start;
 }

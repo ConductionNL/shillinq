@@ -153,4 +153,23 @@ class SubmissionWindowGuardTest extends TestCase {
 		);
 		// phpcs:enable CustomSniffs.Functions.NamedParameters
 	}//end testInvalidInputsFailClosed()
+	/**
+	 * A date that does not parse denies the batch and is logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnparseableDateFailsClosed(): void {
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'SubmissionWindowGuard: window check failed — denying batch (fail-closed)',
+			self::callback(static fn (array $context): bool => str_contains((string)$context['exception'], 'not-a-date'))
+		);
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$guard = new SubmissionWindowGuard(logger: $logger);
+
+		self::assertFalse(
+			$guard->isWithinWindow(scheme: 'CORE', sequenceType: 'FRST', collectionDate: 'not-a-date', generationDate: '2026-07-01')
+		);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+	}//end testAnUnparseableDateFailsClosed()
 }//end class

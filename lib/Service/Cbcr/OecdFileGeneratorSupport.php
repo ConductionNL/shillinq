@@ -48,7 +48,7 @@ trait OecdFileGeneratorSupport {
 		$failing = [];
 		foreach ($results as $result) {
 			if ($result['passed'] === false && $result['severity'] === 'mandatory') {
-				$failing[] = $result['id'] . ': ' . $this->l10n->t($result['statement']);
+				$failing[] = $result['id'] . ': ' . $this->l10n->t(CbcrCheckRunner::statementKey(statement: $result['statement']));
 			}
 		}
 

@@ -22,7 +22,6 @@ bespoke code.
 
 ## Requirements
 
-@e2e exclude unbuilt UI: retainer billing management pages not yet implemented
 
 
 ### Requirement: REQ-RETN-001: Pool Lifecycle and Effective Dates

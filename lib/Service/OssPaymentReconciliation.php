@@ -31,6 +31,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\OssPaymentReconciliationInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Matches OSS payments to returns and surfaces per-country distribution discrepancies.
@@ -49,7 +50,7 @@ class OssPaymentReconciliation implements OssPaymentReconciliationInterface {
 	 * @return int Whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

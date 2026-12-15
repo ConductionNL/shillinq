@@ -66,6 +66,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Executable tail checks: EN 16931 special VAT categories + margin scheme over
  * ARInvoice, and OECD SAF-T file structure over a new SaftFile object.
@@ -1105,6 +1107,6 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return (int)round($a * 100) === (int)round($b * 100);
+		return Cents::of(amount: $a) === Cents::of(amount: $b);
 	}//end centsEqual()
 }//end class

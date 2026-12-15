@@ -73,6 +73,7 @@ use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use Throwable;
 use OCA\Shillinq\Kernel\Exception\InsufficientCommitmentBudgetException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Assembles a Commitment + CommitmentLines from an approved
@@ -455,7 +456,7 @@ class CommitmentMaterialisationService implements CommitmentMaterialisationServi
 	private function buildRulesFromContract(array $contract): array {
 		$administrationId = (string)($contract['administrationId'] ?? '');
 		$costCentre = trim((string)($contract['costCenter'] ?? ''));
-		$totalCents = (int)round(((float)($contract['totalContractValue'] ?? 0)) * 100);
+		$totalCents = Cents::of(amount: ($contract['totalContractValue'] ?? 0));
 
 		$years = $this->resolveFinancialYearSpan(
 			startDate: (string)($contract['startDate'] ?? ''),

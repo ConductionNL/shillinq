@@ -33,6 +33,7 @@ use RuntimeException;
 
 #[CoversClass(SbrXbrlReportGenerator::class)]
 #[UsesClass(GeneratedFile::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class SbrXbrlReportGeneratorTest extends TestCase {
 
 	public function testItAnswersTheSbrXbrlReportInXbrl(): void {

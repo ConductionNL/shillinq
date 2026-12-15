@@ -333,4 +333,27 @@ class DelegateSigningMigrationRepairTest extends TestCase {
 
 	}//end testEmptySourceHandledGracefully()
 
+	/**
+	 * Without OpenRegister the step warns and returns instead of failing the upgrade.
+	 */
+	public function testMissingObjectServiceFailsSoft(): void {
+		$this->container->method('get')->willThrowException(new \RuntimeException('OpenRegister not installed'));
+		$this->output->expects(self::never())->method('info');
+		$this->output->expects(self::once())->method('warning')
+			->with('Shillinq: DelegateSigningMigrationRepair failed: OpenRegister not installed');
+		$this->logger->expects(self::once())->method('warning')->with(
+			'Shillinq: DelegateSigningMigrationRepair failed',
+			self::callback(static fn (array $context): bool => $context['exception'] === 'OpenRegister not installed' && is_string($context['trace']))
+		);
+
+		$step = new DelegateSigningMigrationRepair(
+			registerLocation: $this->settingsService,
+			logger: $this->logger,
+			container: $this->container,
+		);
+		$step->run($this->output);
+
+		self::assertCount(0, $this->savedBag->data);
+
+	}//end testMissingObjectServiceFailsSoft()
 }//end class

@@ -35,6 +35,7 @@ use PHPUnit\Framework\TestCase;
  * Posting an interest allocation run.
  */
 #[CoversClass(InterestAllocationService::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class InterestAllocationPostTest extends TestCase {
 
 	/**

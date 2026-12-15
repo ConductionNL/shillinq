@@ -43,6 +43,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Executable checks on a BtwAangifte, over the facts of its period.
  *
@@ -372,7 +374,7 @@ final class VatReturnChecks implements CheckProvider {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return (int)round((float)$amount * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 
 	/**

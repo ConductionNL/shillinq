@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -41,7 +41,7 @@ use Throwable;
  * so an upgrade rewrites only the articles whose markdown changed
  * (REQ-PHA-001). Without the guide on disk it seeds nothing and says so.
  *
- * @spec openspec/changes/platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/changes/archive/2026-12-06-platform-help-agent/specs/shillinq-mcp-tool-surface/spec.md
  */
 class SeedHelpArticles implements IRepairStep {
 	use ReadsSourceRowsInBatches;
@@ -77,7 +77,7 @@ class SeedHelpArticles implements IRepairStep {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function getName(): string {
 		return 'Seed the user guide as help articles (platform-help-agent)';
@@ -90,7 +90,7 @@ class SeedHelpArticles implements IRepairStep {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/platform-help-agent/tasks.md#task-2.2
+	 * @spec openspec/changes/archive/2026-12-06-platform-help-agent/tasks.md#task-2.2
 	 */
 	public function run(IOutput $output): void {
 		if ($this->location->isOpenRegisterAvailable() === false) {
@@ -126,7 +126,7 @@ class SeedHelpArticles implements IRepairStep {
 
 		foreach ($articles as $article) {
 			$earlier = ($known[$article['sourcePath']] ?? null);
-			if ($earlier !== null && $earlier['hash'] === $article['sourceHash']) {
+			if ($earlier !== null && $earlier['hash'] === $article['sourceHash'] && $earlier['pageIds'] === $article['pageIds']) {
 				$counts['unchanged']++;
 				continue;
 			}
@@ -160,11 +160,11 @@ class SeedHelpArticles implements IRepairStep {
 	}//end seed()
 
 	/**
-	 * The stored articles by source path: their uuid and source hash.
+	 * The stored articles by source path: their uuid, source hash and page ids.
 	 *
 	 * @param string $register The register slug.
 	 *
-	 * @return array<string, array{uuid: string, hash: string}>
+	 * @return array<string, array{uuid: string, hash: string, pageIds: array<int, string>}>
 	 */
 	private function knownArticles(string $register): array {
 		$known = [];
@@ -173,7 +173,16 @@ class SeedHelpArticles implements IRepairStep {
 			$path = (string)($record['sourcePath'] ?? '');
 			$uuid = (string)($record['id'] ?? '');
 			if ($path !== '' && $uuid !== '') {
-				$known[$path] = ['uuid' => $uuid, 'hash' => (string)($record['sourceHash'] ?? '')];
+				$pageIds = ($record['pageIds'] ?? []);
+				if (is_array($pageIds) === false) {
+					$pageIds = [];
+				}
+
+				$known[$path] = [
+					'uuid'    => $uuid,
+					'hash'    => (string)($record['sourceHash'] ?? ''),
+					'pageIds' => array_values(array_map(callback: 'strval', array: $pageIds)),
+				];
 			}
 		}
 
@@ -181,21 +190,32 @@ class SeedHelpArticles implements IRepairStep {
 	}//end knownArticles()
 
 	/**
-	 * The pages of the app manifest, for the page ids per documentation link.
+	 * The pages of the app manifest, for the page ids per documentation link:
+	 * `src/manifest.json` and every `src/manifest.d/*.json` fragment, which is
+	 * where most pages live since the manifest was split (main.js merges them).
 	 *
 	 * @return array<int, array<string, mixed>>
 	 */
 	private function manifestPages(): array {
-		$file = $this->appRoot . '/src/manifest.json';
-		$manifest = null;
-		if (is_file($file) === true) {
-			$manifest = json_decode((string)file_get_contents($file), true);
+		$files = [$this->appRoot . '/src/manifest.json'];
+		$fragments = glob($this->appRoot . '/src/manifest.d/*.json');
+		if (is_array($fragments) === true) {
+			sort($fragments);
+			$files = array_merge($files, $fragments);
 		}
 
-		if (is_array($manifest) === false || is_array($manifest['pages'] ?? null) === false) {
-			return [];
+		$pages = [];
+		foreach ($files as $file) {
+			$manifest = null;
+			if (is_file($file) === true) {
+				$manifest = json_decode((string)file_get_contents($file), true);
+			}
+
+			if (is_array($manifest) === true && is_array($manifest['pages'] ?? null) === true) {
+				$pages = array_merge($pages, array_values($manifest['pages']));
+			}
 		}
 
-		return $manifest['pages'];
+		return $pages;
 	}//end manifestPages()
 }//end class

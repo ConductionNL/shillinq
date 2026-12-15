@@ -331,4 +331,94 @@ class SubsidieVerantwoordingGuardTest extends TestCase {
 			}//end findAll()
 		};
 	}//end buildFailingObjectServiceStub()
+	/**
+	 * A guard over an object-service mock answering per schema.
+	 *
+	 * @param array<string,array<int,mixed>> $rows      Rows by schema.
+	 * @param IAppConfig|null                $appConfig Config; the default one when null.
+	 *
+	 * @return array{0: SubsidieVerantwoordingGuard, 1: array<int,array{0:string,1:array<string,mixed>}>}
+	 */
+	private function guardOver(array $rows, ?IAppConfig $appConfig = null): array {
+		$queries = new \ArrayObject();
+		$schema = '';
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnCallback(
+			static function (string $name) use (&$schema, $objectService): object {
+				$schema = $name;
+				return $objectService;
+			}
+		);
+		$objectService->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$schema, $rows, $queries): array {
+				$queries[] = [$schema, $config];
+				return $rows[$schema] ?? [];
+			}
+		);
+		$guard = new SubsidieVerantwoordingGuard(
+			appConfig: ($appConfig ?? $this->appConfig),
+			logger: $this->logger,
+			objectService: $objectService,
+		);
+
+		return [$guard, $queries];
+
+	}//end guardOver()
+
+	/**
+	 * Without an object or an id there is nothing to approve.
+	 *
+	 * @return void
+	 */
+	public function testNoObjectAndNoIdDenies(): void {
+		[$guard, $queries] = $this->guardOver([]);
+
+		self::assertFalse($guard->canApprove(accountabilityId: ''));
+		self::assertCount(0, $queries);
+
+	}//end testNoObjectAndNoIdDenies()
+
+	/**
+	 * Without an in-flight object the report is looked up by id; an entity is
+	 * read through getObject(); an unknown id denies.
+	 *
+	 * @return void
+	 */
+	public function testTheReportIsLookedUpWhenNotPassed(): void {
+		$entity = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$entity->method('getObject')->willReturn(['grantId' => 'SUB-9', 'awardedAmount' => 100.0]);
+		[$guard, $queries] = $this->guardOver(['SubsidieVerantwoording' => [$entity]]);
+
+		self::assertTrue($guard->canApprove(accountabilityId: 'sv-9'));
+		self::assertSame([['SubsidieVerantwoording', ['filters' => ['id' => 'sv-9']]]], $queries->getArrayCopy());
+
+		[$empty] = $this->guardOver([]);
+		self::assertFalse($empty->canApprove(accountabilityId: 'sv-missing'));
+
+	}//end testTheReportIsLookedUpWhenNotPassed()
+
+	/**
+	 * A configured threshold applies; unreadable statement rows count as no
+	 * statement, an entity statement is read through getObject().
+	 *
+	 * @return void
+	 */
+	public function testAConfiguredThresholdAndEntityStatements(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default): string => ($key === 'auditor_threshold' ? '1000' : $default)
+		);
+		$approved = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$approved->method('getObject')->willReturn(['status' => 'approved']);
+		$object = ['grantId' => 'SUB-2', 'awardedAmount' => 5000.0];
+
+		[$unreadable] = $this->guardOver(['AuditorStatement' => [new \stdClass(), 'x']], $appConfig);
+		self::assertFalse($unreadable->canApprove(accountabilityId: 'sv-2', object: $object));
+
+		[$guard, $queries] = $this->guardOver(['AuditorStatement' => [new \stdClass(), $approved]], $appConfig);
+		self::assertTrue($guard->canApprove(accountabilityId: 'sv-2', object: $object));
+		self::assertSame([['AuditorStatement', ['filters' => ['grantId' => 'SUB-2']]]], $queries->getArrayCopy());
+
+	}//end testAConfiguredThresholdAndEntityStatements()
 }//end class

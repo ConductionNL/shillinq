@@ -26,6 +26,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Stored money as cents.
  *
@@ -47,6 +49,6 @@ class StoredMoney {
 			return $value;
 		}
 
-		return (int)round((float)$value * 100);
+		return Cents::of(amount: $value);
 	}//end cents()
 }//end class

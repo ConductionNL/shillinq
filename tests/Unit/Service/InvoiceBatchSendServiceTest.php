@@ -63,6 +63,34 @@ class InvoiceBatchSendServiceTest extends TestCase {
 	 */
 	private array $saved = [];
 
+	/**
+	 * A schema whose scoping throws, as an unavailable OpenRegister does.
+	 *
+	 * @var string
+	 */
+	private string $failingSchema = '';
+
+	/**
+	 * The configured register slug.
+	 *
+	 * @var string
+	 */
+	private string $register = 'shillinq';
+
+	/**
+	 * Every register the service scoped to.
+	 *
+	 * @var array<int, string>
+	 */
+	private array $registers = [];
+
+	/**
+	 * Whether saved entities serialise to something other than an array.
+	 *
+	 * @var bool
+	 */
+	private bool $opaqueSaves = false;
+
 	private InvoiceSendingService&MockObject $sending;
 
 	private IJobList&MockObject $jobList;
@@ -75,9 +103,18 @@ class InvoiceBatchSendServiceTest extends TestCase {
 	private function service(): InvoiceBatchSendService {
 		$schema = '';
 		$objects = $this->createMock(ObjectServiceInterface::class);
-		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setRegister')->willReturnCallback(
+			function (string|int $value) use ($objects): ObjectServiceInterface {
+				$this->registers[] = (string)$value;
+				return $objects;
+			}
+		);
 		$objects->method('setSchema')->willReturnCallback(
 			function (string|int $value) use (&$schema, $objects): ObjectServiceInterface {
+				if ((string)$value === $this->failingSchema) {
+					throw new RuntimeException('schema unavailable');
+				}
+
 				$schema = (string)$value;
 				return $objects;
 			}
@@ -97,6 +134,12 @@ class InvoiceBatchSendServiceTest extends TestCase {
 				$object['id'] = ($object['id'] ?? ($schema . '-' . count($this->saved)));
 				$this->saved[] = [$schema, $object];
 				$this->store[$schema][$object['id']] = $object;
+				if ($this->opaqueSaves === true) {
+					$opaque = $this->createMock(ObjectEntityInterface::class);
+					$opaque->method('jsonSerialize')->willReturn('opaque');
+					return $opaque;
+				}
+
 				return $this->entity(row: $object);
 			}
 		);
@@ -104,7 +147,7 @@ class InvoiceBatchSendServiceTest extends TestCase {
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('canAccess')->willReturnCallback(static fn (string $id): bool => $id === 'adm-1');
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturnCallback(fn (): string => $this->register);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text): string => $text);
 
@@ -298,4 +341,57 @@ class InvoiceBatchSendServiceTest extends TestCase {
 		$this->assertSame([], $service->run(batchId: 'batch-missing'));
 		$this->assertSame([], $this->saved);
 	}//end testADoneOrMissingBatchSendsNothing()
+	/**
+	 * An invoice the sending service no longer finds is skipped as not found,
+	 * and one whose lookup fails inside OpenRegister is skipped the same way.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceThatVanishesOrCannotBeReadIsSkipped(): void {
+		$this->sending->expects($this->once())->method('sendUnattended')->with('adm-1', 'inv-1')
+			->willThrowException(new OutOfBoundsException('gone'));
+
+		$batch = $this->service()->run(batchId: $this->givenABatch(invoiceIds: ['inv-1']));
+
+		$this->assertSame(['inv-1' => 'skipped'], self::statuses($batch));
+		$this->assertSame('The invoice was not found in this administration.', $batch['outcomes'][0]['reason']);
+
+		$this->failingSchema = 'ARInvoice';
+		$batch = $this->service()->run(batchId: $this->givenABatch(invoiceIds: ['inv-3']));
+		$this->assertSame(['inv-3' => 'skipped'], self::statuses($batch));
+		$this->assertSame('The invoice was not found in this administration.', $batch['outcomes'][0]['reason']);
+	}//end testAnInvoiceThatVanishesOrCannotBeReadIsSkipped()
+
+	/**
+	 * A blank batch id finds nothing and writes nothing.
+	 *
+	 * @return void
+	 */
+	public function testABlankBatchIdRunsNothing(): void {
+		$this->sending->expects($this->never())->method('sendUnattended');
+
+		$this->assertSame([], $this->service()->run(batchId: ''));
+		$this->assertSame([], $this->registers);
+		$this->assertSame([], $this->saved);
+	}//end testABlankBatchIdRunsNothing()
+
+	/**
+	 * An empty register setting falls back to shillinq's register, and a
+	 * save whose entity does not serialise to an array answers the batch as
+	 * it was written.
+	 *
+	 * @return void
+	 */
+	public function testTheDefaultRegisterAndAnOpaqueSave(): void {
+		$this->register = '';
+		$this->opaqueSaves = true;
+		$this->jobList->expects($this->once())->method('add')->with(SendInvoicesJob::class, ['batchId' => '']);
+
+		$batch = $this->service()->queue(administrationId: 'adm-1', invoiceIds: ['inv-1']);
+
+		$this->assertSame(['shillinq'], $this->registers);
+		$this->assertArrayNotHasKey('id', $batch);
+		$this->assertSame(['inv-1'], $batch['invoiceIds']);
+		$this->assertSame('queued', $batch['state']);
+	}//end testTheDefaultRegisterAndAnOpaqueSave()
 }//end class

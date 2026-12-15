@@ -541,6 +541,9 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 				'eventDate' => $this->today(),
 				'sourceLease' => $sourceLease,
 				'lease' => $sourceLease,
+				// The schema's own (required) reference to the lease: without it
+				// OpenRegister refuses the save and the event is silently lost.
+				'leaseContract' => $sourceLease,
 				'administrationId' => $administrationId,
 				'status' => $status,
 				'postedToGl' => null,
@@ -553,7 +556,17 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 				object: $row,
 				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'LeaseReassessmentEvent'))
 			);
+			// OpenRegister answers an object entity; callers and the webhook want the row.
+			if (is_object($saved) === true && method_exists($saved, 'jsonSerialize') === true) {
+				$saved = (array)$saved->jsonSerialize();
+			}
+
 			if (is_array($saved) === true) {
+				// The stored row (id, @self) over the computed one: fields the
+				// schema does not declare (status, glLines, sourceLease) are not
+				// stored, but the caller and the webhook below still need them.
+				$saved = array_merge($row, $saved);
+
 				// Task 8.2: fire decidesk approval webhook for material events.
 				// Fail-soft per ADR-005 — the persisted event is the audit record.
 				$this->fireDecideskWebhook(event: $saved);

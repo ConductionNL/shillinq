@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping sbr xbrl reporting i
 
 ## Requirements
 
-@e2e exclude unbuilt UI: SBR/XBRL taxonomy pages not yet implemented
 
 
 ### REQ-SBR-001: SBR / XBRL reporting capability SHALL be declared as `XBRLTaxonomy` + `SBRDocumentType` + `XBRLMapping` registers

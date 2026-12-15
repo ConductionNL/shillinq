@@ -60,6 +60,10 @@ use RuntimeException;
 #[UsesClass(FrameworkAgreementDrawdownGuard::class)]
 #[UsesClass(ApprovalActivityEmitter::class)]
 #[UsesClass(ApprovalActivity::class)]
+#[UsesClass(\OCA\Shillinq\Service\PurchaseOrderApprovalTiers::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class PurchaseOrderServiceEdgesTest extends TestCase {
 
 	/**
@@ -269,6 +273,58 @@ final class PurchaseOrderServiceEdgesTest extends TestCase {
 		self::assertSame([['po-1', 'send']], $transitions);
 
 	}//end testSendToPdfEmailWithoutReasonRecordsManualFallback()
+
+	/**
+	 * An order that cannot be read back after its send transition is
+	 * answered as the saved order marked sent.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderNotReadBackAfterSendingIsAnsweredAsSent(): void {
+		$os = new class(data: ['PurchaseOrder' => [$this->approvedPo()]]) extends InMemoryObjectServiceStub {
+
+			/**
+			 * Whether findAll() throws.
+			 *
+			 * @var bool
+			 */
+			public bool $failFind = false;
+
+			/**
+			 * Find rows, or refuse.
+			 *
+			 * @param array<string, mixed> $config        The query.
+			 * @param bool                 $_rbac         Unused.
+			 * @param bool                 $_multitenancy Unused.
+			 *
+			 * @return array<int, mixed>
+			 */
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->failFind === true) {
+					throw new \RuntimeException('find refused');
+				}
+
+				return parent::findAll($config, $_rbac, $_multitenancy);
+			}
+		};
+		$mailer = $this->createMock(PurchaseOrderMailerInterface::class);
+		$mailer->method('isAvailable')->willReturn(true);
+		$mailer->method('sendPurchaseOrderEmail')->willReturn(true);
+		$runner = $this->createMock(ObjectTransitionRunner::class);
+		$runner->expects($this->once())->method('run')->with('po-1', 'send')->willReturnCallback(
+			static function () use ($os): void {
+				$os->failFind = true;
+			}
+		);
+		$service = $this->buildService(objectService: $os, mailer: $mailer, runner: $runner);
+
+		$sent = $service->sendToPDFEmail(administrationId: 'adm-1', purchaseOrderId: 'po-1', fallbackReason: 'no peppol id');
+
+		self::assertSame('sent', $sent['statusCode']);
+		self::assertSame('po-1', $sent['id']);
+		self::assertSame('email', $sent['dispatchChannel']);
+
+	}//end testAnOrderNotReadBackAfterSendingIsAnsweredAsSent()
 
 	/**
 	 * With the requisition policy on, a blank requisition is refused.

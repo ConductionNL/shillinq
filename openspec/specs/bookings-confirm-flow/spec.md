@@ -15,7 +15,6 @@ This specification defines the requirements for bookings confirm flow in the Shi
 
 ## Requirements
 
-@e2e exclude unbuilt UI: appointment confirmation portal not yet implemented
 
 
 ### Requirement: REQ-BCF-001: The system SHALL store confirmation tokens as an OpenRegister-managed `ConfirmationToken` register

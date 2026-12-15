@@ -63,7 +63,8 @@ export function isScopedSchema(schema) {
  */
 export function loadActiveAdministrationId() {
 	if (activeAdministration === null) {
-		activeAdministration = axios.get(generateUrl('/apps/shillinq/api/administrations/context'))
+		activeAdministration = axios
+			.get(generateUrl('/apps/shillinq/api/administrations/context'))
 			.then((response) => String(response?.data?.activeAdministrationId || ''))
 			.catch(() => {
 				activeAdministration = null
@@ -83,7 +84,9 @@ export function resetActiveAdministration() {
 }
 
 /**
- * The index page's props with the administration added to its fixed filter.
+ * The index page's props with the administration added to its fixed filter
+ * and to the defaults of a new record, so a record made from the page's Add
+ * form lands in the list it was made from.
  *
  * @param {object} attrs The props the renderer passed.
  * @param {string} administrationId The active administration, or ''.
@@ -93,8 +96,23 @@ export function scopedProps(attrs, administrationId) {
 	if (!isScopedSchema(attrs.schema) || administrationId === '') {
 		return attrs
 	}
-	const filter = (attrs.filter && typeof attrs.filter === 'object' && !Array.isArray(attrs.filter)) ? attrs.filter : {}
-	return { ...attrs, filter: { ...filter, [SCOPE_FIELD]: administrationId } }
+	const filter =
+		attrs.filter
+		&& typeof attrs.filter === 'object'
+		&& !Array.isArray(attrs.filter)
+			? attrs.filter
+			: {}
+	const defaults =
+		attrs.createDefaults
+		&& typeof attrs.createDefaults === 'object'
+		&& !Array.isArray(attrs.createDefaults)
+			? attrs.createDefaults
+			: {}
+	return {
+		...attrs,
+		filter: { ...filter, [SCOPE_FIELD]: administrationId },
+		createDefaults: { ...defaults, [SCOPE_FIELD]: administrationId },
+	}
 }
 
 export default {

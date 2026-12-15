@@ -40,6 +40,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\BudgetBlockerInterface;
 use OCA\Shillinq\Kernel\Contracts\RequisitionServiceInterface;
@@ -520,7 +521,7 @@ class RequisitionService implements RequisitionServiceInterface {
 	 * @return int Cents.
 	 */
 	private function toCents(float $amount): int {
-		return (int)round(($amount * 100), 0, PHP_ROUND_HALF_UP);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

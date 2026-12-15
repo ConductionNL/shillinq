@@ -128,4 +128,16 @@ final class BcfClaimGuardGoldenTest extends TestCase {
 			'calls' => $store->calls,
 		];
 	}
+	/**
+	 * A claim id the store does not know denies the submit after one lookup.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownClaimIdIsDenied(): void {
+		$outcome = $this->scenario('bc-9', null, ['BcfClaim' => [['id' => 'bc-other']]]);
+
+		self::assertFalse($outcome['result']);
+		self::assertSame([['BcfClaim', ['id' => 'bc-9']]], $outcome['calls']);
+		self::assertSame([], $outcome['logs']);
+	}
 }

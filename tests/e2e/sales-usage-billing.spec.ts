@@ -29,18 +29,34 @@ const csv = [
 const PLANS = '/index.php/apps/openregister/api/objects/shillinq/UsageRatePlan'
 
 test.describe('sales-usage-billing', () => {
+	// The three steps build on each other (import, rate, bill) for one
+	// customer. A failure restarts the worker, which evaluates CUSTOMER again,
+	// so the later steps would look for a customer without readings: serial
+	// mode stops at the first red instead of reporting two follow-up reds.
+	test.describe.configure({ mode: 'serial' })
+
 	// The shipped rate plans sit in the demo administration, so the import
 	// finds no plan for the active one. Rating needs a storage_gb plan there:
 	// a flat 12 cents per GB, which prices 250 GB at EUR 30.00.
 	test.beforeAll(async ({ request }) => {
 		const headers = { 'OCS-APIRequest': 'true' }
-		const context = await request.get('/index.php/apps/shillinq/api/administrations/context', { headers })
+		const context = await request.get(
+			'/index.php/apps/shillinq/api/administrations/context',
+			{ headers },
+		)
 		expect(context.status()).toBe(200)
 		const body = await context.json()
-		const administrationId = String(body?.activeAdministrationId ?? body?.administrations?.[0]?.administrationId ?? '')
+		const administrationId = String(
+			body?.activeAdministrationId
+				?? body?.administrations?.[0]?.administrationId
+				?? '',
+		)
 		expect(administrationId).not.toBe('')
 
-		const existing = await request.get(`${PLANS}?administrationId=${encodeURIComponent(administrationId)}&resourceType=storage_gb`, { headers })
+		const existing = await request.get(
+			`${PLANS}?administrationId=${encodeURIComponent(administrationId)}&resourceType=storage_gb`,
+			{ headers },
+		)
 		if (((await existing.json())?.results ?? []).length > 0) {
 			return
 		}
@@ -67,7 +83,10 @@ test.describe('sales-usage-billing', () => {
 	 */
 	test('importing readings names the refused row', async ({ page }) => {
 		await page.goto('/index.php/apps/shillinq/sales/meter-readings')
-		await page.getByTestId('cn-actions-bar').getByRole('button', { name: 'Actions' }).click()
+		await page
+			.getByTestId('cn-actions-bar')
+			.getByRole('button', { name: 'Actions' })
+			.click()
 		await page.getByRole('menuitem', { name: 'Import readings' }).click()
 		await page.getByTestId('meter-reading-file').setInputFiles({
 			name: 'september.csv',
@@ -90,12 +109,17 @@ test.describe('sales-usage-billing', () => {
 	test('rating a 250 GB reading shows EUR 30.00', async ({ page }) => {
 		await page.goto('/index.php/apps/shillinq/sales/meter-readings')
 		// The row checkbox's own label covers the input, so click the label as a user does.
-		const reading = page.getByRole('row').filter({ hasText: CUSTOMER }).filter({ hasText: /250/ }).first()
+		const reading = page
+			.getByRole('row')
+			.filter({ hasText: CUSTOMER })
+			.filter({ hasText: /250/ })
+			.first()
 		await reading.locator('.checkbox-radio-switch__content').first().click()
 		await expect(reading.getByRole('checkbox').first()).toBeChecked()
 		await page.getByRole('button', { name: 'Rate readings' }).click()
 
-		await expect(page.getByText('1 readings rated.').first()).toBeVisible()
+		// The outcome is plural-aware (n()): one reading reads "1 reading rated.".
+		await expect(page.getByText('1 reading rated.').first()).toBeVisible()
 		await expect(reading).toContainText('30.00')
 	})
 

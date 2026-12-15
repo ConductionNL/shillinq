@@ -385,9 +385,9 @@ interface SettingsServiceInterface {
 	 *
 	 * Reads the four JSON files under `lib/Settings/seeds/commercial-activities/`:
 	 *
-	 *   - sportaccommodaties-municipality.json      → CommercialActivity records (state=paused)
+	 *   - sportaccommodaties-gemeente.json      → CommercialActivity records (state=paused)
 	 *   - waterschap-slibruimte.json            → CommercialActivity records (state=paused)
-	 *   - abb-example-municipality.json             → AlgemeenBelangBesluit records (status=concept)
+	 *   - abb-example-gemeente.json             → AlgemeenBelangBesluit records (status=concept)
 	 *   - integral-cost-price-example-q1-2026.json → IntegralCostPrice records (status=voorlopig)
 	 *
 	 * Each record is stamped with the configured administrationId and deduped on its

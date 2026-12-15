@@ -107,6 +107,19 @@ final class PaymentRevenueAccountResolverTest extends TestCase {
 	}//end testAnEmptyAccountIsNotAMapping()
 
 	/**
+	 * List entries and non-scalar accounts are dropped; numeric accounts are kept as strings.
+	 *
+	 * @return void
+	 */
+	public function testNonStringKeysAndNonScalarAccountsAreDropped(): void {
+		self::assertSame([], $this->resolver('["8000","8100"]')->all());
+		self::assertSame(
+			['leges' => '8000', 'deposit' => '8200'],
+			$this->resolver('{"leges":8000,"dwangsom":{"account":"8100"},"deposit":" 8200 "}')->all()
+		);
+	}//end testNonStringKeysAndNonScalarAccountsAreDropped()
+
+	/**
 	 * A resolver whose app config is an in-memory store, with what was
 	 * written captured in $written.
 	 *

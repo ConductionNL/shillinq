@@ -176,5 +176,28 @@ class StandardsPolicyServiceTest extends TestCase {
 		);
 
 	}//end testSaveRefusesMalformedFrameworks()
+	/**
+	 * Each malformed entry is refused with the shape message.
+	 *
+	 * @return void
+	 */
+	public function testSaveRefusesEachMalformedEntry(): void {
+		$malformed = [
+			'not an entry' => 'ifrs',
+			'no key' => ['enabled' => true, 'precedence' => 1],
+			'empty key' => ['key' => '', 'enabled' => true, 'precedence' => 1],
+			'enabled not a bool' => ['key' => 'ifrs', 'enabled' => 'yes', 'precedence' => 1],
+			'precedence not an int' => ['key' => 'ifrs', 'enabled' => true, 'precedence' => '1'],
+			'negative precedence' => ['key' => 'ifrs', 'enabled' => true, 'precedence' => -1],
+		];
+		foreach ($malformed as $label => $entry) {
+			try {
+				$this->service->savePolicy('adm-a', [$entry]);
+				self::fail($label . ' was accepted');
+			} catch (\InvalidArgumentException $e) {
+				self::assertSame('Each framework needs a key, an enabled flag and a precedence of 0 or more.', $e->getMessage(), $label);
+			}
+		}
 
+	}//end testSaveRefusesEachMalformedEntry()
 }//end class

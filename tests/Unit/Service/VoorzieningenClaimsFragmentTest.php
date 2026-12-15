@@ -221,7 +221,9 @@ final class VoorzieningenClaimsFragmentTest extends TestCase {
 		$calculations = $schema['x-openregister-calculations'];
 		$aggregations = $schema['x-openregister-aggregations'];
 
-		$expr = $calculations['closingBalance']['expression'];
+		// JSON-AST (OpenRegister reads a string expression as a literal).
+		self::assertIsArray($calculations['closingBalance']['expression']);
+		$expr = json_encode($calculations['closingBalance']['expression']);
 		foreach ([
 			'openingBalance',
 			'additions',

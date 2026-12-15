@@ -18,7 +18,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/mcp-action-tool-surface/specs/shillinq-mcp-tool-surface/spec.md
+ * @spec openspec/specs/shillinq-mcp-tool-surface/spec.md
  */
 
 declare(strict_types=1);
@@ -37,7 +37,7 @@ use OCP\IUserSession;
  * The helpers return bool and are never wrapped in a catch: a check that
  * throws fails the call instead of letting it through.
  *
- * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+ * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
  */
 class McpAdministrationGate {
 
@@ -61,7 +61,7 @@ class McpAdministrationGate {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function refusal(string $administrationId, string $notFound): ?array {
 		if ($this->isSignedIn() === false) {
@@ -89,7 +89,7 @@ class McpAdministrationGate {
 	 *
 	 * @return array<string, mixed>|null
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function recordRefusal(string $administrationId, ?array $record, string $notFound): ?array {
 		$refusal = $this->refusal(administrationId: $administrationId, notFound: $notFound);
@@ -109,7 +109,7 @@ class McpAdministrationGate {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function userId(): string {
 		return (string)$this->userSession->getUser()?->getUID();

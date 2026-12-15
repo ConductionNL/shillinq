@@ -17,8 +17,16 @@
     0 with `subjectId` ("Nothing to migrate."); recorded in `design.md`. The
     shared dev instance and the customer installs are not reachable from the
     cloud lanes, so 2.2 stays open for whoever can reach them.
+  - 7 Dec 2026, laptop demo host (localhost-1; NC 34.0.0 + PostgreSQL 16, OpenRegister main 9b45fde8, zuiddrecht example set): `occ shillinq:hours:compare-period --from=2026-01-01 --until=2026-12-31` (shillinq development 20519370): adm-1 consultant-1 UrenRegistratie 2 entries 3.50 h vs humaniq 0, consultant-2 1 entry 3.00 h vs humaniq 0, DIFFERENT (exit 1); `compare-urencriterium --year=2026` every count equal. Not every count is zero, so 2.3 does not proceed: the period guards keep reading UrenRegistratie. The shared dev instance (:8080) is not run from the laptop lane.
+  - 7 Dec 2026, laptop demo host (localhost-1, zuiddrecht example set): `occ shillinq:hours:subject-audit` reports adm-1: 3 entries, 0 with subjectApp, 0 with subjectId, 'Nothing to migrate' (recorded in design.md). Open only for the shared dev instance (:8080), which the laptop lane does not touch.
 - [ ] 2.3 Only when every count is zero: proceed. Otherwise write a data
       migration first.
+  - 8 Dec 2026, laptop demo host rerun (localhost-1; shillinq development e9a5bed, humaniq development 7a8e230,
+    same zuiddrecht example set): unchanged. `compare-period --from=2026-01-01 --until=2026-12-31` exit 1, adm-1
+    consultant-1 UrenRegistratie 2 entries 3.50 h vs humaniq 0, consultant-2 1 entry 3.00 h vs humaniq 0;
+    `compare-urencriterium --year=2026` exit 0, every count equal. The subject-audit counts are zero here, so
+    2.3 waits only on the shared dev instance. 4.4 and 4.5 stay closed: the three example-set hours exist only in
+    `UrenRegistratie`, and no command copies them into humaniq `TimeEntry` yet.
 
 ## 3. Move the hour
 
@@ -100,6 +108,14 @@
     `design.md`, and decide where the WBSO tags of a humaniq hour are kept
     (the booking that references the `TimeEntry` uuid has no field for that
     reference yet) before the guard reads humaniq.
+  - Booking schema built (8 Dec 2026, decision 07:53Z option (b)): new
+    schema `HourBooking` {timeEntryId, administrationId, wbsoTagId,
+    activityCodeId, tagSource, wbsoTaggedAt, recognisedRate, glTransactionId}
+    in `register.d/hours-to-humaniq-hour-booking.json`; `timeEntryId` is a
+    weak reference to the humaniq `TimeEntry` uuid. PHPUnit
+    `HourBookingSchemaTest`. Left: the side-by-side runs on the dev instance
+    and the installs, then the guard and `TimeIntakeService` cutover;
+    `UrenRegistratie` retires after 4.5.
 - [ ] 4.5 `UrencriteriumGuard` (2 references). A wrong 1225-hour count costs
       a real person a real deduction. Same side-by-side proof as 4.4.
   - Proof instrument built (28 Nov 2026): `occ shillinq:hours:compare-urencriterium
@@ -126,9 +142,15 @@
       `tests/Unit/Settings/UrenDomainSubjectLinkTest.php` together with the
       fragment (`design.md` section 4), so the suite never asserts a field the
       register no longer has.
-- [ ] 5.3 Update the four affected specs: `invoice-from-time-and-expense`,
+- [x] 5.3 Update the four affected specs: `invoice-from-time-and-expense`,
       `time-expense-invoice-intake`, `wbso-uren-tagging-and-export`,
       `zzp-urencriterium-tracker`.
+  - Delta specs added (5 Dec 2026): invoicing of ticked humaniq hours as
+    built in 4.3 (REQ-H2H-IFT-001), the pipelinq intake staying on
+    `UrenRegistratie` until the 4.4/4.5 cutover (REQ-H2H-TII-001), and the
+    side-by-side proof that gates each statutory cutover (REQ-H2H-WBSO-001,
+    REQ-H2H-URC-001). When 4.4/4.5 cut over, those two requirements are
+    amended to name humaniq as the source.
 
 ## 6. Degrade honestly without humaniq
 

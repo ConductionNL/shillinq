@@ -183,6 +183,36 @@ final class BackfillAuditEntry {
 }//end class
 
 /**
+ * An audit-trail entity whose getters exist only through `__call`, as on
+ * OpenRegister's `AuditTrail` (Nextcloud's `Entity::__call`, declared only as
+ * `@method`): `method_exists()` is false for them.
+ */
+final class BackfillMagicAuditEntry {
+	/**
+	 * @param string $action The action.
+	 * @param array<string, mixed> $changed The changed fields.
+	 */
+	public function __construct(private string $action, private array $changed) {
+	}//end __construct()
+
+	/**
+	 * Answer getAction() / getChanged() the way Entity::__call does.
+	 *
+	 * @param string $name The method called.
+	 * @param array<mixed> $arguments Its arguments.
+	 *
+	 * @return mixed
+	 */
+	public function __call(string $name, array $arguments): mixed {
+		return match ($name) {
+			'getAction' => $this->action,
+			'getChanged' => $this->changed,
+			default => throw new \BadFunctionCallException($name . ' is not a valid attribute'),
+		};
+	}//end __call()
+}//end class
+
+/**
  * Invoices saved before ARInvoice 0.16.0 get the provenance that can be derived, once.
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
@@ -413,6 +443,40 @@ final class BackfillArInvoiceProvenanceTest extends TestCase {
 	}//end testAQuickDraftGetsItsReferenceAndAccountsFromItsAudit()
 
 	/**
+	 * The create entry of a real OpenRegister audit trail has magic getters;
+	 * the quick draft still gets its reference from it.
+	 *
+	 * @spec openspec/changes/archive/2026-10-07-arinvoice-field-backfill-and-bt10/specs/recurring-invoicing/spec.md (REQ-RIN-011)
+	 *
+	 * @return void
+	 */
+	public function testAMagicGetterAuditEntryIsRead(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['ARInvoice']['inv-magic'] = [
+			'invoiceNumber' => 'DRAFT-20260311-111111',
+			'customerId' => self::CUSTOMER,
+			'invoiceDate' => '2026-03-11',
+			'lifecycleState' => 'draft',
+			'invoiceLines' => [['lineId' => '1', 'itemName' => 'Advies']],
+		];
+		$store->logs['inv-magic'] = [
+			new BackfillMagicAuditEntry(
+				action: 'create',
+				changed: [
+					'customerReference' => ['old' => null, 'new' => 'PO-77'],
+					'invoiceLines' => ['old' => null, 'new' => [['lineId' => '1', 'glAccount' => '8020']]],
+				]
+			),
+		];
+
+		$this->runStep(store: $store);
+
+		$saved = $store->rows['ARInvoice']['inv-magic'];
+		self::assertSame('PO-77', $saved['customerReference']);
+		self::assertSame('8020', $saved['invoiceLines'][0]['glAccount']);
+	}//end testAMagicGetterAuditEntryIsRead()
+
+	/**
 	 * The older quick draft wrote `lines` with a lineNumber; its account still reaches the line.
 	 *
 	 * @return void
@@ -456,6 +520,72 @@ final class BackfillArInvoiceProvenanceTest extends TestCase {
 		self::assertSame('inv-march', $store->saved[0]['uuid']);
 		self::assertStringNotContainsString('WARNING', implode(' ', $messages));
 	}//end testAnUnreadableAuditSkipsOnlyThatDraft()
+
+	/**
+	 * The step names itself.
+	 *
+	 * @return void
+	 */
+	public function testTheStepNamesItself(): void {
+		self::assertStringStartsWith('Shillinq: give invoices saved before ARInvoice 0.16.0', $this->step(store: new BackfillInvoiceStore())->getName());
+	}//end testTheStepNamesItself()
+
+	/**
+	 * A row without an id is skipped, even when a profile would fill it.
+	 *
+	 * @return void
+	 */
+	public function testARowWithoutAnIdIsSkipped(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['RecurringInvoiceProfile'][self::PROFILE] = $this->profile();
+		$store->rows['ARInvoice'][''] = $this->generated(date: '2026-03-05');
+
+		$messages = $this->runStep(store: $store);
+
+		self::assertSame([], $store->saved);
+		self::assertStringContainsString('0 invoice(s) given', implode(' ', $messages));
+	}//end testARowWithoutAnIdIsSkipped()
+
+	/**
+	 * A complete quick draft is left alone, whatever its audit trail says.
+	 *
+	 * @return void
+	 */
+	public function testACompleteQuickDraftIsLeftAlone(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['ARInvoice']['inv-done'] = [
+			'invoiceNumber' => 'DRAFT-20260310-101010',
+			'customerReference' => 'PO-1',
+			'invoiceLines' => [['lineId' => '1', 'itemName' => 'Advies', 'glAccount' => '8000']],
+		];
+		$store->logs['inv-done'] = [
+			['action' => 'create', 'changed' => ['customerReference' => ['old' => null, 'new' => 'PO-OTHER']]],
+		];
+
+		$this->runStep(store: $store);
+
+		self::assertSame([], $store->saved);
+		self::assertSame('PO-1', $store->rows['ARInvoice']['inv-done']['customerReference']);
+	}//end testACompleteQuickDraftIsLeftAlone()
+
+	/**
+	 * A quick draft whose trail has no create entry is left alone.
+	 *
+	 * @return void
+	 */
+	public function testAQuickDraftWithoutACreateEntryIsLeftAlone(): void {
+		$store = new BackfillInvoiceStore();
+		$store->rows['ARInvoice']['inv-draft'] = ['invoiceNumber' => 'DRAFT-20260310-101010', 'invoiceLines' => [['lineId' => '1']]];
+		$store->logs['inv-draft'] = [
+			['action' => 'update', 'changed' => ['customerReference' => ['old' => null, 'new' => 'PO-U']]],
+			new BackfillAuditEntry(action: 'update', changed: ['customerReference' => ['old' => null, 'new' => 'PO-V']]),
+			'not-a-log',
+		];
+
+		$this->runStep(store: $store);
+
+		self::assertSame([], $store->saved);
+	}//end testAQuickDraftWithoutACreateEntryIsLeftAlone()
 
 	/**
 	 * A second run saves nothing.

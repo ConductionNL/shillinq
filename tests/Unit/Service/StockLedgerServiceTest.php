@@ -140,6 +140,22 @@ final class StockLedgerServiceTest extends TestCase {
 	}
 
 	/**
+	 * An incomplete location key reserves nothing and reads nothing.
+	 */
+	public function testReservedForAnIncompleteKeyIsZero(): void {
+		// A draft without an item would be found if the incomplete key were queried.
+		$unnamed = self::move('d0', '2026-01-05', 'BIN-A', 'BIN-B', 7);
+		$unnamed['itemId'] = '';
+		$unnamed['lifecycleState'] = 'draft';
+		$ledger = $this->ledger(array_merge(self::moves(), [$unnamed]));
+		$this->logger->expects(self::never())->method('error');
+
+		self::assertSame(0.0, $ledger->reservedForLocation('adm-1', 'BIN-A', ''));
+		self::assertSame(0.0, $ledger->reservedForLocation('', 'BIN-A', 'SKU-1'));
+		self::assertSame(0.0, $ledger->reservedForLocation('adm-1', '', 'SKU-1'));
+	}
+
+	/**
 	 * Golden: the trace is chronological, signed from the location's side, with a running total.
 	 */
 	public function testTraceLocationGolden(): void {

@@ -225,8 +225,7 @@ function recordSchemaDefinition(entry, { def, fp }) {
 	// checked against what the schema ends up with after
 	// deepMergeConfig(), not against one fragment in isolation.
 	if (def && def.properties && typeof def.properties === 'object') {
-		for (const p of Object.keys(def.properties))
-			entry.props.add(p)
+		for (const p of Object.keys(def.properties)) entry.props.add(p)
 	}
 	const aggs = def && def['x-openregister-aggregations']
 	if (aggs && typeof aggs === 'object') {
@@ -262,6 +261,43 @@ function recordSchemaDefinition(entry, { def, fp }) {
 	if (fp !== MAIN_REGISTER && isFullSchemaDefinition(def)) {
 		entry.fullDefinitionFiles.push(fp)
 	}
+}
+
+/**
+ * Every schema the register files define must be named in a register's
+ * `schemas` list. OpenRegister treats a named register as a boundary: a
+ * schema that no register lists is created on import but belongs to no
+ * register, and every `objects/shillinq/<slug>` call answers 403/500
+ * ("Schema slug ... is not carried by register"). 38 fragment schemas
+ * (PaymentPlan, FieldRequirement, AdministrationTemplate, ...) were missing
+ * from 000-register-declaration.json this way (12 Dec 2026).
+ *
+ * @param {object} registry The collected schemas, keyed by components.schemas key.
+ * @return {boolean} True when every schema is listed.
+ */
+function checkEverySchemaInARegister(registry) {
+	const listed = new Set()
+	for (const fp of registerSourceFiles()) {
+		const regs = (loadJson(fp).components || {}).registers || {}
+		for (const reg of Object.values(regs)) {
+			for (const slug of reg && Array.isArray(reg.schemas) ? reg.schemas : [])
+				listed.add(slug)
+		}
+	}
+	const missing = Object.keys(registry)
+		.filter((slug) => !listed.has(slug))
+		.sort()
+	if (missing.length === 0) {
+		console.log(
+			'[validate-registers] PASS — every schema is listed in a register (components.registers.*.schemas)',
+		)
+		return true
+	}
+	console.error(
+		`[validate-registers] FAIL — ${missing.length} schema(s) are listed in no register; add them to lib/Settings/register.d/000-register-declaration.json:`,
+	)
+	for (const slug of missing) console.error(`  - ${slug}`)
+	return false
 }
 
 function collectSchemas() {
@@ -857,7 +893,7 @@ function checkAggregationPlaceholders(registry) {
 // number falling and refuses any new one. Classified in #1261; the bulk are
 // declarations carrying the inert `source` key that MEANT another schema and
 // therefore resolve their fields against the declaring schema instead.
-const AGG_BARE_REF_BASELINE = 98
+const AGG_BARE_REF_BASELINE = 97
 
 // A derived metric that names an alias which does not exist.
 //
@@ -947,13 +983,11 @@ function aggregationFieldRefs(agg) {
 			? [agg.groupBy]
 			: []
 	for (const g of gb)
-		if (typeof g === 'string')
-			refs.push({ key: 'groupBy', ref: g.trim() })
+		if (typeof g === 'string') refs.push({ key: 'groupBy', ref: g.trim() })
 	for (const src of ['filter', 'where']) {
 		const v = agg[src]
 		if (v && typeof v === 'object' && Array.isArray(v) === false)
-			for (const k of Object.keys(v))
-				refs.push({ key: src, ref: k.trim() })
+			for (const k of Object.keys(v)) refs.push({ key: src, ref: k.trim() })
 	}
 	if (typeof agg.field === 'string' && agg.field !== '')
 		refs.push({ key: 'field', ref: agg.field.trim() })
@@ -1169,6 +1203,7 @@ function main() {
 	const aggregationPlaceholdersOk = checkAggregationPlaceholders(registry)
 	const aggregationMetricsOk = checkAggregationMetrics(registry)
 	const aggregationGroupByOk = checkAggregationGroupByShape(registry)
+	const everySchemaListedOk = checkEverySchemaInARegister(registry)
 
 	if (offenders.length === 0) {
 		if (
@@ -1180,6 +1215,7 @@ function main() {
 			|| aggregationPlaceholdersOk === false
 			|| aggregationMetricsOk === false
 			|| aggregationGroupByOk === false
+			|| everySchemaListedOk === false
 		)
 			process.exit(1)
 		console.log(

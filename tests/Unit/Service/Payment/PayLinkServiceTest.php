@@ -154,4 +154,27 @@ class PayLinkServiceTest extends TestCase {
 		parse_str((string)parse_url($url, PHP_URL_QUERY), $query);
 		$this->assertSame(['administrationId' => 'adm-1', 'invoiceId' => 'inv-1'], $this->service()->verify(token: (string)$query['pay']));
 	}//end testThePayUrlNeedsAnHttpsPayPage()
+	/**
+	 * A signature that is base64url-shaped but does not decode opens nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUndecodableSignatureIsRefused(): void {
+		[$payload] = explode('.', (string)$this->service()->tokenFor(administrationId: 'adm-1', invoiceId: 'inv-1'));
+
+		$this->assertNull($this->service()->verify(token: $payload . '.a'));
+	}//end testAnUndecodableSignatureIsRefused()
+
+	/**
+	 * An invoice that cannot be signed for gets no pay URL, even with a pay page.
+	 *
+	 * @return void
+	 */
+	public function testNoPayUrlForAnInvoiceThatCannotBeSigned(): void {
+		$this->values[PayLinkService::PAGE_KEY] = 'https://portal.example.nl/pay';
+
+		$this->assertNull($this->service()->forInvoice(invoice: ['id' => '', 'administrationId' => 'adm-1']));
+		$this->assertNull($this->service(secret: '')->forInvoice(invoice: ['id' => 'inv-1', 'administrationId' => 'adm-1']));
+		$this->assertStringStartsWith('https://portal.example.nl/pay?pay=', (string)$this->service()->forInvoice(invoice: ['uuid' => 'inv-1', 'administrationId' => 'adm-1']));
+	}//end testNoPayUrlForAnInvoiceThatCannotBeSigned()
 }//end class

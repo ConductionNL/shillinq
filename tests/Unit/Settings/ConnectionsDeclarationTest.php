@@ -73,7 +73,7 @@ final class ConnectionsDeclarationTest extends TestCase {
 	 *
 	 * @var array<int, string>
 	 */
-	private const INTEGRIQ_SOURCE_TEMPLATES = ['kvk', 'mollie-payments'];
+	private const INTEGRIQ_SOURCE_TEMPLATES = ['digipoort-sbr', 'ecb-eurofxref-daily', 'kvk', 'mollie-payments', 'psd2-bank-aggregator'];
 
 	/**
 	 * The repository root.

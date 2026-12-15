@@ -191,4 +191,21 @@ final class SuspenseAgeingServiceTest extends TestCase {
 		self::assertFalse($this->service->hasUnresolvedItems('adm-3', '2026-03-01'));
 
 	}//end testEmptyForAdministrationWithoutItems()
+
+	/**
+	 * Without an as-of date the items are aged against today.
+	 *
+	 * @return void
+	 */
+	public function testAgesAgainstTodayWithoutAnAsOfDate(): void {
+		$oldest = $this->service->agedUnmatchedItems('adm-1', '2026-03-01')['items'][0];
+		$valueDate = new \DateTimeImmutable($oldest['valueDate']);
+		$expected = (int)floor(((new \DateTimeImmutable('today'))->getTimestamp() - $valueDate->getTimestamp()) / 86400);
+
+		$result = $this->service->agedUnmatchedItems('adm-1', ' ');
+
+		self::assertSame('l1', $result['items'][0]['lineId']);
+		self::assertSame(max(0, $expected), $result['items'][0]['daysOutstanding']);
+
+	}//end testAgesAgainstTodayWithoutAnAsOfDate()
 }//end class

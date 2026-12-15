@@ -228,4 +228,25 @@ final class GlAccountSuggestionClientTest extends TestCase {
 		self::assertFalse($result['success']);
 
 	}//end testPostCorrectionFailsSoftly()
+
+	/**
+	 * REQ-GAC-005: without docudesk's corrections route the correction is not
+	 * posted, the client logs it and reports docudesk unavailable — never throws.
+	 *
+	 * @return void
+	 */
+	public function testPostCorrectionWithoutTheRouteReportsDocudeskUnavailable(): void {
+		$this->urlGenerator->method('linkToRouteAbsolute')
+			->willThrowException(new \RuntimeException('route not found'));
+		$this->clientService->expects(self::never())->method('newClient');
+		$this->logger->expects(self::once())->method('info')->with(
+			'GlAccountSuggestionClient: docudesk corrections route unavailable — booking history not fed',
+			['exception' => 'route not found']
+		);
+
+		$result = $this->buildClient()->postCorrection(extractionId: 'ext-123', accountCode: '4900', accountLabel: null);
+
+		self::assertSame(['success' => false, 'statusCode' => 0, 'error' => 'docudesk is not available'], $result);
+
+	}//end testPostCorrectionWithoutTheRouteReportsDocudeskUnavailable()
 }//end class

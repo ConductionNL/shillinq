@@ -135,7 +135,6 @@ narrower app-local shape) is left to the implementer per `design.md` §6.2's
 open question; either satisfies this requirement provided the declaration is
 machine-readable and enumerates all 15 families by their `sourceSlug`.
 
-@e2e exclude manifest-declaration presence check, not a browser-visible behaviour — verified by a structural assertion against `src/manifest.json`
 
 #### Scenario: Every dormant family has a manifest-level unimplemented-integration declaration
 
@@ -156,7 +155,6 @@ mechanism by this change. `payrollWebhook#receive` MUST NOT be touched by
 this change; its removal is scoped to the separate `payroll-leaves-to-hrmq`
 change.
 
-@e2e exclude negative/scope-boundary requirement — verified by diff inspection, no new browser behaviour to assert
 
 #### Scenario: The diff touches no adapter interface or webhook receiver file
 

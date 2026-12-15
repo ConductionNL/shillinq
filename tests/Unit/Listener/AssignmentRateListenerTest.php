@@ -292,4 +292,78 @@ final class AssignmentRateListenerTest extends TestCase {
 
 		self::assertSame([], $this->assignmentWrites());
 	}//end testAnotherCardsVersionChangesNothing()
+
+	/**
+	 * A refresher that finds no rate is logged with its reason; an update
+	 * without a stored old version counts as a change.
+	 *
+	 * @return void
+	 */
+	public function testAnUnratedAnswerIsLoggedAndAMissingOldVersionCountsAsChanged(): void {
+		$refresher = $this->createMock(AssignmentRateRefresher::class);
+		$refresher->expects($this->once())->method('refresh')
+			->with($this->callback(static fn (array $a): bool => $a['personId'] === 'user-chris'))
+			->willReturn(['status' => 'unrated', 'reason' => 'no-card']);
+		$resolver = $this->createStub(ListenerSchemaResolver::class);
+		$resolver->method('schemaSlug')->willReturn('ProjectAssignment');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('info')->with(
+			'AssignmentRateListener: assignment has no rate today',
+			$this->callback(static fn (array $ctx): bool => $ctx['reason'] === 'no-card')
+		);
+
+		(new AssignmentRateListener($refresher, $resolver, $logger))
+			->handle(new ObjectUpdatedEvent($this->entity('ProjectAssignment', $this->chris), null));
+	}//end testAnUnratedAnswerIsLoggedAndAMissingOldVersionCountsAsChanged()
+
+	/**
+	 * An event without an object refreshes nothing; a throwing refresher is
+	 * logged and never escapes the listener.
+	 *
+	 * @return void
+	 */
+	public function testAMissingObjectIsIgnoredAndAFailureIsSwallowed(): void {
+		$refresher = $this->createMock(AssignmentRateRefresher::class);
+		$refresher->expects($this->once())->method('refresh')->willThrowException(new \RuntimeException('store down'));
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->once())->method('schemaSlug')->willReturn('ProjectAssignment');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'AssignmentRateListener: assignment rate not refreshed',
+			['exception' => 'store down']
+		);
+		$listener = new AssignmentRateListener($refresher, $resolver, $logger);
+
+		$listener->handle(new ObjectCreatedEvent(null));
+		$listener->handle(new ObjectCreatedEvent($this->entity('ProjectAssignment', $this->chris)));
+	}//end testAMissingObjectIsIgnoredAndAFailureIsSwallowed()
+
+	/**
+	 * A version without an administration or card, and an assignment without
+	 * an id, write nothing even when a rate resolves.
+	 *
+	 * @return void
+	 */
+	public function testIncompleteInputWritesNothing(): void {
+		$register = $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']);
+		$clock = $this->createMock(ITimeFactory::class);
+		$clock->method('getDateTime')->willReturn(new DateTime('2026-11-14T10:00:00Z'));
+		$refresher = new AssignmentRateRefresher(new BillableRateService($this->store, $register, $clock), $this->store, $register, $clock);
+
+		$cardless = array_merge($this->chris, ['id' => 'pa-cardless', 'rateCardId' => '', 'recognisedRate' => 1]);
+		$this->store->saveObject(object: $cardless, options: new ObjectSaveOptions(target: new ObjectFindTarget(schema: 'ProjectAssignment')));
+		$this->store->saved = [];
+
+		self::assertSame(0, $refresher->refreshForVersion(['templateId' => 'RCT-STD']));
+		self::assertSame(0, $refresher->refreshForVersion(['administrationId' => self::ADMIN, 'templateId' => '']));
+
+		$withoutId = array_merge($this->chris, ['recognisedRate' => 1]);
+		unset($withoutId['id']);
+		$answer = $refresher->refresh($withoutId);
+
+		self::assertSame(BillableRateService::STATUS_RATED, $answer['status']);
+		self::assertFalse($answer['written']);
+		self::assertSame([], $this->assignmentWrites());
+		self::assertSame(95, $this->stored()['recognisedRate']);
+	}//end testIncompleteInputWritesNothing()
 }//end class

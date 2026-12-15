@@ -13,7 +13,6 @@ status: done
 
 This specification defines the requirements for bookkeeping r d subsidies mkb in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: subsidy categorisation, audit-pack generation and progress reporting are schema + aggregation behaviour — not browser-testable
 
 ## Requirements
 
@@ -34,6 +33,7 @@ regeling-specific kostencategorieën constraint (REQ-RDS-002)
 MUST apply.
 
 #### Scenario: An EU-Horizon subsidie gets the regeling label
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a new `Subsidie` record
 - **WHEN** it is stored with `subsidieRegeling: 'eu-horizon'`
@@ -58,6 +58,7 @@ allowed `kostencategorie` values (declaratively via JSON Schema
 Per ADR-031, no PHP category validator.
 
 #### Scenario: An invalid category for EU-Horizon is refused
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `Subsidie` with `subsidieRegeling: 'eu-horizon'`
 - **WHEN** a kostenpost with `kostencategorie: 'equipment'` is
@@ -75,6 +76,7 @@ the report in the format required by the subsidie provider
 No PHP report renderer.
 
 #### Scenario: Horizon voortgangsrapportage groups costs per Horizon category
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Horizon subsidie with kostenpost records in every
   Horizon category
@@ -97,6 +99,7 @@ subsidie's kostendossier + relevant external attachments (by
 URI per ADR-022). No PHP audit-pack builder.
 
 #### Scenario: EU-Horizon audit-pack includes timesheet references
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Horizon subsidie with personnel costs + related
   S&O-uren-staten
@@ -115,6 +118,7 @@ this and surface a warning when ≥90% of the max is reached. Per
 ADR-031, declarative — no PHP budget watcher.
 
 #### Scenario: Horizon indirect-25% warning at 90% usage
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Horizon subsidie with €100 000 direct costs and
   €22 500 indirect-25% costs (projected over the remaining

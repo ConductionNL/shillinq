@@ -33,6 +33,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free IFRS 15 revenue arithmetic helper.
  *
@@ -63,7 +65,7 @@ class RevenueRecognitionCalculator {
 	 * @spec openspec/changes/bookkeeping-ifrs15-revenue/tasks.md#task-16
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

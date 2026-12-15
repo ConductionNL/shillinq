@@ -11,7 +11,6 @@ status: done
   pure `UsageRatingCalculator`, and a `usage` billing model on the existing
   `InvoiceGenerationService` pipeline (REQ-UMB-001..004).
 
-@e2e exclude pure backend/billing: meter rating and invoice-line generation are schema + service + pipeline behaviour exercised by PHPUnit (`tests/Unit/Service/UsageRatingCalculatorTest.php`, `tests/Unit/Service/MeteredInvoiceGenerationTest.php`) — not browser-testable.
 
 ## Purpose
 
@@ -35,6 +34,7 @@ and `ratingMethod` (`flat` | `graduated`), plus `unitPriceCents` (flat) or a
 null = unbounded), a `vatRate`, and an optional `glRevenueAccount`.
 
 #### Scenario: UsageRatePlan declares the pricing contract
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 - **GIVEN** `lib/Settings/register.d/usage-metered-billing.json`
 - **WHEN** the `UsageRatePlan` schema is inspected
 - **THEN** `resourceType`, `unit`, `ratingMethod`, `tiers` and `vatRate` are declared, and the seed `objects` include a graduated `api_calls` plan
@@ -49,11 +49,13 @@ all remaining volume. Tiers supplied out of order MUST be normalised ascending
 first.
 
 #### Scenario: Graduated tiers price each slice at its own rate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a plan with tiers `[{upTo:1000,5},{upTo:10000,3},{upTo:null,2}]`
 - **WHEN** a quantity of 12500 is rated
 - **THEN** the cost is `1000x5 + 9000x3 + 2500x2 = 37000` cents
 
 #### Scenario: Flat rating multiplies quantity by unit price
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 - **GIVEN** a plan with `ratingMethod: "flat"` and `unitPriceCents: 5`
 - **WHEN** a quantity of 100 is rated
 - **THEN** the cost is 500 cents
@@ -70,6 +72,7 @@ persistence path every other billing model uses — no separate invoicing code
 path.
 
 #### Scenario: A metered reading rates and lands on a drafted invoice
+@e2e exclude a PHP service call with no screen of its own; asserted by PHPUnit
 - **GIVEN** a 12500-call `MeterReading` linked to the graduated `api_calls` plan
 - **WHEN** `draftInvoice()` is called with `billingModel: "usage"`
 - **THEN** exactly one `BillableInvoiceLine` of `sourceType: "usage"` is persisted with `costAmount` €370.00 and `vatAmount` €77.70, and the `BillableInvoice.netAmount` is €370.00
@@ -81,6 +84,7 @@ invoiced` (with an `invoiceId` set on the `invoiced` state) so a reading is
 never double-billed.
 
 #### Scenario: MeterReading lifecycle is declared
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 - **GIVEN** the `MeterReading` schema
 - **WHEN** its `x-openregister-lifecycle` is inspected
 - **THEN** it declares states `unrated`, `rated` and `invoiced` on the `status` field
@@ -142,7 +146,10 @@ customer's administration. Each line SHALL become a `MeterReading` rated by a fl
 reference and period with the same lines SHALL answer with the invoice already drafted; with
 different lines it SHALL be refused. When no customer or more than one customer carries the
 reference, or a line has no readable quantity or unit price, shillinq SHALL refuse on the event
-with a reason and write nothing.
+with a reason and write nothing. A line with a negative unit price or a negative quantity (a refund) SHALL become a
+credit line on the same invoice, stored as a positive quantity on a flat `UsageRatePlan` at a negative price; when the
+month's lines add up below zero, shillinq SHALL refuse on the event with a reason and write
+nothing.
 
 #### Scenario: A tenant month becomes a draft invoice
 
@@ -151,7 +158,22 @@ with a reason and write nothing.
 - **THEN** shillinq SHALL draft one usage invoice for `cust-9001` in `adm-1` with two lines
 - **AND** the event SHALL be accepted with that invoice's id and number
 
-@e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.
+#### Scenario: A refund is a credit line on the month
+
+- **GIVEN** customer `cust-9001` in administration `adm-1` carries `externalReference` `t-42`
+- **WHEN** dossiq raises the event for `t-42` with a line of 12 at EUR 0.50 and a `case_refund` line of 1 at EUR -1.20
+- **THEN** shillinq SHALL draft one usage invoice with two lines, the refund as a line of EUR -1.20 and its VAT
+- **AND** the invoice net SHALL be EUR 4.80
+
+@e2e exclude A same-process event between two apps has no browser surface; covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and tests/Unit/Service/MeteredInvoiceGenerationTest.php.
+
+#### Scenario: A month below zero
+
+- **WHEN** dossiq raises an event whose lines add up below zero
+- **THEN** the event SHALL be refused naming the total
+- **AND** nothing SHALL be written
+
+@e2e exclude A same-process event between two apps has no browser surface; covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php.
 
 #### Scenario: The same month twice
 
@@ -160,13 +182,9 @@ with a reason and write nothing.
 - **THEN** the event SHALL be accepted with the same invoice and `duplicated: true`
 - **AND** no second invoice SHALL be drafted
 
-@e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.
-
 #### Scenario: No customer carries the tenant
 
 - **GIVEN** no `CustomerMaster` carries `externalReference` `t-77`
 - **WHEN** dossiq raises the event for `t-77`
 - **THEN** the event SHALL be refused naming the reference
 - **AND** nothing SHALL be written
-
-@e2e exclude A same-process event between two apps has no browser surface; the listener and service are covered in tests/Unit/Service/BillablePeriodInvoiceServiceTest.php and the live pass is task 1.5.

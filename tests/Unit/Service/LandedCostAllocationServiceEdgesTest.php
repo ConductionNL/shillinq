@@ -44,6 +44,8 @@ use RuntimeException;
 #[CoversClass(LandedCostAllocationService::class)]
 #[UsesClass(InventoryGlAdjustmentPoster::class)]
 #[UsesClass(GlAdjustmentPosting::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class LandedCostAllocationServiceEdgesTest extends TestCase {
 
 	/**
@@ -267,6 +269,54 @@ final class LandedCostAllocationServiceEdgesTest extends TestCase {
 		self::assertSame('1305', $glLines[1]['object']['accountNumber']);
 
 	}//end testZeroWeightSplitsEvenlyWithDefaultAccounts()
+
+	/**
+	 * A posting date that is not a date is refused before anything is written,
+	 * instead of being stored as text with the period falling back to Q1.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadablePostingDateIsRefused(): void {
+		$os = new InMemoryObjectServiceStub(data: ['StockMove' => [$this->move(id: 'mv-a', itemId: '', quantity: 1.0, unitCost: 5.0)]]);
+		$service = $this->makeService(objectService: $os);
+
+		foreach (['tbd', '2026-02-30'] as $postingDate) {
+			$result = $service->allocate(
+				administrationId: 'adm-1',
+				receiptReference: 'R-9',
+				landedCostCents: 100,
+				postingDate: $postingDate
+			);
+
+			self::assertFalse($result['allocated'], $postingDate);
+			self::assertSame('postingDate must be a date (yyyy-mm-dd)', $result['message']);
+		}
+
+		self::assertSame([], $os->saved);
+
+	}//end testAnUnreadablePostingDateIsRefused()
+
+	/**
+	 * A line dated 'pending' does not become the posting date: the next real
+	 * date (its draftedAt, then another line's) is used instead.
+	 *
+	 * @return void
+	 */
+	public function testALineDateThatIsNotADateIsSkipped(): void {
+		$pending = $this->move(id: 'mv-a', itemId: '', quantity: 1.0, unitCost: 5.0) + ['postedAt' => 'pending', 'draftedAt' => 'tbd'];
+		$dated = $this->move(id: 'mv-b', itemId: '', quantity: 1.0, unitCost: 5.0) + ['postedAt' => 'pending', 'draftedAt' => '2026-08-14T10:00:00+00:00'];
+		$os = new InMemoryObjectServiceStub(data: ['StockMove' => [$pending, $dated]]);
+
+		$result = $this->makeService(objectService: $os)->allocate(
+			administrationId: 'adm-1',
+			receiptReference: 'R-9',
+			landedCostCents: 100
+		);
+
+		self::assertSame('2026-08-14', $result['posting']['transaction']['postingDate']);
+		self::assertSame('2026-Q3', $result['posting']['transaction']['periodId']);
+
+	}//end testALineDateThatIsNotADateIsSkipped()
 
 	/**
 	 * Configured accounts are used verbatim (trimmed), and entity rows from

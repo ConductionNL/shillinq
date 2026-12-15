@@ -284,4 +284,24 @@ final class RevenueRecognitionCalculatorTest extends TestCase {
 		);
 
 	}//end testAllocateRelativeSspOverEveryShape()
+	/**
+	 * A negative cost to date (a credited cost) never makes progress negative.
+	 *
+	 * @return void
+	 */
+	public function testNegativeCostToDateIsZeroPercentComplete(): void {
+		self::assertSame(0.0, $this->calc->percentageComplete(-1000.0, 900000.0));
+
+	}//end testNegativeCostToDateIsZeroPercentComplete()
+
+	/**
+	 * The revised margin is the price less the cost over the price, and zero without a price.
+	 *
+	 * @return void
+	 */
+	public function testRevisedMarginWithoutAPriceIsZero(): void {
+		self::assertSame(0.0, $this->calc->revisedMargin(0.0, 500.0));
+		self::assertSame(0.1, $this->calc->revisedMargin(1000.0, 900.0));
+
+	}//end testRevisedMarginWithoutAPriceIsZero()
 }//end class

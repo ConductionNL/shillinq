@@ -299,4 +299,175 @@ final class AccountantDashboardServiceTest extends TestCase {
 	}//end testAnonymousGetsEmptyDashboard()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	/**
+	 * Build the service over a raw row source per schema, a logger and an
+	 * assistant that may throw.
+	 *
+	 * @param \Closure                 $rows      Schema => raw findAll() answer (or throws).
+	 * @param \Psr\Log\LoggerInterface $logger    The logger.
+	 * @param \Throwable|null          $assistant What analyse() throws, if anything.
+	 *
+	 * @return AccountantDashboardService
+	 */
+	private function buildRawService(\Closure $rows, \Psr\Log\LoggerInterface $logger, ?\Throwable $assistant = null): AccountantDashboardService {
+		$objectService = new class($rows) {
+
+			/**
+			 * Active schema.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Construct the fake.
+			 *
+			 * @param \Closure $rows The row source.
+			 */
+			public function __construct(private \Closure $rows) {
+			}//end __construct()
+
+			/**
+			 * No-op register setter.
+			 *
+			 * @param string $register Ignored.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}//end setRegister()
+
+			/**
+			 * Schema setter.
+			 *
+			 * @param string $schema The schema.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * The raw answer for the active schema.
+			 *
+			 * @param array<string,mixed> $params Ignored.
+			 *
+			 * @return mixed
+			 */
+			public function findAll(array $params = []): mixed {
+				return ($this->rows)($this->schema);
+			}//end findAll()
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('accountant-1');
+		$context->method('buildContext')->willReturn(
+			['administrations' => [['administrationId' => 'adm-1', 'administrationCode' => 'A1', 'name' => 'A', 'role' => 'boekhouder']]]
+		);
+
+		$assistantMock = $this->createMock(PeriodCloseAssistantService::class);
+		if ($assistant !== null) {
+			$assistantMock->method('analyse')->willThrowException($assistant);
+		}
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+
+		return new AccountantDashboardService(
+			container: $container,
+			context: $context,
+			assistant: $assistantMock,
+			appConfig: $appConfig,
+			logger: $logger,
+		);
+
+	}//end buildRawService()
+
+	/**
+	 * A failing close assistant is logged and leaves no open items; a return
+	 * with an unparseable end date has no deadline; entity rows are read
+	 * through jsonSerialize() and unusable rows are dropped.
+	 *
+	 * @return void
+	 */
+	public function testAFailingAssistantAndOddRowsDegradeSoftly(): void {
+		$entity = new class implements \JsonSerializable {
+			/**
+			 * The payload.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function jsonSerialize(): array {
+				return ['periodId' => '2026-Q2', 'state' => 'closing', 'endDate' => '2026-06-30'];
+			}//end jsonSerialize()
+		};
+		$scalarEntity = new class implements \JsonSerializable {
+			/**
+			 * A non-array payload.
+			 *
+			 * @return string
+			 */
+			public function jsonSerialize(): string {
+				return 'not a row';
+			}//end jsonSerialize()
+		};
+		$rows = static fn (string $schema): array => match ($schema) {
+			'FiscalPeriod' => [$entity, $scalarEntity, 'garbage', new \stdClass()],
+			'BtwAangifte' => [['statusCode' => 'draft', 'endDate' => 'not-a-date']],
+			default => [],
+		};
+
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::once())->method('warning')->with(
+			'AccountantDashboardService: close-assistant analysis failed',
+			['administrationId' => 'adm-1', 'exception' => 'assistant down']
+		);
+
+		$card = $this->buildRawService($rows, $logger, new \RuntimeException('assistant down'))->buildDashboard()['administrations'][0];
+
+		self::assertSame(['periodId' => '2026-Q2', 'state' => 'closing', 'endDate' => '2026-06-30'], $card['periodClose']);
+		self::assertSame(0, $card['openItemsCount']);
+		self::assertSame([], $card['attentionItems']);
+		self::assertSame(['statusCode' => 'draft', 'periodEndDate' => 'not-a-date', 'dueDate' => null, 'overdue' => false], $card['vatFiling']);
+
+	}//end testAFailingAssistantAndOddRowsDegradeSoftly()
+
+	/**
+	 * A failing OpenRegister lookup is logged per schema and reads as no
+	 * rows; a non-array answer reads as no rows too.
+	 *
+	 * @return void
+	 */
+	public function testAFailingOrOddLookupReadsAsNoRows(): void {
+		$rows = static function (string $schema): mixed {
+			if ($schema === 'FiscalPeriod') {
+				throw new \RuntimeException('register offline');
+			}
+
+			return 'not a list';
+		};
+
+		$warnings = [];
+		$logger   = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$warnings): void {
+				$warnings[] = [$message, $context['schema'], $context['exception']];
+			}
+		);
+
+		$card = $this->buildRawService($rows, $logger)->buildDashboard()['administrations'][0];
+
+		self::assertNull($card['periodClose']);
+		self::assertNull($card['vatFiling']);
+		self::assertSame(0, $card['missingDocuments']);
+		self::assertSame([['AccountantDashboardService: findAll failed', 'FiscalPeriod', 'register offline']], $warnings);
+
+	}//end testAFailingOrOddLookupReadsAsNoRows()
 }//end class

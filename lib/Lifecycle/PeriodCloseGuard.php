@@ -52,6 +52,7 @@ use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Lifecycle precondition guards for the period-close feature.
@@ -263,7 +264,7 @@ class PeriodCloseGuard {
 			$side = (string)($line['side'] ?? '');
 			$inScope = ($scope === null || isset($scope[(string)($line['transactionId'] ?? '')]) === true);
 			if ($inScope === true && isset($cents[$side]) === true) {
-				$cents[$side] += (int)round(((float)($line['amount'] ?? 0)) * 100);
+				$cents[$side] += Cents::of(amount: ($line['amount'] ?? 0));
 			}
 		}
 

@@ -15,7 +15,6 @@ This specification defines the requirements for dba compliance marker in the Shi
 
 ## Requirements
 
-@e2e exclude unbuilt UI: DBA compliance intake/monitoring pages not yet implemented
 
 
 ### Requirement: REQ-DBA-000: Compliance-modus instelling per ondernemer

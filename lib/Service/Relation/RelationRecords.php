@@ -112,7 +112,7 @@ class RelationRecords {
 			return null;
 		}
 
-		$entity = ObjectIdentifier::findScoped(
+		$entity = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($this->settings->getRegisterSlug())->setSchema($schema),
 			id: $id
 		);

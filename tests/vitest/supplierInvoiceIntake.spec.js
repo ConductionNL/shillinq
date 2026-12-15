@@ -27,7 +27,7 @@ const fragment = JSON.parse(
 	),
 )
 const nl = JSON.parse(
-	fs.readFileSync(path.join(ROOT, 'l10n/nl.json'), 'utf8'),
+	fs.readFileSync(path.join(ROOT, 'l10n/source/nl.json'), 'utf8'),
 ).translations
 const schema = fragment.components.schemas.SupplierInvoice
 const page = (id) => manifest.pages.find((p) => p.id === id)

@@ -33,6 +33,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Lifecycle;
 
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Lifecycle precondition guard for elimination-journal balance.
@@ -133,8 +134,8 @@ class EliminationBalanceGuard {
 				continue;
 			}
 
-			$sums['debit'] += (int)round((float)($line['debitAmount'] ?? 0) * 100);
-			$sums['credit'] += (int)round((float)($line['creditAmount'] ?? 0) * 100);
+			$sums['debit'] += Cents::of(amount: ($line['debitAmount'] ?? 0));
+			$sums['credit'] += Cents::of(amount: ($line['creditAmount'] ?? 0));
 		}
 
 		return $sums;
@@ -156,13 +157,13 @@ class EliminationBalanceGuard {
 	 */
 	private function totalsConsistent(array $journal, array $sums): bool {
 		if (array_key_exists('totalDebit', $journal) === true
-			&& (int)round((float)$journal['totalDebit'] * 100) !== $sums['debit']
+			&& Cents::of(amount: $journal['totalDebit']) !== $sums['debit']
 		) {
 			return false;
 		}
 
 		return array_key_exists('totalCredit', $journal) === false
-			|| (int)round((float)$journal['totalCredit'] * 100) === $sums['credit'];
+			|| Cents::of(amount: $journal['totalCredit']) === $sums['credit'];
 
 	}//end totalsConsistent()
 }//end class

@@ -517,6 +517,24 @@ class ConfirmationTokenServiceTest extends TestCase {
 	}//end testTheRequestIsMailed()
 
 	/**
+	 * The token records the user it is issued for, on whose behalf the
+	 * customer's confirmation runs; without one it is 'system'.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function testTheTokenRecordsItsIssuer(): void {
+		$appointment = ['appointmentId' => 'a-1', 'serviceName' => 'Paspoort'];
+
+		$this->service()->issueAndSend($appointment, ['email' => 'jan@example.org'], 'scheduler');
+		$this->service()->issueAndSend($appointment, ['email' => 'jan@example.org']);
+
+		$this->assertSame(expected: 'scheduler', actual: $this->saves[0][0]['createdBy']);
+		$this->assertSame(expected: 'system', actual: $this->saves[1][0]['createdBy']);
+	}//end testTheTokenRecordsItsIssuer()
+
+	/**
 	 * A stored appointment records the request as sent, or as failed when the
 	 * mail server refused it (REQ-BCF-013).
 	 *
@@ -616,4 +634,40 @@ class ConfirmationTokenServiceTest extends TestCase {
 		$this->assertSame('bob', $this->saves[1][0]['createdBy']);
 		$this->assertSame(['tokenId' => $this->saves[1][0]['tokenId'], 'sent' => false], $result);
 	}//end testResendRevokesThenIssues()
+	/**
+	 * A plain object row is read through its public fields; a scalar row reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testPlainAndScalarRowsAreRead(): void {
+		$this->found = [(object)['tokenId' => 'tok-plain']];
+		$this->assertSame(['tokenId' => 'tok-plain'], $this->service()->findActiveTokenForAppointment(appointmentId: 'a-1'));
+
+		$this->found = [42];
+		$this->assertSame([], $this->service()->findActiveTokenForAppointment(appointmentId: 'a-1'));
+	}//end testPlainAndScalarRowsAreRead()
+
+	/**
+	 * When the appointment cannot be updated the send still counts and the
+	 * failed write is logged.
+	 *
+	 * @return void
+	 */
+	public function testAFailedSendRecordIsLogged(): void {
+		$this->storeFails = true;
+		$errors = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$errors): void {
+				$errors[] = [$message, $context['appointmentId'] ?? null, $context['exception']];
+			}
+		);
+
+		$result = $this->service()->issueAndSend(['id' => 'uuid-a-1', 'appointmentId' => 'a-1'], ['email' => 'jan@example.org']);
+
+		$this->assertTrue($result['sent']);
+		$this->assertSame(
+			['ConfirmationTokenService: the send could not be recorded on the appointment', 'a-1', 'store down'],
+			end($errors)
+		);
+	}//end testAFailedSendRecordIsLogged()
 }//end class

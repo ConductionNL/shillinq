@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure calculator for the straight-line kapitaallasten schedule.
  *
@@ -62,7 +64,7 @@ class KapitaallastenCalculator {
 			return [];
 		}
 
-		$grossCents = (int)round($gross * 100);
+		$grossCents = Cents::of(amount: $gross);
 		$perYearCents = intdiv($grossCents, $depreciationTerm);
 		$remainder = ($grossCents - ($perYearCents * $depreciationTerm));
 

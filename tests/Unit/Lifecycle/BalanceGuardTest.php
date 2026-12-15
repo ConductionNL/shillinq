@@ -207,6 +207,65 @@ class BalanceGuardTest extends TestCase {
 	}//end testEmptyLinesIsBalanced()
 
 	/**
+	 * An empty register setting reads as shillinq, and a row of no usable
+	 * shape counts as nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRegisterReadsAsShillinqAndOddRowsCountNothing(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$stub = $this->buildObjectServiceStub(
+			lines: [
+				['transactionId' => 'txn-1', 'side' => 'debit', 'amount' => 10.00],
+				'garbage',
+				['transactionId' => 'txn-1', 'side' => 'credit', 'amount' => 10.00],
+			]
+		);
+		$registers = [];
+		$recording = new class($stub, $registers) {
+			/**
+			 * @param object             $inner     The stub.
+			 * @param array<int, string> $registers The registers scoped to.
+			 */
+			public function __construct(private readonly object $inner, private array &$registers) {
+			}
+
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return object
+			 */
+			public function setRegister(string $register): object {
+				$this->registers[] = $register;
+				return $this->inner->setRegister($register);
+			}
+		};
+		$this->container->method('get')->willReturn($recording);
+		$guard = new BalanceGuard(container: $this->container, appConfig: $appConfig, logger: $this->logger);
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($guard->isBalanced(transactionId: 'txn-1'));
+		self::assertSame(['shillinq'], $registers);
+
+	}//end testAnEmptyRegisterReadsAsShillinqAndOddRowsCountNothing()
+
+	/**
+	 * An AP invoice adds up only with lines that all carry a numeric amount.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceNeedsLinesWithNumericAmounts(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->isInvoiceBalanced(['totalAmount' => 0]));
+		self::assertFalse($this->guard->isInvoiceBalanced(['lines' => [], 'totalAmount' => 0]));
+		self::assertFalse($this->guard->isInvoiceBalanced(['lines' => [['amount' => 'ten']], 'totalAmount' => 10]));
+		self::assertTrue($this->guard->isInvoiceBalanced(['lines' => [['amount' => 100], ['amount' => '21.50']], 'taxAmount' => 25.52, 'totalAmount' => 147.02]));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testAnInvoiceNeedsLinesWithNumericAmounts()
+
+	/**
 	 * Build an anonymous ObjectService stub that returns the given lines from findAll().
 	 *
 	 * @param array<mixed> $lines GL line records to return.

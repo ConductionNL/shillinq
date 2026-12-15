@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping fixed assets depreci
 
 ## Requirements
 
-@e2e exclude unbuilt UI: fixed assets index page not yet implemented
 
 ### REQ-FA-001: Fixed assets SHALL be declared as `FixedAsset` + `DepreciationSchedule` registers, not duplicates of GL
 

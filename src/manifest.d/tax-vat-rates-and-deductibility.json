@@ -236,7 +236,6 @@
             ]
           }
         ],
-        "aggregation": "accountBalance",
         "auditTrail": true,
         "schema": "Account",
         "widgets": [

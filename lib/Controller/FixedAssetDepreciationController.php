@@ -38,6 +38,7 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IRequest;
 use Throwable;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Missed depreciation of one asset.
@@ -177,7 +178,7 @@ class FixedAssetDepreciationController extends Controller {
 		$total = 0;
 		$out = [];
 		foreach ($rows as $row) {
-			$total += (int)round($row['amount'] * 100);
+			$total += Cents::of(amount: $row['amount']);
 			$out[] = ['period' => $row['period'], 'amount' => $row['amount']];
 		}
 

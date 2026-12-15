@@ -64,12 +64,13 @@ final class PaymentRunSubmissionControllerTest extends TestCase {
 	 *
 	 * @param string|null $uid    The signed-in user, null when signed out.
 	 * @param bool        $access Whether the caller may act for the run's administration.
+	 * @param string      $source The sourceSlug parameter the caller sends.
 	 *
 	 * @return PaymentRunSubmissionController
 	 */
-	private function controller(?string $uid='dave', bool $access=true): PaymentRunSubmissionController {
+	private function controller(?string $uid='dave', bool $access=true, string $source='bank-live'): PaymentRunSubmissionController {
 		$request = $this->createMock(originalClassName: IRequest::class);
-		$request->method('getParam')->willReturnMap([['sourceSlug', '', 'bank-live']]);
+		$request->method('getParam')->willReturnMap([['sourceSlug', '', $source]]);
 		$context = $this->createMock(originalClassName: AdministrationContextServiceInterface::class);
 		$context->method('currentUserId')->willReturn($uid);
 		$context->method('canAccess')->willReturn($access);
@@ -141,4 +142,19 @@ final class PaymentRunSubmissionControllerTest extends TestCase {
 
 		$this->assertSame(expected: Http::STATUS_INTERNAL_SERVER_ERROR, actual: $this->controller()->submit(id: 'r1')->getStatus());
 	}//end testAnUnexpectedFailureIsA500()
+	/**
+	 * Without a named source (or only whitespace) the run goes to integriq's enabled source.
+	 *
+	 * @return void
+	 */
+	public function testWithoutANamedSourceTheEnabledOneIsUsed(): void {
+		$run = ['id' => 'r1', 'administrationId' => 'adm-1'];
+		$this->submissions->method('find')->willReturn($run);
+		$this->submissions->expects($this->once())->method('submit')->with($run, 'dave', null)
+			->willReturn(['providerSubmission' => ['providerBatchId' => 'B-2'], 'lifecycleState' => 'exported']);
+
+		$response = $this->controller(source: '  ')->submit(id: 'r1');
+
+		$this->assertSame(expected: Http::STATUS_OK, actual: $response->getStatus());
+	}//end testWithoutANamedSourceTheEnabledOneIsUsed()
 }//end class

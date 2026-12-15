@@ -179,4 +179,33 @@ final class LinkedObjectsLockListenerTest extends TestCase {
 			$this->errors('ARInvoice', $issued, ['lifecycleState' => 'issued', 'linkedObjects' => [['id' => 'c-1']]])
 		);
 	}//end testAMalformedListIsRefusedBeforeTheStateIsRead()
-}//end class
+
+	/**
+	 * Any event other than the pre-save update is ignored without resolving a schema.
+	 *
+	 * @return void
+	 */
+	public function testAnotherEventIsIgnored(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects($this->never())->method('matchesSchema');
+
+		(new LinkedObjectsLockListener($resolver))->handle(new \OCP\EventDispatcher\Event());
+
+		self::assertTrue(true);
+	}//end testAnotherEventIsIgnored()
+
+	/**
+	 * A create (no stored object) leaves the event without errors.
+	 *
+	 * @return void
+	 */
+	public function testACreateWithoutAStoredObjectIsLeftAlone(): void {
+		$after = new ObjectEntity();
+		$after->setObject(['lifecycleState' => 'issued', 'linkedObjects' => [self::CASE_1, self::CASE_2]]);
+		$event = new ObjectUpdatingEvent($after, null);
+
+		(new LinkedObjectsLockListener($this->resolver('ARInvoice')))->handle($event);
+
+		self::assertSame([], $event->getErrors());
+	}//end testACreateWithoutAStoredObjectIsLeftAlone()
+}

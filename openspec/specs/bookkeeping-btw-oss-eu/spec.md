@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping btw oss eu in the Sh
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: BTW OSS EU filing — not browser-testable
 
 
 ### REQ-OSS-001: Destination-country VAT rate resolution at invoice creation
@@ -133,6 +132,7 @@ B2B intra-community supplies MUST NOT enter the OSS pipeline; they MUST continue
 Every OSS invoice line MUST preserve a complete audit trail of the rate that was applied, even after the TEDB table is updated.
 
 #### Scenario: Historic rate survives TEDB rate change
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** an invoice posted on 2026-06-15 with `appliedVatRate: 19.00` and `tedbRateVersion` pointing to EuVatRate row id 412
 - **WHEN** Germany later changes its standard rate to 20% and the TEDB refresh creates row id 538 covering 2027-01-01 onwards
@@ -229,6 +229,7 @@ The `OssReturn` lifecycle MUST enforce valid state transitions and preserve audi
 - **THEN** the state MUST transition to `submitted` and the system MUST record the submission timestamp and the Belastingdienst kenmerk.
 
 #### Scenario: Rejected return allows correction
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** an OssReturn in state `submitted`
 - **WHEN** the Belastingdienst rejects it
@@ -251,6 +252,7 @@ Every OSS-eligible invoice MUST have its `ossContext` populated with all require
 - **THEN** `ossContext.destinationCountry` MUST be "FR", `ossContext.appliedVatRate` MUST be the French standard rate (20%), and `ossContext.ossReportingPeriod` MUST be "2026-Q2".
 
 #### Scenario: ossContext unaffected by TEDB refresh
+@e2e exclude depends on an external system (tax authority, rate feed, gateway or portal) the browser rig cannot run
 
 - **GIVEN** an invoice with `ossContext.appliedVatRate` set
 - **WHEN** the TEDB is refreshed and the rate changes

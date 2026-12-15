@@ -103,4 +103,25 @@ final class RuleAuditServiceTest extends TestCase {
 		self::assertSame($golden, json_encode($actual, (JSON_PRETTY_PRINT | JSON_PRESERVE_ZERO_FRACTION)) . "\n");
 
 	}//end testAuditMatchesTheGolden()
+	/**
+	 * A failing line query is skipped silently: the transaction is still
+	 * checked, once per line key, without lines.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLineQueryIsSkipped(): void {
+		$this->events = [];
+		$plain = $this->service([])->audit();
+		$this->events = [];
+		$report = $this->service(['GLLine'])->audit();
+
+		$lineQueries = array_values(array_filter($this->events, static fn (array $event): bool => $event[0] === 'find' && $event[1] === 'GLLine'));
+		$warnings = array_values(array_filter($this->events, static fn (array $event): bool => $event[0] === 'warning'));
+
+		self::assertSame($plain['types']['GLTransaction']['checked'], $report['types']['GLTransaction']['checked']);
+		self::assertGreaterThan(0, $report['types']['GLTransaction']['checked']);
+		self::assertNotSame([], $lineQueries);
+		self::assertSame([], $warnings);
+
+	}//end testAFailingLineQueryIsSkipped()
 }//end class

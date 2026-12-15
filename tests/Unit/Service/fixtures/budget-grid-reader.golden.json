@@ -78,7 +78,12 @@
                 "grand": 4,
                 "orphan": 5,
                 "g-empty-parent": 6,
-                "same": 7
+                "same": 7,
+                "B": 0,
+                "A": 1,
+                "A2": 2,
+                "A1": 3,
+                "A11": 4
             },
             "childrenByIndex": {
                 "1": [
@@ -386,7 +391,12 @@
                 "grand": 4,
                 "orphan": 5,
                 "g-empty-parent": 6,
-                "same": 7
+                "same": 7,
+                "B": 0,
+                "A": 1,
+                "A2": 2,
+                "A1": 3,
+                "A11": 4
             },
             "childrenByIndex": {
                 "1": [
@@ -834,7 +844,12 @@
             "grand": 4,
             "orphan": 5,
             "g-empty-parent": 6,
-            "same": 7
+            "same": 7,
+            "B": 0,
+            "A": 1,
+            "A2": 2,
+            "A1": 3,
+            "A11": 4
         },
         "childrenByIndex": {
             "1": [

@@ -38,6 +38,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Evaluates objects against applicable machine-checkable rules.
  *
@@ -563,7 +565,7 @@ final class RuleEngine {
 	 * @return bool True when equal at cent precision (avoids float-equality issues).
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return (int)round($a * 100) === (int)round($b * 100);
+		return Cents::of(amount: $a) === Cents::of(amount: $b);
 	}//end centsEqual()
 
 	/**
@@ -597,7 +599,7 @@ final class RuleEngine {
 			}
 
 			$hasAccount = trim((string)($line['accountNumber'] ?? '')) !== '';
-			$nonZero = ((int)round(((float)($line['amount'] ?? 0)) * 100)) !== 0;
+			$nonZero = (Cents::of(amount: ($line['amount'] ?? 0))) !== 0;
 			$sided = in_array(($line['side'] ?? ''), ['debit', 'credit'], true);
 			if ($hasAccount === false || $nonZero === false || $sided === false) {
 				return false;

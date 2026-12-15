@@ -51,7 +51,11 @@ use OCP\Mail\IMessage;
 use OutOfBoundsException;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
+use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
+use OCA\OpenRegister\Contract\ObjectEntityInterface;
+use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
+use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use RuntimeException;
 
 /**
@@ -90,6 +94,34 @@ class InvoiceSendingServiceTest extends TestCase {
 	 * @var array<int,string>
 	 */
 	private array $published = [];
+
+	/**
+	 * The PDF generator the next service mails with; null for the real one.
+	 *
+	 * @var InvoicePdfGenerator|null
+	 */
+	private ?InvoicePdfGenerator $pdfOverride = null;
+
+	/**
+	 * The register slug the next service is configured with.
+	 *
+	 * @var string
+	 */
+	private string $registerSlug = 'shillinq';
+
+	/**
+	 * The store of the last service built.
+	 *
+	 * @var FlakyInvoiceStore
+	 */
+	private FlakyInvoiceStore $store;
+
+	/**
+	 * The logger of the last service built.
+	 *
+	 * @var LoggerInterface&MockObject
+	 */
+	private LoggerInterface $logger;
 
 	protected function setUp(): void {
 		$this->mailer = $this->createMock(IMailer::class);
@@ -397,17 +429,19 @@ class InvoiceSendingServiceTest extends TestCase {
 	 */
 	private function service(array $customer, array $invoice = [], array $accessible = ['adm-1'], ?string $participant = null, ?PayLinkService $payLinks = null): InvoiceSendingService {
 		$this->saved = [];
-		$store = new InMemoryObjectServiceStub(
+		$store = new FlakyInvoiceStore(
 			data: [
 				'ARInvoice' => [array_merge(self::invoice(), $invoice)],
 				'CustomerMaster' => [array_merge(['id' => 'cus-1', 'customerId' => 'C-001', 'administrationId' => 'adm-1', 'legalName' => 'Bakkerij De Korenaar B.V.'], $customer)],
 			],
 			saveSink: $this->saved
 		);
+		$this->store = $store;
+		$this->logger = $this->createMock(LoggerInterface::class);
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('canAccess')->willReturnCallback(static fn (string $id): bool => in_array($id, $accessible, true));
 		$appConfig = $this->createMock(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($this->registerSlug);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(static fn (string $text, array $parameters = []): string => vsprintf($text, $parameters));
 		$time = $this->createMock(ITimeFactory::class);
@@ -421,7 +455,7 @@ class InvoiceSendingServiceTest extends TestCase {
 			administrationContext: $context,
 			appConfig: $appConfig,
 			mailer: $this->mailer,
-			pdfGenerator: new InvoicePdfGenerator(),
+			pdfGenerator: ($this->pdfOverride ?? new InvoicePdfGenerator()),
 			ublMapper: new ArInvoiceUblMapper(),
 			einvoice: new EInvoiceService(
 				appConfig: $appConfig,
@@ -436,7 +470,7 @@ class InvoiceSendingServiceTest extends TestCase {
 			),
 			l10n: $l10n,
 			time: $time,
-			logger: new NullLogger(),
+			logger: $this->logger,
 			payLinks: $payLinks,
 		);
 	}//end service()
@@ -537,4 +571,200 @@ class InvoiceSendingServiceTest extends TestCase {
 		$this->assertNotSame([], $this->saved, 'the invoice was saved');
 		return end($this->saved)['object'];
 	}//end lastSaved()
+
+	/**
+	 * An unattended send without an administration finds nothing.
+	 *
+	 * @return void
+	 */
+	public function testAnUnattendedSendWithoutAnAdministrationIsNotFound(): void {
+		$service = $this->service(customer: ['email' => 'a@b.example']);
+		$this->mailer->expects($this->never())->method('send');
+
+		$this->expectException(OutOfBoundsException::class);
+		$this->expectExceptionMessage('ARInvoice not found');
+		$service->sendUnattended(administrationId: '', invoiceId: 'inv-1');
+	}//end testAnUnattendedSendWithoutAnAdministrationIsNotFound()
+
+	/**
+	 * A PDF that cannot be made is logged and the send fails without a mail.
+	 *
+	 * @return void
+	 */
+	public function testAPdfThatCannotBeMadeFailsTheSend(): void {
+		$pdf = $this->createMock(InvoicePdfGenerator::class);
+		$pdf->method('generateHybridPdf')->willThrowException(new RuntimeException('no fonts'));
+		$this->pdfOverride = $pdf;
+		$service = $this->service(customer: ['email' => 'info@dekorenaar.example']);
+		$this->mailer->expects($this->never())->method('send');
+		$this->logger->expects($this->once())->method('warning')->with(
+			'Shillinq: invoice PDF not made',
+			['invoiceNumber' => '2026-0412', 'exception' => 'no fonts']
+		);
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_FAILED, $outcome['status']);
+		$this->assertSame('The invoice PDF could not be made.', $outcome['error']);
+		$this->assertSame('The invoice PDF could not be made.', $this->lastSaved()['sending']['lastError']);
+	}//end testAPdfThatCannotBeMadeFailsTheSend()
+
+	/**
+	 * A PDF over 10 MB is not mailed.
+	 *
+	 * @return void
+	 */
+	public function testAPdfOverTenMegabytesIsNotMailed(): void {
+		$pdf = $this->createMock(InvoicePdfGenerator::class);
+		$pdf->method('generateHybridPdf')->willReturn(['pdf' => str_repeat('x', (InvoiceSendingService::MAX_ATTACHMENT_BYTES + 1))]);
+		$this->pdfOverride = $pdf;
+		$service = $this->service(customer: ['email' => 'info@dekorenaar.example']);
+		$this->mailer->expects($this->never())->method('send');
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_FAILED, $outcome['status']);
+		$this->assertSame('The invoice PDF is larger than 10 MB and is not mailed.', $outcome['error']);
+	}//end testAPdfOverTenMegabytesIsNotMailed()
+
+	/**
+	 * A send whose record cannot be saved is logged, and the answer still
+	 * tells the user it was sent; an empty register setting reads as shillinq.
+	 *
+	 * @return void
+	 */
+	public function testAnUnsavedRecordIsLoggedAndTheSendStillReported(): void {
+		$this->registerSlug = '';
+		$service = $this->service(customer: ['email' => 'info@dekorenaar.example']);
+		$this->store->failSave = true;
+		$this->logger->expects($this->once())->method('error')->with(
+			'Shillinq: invoice send not recorded',
+			['invoiceNumber' => '2026-0412', 'exception' => 'disk full']
+		);
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_SENT, $outcome['status']);
+		$this->assertTrue($this->mailed['sent']);
+		$this->assertSame(['shillinq'], array_values(array_unique($this->store->registers)));
+	}//end testAnUnsavedRecordIsLoggedAndTheSendStillReported()
+
+	/**
+	 * An invoice without a customer, or whose customer lookup throws, has no
+	 * address to mail to.
+	 *
+	 * @return void
+	 */
+	public function testWithoutAReadableCustomerThereIsNoAddress(): void {
+		foreach ([['customerId' => ''], []] as $override) {
+			$service = $this->service(customer: ['email' => 'info@dekorenaar.example'], invoice: $override);
+			if ($override === []) {
+				$this->store->failSchemas = ['CustomerMaster'];
+			}
+
+			$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+			$this->assertSame(InvoiceSendingService::STATUS_FAILED, $outcome['status']);
+			$this->assertSame('The customer has no email address to send the invoice to.', $outcome['error']);
+		}
+	}//end testWithoutAReadableCustomerThereIsNoAddress()
+
+	/**
+	 * A Peppol send the e-invoice service refuses (it sends issued invoices
+	 * only, not overdue ones) fails with its reason.
+	 *
+	 * @return void
+	 */
+	public function testARefusedPeppolSendFailsWithItsReason(): void {
+		$service = $this->service(customer: ['deliveryMethod' => 'peppol', 'email' => 'a@b.example'], invoice: ['lifecycleState' => 'overdue'], participant: '0106:12340001');
+		$this->mailer->expects($this->never())->method('send');
+
+		$outcome = $service->send(administrationId: 'adm-1', invoiceId: 'inv-1');
+
+		$this->assertSame(InvoiceSendingService::STATUS_FAILED, $outcome['status']);
+		$this->assertSame('ARInvoice must be in lifecycleState "issued" to send an e-invoice', $outcome['error']);
+		$this->assertSame($outcome['error'], $this->lastSaved()['sending']['lastError']);
+	}//end testARefusedPeppolSendFailsWithItsReason()
+}//end class
+
+/**
+ * In-memory store that can refuse saves and lookups of given ids, and
+ * records the registers it was scoped to.
+ */
+class FlakyInvoiceStore extends InMemoryObjectServiceStub {
+
+	/**
+	 * Whether saveObject() throws.
+	 *
+	 * @var bool
+	 */
+	public bool $failSave = false;
+
+	/**
+	 * Schemas whose scoping throws.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $failSchemas = [];
+
+	/**
+	 * Registers scoped to, in order.
+	 *
+	 * @var array<int, string>
+	 */
+	public array $registers = [];
+
+	/**
+	 * Scope to a register, recording it.
+	 *
+	 * @param string|int $register The register.
+	 *
+	 * @return static
+	 */
+	public function setRegister(string|int $register): static {
+		$this->registers[] = (string)$register;
+		return parent::setRegister($register);
+	}//end setRegister()
+
+	/**
+	 * Scope to a schema, or refuse a listed one.
+	 *
+	 * @param string|int $schema The schema.
+	 *
+	 * @return static
+	 *
+	 * @throws RuntimeException For a listed schema.
+	 */
+	public function setSchema(string|int $schema): static {
+		if (in_array((string)$schema, $this->failSchemas, true) === true) {
+			throw new RuntimeException('lookup refused');
+		}
+
+		return parent::setSchema($schema);
+	}//end setSchema()
+
+	/**
+	 * Save, or refuse.
+	 *
+	 * @param array<string, mixed>                          $object        The row.
+	 * @param ObjectSaveOptions|PublishedObjectSaveOptions $options       The options.
+	 * @param bool                                          $_rbac         Unused.
+	 * @param bool                                          $_multitenancy Unused.
+	 *
+	 * @return ObjectEntityInterface
+	 *
+	 * @throws RuntimeException When configured to fail.
+	 */
+	public function saveObject(
+		array $object,
+		ObjectSaveOptions|PublishedObjectSaveOptions $options = new ObjectSaveOptions(),
+		bool $_rbac = true,
+		bool $_multitenancy = true
+	): ObjectEntityInterface {
+		if ($this->failSave === true) {
+			throw new RuntimeException('disk full');
+		}
+
+		return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+	}//end saveObject()
 }//end class

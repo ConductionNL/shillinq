@@ -117,6 +117,17 @@ final class VatTariffResolverTest extends TestCase {
 		$this->resolver()->rateFor(code: 'BTW6', date: '2026-10-05');
 	}//end testAnUnknownCodeIsRefusedWithoutAFallbackRate()
 
+	public function testAnUnreadableDocumentDateIsRefusedBeforeTheRegisterIsRead(): void {
+		try {
+			$this->resolver(reads: 0)->rateFor(code: 'high', date: ' 5 oktober 2026 ');
+			$this->fail('an unreadable date was resolved');
+		} catch (VatTariffRefusedException $e) {
+			$this->assertSame('', $e->tariffCode);
+			$this->assertSame('5 oktober 2026', $e->date);
+			$this->assertSame('unknown', $e->why);
+		}
+	}//end testAnUnreadableDocumentDateIsRefusedBeforeTheRegisterIsRead()
+
 	public function testTheRegisterIsReadOncePerResolver(): void {
 		$resolver = $this->resolver(reads: 1);
 		$resolver->rateFor(code: 'high', date: '2026-10-05');

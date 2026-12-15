@@ -129,6 +129,9 @@ final class PublicSectorIpsasGasbChecksBehaviourTest extends TestCase {
 			'budgetary comparison one column' => ['gasb-103-budgetary-comparison-rsi', $g + ['budgetaryComparison' => ['varianceColumns' => ['a'], 'presentedAsRsi' => true, 'significantVarianceNote' => 'x']], false],
 			'budgetary comparison no note' => ['gasb-103-budgetary-comparison-rsi', $g + ['budgetaryComparison' => ['varianceColumns' => ['a', 'b'], 'presentedAsRsi' => true]], false],
 			'budgetary comparison missing' => ['gasb-103-budgetary-comparison-rsi', $g, false],
+			// GASB 34 — government-wide statements.
+			'govwide economic resources' => ['gasb-34-govwide-economic-resources', $g + ['govWideMeasurementFocus' => 'economicResources', 'govWideBasis' => 'Accrual', 'govWideColumns' => ['Governmental ', 'businessType']], true],
+			'govwide without business column' => ['gasb-34-govwide-economic-resources', $g + ['govWideMeasurementFocus' => 'economicResources', 'govWideBasis' => 'accrual', 'govWideColumns' => ['governmental', ['businessType']]], false],
 		];
 
 	}//end cases()

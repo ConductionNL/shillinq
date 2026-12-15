@@ -66,7 +66,6 @@ When the lines give more than one outcome, the match MUST take the first status 
 - THEN the match_status MUST be "exception_date"
 - AND the divergence details MUST record expected 2026-06-01, actual 2026-06-08 and a date_delta of 7
 - AND the match MUST route to the exception workflow
-- @e2e exclude backend matching engine, covered by PHPUnit
 
 #### Scenario: An early delivery beyond the tolerance is an exception (REQ-TWM-003-02)
 
@@ -75,7 +74,6 @@ When the lines give more than one outcome, the match MUST take the first status 
 - AND the matched goods receipt has received_at 2026-06-02
 - WHEN the matching engine evaluates the invoice
 - THEN the match_status MUST be "exception_date" with a date_delta of -8
-- @e2e exclude backend matching engine, covered by PHPUnit
 
 #### Scenario: A delivery within the tolerance keeps its status (REQ-TWM-003-03)
 
@@ -85,7 +83,6 @@ When the lines give more than one outcome, the match MUST take the first status 
 - AND price and quantity match exactly
 - WHEN the matching engine evaluates the invoice
 - THEN the match_status MUST be "auto_approved"
-- @e2e exclude backend matching engine, covered by PHPUnit
 
 #### Scenario: A line without an expected date is not date checked (REQ-TWM-003-04)
 
@@ -94,7 +91,6 @@ When the lines give more than one outcome, the match MUST take the first status 
 - WHEN the matching engine evaluates the invoice
 - THEN the match_status MUST be the one price and quantity give
 - AND the divergence details MUST hold no deliveryDate entry
-- @e2e exclude backend matching engine, covered by PHPUnit
 
 #### Scenario: The order's date applies when the line has none (REQ-TWM-003-05)
 
@@ -103,7 +99,6 @@ When the lines give more than one outcome, the match MUST take the first status 
 - AND the matched goods receipt has received_at 2026-06-08
 - WHEN the matching engine evaluates the invoice
 - THEN the match_status MUST be "exception_date"
-- @e2e exclude backend matching engine, covered by PHPUnit
 
 #### Scenario: A price breach outranks a date breach (REQ-TWM-003-06)
 
@@ -112,4 +107,3 @@ When the lines give more than one outcome, the match MUST take the first status 
 - WHEN the matching engine evaluates the invoice
 - THEN the match_status MUST be "exception_price"
 - AND the divergence details MUST still record the date breach
-- @e2e exclude backend matching engine, covered by PHPUnit

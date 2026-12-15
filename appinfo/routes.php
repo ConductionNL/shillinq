@@ -186,6 +186,11 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Records whose retention period has ended (ledger-retention-due-records, REQ-RET-015).
             // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
             ['name' => 'retentionDue#index', 'url' => '/api/retention/due', 'verb' => 'GET'],
+            // Rekenkamer audit pack steekproef (REQ-REK-002): a reproducible sample of posted GL transactions.
+            // #[NoAdminRequired] with a per-administration canAccess() guard in the controller (ADR-005).
+            ['name' => 'transactionSample#index', 'url' => '/api/audit/sample', 'verb' => 'GET'],
+            // Rekenkamer audit pack ledenraadpleging export (REQ-REK-003): a period's posted transactions, personal details redacted.
+            ['name' => 'councilExport#index', 'url' => '/api/audit/council-export', 'verb' => 'GET'],
 
         // OSS (One-Stop-Shop, Tier 2): destination-country rate resolution + quarterly return generation.
             ['name' => 'oss#resolveRate', 'url' => '/api/oss/rate', 'verb' => 'GET'],
@@ -306,13 +311,10 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'confirmationApi#confirm', 'url' => '/api/v1/appointments/{appointmentId}/confirm', 'verb' => 'PATCH'],
             ['name' => 'confirmationApi#resend', 'url' => '/api/v1/appointments/{appointmentId}/resend-confirmation', 'verb' => 'POST'],
 
-        // Booking notification triggers + admin monitor (bookings-notification-triggers,
-        // issue #115). Static admin segments precede the booking-scoped routes so the
-        // /api/admin/* prefix matches first under Symfony.
-            ['name' => 'notification#adminMonitor', 'url' => '/api/admin/notification-monitor', 'verb' => 'GET'],
-            ['name' => 'notification#adminDisableAll', 'url' => '/api/admin/notification-monitor/disable-all', 'verb' => 'POST'],
-            ['name' => 'notification#listForBooking', 'url' => '/api/bookings/{id}/notification-triggers', 'verb' => 'GET'],
-            ['name' => 'notification#updateForBooking', 'url' => '/api/bookings/{id}/notification-triggers', 'verb' => 'PATCH'],
+        // No notification#* routes: the four URLs of the booking notification
+        // triggers and admin monitor are served by bookingNotification#* above.
+        // A second declaration of the same verb and URL is never dispatched
+        // (the router takes the first match); RouteShadowingTest refuses one.
 
         // Booking detail (bookings-pipelinq-customer-bridge-05). Hydrates the
         // Appointment record with the linked pipelinq Contact profile +
@@ -797,15 +799,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'wbsoAccountApi#update', 'url' => '/api/v1/accounts/{accountNumber}', 'verb' => 'PUT'],
 
             ['name' => 'wbsoTransactionApi#index', 'url' => '/api/v1/transactions', 'verb' => 'GET'],
-            ['name' => 'wbsoTransactionApi#create', 'url' => '/api/v1/transactions', 'verb' => 'POST'],
-            ['name' => 'wbsoTransactionApi#post', 'url' => '/api/v1/transactions/{id}/post', 'verb' => 'POST'],
-            ['name' => 'wbsoTransactionApi#reverse', 'url' => '/api/v1/transactions/{id}/reverse', 'verb' => 'POST'],
             ['name' => 'wbsoTransactionApi#show', 'url' => '/api/v1/transactions/{id}', 'verb' => 'GET'],
 
             ['name' => 'wbsoDocumentApi#index', 'url' => '/api/v1/documents', 'verb' => 'GET'],
-            ['name' => 'wbsoDocumentApi#create', 'url' => '/api/v1/documents', 'verb' => 'POST'],
-            ['name' => 'wbsoDocumentApi#file', 'url' => '/api/v1/documents/{id}/file', 'verb' => 'POST'],
-            ['name' => 'wbsoDocumentApi#archive', 'url' => '/api/v1/documents/{id}/archive', 'verb' => 'POST'],
             ['name' => 'wbsoDocumentApi#show', 'url' => '/api/v1/documents/{id}', 'verb' => 'GET'],
 
             // WBSO realisatie summary endpoint (REQ-WBSO-010) — read-only per-beschikking
@@ -824,7 +820,7 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             ['name' => 'dBA#setTussenkomstMode', 'url' => '/api/dba/tussenkomst', 'verb' => 'POST'],
             ['name' => 'dBA#evidenceConsent', 'url' => '/api/dba/evidence/consent', 'verb' => 'POST'],
             ['name' => 'dBA#inhuurIntake', 'url' => '/api/dba/inhuur-intake', 'verb' => 'POST'],
-            ['name' => 'dBA#auditReport', 'url' => '/api/dba/audit-report/{opdrachtId}', 'verb' => 'GET'],
+            ['name' => 'dBA#auditReport', 'url' => '/api/dba/audit-report/{assignmentId}', 'verb' => 'GET'],
 
             // Supplier invoice import modal (shillinq-bill-import-modal,
             // REQ-BIM-001 / REQ-BIM-004). Accepts a multipart `file` upload
@@ -938,6 +934,11 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // retyping a tariff out of a verordening.
             ['name' => 'paymentRequestAction#raiseLeges', 'url' => '/api/payment-requests/leges', 'verb' => 'POST'],
 
+            // The `payment` step of an intake journey for provider shillinq
+            // (leges-at-intake 2.2, ADR-085 Decision 8): read the subject as the
+            // caller, raise or reuse its leges request, answer the outcome.
+            ['name' => 'journeyPaymentStep#evaluate', 'url' => '/api/journey/payment-step', 'verb' => 'POST'],
+
             // School contributions raised in bulk (extracurricular-fee-to-shillinq,
             // REQ-SCON-001). One chargeable in another app (a learniq fee item, a
             // portaliq activity) and up to 200 guardians in, one issued invoice and
@@ -965,6 +966,9 @@ return \OCA\Shillinq\Middleware\Support\ApiPathAliases::withVersionedAliases(\OC
             // Sales-cancellation REQ-SCX-004: portaliq forwards the withdraw action (a signed-in
             // customer's assertion, or a guest's signed link).
             ['name' => 'portalWithdrawal#withdraw', 'url' => '/api/portal/withdrawals', 'verb' => 'POST'],
+            // Leges-at-intake 2.2: portaliq forwards a portal journey's payment
+            // step (attached action journeyPaymentStep) with X-Portal-Subject.
+            ['name' => 'portalJourneyPaymentStep#evaluate', 'url' => '/api/portal/journey/payment-step/{register}/{schema}', 'verb' => 'POST'],
 
             // Reporting & Compliance consolidation (reporting-compliance-consolidation).
             // The HTTP surface behind the unified "Reporting & Compliance" section:

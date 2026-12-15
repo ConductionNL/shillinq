@@ -1395,6 +1395,97 @@
 		{
 			"menu": [
 				{
+					"id": "ReportingCompliance",
+					"label": "Reporting & Compliance",
+					"icon": "ChartBoxOutline",
+					"order": 70,
+					"children": [
+						{
+							"id": "RetentionDashboard",
+							"label": "Retention dashboard",
+							"icon": "ArchiveArrowDownOutline",
+							"route": "RetentionDashboard",
+							"order": 20
+						},
+						{
+							"id": "RetentionPolicies",
+							"label": "Retention policies",
+							"icon": "ShieldCheckOutline",
+							"route": "RetentionPolicies",
+							"order": 21
+						},
+						{
+							"id": "DocumentRetentions",
+							"label": "Document retention",
+							"icon": "FileClockOutline",
+							"route": "DocumentRetentions",
+							"order": 22
+						},
+						{
+							"id": "RetentionSchedules",
+							"label": "Retention schedules",
+							"icon": "CalendarClockOutline",
+							"route": "RetentionSchedules",
+							"order": 23
+						}
+					]
+				}
+			],
+			"pages": [
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "RetentionDashboard",
+					"route": "/reporting/retention-dashboard",
+					"type": "dashboard",
+					"title": "Retention dashboard"
+				},
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "RetentionPolicies",
+					"route": "/reporting/retention-policies",
+					"type": "index",
+					"title": "Retention policies"
+				},
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "RetentionPolicyDetail",
+					"route": "/reporting/retention-policies/:id",
+					"type": "detail",
+					"title": "Retention policy"
+				},
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "DocumentRetentions",
+					"route": "/reporting/document-retention",
+					"type": "index",
+					"title": "Document retention"
+				},
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "DocumentRetentionDetail",
+					"route": "/reporting/document-retention/:id",
+					"type": "detail",
+					"title": "Document retention"
+				},
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "RetentionSchedules",
+					"route": "/reporting/retention-schedules",
+					"type": "index",
+					"title": "Retention schedules"
+				},
+				{
+					"_fragment": "bookkeeping-archiefwet-retention",
+					"id": "RetentionScheduleDetail",
+					"route": "/reporting/retention-schedules/:id",
+					"type": "detail",
+					"title": "Retention schedule"
+				}
+			]
+		},
+		{
+			"menu": [
+				{
 					"id": "BadoAudit",
 					"label": "BADO Audit",
 					"icon": "ClipboardCheckOutline",
@@ -3176,6 +3267,44 @@
 					"route": "/rechtmatigheid/audit-export",
 					"type": "index",
 					"title": "Audit Export"
+				}
+			]
+		},
+		{
+			"menu": [
+				{
+					"id": "Bookkeeping",
+					"label": "Bookkeeping",
+					"icon": "NotebookOutline",
+					"order": 20,
+					"children": [
+						{
+							"id": "AuditPack",
+							"label": "Audit pack",
+							"icon": "ClipboardCheckOutline",
+							"route": "AuditPack",
+							"order": 66,
+							"visibleIf": {
+								"feature": "gov-rekenkamer"
+							}
+						}
+					]
+				}
+			],
+			"pages": [
+				{
+					"_fragment": "bookkeeping-rekenkamer-audit-pack",
+					"id": "AuditPack",
+					"route": "/bookkeeping/audit-pack",
+					"type": "index",
+					"title": "Audit pack"
+				},
+				{
+					"_fragment": "bookkeeping-rekenkamer-audit-pack",
+					"id": "AuditPackPeriod",
+					"route": "/bookkeeping/audit-pack/:id",
+					"type": "detail",
+					"title": "Audit pack"
 				}
 			]
 		},
@@ -5551,7 +5680,7 @@
 							"label": "Service receipts",
 							"icon": "ClipboardCheckOutline",
 							"route": "ServiceReceipts",
-							"order": 6.5
+							"order": 6
 						}
 					]
 				}

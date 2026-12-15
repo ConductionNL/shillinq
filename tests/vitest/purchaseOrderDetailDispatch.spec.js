@@ -58,7 +58,9 @@ describe('dispatch channels', () => {
 	})
 
 	it('names both reasons when neither channel is there', () => {
-		const self = instance({ channels: { peppol: { available: false }, email: { available: false } } })
+		const self = instance({
+			channels: { peppol: { available: false }, email: { available: false } },
+		})
 
 		expect(self.unavailableChannels).toEqual(['peppol', 'email'])
 		expect(self.channelReason('email')).toBe('Email sending is not configured')

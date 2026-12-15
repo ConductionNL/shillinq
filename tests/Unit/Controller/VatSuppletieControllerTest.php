@@ -66,9 +66,11 @@ final class VatSuppletieControllerTest extends TestCase {
 	/**
 	 * Build the controller for a member of adm-1.
 	 *
+	 * @param LoggerInterface|null $logger The logger, a mock when null.
+	 *
 	 * @return VatSuppletieController
 	 */
-	private function controller(): VatSuppletieController {
+	private function controller(?LoggerInterface $logger = null): VatSuppletieController {
 		$session = $this->createMock(IUserSession::class);
 		$session->method('getUser')->willReturnCallback(fn (): ?IUser => $this->user);
 		$context = $this->createMock(AdministrationContextService::class);
@@ -82,7 +84,7 @@ final class VatSuppletieControllerTest extends TestCase {
 			vatReturns: $this->vatReturns,
 			session: $session,
 			context: $context,
-			logger: $this->createMock(LoggerInterface::class),
+			logger: ($logger ?? $this->createMock(LoggerInterface::class)),
 		);
 	}//end controller()
 
@@ -222,4 +224,42 @@ final class VatSuppletieControllerTest extends TestCase {
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->detectDrift(returnId: 'ret-q2')->getStatus());
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $this->controller()->prepare(correctionId: 'cor-1')->getStatus());
 	}//end testNoUserOrAMalformedIdIsRefused()
+	/**
+	 * An unexpected failure of the drift check is logged and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testAFailedDriftCheckIsLoggedAs500(): void {
+		$this->vatReturns->method('findReturn')->willThrowException(new \LogicException('db gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'VatSuppletieController: drift check failed',
+			['returnId' => 'ret-q2', 'exception' => 'db gone']
+		);
+
+		$response = $this->controller($logger)->detectDrift(returnId: 'ret-q2');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to check the return for corrections'], $response->getData());
+	}//end testAFailedDriftCheckIsLoggedAs500()
+
+	/**
+	 * An unexpected failure of preparing is logged and answers 500.
+	 *
+	 * @return void
+	 */
+	public function testAFailedPrepareIsLoggedAs500(): void {
+		$this->suppletie->method('findCorrection')->willReturn(['id' => 'cor-1', 'administrationId' => 'adm-1']);
+		$this->suppletie->method('prepare')->willThrowException(new \LogicException('db gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'VatSuppletieController: preparing the supplementary return failed',
+			['correctionId' => 'cor-1', 'exception' => 'db gone']
+		);
+
+		$response = $this->controller($logger)->prepare(correctionId: 'cor-1');
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'Failed to prepare the supplementary return'], $response->getData());
+	}//end testAFailedPrepareIsLoggedAs500()
 }//end class

@@ -299,10 +299,16 @@ const DEFAULT_BUDGET_BYTES = 1_188_800
  * @param {string} [manifestDDir] Directory holding the manifest fragments.
  * @return {{manifestBytes: number, shellBytes: number, total: number}} The boot payload in bytes.
  */
-function measureBootPayload(manifestPath = MANIFEST_PATH, manifestDDir = MANIFEST_D_DIR) {
+function measureBootPayload(
+	manifestPath = MANIFEST_PATH,
+	manifestDDir = MANIFEST_D_DIR,
+) {
 	const manifestBytes = fs.statSync(manifestPath).size
 	const shell = generateShellDocument(manifestDDir)
-	const shellBytes = Buffer.byteLength(JSON.stringify(shell, null, '\t') + '\n', 'utf8')
+	const shellBytes = Buffer.byteLength(
+		JSON.stringify(shell, null, '\t') + '\n',
+		'utf8',
+	)
 	return { manifestBytes, shellBytes, total: manifestBytes + shellBytes }
 }
 

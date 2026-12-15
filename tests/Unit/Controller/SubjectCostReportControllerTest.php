@@ -95,6 +95,13 @@ final class SubjectCostReportControllerTest extends TestCase {
 	}//end setUp()
 
 	/**
+	 * Whether building the administration context throws.
+	 *
+	 * @var bool
+	 */
+	private bool $contextFails = false;
+
+	/**
 	 * The controller for these request parameters.
 	 *
 	 * @param array<string, string> $params The parameters.
@@ -108,7 +115,12 @@ final class SubjectCostReportControllerTest extends TestCase {
 
 		$context = $this->createMock(AdministrationContextServiceInterface::class);
 		$context->method('currentUserId')->willReturn($user);
-		$context->method('buildContext')->willReturn(['activeAdministrationId' => 'adm-1']);
+		if ($this->contextFails === true) {
+			$context->method('buildContext')->willThrowException(new \RuntimeException('no session'));
+		} else {
+			$context->method('buildContext')->willReturn(['activeAdministrationId' => 'adm-1']);
+		}
+
 		$context->method('canAccess')->willReturnCallback(
 			function (string $administrationId): bool {
 				$this->asked[] = $administrationId;
@@ -188,4 +200,19 @@ final class SubjectCostReportControllerTest extends TestCase {
 		$this->assertSame(404, $this->controller(['period' => '2026-Q3', 'administrationId' => 'elders'])->rows()->getStatus());
 		$this->assertSame(['elders'], $this->asked);
 	}//end testRefusals()
+
+	/**
+	 * A context that cannot be built leaves no administration to report on:
+	 * the request is refused and no administration is asked about.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableContextLeavesNoAdministration(): void {
+		$this->contextFails = true;
+
+		$response = $this->controller(['period' => '2026-Q3'])->rows();
+
+		$this->assertSame([400, ['error' => 'period and administration are required']], [$response->getStatus(), $response->getData()]);
+		$this->assertSame([], $this->asked);
+	}//end testAnUnreadableContextLeavesNoAdministration()
 }//end class

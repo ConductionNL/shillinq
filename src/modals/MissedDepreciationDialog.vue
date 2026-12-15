@@ -13,7 +13,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="t('shillinq', 'Post missed depreciation')"
 		size="normal"
@@ -60,25 +60,34 @@
 				:disabled="loading || posting || rows.length === 0"
 				data-testid="missed-depreciation-post"
 				@click="post">
-				{{ t('shillinq', 'Post {count} months', { count: rows.length }) }}
+				{{
+					n(
+						'shillinq',
+						'Post {count} month',
+						'Post {count} months',
+						rows.length,
+						{ count: rows.length },
+					)
+				}}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 
 export default {
 	name: 'MissedDepreciationDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 	},
 
 	props: {
@@ -143,6 +152,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * An amount in euros.
@@ -187,9 +197,15 @@ export default {
 			try {
 				const { data } = await axios.post(this.url)
 				showSuccess(
-					t('shillinq', 'Posted {count} months of depreciation.', {
-						count: (data.rows || []).length,
-					}),
+					n(
+						'shillinq',
+						'Posted {count} month of depreciation.',
+						'Posted {count} months of depreciation.',
+						(data.rows || []).length,
+						{
+							count: (data.rows || []).length,
+						},
+					),
 				)
 				emit('cn:page:refresh', {})
 				this.$emit('close')

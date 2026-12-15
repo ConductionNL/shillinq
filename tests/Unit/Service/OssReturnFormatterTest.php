@@ -124,5 +124,21 @@ class OssReturnFormatterTest extends TestCase {
 
 	}//end testToCsv()
 
+	/**
+	 * A cell holding a comma or a quote is quoted, with quotes doubled.
+	 *
+	 * @return void
+	 */
+	public function testToCsvQuotesCommasAndQuotes(): void {
+		$csv = $this->formatter->toCsv(
+			['periodYear' => 2026, 'periodQuarter' => 1, 'lineItems' => [['countryCode' => 'DE', 'rateCategory' => 'standard, "food"']]],
+			'NL1'
+		);
+
+		$lines = explode("\n", $csv);
+		self::assertSame('NL1,2026-1,DE,"standard, ""food""",0.00,0.00,0.00', $lines[1]);
+
+	}//end testToCsvQuotesCommasAndQuotes()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

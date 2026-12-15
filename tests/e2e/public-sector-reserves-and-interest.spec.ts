@@ -57,7 +57,11 @@ const OVERVIEW = {
  * @param schema The schema slug the page lists.
  * @param row    The one row.
  */
-async function oneRow(page: Page, schema: string, row: Record<string, unknown>): Promise<void> {
+async function oneRow(
+	page: Page,
+	schema: string,
+	row: Record<string, unknown>,
+): Promise<void> {
 	await page.route(`**/objects/shillinq/${schema}?**`, (route) =>
 		route.fulfill({ json: { results: [row], total: 1, page: 1, pages: 1 } }),
 	)

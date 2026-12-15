@@ -164,4 +164,49 @@ class InvoiceDocumentPartiesTest extends TestCase {
 
 		self::assertSame(expected: ['creditor' => [], 'recipient' => [], 'layout' => [], 'language' => ''], actual: $parties);
 	}//end testAnUnreadableRegisterLeavesThePartsEmpty()
+	/**
+	 * An invoice without ids is never looked up.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceWithoutIdsIsNotLookedUp(): void {
+		$store = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$store->expects(self::never())->method('setRegister');
+		$parties = new InvoiceDocumentParties(
+			objectService: $store,
+			registerLocation: $this->createMock(originalClassName: RegisterLocation::class),
+			logger: $this->createMock(originalClassName: LoggerInterface::class)
+		);
+
+		self::assertSame(expected: ['creditor' => [], 'recipient' => [], 'layout' => [], 'language' => ''], actual: $parties->forInvoice([]));
+	}//end testAnInvoiceWithoutIdsIsNotLookedUp()
+
+	/**
+	 * A store that cannot even be scoped is logged per record and leaves the parts empty.
+	 *
+	 * @return void
+	 */
+	public function testAStoreThatCannotBeScopedIsLogged(): void {
+		$store = $this->createMock(originalClassName: ObjectServiceInterface::class);
+		$store->method('setRegister')->willThrowException(new RuntimeException('no register'));
+		$location = $this->createMock(originalClassName: RegisterLocation::class);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logged = [];
+		$logger->expects(self::exactly(3))->method('warning')->willReturnCallback(
+			static function (string $message, array $context) use (&$logged): void {
+				$logged[] = [$message, $context];
+			}
+		);
+		$parties = new InvoiceDocumentParties(objectService: $store, registerLocation: $location, logger: $logger);
+
+		$result = $parties->forInvoice(['administrationId' => 'ADM-001', 'customerId' => 'C-1']);
+
+		self::assertSame(expected: ['creditor' => [], 'recipient' => [], 'layout' => [], 'language' => ''], actual: $result);
+		self::assertSame(
+			expected: ['InvoiceDocumentParties: record unreadable', ['schema' => 'Administration', 'exception' => 'no register']],
+			actual: $logged[0]
+		);
+		self::assertSame(expected: 'InvoiceLayout', actual: $logged[2][1]['schema']);
+	}//end testAStoreThatCannotBeScopedIsLogged()
 }//end class

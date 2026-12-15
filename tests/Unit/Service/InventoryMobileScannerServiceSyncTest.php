@@ -44,6 +44,7 @@ use RuntimeException;
  */
 #[CoversClass(InventoryMobileScannerService::class)]
 #[UsesClass(RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class InventoryMobileScannerServiceSyncTest extends TestCase {
 
 	/**

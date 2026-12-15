@@ -151,6 +151,8 @@ final class RecordingIntakeObjectService {
  * @spec openspec/specs/time-expense-invoice-intake/spec.md
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class TimeIntakeServiceIngestGoldenTest extends TestCase {
 

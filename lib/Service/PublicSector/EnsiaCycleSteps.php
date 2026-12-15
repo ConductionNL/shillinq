@@ -150,10 +150,15 @@ class EnsiaCycleSteps implements EnsiaCycleStepsInterface {
 		}
 
 		$submittedAt = trim((string)($cycle['submittedAt'] ?? ''));
+		$submittedOn = null;
+		if ($submittedAt !== '') {
+			$submittedOn = $submittedAt;
+		}
+
 		$cycle['submissionXml'] = $this->exporter->render(
 			cyclus: $cycle,
 			vragen: $this->ofCycle(schema: 'Evaluatievraag', cycle: self::identified(cycle: $cycle)),
-			submittedAt: ($submittedAt === '' ? null : $submittedAt)
+			submittedAt: $submittedOn
 		);
 
 		return $cycle;
@@ -255,6 +260,8 @@ class EnsiaCycleSteps implements EnsiaCycleStepsInterface {
 	private static function stem(array $cycle, string $prefix): string {
 		$parts = [$prefix, (string)($cycle['administrationId'] ?? ''), (string)($cycle['year'] ?? '')];
 
-		return trim((string)preg_replace('/[^A-Za-z0-9_-]+/', '-', implode('-', array_filter($parts, static fn (string $part): bool => $part !== ''))), '-');
+		$kept = array_filter($parts, static fn (string $part): bool => $part !== '');
+
+		return trim((string)preg_replace('/[^A-Za-z0-9_-]+/', '-', implode('-', $kept)), '-');
 	}//end stem()
 }//end class

@@ -312,7 +312,7 @@
         "x-openregister-calculations": {
           "lineTotal": {
             "operation": "expression",
-            "expression": "round(quantity * unitPrice)",
+            "expression": {"round": [{"*": [{"prop": "quantity"}, {"prop": "unitPrice"}]}]},
             "target": "lineTotal"
           }
         },

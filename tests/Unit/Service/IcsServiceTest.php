@@ -193,4 +193,27 @@ final class IcsServiceTest extends TestCase {
 
 	}//end testReturnsEmptyOnUnparseableTimes()
 
+	/**
+	 * A fixed-offset zone has no transitions, so one STANDARD block carries its offset.
+	 */
+	public function testFixedOffsetZoneEmitsOneStandardBlock(): void {
+		$ics = $this->buildService(tz: '+02:00')->generateIcs(
+			appointment: [
+				'appointmentId' => 'apt-off',
+				'startTime' => '2026-05-22T12:30:00Z',
+				'endTime' => '2026-05-22T13:00:00Z',
+			],
+			customer: ['id' => 'cust-1', 'userId' => 'jan', 'email' => 'jan@example.nl', 'name' => 'Jan'],
+			confirmUrl: 'https://example.nl/confirm',
+		);
+
+		self::assertStringContainsString(
+			"BEGIN:VTIMEZONE\r\nTZID:+02:00\r\nBEGIN:STANDARD\r\nTZNAME:+02:00\r\nDTSTART:19700101T000000\r\n"
+			. "TZOFFSETFROM:+0200\r\nTZOFFSETTO:+0200\r\nEND:STANDARD\r\nEND:VTIMEZONE",
+			$ics
+		);
+		self::assertStringContainsString('DTSTART;TZID=+02:00:20260522T143000', $ics);
+
+	}//end testFixedOffsetZoneEmitsOneStandardBlock()
+
 }//end class

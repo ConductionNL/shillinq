@@ -27,6 +27,7 @@ use OCA\Shillinq\Service\IcpCalculator;
 use OCA\Shillinq\Service\IcpService;
 use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Service\VATReturnService;
+use OCA\Shillinq\Tests\Unit\Service\Support\CallbackTransitionRunner;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
@@ -46,6 +47,10 @@ use Psr\Log\NullLogger;
  * @uses   \OCA\Shillinq\Service\VatReturnScope
  *
  * @spec openspec/changes/archive/2026-11-24-ledger-foreign-legislation/specs/bookkeeping-multi-administratie/spec.md
+ * @uses \OCA\Shillinq\Service\Icp\IcpInvoiceSupplies
+ * @uses \OCA\Shillinq\Service\Vat\VatFiscalUnityResolver
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 
@@ -130,7 +135,20 @@ final class DutchOutputsRefuseOtherJurisdictionsTest extends TestCase {
 		}
 
 		$this->assertSame('draft', $this->store->find(id: 'r-be', options: new ObjectFindOptions(schema: 'BtwAangifte'))->getObject()['statusCode']);
-		$this->assertSame('submitted', $this->vatReturns()->submitReturn(returnId: 'r-nl', userId: 'alice')['statusCode']);
+		// The Dutch return goes on to its declared `submit` transition.
+		$runs = [];
+		$dutch = new VATReturnService(
+			appConfig: $this->appConfig(),
+			logger: new NullLogger(),
+			objectService: $this->store,
+			transitions: new CallbackTransitionRunner(
+				static function (string $objectId, string $action) use (&$runs): void {
+					$runs[] = [$objectId, $action];
+				}
+			)
+		);
+		$dutch->submitReturn(returnId: 'r-nl', userId: 'alice');
+		$this->assertSame([['r-nl', 'submit']], $runs);
 	}//end testABelgianReturnIsNotSubmittedOverSbr()
 
 	/**

@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping kor kleine onderneme
 
 ## Requirements
 
-@e2e exclude unbuilt UI: KOR page not yet implemented
 
 
 ### REQ-KOR-001: The system SHALL administer Kleine-ondernemersregeling status as an OpenRegister-managed `KorRegime` register

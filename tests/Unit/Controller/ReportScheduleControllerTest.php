@@ -263,4 +263,144 @@ class ReportScheduleControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_UNAUTHORIZED, $this->controller([], null)->create()->getStatus());
 
 	}//end testAnAnonymousCallerIsRefused()
-}//end class
+
+	/**
+	 * Each invalid field is refused with its own message.
+	 *
+	 * @return array<string, array{0: array<string, mixed>, 1: string}>
+	 */
+	public static function invalidChanges(): array {
+		return [
+			'frequency'   => [['frequency' => 'daily'], 'Choose weekly, monthly or quarterly'],
+			'run day'     => [['frequency' => 'weekly', 'runDay' => 8], 'The run day is out of range'],
+			'period rule' => [['periodRule' => 'all-time'], 'Choose the previous period or the year to date'],
+			'status'      => [['status' => 'deleted'], 'Choose active or paused'],
+			'folder'      => [['folderPath' => '/Shillinq/../etc'], 'Choose a folder'],
+		];
+
+	}//end invalidChanges()
+
+	/**
+	 * An invalid change is refused and nothing is stored.
+	 *
+	 * @param array<string, mixed> $change  The change.
+	 * @param string               $message The refusal.
+	 *
+	 * @dataProvider invalidChanges
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidChangeIsRefused(array $change, string $message): void {
+		$response = $this->controller($change, 'anna')->update('sched-1');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame($message, $response->getData()['error']);
+		$this->assertSame('monthly', $this->stored('sched-1')['frequency']);
+
+	}//end testAnInvalidChangeIsRefused()
+
+	/**
+	 * A schedule for a report type that does not exist is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnUnknownReportTypeIsRefused(): void {
+		$response = $this->controller(
+			['administrationId' => 'adm-1', 'reportType' => 'horoscope', 'format' => 'csv', 'frequency' => 'monthly', 'runDay' => 5],
+			'anna'
+		)->create();
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('Unknown report type', $response->getData()['error']);
+
+	}//end testAnUnknownReportTypeIsRefused()
+
+	/**
+	 * An unknown schedule is not found; a stored schedule whose report type
+	 * has since disappeared cannot be changed.
+	 *
+	 * @return void
+	 */
+	public function testUnknownScheduleOrReportTypeOnUpdate(): void {
+		$this->assertSame(Http::STATUS_NOT_FOUND, $this->controller(['runDay' => 3], 'anna')->update('sched-404')->getStatus());
+
+		$controller = $this->controller(['runDay' => 3], 'anna');
+		$row = $this->stored('sched-1');
+		$row['reportType'] = 'retired-report';
+		$this->store->saveObject(
+			$row,
+			new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(
+				target: new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget(register: 'shillinq', schema: 'ReportSchedule')
+			)
+		);
+
+		$response = $controller->update('sched-1');
+
+		$this->assertSame(Http::STATUS_UNPROCESSABLE_ENTITY, $response->getStatus());
+		$this->assertSame('Unknown report type', $response->getData()['error']);
+		$this->assertSame(5, $this->stored('sched-1')['runDay']);
+
+		// Moved to an administration the owner no longer belongs to: not found.
+		$row['reportType']       = 'trial-balance';
+		$row['administrationId'] = 'adm-2';
+		$this->store->saveObject(
+			$row,
+			new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(
+				target: new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget(register: 'shillinq', schema: 'ReportSchedule')
+			)
+		);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $controller->update('sched-1')->getStatus());
+		$this->assertSame(5, $this->stored('sched-1')['runDay']);
+
+	}//end testUnknownScheduleOrReportTypeOnUpdate()
+
+	/**
+	 * An unexpected failure while saving is logged and answers 500 without leaking the cause.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedWriteFailureIsA500(): void {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturn(null);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('currentUserId')->willReturn('anna');
+		$service = $this->createMock(ReportScheduleService::class);
+		$service->expects($this->once())->method('create')->willThrowException(new \RuntimeException('disk full'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('ReportScheduleController: write failed', ['exception' => 'disk full']);
+
+		$response = (new ReportScheduleController($request, $context, $service, $logger))->create();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'The schedule could not be saved'], $response->getData());
+
+	}//end testAnUnexpectedWriteFailureIsA500()
+
+	/**
+	 * A schedule lookup that throws is masked as not found on update.
+	 *
+	 * @return void
+	 */
+	public function testAFailingScheduleLookupIsNotFoundOnUpdate(): void {
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willThrowException(new \RuntimeException('db gone'));
+		$store->expects($this->never())->method('saveObject');
+		$settings = $this->createMock(RegisterLocationInterface::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$context = $this->createMock(AdministrationContextService::class);
+		$service = new ReportScheduleService(
+			$store,
+			$settings,
+			$context,
+			new ReportRecipientPolicy($context, $this->createMock(IGroupManager::class)),
+			new ReportScheduleCalendar(),
+			$this->createMock(IL10N::class)
+		);
+
+		$this->expectException(\OutOfBoundsException::class);
+		$this->expectExceptionMessage('Schedule not found');
+		$service->update(ownerId: 'anna', scheduleId: 'sched-1', input: ['name' => 'x'], now: new \DateTimeImmutable('2026-11-01'));
+
+	}//end testAFailingScheduleLookupIsNotFoundOnUpdate()
+}

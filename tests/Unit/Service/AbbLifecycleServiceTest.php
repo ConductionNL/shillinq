@@ -157,6 +157,18 @@ final class AbbLifecycleServiceTest extends TestCase {
 	}//end testGeldigCalculatesNextEvaluation()
 
 	/**
+	 * Each cadence adds its own number of years; an unknown cadence defaults to two, an unparseable date yields ''.
+	 */
+	public function testCalculateNextEvaluationPerCadence(): void {
+		self::assertSame('2026-11-15', $this->svc->calculateNextEvaluation('2025-11-15', 'jaarlijks'));
+		self::assertSame('2027-11-15', $this->svc->calculateNextEvaluation('2025-11-15', 'tweejaarlijks'));
+		self::assertSame('2028-11-15', $this->svc->calculateNextEvaluation('2025-11-15', 'driejaarlijks'));
+		self::assertSame('2027-11-15', $this->svc->calculateNextEvaluation('2025-11-15', 'maandelijks'));
+		self::assertSame('', $this->svc->calculateNextEvaluation('not a date', 'jaarlijks'));
+
+	}//end testCalculateNextEvaluationPerCadence()
+
+	/**
 	 * flagDependentActivities only fires for herziening / intrekking.
 	 */
 	public function testFlagDependentActivitiesOnlyForHerzieningIntrekking(): void {

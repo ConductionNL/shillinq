@@ -867,4 +867,83 @@ final class MultiPoConsolidationServiceTest extends TestCase {
 		self::assertNotEmpty($linesByNumber[1]['linkedMatchId']);
 
 	}//end testDisambiguateMirrorsChoiceOntoSupplierInvoiceDocument()
+
+	/**
+	 * Without a usable invoice date there is no window, and a PO line with an unreadable delivery date is kept.
+	 *
+	 * @return void
+	 */
+	public function testEnumerateCandidateTuplesKeepsLinesWhenTheWindowOrDateIsUnreadable(): void {
+		$seed = $this->baselineSeed();
+		$seed['PurchaseOrderLine'][0]['expectedDeliveryDate'] = 'not a date';
+		$seed['PurchaseOrderLine'][1]['expectedDeliveryDate'] = '2027-01-01';
+		$saved   = [];
+		$service = $this->buildService(data: $seed, saved: $saved, accessibleAdministrations: ['adm-1']);
+		$line    = ['lineNumber' => 1, 'productCode' => 'COFFEE-PRO-1'];
+
+		foreach (['', 'garbage date'] as $invoiceDate) {
+			$candidates = $service->enumerateCandidateTuples(
+				administrationId: 'adm-1',
+				invoice: ['supplierId' => 'sup-1', 'invoiceDate' => $invoiceDate],
+				invoiceLine: $line
+			);
+			self::assertCount(2, $candidates, 'No window for invoice date "' . $invoiceDate . '"');
+		}
+
+		$inWindow = $service->enumerateCandidateTuples(
+			administrationId: 'adm-1',
+			invoice: ['supplierId' => 'sup-1', 'invoiceDate' => '2026-07-31'],
+			invoiceLine: $line
+		);
+		self::assertSame(['pol-1'], array_column($inWindow, 'poLineId'), 'The unreadable date is kept, the far one dropped.');
+
+	}//end testEnumerateCandidateTuplesKeepsLinesWhenTheWindowOrDateIsUnreadable()
+
+	/**
+	 * An empty administration or invoice id is refused; an invoice whose lines are not a list consolidates nothing.
+	 *
+	 * @return void
+	 */
+	public function testConsolidateInvoiceRefusesEmptyIdsAndSkipsMalformedLines(): void {
+		$seed = $this->baselineSeed();
+		$seed['SupplierInvoice'][0]['lines'] = 'not-a-list';
+		$saved   = [];
+		$service = $this->buildService(data: $seed, saved: $saved, accessibleAdministrations: ['adm-1', '']);
+
+		foreach ([['', 'inv-1', 'administrationId is required'], ['adm-1', '', 'Supplier invoice not found']] as [$administrationId, $invoiceId, $message]) {
+			try {
+				$service->consolidateInvoice(administrationId: $administrationId, invoiceId: $invoiceId);
+				self::fail('Expected a refusal: ' . $message);
+			} catch (RuntimeException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+		self::assertSame([], $service->consolidateInvoice(administrationId: 'adm-1', invoiceId: 'inv-1'));
+		self::assertSame([], $saved);
+
+	}//end testConsolidateInvoiceRefusesEmptyIdsAndSkipsMalformedLines()
+
+	/**
+	 * A choice made without a signed-in user (a background job) is recorded as made by the system.
+	 *
+	 * @return void
+	 */
+	public function testDisambiguateWithoutASessionIsChosenBySystem(): void {
+		$this->userSession = $this->createMock(IUserSession::class);
+		$this->userSession->method('getUser')->willReturn(null);
+		$saved   = [];
+		$service = $this->buildService(data: $this->baselineSeed(), saved: $saved, accessibleAdministrations: ['adm-1']);
+
+		$match = $service->disambiguateAmbiguousMatches(
+			administrationId: 'adm-1',
+			invoiceId: 'inv-1',
+			invoiceLineNumber: 1,
+			chosenPoLineId: 'pol-2',
+			chosenGrnLineId: 'grl-2'
+		);
+
+		self::assertSame('system', $match['disambiguationChoice']['chosenBy']);
+
+	}//end testDisambiguateWithoutASessionIsChosenBySystem()
 }//end class

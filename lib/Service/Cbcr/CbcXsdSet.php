@@ -174,8 +174,17 @@ class CbcXsdSet {
 		try {
 			$doc    = new DOMDocument();
 			$loaded = $doc->loadXML($xml, LIBXML_NONET);
+			// A schema set that does not load (an include outside the folder) makes
+			// schemaValidate() raise a PHP warning on top of the libxml errors it
+			// records; those errors are the outcome, so the warning is swallowed
+			// instead of reaching the server log (and failing failOnWarning runs).
 			if ($loaded === true) {
-				$doc->schemaValidate($this->folder . '/' . $this->mainXsd, LIBXML_NONET);
+				set_error_handler(static fn (): bool => true, E_WARNING);
+				try {
+					$doc->schemaValidate($this->folder . '/' . $this->mainXsd, LIBXML_NONET);
+				} finally {
+					restore_error_handler();
+				}
 			}
 
 			$errors = array_map(static fn (LibXMLError $error): array => self::errorOf(error: $error), libxml_get_errors());

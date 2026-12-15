@@ -48,6 +48,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\MovingAverageValuationServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -166,7 +167,7 @@ class MovingAverageValuationService implements MovingAverageValuationServiceInte
 	 */
 	private function processIssue(StockMoveValuationKey $key, array $valuation): array {
 		$curCost = (float)($valuation['unitCost'] ?? 0);
-		$cogsCents = (int)round(((float)($key->move['quantity'] ?? 0) * $curCost) * 100);
+		$cogsCents = Cents::of(amount: (float)($key->move['quantity'] ?? 0) * $curCost);
 		$position = new AveragePosition(quantity: $this->remainingQuantity(key: $key, valuation: $valuation), unitCost: $curCost);
 
 		return [

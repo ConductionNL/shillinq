@@ -127,6 +127,24 @@ final class IntegriqPaymentBatchAdapterTest extends TestCase {
 	}//end testNoAnswerIsARefusal()
 
 	/**
+	 * An answer without batch lines is a refusal, never a batch.
+	 *
+	 * @return void
+	 */
+	public function testAnAnswerWithoutLinesIsARefusal(): void {
+		$this->dispatcher->method('dispatchTyped')->willReturnCallback(
+			static function (PaymentBatchRequestedEvent $event): void {
+				$event->setResult(result: ['providerBatchId' => 'B-1', 'provider' => 'bank', 'dormant' => false]);
+			}
+		);
+
+		$this->assertSame(
+			expected: ['code' => 'command-not-handled', 'reason' => 'Integriq answered the payment batch command without a result.'],
+			actual: $this->adapter()->submit(batch: [])['refusal']
+		);
+	}//end testAnAnswerWithoutLinesIsARefusal()
+
+	/**
 	 * The log provider's batch is refused while Sandbox payments is off (no app config reads as off).
 	 *
 	 * @return void

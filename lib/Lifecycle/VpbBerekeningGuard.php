@@ -47,6 +47,7 @@ use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Pure fiscal calculation fallbacks for the Vpb registers.
@@ -127,8 +128,8 @@ class VpbBerekeningGuard {
 		$tarief2 = (float)($rate['tarief2'] ?? 0);
 		$grens = (float)($rate['taxableAmountThreshold'] ?? 0);
 
-		$taxableCents = (int)round($taxable * 100);
-		$grensCents = (int)round($grens * 100);
+		$taxableCents = Cents::of(amount: $taxable);
+		$grensCents = Cents::of(amount: $grens);
 
 		$schijf1Cents = min($taxableCents, $grensCents);
 		$schijf2Cents = max(0, ($taxableCents - $grensCents));

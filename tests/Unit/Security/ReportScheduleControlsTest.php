@@ -91,4 +91,29 @@ final class ReportScheduleControlsTest extends TestCase {
 		$this->listener('owner')->handle($event);
 		self::assertStringStartsWith(ReportScheduleWriteListener::MESSAGE_RECIPIENT, $event->getErrors()['message'] ?? '');
 	}
+	public function testANewScheduleIsCheckedAgainstTheCallersAccess(): void {
+		$entity = new ObjectEntity();
+		$entity->setObject(['administrationId' => 'A', 'recipients' => ['user:outsider']]);
+		$event = new \OCA\OpenRegister\Event\ObjectCreatingEvent($entity);
+		$this->listener('owner')->handle($event);
+		self::assertStringStartsWith(ReportScheduleWriteListener::MESSAGE_RECIPIENT, $event->getErrors()['message'] ?? '');
+	}
+
+	public function testSystemSavesAndOtherSchemasPass(): void {
+		$schedule = ['administrationId' => 'A', 'recipients' => ['user:owner']];
+		$event = $this->update($schedule, ['administrationId' => 'A', 'recipients' => ['user:outsider']]);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn(null);
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects(self::never())->method('matchesSchema');
+		(new ReportScheduleWriteListener($resolver, $this->policy(), $session))->handle($event);
+		self::assertSame([], $event->getErrors());
+
+		$other = $this->createMock(ListenerSchemaResolver::class);
+		$other->method('matchesSchema')->willReturn(false);
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($this->user('colleague'));
+		(new ReportScheduleWriteListener($other, $this->policy(), $session))->handle($event);
+		self::assertSame([], $event->getErrors());
+	}
 }

@@ -33,6 +33,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ManualMatchServiceInterface;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Bank statement line to the booked provider payout it brought in.
@@ -79,7 +80,7 @@ class PayoutBankMatcher {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.5
 	 */
 	public function find(array $line): ?array {
-		$cents = (int)round(((float)($line['amount'] ?? 0)) * 100);
+		$cents = Cents::of(amount: ($line['amount'] ?? 0));
 		$text = mb_strtolower(
 			implode(' ', [(string)($line['remittanceInfo'] ?? ''), (string)($line['endToEndRef'] ?? ''), (string)($line['reference'] ?? '')])
 		);
@@ -90,7 +91,7 @@ class PayoutBankMatcher {
 		$administrationId = trim((string)($line['administrationId'] ?? ''));
 		$found = [];
 		foreach ($this->bookedPayouts() as $payout) {
-			if ((int)round(((float)($payout['amountNet'] ?? 0)) * 100) !== $cents) {
+			if (Cents::of(amount: ($payout['amountNet'] ?? 0)) !== $cents) {
 				continue;
 			}
 

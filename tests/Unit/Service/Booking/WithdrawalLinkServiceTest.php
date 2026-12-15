@@ -130,4 +130,21 @@ final class WithdrawalLinkServiceTest extends TestCase {
 		$this->assertNull($this->service()->tokenFor('../apt', 1));
 		$this->assertNull($this->service(secret: '')->verify('a.b', new DateTimeImmutable()));
 	}//end testNoLinkWhereNoneCanBeOffered()
+	/**
+	 * A correctly signed payload that carries no well-formed claims, or an id that is not one, opens nothing.
+	 *
+	 * @return void
+	 */
+	public function testASignedPayloadWithoutWellFormedClaimsOpensNothing(): void {
+		$now = new DateTimeImmutable('2026-09-24T14:05:00+02:00');
+		$key = hash_hmac('sha256', (string)(new \ReflectionClassConstant(WithdrawalLinkService::class, 'CONTEXT'))->getValue(), 'instance-secret', true);
+		$b64 = static fn (string $data): string => rtrim(strtr(base64_encode($data), '+/', '-_'), '=');
+		$signed = static fn (string $payload): string => $payload . '.' . $b64(hash_hmac('sha256', $payload, $key, true));
+
+		// The signing itself is sound: a well-formed payload signed this way opens.
+		$this->assertSame('apt-1', $this->service()->verify($signed($b64((string)json_encode(['i' => 'apt-1', 'e' => $now->getTimestamp() + 60]))), $now));
+		$this->assertNull($this->service()->verify($signed($b64((string)json_encode(['i' => 'apt-1', 'e' => 'tomorrow']))), $now), 'expiry not an int');
+		$this->assertNull($this->service()->verify($signed($b64('not json')), $now), 'not json');
+		$this->assertNull($this->service()->verify($signed($b64((string)json_encode(['i' => '../apt 1', 'e' => $now->getTimestamp() + 60]))), $now), 'not an id');
+	}//end testASignedPayloadWithoutWellFormedClaimsOpensNothing()
 }//end class

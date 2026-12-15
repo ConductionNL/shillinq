@@ -220,7 +220,12 @@ import { generateUrl } from '@nextcloud/router'
 import DeleteBudgetMappingDialog from '../../modals/DeleteBudgetMappingDialog.vue'
 import BBVProgrammePicker from './BBVProgrammePicker.vue'
 import GlAccountPicker from './GlAccountPicker.vue'
-import { allocationValue, firstPresent, isSavableMapping, mappingRecordBody } from './budgetMappingDetail.js'
+import {
+	allocationValue,
+	firstPresent,
+	isSavableMapping,
+	mappingRecordBody,
+} from './budgetMappingDetail.js'
 
 const REGISTER_SLUG = 'shillinq'
 const SCHEMA_SLUG = 'BudgetBBVMapping'
@@ -440,8 +445,10 @@ export default {
 		},
 
 		loadFailureText(e) {
-			return e?.response?.data?.error
+			return (
+				e?.response?.data?.error
 				|| this.t('shillinq', 'Failed to load mapping.')
+			)
 		},
 
 		onGlAccountSelected(account) {
@@ -555,13 +562,20 @@ export default {
 				),
 				{ params },
 			)
-			const rows = firstPresent([response.data?.results, response.data?.objects, response.data]) ?? []
+			const rows =
+				firstPresent([
+					response.data?.results,
+					response.data?.objects,
+					response.data,
+				]) ?? []
 			return Array.isArray(rows) ? rows : []
 		},
 
 		otherAllocationsTotal(rows, fiscalYear) {
 			return rows.reduce((acc, row) => {
-				return this.countsTowardsTotal(row, fiscalYear) ? acc + allocationValue(row) : acc
+				return this.countsTowardsTotal(row, fiscalYear)
+					? acc + allocationValue(row)
+					: acc
 			}, 0)
 		},
 
@@ -576,7 +590,9 @@ export default {
 		},
 
 		isThisRecord(row) {
-			return Boolean(!this.isCreate && this.recordId && String(row.id) === this.recordId)
+			return Boolean(
+				!this.isCreate && this.recordId && String(row.id) === this.recordId,
+			)
 		},
 
 		allocationFeedbackFor(gl, sumOthers) {
@@ -594,7 +610,7 @@ export default {
 				severity: 'error',
 				message: this.t(
 					'shillinq',
-					'GL {gl} total would be {pct} % — {over} % over 100 %. Reduce the allocation before saving.',
+					'GL {gl} total would be {pct} %, {over} % over 100 %. Reduce the allocation before saving.',
 					{
 						gl,
 						pct: projected.toFixed(2),
@@ -610,7 +626,7 @@ export default {
 				severity: 'info',
 				message: this.t(
 					'shillinq',
-					'GL {gl} total: {sum} % — you can add up to {remaining} %.',
+					'GL {gl} total: {sum} %. You can add up to {remaining} %.',
 					{
 						gl,
 						sum: sumOthers.toFixed(2),

@@ -177,4 +177,31 @@ final class SubjectCostsPerTypeReportGeneratorTest extends TestCase {
 		self::assertSame('subject-costs-per-type.csv', $file->fileName);
 		self::assertSame("period,type,objects,hours,cost,incomplete\n,Total,0,0.00,0.00,0\n", $file->content);
 	}//end testAFileWithoutAPeriodIsStillNamed()
+
+	/**
+	 * A group without a type title is written as "No type".
+	 *
+	 * @return void
+	 */
+	public function testAGroupWithoutATypeTitleIsNamedNoType(): void {
+		$lines = $this->world->report()->typeCsvLines(
+			sections: [
+				[
+					'message' => null,
+					'groups' => [['typeTitle' => '', 'objects' => 2, 'hours' => 1.5, 'costCents' => 12345, 'incomplete' => ['c9']]],
+					'totals' => ['objects' => 2, 'hours' => 1.5, 'costCents' => 12345, 'incomplete' => 1],
+				],
+			],
+			period: '2026-Q3'
+		);
+
+		self::assertSame(
+			[
+				['period', 'type', 'objects', 'hours', 'cost', 'incomplete'],
+				['2026-Q3', 'No type', '2', '1.50', '123.45', '1'],
+				['2026-Q3', 'Total', '2', '1.50', '123.45', '1'],
+			],
+			$lines
+		);
+	}//end testAGroupWithoutATypeTitleIsNamedNoType()
 }//end class

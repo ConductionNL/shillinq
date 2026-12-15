@@ -234,6 +234,22 @@ final class AnnualReportSignoffRequestListenerTest extends TestCase {
 	}//end testExistingDecisionOutcomeSkipsDuplicateRequest()
 
 	/**
+	 * A report whose payload carries an empty id cannot be linked to a
+	 * decision, so nothing is requested or written.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyPayloadIdSkipsTheRequest(): void {
+		$listener = $this->makeListener(['id' => 'ar-42', 'decisionOutcome' => 'pending']);
+
+		$listener->handle($this->makeEvent(['id' => '', 'title' => 'Jaarrekening 2026']));
+
+		self::assertCount(0, $this->signoffCalls);
+		self::assertCount(0, $this->updates);
+
+	}//end testAnEmptyPayloadIdSkipsTheRequest()
+
+	/**
 	 * When requestSignoff() fails closed (decidesk absent), the listener
 	 * swallows the exception (fail-soft) and does not persist anything —
 	 * never marking the report approved on a failure path.

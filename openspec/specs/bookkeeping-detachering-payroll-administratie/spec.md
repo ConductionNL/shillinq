@@ -16,7 +16,6 @@ Implement detachering (ZZP/freelance staffing) and payroll bridge: salarisbureau
 
 ## Entities
 
-@e2e exclude pure backend/compliance: payroll admin — not browser-testable
 
 ### OpdrachtgeversVerklaring (new)
 
@@ -137,6 +136,7 @@ Lookups that target humaniq's `Employee` SHALL keep naming `Employee`. That slug
 does not move, and `HrmqCostRateAdapter` resolves it register-scoped.
 
 #### Scenario: The slug is renamed in place
+@e2e exclude a repair step or migration run at install/upgrade, no screen
 
 - **GIVEN** an install carrying a shillinq-owned `Employee` schema
 - **WHEN** the repair step runs

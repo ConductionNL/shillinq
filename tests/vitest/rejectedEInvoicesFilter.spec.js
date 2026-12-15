@@ -16,13 +16,17 @@ import path from 'path'
 import { describe, expect, it } from 'vitest'
 
 const ROOT = path.resolve(__dirname, '..', '..')
-const readJson = (...parts) => JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+function readJson(...parts) {
+	return JSON.parse(fs.readFileSync(path.join(ROOT, ...parts), 'utf8'))
+}
 
 const manifest = readJson('src', 'manifest.json')
 const page = manifest.pages.find((p) => p.id === 'AccountsReceivable')
-const filter = (page.config.quickFilters || []).find((f) => f.label === 'Rejected e-invoices')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const filter = (page.config.quickFilters || []).find(
+	(f) => f.label === 'Rejected e-invoices',
+)
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 /**
  * The ARInvoice schema's declared deliveryStatus property, wherever a
@@ -33,8 +37,14 @@ const nl = readJson('l10n', 'nl.json').translations
 function deliveryStatusProperty() {
 	const dir = path.join(ROOT, 'lib', 'Settings')
 	const files = [
-		...fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => path.join(dir, f)),
-		...fs.readdirSync(path.join(dir, 'register.d')).filter((f) => f.endsWith('.json')).map((f) => path.join(dir, 'register.d', f)),
+		...fs
+			.readdirSync(dir)
+			.filter((f) => f.endsWith('.json'))
+			.map((f) => path.join(dir, f)),
+		...fs
+			.readdirSync(path.join(dir, 'register.d'))
+			.filter((f) => f.endsWith('.json'))
+			.map((f) => path.join(dir, 'register.d', f)),
 	]
 	for (const file of files) {
 		const text = fs.readFileSync(file, 'utf8')

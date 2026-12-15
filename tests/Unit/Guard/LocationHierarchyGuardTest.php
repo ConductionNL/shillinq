@@ -227,6 +227,22 @@ class LocationHierarchyGuardTest extends TestCase {
 
 	}//end testBuildPathForWarehouseIsCodeOnly()
 
+	/**
+	 * A parent missing from the administration ends the path at the last known
+	 * location, and validates as a depth of one.
+	 *
+	 * @return void
+	 */
+	public function testAMissingParentEndsThePath(): void {
+		$orphan = ['id' => 'b99', 'locationCode' => 'B-99', 'parentLocationId' => 'z-gone'];
+
+		self::assertSame(expected: 'B-99', actual: $this->guard->buildPath(location: $orphan, allLocations: $this->locations));
+
+		$this->logger->expects(self::once())->method('debug')->with(self::anything(), ['parentLocationId' => 'z-gone', 'computedDepth' => 1]);
+		$this->guard->validateDepth(parentLocationId: 'z-gone', allLocations: $this->locations);
+
+	}//end testAMissingParentEndsThePath()
+
 	// -------------------------------------------------------------------------
 	// computeDepth.
 	// -------------------------------------------------------------------------

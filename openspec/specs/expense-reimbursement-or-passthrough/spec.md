@@ -17,7 +17,6 @@ This specification defines the requirements for expense reimbursement or passthr
 
 ## Requirements
 
-@e2e exclude pure backend/schema: expense reimbursement flow — not browser-testable
 
 
 ### Requirement: REQ-ERP-001: Settlement mode (reimbursable or pass-through) SHALL be an enum field on Expense and ExpenseClaim
@@ -66,6 +65,7 @@ Schema.org annotation: remains `schema:Invoice` (per existing Expense definition
 ADR-000).
 
 #### Scenario: Pass-through expense has cost + markup calculated
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the schema and markup rule: 15% for customer CUST-123
 - **WHEN** an `Expense` with `{amount: 100.00, settlementMode: "pass-through", linkedCustomerId: "CUST-123"}` is saved
@@ -94,6 +94,7 @@ The `ExpenseClaim` schema MUST be extended with:
 | `glPassThroughTransactionId` | string | No | Back-reference to materialised GL entry (pass-through path) once posted |
 
 #### Scenario: Claim auto-aggregates pass-through totals
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a claim with:
   - Reimbursable receipt: €50.00
@@ -128,6 +129,7 @@ A new `ReimbursementPolicy` schema SHALL declare:
 Schema.org annotation: `schema:Thing`.
 
 #### Scenario: Policy defines auto-approval threshold
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** policy "autoApproveThreshold: 500.00"
 - **WHEN** a reimbursable claim totaling €350 is submitted
@@ -135,6 +137,7 @@ Schema.org annotation: `schema:Thing`.
   `approvalState: not-required`.
 
 #### Scenario: Markup approval threshold triggers extra gate
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 100.00" and claim with
   pass-through markup of €150
@@ -163,6 +166,7 @@ Schema.org annotation: `schema:Offer`.
 > (global default).
 
 #### Scenario: Rule matches customer + category
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** rules:
   - Rule A: customer=CUST-123, category=null, markup=15%
@@ -194,6 +198,7 @@ Per ADR-022, no app-local approval table. Markup approval is optional and
 configured through OR UI.
 
 #### Scenario: Below-threshold pass-through auto-approves
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 500.00" and claim with
   total pass-through markup €200
@@ -202,6 +207,7 @@ configured through OR UI.
   gate.
 
 #### Scenario: Above-threshold pass-through requires markup approver
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** policy "requiresMarkupApprovalThreshold: 500.00" and claim with
   total pass-through markup €600
@@ -246,6 +252,7 @@ the settlement mode on the entry.
   - Credit: cost-centre-A €100 + revenue-deferral €15
 
 #### Scenario: GL entry is immutable; settlement mode is recorded
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a posted claim with `glReimbursableTransactionId` or
   `glPassThroughTransactionId`
@@ -276,6 +283,7 @@ The treasury module consumes the event and generates SEPA/ACH/wire files per
 deployment choice. Shillinq is neutral to payment infrastructure.
 
 #### Scenario: Reimbursement event is logged and forwarded
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** a posted reimbursable claim for €500 to employee NL12ABCD...
 - **WHEN** the claim transitions to `posted`
@@ -283,6 +291,7 @@ deployment choice. Shillinq is neutral to payment infrastructure.
   audit trail AND published to the event bus (for treasury module consumption).
 
 #### Scenario: Event missing does not block claim posting
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** event-bus temporarily unavailable
 - **WHEN** claim is posted
@@ -297,6 +306,7 @@ cost + markup are accumulated on the customer's AR and included in the next
 customer invoice.
 
 #### Scenario: Pass-through claim is accumulated on customer AR
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a pass-through claim for CUST-123, total €115
 - **WHEN** the claim is posted
@@ -305,6 +315,7 @@ customer invoice.
 - **THEN** the €115 (cost + markup) MUST be included in the invoice line items.
 
 #### Scenario: Multiple pass-through customers in one claim
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a claim with line items for CUST-123 (€40) and CUST-456 (€110)
 - **WHEN** the claim is posted
@@ -327,6 +338,7 @@ Future changes to `PassThroughMarkupRule` do NOT affect historical claims.
 - **THEN** the historical claim retains 15%; new claims use 20%.
 
 #### Scenario: GL entry carries locked markup for traceability
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** a posted pass-through claim
 - **WHEN** the GL entry is inspected

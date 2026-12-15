@@ -23,7 +23,6 @@ richer/more-constrained definition MUST win and the mapping MUST be recorded. Th
 - **AND** no regulatory field from any source definition MUST be absent
 - **AND** no other fragment MUST still define a `Subsidie` schema
 
-@e2e exclude schema-shape/union invariant is verified by a register-import + schema-diff test, not a UI flow.
 
 ### Requirement: The generic Order slug is freed for the abstract primitive
 
@@ -40,7 +39,6 @@ slug collision.
 - **THEN** it MUST NOT collide with any existing slug under `lower(slug)` resolution
 - **AND** `SalesOrder` and `PurchaseOrder` MUST remain as their own schemas
 
-@e2e exclude slug-availability invariant verified by the register-import test after renaming.
 
 ### Requirement: Existing data is migrated with no row loss and references re-pointed
 

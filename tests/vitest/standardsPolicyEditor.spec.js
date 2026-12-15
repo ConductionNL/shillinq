@@ -18,7 +18,9 @@ import { fetchAdministrationContext } from '../../src/api/administrationApi.js'
 
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => `${app}:${text}` }))
-vi.mock('../../src/api/administrationApi.js', () => ({ fetchAdministrationContext: vi.fn() }))
+vi.mock('../../src/api/administrationApi.js', () => ({
+	fetchAdministrationContext: vi.fn(),
+}))
 
 /**
  * A fake component instance with its methods and computed bound.
@@ -30,7 +32,9 @@ function editor() {
 	for (const [name, method] of Object.entries(StandardsPolicyEditor.methods)) {
 		self[name] = method.bind(self)
 	}
-	Object.defineProperty(self, 'resolvedLabel', { get: StandardsPolicyEditor.computed.resolvedLabel.bind(self) })
+	Object.defineProperty(self, 'resolvedLabel', {
+		get: StandardsPolicyEditor.computed.resolvedLabel.bind(self),
+	})
 	return self
 }
 
@@ -44,16 +48,27 @@ describe('StandardsPolicyEditor', () => {
 	it('starts loading with every framework off, in catalogue order', () => {
 		const vm = editor()
 
-		expect([vm.loading, vm.saving, vm.administrationId, vm.canEdit]).toEqual([true, false, null, false])
+		expect([vm.loading, vm.saving, vm.administrationId, vm.canEdit]).toEqual([
+			true,
+			false,
+			null,
+			false,
+		])
 		expect(vm.rows).toHaveLength(19)
-		expect(vm.rows.slice(0, 3).map((row) => row.key)).toEqual(['ifrs', 'ifrs-eu', 'dutch-gaap'])
+		expect(vm.rows.slice(0, 3).map((row) => row.key)).toEqual([
+			'ifrs',
+			'ifrs-eu',
+			'dutch-gaap',
+		])
 		expect(vm.rows.every((row) => row.enabled === false)).toBe(true)
 		expect(vm.rows[0].docs).toBe('https://shillinq.conduction.nl/standards/ifrs')
 		expect(vm.resolvedLabel).toBe('—')
 	})
 
-	it('loads the active administration\'s policy and orders the rows by precedence', async () => {
-		fetchAdministrationContext.mockResolvedValue({ activeAdministrationId: 'adm 1' })
+	it("loads the active administration's policy and orders the rows by precedence", async () => {
+		fetchAdministrationContext.mockResolvedValue({
+			activeAdministrationId: 'adm 1',
+		})
 		axios.get.mockResolvedValue({
 			data: {
 				canEdit: true,
@@ -69,8 +84,14 @@ describe('StandardsPolicyEditor', () => {
 
 		await vm.load()
 
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/administrations/adm%201/standards-policy')
-		expect([vm.loading, vm.administrationId, vm.canEdit]).toEqual([false, 'adm 1', true])
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/administrations/adm%201/standards-policy',
+		)
+		expect([vm.loading, vm.administrationId, vm.canEdit]).toEqual([
+			false,
+			'adm 1',
+			true,
+		])
 		expect(vm.rows.slice(0, 4).map((row) => [row.key, row.enabled])).toEqual([
 			['dutch-gaap', true],
 			['ifrs', false],
@@ -83,7 +104,9 @@ describe('StandardsPolicyEditor', () => {
 	})
 
 	it('reads canEdit only when it is literally true, and a missing list as no policy', async () => {
-		fetchAdministrationContext.mockResolvedValue({ activeAdministrationId: 'a1' })
+		fetchAdministrationContext.mockResolvedValue({
+			activeAdministrationId: 'a1',
+		})
 		axios.get.mockResolvedValue({ data: { canEdit: 'yes', frameworks: 'none' } })
 		const vm = editor()
 
@@ -101,11 +124,17 @@ describe('StandardsPolicyEditor', () => {
 		await vm.load()
 
 		expect(axios.get).not.toHaveBeenCalled()
-		expect([vm.loading, vm.administrationId, vm.canEdit]).toEqual([false, null, false])
+		expect([vm.loading, vm.administrationId, vm.canEdit]).toEqual([
+			false,
+			null,
+			false,
+		])
 	})
 
 	it('keeps the defaults when the policy cannot be read', async () => {
-		fetchAdministrationContext.mockResolvedValue({ activeAdministrationId: 'a1' })
+		fetchAdministrationContext.mockResolvedValue({
+			activeAdministrationId: 'a1',
+		})
 		axios.get.mockRejectedValue(new Error('403'))
 		const vm = editor()
 
@@ -122,9 +151,15 @@ describe('StandardsPolicyEditor', () => {
 		expect(vm.resolvedLabel).toBe('IFRS (EU-endorsed)')
 
 		vm.moveUp(1)
-		expect(vm.rows.slice(0, 2).map((row) => row.key)).toEqual(['ifrs-eu', 'ifrs'])
+		expect(vm.rows.slice(0, 2).map((row) => row.key)).toEqual([
+			'ifrs-eu',
+			'ifrs',
+		])
 		vm.moveDown(0)
-		expect(vm.rows.slice(0, 2).map((row) => row.key)).toEqual(['ifrs', 'ifrs-eu'])
+		expect(vm.rows.slice(0, 2).map((row) => row.key)).toEqual([
+			'ifrs',
+			'ifrs-eu',
+		])
 
 		const before = vm.rows.map((row) => row.key)
 		vm.moveUp(0)
@@ -144,7 +179,9 @@ describe('StandardsPolicyEditor', () => {
 		await saving
 
 		const [url, payload] = axios.put.mock.calls[0]
-		expect(url).toBe('/index.php/apps/shillinq/api/administrations/a1/standards-policy')
+		expect(url).toBe(
+			'/index.php/apps/shillinq/api/administrations/a1/standards-policy',
+		)
 		expect(payload.frameworks).toHaveLength(19)
 		expect(payload.frameworks.slice(0, 3)).toEqual([
 			{ key: 'ifrs', enabled: false, precedence: 1 },
@@ -163,7 +200,9 @@ describe('StandardsPolicyEditor', () => {
 
 		await vm.save()
 
-		expect(showError).toHaveBeenCalledWith('shillinq:Failed to save the standards policy.')
+		expect(showError).toHaveBeenCalledWith(
+			'shillinq:Failed to save the standards policy.',
+		)
 		expect(showSuccess).not.toHaveBeenCalled()
 		expect(vm.saving).toBe(false)
 	})

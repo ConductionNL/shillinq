@@ -360,4 +360,25 @@ final class LeaseActivationListenerTest extends TestCase {
 		self::assertCount(0, $this->saved);
 
 	}//end testExemptLeaseWritesNothing()
+	/**
+	 * An update without a previous version counts as entering `active`, so the schedule is generated.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAnOldObjectGeneratesTheSchedule(): void {
+		$listener = $this->buildListener([$this->lease('active')]);
+
+		$event = $this->createConfiguredMock(
+			ObjectUpdatedEvent::class,
+			[
+				'getObject' => $this->entity('5011', $this->lease('active')),
+				'getOldObject' => null,
+			]
+		);
+
+		$listener->handle($event);
+
+		self::assertCount(36, $this->saved);
+
+	}//end testAnUpdateWithoutAnOldObjectGeneratesTheSchedule()
 }//end class

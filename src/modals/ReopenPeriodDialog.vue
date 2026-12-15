@@ -42,7 +42,7 @@
 					{{
 						t(
 							'shillinq',
-							'Provide a close reason — the original close timestamp and actor are preserved in the audit history.',
+							'Provide a close reason. The original close timestamp and actor are preserved in the audit history.',
 						)
 					}}
 				</p>

@@ -19,7 +19,11 @@ function openStep(step, scope) {
 	if (payableId === '') {
 		return undefined
 	}
-	return spawnDialog(InboundPayableStepDialog, { payableId, step, payable: scope.item })
+	return spawnDialog(InboundPayableStepDialog, {
+		payableId,
+		step,
+		payable: scope.item,
+	})
 }
 
 /**

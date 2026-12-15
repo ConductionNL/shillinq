@@ -108,6 +108,36 @@ final class AppHostRegistrationGoldenTest extends TestCase {
 	}//end testTheWiringMatchesTheGolden()
 
 	/**
+	 * An OpenRegister whose store-alias helper throws leaves the store routes
+	 * unbound, but registration still completes: the settings and the metrics
+	 * provider are registered and nothing escapes to the app bootstrap.
+	 *
+	 * @return void
+	 */
+	public function testAFailingStoreAliasDoesNotAbortRegistration(): void {
+		eval(
+			'namespace OCA\\OpenRegister\\AppHost; final class Bootstrap { public static int $attempts = 0;'
+			. ' public static function aliasStoreController(...$args): void { self::$attempts++; throw new \\Error("helper missing"); } }'
+		);
+
+		$registered = [];
+		$context    = $this->createMock(IRegistrationContext::class);
+		$context->method('registerService')->willReturnCallback(
+			static function (string $name, callable $factory) use (&$registered): void {
+				$registered[] = $name;
+			}
+		);
+
+		(new AppHostRegistration())->register(context: $context);
+		OpenRegisterAutoloader::unregister();
+
+		self::assertSame(1, \OCA\OpenRegister\AppHost\Bootstrap::$attempts);
+		self::assertContains('OCA\\OpenRegister\\AppHost\\IMetricsProvider::shillinq', $registered);
+		self::assertContains('OCA\\Shillinq\\Settings\\AdminSettings', $registered);
+
+	}//end testAFailingStoreAliasDoesNotAbortRegistration()
+
+	/**
 	 * Against an OpenRegister whose generic settings classes take value objects,
 	 * the admin form and its section are built from them, not from the named
 	 * arguments that OpenRegister no longer accepts.

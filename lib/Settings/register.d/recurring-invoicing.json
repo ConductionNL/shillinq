@@ -374,7 +374,7 @@
           },
           "isDue": {
             "description": "True when the profile is active and its nextRunDate is today or in the past.",
-            "expression": "(status == 'active') && (nextRunDate != null) && (nextRunDate <= today())",
+            "expression": {"and": [{"eq": [{"prop": "status"}, {"lit": "active"}]}, {"ne": [{"prop": "nextRunDate"}, {"lit": null}]}, {"lte": [{"prop": "nextRunDate"}, {"formatDate": [{"now": []}, "Y-m-d"]}]}]},
             "dependsOn": [
               "status",
               "nextRunDate"
@@ -382,7 +382,7 @@
           },
           "isEndingSoon": {
             "description": "True when an active profile is within 30 days of its endCondition.endDate, or has 1 occurrence left of an endCondition.occurrenceCount run. An open-ended profile (no endCondition) and an already-ended profile both resolve false. Materialised so the onProfileEndingSoon scheduled notification can filter on it.",
-            "expression": "(status == 'active') && (((endCondition.endDate != null) && (endCondition.endDate <= addDays(today(), 30))) || ((endCondition.occurrenceCount != null) && (remainingOccurrences != null) && (remainingOccurrences <= 1)))",
+            "expression": {"and": [{"eq": [{"prop": "status"}, {"lit": "active"}]}, {"or": [{"and": [{"ne": [{"prop": "endCondition.endDate"}, {"lit": null}]}, {"lte": [{"prop": "endCondition.endDate"}, {"dateAdd": {"date": {"formatDate": [{"now": []}, "Y-m-d"]}, "amount": 30, "unit": "days"}}]}]}, {"and": [{"ne": [{"prop": "endCondition.occurrenceCount"}, {"lit": null}]}, {"ne": [{"prop": "remainingOccurrences"}, {"lit": null}]}, {"lte": [{"prop": "remainingOccurrences"}, {"lit": 1}]}]}]}]},
             "materialise": true,
             "dependsOn": [
               "status",

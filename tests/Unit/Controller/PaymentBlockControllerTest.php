@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Exception\HookStoppedException;
+use OCA\OpenRegister\Exception\NotAuthorizedException;
 use OCA\Shillinq\Controller\PaymentBlockController;
 use OCA\Shillinq\Listener\PaymentBlockReleaseListener;
 use OCA\Shillinq\PaymentRun\PaymentBlockService;
@@ -157,4 +158,70 @@ final class PaymentBlockControllerTest extends TestCase {
 		$this->assertSame(409, $response->getStatus());
 		$this->assertSame(['error' => 'not-blocked', 'message' => 'Payment is not blocked.'], $response->getData());
 	}//end testAServiceRefusalKeepsItsStatus()
+
+	/**
+	 * A user without permission gets a 403 with the not-allowed sentence, not a save failure.
+	 *
+	 * @return void
+	 */
+	public function testAnUnauthorisedUserIsAForbiddenRefusal(): void {
+		$this->blocks->method('setBlock')->willThrowException(new NotAuthorizedException());
+		$this->logger->expects($this->never())->method('error');
+
+		$response = $this->controller->update('Payee', 'payee-1', 'Reden');
+
+		$this->assertSame(403, $response->getStatus());
+		$this->assertSame(
+			['error' => 'not-allowed', 'message' => 'You are not allowed to block or release payments.'],
+			$response->getData()
+		);
+	}//end testAnUnauthorisedUserIsAForbiddenRefusal()
+
+	/**
+	 * A successful save answers the saved record.
+	 *
+	 * @return void
+	 */
+	public function testASuccessfulSaveAnswersTheRecord(): void {
+		$this->blocks->method('setBlock')->willReturn(['object' => ['id' => 'payee-1', 'paymentBlocked' => false]]);
+
+		$response = $this->controller->update('Payee', 'payee-1', 'Reden');
+
+		$this->assertSame(200, $response->getStatus());
+		$this->assertSame(['id' => 'payee-1', 'paymentBlocked' => false], $response->getData());
+	}//end testASuccessfulSaveAnswersTheRecord()
+
+	/**
+	 * Every refusal code maps to its own sentence; an unknown code reads as not found.
+	 *
+	 * @param string $code     The refusal code.
+	 * @param string $sentence The expected sentence.
+	 *
+	 * @return void
+	 *
+	 * @dataProvider refusalCodes
+	 */
+	public function testEachRefusalCodeHasItsSentence(string $code, string $sentence): void {
+		$this->blocks->method('setBlock')->willReturn(['status' => 422, 'error' => $code]);
+
+		$response = $this->controller->update('Payee', 'payee-1', 'Reden');
+
+		$this->assertSame(422, $response->getStatus());
+		$this->assertSame(['error' => $code, 'message' => $sentence], $response->getData());
+	}//end testEachRefusalCodeHasItsSentence()
+
+	/**
+	 * Refusal codes and their sentences.
+	 *
+	 * @return array<string,array{0:string,1:string}>
+	 */
+	public static function refusalCodes(): array {
+		return [
+			'not-logged-in'   => ['not-logged-in', 'Sign in to change a payment block.'],
+			'not-allowed'     => ['not-allowed', 'You are not allowed to block or release payments.'],
+			'reason-required' => ['reason-required', 'Give a reason.'],
+			'already-blocked' => ['already-blocked', 'Payment is already blocked.'],
+			'not-found'       => ['not-found', 'This record cannot be found.'],
+		];
+	}//end refusalCodes()
 }//end class

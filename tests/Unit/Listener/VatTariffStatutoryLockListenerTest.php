@@ -180,5 +180,9 @@ final class VatTariffStatutoryLockListenerTest extends TestCase {
 		$this->listener(matches: false)->handle($event);
 
 		self::assertFalse($event->isPropagationStopped());
+
+		$create = new ObjectCreatingEvent(self::tariff(['code' => 'mid-12', 'ratePercentage' => 12, 'statutory' => true]));
+		$this->listener(matches: false)->handle($create);
+		self::assertFalse($create->isPropagationStopped());
 	}//end testOtherSchemasAreUntouched()
 }//end class

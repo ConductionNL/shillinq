@@ -32,6 +32,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Side-effect-free trial-balance arithmetic helper.
  *
@@ -56,7 +58,7 @@ class TrialBalanceCalculator {
 	 * name; the archived REQ-TB-008 that mandates it was never canonical.
 	 */
 	public function toCents(mixed $amount): int {
-		return (int)round((float)($amount ?? 0) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

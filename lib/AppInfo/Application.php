@@ -177,21 +177,27 @@ class Application extends App implements IBootstrap {
 	}//end registerDomainContracts()
 
 	/**
-	 * Register the action-tool provider under OpenRegister's per-app discovery key.
+	 * Announce the action-tool provider to OpenRegister.
 	 *
-	 * OpenRegister looks providers up as `IMcpToolProvider::<appId>`, so the
-	 * suffix must be this app's id or the tools silently never appear. Both
-	 * names are strings, so nothing is autoloaded on an instance without
-	 * OpenRegister (ADR-083): the provider class is only built when
-	 * OpenRegister itself asks for it.
+	 * An OpenRegister that dispatches RegisterMcpToolProvidersEvent collects the
+	 * provider from the listener (or-mcp-registration-event); an older one only
+	 * scans the per-app key `IMcpToolProvider::<appId>`. Every name here is a
+	 * string, so an instance without OpenRegister (ADR-083) registers the alias,
+	 * which nothing ever resolves, and boots as before.
 	 *
 	 * @param IRegistrationContext $context The registration context.
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	private function registerMcpToolProvider(IRegistrationContext $context): void {
+		$mcpEvent = 'OCA\\OpenRegister\\Mcp\\RegisterMcpToolProvidersEvent';
+		if (class_exists($mcpEvent) === true) {
+			$context->registerEventListener($mcpEvent, 'OCA\\Shillinq\\Mcp\\McpProviderListener');
+			return;
+		}
+
 		$context->registerServiceAlias(
 			'OCA\\OpenRegister\\Mcp\\IMcpToolProvider::' . AppIdentity::APP_ID,
 			'OCA\\Shillinq\\Mcp\\ShillinqToolProvider'
@@ -354,11 +360,9 @@ class Application extends App implements IBootstrap {
 		$context->registerService(
 			'OCA\\Shillinq\\Controller\\DashboardController',
 			static function (ContainerInterface $c) use ($appId) {
-				$class = 'OCA\\OpenRegister\\AppHost\\Controller\\GenericDashboardController';
-				return new $class(
-					appName: $appId,
-					request: $c->get('OCP\\IRequest')
-				);
+				// With the settings plane, so an admin's feature toggles
+				// (gov-rekenkamer) reach the SPA as initial state `features`.
+				return (new DashboardControllerFactory())->build(c: $c, appId: $appId);
 			}
 		);
 
@@ -383,7 +387,10 @@ class Application extends App implements IBootstrap {
 					appName: $appId,
 					request: $c->get('OCP\\IRequest'),
 					manifestLoader: $c->get('OCA\\OpenRegister\\AppHost\\Observability\\ManifestLoader'),
-					engine: $c->get('OCA\\OpenRegister\\AppHost\\Observability\\MetricsEngine')
+					engine: $c->get('OCA\\OpenRegister\\AppHost\\Observability\\MetricsEngine'),
+					// Without the guard the controller refuses every caller
+					// (403), the admin included: it fails closed by design.
+					accessGuard: $c->get('OCA\\OpenRegister\\AppHost\\Observability\\MetricsAccessGuard')
 				);
 			}
 		);

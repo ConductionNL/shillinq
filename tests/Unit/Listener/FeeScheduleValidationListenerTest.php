@@ -275,7 +275,7 @@ final class FeeScheduleValidationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md#req-sopr-011
+	 * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
 	 */
 	public function testASavedScheduleCarriesItsRevenueAccountsTaskField(): void {
 		$event = $this->creatingEvent($this->schedule(['id' => 'fs-2', 'validFrom' => '2027-01-01', 'validTo' => '2027-12-31', 'revenueAccount' => '8300']));
@@ -296,7 +296,7 @@ final class FeeScheduleValidationListenerTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md#req-sopr-011
+	 * @spec openspec/specs/object-payment-requests/spec.md#req-sopr-011
 	 */
 	public function testAnAccountWithoutATaskFieldLeavesTheColumnEmpty(): void {
 		$event = $this->updatingEvent($this->schedule(['revenueAccount' => '8300', 'revenueTaskField' => '9.9']));

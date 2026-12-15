@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping deferred tax in the 
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: deferred tax logic — not browser-testable
 
 
 ### REQ-DT-001: Detect temporary differences per account on balansdatum
@@ -23,6 +22,7 @@ This specification defines the requirements for bookkeeping deferred tax in the 
 The system MUST automatically calculate, per balance-sheet account on the fiscal-period end date, the difference between the commercial (IFRS/RJ 272) carrying amount and the tax basis, capturing both the difference value and the expected reversal pattern.
 
 #### Scenario: Depreciation difference on fixed asset
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a building with commercial net book value EUR 2,400,000 (40-year straight line) and tax basis EUR 1,900,000 (minimum 10-year)
 - **WHEN** the period closes on 2026-12-31
@@ -34,6 +34,7 @@ The system MUST automatically calculate, per balance-sheet account on the fiscal
 The system MUST correctly classify each difference as either **temporary** (creating deferred tax) or **permanent** (affecting ETR only, not creating DTA/DTL).
 
 #### Scenario: Dividend under deelnemingsvrijstelling is permanent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a receipt of EUR 480,000 dividend from a 10%-owned company eligible for deelnemingsvrijstelling (dividend exemption)
 - **WHEN** the deferred-tax detection runs
@@ -41,6 +42,7 @@ The system MUST correctly classify each difference as either **temporary** (crea
 - **AND** the amount MUST appear in the `tax-rate-reconciliation.reconciliationItems[]` array with `type=permanent`, `description="Dividend exemption"`, `taxEffect=-(480000 × 25.8%)` (reduction to tax expense)
 
 #### Scenario: Guarantee provision is deductible temporary
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a guarantee provision of EUR 200,000 accrued commercially, fiscally aftrekbaar (deductible) only on actual payout
 - **WHEN** the detection runs
@@ -51,6 +53,7 @@ The system MUST correctly classify each difference as either **temporary** (crea
 The system MUST track compensable tax losses per `jurisdiction` and per the applicable compensation regime (pre-2019 6-year, 2019–2021 transitional, 2022+ unlimited with 50%-above-threshold cap), recording origination year, utilisée amount, remaining balance, and recoverability.
 
 #### Scenario: Loss under 2022+ regime with 50%-cap
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an open tax-loss balance of EUR 3,200,000 from 2024, and a 2026 fiscal profit of EUR 1,800,000
 - **WHEN** loss compensation is calculated
@@ -60,6 +63,7 @@ The system MUST track compensable tax losses per `jurisdiction` and per the appl
 - **AND** effective Vpb = EUR 76,000 (EUR 200,000 × 19% + EUR 200,000 × 25.8%)
 
 #### Scenario: Transitional-regime loss from 2020
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a loss from 2020 (overgangsregels periode)
 - **WHEN** the regime is applied
@@ -70,6 +74,7 @@ The system MUST track compensable tax losses per `jurisdiction` and per the appl
 The system MUST require, for any deferred-tax asset recognized on a loss carry-forward, an explicit recoverability assessment: a documented projection of future taxable profit and a stated percentage of the loss-generated DTA that is recognized.
 
 #### Scenario: DTA recognized at 60% based on projection
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an open loss of EUR 5,000,000 and a multi-year budget forecast predicting EUR 3,000,000 cumulative taxable profit over 5 years
 - **WHEN** the recoverability assessment is performed
@@ -84,6 +89,7 @@ The system MUST require, for any deferred-tax asset recognized on a loss carry-f
 The system MUST, when a new tax rate is enacted by parliament (even with a future effective date), re-measure all deferred-tax positions expected to reverse on or after the effective date at the new rate, recognising the adjustment in the current-period `deferred-tax-movement`.
 
 #### Scenario: Announced tariff increase to 27% effective 2028
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a total DTL of EUR 850,000 measured at current rate 25.8%
 - **AND** a Belastingplan enacted in 2026 announcing 27% effective 2028-01-01
@@ -120,6 +126,7 @@ The system MUST produce a complete tax-rate reconciliation (`tax-rate-reconcilia
 The system MUST track all deferred-tax positions (temporary differences, loss carry-forwards, ETR reconciliations) per jurisdiction (NL, DE, BE, etc.), and MUST NOT automatically salde positions across jurisdictions unless the entity is a fiscal unity or has explicit consolidation instructions.
 
 #### Scenario: German subsidiary with separate Vpb tariff
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a NL parent and a German Betriebsstätte (fixed establishment) with 30% Körperschaftsteuer
 - **WHEN** deferred-tax calculations run
@@ -147,6 +154,7 @@ The system MUST, on the presented balance sheet within each jurisdiction, salde 
 The system MUST, per fiscal-period end, produce a `deferred-tax-movement` record per jurisdiction per temporary-difference category, showing opening balance, originations, reversals, rate effects, business-combination gains, FX adjustments, and closing balance.
 
 #### Scenario: MVA depreciation roll-forward
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** opening DTL on MVA category EUR 380,000 per 2026-01-01
 - **WHEN** the year close runs
@@ -166,6 +174,7 @@ The system MUST, per fiscal-period end, produce a `deferred-tax-movement` record
 The system MUST produce a reconciliation between the total tax expense reported in the financial statements (current + deferred) and the amount declared in the Vpb-aangifte, accounting for any differences in timing or adjustments that explain the gap.
 
 #### Scenario: Vpb return vs. jaarrekening 2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Vpb-aangifte declaring Vpb payable EUR 540,000 (current tax)
 - **AND** a deferred-tax movement schedule showing EUR +410,000 (DTL increase in the period)

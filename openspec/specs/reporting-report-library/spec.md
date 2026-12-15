@@ -26,8 +26,6 @@ Document-kind reports (annual accounts, balance sheet, profit and loss, BBV jaar
 
 ## Requirements
 
-@e2e exclude after-the-fact spec of shipped behaviour; no e2e test is added in a docs-only round
-
 ### Requirement: The catalogue SHALL list every standard report in one place, grouped by category
 
 `ReportCatalogue::all()` MUST be the single list of report types. Each entry MUST carry an `id`, a `label`, a `category`, a `kind` (`data` or `document`), the `formats` offered to the user, a `description` and, for document reports, a `templateId`. `ReportCatalogue::CATEGORIES` MUST define the categories and their display order: tax filings, statements, ledger and balances, audit files, public sector, and compliance. `GET /api/reporting/types` MUST return the categories and the entries grouped under them, and MUST answer 401 to a request without a logged-in user. The Reporting & compliance overview (`/reporting-compliance`) MUST show each entry as a card under its category, with a category filter and a free-text search.
@@ -111,3 +109,28 @@ Data reports MUST be written by shillinq's own generators in the formats they su
 #### Scenario: A PDF needs docudesk
 - **WHEN** a user generates `profit-loss` as `pdf` on an instance without docudesk
 - **THEN** no file SHALL be produced and the response SHALL be 503 with `error: docudesk-unavailable`
+
+### Requirement: The Reporting & Compliance overview MUST show the report catalogue and lead to each report
+
+The `ReportingComplianceOverview` page, the landing page of the Reporting & Compliance cluster, SHALL show the report catalogue grouped by category, one card per report, with a count that matches the cards on screen. It SHALL be reachable from the cluster's navigation entry. Each card's link SHALL open that report's own page, a "View generated reports" link SHALL open `GeneratedReportsIndex`, and a category filter SHALL narrow the page to that category's group.
+
+#### Scenario: The overview shows the catalogue grouped by category
+- **WHEN** a user opens the Reporting & Compliance overview
+- **THEN** the report cards show in one group per category
+- **AND** the count on the page equals the number of cards shown
+
+#### Scenario: The overview opens from the cluster entry
+- **WHEN** a user clicks the Reporting & Compliance entry in the navigation
+- **THEN** the overview page opens with its report cards
+
+#### Scenario: A report card opens its report
+- **WHEN** a user follows a report card's link on the overview
+- **THEN** that report's own page opens
+
+#### Scenario: The generated reports link opens the generated reports list
+- **WHEN** a user follows "View generated reports" on the overview
+- **THEN** `GeneratedReportsIndex` opens
+
+#### Scenario: A category filter narrows the overview
+- **WHEN** a user chooses one category in the overview's filter
+- **THEN** only that category's group remains on the page

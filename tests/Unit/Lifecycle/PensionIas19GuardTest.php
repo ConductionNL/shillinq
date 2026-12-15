@@ -345,4 +345,58 @@ class PensionIas19GuardTest extends TestCase {
 		// phpcs:enable CustomSniffs.Functions.NamedParameters
 
 	}//end testNullObjectFailsClosed()
+
+	/**
+	 * A PUC valuation without a positive DBO or without a mortality table is rejected.
+	 *
+	 * @return void
+	 */
+	public function testIncompletePucValuationCannotApprove(): void {
+		$object = [
+			'methodology' => 'PUC',
+			'discountRateSource' => 'iBoxx EUR AA',
+			'dboGross' => 8000000.0,
+			'mortalityTable' => 'AG-Prognosetafel 2026',
+			'salaryGrowthAssumption' => 2.5,
+		];
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertFalse($this->guard->canApproveValuation(valuationId: 'val-1', object: ['dboGross' => 0] + $object));
+		self::assertFalse($this->guard->canApproveValuation(valuationId: 'val-1', object: ['dboGross' => 'n/a'] + $object));
+		self::assertFalse($this->guard->canApproveValuation(valuationId: 'val-1', object: ['mortalityTable' => ' '] + $object));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testIncompletePucValuationCannotApprove()
+
+	/**
+	 * A failing valuation lookup denies approve and lock, and logs each.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupDeniesApproveAndLock(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willThrowException(new \RuntimeException('register offline'));
+		$guard = new PensionIas19Guard(appConfig: $this->appConfig, logger: $this->logger, objectService: $objectService);
+
+		$messages = [];
+		$this->logger->expects(self::exactly(2))->method('error')->willReturnCallback(
+			static function (string $message, array $context) use (&$messages): void {
+				$messages[] = [$message, $context];
+			}
+		);
+
+		self::assertFalse($guard->canApproveValuation(valuationId: 'val-1'));
+		self::assertFalse($guard->canLockValuation(valuationId: 'val-2'));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+		self::assertSame(
+			[
+				['PensionIas19Guard: valuation approve check failed — denying transition (fail-closed)', ['valuationId' => 'val-1', 'exception' => 'register offline']],
+				['PensionIas19Guard: valuation lock check failed — denying transition (fail-closed)', ['valuationId' => 'val-2', 'exception' => 'register offline']],
+			],
+			$messages
+		);
+
+	}//end testAFailingLookupDeniesApproveAndLock()
 }//end class

@@ -47,7 +47,6 @@ accounts, periods and relations, each bound to one administration, for
 integriq to serve with its own credentials. A dataset without an
 administration binding MUST be refused by the declaration's validation.
 
-@e2e exclude backend/data: the feed is a declaration integriq serves, shillinq ships no endpoint for it; asserted by FeedDeclarationValidatorTest via PHPUnit
 
 #### Scenario: A BI workspace pulls its own ledger
 

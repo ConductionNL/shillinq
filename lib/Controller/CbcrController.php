@@ -424,7 +424,7 @@ class CbcrController extends Controller {
 	private function checksResponse(array $results): JSONResponse {
 		$blocking = CbcrCheckRunner::blockingFailures(results: $results);
 		foreach ($results as $index => $result) {
-			$results[$index]['statement'] = $this->l10n->t($result['statement']);
+			$results[$index]['statement'] = $this->l10n->t(CbcrCheckRunner::statementKey(statement: $result['statement']));
 		}
 
 		return new JSONResponse(['checks' => $results, 'blocking' => $blocking]);

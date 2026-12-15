@@ -15,7 +15,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		size="normal"
 		data-testid="inbound-payable-step-dialog"
@@ -43,7 +43,9 @@
 			v-if="step === 'reject'"
 			v-model="reason"
 			:label="t('shillinq', 'Reason')"
-			:helperText="t('shillinq', 'The app that raised the payout is told this reason.')"
+			:helperText="
+				t('shillinq', 'The app that raised the payout is told this reason.')
+			"
 			data-testid="inbound-payable-reason" />
 		<p
 			v-if="error"
@@ -65,21 +67,22 @@
 				{{ confirmLabel }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { stepBody, takePayableStep } from '../utils/inboundPayableApi.js'
 
 export default {
 	name: 'InboundPayableStepDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 
@@ -177,9 +180,16 @@ export default {
 		refusal(code) {
 			return (
 				{
-					'missing-bank': t('shillinq', 'Fill in the bank reference and the bank ledger account.'),
+					'missing-bank': t(
+						'shillinq',
+						'Fill in the bank reference and the bank ledger account.',
+					),
+
 					'bad-date': t('shillinq', 'The paid date must read YYYY-MM-DD.'),
-					'missing-reason': t('shillinq', 'Give a reason for the rejection.'),
+					'missing-reason': t(
+						'shillinq',
+						'Give a reason for the rejection.',
+					),
 				}[code] || t('shillinq', 'The payout step could not be carried out.')
 			)
 		},
@@ -206,7 +216,11 @@ export default {
 
 			this.submitting = true
 			try {
-				const payable = await takePayableStep(this.payableId, this.step, body)
+				const payable = await takePayableStep(
+					this.payableId,
+					this.step,
+					body,
+				)
 				showSuccess(t('shillinq', 'Payout updated.'))
 				emit('cn:page:refresh', {})
 				this.$emit('close', payable)

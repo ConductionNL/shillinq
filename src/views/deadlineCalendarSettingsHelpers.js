@@ -35,7 +35,7 @@ export const CATEGORY_META = [
 		id: 'ar-due',
 		label: 'Invoice due dates',
 		description:
-			'Publish open AR invoice due dates (off by default — these can be high-volume).',
+			'Publish open AR invoice due dates (off by default, since these can be high-volume).',
 		defaultEnabled: false,
 		defaultLeadDays: 7,
 	},

@@ -12,7 +12,6 @@ status: done
 
 ## Purpose
 
-@e2e exclude pure backend/schema: 3-way match purchase order — not browser-testable
 
 ### PurchaseOrder
 
@@ -645,6 +644,7 @@ match itself approves it. A payment run SHALL only take approved invoices.
 - AND the payment run proposal leaves it out until the controller approves
 
 #### Scenario: A small matched invoice is approved by the match
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN a supplier invoice of EUR 450 matched within tolerance
 - WHEN the match completes

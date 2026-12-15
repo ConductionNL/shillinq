@@ -588,4 +588,265 @@ final class CBSExportServiceTest extends TestCase {
 
 	}//end testValidateSubmissionRejectsMissingPeriod()
 
+	/**
+	 * Build the service on an object service whose every call throws.
+	 *
+	 * @return CBSExportService
+	 */
+	private function svcOnFailingStore(): CBSExportService {
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willThrowException(new \RuntimeException('store down'));
+		$objectService->method('saveObject')->willThrowException(new \RuntimeException('write down'));
+		return new CBSExportService(appConfig: $this->appConfig, logger: $this->logger, objectService: $objectService);
+
+	}//end svcOnFailingStore()
+
+	/**
+	 * A store that is down degrades every read to empty and every write to the
+	 * unsaved record, logging each failure, and still returns a submission.
+	 *
+	 * @return void
+	 */
+	public function testGenerateSubmissionDegradesWhenTheStoreFails(): void {
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$warnings = [];
+		$this->logger->method('warning')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$warnings): void {
+				$warnings[] = $message;
+			}
+		);
+		$errors = [];
+		$this->logger->method('error')->willReturnCallback(
+			static function (string $message, array $context = []) use (&$errors): void {
+				$errors[] = [$message, $context['schema'], $context['exception']];
+			}
+		);
+
+		$final = $this->svcOnFailingStore()->generateSubmission(
+			administrationId: 'adm-1',
+			periodStart: new \DateTimeImmutable('2026-01-01'),
+			periodEnd: new \DateTimeImmutable('2026-03-31'),
+			organization: ['legalName' => 'Korenbloem BV'],
+		);
+
+		self::assertSame(
+			[
+				'CBSExportService: loadAccounts failed',
+				'CBSExportService: loadGlLines transactions failed',
+				'CBSExportService: unable to count existing submissions; defaulting to 001',
+			],
+			$warnings
+		);
+		self::assertSame(
+			[
+				['CBSExportService: saveObject failed', 'CBSSubmission', 'write down'],
+				['CBSExportService: saveObject failed', 'CBSSubmission', 'write down'],
+			],
+			$errors
+		);
+		self::assertSame('CBS-2026-001', $final['submissionNumber']);
+		self::assertSame('shillinq://cbs-submissions/CBS-2026-001/iv3.json', $final['iv3FileUri']);
+		self::assertArrayNotHasKey('id', $final);
+
+	}//end testGenerateSubmissionDegradesWhenTheStoreFails()
+
+	/**
+	 * A failing GLLine child query drops that transaction's lines and logs the
+	 * transaction id; the submission still persists with no CBS lines.
+	 *
+	 * @return void
+	 */
+	public function testGenerateSubmissionSkipsLinesWhoseChildQueryFails(): void {
+		$store = new class {
+
+			/**
+			 * The schema being addressed.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Saved schemas, in order.
+			 *
+			 * @var array<int,string>
+			 */
+			public array $saved = [];
+
+			/**
+			 * Address a schema.
+			 *
+			 * @param mixed $schema The schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema($schema): self {
+				$this->schema = (string)$schema;
+				return $this;
+			}//end setSchema()
+
+			/**
+			 * Answer the queries; GLLine fails.
+			 *
+			 * @param array<string,mixed> $config The query.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $config = []): array {
+				if ($this->schema === 'GLLine') {
+					throw new \RuntimeException('child query down');
+				}
+
+				if ($this->schema === 'GLTransaction') {
+					return [['id' => 'tx-9', 'postingDate' => '2026-02-01']];
+				}
+
+				return [];
+			}//end findAll()
+
+			/**
+			 * Save a row.
+			 *
+			 * @param array<string,mixed> $object The row.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $object): array {
+				$this->saved[] = $this->schema;
+				return $object + ['id' => 'sub-x'];
+			}//end saveObject()
+		};
+		$this->appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$this->logger->expects(self::once())->method('warning')->with(
+			'CBSExportService: loadGlLines child query failed',
+			['transactionId' => 'tx-9', 'exception' => 'child query down']
+		);
+		$service = new CBSExportService(appConfig: $this->appConfig, logger: $this->logger, objectService: new DuckObjectServiceAdapter($store));
+
+		$final = $service->generateSubmission(
+			administrationId: 'adm-1',
+			periodStart: new \DateTimeImmutable('2026-01-01'),
+			periodEnd: new \DateTimeImmutable('2026-03-31'),
+			organization: [],
+		);
+
+		self::assertSame('CBS-2026-001', $final['submissionNumber']);
+		self::assertSame('sub-x', $final['id']);
+
+	}//end testGenerateSubmissionSkipsLinesWhoseChildQueryFails()
+
+	/**
+	 * An override mixing scalars with a complete entry keeps only the entry.
+	 *
+	 * @return void
+	 */
+	public function testGetMappingFromSettingsSkipsNonArrayEntries(): void {
+		$override = json_encode(
+			['junk', 42, ['start' => '3000', 'end' => '3999', 'classification' => 'Own', 'lineNumber' => '0100']],
+			JSON_THROW_ON_ERROR,
+		);
+		$this->appConfig->method('getValueString')->willReturn($override);
+
+		$mapping = $this->svc()->getMappingFromSettings(administrationId: 'adm-5');
+
+		self::assertSame(
+			[['start' => '3000', 'end' => '3999', 'classification' => 'Own', 'lineNumber' => '0100']],
+			$mapping
+		);
+
+	}//end testGetMappingFromSettingsSkipsNonArrayEntries()
+
+	/**
+	 * A submission without an id has no lines to load: structure fails.
+	 *
+	 * @return void
+	 */
+	public function testValidateSubmissionWithoutIdReportsMissingLines(): void {
+		$result = $this->svc()->validateSubmission(submission: [
+			'kvkNumber' => '12345678',
+			'taxIdentificationNumber' => 'NL123456789B01',
+			'reportingPeriodStartDate' => '2026-01-01',
+			'reportingPeriodEndDate' => '2026-03-31',
+		]);
+
+		self::assertSame(
+			['CBSSubmission has no CBSLine records; cannot validate structure'],
+			$result['errors']
+		);
+
+	}//end testValidateSubmissionWithoutIdReportsMissingLines()
+
+	/**
+	 * A failing CBSLine query is logged and treated as no lines.
+	 *
+	 * @return void
+	 */
+	public function testValidateSubmissionTreatsAFailingLineQueryAsNoLines(): void {
+		$this->logger->expects(self::once())->method('warning')->with(
+			'CBSExportService: loadLinesForSubmission failed',
+			['exception' => 'store down']
+		);
+
+		$result = $this->svcOnFailingStore()->validateSubmission(submission: [
+			'id' => 'sub-1',
+			'kvkNumber' => '12345678',
+			'taxIdentificationNumber' => 'NL123456789B01',
+			'reportingPeriodStartDate' => '2026-01-01',
+			'reportingPeriodEndDate' => '2026-03-31',
+		]);
+
+		self::assertFalse($result['valid']);
+		self::assertSame(
+			['CBSSubmission has no CBSLine records; cannot validate structure'],
+			$result['errors']
+		);
+
+	}//end testValidateSubmissionTreatsAFailingLineQueryAsNoLines()
+
+	/**
+	 * One account range under two classifications is an accounting error.
+	 *
+	 * @return void
+	 */
+	public function testValidateSubmissionReportsARangeUnderTwoClassifications(): void {
+		$store = new class {
+
+			/**
+			 * Answer the CBSLine query.
+			 *
+			 * @param array<string,mixed> $config The query.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $config = []): array {
+				return [
+					['accountRangeStart' => '4000', 'accountRangeEnd' => '4999', 'cbsLineClassification' => 'Revenue'],
+					['accountRangeStart' => '5000', 'accountRangeEnd' => '5999', 'cbsLineClassification' => 'Costs'],
+					['accountRangeStart' => '4000', 'accountRangeEnd' => '4999', 'cbsLineClassification' => 'Revenue'],
+					['accountRangeStart' => '4000', 'accountRangeEnd' => '4999', 'cbsLineClassification' => 'Other'],
+				];
+			}//end findAll()
+		};
+		$service = new CBSExportService(appConfig: $this->appConfig, logger: $this->logger, objectService: new DuckObjectServiceAdapter($store));
+
+		$result = $service->validateSubmission(submission: [
+			'id' => 'sub-1',
+			'kvkNumber' => '12345678',
+			'taxIdentificationNumber' => 'NL123456789B01',
+			'reportingPeriodStartDate' => '2026-01-01',
+			'reportingPeriodEndDate' => '2026-03-31',
+		]);
+
+		self::assertSame(
+			['Account range 4000-4999 appears under multiple CBS classifications (Revenue vs Other)'],
+			$result['errors']
+		);
+		self::assertFalse($result['valid']);
+
+	}//end testValidateSubmissionReportsARangeUnderTwoClassifications()
+
 }//end class

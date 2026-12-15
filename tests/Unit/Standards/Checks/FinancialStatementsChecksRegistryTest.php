@@ -130,4 +130,68 @@ final class FinancialStatementsChecksRegistryTest extends TestCase {
 		return $out;
 
 	}//end verdicts()
+	/**
+	 * The verdict of one rule on one object.
+	 *
+	 * @param string               $ruleId       The rule id.
+	 * @param array<string, mixed> $object       The FinancialStatement.
+	 * @param string               $jurisdiction The jurisdiction.
+	 *
+	 * @return bool
+	 */
+	private static function verdict(string $ruleId, array $object, string $jurisdiction = 'NL'): bool {
+		return FinancialStatementsChecks::checks()['FinancialStatement'][$ruleId]($object, ['jurisdiction' => $jurisdiction]);
+
+	}//end verdict()
+
+	/**
+	 * A size class holds while at most one of its three thresholds is exceeded.
+	 *
+	 * @return void
+	 */
+	public function testASizeClassHoldsWhileAtMostOneThresholdIsExceeded(): void {
+		$micro = ['sizeClass' => 'Micro', 'balanceTotal' => 450001, 'turnover' => 900000, 'employees' => 10];
+		$this->assertTrue(self::verdict('bw-art395a-micro', $micro));
+		$this->assertFalse(self::verdict('bw-art395a-micro', ['turnover' => 900001] + $micro));
+		$this->assertFalse(self::verdict('bw-art395a-micro', ['employees' => 11, 'turnover' => 1] + $micro));
+		$this->assertFalse(self::verdict('hgb-267-size-classes', ['sizeClass' => 'huge']));
+
+	}//end testASizeClassHoldsWhileAtMostOneThresholdIsExceeded()
+
+	/**
+	 * Medium and large entities must be audited; small ones need not be.
+	 *
+	 * @return void
+	 */
+	public function testMediumAndLargeEntitiesMustBeAudited(): void {
+		$this->assertFalse(self::verdict('bw-art393-audit', ['sizeClass' => 'medium', 'audited' => false]));
+		$this->assertTrue(self::verdict('bw-art393-audit', ['sizeClass' => 'large', 'audited' => true]));
+		$this->assertTrue(self::verdict('hgb-316-audit-duty', ['sizeClass' => 'small']));
+
+	}//end testMediumAndLargeEntitiesMustBeAudited()
+
+	/**
+	 * A French entity past two CAC thresholds needs an auditor.
+	 *
+	 * @return void
+	 */
+	public function testAFrenchEntityPastTwoThresholdsNeedsAnAuditor(): void {
+		$large = ['balanceTotal' => 5000001, 'turnover' => 10000001, 'employees' => 51, 'audited' => false];
+		$this->assertFalse(self::verdict('fr-audit-cac-thresholds', $large, 'FR'));
+		$this->assertTrue(self::verdict('fr-audit-cac-thresholds', ['audited' => true] + $large, 'FR'));
+		$this->assertTrue(self::verdict('fr-audit-cac-thresholds', ['employees' => 10, 'turnover' => 1] + $large, 'FR'));
+
+	}//end testAFrenchEntityPastTwoThresholdsNeedsAnAuditor()
+
+	/**
+	 * Every FEC entry must be a balanced row.
+	 *
+	 * @return void
+	 */
+	public function testEveryFecEntryMustBalance(): void {
+		$this->assertTrue(self::verdict('fec-balanced-entries', ['fecEntries' => [['debit' => '10.004', 'credit' => 10]]], 'FR'));
+		$this->assertFalse(self::verdict('fec-balanced-entries', ['fecEntries' => [['debit' => 10, 'credit' => 10.01]]], 'FR'));
+		$this->assertFalse(self::verdict('fec-balanced-entries', ['fecEntries' => ['row']], 'FR'));
+
+	}//end testEveryFecEntryMustBalance()
 }//end class

@@ -33,6 +33,7 @@ namespace OCA\Shillinq\Controller;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AansluitingServiceInterface;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
@@ -95,15 +96,16 @@ class AansluitingController extends Controller {
 	 * Body/query parameters:
 	 *  - period_id (required) the fiscal period to compute (e.g. '2026-Q2').
 	 *
-	 * @param string $reconciliationId The Aansluiting definition id (path parameter).
+	 * @param string $aansluitingId The Aansluiting definition id (path parameter {aansluitingId}; the
+	 *                              name must match the route placeholder or the framework answers 400).
 	 *
 	 * @return JSONResponse 200 with the AansluitingResult; 400 / 500 as below.
 	 *
 	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	#[NoAdminRequired]
-	public function compute(string $reconciliationId): JSONResponse {
-		$refusal = $this->requireUser() ?? $this->validateId(value: $reconciliationId, label: 'reconciliationId');
+	public function compute(string $aansluitingId): JSONResponse {
+		$refusal = $this->requireUser() ?? $this->validateId(value: $aansluitingId, label: 'aansluitingId');
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -114,7 +116,7 @@ class AansluitingController extends Controller {
 			return $error;
 		}
 
-		return $this->computed(reconciliationId: $reconciliationId, periodId: $periodId);
+		return $this->computed(reconciliationId: $aansluitingId, periodId: $periodId);
 	}//end compute()
 
 	/**
@@ -283,17 +285,22 @@ class AansluitingController extends Controller {
 	}//end validateId()
 
 	/**
-	 * Execute a service call, mapping any failure to a 500 without leaking a trace.
+	 * Execute a service call: an unknown id is a 404, any other failure a 500
+	 * without leaking a trace.
 	 *
 	 * @param string $action Human action label for the error log.
 	 * @param callable():array $compute The service call to run.
 	 * @param array<string,string> $context Log context.
 	 *
-	 * @return JSONResponse 200 with the result, or 500 with a generic error.
+	 * @return JSONResponse 200 with the result, 404 for an unknown id, or 500 with a generic error.
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
 	 */
 	private function run(string $action, callable $compute, array $context): JSONResponse {
 		try {
 			$result = $compute();
+		} catch (DoesNotExistException $e) {
+			return new JSONResponse(['error' => 'Not found'], Http::STATUS_NOT_FOUND);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'AansluitingController: failed to ' . $action,

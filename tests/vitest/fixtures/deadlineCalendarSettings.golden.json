@@ -18,7 +18,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -55,7 +55,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -101,7 +101,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -143,7 +143,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -185,7 +185,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -231,7 +231,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -268,7 +268,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -314,7 +314,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -351,7 +351,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -393,7 +393,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -439,7 +439,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -476,7 +476,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -522,7 +522,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -559,7 +559,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -596,7 +596,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -633,7 +633,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -670,7 +670,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -707,7 +707,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -749,7 +749,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -795,7 +795,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -841,7 +841,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -878,7 +878,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -915,7 +915,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -952,7 +952,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -989,7 +989,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1035,7 +1035,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1072,7 +1072,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -1109,7 +1109,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -1146,7 +1146,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1183,7 +1183,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -1225,7 +1225,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1271,7 +1271,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1308,7 +1308,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -1345,7 +1345,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -1382,7 +1382,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -1424,7 +1424,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1461,7 +1461,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 5
 			},
@@ -1511,7 +1511,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -1553,7 +1553,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 5
 			},
@@ -1590,7 +1590,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1627,7 +1627,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1669,7 +1669,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1706,7 +1706,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1752,7 +1752,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -1798,7 +1798,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -1840,7 +1840,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1882,7 +1882,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -1924,7 +1924,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -1961,7 +1961,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2007,7 +2007,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -2044,7 +2044,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 3
 			},
@@ -2081,7 +2081,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2123,7 +2123,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 0
 			},
@@ -2160,7 +2160,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2197,7 +2197,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2243,7 +2243,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2285,7 +2285,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -2331,7 +2331,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2373,7 +2373,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2415,7 +2415,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -2465,7 +2465,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2511,7 +2511,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2561,7 +2561,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2598,7 +2598,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 10
 			},
@@ -2640,7 +2640,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 10
 			},
@@ -2682,7 +2682,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2724,7 +2724,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 5
 			},
@@ -2761,7 +2761,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -2803,7 +2803,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2853,7 +2853,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2895,7 +2895,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2937,7 +2937,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -2987,7 +2987,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3029,7 +3029,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3066,7 +3066,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3108,7 +3108,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -3145,7 +3145,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3182,7 +3182,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3224,7 +3224,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3261,7 +3261,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3298,7 +3298,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3335,7 +3335,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -3377,7 +3377,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3414,7 +3414,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3456,7 +3456,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3498,7 +3498,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3540,7 +3540,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -3582,7 +3582,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -3619,7 +3619,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3661,7 +3661,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3698,7 +3698,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3740,7 +3740,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3786,7 +3786,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -3828,7 +3828,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -3865,7 +3865,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3907,7 +3907,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3949,7 +3949,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -3991,7 +3991,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 5
 			},
@@ -4028,7 +4028,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -4078,7 +4078,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4124,7 +4124,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4166,7 +4166,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4212,7 +4212,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -4254,7 +4254,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4300,7 +4300,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4337,7 +4337,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -4379,7 +4379,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -4429,7 +4429,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -4466,7 +4466,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 3
 			},
@@ -4516,7 +4516,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4558,7 +4558,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4595,7 +4595,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -4637,7 +4637,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4683,7 +4683,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -4725,7 +4725,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -4767,7 +4767,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4809,7 +4809,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4851,7 +4851,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -4893,7 +4893,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4930,7 +4930,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -4972,7 +4972,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5014,7 +5014,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -5056,7 +5056,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5098,7 +5098,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -5135,7 +5135,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5177,7 +5177,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -5223,7 +5223,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5260,7 +5260,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5297,7 +5297,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -5334,7 +5334,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5376,7 +5376,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5413,7 +5413,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -5455,7 +5455,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5497,7 +5497,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5534,7 +5534,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5584,7 +5584,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5626,7 +5626,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -5663,7 +5663,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5700,7 +5700,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5737,7 +5737,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5779,7 +5779,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5821,7 +5821,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -5858,7 +5858,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -5908,7 +5908,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -5950,7 +5950,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -5992,7 +5992,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -6034,7 +6034,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6076,7 +6076,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -6113,7 +6113,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6159,7 +6159,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6205,7 +6205,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6242,7 +6242,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6284,7 +6284,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 5
 			},
@@ -6326,7 +6326,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6372,7 +6372,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6409,7 +6409,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6451,7 +6451,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6488,7 +6488,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 0
 			},
@@ -6530,7 +6530,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6567,7 +6567,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6604,7 +6604,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6641,7 +6641,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -6678,7 +6678,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -6720,7 +6720,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6762,7 +6762,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6799,7 +6799,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6849,7 +6849,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6891,7 +6891,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -6933,7 +6933,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -6970,7 +6970,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -7016,7 +7016,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7053,7 +7053,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7090,7 +7090,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7127,7 +7127,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7169,7 +7169,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7211,7 +7211,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7248,7 +7248,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7290,7 +7290,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7327,7 +7327,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7364,7 +7364,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7414,7 +7414,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7460,7 +7460,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7506,7 +7506,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7548,7 +7548,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7594,7 +7594,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7644,7 +7644,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7686,7 +7686,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7723,7 +7723,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7773,7 +7773,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7819,7 +7819,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7861,7 +7861,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7898,7 +7898,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -7935,7 +7935,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 3
 			},
@@ -7972,7 +7972,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8009,7 +8009,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8046,7 +8046,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -8083,7 +8083,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -8120,7 +8120,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8162,7 +8162,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -8199,7 +8199,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8236,7 +8236,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -8278,7 +8278,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -8324,7 +8324,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8366,7 +8366,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8403,7 +8403,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8440,7 +8440,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -8477,7 +8477,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -8514,7 +8514,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8560,7 +8560,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8602,7 +8602,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -8639,7 +8639,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -8685,7 +8685,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 5
 			},
@@ -8731,7 +8731,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -8768,7 +8768,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8805,7 +8805,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8847,7 +8847,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8897,7 +8897,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -8947,7 +8947,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -8989,7 +8989,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9026,7 +9026,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 2
 			},
@@ -9063,7 +9063,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9113,7 +9113,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9159,7 +9159,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9209,7 +9209,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 3
 			},
@@ -9246,7 +9246,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -9283,7 +9283,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9320,7 +9320,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9366,7 +9366,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -9416,7 +9416,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -9453,7 +9453,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9499,7 +9499,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9545,7 +9545,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9582,7 +9582,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9619,7 +9619,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 3
 			},
@@ -9661,7 +9661,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 10
 			},
@@ -9698,7 +9698,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9740,7 +9740,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9786,7 +9786,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9823,7 +9823,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9865,7 +9865,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9902,7 +9902,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -9948,7 +9948,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -9985,7 +9985,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -10027,7 +10027,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10069,7 +10069,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10119,7 +10119,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -10161,7 +10161,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10203,7 +10203,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10249,7 +10249,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10291,7 +10291,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10337,7 +10337,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10383,7 +10383,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10425,7 +10425,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10475,7 +10475,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -10517,7 +10517,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10554,7 +10554,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10591,7 +10591,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -10628,7 +10628,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10665,7 +10665,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -10702,7 +10702,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10748,7 +10748,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10790,7 +10790,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -10832,7 +10832,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10869,7 +10869,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10911,7 +10911,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10948,7 +10948,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -10985,7 +10985,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11031,7 +11031,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -11073,7 +11073,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 0
 			},
@@ -11110,7 +11110,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 3
 			},
@@ -11152,7 +11152,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -11194,7 +11194,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11236,7 +11236,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11273,7 +11273,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11315,7 +11315,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11365,7 +11365,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11407,7 +11407,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 3
 			},
@@ -11453,7 +11453,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11495,7 +11495,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11541,7 +11541,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -11587,7 +11587,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11624,7 +11624,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11674,7 +11674,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11711,7 +11711,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11753,7 +11753,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11795,7 +11795,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11837,7 +11837,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11879,7 +11879,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11921,7 +11921,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -11958,7 +11958,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 10
 			},
@@ -12008,7 +12008,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -12054,7 +12054,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -12100,7 +12100,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -12142,7 +12142,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -12184,7 +12184,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -12226,7 +12226,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -12263,7 +12263,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},
@@ -12305,7 +12305,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 2
 			},
@@ -12342,7 +12342,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": true,
 				"leadDays": 7
 			},
@@ -12388,7 +12388,7 @@
 			{
 				"id": "ar-due",
 				"label": "Invoice due dates",
-				"description": "Publish open AR invoice due dates (off by default — these can be high-volume).",
+				"description": "Publish open AR invoice due dates (off by default, since these can be high-volume).",
 				"enabled": false,
 				"leadDays": 7
 			},

@@ -86,10 +86,16 @@ export function recalculateErrorText(error) {
 		return t('shillinq', 'Choose a year between 2000 and 2100.')
 	}
 	if (status === 401 || status === 403 || status === 404) {
-		return t('shillinq', 'You cannot calculate investment deductions for this administration.')
+		return t(
+			'shillinq',
+			'You cannot calculate investment deductions for this administration.',
+		)
 	}
 	if (status === 422) {
-		return t('shillinq', 'There are no investment deduction tables for that year yet.')
+		return t(
+			'shillinq',
+			'There are no investment deduction tables for that year yet.',
+		)
 	}
 	return t(
 		'shillinq',

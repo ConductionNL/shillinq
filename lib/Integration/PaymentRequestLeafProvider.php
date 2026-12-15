@@ -210,7 +210,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<int, string> The key names.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function listExtraKeys(): array {
 		return ['fee', 'onlinePayment'];
@@ -225,7 +225,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @return array<string, mixed> The `{items, total, nextCursor, fee}` envelope.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $filters is IntegrationProvider's;
 	 * this leaf returns every request on the object and filters nothing yet.
@@ -360,7 +360,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 *
 	 * @return array<string, mixed>|null The schedule, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	private function feeFor(string $register, string $schema, string $objectId): ?array {
 		return (new HostObjectFee(objectService: $this->objectService, feeSchedules: $this->feeSchedules))

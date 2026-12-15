@@ -242,6 +242,34 @@ final class PaymentRunLockListenerTest extends TestCase {
 	}//end testOtherSchemasAreUntouched()
 
 	/**
+	 * A create of another schema is untouched, even when it reads as approved.
+	 *
+	 * @return void
+	 */
+	public function testACreateOfAnotherSchemaIsUntouched(): void {
+		$event = new ObjectCreatingEvent($this->entity(data: $this->approved()));
+
+		$this->listener(matches: false)->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testACreateOfAnotherSchemaIsUntouched()
+
+	/**
+	 * An update without a stored run reads the old run as empty, so a draft
+	 * write passes and nothing is stamped.
+	 *
+	 * @return void
+	 */
+	public function testAnUpdateWithoutAStoredRunReadsAsEmpty(): void {
+		$event = new ObjectUpdatingEvent($this->entity(data: $this->draft()), null);
+
+		$this->listener()->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+		self::assertSame([], (array)$event->getModifiedData());
+	}//end testAnUpdateWithoutAStoredRunReadsAsEmpty()
+
+	/**
 	 * Build the listener.
 	 *
 	 * @param bool $matches Whether the written object is a PaymentRun.

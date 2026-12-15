@@ -44,7 +44,6 @@ GloBE calculatieservice.
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: CbCR Pillar 2 reporting — not browser-testable
 
 
 ### Requirement: REQ-CBC-001 Drempelwaarde-detectie EUR 750M
@@ -75,6 +74,7 @@ Het systeem MOET per jurisdictie per fiscaal jaar de zeven verplichte
 CbCR-velden aggregeren over alle `group-entity-registry` records in die jurisdictie.
 
 #### Scenario: CbCR-aggregatie voor jurisdictie DE, FY2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** drie Duitse groepsentiteiten met respectievelijk omzet derden
   EUR 120M / EUR 45M / EUR 8M, intra-groep omzet EUR 30M / EUR 12M / EUR 0
@@ -95,6 +95,7 @@ commerciële winst de OESO-voorgeschreven correcties toe te passen (artikelen
 3.2–3.5 GloBE Model Rules / EU-richtlijn).
 
 #### Scenario: GloBE income NL voor FY2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een NL-jurisdictie met commerciële winst voor belasting EUR 12M en
   o.a. EUR 800K deelnemingsbaten, EUR 200K stock-based comp uitgaven, EUR 150K
@@ -113,6 +114,7 @@ Het systeem MOET per jurisdictie per jaar de Effective Tax Rate berekenen als
 adjusted covered taxes / GloBE income, met begrenzing op 0% (geen negatieve ETR).
 
 #### Scenario: NL-jurisdictie ETR 22% in FY2026
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** NL met `globeIncome=11500000` en `adjustedCoveredTaxes=2530000`
 - **WHEN** de ETR-berekening draait
@@ -120,6 +122,7 @@ adjusted covered taxes / GloBE income, met begrenzing op 0% (geen negatieve ETR)
 - **AND** geen top-up tax (ETR > 15%)
 
 #### Scenario: Laagbelaste jurisdictie Bermuda ETR 0% triggert top-up
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Bermuda-jurisdictie met `globeIncome=8000000`, `adjustedCoveredTaxes=0`,
   `payrollCarveOut=120000`, `tangibleAssetCarveOut=80000`
@@ -136,6 +139,7 @@ Het systeem MOET de SBIE berekenen als percentage van loonkosten + percentage
 van tangible assets, met de overgangspercentages tijdens de transition window.
 
 #### Scenario: SBIE FY2026 op overgangspercentages
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een jurisdictie met `payroll=2400000` (loonkosten in jurisdictie) en
   `tangibleAssetsNBV=4800000` (netto boekwaarde MVA)
@@ -156,6 +160,7 @@ QDMTT-heffing in NL toepassen vóór een eventuele IIR-claim van een hoger-geleg
 moedermaatschappij in een ander land.
 
 #### Scenario: NL-dochter met ETR 12% en buitenlandse moeder
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een NL-dochter met `globeIncome=6000000`, `etrJurisdiction=12%`,
   en een Duitse UPE
@@ -177,6 +182,7 @@ van toepassing is (de minimis / simplified ETR / routine profits), en bij positi
 resultaat de volledige Pillar 2 berekening vervangen door een vereenvoudigde aangifte.
 
 #### Scenario: De minimis test voor klein jurisdictie
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** jurisdictie ES met `totalRevenue=8500000` (< EUR 10M) en
   `profitBeforeTax=400000` (< EUR 1M)
@@ -236,6 +242,7 @@ moeten met groepsniveau aansluiten (met expliciet vermelde reconciliatie-items
 zoals eliminations, joint ventures, IFRS-USGAAP verschillen).
 
 #### Scenario: Reconciliatie CbCR FY2026 met geconsolideerde jaarrekening
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** een geconsolideerde jaarrekening met groepsomzet EUR 1,2B en
   profit before tax EUR 145M

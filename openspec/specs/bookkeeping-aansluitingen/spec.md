@@ -29,7 +29,6 @@ on this change's merge.
 
 ## Requirements
 
-@e2e exclude unbuilt UI: aansluitingen index/detail pages not yet built
 against a live Playwright target
 
 ### Requirement: REQ-AANS-001: `Aansluiting` SHALL be declared as a definition register

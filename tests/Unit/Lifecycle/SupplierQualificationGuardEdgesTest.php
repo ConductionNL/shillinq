@@ -36,6 +36,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 #[CoversClass(SupplierQualificationGuard::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class SupplierQualificationGuardEdgesTest extends TestCase {
 
 	/**

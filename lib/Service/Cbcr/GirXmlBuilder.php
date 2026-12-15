@@ -24,21 +24,63 @@ use DOMDocument;
 use DOMElement;
 
 /**
- * Builds the blocks of a GloBE information return in one namespace (design D5).
+ * Builds the blocks of a GloBE information return in the layout of the OECD
+ * GloBE XML Schema 1.0 (GLOBEXML_v1.0.xsd, design D5).
  *
- * - MessageSpec: sender, NL to NL, message type GIR, GIR401, period and timestamp.
- * - FilingInfo: the filing constituent entity (the ultimate parent) with its TIN, the period, a DocSpec.
+ * - MessageSpec: sender, NL to NL, message type GIR, new information (GIR101), period and timestamp.
+ * - FilingInfo: the filing constituent entity (the ultimate parent, role GIR401),
+ *   the accounting standard of the consolidated statements, the period and the group's name.
  * - GeneralSection/CorporateStructure: the ultimate parent and every constituent entity
- *   with its owner and ownership percentage, and the excluded-entity type where set.
- * - Summary per jurisdiction: the safe harbour claimed, or the ETR, SBIE and top-up tax.
- * - JurisdictionSection per jurisdiction: the safe harbour election only, or the
- *   jurisdiction's ETR computation and, for NL, the QDMTT amount.
+ *   with its owner and ownership share; an excluded entity as ExcludedEntity.
+ * - Summary per jurisdiction: the safe harbour claimed (GIR1203-GIR1205), or the
+ *   ETR range and the top-up tax ranges.
+ * - JurisdictionSection only for a computed jurisdiction: GLoBETax/ETR/ETRStatus/
+ *   ETRComputation with the jurisdiction's OverallComputation and, for NL, the QDMTT
+ *   (task 4.4). Per-entity CEComputation is not written; GirXmlDocument refuses the
+ *   file where the GIR asks for it.
  *
- * Amounts are whole units with `currCode`; rates have four decimals.
+ * Every block carries a DocSpec whose children sit in the schema's stf namespace.
  *
  * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
  */
 final class GirXmlBuilder {
+
+	/**
+	 * The schema's code per safe harbour test (transitional CbCR safe harbours).
+	 */
+	public const SAFE_HARBOUR_CODES = [
+		'de-minimis' => 'GIR1203',
+		'simplified-etr' => 'GIR1204',
+		'routine-profits' => 'GIR1205',
+	];
+
+	/**
+	 * The schema's code per excluded-entity type of a group entity.
+	 */
+	public const EXCLUDED_ENTITY_CODES = [
+		'governmental' => 'GIR1001',
+		'non-profit' => 'GIR1003',
+		'pension-fund' => 'GIR1004',
+		'investment-fund-upe' => 'GIR1005',
+		'real-estate-investment-vehicle-upe' => 'GIR1006',
+	];
+
+	/**
+	 * The schema's AdjustmentItem code (GIR20xx, Model Rules art. 3.2) per GloBE income
+	 * adjustment type of a computation. A type without one is a missing element.
+	 */
+	public const ADJUSTMENT_CODES = [
+		'excluded-dividends' => 'GIR2003',
+		'excluded-equity-gains-losses' => 'GIR2004',
+		'asymmetric-fx' => 'GIR2007',
+		'policy-disallowed-expenses' => 'GIR2008',
+		'prior-period-errors' => 'GIR2009',
+		'accrued-pension' => 'GIR2011',
+		'stock-based-compensation' => 'GIR2013',
+		'arms-length-adjustment' => 'GIR2014',
+		'qualified-refundable-tax-credit' => 'GIR2015',
+		'intragroup-financing' => 'GIR2018',
+	];
 
 	/**
 	 * Constructor.
@@ -78,7 +120,7 @@ final class GirXmlBuilder {
 	/**
 	 * The MessageSpec.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 *
 	 * @return DOMElement
 	 *
@@ -94,9 +136,8 @@ final class GirXmlBuilder {
 				'TransmittingCountry' => 'NL',
 				'ReceivingCountry' => 'NL',
 				'MessageType' => 'GIR',
-				'Language' => (string)($file['language'] ?? 'EN'),
 				'MessageRefId' => (string)($file['messageRefId'] ?? ''),
-				'MessageTypeIndic' => 'GIR401',
+				'MessageTypeIndic' => 'GIR101',
 				'ReportingPeriod' => $year . '-12-31',
 				'Timestamp' => (string)($file['timestamp'] ?? ''),
 			]
@@ -106,22 +147,41 @@ final class GirXmlBuilder {
 	}//end messageSpec()
 
 	/**
-	 * The FilingInfo: the filing constituent entity, the period and a DocSpec.
+	 * The FilingInfo: the filing constituent entity, its accounting, the period, the group's name and a DocSpec.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 *
 	 * @return DOMElement
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
 	 */
 	public function filingInfo(array $file): DOMElement {
-		$info = $this->element(name: 'FilingInfo');
-		$info->appendChild($this->entity(name: 'FilingCE', entity: (array)($file['upe'] ?? [])));
+		$upe    = (array)($file['upe'] ?? []);
+		$filing = $this->element(name: 'FilingCE');
+		$filing->appendChild($this->element(name: 'ResCountryCode', text: $this->lookup->jurisdictionOf(entity: $upe)));
+		$filing->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $upe)));
+		$filing->appendChild($this->tin(entity: $upe));
+		$filing->appendChild($this->element(name: 'Role', text: 'GIR401'));
+
+		$accounting = $this->element(name: 'AccountingInfo');
+		$this->children(
+			parent: $accounting,
+			children: [
+				'CFSofUPE' => 'GIR501',
+				'FAS' => self::accountingStandard(file: $file),
+				'Currency' => self::currency(file: $file),
+			]
+		);
 
 		$year   = (string)($file['year'] ?? '0000');
 		$period = $this->element(name: 'Period');
 		$this->children(parent: $period, children: ['Start' => $year . '-01-01', 'End' => $year . '-12-31']);
+
+		$info = $this->element(name: 'FilingInfo');
+		$info->appendChild($filing);
+		$info->appendChild($accounting);
 		$info->appendChild($period);
+		$info->appendChild($this->element(name: 'NameMNE', text: $this->lookup->nameOf(entity: $upe)));
 		$info->appendChild($this->docSpec(file: $file, key: 'filing-info:' . self::returnId(file: $file)));
 
 		return $info;
@@ -130,32 +190,52 @@ final class GirXmlBuilder {
 	/**
 	 * The GeneralSection with the corporate structure.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 *
 	 * @return DOMElement
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
 	 */
 	public function generalSection(array $file): DOMElement {
-		$upe       = (array)($file['upe'] ?? []);
-		$upeId     = (string)($upe['id'] ?? '');
-		$byId      = [];
-		$structure = $this->element(name: 'CorporateStructure');
-		$structure->appendChild($this->entity(name: 'UPE', entity: $upe));
-
+		$upe   = (array)($file['upe'] ?? []);
+		$upeId = (string)($upe['id'] ?? '');
+		$byId  = [];
 		foreach ((array)($file['entities'] ?? []) as $entity) {
 			$byId[(string)(((array)$entity)['id'] ?? '')] = (array)$entity;
 		}
 
+		$other = $this->element(name: 'OtherUPE');
+		$other->appendChild($this->id(entity: $upe));
+		$upeElement = $this->element(name: 'UPE');
+		$upeElement->appendChild($other);
+
+		$structure = $this->element(name: 'CorporateStructure');
+		$structure->appendChild($upeElement);
+		$excluded = [];
 		foreach ($byId as $id => $entity) {
 			if ($id === $upeId) {
 				continue;
 			}
 
-			$structure->appendChild($this->constituentEntity(entity: $entity, owner: ($byId[(string)($entity['parentEntity'] ?? '')] ?? $upe)));
+			if (self::excludedCode(entity: $entity) !== '') {
+				$excluded[] = $entity;
+				continue;
+			}
+
+			$owner = ($byId[(string)($entity['parentEntity'] ?? '')] ?? $upe);
+			$structure->appendChild($this->constituentEntity(entity: $entity, owner: $owner, ownerIsUpe: ((string)($owner['id'] ?? '') === $upeId)));
+		}
+
+		foreach ($excluded as $entity) {
+			$block = $this->element(name: 'ExcludedEntity');
+			$block->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $entity)));
+			$block->appendChild($this->element(name: 'Type', text: self::excludedCode(entity: $entity)));
+			$block->appendChild($this->element(name: 'Change', text: 'false'));
+			$structure->appendChild($block);
 		}
 
 		$section = $this->element(name: 'GeneralSection');
+		$section->appendChild($this->element(name: 'RecJurCode', text: 'NL'));
 		$section->appendChild($structure);
 		$section->appendChild($this->docSpec(file: $file, key: 'general-section:' . self::returnId(file: $file)));
 
@@ -165,7 +245,7 @@ final class GirXmlBuilder {
 	/**
 	 * The Summary of one jurisdiction.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 * @param string              $code The jurisdiction.
 	 *
 	 * @return DOMElement
@@ -174,27 +254,36 @@ final class GirXmlBuilder {
 	 */
 	public function summary(array $file, string $code): DOMElement {
 		$summary = $this->element(name: 'Summary');
-		$summary->appendChild($this->element(name: 'Jurisdiction', text: $code));
+		$summary->appendChild($this->element(name: 'RecJurCode', text: 'NL'));
+		$jurisdiction = $this->element(name: 'Jurisdiction');
+		$jurisdiction->appendChild($this->element(name: 'JurisdictionName', text: $code));
+		$summary->appendChild($jurisdiction);
 
 		$test = $this->lookup->passedTest(records: $file, code: $code);
 		if ($test !== null) {
-			$summary->appendChild($this->element(name: 'SafeHarbour', text: $test));
-			return $summary;
+			$summary->appendChild($this->element(name: 'SafeHarbour', text: self::safeHarbourCode(test: $test)));
 		}
 
-		$computation = ($this->lookup->computationOf(records: $file, code: $code) ?? []);
-		$summary->appendChild($this->element(name: 'ETRRate', text: self::rate(value: $computation['etrJurisdiction'] ?? 0)));
-		$summary->appendChild($this->element(name: 'SBIE', text: self::flag(value: ((float)($computation['substanceBasedIncomeExclusion'] ?? 0) > 0))));
-		$summary->appendChild($this->amount(name: 'QDMTTAmount', value: $computation['qdmttAmount'] ?? 0, file: $file));
-		$summary->appendChild($this->amount(name: 'GLoBETopUpTax', value: $computation['topUpTaxAmount'] ?? 0, file: $file));
+		if ($test === null) {
+			$computation = ($this->lookup->computationOf(records: $file, code: $code) ?? []);
+			$summary->appendChild($this->element(name: 'ETRRange', text: self::etrRange(value: $computation['etrJurisdiction'] ?? null)));
+			if ($code === 'NL') {
+				$summary->appendChild($this->element(name: 'QDMTTut', text: self::topUpRange(prefix: 'GIR14', value: $computation['qdmttAmount'] ?? 0)));
+			}
+
+			$topUp = self::jurisdictionalTopUpTax(computation: $computation);
+			$summary->appendChild($this->element(name: 'GLoBETut', text: self::topUpRange(prefix: 'GIR15', value: $topUp)));
+		}
+
+		$summary->appendChild($this->docSpec(file: $file, key: 'summary:' . $code));
 
 		return $summary;
 	}//end summary()
 
 	/**
-	 * The JurisdictionSection of one jurisdiction.
+	 * The JurisdictionSection of a computed jurisdiction.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 * @param string              $code The jurisdiction.
 	 *
 	 * @return DOMElement
@@ -203,28 +292,68 @@ final class GirXmlBuilder {
 	 */
 	public function jurisdictionSection(array $file, string $code): DOMElement {
 		$section = $this->element(name: 'JurisdictionSection');
+		$section->appendChild($this->element(name: 'RecJurCode', text: 'NL'));
 		$section->appendChild($this->element(name: 'Jurisdiction', text: $code));
-
-		$test = $this->lookup->passedTest(records: $file, code: $code);
-		if ($test !== null) {
-			$election = $this->element(name: 'SafeHarbourElection');
-			$election->appendChild($this->element(name: 'SafeHarbour', text: $test));
-			$section->appendChild($election);
-		}
-
-		if ($test === null) {
-			$section->appendChild($this->globeTax(file: $file, code: $code));
-		}
-
+		$section->appendChild($this->globeTax(file: $file, code: $code));
 		$section->appendChild($this->docSpec(file: $file, key: 'jurisdiction:' . $code));
 
 		return $section;
 	}//end jurisdictionSection()
 
 	/**
-	 * The GLoBETax block of a computed jurisdiction, with the QDMTT for NL.
+	 * The schema's code for a safe harbour test, the test itself when it has none.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param string $test The test applied.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
+	 */
+	public static function safeHarbourCode(string $test): string {
+		return (self::SAFE_HARBOUR_CODES[$test] ?? $test);
+	}//end safeHarbourCode()
+
+	/**
+	 * The schema's excluded-entity code of an entity: '' for a constituent entity,
+	 * the raw type for one the schema has no code for (listed as missing).
+	 *
+	 * @param array<string,mixed> $entity The entity.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
+	 */
+	public static function excludedCode(array $entity): string {
+		$type = trim((string)($entity['excludedEntityType'] ?? ''));
+		if ($type === '' || $type === 'none') {
+			return '';
+		}
+
+		return (self::EXCLUDED_ENTITY_CODES[$type] ?? $type);
+	}//end excludedCode()
+
+	/**
+	 * The accounting standard of the consolidated statements, '' when the return names none.
+	 *
+	 * @param array<string,mixed> $file The file parts.
+	 *
+	 * @return string
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.3
+	 */
+	public static function accountingStandard(array $file): string {
+		return trim((string)(((array)($file['return'] ?? []))['accountingStandard'] ?? ''));
+	}//end accountingStandard()
+
+	/**
+	 * The GLoBETax block of a computed jurisdiction: one ETR whose ETRComputation
+	 * carries the jurisdiction's OverallComputation, with the QDMTT for NL.
+	 *
+	 * Per-entity CEComputation blocks are not written: the records hold the
+	 * computation per jurisdiction. GirXmlDocument::missingElements() refuses the
+	 * file where the GIR asks for them (see GirXmlDocument::needsEntityComputations()).
+	 *
+	 * @param array<string,mixed> $file The file parts.
 	 * @param string              $code The jurisdiction.
 	 *
 	 * @return DOMElement
@@ -232,115 +361,239 @@ final class GirXmlBuilder {
 	private function globeTax(array $file, string $code): DOMElement {
 		$computation = ($this->lookup->computationOf(records: $file, code: $code) ?? []);
 
+		$etrComputation = $this->element(name: 'ETRComputation');
+		$etrComputation->appendChild($this->overallComputation(file: $file, code: $code, computation: $computation));
+
+		$status = $this->element(name: 'ETRStatus');
+		$status->appendChild($etrComputation);
+
 		$etr = $this->element(name: 'ETR');
-		$etr->appendChild($this->element(name: 'ETRRate', text: self::rate(value: $computation['etrJurisdiction'] ?? 0)));
-		$etr->appendChild($this->amount(name: 'GLoBEIncome', value: $computation['globeIncome'] ?? 0, file: $file));
-		$etr->appendChild($this->amount(name: 'AdjustedCoveredTaxes', value: $computation['adjustedCoveredTaxes'] ?? 0, file: $file));
-		$etr->appendChild($this->amount(name: 'SubstanceExclusion', value: $computation['substanceBasedIncomeExclusion'] ?? 0, file: $file));
-		$etr->appendChild($this->amount(name: 'TopUpTax', value: $computation['topUpTaxAmount'] ?? 0, file: $file));
+		$etr->appendChild($status);
 
 		$tax = $this->element(name: 'GLoBETax');
 		$tax->appendChild($etr);
-
-		if ($code === 'NL' && ($computation['qdmttApplicable'] ?? false) === true) {
-			$qdmtt = $this->element(name: 'QDMTT');
-			$qdmtt->appendChild($this->amount(name: 'Amount', value: $computation['qdmttAmount'] ?? 0, file: $file));
-			$qdmtt->appendChild($this->element(name: 'Currency', text: self::currency(file: $file)));
-			$tax->appendChild($qdmtt);
-		}
 
 		return $tax;
 	}//end globeTax()
 
 	/**
-	 * A constituent entity with its owner and ownership percentage.
+	 * The jurisdiction's OverallComputation (GLOBEXML_v1.0 ETRComputationType), in schema order.
 	 *
-	 * @param array<string,mixed> $entity The entity.
-	 * @param array<string,mixed> $owner  The entity that owns it.
+	 * - FANIL and AdjustedFANIL: the commercial profit before tax (no FANIL adjustments are recorded).
+	 * - NetGlobeIncome: the GloBE income with each recorded adjustment under its GIR20xx code.
+	 * - IncomeTaxExpense, ETRRate, TopUpTaxPercentage.
+	 * - SubstanceExclusion: the payroll and tangible asset carve-outs, when either is recorded.
+	 * - ExcessProfits, the QDMTT (NL), TopUpTax after the QDMTT (Art. 5.2.3) and the excess negative tax expense.
+	 *
+	 * @param array<string,mixed> $file        The file parts.
+	 * @param string              $code        The jurisdiction.
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return DOMElement
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	public function overallComputation(array $file, string $code, array $computation): DOMElement {
+		$overall = $this->element(name: 'OverallComputation');
+		$fanil   = self::whole(value: $computation['commercialProfitBeforeTax'] ?? 0);
+		$this->children(parent: $overall, children: ['FANIL' => $fanil, 'AdjustedFANIL' => $fanil]);
+
+		$income = $this->element(name: 'NetGlobeIncome');
+		$income->appendChild($this->element(name: 'Total', text: self::whole(value: $computation['globeIncome'] ?? 0)));
+		foreach ((array)($computation['globeIncomeAdjustments'] ?? []) as $adjustment) {
+			$item = self::ADJUSTMENT_CODES[(string)(((array)$adjustment)['type'] ?? '')] ?? '';
+			if ($item === '') {
+				continue;
+			}
+
+			$line = $this->element(name: 'Adjustments');
+			$this->children(parent: $line, children: ['Amount' => self::whole(value: ((array)$adjustment)['amount'] ?? 0), 'AdjustmentItem' => $item]);
+			$income->appendChild($line);
+		}
+
+		$overall->appendChild($income);
+		$this->children(
+			parent: $overall,
+			children: [
+				'IncomeTaxExpense' => self::whole(value: $computation['incomeTaxExpense'] ?? 0),
+				'ETRRate' => self::rate(value: self::fraction(value: $computation['etrJurisdiction'] ?? 0)),
+				'TopUpTaxPercentage' => self::rate(value: self::fraction(value: $computation['topUpTaxRate'] ?? 0)),
+			]
+		);
+
+		if ((float)($computation['payroll'] ?? 0) > 0 || (float)($computation['tangibleAssetsNbv'] ?? 0) > 0) {
+			$substance = $this->element(name: 'SubstanceExclusion');
+			$this->children(
+				parent: $substance,
+				children: [
+					'Total' => self::whole(value: $computation['substanceBasedIncomeExclusion'] ?? 0),
+					'PayrollCost' => self::whole(value: $computation['payroll'] ?? 0),
+					'PayrollMarkUp' => self::rate(value: self::fraction(value: $computation['carveOutRatePayroll'] ?? 0)),
+					'TangibleAssetValue' => self::whole(value: $computation['tangibleAssetsNbv'] ?? 0),
+					'TangibleAssetMarkup' => self::rate(value: self::fraction(value: $computation['carveOutRateTangible'] ?? 0)),
+				]
+			);
+			$overall->appendChild($substance);
+		}
+
+		$overall->appendChild($this->element(name: 'ExcessProfits', text: self::whole(value: $computation['excessProfit'] ?? 0)));
+
+		if ($code === 'NL' && ($computation['qdmttApplicable'] ?? false) === true) {
+			$qdmtt = $this->element(name: 'QDMTT');
+			$this->children(
+				parent: $qdmtt,
+				children: [
+					'FAS' => self::accountingStandard(file: $file),
+					'Amount' => self::whole(value: $computation['qdmttAmount'] ?? 0),
+					'MinRate' => self::rate(value: self::fraction(value: $computation['minimumRate'] ?? 0.15)),
+					'SBIEAvailable' => 'true',
+					'DeMinAvailable' => 'true',
+					'Currency' => self::currency(file: $file),
+				]
+			);
+			$overall->appendChild($qdmtt);
+		}
+
+		$overall->appendChild($this->element(name: 'TopUpTax', text: self::whole(value: self::jurisdictionalTopUpTax(computation: $computation))));
+
+		$negative = (array)($computation['excessNegativeTaxExpense'] ?? []);
+		$prior    = (int)round((float)($negative['priorYearBalance'] ?? 0));
+		$created  = (int)round((float)($negative['generatedInYear'] ?? 0));
+		$used     = (int)round((float)($negative['utilizedInYear'] ?? 0));
+		$excess   = $this->element(name: 'ExcessNegTaxExpense');
+		$this->children(
+			parent: $excess,
+			children: [
+				'PriorYearBalance' => (string)$prior,
+				'GeneratedInRFY' => (string)$created,
+				'UtilizedInRFY' => (string)$used,
+				'Remaining' => (string)max(0, $prior + $created - $used),
+			]
+		);
+		$overall->appendChild($excess);
+
+		return $overall;
+	}//end overallComputation()
+
+	/**
+	 * The top-up tax of a jurisdiction after its QDMTT (GloBE Model Rules art. 5.2.3).
+	 *
+	 * @param array<string,mixed> $computation The jurisdiction's computation.
+	 *
+	 * @return float
+	 *
+	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-4.4
+	 */
+	public static function jurisdictionalTopUpTax(array $computation): float {
+		$qdmtt = 0.0;
+		if (($computation['qdmttApplicable'] ?? false) === true) {
+			$qdmtt = (float)($computation['qdmttAmount'] ?? 0);
+		}
+
+		return max(0.0, (float)($computation['topUpTaxAmount'] ?? 0) - $qdmtt);
+	}//end jurisdictionalTopUpTax()
+
+	/**
+	 * A constituent entity: its identification and its owner's share.
+	 *
+	 * @param array<string,mixed> $entity     The entity.
+	 * @param array<string,mixed> $owner      Its parent entity, the ultimate parent when it names none.
+	 * @param bool                $ownerIsUpe Whether the owner is the ultimate parent.
 	 *
 	 * @return DOMElement
 	 */
-	private function constituentEntity(array $entity, array $owner): DOMElement {
-		$element = $this->entity(name: 'CE', entity: $entity);
+	private function constituentEntity(array $entity, array $owner, bool $ownerIsUpe): DOMElement {
+		$element = $this->element(name: 'CE');
+		$element->appendChild($this->id(entity: $entity));
+
+		$type = 'GIR802';
+		if ($ownerIsUpe === true) {
+			$type = 'GIR801';
+		}
 
 		$ownership = $this->element(name: 'Ownership');
-		$ownership->appendChild($this->element(name: 'OwnerTIN', text: $this->lookup->tinOf(entity: $owner)['value']));
+		$ownership->appendChild($this->element(name: 'OwnershipType', text: $type));
+		$ownership->appendChild($this->tin(entity: $owner));
 		$share = ((float)($entity['consolidationPercentage'] ?? 100)) / 100;
-		$ownership->appendChild($this->element(name: 'OwnershipPercentage', text: self::rate(value: $share)));
+		$ownership->appendChild($this->element(name: 'OwnershipPercentage', text: self::rate(value: max(0.0, min(1.0, $share)))));
 		$element->appendChild($ownership);
-
-		$excluded = trim((string)($entity['excludedEntityType'] ?? ''));
-		if ($excluded !== '') {
-			$element->appendChild($this->element(name: 'ExcludedEntity', text: $excluded));
-		}
 
 		return $element;
 	}//end constituentEntity()
 
 	/**
-	 * An entity block: resident country, TIN with issuer (and type for an RSIN) and name.
+	 * An entity's identification (ID_Type): name, residence, TIN, the GloBE rules
+	 * applied (GIR205 not applicable unless the entity names them) and its status
+	 * as constituent entity (GIR301).
 	 *
-	 * @param string              $name   The element name.
 	 * @param array<string,mixed> $entity The entity.
 	 *
 	 * @return DOMElement
 	 */
-	private function entity(string $name, array $entity): DOMElement {
-		$element = $this->element(name: $name);
+	private function id(array $entity): DOMElement {
+		$element = $this->element(name: 'ID');
+		$element->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $entity)));
 		$element->appendChild($this->element(name: 'ResCountryCode', text: $this->lookup->jurisdictionOf(entity: $entity)));
+		$element->appendChild($this->tin(entity: $entity));
 
-		$tin        = $this->lookup->tinOf(entity: $entity);
-		$tinElement = $this->element(name: 'TIN', text: $tin['value']);
+		$rules = array_values(array_filter(array_map('strval', (array)($entity['globeRules'] ?? []))));
+		if ($rules === []) {
+			$rules = ['GIR205'];
+		}
+
+		foreach ($rules as $rule) {
+			$element->appendChild($this->element(name: 'Rules', text: $rule));
+		}
+
+		$element->appendChild($this->element(name: 'GlobeStatus', text: 'GIR301'));
+
+		return $element;
+	}//end id()
+
+	/**
+	 * An entity's TIN with its issuer and, for an RSIN, its type.
+	 *
+	 * @param array<string,mixed> $entity The entity.
+	 *
+	 * @return DOMElement
+	 */
+	private function tin(array $entity): DOMElement {
+		$tin     = $this->lookup->tinOf(entity: $entity);
+		$element = $this->element(name: 'TIN', text: $tin['value']);
 		if ($tin['issuedBy'] !== '') {
-			$tinElement->setAttribute('issuedBy', $tin['issuedBy']);
+			$element->setAttribute('issuedBy', $tin['issuedBy']);
 		}
 
 		if ($tin['type'] !== '') {
-			$tinElement->setAttribute('TypeOfTIN', $tin['type']);
+			$element->setAttribute('TypeOfTIN', $tin['type']);
 		}
 
-		$element->appendChild($tinElement);
-		$element->appendChild($this->element(name: 'Name', text: $this->lookup->nameOf(entity: $entity)));
-
 		return $element;
-	}//end entity()
+	}//end tin()
 
 	/**
-	 * A DocSpec for a record key: a new record (OECD1) with its DocRefId.
+	 * A DocSpec for a record key: a new record (OECD1) with its DocRefId, the children in the stf namespace.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 * @param string              $key  The record key.
 	 *
 	 * @return DOMElement
 	 */
 	private function docSpec(array $file, string $key): DOMElement {
 		$spec = $this->element(name: 'DocSpec');
-		$this->children(parent: $spec, children: ['DocTypeIndic' => 'OECD1', 'DocRefId' => (string)(((array)($file['docRefIds'] ?? []))[$key] ?? $key)]);
+		$spec->appendChild($this->doc->createElementNS(GirXmlDocument::NS_STF, 'stf:DocTypeIndic', 'OECD1'));
+		$refId = $this->doc->createElementNS(GirXmlDocument::NS_STF, 'stf:DocRefId');
+		$refId->appendChild($this->doc->createTextNode((string)(((array)($file['docRefIds'] ?? []))[$key] ?? $key)));
+		$spec->appendChild($refId);
 
 		return $spec;
 	}//end docSpec()
 
 	/**
-	 * An amount in whole units with its currency.
-	 *
-	 * @param string              $name  The element name.
-	 * @param mixed               $value The amount.
-	 * @param array<string,mixed> $file  The parts.
-	 *
-	 * @return DOMElement
-	 */
-	private function amount(string $name, mixed $value, array $file): DOMElement {
-		$element = $this->element(name: $name, text: (string)(int)round((float)$value));
-		$element->setAttribute('currCode', self::currency(file: $file));
-
-		return $element;
-	}//end amount()
-
-	/**
 	 * Append a text child per name.
 	 *
 	 * @param DOMElement           $parent   The parent.
-	 * @param array<string,string> $children Name => text.
+	 * @param array<string,string> $children Local name => text.
 	 *
 	 * @return void
 	 */
@@ -351,9 +604,53 @@ final class GirXmlBuilder {
 	}//end children()
 
 	/**
+	 * The ETR range code of an effective tax rate (a fraction; GIR1314 when not computed).
+	 *
+	 * @param mixed $value The rate.
+	 *
+	 * @return string
+	 */
+	private static function etrRange(mixed $value): string {
+		if (is_numeric($value) === false) {
+			return 'GIR1314';
+		}
+
+		$band = (int)floor(((float)$value * 100) / 2.5);
+
+		return 'GIR' . (1301 + max(0, min(12, $band)));
+	}//end etrRange()
+
+	/**
+	 * The range code of a top-up tax amount in euros: no top-up tax, below 1 million, and on.
+	 *
+	 * @param string $prefix The code list's prefix (GIR14 QDMTT, GIR15 GloBE).
+	 * @param mixed  $value  The amount.
+	 *
+	 * @return string
+	 */
+	private static function topUpRange(string $prefix, mixed $value): string {
+		$amount = (float)$value;
+		$bounds = [0.0, 1000000.0, 5000000.0, 25000000.0, 50000000.0, 75000000.0, 100000000.0, 250000000.0];
+		if ($amount <= 0.0) {
+			return $prefix . '01';
+		}
+
+		$index = 2;
+		foreach (array_slice($bounds, 1) as $bound) {
+			if ($amount < $bound) {
+				return $prefix . sprintf('%02d', $index);
+			}
+
+			$index++;
+		}
+
+		return $prefix . '09';
+	}//end topUpRange()
+
+	/**
 	 * The file's currency.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 *
 	 * @return string
 	 */
@@ -367,6 +664,28 @@ final class GirXmlBuilder {
 	}//end currency()
 
 	/**
+	 * An amount in whole units.
+	 *
+	 * @param mixed $value The amount.
+	 *
+	 * @return string
+	 */
+	private static function whole(mixed $value): string {
+		return (string)(int)round((float)$value);
+	}//end whole()
+
+	/**
+	 * A rate as a fraction between 0 and 1 (the schema's percentage type).
+	 *
+	 * @param mixed $value The rate.
+	 *
+	 * @return float
+	 */
+	private static function fraction(mixed $value): float {
+		return max(0.0, min(1.0, (float)$value));
+	}//end fraction()
+
+	/**
 	 * A rate with four decimals.
 	 *
 	 * @param mixed $value The rate.
@@ -378,24 +697,9 @@ final class GirXmlBuilder {
 	}//end rate()
 
 	/**
-	 * An XML boolean.
-	 *
-	 * @param bool $value The value.
-	 *
-	 * @return string
-	 */
-	private static function flag(bool $value): string {
-		if ($value === true) {
-			return 'true';
-		}
-
-		return 'false';
-	}//end flag()
-
-	/**
 	 * The return's id.
 	 *
-	 * @param array<string,mixed> $file The parts.
+	 * @param array<string,mixed> $file The file parts.
 	 *
 	 * @return string
 	 */

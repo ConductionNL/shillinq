@@ -247,4 +247,36 @@ class StatementParserTest extends TestCase {
 			}//end findAll()
 		};
 	}//end buildObjectServiceStub()
+	/**
+	 * A CSV without a data row under its header yields no lines.
+	 *
+	 * @return void
+	 */
+	public function testCsvWithoutDataRowsIsEmpty(): void {
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertSame([], $this->parser->parse(contents: "valueDate,amount\n\n", format: 'csv'));
+
+	}//end testCsvWithoutDataRowsIsEmpty()
+
+	/**
+	 * An empty register setting falls back to the default register.
+	 *
+	 * @return void
+	 */
+	public function testAllLinesResolvedDefaultsAnEmptyRegister(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->expects($this->once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$objects->method('setSchema')->with('BankStatementLine')->willReturnSelf();
+		$objects->expects($this->once())->method('findAll')
+			->with(['filters' => ['statementId' => 'BS-1', 'status' => 'unmatched'], 'limit' => 1])
+			->willReturn([]);
+		$this->container->method('get')->willReturn($objects);
+		$parser = new StatementParser(container: $this->container, appConfig: $appConfig, logger: $this->logger);
+
+		// phpcs:ignore CustomSniffs.Functions.NamedParameters
+		self::assertTrue($parser->allLinesResolved(statementId: 'BS-1'));
+
+	}//end testAllLinesResolvedDefaultsAnEmptyRegister()
 }//end class

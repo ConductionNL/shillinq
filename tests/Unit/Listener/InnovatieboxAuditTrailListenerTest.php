@@ -474,6 +474,31 @@ final class InnovatieboxAuditTrailListenerTest extends TestCase {
 	}//end testANexusAmendmentWithoutPriorStateIsRecorded()
 
 	/**
+	 * A create event without an entity and a CarryForwardLoss update whose
+	 * settled years did not grow record nothing, and resolve no schema for
+	 * the empty event.
+	 *
+	 * @return void
+	 */
+	public function testNothingIsRecordedWithoutAnEntityOrWithoutNewOffsets(): void {
+		$trail = $this->fakeLogger();
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects(self::once())->method('schemaSlug')->willReturn('CarryForwardLoss');
+		$psr = $this->recordingLogger();
+		$listener = new InnovatieboxAuditTrailListener($trail, $this->fakeVsoValidator(false), $resolver, $psr);
+
+		$listener->handle(new ObjectCreatedEvent(null));
+
+		$settled = [['year' => 2025, 'amount' => 1000, 'balance_after' => 0]];
+		$prior = $this->entity('4103', ['administrationId' => 'adm-x', 'origin_boekjaar' => 2024, 'settled_financial_year' => $settled]);
+		$next = $this->entity('4103', ['administrationId' => 'adm-x', 'origin_boekjaar' => 2024, 'settled_financial_year' => $settled, 'status' => 'consumed']);
+		$listener->handle(new ObjectUpdatedEvent($next, $prior));
+
+		$this->assertSame([], $trail->calls);
+		$this->assertSame([], $psr->records);
+	}//end testNothingIsRecordedWithoutAnEntityOrWithoutNewOffsets()
+
+	/**
 	 * A failing audit write and a failing handler are logged, never thrown.
 	 *
 	 * @return void

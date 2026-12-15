@@ -28,6 +28,8 @@ use PHPUnit\Framework\TestCase;
 /**
  * Tests the annual review-task detector (REQ-WMO-001 §c).
  *
+ * @covers \OCA\Shillinq\Service\CommercialActivityReviewService
+ *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class CommercialActivityReviewServiceTest extends TestCase {
@@ -93,5 +95,31 @@ final class CommercialActivityReviewServiceTest extends TestCase {
 		self::assertSame('ca-001', $task['commercialActivityId']);
 
 	}//end testComposeReviewTaskEnvelope()
+
+	/**
+	 * Without lastReviewedAt or startDate there is no baseline, so nothing is overdue.
+	 */
+	public function testActivityWithoutAnyBaselineIsNotOverdue(): void {
+		self::assertFalse($this->svc->reviewOverdueState(['state' => 'active'], '2026-01-15'));
+
+	}//end testActivityWithoutAnyBaselineIsNotOverdue()
+
+	/**
+	 * A never-reviewed activity uses startDate as baseline.
+	 */
+	public function testStartDateIsTheBaselineWhenNeverReviewed(): void {
+		self::assertTrue($this->svc->reviewOverdueState(['startDate' => '2024-01-01'], '2026-01-15'));
+		self::assertFalse($this->svc->reviewOverdueState(['startDate' => '2026-01-01'], '2026-01-15'));
+
+	}//end testStartDateIsTheBaselineWhenNeverReviewed()
+
+	/**
+	 * An unparseable date is not overdue rather than an error.
+	 */
+	public function testUnparseableDateIsNotOverdue(): void {
+		self::assertFalse($this->svc->reviewOverdueState(['lastReviewedAt' => 'not-a-date'], '2026-01-15'));
+		self::assertFalse($this->svc->reviewOverdueState(['lastReviewedAt' => '2024-01-01'], 'garbage-today'));
+
+	}//end testUnparseableDateIsNotOverdue()
 
 }//end class

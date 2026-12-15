@@ -15,7 +15,6 @@ This specification defines the requirements for inventory barcode sku in the Shi
 
 ## Requirements
 
-@e2e exclude unbuilt UI: barcode/SKU inventory pages not yet implemented
 
 
 ### REQ-SKU-001: The system SHALL store barcodes as an OpenRegister-managed `Barcode` register

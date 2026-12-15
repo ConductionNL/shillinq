@@ -41,9 +41,9 @@ on:
     # none of which run on a pull_request event.
     branches:
       - main
-      - development
+      - 'stable*'
   pull_request:
-    branches: [main, master, development, beta]
+    branches: [main, 'stable*']
   workflow_dispatch:
 
 # Deduplicating a `push` run against the `pull_request` run for the SAME head
@@ -141,7 +141,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
+    if: (github.event_name != 'pull_request')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -175,6 +175,12 @@ jobs:
       # GitHub rejected the whole file for it (see the note on that block).
 
       enable-newman: true
+      # tests/integration/shillinq-api-*.postman_collection.json call every
+      # route in appinfo/routes.php as admin, non-admin and anonymously
+      # (tests/integration/README.md). They were measured on an instance seeded
+      # by the same ci-seed.sh as Playwright; without it the register import
+      # is not guaranteed (see the seed note further down). cwd: server root.
+      newman-seed-command: 'bash apps/shillinq/tests/e2e/ci-seed.sh'
       # Shillinq delegates ALL object CRUD to OpenRegister (@conduction/nextcloud-vue
       # store factories hit /apps/openregister/api/objects), so a Nextcloud without
       # OpenRegister answers every integration request with a 404. That is why the
@@ -201,7 +207,7 @@ jobs:
       # external-connections.spec.ts skip on every run and only the
       # missing-dependency screen is ever checked. `app` is `integriq`,
       # verified in its appinfo/info.xml on `development` on 2026-09-14.
-      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"development"}]'
+      additional-apps: '[{"repo":"ConductionNL/openregister","app":"openregister","ref":"main"},{"repo":"ConductionNL/integriq","app":"integriq","ref":"main"}]'
       enable-sbom: true
 
       # ── E2E browser tests ────────────────────────────────────────────────

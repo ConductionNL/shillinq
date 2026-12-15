@@ -130,4 +130,16 @@ interface WidgetAuthServiceInterface {
 	 * @spec exclude Structural contract, no functional requirement.
 	 */
 	public function validateApiKey(string $businessId, string $apiKey): array;
+
+	/**
+	 * The user who owns the administration's live widget key: the user who
+	 * published the widget, on whose behalf its guest bookings are confirmed.
+	 *
+	 * @param string $administrationId The administration the widget books into.
+	 *
+	 * @return string|null The owner's user id, or null without a live key or owner.
+	 *
+	 * @spec exclude Structural contract, no functional requirement.
+	 */
+	public function activeKeyOwner(string $administrationId): ?string;
 }//end interface

@@ -12,7 +12,6 @@ status: done
 
 ## User Stories
 
-@e2e exclude unbuilt UI: mobile scanner workflow not yet implemented
 
 
 ### Story 1: Receive Goods (High Priority)

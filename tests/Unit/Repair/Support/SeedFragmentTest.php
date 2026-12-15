@@ -22,6 +22,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Repair\Support;
 
+require_once __DIR__ . '/FunctionShadow.php';
+
 use OCA\Shillinq\Repair\Support\SeedFragment;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\TestCase;
@@ -60,6 +62,7 @@ final class SeedFragmentTest extends TestCase {
 	 * @return void
 	 */
 	protected function tearDown(): void {
+		FunctionShadow::reset();
 		foreach ($this->files as $file) {
 			@unlink($file);
 		}
@@ -127,6 +130,27 @@ final class SeedFragmentTest extends TestCase {
 		$this->assertNull((new SeedFragment(path: $path, label: 'DBA'))->objects(output: $this->recordingOutput()));
 		$this->assertSame(['DBA seed fragment not found at ' . $path . ', skipping'], $this->warnings);
 	}//end testAMissingFileIsReported()
+
+	/**
+	 * A fragment that exists but cannot be read is a labelled warning.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableFileIsReported(): void {
+		$path = $this->fragment(content: '{"objects":[{"x":1}]}');
+		$read = [];
+		FunctionShadow::set(
+			'file_get_contents',
+			static function (string $file) use (&$read): false {
+				$read[] = $file;
+				return false;
+			}
+		);
+
+		$this->assertNull((new SeedFragment(path: $path, label: 'CBS'))->objects(output: $this->recordingOutput()));
+		$this->assertSame(['Failed to read CBS seed fragment, skipping'], $this->warnings);
+		$this->assertSame([$path], $read);
+	}//end testAnUnreadableFileIsReported()
 
 	/**
 	 * Content that is not a JSON object is a labelled parse warning.

@@ -21,22 +21,31 @@ const bus = vi.hoisted(() => ({ emit: vi.fn() }))
 vi.mock('@nextcloud/axios', () => ({ default: http }))
 vi.mock('@nextcloud/event-bus', () => bus)
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? String(vars[key]) : all)),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (all, key) =>
+			key in vars ? String(vars[key]) : all,
+		),
 }))
 vi.mock('@nextcloud/router', () => ({
-	generateUrl: (url, vars = {}) => '/index.php' + url.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all)),
+	generateUrl: (url, vars = {}) =>
+		'/index.php'
+		+ url.replace(/\{(\w+)\}/g, (all, key) => (key in vars ? vars[key] : all)),
+}))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
 }))
 vi.mock('@nextcloud/vue', async () => {
 	const { standIn } = await import('./helpers/standInRender.js')
 	return {
 		NcButton: standIn('NcButton'),
-		NcDialog: standIn('NcDialog'),
+		CnDialog: standIn('CnDialog'),
 		NcNoteCard: standIn('NcNoteCard'),
 		NcSelect: standIn('NcSelect'),
 	}
 })
 
-const { default: RelationLinkDialog } = await import('../../src/modals/RelationLinkDialog.vue')
+const { default: RelationLinkDialog } =
+	await import('../../src/modals/RelationLinkDialog.vue')
 
 const LINKS = '/index.php/apps/shillinq/api/relations/links'
 
@@ -49,7 +58,11 @@ const LINKS = '/index.php/apps/shillinq/api/relations/links'
  * @return {Promise<object>} The rendered view.
  */
 function render(data = {}, props = {}, slots = 'vnode') {
-	return renderWithStandIns(RelationLinkDialog, { data, props: { open: true, objectId: 'c-1', ...props }, slots })
+	return renderWithStandIns(RelationLinkDialog, {
+		data,
+		props: { open: true, objectId: 'c-1', ...props },
+		slots,
+	})
 }
 
 /**
@@ -72,19 +85,32 @@ beforeEach(() => {
 
 describe('RelationLinkDialog template', () => {
 	it('renders nothing while closed', async () => {
-		const view = await renderWithStandIns(RelationLinkDialog, { props: { open: false } })
-		expect(view.standIns('NcDialog')).toEqual([])
+		const view = await renderWithStandIns(RelationLinkDialog, {
+			props: { open: false },
+		})
+		expect(view.standIns('CnDialog')).toEqual([])
 		expect(view.html).not.toContain('relation-link')
 	})
 
 	it('links a suggested supplier through its own button, then refreshes and closes', async () => {
 		const onClose = vi.fn()
-		const view = await render({
-			suggestions: [
-				{ payeeId: 'p-1', payeeName: 'Bakkerij Jansen', matchedOn: 'kvk' },
-				{ payeeId: 'p-2', payeeName: 'Jansen Holding', matchedOn: 'vat' },
-			],
-		}, { onClose })
+		const view = await render(
+			{
+				suggestions: [
+					{
+						payeeId: 'p-1',
+						payeeName: 'Bakkerij Jansen',
+						matchedOn: 'kvk',
+					},
+					{
+						payeeId: 'p-2',
+						payeeName: 'Jansen Holding',
+						matchedOn: 'vat',
+					},
+				],
+			},
+			{ onClose },
+		)
 		http.post.mockResolvedValue({ data: {} })
 
 		expect(view.find((vnode) => vnode.type === 'li').map(vnodeText)).toEqual([
@@ -95,7 +121,11 @@ describe('RelationLinkDialog template', () => {
 		expect(suggested).toHaveLength(2)
 		await suggested[1].props.onClick()
 
-		expect(http.post).toHaveBeenCalledWith(LINKS, { customerId: 'c-1', payeeId: 'p-2', matchedOn: 'vat' })
+		expect(http.post).toHaveBeenCalledWith(LINKS, {
+			customerId: 'c-1',
+			payeeId: 'p-2',
+			matchedOn: 'vat',
+		})
 		expect(bus.emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(onClose).toHaveBeenCalledTimes(1)
 		expect(view.vm.busy).toBe(false)
@@ -104,7 +134,13 @@ describe('RelationLinkDialog template', () => {
 	it('links the supplier picked in the select by hand', async () => {
 		const view = await render({ payees: [{ id: 'p-9', name: 'Drukkerij' }] })
 		const select = view.standIns('NcSelect')[0]
-		expect(select).toMatchObject({ options: [{ id: 'p-9', name: 'Drukkerij' }], label: 'name', inputLabel: 'Supplier', placeholder: 'Pick a supplier', modelValue: null })
+		expect(select).toMatchObject({
+			options: [{ id: 'p-9', name: 'Drukkerij' }],
+			label: 'name',
+			inputLabel: 'Supplier',
+			placeholder: 'Pick a supplier',
+			modelValue: null,
+		})
 		expect(buttons(view, 'relation-link-picked')[0].props.disabled).toBe(true)
 
 		select['onUpdate:modelValue']({ id: 'p-9', name: 'Drukkerij' })
@@ -115,15 +151,30 @@ describe('RelationLinkDialog template', () => {
 		expect(link.props.disabled).toBe(false)
 		http.post.mockResolvedValue({ data: {} })
 		await link.props.onClick()
-		expect(http.post).toHaveBeenCalledWith(LINKS, { customerId: 'c-1', payeeId: 'p-9', matchedOn: 'manual' })
+		expect(http.post).toHaveBeenCalledWith(LINKS, {
+			customerId: 'c-1',
+			payeeId: 'p-9',
+			matchedOn: 'manual',
+		})
 	})
 
 	it('shows the current link and removes it through Remove link', async () => {
 		const onClose = vi.fn()
-		const view = await render({ linked: { payeeName: 'Bakkerij Jansen', matchedOn: 'manual', confirmedBy: 'anna' } }, { onClose })
+		const view = await render(
+			{
+				linked: {
+					payeeName: 'Bakkerij Jansen',
+					matchedOn: 'manual',
+					confirmedBy: 'anna',
+				},
+			},
+			{ onClose },
+		)
 		http.delete.mockResolvedValue({ data: {} })
 
-		expect(vnodeText(buttons(view, 'relation-link-current')[0])).toBe('Linked to Bakkerij Jansen, matched on by hand, confirmed by anna.')
+		expect(vnodeText(buttons(view, 'relation-link-current')[0])).toBe(
+			'Linked to Bakkerij Jansen, matched on by hand, confirmed by anna.',
+		)
 		expect(buttons(view, 'relation-link-picked')).toEqual([])
 		expect(view.standIns('NcSelect')).toEqual([])
 
@@ -131,15 +182,22 @@ describe('RelationLinkDialog template', () => {
 		expect(unlink.props.disabled).toBe(false)
 		await unlink.props.onClick()
 
-		expect(http.delete).toHaveBeenCalledWith('/index.php/apps/shillinq/api/relations/links/c-1')
+		expect(http.delete).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/relations/links/c-1',
+		)
 		expect(bus.emit).toHaveBeenCalledWith('cn:page:refresh', {})
 		expect(onClose).toHaveBeenCalledTimes(1)
 	})
 
 	it('shows a refused write in the error note and stays open', async () => {
 		const onClose = vi.fn()
-		const view = await render({ linked: { payeeName: 'X', matchedOn: 'kvk', confirmedBy: 'a' } }, { onClose })
-		http.delete.mockRejectedValue({ response: { data: { error: 'Link is locked' } } })
+		const view = await render(
+			{ linked: { payeeName: 'X', matchedOn: 'kvk', confirmedBy: 'a' } },
+			{ onClose },
+		)
+		http.delete.mockRejectedValue({
+			response: { data: { error: 'Link is locked' } },
+		})
 
 		await buttons(view, 'relation-unlink')[0].props.onClick()
 
@@ -148,29 +206,65 @@ describe('RelationLinkDialog template', () => {
 		expect(again.standIns('NcNoteCard')[0].type).toBe('error')
 		expect(again.html).toContain('Link is locked')
 		expect(buttons(view, 'relation-unlink')[0].props.disabled).toBe(false)
-		expect(buttons(await render({ linked: { payeeName: 'X', matchedOn: 'kvk', confirmedBy: 'a' }, busy: true }), 'relation-unlink')[0].props.disabled).toBe(true)
+		expect(
+			buttons(
+				await render({
+					linked: { payeeName: 'X', matchedOn: 'kvk', confirmedBy: 'a' },
+					busy: true,
+				}),
+				'relation-unlink',
+			)[0].props.disabled,
+		).toBe(true)
 	})
 
 	it('closes through Close and through the dialog', async () => {
 		const onClose = vi.fn()
 		const view = await render({}, { onClose })
-		const close = view.find((vnode) => vnode.type?.name === 'NcButton' && !vnode.props?.['data-testid'])
+		const close = view.find(
+			(vnode) =>
+				vnode.type?.name === 'NcButton' && !vnode.props?.['data-testid'],
+		)
 
 		expect(close).toHaveLength(1)
 		close[0].props.onClick()
-		view.standIns('NcDialog')[0].onClosing()
+		view.standIns('CnDialog')[0].onClosing()
 		expect(onClose).toHaveBeenCalledTimes(2)
-		expect(view.standIns('NcDialog')[0].name).toBe('Link to a supplier')
+		expect(view.standIns('CnDialog')[0].name).toBe('Link to a supplier')
 	})
 
 	it('renders the same states the server way', async () => {
-		const unlinked = await render({ suggestions: [{ payeeId: 'p-1', payeeName: 'Bakkerij Jansen', matchedOn: 'vat' }], error: 'Boom' }, {}, 'ssr')
+		const unlinked = await render(
+			{
+				suggestions: [
+					{
+						payeeId: 'p-1',
+						payeeName: 'Bakkerij Jansen',
+						matchedOn: 'vat',
+					},
+				],
+				error: 'Boom',
+			},
+			{},
+			'ssr',
+		)
 		expect(unlinked.html).toContain('Bakkerij Jansen, same VAT number')
 		expect(unlinked.html).toContain('When this customer is also a supplier')
 		expect(unlinked.html).toContain('Boom')
 
-		const linked = await render({ linked: { payeeName: 'Acme', matchedOn: 'other', confirmedBy: 'bob' } }, {}, 'ssr')
-		expect(linked.html).toContain('Linked to Acme, matched on other, confirmed by bob.')
+		const linked = await render(
+			{
+				linked: {
+					payeeName: 'Acme',
+					matchedOn: 'other',
+					confirmedBy: 'bob',
+				},
+			},
+			{},
+			'ssr',
+		)
+		expect(linked.html).toContain(
+			'Linked to Acme, matched on other, confirmed by bob.',
+		)
 		expect(linked.html).toContain('Remove link')
 		expect(linked.html).not.toContain('When this customer is also a supplier')
 	})

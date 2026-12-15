@@ -260,6 +260,50 @@
         {
             "appVersion": "0.5.29-unstable.20261130134751",
             "versionsSha256": "3550592a7f6958703274cfaa68abcc561e7895a461c8936d8c36707ea39140d3"
+        },
+        {
+            "appVersion": "0.5.29-unstable.20261130150800",
+            "versionsSha256": "73dad768ba5d72f0546774a0c869d819ff44a7718d3660c79f30d09e45599bb4"
+        },
+        {
+            "appVersion": "0.5.31-unstable.20261204034930",
+            "versionsSha256": "39afa373f86d976d4d9050c7e115fba81e2a6d4345d783fca07f979ec4e70713"
+        },
+        {
+            "appVersion": "0.5.32-unstable.20261205090004",
+            "versionsSha256": "43ab3280410cbdd5f2b8990af6a0ba14a3fffc3761359b95cd4494473db4c1f4"
+        },
+        {
+            "appVersion": "0.5.33-unstable.20261205135251",
+            "versionsSha256": "34965f1412af90b1ed9766703790dc976efc2f193849c612bb1ccb88c383063e"
+        },
+        {
+            "appVersion": "0.5.34-unstable.20261205140326",
+            "versionsSha256": "2f69380afc321304b85467b7a623d11df49801bcfa7ab5229a086edb9206f59f"
+        },
+        {
+            "appVersion": "0.5.35-unstable.20261205141218",
+            "versionsSha256": "d80558b91ec13500039678da8f0981fe23ce43e6a413e301c2219c38459295bf"
+        },
+        {
+            "appVersion": "0.5.36-unstable.20261205150624",
+            "versionsSha256": "b8f76306dcfbc216e5937199698f262842b9f85777385e2e99b1b33c462ae3a9"
+        },
+        {
+            "appVersion": "0.5.37-unstable.20261205154704",
+            "versionsSha256": "d62bb8258e2020ef8d120b1e314d58b8a6f1065fd7df9609439bc2741f6ce3b3"
+        },
+        {
+            "appVersion": "0.5.39-unstable.20261207133444",
+            "versionsSha256": "5875b286110eee6b14af809a2914f2d4a916551350ad91d5c5a46253703bea84"
+        },
+        {
+            "appVersion": "0.5.40-unstable.20261208104239",
+            "versionsSha256": "7c23824e10e3b49279505e8d1b2fb5fb2e32313c768cb7462be553cac7c138a8"
+        },
+        {
+            "appVersion": "0.5.44-unstable.20261212123757",
+            "versionsSha256": "cbe18c3ff5fff648761cdb6d5545f6025944962b425645e1cbe0ceb4c8088b28"
         }
     ],
     "versions": {
@@ -275,7 +319,7 @@
         "schema:AccountingFramework": "0.1.0",
         "schema:ActivityCostAllocation": "0.1.0",
         "schema:ActuarialValuation": "0.1.0",
-        "schema:Administration": "0.3.0",
+        "schema:Administration": "0.4.0",
         "schema:AdministrationBackupRun": "0.1.0",
         "schema:AdministrationMembership": "0.2.0",
         "schema:AdministrationMigration": "0.2.0",
@@ -323,7 +367,7 @@
         "schema:Bevinding": "0.1.0",
         "schema:BezwaarBeroep": "0.1.0",
         "schema:BillableInvoice": "0.2.0",
-        "schema:BillableInvoiceLine": "0.2.0",
+        "schema:BillableInvoiceLine": "0.3.0",
         "schema:BlanketOrder": "0.1.0",
         "schema:Booking": "0.1.0",
         "schema:BookingCancellation": "0.1.0",
@@ -395,7 +439,7 @@
         "schema:ConsolidationPeriod": "0.2.0",
         "schema:ContingentLiability": "0.1.0",
         "schema:ContinuousCloseAlert": "0.1.0",
-        "schema:Contract": "0.1.0",
+        "schema:Contract": "0.1.1",
         "schema:ContractAsset": "0.1.0",
         "schema:ContractCostAsset": "0.1.0",
         "schema:ContractLiability": "0.1.0",
@@ -407,7 +451,8 @@
         "schema:CreditNote": "0.1.0",
         "schema:CreditScore": "0.1.0",
         "schema:CurrencyBalance": "0.1.0",
-        "schema:CustomerMaster": "0.5.0",
+        "schema:CustomerConsent": "0.1.0",
+        "schema:CustomerMaster": "0.8.0",
         "schema:DBAEvidenceDossier": "0.1.0",
         "schema:DBAIntake": "0.1.0",
         "schema:DBAModelovereenkomst": "0.1.0",
@@ -486,7 +531,7 @@
         "schema:GarantievoorzieningDetail": "0.1.0",
         "schema:GeneratedReport": "0.1.1",
         "schema:GhgInventory": "0.1.0",
-        "schema:GlobeInformationReturn": "0.2.0",
+        "schema:GlobeInformationReturn": "0.3.0",
         "schema:GoodsReceipt": "0.1.0",
         "schema:GoodsReceiptLine": "0.1.0",
         "schema:GoodsReceiptNote": "0.1.0",
@@ -497,6 +542,7 @@
         "schema:GroupScopeAssessment": "0.1.0",
         "schema:HelpArticle": "0.1.0",
         "schema:HerstructureringsvoorzieningDetail": "0.1.0",
+        "schema:HourBooking": "0.1.0",
         "schema:IB47Record": "0.1.0",
         "schema:IBAangifte": "0.1.0",
         "schema:IBAuditTrail": "0.1.0",
@@ -592,7 +638,7 @@
         "schema:MaterieleVasteActiva": "0.1.0",
         "schema:MeerjarenBudget": "0.1.0",
         "schema:Meerjarenraming": "0.1.0",
-        "schema:MeterReading": "0.3.0",
+        "schema:MeterReading": "0.4.0",
         "schema:MileageEntry": "0.1.2",
         "schema:MileageRate": "0.1.0",
         "schema:MilieulijstCode": "0.1.0",
@@ -619,7 +665,7 @@
         "schema:PaymentDevice": "0.1.0",
         "schema:PaymentPlan": "0.1.0",
         "schema:PaymentPlanInstalment": "0.1.0",
-        "schema:PaymentRequest": "0.11.1",
+        "schema:PaymentRequest": "0.12.0",
         "schema:PaymentRun": "0.5.0",
         "schema:Payroll": "0.1.0",
         "schema:PensioenvoorzieningDetail": "0.1.0",
@@ -633,7 +679,7 @@
         "schema:PerformanceObligation": "0.1.0",
         "schema:PeriodStatus": "0.1.0",
         "schema:PeriodicitySwitch": "0.1.0",
-        "schema:Pillar2JurisdictionComputation": "0.2.0",
+        "schema:Pillar2JurisdictionComputation": "0.3.0",
         "schema:Pillar2SafeHarbour": "0.1.0",
         "schema:PostingRestriction": "0.1.0",
         "schema:PreNotification": "0.1.0",
@@ -766,7 +812,7 @@
         "schema:UrenPrognose": "0.1.0",
         "schema:UrenRegistratie": "0.1.0",
         "schema:UrencriteriumYear": "0.1.0",
-        "schema:UsageRatePlan": "0.1.0",
+        "schema:UsageRatePlan": "0.2.0",
         "schema:VATAuditRecord": "0.1.0",
         "schema:VATDeclaration": "0.2.0",
         "schema:VATGLAccounts": "0.1.0",

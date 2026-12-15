@@ -30,7 +30,12 @@ import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 import { resolveBaseURL } from './base-url.ts'
-import { capabilityLeafIds, CATALOGUE, catalogueIds, leafRoute } from './integration-catalogue.ts'
+import {
+	capabilityLeafIds,
+	CATALOGUE,
+	catalogueIds,
+	leafRoute,
+} from './integration-catalogue.ts'
 
 const LEAF_ID = 'shillinq-financial-documents'
 const PANEL_ID = 'shillinq-financial-documents-panel'
@@ -55,10 +60,16 @@ const RUN = `${Date.now()}-${Math.floor(Math.random() * 10_000)}`
  * @param label What tells this host apart in the run.
  * @return The host: register, schema and the new object's id.
  */
-async function freshHost(request: APIRequestContext, label: string): Promise<{ register: string, schema: string, objectId: string }> {
+async function freshHost(
+	request: APIRequestContext,
+	label: string,
+): Promise<{ register: string; schema: string; objectId: string }> {
 	const made = await request.post(
 		`/index.php/apps/openregister/api/objects/${HOST_SCHEMA.register}/${HOST_SCHEMA.schema}`,
-		{ headers: HEADERS, data: { name: `e2e financial documents host ${label} ${RUN}` } },
+		{
+			headers: HEADERS,
+			data: { name: `e2e financial documents host ${label} ${RUN}` },
+		},
 	)
 	expect(made.ok(), await made.text()).toBeTruthy()
 	const body = await made.json()
@@ -78,7 +89,9 @@ function rowsOf(body: Record<string, unknown>): Array<Record<string, unknown>> {
 }
 
 test.describe('financial-documents-on-any-object — the leaf', () => {
-	test("the leaf and the panel are on OpenRegister's catalogue", async ({ request }) => {
+	test("the leaf and the panel are on OpenRegister's catalogue", async ({
+		request,
+	}) => {
 		const response = await request.get(CATALOGUE, { headers: HEADERS })
 		test.skip(response.status() === 404, 'OpenRegister is not installed here')
 		expect(response.ok()).toBeTruthy()
@@ -93,7 +106,9 @@ test.describe('financial-documents-on-any-object — the leaf', () => {
 		expect(leaves).toContain(PANEL_ID)
 	})
 
-	test('an invoice issued on a case comes back from the leaf for that case only', async ({ request }) => {
+	test('an invoice issued on a case comes back from the leaf for that case only', async ({
+		request,
+	}) => {
 		const HOST = await freshHost(request, 'case')
 		const OTHER_HOST = await freshHost(request, 'other')
 
@@ -110,20 +125,34 @@ test.describe('financial-documents-on-any-object — the leaf', () => {
 		})
 		// A fresh install without an administration for the admin refuses with
 		// a reason; that is a set-up gap of the instance, not of this change.
-		test.skip(issued.status() === 403 || issued.status() === 409, `the instance refused to issue: ${await issued.text()}`)
+		test.skip(
+			issued.status() === 403 || issued.status() === 409,
+			`the instance refused to issue: ${await issued.text()}`,
+		)
 		expect(issued.ok(), await issued.text()).toBeTruthy()
 
-		const onCase = await request.get(leafRoute(HOST, LEAF_ID), { headers: HEADERS })
+		const onCase = await request.get(leafRoute(HOST, LEAF_ID), {
+			headers: HEADERS,
+		})
 		expect(onCase.ok(), await onCase.text()).toBeTruthy()
 		const rows = rowsOf(await onCase.json())
 		const invoices = rows.filter((row) => row.kind === 'invoice')
 		expect(invoices).toHaveLength(1)
 		expect(Number(invoices[0].amount)).toBe(120)
-		for (const key of ['number', 'status', 'currency', 'issuedOn', 'openAmount', 'paymentState']) {
+		for (const key of [
+			'number',
+			'status',
+			'currency',
+			'issuedOn',
+			'openAmount',
+			'paymentState',
+		]) {
 			expect(invoices[0], `row carries ${key}`).toHaveProperty(key)
 		}
 
-		const elsewhere = await request.get(leafRoute(OTHER_HOST, LEAF_ID), { headers: HEADERS })
+		const elsewhere = await request.get(leafRoute(OTHER_HOST, LEAF_ID), {
+			headers: HEADERS,
+		})
 		expect(elsewhere.ok()).toBeTruthy()
 		expect(rowsOf(await elsewhere.json())).toHaveLength(0)
 	})
@@ -139,21 +168,40 @@ test.describe('financial-documents-on-any-object — the panel actions', () => {
 		`${ACTIONS}/payouts`,
 	]
 
-	test('every action route is registered and answers JSON, not the SPA shell', async ({ request }) => {
+	test('every action route is registered and answers JSON, not the SPA shell', async ({
+		request,
+	}) => {
 		for (const url of routes) {
 			// An empty body: a registered route refuses it as JSON; an
 			// unregistered path is served the SPA shell as text/html.
 			const response = await request.post(url, { headers: HEADERS, data: {} })
-			expect(response.headers()['content-type'] ?? '', `${url} did not answer JSON`).toContain('application/json')
-			expect(response.status(), `${url} accepted an empty request`).toBeGreaterThanOrEqual(400)
+			expect(
+				response.headers()['content-type'] ?? '',
+				`${url} did not answer JSON`,
+			).toContain('application/json')
+			expect(
+				response.status(),
+				`${url} accepted an empty request`,
+			).toBeGreaterThanOrEqual(400)
 		}
 	})
 
 	test('an unauthenticated caller cannot act', async ({ playwright }) => {
-		const anonymous = await playwright.request.newContext({ baseURL: resolveBaseURL() })
+		const anonymous = await playwright.request.newContext({
+			baseURL: resolveBaseURL(),
+		})
 		for (const url of routes) {
-			const response = await anonymous.post(url, { headers: HEADERS, data: { ...HOST_SCHEMA, objectId: `fd-e2e-absent-${RUN}`, amount: 120 } })
-			expect([200, 201], `${url} answered an anonymous caller`).not.toContain(response.status())
+			const response = await anonymous.post(url, {
+				headers: HEADERS,
+				data: {
+					...HOST_SCHEMA,
+					objectId: `fd-e2e-absent-${RUN}`,
+					amount: 120,
+				},
+			})
+			expect([200, 201], `${url} answered an anonymous caller`).not.toContain(
+				response.status(),
+			)
 		}
 		await anonymous.dispose()
 	})

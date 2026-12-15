@@ -255,4 +255,138 @@ final class ObjectRequestInvoiceServiceTest extends TestCase {
 
 		self::assertSame([], $this->store->saved);
 	}//end testAnInvoiceWithoutAnAdministrationWritesNothing()
+
+	/**
+	 * The invoice service on its own over the in-memory store.
+	 *
+	 * @param array<string, string>          $settings App config values by key.
+	 * @param InMemoryObjectServiceStub|null $store    The store; a fresh one when null.
+	 *
+	 * @return ObjectRequestInvoiceService
+	 */
+	private function invoices(array $settings = [], ?InMemoryObjectServiceStub $store = null): ObjectRequestInvoiceService {
+		$this->store = ($store ?? new InMemoryObjectServiceStub(data: []));
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => ($settings[$key] ?? $default)
+		);
+
+		return new ObjectRequestInvoiceService(
+			objectService: $this->store,
+			debtors: new ContributionDebtorResolver(
+				objectService: $this->store,
+				dispatcher: $this->createMock(IEventDispatcher::class),
+				appConfig: $appConfig,
+				logger: $this->createMock(LoggerInterface::class),
+			),
+			appConfig: $appConfig,
+		);
+	}//end invoices()
+
+	/**
+	 * issue() refuses a malformed administration id and a missing debtor before writing anything.
+	 *
+	 * @return void
+	 */
+	public function testIssueRefusesABadAdministrationOrDebtor(): void {
+		$service = $this->invoices();
+		$cases = [
+			'An invoice on request needs the administrationId of the administration that bills it.' => [$this->payload(), 'adm 1/../x'],
+			'An invoice on request needs a debtor: a customerMasterId, or a name and an email.' => [$this->payload(['debtor' => []]), 'adm-larp-1'],
+			'An invoice on request needs an amount above zero.' => [$this->payload(['amount' => 0.004]), 'adm-larp-1'],
+		];
+		foreach ($cases as $message => [$request, $administrationId]) {
+			try {
+				$service->issue($request, $administrationId, '2026-12-01');
+				self::fail('accepted: ' . $message);
+			} catch (InvalidArgumentException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+		self::assertSame([], $this->store->saved);
+	}//end testIssueRefusesABadAdministrationOrDebtor()
+
+	/**
+	 * An empty register setting writes to the shillinq register, and a save
+	 * OpenRegister answers without an id is refused.
+	 *
+	 * @return void
+	 */
+	public function testIssueWithAnIdlessSaveIsRefused(): void {
+		$store = new class([]) extends InMemoryObjectServiceStub {
+			/**
+			 * Registers the invoice save named.
+			 *
+			 * @var array<int, string|null>
+			 */
+			public array $invoiceRegisters = [];
+
+			/**
+			 * Answer an ARInvoice save without an id.
+			 *
+			 * @param array $object        The object.
+			 * @param mixed $options       Save options.
+			 * @param bool  $_rbac         RBAC.
+			 * @param bool  $_multitenancy Multitenancy.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(
+				array $object,
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				if ($options->target->schema === 'ARInvoice') {
+					$this->invoiceRegisters[] = $options->target->register;
+					return new \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub(payload: []);
+				}
+
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+		};
+		$service = $this->invoices(settings: ['register' => ''], store: $store);
+
+		try {
+			$service->issue($this->payload(), 'adm-larp-1', '2026-12-01');
+			self::fail('an id-less invoice was accepted');
+		} catch (\RuntimeException $e) {
+			self::assertSame('The invoice was saved but OpenRegister answered without an id.', $e->getMessage());
+		}
+
+		self::assertSame(['shillinq'], $store->invoiceRegisters);
+	}//end testIssueWithAnIdlessSaveIsRefused()
+
+	/**
+	 * buildInvoice() falls back to the request type for an empty description,
+	 * keeps a future due date, and ignores VAT rates that are not JSON numbers.
+	 *
+	 * @return void
+	 */
+	public function testBuildInvoiceFallbacks(): void {
+		foreach (['not json', json_encode(['event-fee' => 'high'])] as $rates) {
+			$invoice = $this->invoices(settings: [ObjectRequestInvoiceService::VAT_CONFIG_KEY => $rates])->buildInvoice(
+				request: ['requestType' => 'event-fee', 'amount' => 50, 'description' => '  ', 'dueAt' => '2026-12-31T23:59:00Z'],
+				customerMasterId: 'cm-1',
+				administrationId: 'adm-1',
+				today: '2026-12-01'
+			);
+
+			self::assertSame('event-fee', $invoice['invoiceLines'][0]['itemName'], $rates);
+			self::assertSame('2026-12-31', $invoice['dueDate'], $rates);
+			self::assertSame(0.0, $invoice['vatAmount'], $rates);
+			self::assertSame('E', $invoice['invoiceLines'][0]['vatCategory'], $rates);
+			self::assertArrayNotHasKey('invoiceNote', $invoice);
+		}
+
+		$past = $this->invoices()->buildInvoice(
+			request: ['amount' => 50, 'dueAt' => '2026-11-01'],
+			customerMasterId: 'cm-1',
+			administrationId: 'adm-1',
+			today: '2026-12-01'
+		);
+		self::assertSame('2026-12-15', $past['dueDate']);
+		self::assertSame('Payment request', $past['invoiceLines'][0]['itemName']);
+	}//end testBuildInvoiceFallbacks()
 }//end class

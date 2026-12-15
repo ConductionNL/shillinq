@@ -45,6 +45,7 @@ use OCA\Shillinq\Kernel\Contracts\SisaAppendixInterface;
 use OCA\Shillinq\Service\LedgerActuals;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * The SiSa appendix of one year.
@@ -174,7 +175,7 @@ class SisaAppendix implements SisaAppendixInterface {
 				$kind = 'income';
 			}
 
-			$totals[$kind] += (int)round(((float)($line['amount'] ?? 0)) * 100);
+			$totals[$kind] += Cents::of(amount: ($line['amount'] ?? 0));
 		}
 
 		$entered = $this->rows(schema: 'SisaIndicator', filters: ['grantId' => $grantId, 'fiscalYear' => $fiscalYear]);

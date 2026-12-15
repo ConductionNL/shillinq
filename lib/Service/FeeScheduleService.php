@@ -33,7 +33,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  */
 
 declare(strict_types=1);
@@ -49,7 +49,7 @@ use Psr\Log\LoggerInterface;
 /**
  * Resolves and validates fee schedules.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  */
 final class FeeScheduleService implements FeeScheduleServiceInterface {
 	/**
@@ -77,6 +77,13 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 * @var array<int, string>
 	 */
 	public const TUPLE_PARTS = ['targetApp', 'register', 'schema', 'typeProperty', 'typeValue', 'variantValue'];
+
+	/**
+	 * OpenRegister read flags for the resolve in progress; empty reads as the caller.
+	 *
+	 * @var array<string, bool>
+	 */
+	private array $readScope = [];
 
 	/**
 	 * Constructor.
@@ -109,7 +116,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function resolve(array $tuple, string $intakeChannel = '', string $onDate = ''): ?array {
 		$day   = $this->dayOrToday(onDate: $onDate);
@@ -218,10 +225,12 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 * @param array<string, mixed> $object The object itself.
 	 * @param string $intakeChannel Where the application came in, or an empty string.
 	 * @param string $onDate The day to resolve for, as Y-m-d; today when empty.
+	 * @param array<string, bool> $readScope OpenRegister read flags (`_rbac`, `_multitenancy`) for a caller without
+	 *                                       a Nextcloud user; empty reads as the caller.
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function resolveForObject(
 		string $register,
@@ -229,6 +238,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		array $object,
 		string $intakeChannel = '',
 		string $onDate = '',
+		array $readScope = [],
 	): ?array {
 		$lookup = new FeeObjectLookup();
 		$lookup->register      = $register;
@@ -237,7 +247,13 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		$lookup->intakeChannel = $intakeChannel;
 		$lookup->onDate        = $onDate;
 
-		return $this->resolveLookup(lookup: $lookup);
+		$previous        = $this->readScope;
+		$this->readScope = $readScope;
+		try {
+			return $this->resolveLookup(lookup: $lookup);
+		} finally {
+			$this->readScope = $previous;
+		}
 	}//end resolveForObject()
 
 	/**
@@ -248,7 +264,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return array<string, mixed>|null The schedule with its amount resolved, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	private function resolveLookup(FeeObjectLookup $lookup): ?array {
 		// No `register` filter: OpenRegister reads a `register` filter as its own
@@ -257,6 +273,10 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 		$rows = $this->scheduleRows(filters: []);
 
 		foreach ($rows as $row) {
+			if ($this->inObjectsOrganisation(row: $row, object: $lookup->object) === false) {
+				continue;
+			}
+
 			$tuple = $this->objectTuple(row: $row, lookup: $lookup);
 			if ($tuple === null) {
 				continue;
@@ -374,7 +394,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @throws InvalidArgumentException When the window overlaps, or the schedule names no window.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function assertNoOverlap(array $schedule, ?array $existing = null): void {
 		$this->assertLegalBasis(schedule: $schedule);
@@ -507,7 +527,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function describe(array $schedule, string $typeValue): string {
 		return (new FeeDescription())->describe(
@@ -594,7 +614,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return array<string, mixed> The schedule with `amount` and `amountSource` set.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	private function withResolvedAmount(array $schedule): array {
 		$productRef = (string)($schedule['productRef'] ?? '');
@@ -635,7 +655,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 			$rows = $this->objectService
 				->setRegister($this->registerSlug())
 				->setSchema(self::PRODUCT_SCHEMA)
-				->findAll(['filters' => ['id' => $productRef], 'limit' => 1]);
+				->findAll(['filters' => ['id' => $productRef], 'limit' => 1], ...$this->readScope);
 		} catch (\Throwable $e) {
 			return null;
 		}
@@ -658,7 +678,7 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The schedules.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	private function schedulesFor(array $tuple): array {
 		$rows = $this->scheduleRows(filters: ['targetApp' => (string)($tuple['targetApp'] ?? '')]);
@@ -676,6 +696,35 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	}//end schedulesFor()
 
 	/**
+	 * Whether a schedule may price an object read across organisations.
+	 *
+	 * Only a read scope that switches multitenancy off (the portal's forward,
+	 * which has no Nextcloud user) sees other organisations' schedules; there
+	 * a schedule prices only an object of its own organisation. A row or an
+	 * object that names no organisation is not filtered.
+	 *
+	 * @param array<string, mixed> $row    A stored FeeSchedule row.
+	 * @param array<string, mixed> $object The object being priced.
+	 *
+	 * @return bool
+	 *
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
+	 */
+	private function inObjectsOrganisation(array $row, array $object): bool {
+		if (($this->readScope['_multitenancy'] ?? true) !== false) {
+			return true;
+		}
+
+		$rowOrganisation    = (string)($row['@self']['organisation'] ?? '');
+		$objectOrganisation = (string)($object['@self']['organisation'] ?? '');
+		if ($rowOrganisation === '' || $objectOrganisation === '') {
+			return true;
+		}
+
+		return $rowOrganisation === $objectOrganisation;
+	}//end inObjectsOrganisation()
+
+	/**
 	 * The stored schedules matching the filters, as arrays.
 	 *
 	 * OpenRegister's findAll() answers ObjectEntity rows, not arrays; a row is
@@ -686,13 +735,13 @@ final class FeeScheduleService implements FeeScheduleServiceInterface {
 	 *
 	 * @return array<int, array<string, mixed>> The schedules.
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	private function scheduleRows(array $filters): array {
 		$rows = $this->objectService
 			->setRegister($this->registerSlug())
 			->setSchema(self::SCHEMA)
-			->findAll(['filters' => $filters, 'limit' => 500]);
+			->findAll(['filters' => $filters, 'limit' => 500], ...$this->readScope);
 
 		$schedules = [];
 		foreach ($rows as $row) {

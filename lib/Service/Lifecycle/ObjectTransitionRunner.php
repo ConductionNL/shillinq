@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Service\Lifecycle;
 
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\ObjectTransitionRunnerInterface;
+use OCP\IUser;
 use Psr\Container\ContainerInterface;
 use RuntimeException;
 
@@ -112,4 +113,33 @@ class ObjectTransitionRunner implements ObjectTransitionRunnerInterface {
 		return $engine->transitionAsSystem($objectId, $action, AppIdentity::APP_ID, $data);
 
 	}//end runAsSystem()
+	/**
+	 * Run one declared transition on behalf of a named user.
+	 *
+	 * Passes the actor to OpenRegister's `TransitionEngine::transition()`,
+	 * which runs the whole move through `ObjectService::runAs()`: the
+	 * permission checks, the lifecycle guards and the audit entry see that
+	 * user, and nothing is granted.
+	 *
+	 * @param IUser               $actor    The user the move is made as.
+	 * @param string              $objectId The object's uuid.
+	 * @param string              $action   The transition name as the schema declares it.
+	 * @param array<string,mixed> $data     Declared transition inputs, if any.
+	 *
+	 * @return mixed The saved object as the engine returns it.
+	 *
+	 * @throws RuntimeException When the engine is not available.
+	 * @throws \Throwable Whatever the engine throws: a refused check or guard, a state it cannot leave.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function runOnBehalfOf(IUser $actor, string $objectId, string $action, array $data = []): mixed {
+		if ($this->container->has(self::ENGINE_CLASS) === false) {
+			throw new RuntimeException('OpenRegister TransitionEngine is not available');
+		}
+
+		$engine = $this->container->get(self::ENGINE_CLASS);
+		return $engine->transition($objectId, $action, $data, $actor);
+
+	}//end runOnBehalfOf()
 }//end class

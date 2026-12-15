@@ -50,6 +50,7 @@ use OCA\Shillinq\Kernel\Contracts\StockLedgerServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * REQ-SM-005 + REQ-SM-009 read-side aggregation for the Stock Ledger
@@ -394,7 +395,7 @@ class StockLedgerService implements StockLedgerServiceInterface {
 			return ($value * 100);
 		}
 
-		return (int)round(((float)$value) * 100);
+		return Cents::of(amount: $value);
 	}//end cents()
 
 	/**

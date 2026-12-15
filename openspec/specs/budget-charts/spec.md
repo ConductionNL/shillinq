@@ -31,7 +31,6 @@ second row's chart MUST close the first.
 - **THEN** the first row's chart closes and only the newly activated row's
   chart is open
 
-@e2e exclude UI-state interaction, covered by the grid-row-trend-toggle
 Playwright scenario's own assertions rather than a separate test —
 verified as part of `budget-charts::grid-row-trend-toggle-renders-chart`
 
@@ -139,7 +138,6 @@ complete figure.
   "partial" annotation, not withheld and not presented as a complete
   group-level figure
 
-@e2e exclude visual annotation styling, covered by the unprojectable
 Playwright scenario's own data-table assertion rather than a separate
 test — the underlying `partial` tag is already covered by
 `budget-projection-engine`'s own `testPartialGroupTaggedNotWithheld`
@@ -196,7 +194,6 @@ solid, full-opacity Actual series.
 - **THEN** months 1-6 carry only an Actual data point and months 7-9 carry
   only a Projected data point — no month carries both
 
-@e2e exclude arithmetic/seam-placement logic, already covered by
 `budget-projection-engine`'s own `testSeamNeverOverridesAnActual`/
 `testSeamIsPerAccountNotGlobal`; this change's own coverage is the
 rendering pass-through, verified by vitest against `BudgetTrendChart.vue`
@@ -208,7 +205,6 @@ rendering pass-through, verified by vitest against `BudgetTrendChart.vue`
 - **THEN** the Projected series is dashed and reduced-opacity relative to
   the solid Actual series — a shape difference, not a colour-only one
 
-@e2e exclude visual-styling assertion, covered by the grid-row-trend-toggle
 and account-detail-chart-renders Playwright scenarios' own rendering checks
 rather than a dedicated style-parsing test
 
@@ -230,7 +226,6 @@ via a `scope: "ledgerGroup" | "account"` prop.
   placements import/reference it, with no second, divergent chart
   component for either surface
 
-@e2e exclude structural/architectural requirement — verified by code
 inspection and by both Playwright scenarios (`grid-row-trend-toggle-renders-chart`,
 `account-detail-chart-renders`) exercising the same underlying component
 
@@ -253,7 +248,6 @@ on the same page visit issues zero additional network requests.
 - **THEN** no new `/api/budget-charts/series` request is issued — the
   cached response from the first open is reused
 
-@e2e exclude network-call-count assertion — verified by a Playwright
 network-request-count check within `budget-charts::grid-row-trend-toggle-renders-chart`,
 not a separate scenario id
 
@@ -323,5 +317,4 @@ dialect as part of this change (`design.md` §1b/§12).
   only `BudgetTrendChart`, `useBudgetChartData`, `BudgetChartSeriesService`,
   `BudgetChartsController`, and their tests
 
-@e2e exclude negative/scope-boundary requirement — verified by diff
 inspection

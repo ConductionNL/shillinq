@@ -15,7 +15,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  */
 
 declare(strict_types=1);
@@ -30,7 +30,7 @@ use OCP\EventDispatcher\Event;
  * Reads the incoming entity of a pre-save event and its payload, shared by
  * the pre-save validation listeners that veto a write.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
  */
 final class PreSaveWrite {
 
@@ -42,7 +42,7 @@ final class PreSaveWrite {
 	 *
 	 * @return object|null
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function incomingEntity(Event $event): object|null {
 		$entity = null;
@@ -97,7 +97,7 @@ final class PreSaveWrite {
 	 *
 	 * @return array<string, mixed>
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006)
 	 */
 	public function payload(object $entity): array {
 		$data = [];

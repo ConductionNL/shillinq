@@ -145,6 +145,30 @@ class PaymentRunDuplicateGuardTest extends TestCase {
 	}//end testAlreadyBatchedInvoiceIsRejected()
 
 	/**
+	 * Another batch without any id, uuid or slug is never mistaken for the
+	 * batch being exported, so it still blocks.
+	 *
+	 * @return void
+	 */
+	public function testAnAnonymousOtherBatchStillBlocks(): void {
+		$this->withRecords(
+			[
+				'APTransaction' => [['id' => 'ap-9', 'state' => 'issued']],
+				'PaymentRun' => [
+					['id' => 'pr-1', 'lifecycleState' => 'approved', 'paymentLines' => [['apTransactionRef' => 'ap-9']]],
+					['slug' => ' ', 'lifecycleState' => 'approved', 'paymentLines' => [['apTransactionRef' => 'ap-9']]],
+				],
+			]
+		);
+
+		$result = $this->guard->check($this->batch('pr-1', 'ap-9'), 'export', 'alice');
+
+		self::assertFalse($result->isAllowed());
+		self::assertSame(PaymentRunDuplicateGuard::MESSAGE_ALREADY_BATCHED, $result->getMessage());
+
+	}//end testAnAnonymousOtherBatchStillBlocks()
+
+	/**
 	 * An invoice that is already paid blocks export (double-payment prevention).
 	 *
 	 * @return void

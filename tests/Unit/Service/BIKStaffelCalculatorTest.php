@@ -207,6 +207,25 @@ final class BIKStaffelCalculatorTest extends TestCase {
 	}//end testRenteRejectsBerekendOpBeforeIngangsdatum()
 
 	/**
+	 * A negative rente principal is rejected with its own message.
+	 *
+	 * @return void
+	 */
+	public function testRenteRejectsANegativePrincipal(): void {
+		$this->expectException(InvalidArgumentException::class);
+		$this->expectExceptionMessage('Rente principal must be non-negative.');
+		$this->calc->rente(
+			new InterestAccrualRequest(
+				partyType: 'B2B',
+				principal: -0.01,
+				effectiveDate: new DateTimeImmutable('2026-05-01'),
+				calculatedOn: new DateTimeImmutable('2026-06-01')
+			)
+		);
+
+	}//end testRenteRejectsANegativePrincipal()
+
+	/**
 	 * REQ-CCD-006: B2C calc is blocked before dag 44.
 	 *
 	 * @return void
@@ -351,4 +370,16 @@ final class BIKStaffelCalculatorTest extends TestCase {
 
 	}//end testRenteHonoursExplicitOverride()
 
+	/**
+	 * A date before the first effective date falls back to the table's first rate.
+	 *
+	 * @return void
+	 */
+	public function testResolveRateOnBeforeTheTableUsesTheFirstRate(): void {
+		$table = ['2025-01-01' => 0.08, '2026-01-01' => 0.10];
+
+		self::assertSame(0.08, $this->calc->resolveRateOn($table, new DateTimeImmutable('2024-06-30')));
+		self::assertSame(0.10, $this->calc->resolveRateOn($table, new DateTimeImmutable('2026-03-01')));
+
+	}//end testResolveRateOnBeforeTheTableUsesTheFirstRate()
 }//end class

@@ -87,6 +87,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use DateTimeImmutable;
 
 /**
@@ -454,7 +455,7 @@ class KnownCostScheduleExpander implements KnownCostScheduleExpanderInterface {
 	 * @return integer The amount in integer cents.
 	 */
 	private function toCents(float $euros): int {
-		return (int)round(($euros * 100.0));
+		return Cents::of(amount: $euros);
 
 	}//end toCents()
 

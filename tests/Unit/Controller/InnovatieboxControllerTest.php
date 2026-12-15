@@ -261,6 +261,19 @@ final class InnovatieboxControllerTest extends TestCase {
 
 	}//end testDoorsnijdingsverbodReturnsFindings()
 	/**
+	 * A bad scope is refused before the duplication check runs.
+	 *
+	 * @return void
+	 */
+	public function testDoorsnijdingsverbodRefusesABadYear(): void {
+		$this->withParams(['administration_id' => 'adm-1', 'financialYear' => '24']);
+		$this->doorsnijden->expects($this->never())->method('validateNoDuplication');
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $this->controller->doorsnijdingsverbod()->getStatus());
+
+	}//end testDoorsnijdingsverbodRefusesABadYear()
+
+	/**
 	 * The export: the method allowlist, the SBR and PDF payloads built from
 	 * one aggregation, and the failure log context; plus the other failure
 	 * and refusal bodies.

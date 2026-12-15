@@ -94,6 +94,25 @@ class OpenApiControllerTest extends TestCase {
 	}//end testMissingDocumentIsNotFound()
 
 	/**
+	 * A readable file that is not an OpenAPI document (no `info` object) is
+	 * answered 404, not served half-built.
+	 *
+	 * @return void
+	 */
+	public function testDocumentWithoutInfoIsNotFound(): void {
+		$dir = sys_get_temp_dir().'/openapi-'.uniqid();
+		mkdir($dir);
+		file_put_contents($dir.'/openapi.json', '{"openapi":"3.0.3","info":"not-an-object","paths":{}}');
+
+		$response = $this->controller(appPath: $dir)->show();
+		unlink($dir.'/openapi.json');
+		rmdir($dir);
+
+		$this->assertSame(expected: 404, actual: $response->getStatus());
+		$this->assertSame(expected: ['error' => 'The OpenAPI document is not installed'], actual: $response->getData());
+	}//end testDocumentWithoutInfoIsNotFound()
+
+	/**
 	 * The headers a response set, read without the server container that
 	 * Response::getHeaders() needs.
 	 *

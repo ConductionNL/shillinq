@@ -97,6 +97,20 @@ final class AdministrationMembershipWriteListenerTest extends TestCase {
 	}//end testWriteWithoutSessionUserIsNotJudged()
 
 	/**
+	 * A batch without an administration is left to the schema's own checks.
+	 *
+	 * @return void
+	 */
+	public function testWriteWithoutAdministrationIsNotJudged(): void {
+		$event = new ObjectCreatingEvent($this->entity(['administrationId' => '  ', 'status' => 'draft']));
+
+		$this->listener(userId: 'alice')->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+
+	}//end testWriteWithoutAdministrationIsNotJudged()
+
+	/**
 	 * Another schema is never touched.
 	 *
 	 * @return void

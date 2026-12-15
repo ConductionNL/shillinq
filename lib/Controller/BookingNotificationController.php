@@ -36,6 +36,7 @@ use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\AppFramework\Controller;
+use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
@@ -96,7 +97,10 @@ class BookingNotificationController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function getBookingTriggers(string $id): JSONResponse {
-		$this->authorizeBookingAccess(bookingId: $id);
+		$refusal = $this->bookingRefusal(bookingId: $id);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		try {
 			$registerSlug = $this->settingsService->getRegisterSlug();
@@ -130,7 +134,10 @@ class BookingNotificationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function updateBookingTriggers(string $id): JSONResponse {
-		$this->authorizeBookingAccess(bookingId: $id);
+		$refusal = $this->bookingRefusal(bookingId: $id);
+		if ($refusal !== null) {
+			return $refusal;
+		}
 
 		$data = $this->request->getParams();
 		unset($data['_route']);
@@ -340,6 +347,28 @@ class BookingNotificationController extends Controller {
 	}//end disableAllTriggers()
 
 	/**
+	 * The 403 for a caller who may not touch this booking, or null.
+	 *
+	 * This is a plain Controller, so an OCSForbiddenException that escapes it
+	 * is not mapped to 403 by the OCS middleware: it reached the client as 500.
+	 *
+	 * @param string $bookingId The booking id.
+	 *
+	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
+	 */
+	private function bookingRefusal(string $bookingId): ?JSONResponse {
+		try {
+			$this->authorizeBookingAccess(bookingId: $bookingId);
+		} catch (OCSForbiddenException $e) {
+			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		}
+
+		return null;
+	}//end bookingRefusal()
+
+	/**
 	 * Authorise a user to access notification triggers for a booking.
 	 *
 	 * Throws OCSForbiddenException when the current user is neither a member of
@@ -416,6 +445,8 @@ class BookingNotificationController extends Controller {
 	 * @return void
 	 *
 	 * @throws OCSForbiddenException When the booking is not found or not accessible.
+	 *
+	 * @spec openspec/specs/bookings-notification-triggers/spec.md
 	 */
 	private function assertBookingInAccessibleAdministration(string $bookingId): void {
 		$registerSlug = $this->settingsService->getRegisterSlug();
@@ -424,7 +455,7 @@ class BookingNotificationController extends Controller {
 		// findObject() does not exist — calling it raised an Error that the
 		// \Throwable arm of authorizeBookingAccess() turned into a blanket 403, so this guard
 		// denied EVERY non-admin instead of checking anything.
-		$booking = ObjectIdentifier::findScoped(
+		$booking = ObjectIdentifier::findScopedOrNull(
 			scoped: $this->objectService->setRegister($registerSlug)->setSchema('Booking'),
 			id: $bookingId
 		);

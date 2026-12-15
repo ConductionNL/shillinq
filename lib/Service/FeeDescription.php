@@ -23,7 +23,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 
 declare(strict_types=1);
@@ -33,7 +33,7 @@ namespace OCA\Shillinq\Service;
 /**
  * Builds the payer-facing description of a leges request.
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
  */
 final class FeeDescription {
 	/**
@@ -50,7 +50,7 @@ final class FeeDescription {
 	 *
 	 * @return string The description.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function describe(string $typeValue, string $name, string $citation): string {
 		$subject = $this->subject(typeValue: $typeValue, name: $name);

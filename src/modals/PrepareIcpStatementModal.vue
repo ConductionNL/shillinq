@@ -20,7 +20,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Prepare ICP statement')"
 		size="normal"
 		data-testid="prepare-icp-modal"
@@ -59,14 +59,25 @@
 			<template v-else>
 				<p data-testid="prepare-icp-created">
 					{{
-						t('shillinq', 'Draft statement {period}: {count} lines, total EUR {total}.', {
-							period: result.statement.period,
-							count: lines.length,
-							total: Number(result.statement.total || 0).toFixed(2),
-						})
+						n(
+							'shillinq',
+							'Draft statement {period}: {count} line, total EUR {total}.',
+							'Draft statement {period}: {count} lines, total EUR {total}.',
+							lines.length,
+							{
+								period: result.statement.period,
+								count: lines.length,
+								total: Number(result.statement.total || 0).toFixed(
+									2,
+								),
+							},
+						)
 					}}
 				</p>
-				<table v-if="lines.length > 0" class="picp__lines" data-testid="prepare-icp-lines">
+				<table
+					v-if="lines.length > 0"
+					class="picp__lines"
+					data-testid="prepare-icp-lines">
 					<thead>
 						<tr>
 							<th scope="col">
@@ -81,7 +92,9 @@
 						</tr>
 					</thead>
 					<tbody>
-						<tr v-for="line in lines" :key="line.buyerVatId + line.supplyType">
+						<tr
+							v-for="line in lines"
+							:key="line.buyerVatId + line.supplyType">
 							<td>{{ line.buyerVatId }}</td>
 							<td>{{ supplyTypeLabel(line.supplyType) }}</td>
 							<td class="picp__amount">
@@ -121,14 +134,15 @@
 				{{ t('shillinq', 'Prepare') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcSelect, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcSelect, NcTextField } from '@nextcloud/vue'
 import {
 	icpErrorText,
 	icpPeriod,
@@ -140,7 +154,7 @@ import {
 export default {
 	name: 'PrepareIcpStatementModal',
 
-	components: { NcButton, NcDialog, NcSelect, NcTextField },
+	components: { NcButton, CnDialog, NcSelect, NcTextField },
 
 	emits: ['close'],
 
@@ -249,6 +263,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * The name of a supply type.

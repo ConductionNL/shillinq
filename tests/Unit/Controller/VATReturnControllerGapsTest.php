@@ -32,6 +32,7 @@ use LogicException;
 use OCA\Shillinq\Controller\VATReturnController;
 use OCA\Shillinq\Lifecycle\VatReturnChecksGuard;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 use OCA\Shillinq\Service\Vat\VatFiscalUnityMemberException;
 use OCA\Shillinq\Service\Vat\VatReturnCheckService;
 use OCA\Shillinq\Service\VATReturnService;
@@ -56,6 +57,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 #[CoversClass(VATReturnController::class)]
 #[UsesClass(VatFiscalUnityMemberException::class)]
 #[UsesClass(VatReturnChecksGuard::class)]
+#[UsesClass(JurisdictionRefusedException::class)]
 final class VATReturnControllerGapsTest extends TestCase {
 
 	/**
@@ -549,4 +551,56 @@ final class VATReturnControllerGapsTest extends TestCase {
 		self::assertSame(['error' => 'Failed to delete VAT return'], $response->getData());
 		self::assertContains(['deleteObject', 'r1'], $or->calls);
 	}//end testDestroyFailureIsALogged500()
+
+	/**
+	 * create() and submit() answer 422 naming the jurisdiction when the
+	 * administration is kept under foreign rules, and log nothing.
+	 *
+	 * @return void
+	 */
+	public function testJurisdictionRefusalIs422OnCreateAndSubmit(): void {
+		$refusal = new JurisdictionRefusedException(output: 'Dutch VAT return', jurisdiction: 'BE', required: 'NL');
+		$this->params = ['administrationId' => 'adm-1', 'period' => 'year', 'periodYear' => 2024, 'periodNumber' => 1];
+		$this->service->method('createReturn')->willThrowException($refusal);
+		$this->service->method('findReturn')->willReturn(['id' => 'r1', 'administrationId' => 'adm-1']);
+		$this->service->method('submitReturn')->willThrowException($refusal);
+		$this->logger->expects($this->never())->method('error');
+		$controller = $this->controller();
+
+		foreach ([$controller->create(), $controller->submit('r1')] as $response) {
+			self::assertSame(422, $response->getStatus());
+			self::assertSame(
+				['error' => 'jurisdiction-refused', 'message' => $refusal->getMessage(), 'jurisdiction' => 'BE'],
+				$response->getData()
+			);
+		}
+	}//end testJurisdictionRefusalIs422OnCreateAndSubmit()
+
+	/**
+	 * checks() refuses anonymous callers and malformed ids, and a failing
+	 * lookup is a logged 500.
+	 *
+	 * @return void
+	 */
+	public function testChecksRefusalsAndFailure(): void {
+		$this->service->method('findReturn')->willThrowException(new RuntimeException('store down'));
+		$this->logger->expects($this->once())->method('error')
+			->with('VATReturnController: failed to run the VAT return checks', ['returnId' => 'r1', 'exception' => 'store down']);
+
+		$response = $this->controller()->checks('r/1');
+		self::assertSame(400, $response->getStatus());
+		self::assertSame(['error' => 'returnId is required'], $response->getData());
+
+		$response = $this->controller()->checks('r1');
+		self::assertSame(500, $response->getStatus());
+		self::assertSame(
+			['message' => 'The checks could not be run.', 'error' => 'vat-return-checks-unavailable'],
+			$response->getData()
+		);
+
+		$this->users = [null];
+		$response = $this->controller()->checks('r1');
+		self::assertSame(401, $response->getStatus());
+		self::assertSame(['error' => 'Not logged in'], $response->getData());
+	}//end testChecksRefusalsAndFailure()
 }//end class

@@ -130,8 +130,38 @@ final class RegisterRequiresGuardAdapter implements LifecycleGuardInterface {
 			return GuardResult::allow();
 		}
 
-		return GuardResult::deny($this->denyMessage);
+		return GuardResult::deny($this->refusalOf(object: $object));
 	}//end check()
+
+	/**
+	 * The refusal to show: the guard's own `<method>Refusal(array $object)` when
+	 * it has one and it names something (which fields are missing), else the
+	 * registered message.
+	 *
+	 * @param array<string, mixed> $object The object being transitioned.
+	 *
+	 * @return string The refusal.
+	 *
+	 * @spec openspec/specs/contract-lifecycle-management/spec.md
+	 */
+	private function refusalOf(array $object): string {
+		$explainer = $this->method.'Refusal';
+		if (method_exists($this->guard, $explainer) === false) {
+			return $this->denyMessage;
+		}
+
+		try {
+			$refusal = trim((string)$this->guard->{$explainer}($object));
+		} catch (\Throwable $e) {
+			return $this->denyMessage;
+		}
+
+		if ($refusal === '') {
+			return $this->denyMessage;
+		}
+
+		return $refusal;
+	}//end refusalOf()
 
 	/**
 	 * The arguments the guard method takes: the object, or, for a method whose

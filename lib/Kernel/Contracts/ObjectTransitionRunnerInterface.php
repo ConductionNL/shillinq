@@ -24,6 +24,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Kernel\Contracts;
 
+use OCP\IUser;
 use RuntimeException;
 
 /**
@@ -74,4 +75,26 @@ interface ObjectTransitionRunnerInterface {
 	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
 	 */
 	public function runAsSystem(string $objectId, string $action, array $data = []): mixed;
+	/**
+	 * Run one declared transition on behalf of a named user.
+	 *
+	 * OpenRegister makes the move as that user: its read and update checks,
+	 * the transition's guards and the audit entry all see the actor, and
+	 * nothing is granted. For a request that carries no session user of its
+	 * own but acts for a user who stands behind it, such as the user who
+	 * issued a confirmation token.
+	 *
+	 * @param IUser               $actor    The user the move is made as.
+	 * @param string              $objectId The object's uuid.
+	 * @param string              $action   The transition name as the schema declares it.
+	 * @param array<string,mixed> $data     Declared transition inputs, if any.
+	 *
+	 * @return mixed The saved object as the engine returns it.
+	 *
+	 * @throws RuntimeException When the engine is not available.
+	 * @throws \Throwable Whatever the engine throws: a refused check or guard, a state it cannot leave.
+	 *
+	 * @spec openspec/changes/bookings-confirm-flow/tasks.md#task-10
+	 */
+	public function runOnBehalfOf(IUser $actor, string $objectId, string $action, array $data = []): mixed;
 }//end interface

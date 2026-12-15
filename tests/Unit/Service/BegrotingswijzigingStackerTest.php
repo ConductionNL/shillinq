@@ -133,5 +133,37 @@ final class BegrotingswijzigingStackerTest extends TestCase {
 
 	}//end testAuthorizedLastenStacked()
 
+	/**
+	 * Uncoded basis rows and malformed or uncoded mutaties are ignored; a
+	 * mutatie on a taakveld outside the basis opens it at zero.
+	 *
+	 * @return void
+	 */
+	public function testMalformedRowsAreIgnoredAndNewTaakveldenOpenAtZero(): void {
+		$basis = [
+			['taskFieldCode' => '', 'revenue' => 999.0, 'expenses' => 999.0],
+			['taskFieldCode' => '1.1', 'revenue' => 10.0, 'expenses' => 20.0],
+		];
+		$wijzigingen = [
+			[
+				'status' => 'determined',
+				'movements' => [
+					'not-a-movement',
+					['baten_delta' => 5.0, 'lasten_delta' => 5.0],
+					['taskFieldCode' => '7.2', 'baten_delta' => 3.5, 'lasten_delta' => 1.25],
+				],
+			],
+		];
+
+		$position = $this->stacker->currentStand(basisTaskFields: $basis, wijzigingen: $wijzigingen);
+
+		self::assertSame(['1.1', '7.2'], array_keys($position));
+		self::assertSame(10.0, $position['1.1']['revenue']);
+		self::assertSame(20.0, $position['1.1']['expenses']);
+		self::assertSame(3.5, $position['7.2']['revenue']);
+		self::assertSame(1.25, $position['7.2']['expenses']);
+
+	}//end testMalformedRowsAreIgnoredAndNewTaakveldenOpenAtZero()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

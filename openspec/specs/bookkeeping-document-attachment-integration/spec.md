@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping document attachment 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: attachment detail page not yet implemented
 
 
 ### Requirement: REQ-DA-001: Source-document attachment for every bookkeeping object SHALL consume docudesk via a foreign-key URI; no file storage in shillinq

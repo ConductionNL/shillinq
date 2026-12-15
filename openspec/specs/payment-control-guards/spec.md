@@ -14,7 +14,6 @@ is verified to be ALREADY OWNED by `bookkeeping-reconciliation-reports`
 (`StatementVerifyGuard::verifyStatementBalance`, REQ-REC-002) and is consumed, not re-implemented —
 this change only pins its bad-path behaviour with an evidence test.
 
-@e2e exclude pure backend controls: server-side lifecycle guards and a service-layer close blocker on register transitions, proven by unit tests exercising the guard/service methods directly — not browser-testable
 
 ## Requirements
 
@@ -48,6 +47,7 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
 - **THEN** the export is ALLOWED
 
 #### Scenario: The duplicate-payment check fails closed
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - **WHEN** the batch cannot be identified, a line carries no `apTransactionRef`, or the cross-object
   lookup throws
@@ -89,6 +89,7 @@ treated as empty.
 - **THEN** the close proceeds
 
 #### Scenario: An unreadable suspense worklist fails closed
+@e2e exclude a fault-injection path (failed lookup, unreadable audit trail, unknown caller, unavailable service) a browser cannot provoke
 
 - **WHEN** the suspense worklist cannot be computed (lookup failure)
 - **THEN** the close is BLOCKED (fail-closed), not allowed

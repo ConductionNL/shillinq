@@ -11,7 +11,9 @@ import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { confirmSuggestions } from '../../src/utils/importWizard.js'
 
-vi.mock('@nextcloud/axios', () => ({ default: { post: vi.fn(), patch: vi.fn(), get: vi.fn() } }))
+vi.mock('@nextcloud/axios', () => ({
+	default: { post: vi.fn(), patch: vi.fn(), get: vi.fn() },
+}))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 
 describe('confirmSuggestions', () => {
@@ -26,7 +28,9 @@ describe('confirmSuggestions', () => {
 		await expect(confirmSuggestions('b 1')).resolves.toBe(7)
 
 		expect(axios.post).toHaveBeenCalledTimes(1)
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/import-batches/b%201/confirm-suggestions')
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/import-batches/b%201/confirm-suggestions',
+		)
 		expect(axios.patch).not.toHaveBeenCalled()
 	})
 })

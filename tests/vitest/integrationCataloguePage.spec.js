@@ -30,8 +30,8 @@ const fragment = readJson('src', 'manifest.d', 'platform-integration-catalogue.j
 const menuLayout = readJson('src', 'menu-layout.json')
 const iconsSource = read('src', 'icons.js')
 const mainSource = read('src', 'main.js')
-const en = readJson('l10n', 'en.json').translations
-const nl = readJson('l10n', 'nl.json').translations
+const en = readJson('l10n', 'source', 'en.json').translations
+const nl = readJson('l10n', 'source', 'nl.json').translations
 
 const page = fragment.pages.find((p) => p.id === 'IntegrationCatalogue')
 const menuEntry = fragment.menu.find((m) => m.id === 'Integrations')
@@ -47,12 +47,24 @@ describe('the Integrations page (REQ-PIC-001)', () => {
 
 	it('opens on the bookkeeping categories, as a filter a person can remove', () => {
 		expect(page.config.defaultFilters).toEqual({
-			category: ['Bank', 'Payments', 'E-invoicing', 'Tax filing', 'Commerce', 'Payroll'],
+			category: [
+				'Bank',
+				'Payments',
+				'E-invoicing',
+				'Tax filing',
+				'Commerce',
+				'Payroll',
+			],
 		})
 	})
 
 	it('shows name, description, category and status on each card', () => {
-		expect(page.config.columns.map((c) => c.key)).toEqual(['name', 'description', 'category', 'status'])
+		expect(page.config.columns.map((c) => c.key)).toEqual([
+			'name',
+			'description',
+			'category',
+			'status',
+		])
 		expect(page.config.cardFields).toEqual(['description', 'category', 'status'])
 	})
 
@@ -68,12 +80,19 @@ describe('the Integrations page (REQ-PIC-001)', () => {
 		expect(open.handler).toBe('openIntegriqStore')
 		expect(iconsSource).toMatch(new RegExp(`\\b${open.icon}\\b`))
 		expect(iconsSource).toMatch(new RegExp(`\\b${menuEntry.icon}\\b`))
-		expect(mainSource).toMatch(/customComponentsProp = \{[\s\S]*\.\.\.manifestActions,/)
+		expect(mainSource).toMatch(
+			/customComponentsProp = \{[\s\S]*\.\.\.manifestActions,/,
+		)
 		expect(read('src', 'manifestActions.js')).toContain('\topenIntegriqStore,')
 	})
 
 	it('translates every new label into Dutch', () => {
-		for (const key of [menuEntry.label, page.title, page.config.description, ...page.config.actions.flatMap((a) => [a.label, a.description])]) {
+		for (const key of [
+			menuEntry.label,
+			page.title,
+			page.config.description,
+			...page.config.actions.flatMap((a) => [a.label, a.description]),
+		]) {
 			expect(en[key], key).toBe(key)
 			expect(nl[key], key).toBeTruthy()
 			expect(nl[key], key).not.toBe(key)
@@ -82,7 +101,9 @@ describe('the Integrations page (REQ-PIC-001)', () => {
 })
 
 describe('the families without a catalogue item (REQ-PIC-002)', () => {
-	const section = (page.config.afterList || []).find((w) => w.id === 'not-available-yet')
+	const section = (page.config.afterList || []).find(
+		(w) => w.id === 'not-available-yet',
+	)
 	const declared = readJson('lib', 'Settings', 'connections.json').connections
 
 	it("lists shillinq's own connection families under the cards", () => {
@@ -100,7 +121,11 @@ describe('the families without a catalogue item (REQ-PIC-002)', () => {
 	})
 
 	it('shows each family with the reason integriq reports for it', () => {
-		expect(section.content.columns.map((c) => c.key)).toEqual(['title', 'description', 'statusMessage'])
+		expect(section.content.columns.map((c) => c.key)).toEqual([
+			'title',
+			'description',
+			'statusMessage',
+		])
 	})
 
 	// No family has a catalogue item yet: the declaration carries no link,
@@ -110,7 +135,11 @@ describe('the families without a catalogue item (REQ-PIC-002)', () => {
 	})
 
 	it('translates its labels into Dutch', () => {
-		for (const key of [section.title, section.content.emptyText, ...section.content.columns.map((c) => c.label)]) {
+		for (const key of [
+			section.title,
+			section.content.emptyText,
+			...section.content.columns.map((c) => c.label),
+		]) {
 			expect(en[key], key).toBe(key)
 			expect(nl[key], key).toBeTruthy()
 			expect(nl[key], key).not.toBe(key)
@@ -129,7 +158,9 @@ describe('without integriq (REQ-PIC-003)', () => {
 	it('sits in the settings foldout beside External Connections', () => {
 		expect(menuEntry.route).toBe(page.id)
 		const section = menuLayout.settingsSection
-		expect(section.indexOf('Integrations')).toBe(section.indexOf('ExternalConnections') + 1)
+		expect(section.indexOf('Integrations')).toBe(
+			section.indexOf('ExternalConnections') + 1,
+		)
 	})
 })
 

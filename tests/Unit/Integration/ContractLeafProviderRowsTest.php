@@ -32,6 +32,7 @@ use OCA\OpenRegister\Kernel\Contracts\ObjectRef;
  * Tests for ContractLeafProvider's row reading.
  */
 #[CoversClass(ContractLeafProvider::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
 final class ContractLeafProviderRowsTest extends TestCase {
 
 	/**

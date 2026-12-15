@@ -332,4 +332,116 @@ final class ComplianceExportServiceTest extends TestCase {
 
 	}//end testAnExportRequestIsRecordedAsARegisterEvent()
 
+	/**
+	 * The CSV rendering writes the headers, then one line per row, with
+	 * array values JSON-encoded and absent values empty.
+	 *
+	 * @return void
+	 */
+	public function testRenderCsvEncodesArraysAndBlanksMissingValues(): void {
+		$service = $this->service(entries: [], uid: 'alice', expectRead: false);
+
+		$csv = $service->renderCsv(
+			envelope: [
+				'headers' => ['action', 'fields_changed', 'actor'],
+				'rows' => [
+					['action' => 'update', 'fields_changed' => ['amount', 'naam/é']],
+				],
+			]
+		);
+
+		self::assertSame("action,fields_changed,actor\nupdate,\"[\"\"amount\"\",\"\"naam/é\"\"]\",\n", $csv);
+
+	}//end testRenderCsvEncodesArraysAndBlanksMissingValues()
+
+	/**
+	 * When OpenRegister cannot be reached the export is empty and the reason logged.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreachableAuditTrailYieldsAnEmptyExport(): void {
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willThrowException(new RuntimeException('OpenRegister missing'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'ComplianceExportService: failed to query OR audit-trail',
+			['exception' => 'OpenRegister missing']
+		);
+		$service = new ComplianceExportService(
+			container: $container,
+			appConfig: $this->createMock(IAppConfig::class),
+			userSession: $this->createMock(IUserSession::class),
+			logger: $logger,
+		);
+
+		$envelope = $service->generateExport(from: '2026-01-01', to: '2026-03-31');
+
+		self::assertSame(0, $envelope['eventCount']);
+		self::assertSame([], $envelope['rows']);
+		self::assertSame('system', $envelope['generatedBy']);
+
+	}//end testAnUnreachableAuditTrailYieldsAnEmptyExport()
+
+	/**
+	 * A stored change without a new value is left out of before/after.
+	 *
+	 * @return void
+	 */
+	public function testAChangeWithoutANewValueIsSkipped(): void {
+		$entry = new class implements JsonSerializable {
+			/**
+			 * The entry's serialised form.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function jsonSerialize(): array {
+				return [
+					'object' => 'obj-9',
+					'action' => 'update',
+					'created' => '2026-02-10T10:00:00+00:00',
+					'changed' => [
+						'status' => ['old' => 'draft'],
+						'note' => 'scalar',
+						'total' => ['old' => 1, 'new' => 2],
+					],
+				];
+			}//end jsonSerialize()
+		};
+		$service = $this->service(entries: [$entry], uid: 'alice');
+
+		$row = $service->generateExport(from: '2026-01-01', to: '2026-03-31', format: 'json')['rows'][0];
+
+		self::assertSame('obj-9', $row['objectId']);
+		self::assertSame(['total' => 1], $row['beforeValue']);
+		self::assertSame(['total' => 2], $row['afterValue']);
+		self::assertSame(['total'], $row['fields_changed']);
+
+	}//end testAChangeWithoutANewValueIsSkipped()
+
+	/**
+	 * A missing, malformed or inverted window is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnInvalidWindowIsRefused(): void {
+		$service = $this->service(entries: [], uid: 'alice', expectRead: false);
+		$cases = [
+			['', '2026-03-31', 'from and to are required (YYYY-MM-DD)'],
+			['2026-01-01', '', 'from and to are required (YYYY-MM-DD)'],
+			['2026-1-1', '2026-03-31', 'from and to MUST be ISO dates (YYYY-MM-DD)'],
+			['2026-01-01', '31-03-2026', 'from and to MUST be ISO dates (YYYY-MM-DD)'],
+			['2026-04-01', '2026-03-31', 'from MUST be <= to'],
+		];
+
+		foreach ($cases as [$from, $to, $message]) {
+			try {
+				$service->generateExport(from: $from, to: $to);
+				self::fail('Accepted ' . $from . '..' . $to);
+			} catch (RuntimeException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+	}//end testAnInvalidWindowIsRefused()
+
 }//end class

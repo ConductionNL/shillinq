@@ -14,7 +14,6 @@ status: done
 
 This specification defines the requirements for bookkeeping bank reconciliation in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: statement import, matching rules and reconciliation are schema + service + ledger behaviour — not browser-testable
 
 ## Requirements
 
@@ -38,6 +37,7 @@ No custom database tables. Per ADR-022, all four consume OR's
 audit-trail-immutable abstraction.
 
 #### Scenario: Reviewer confirms no parallel bank-rec storage
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -46,6 +46,7 @@ audit-trail-immutable abstraction.
 - **THEN** no such classes SHALL exist.
 
 #### Scenario: All four registers carry audit-on
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** the four bank-rec schemas are inspected
@@ -91,6 +92,7 @@ the registers + import flow only.
   (same line count, same amounts, same dates).
 
 #### Scenario: T2 does not auto-import via PSD2 webhook
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - **GIVEN** T2 is live
 - **WHEN** scanned for `lib/Controller/*Psd2*.php`,
@@ -116,6 +118,7 @@ The choice is documented in `bookkeeping-bank-reconciliation/design.md`
 discovery. The spec is shape-neutral.
 
 #### Scenario: Reviewer confirms parser shape
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned
@@ -125,6 +128,7 @@ discovery. The spec is shape-neutral.
   ADR-031-exception annotation in its file header; not both.
 
 #### Scenario: Parser handles a CAMT.053 statement with 25 transactions
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a valid CAMT.053 file
 - **WHEN** the parser runs against it
@@ -154,6 +158,7 @@ Each rule MUST declare:
 | `lifecycleState` | enum | Yes | One of `active`, `disabled`, `archived` |
 
 #### Scenario: Reviewer confirms no rule-engine service
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/*Match*.php`,
@@ -161,6 +166,7 @@ Each rule MUST declare:
 - **THEN** no such files SHALL exist.
 
 #### Scenario: Reordering rules by priority changes match precedence
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** two rules both targeting `ar-invoice` — rule A with
   `priority: 10`, rule B with `priority: 20`
@@ -192,6 +198,7 @@ categorised to (used with `targetType: gl-transaction`). The
 non-breaking; rules without them behave exactly as before.
 
 #### Scenario: Exact-amount + reference-match rule matches an AR invoice
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an AR invoice for €500 with `invoiceNumber:
   INV-C-2026-0001` and a bank line of €500 with reference
@@ -204,6 +211,7 @@ non-breaking; rules without them behave exactly as before.
   bank line to the AR invoice.
 
 #### Scenario: Counterparty fuzzy match handles typos
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `MatchingRule` with `counterparty-fuzzy:
   {name: "Acme BV", threshold: 0.85}`
@@ -236,6 +244,7 @@ multiple bank lines covering one invoice) MUST be supported — the
 and `targetRefs: array<string>` with N×M cardinality.
 
 #### Scenario: Auto-confirmed match marks invoice paid
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `MatchingRule` with `autoConfirm: true`
 - **AND** a candidate match is emitted per REQ-BR-005
@@ -284,6 +293,7 @@ The suspense balance is itself reportable through trial balance
 the administration tracks until resolved.
 
 #### Scenario: Marking a line unmatched posts to suspense
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BankStatementLine` of €50 credit (incoming) that
   the operator marks "unmatched final"
@@ -327,6 +337,7 @@ is declared in the schema. Audit per ADR-022.
   — match or route to suspense first" error.
 
 #### Scenario: Audit-lock is irreversible
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a `BankStatement` in state `audit-locked`
 - **WHEN** any actor attempts the `audit-locked → reconciled`
@@ -349,6 +360,7 @@ overlap shapes, a thin lifecycle precondition on
 `BankStatement.create` MAY enforce it per ADR-031 exception.
 
 #### Scenario: Re-uploading the same CAMT file fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a CAMT.053 file was imported on Monday producing
   `BankStatement BS-001`
@@ -424,9 +436,9 @@ ADR-031 the evaluator is an exception (1) — OpenRegister's `candidateMatches`
 aggregation has no dry-run-an-unsaved-rule primitive; the service is read-only and
 bound to the REQ-BR-005 predicate vocabulary (not a generic rule engine).
 
-@e2e exclude backend/data: predicate evaluation over statement lines is service + data behaviour, asserted via PHPUnit, not the browser
 
 #### Scenario: Dry-run preview matches the right transactions and none of the wrong ones
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** five unmatched bank lines: L1 €500 ref `INV-C-2026-0001` from
   `Acme B.V.`, L2 €500 ref `INV-C-2026-0002` from `Acme B.V.`, L3 €500 ref
@@ -440,6 +452,7 @@ bound to the REQ-BR-005 predicate vocabulary (not a generic rule engine).
   totalEvaluated 5.
 
 #### Scenario: A saved rule suggests a GL account on a matching transaction
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an active `MatchingRule` `priority: 10` matching an IBAN with
   `targetGlAccount: "4000"`, and a `priority: 50` rule also matching the same
@@ -466,9 +479,9 @@ at `GET /api/v1/bank-rules/suggestions`. Per ADR-031 the suggestion service is a
 permitted domain heuristic that only PROPOSES — it persists nothing (the accept
 endpoint does the single OpenRegister write, ADR-022).
 
-@e2e exclude backend/data: history grouping + threshold + proposal materialisation are service + data behaviour, asserted via PHPUnit, not the browser
 
 #### Scenario: Repeated categorisation suggests a rule after K repeats but does not apply it
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** confirmed history where `Acme B.V.` was categorised to GL `4000`
   three times and `Globex` to GL `4500` once, with K = 3
@@ -479,6 +492,7 @@ endpoint does the single OpenRegister write, ADR-022).
   proposal (below K).
 
 #### Scenario: Suggestions degrade gracefully without an AI provider
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** history yielding two proposals (`Acme B.V.` ×4, `Beta N.V.` ×3) and
   no TaskProcessing/Assistant provider available
@@ -515,7 +529,6 @@ remainder.
 - WHEN the bookkeeper selects two invoices of EUR 800.00 each and confirms
 - THEN the match is refused with a message that the selection exceeds the line by EUR 600.00
 
-@e2e exclude part payment arithmetic and the partial flag are service behaviour, asserted by ManualMatchServiceTest::testPartPaymentIsPartial against the real register schema
 
 #### Scenario: A part payment is recorded as partial
 
@@ -558,6 +571,7 @@ unchanged and the reason logged. Settling SHALL happen once per match.
 @e2e exclude a repeated event is not reachable from the browser, asserted by InvoiceSettlementServiceTest::testListenerSettlesOnConfirmOnce
 
 #### Scenario: A second confirmation event changes nothing
+@e2e exclude a background event, listener, job or outbound delivery with no screen of its own
 
 - GIVEN a match whose invoice is already paid
 - WHEN the confirm event for that match is delivered again
@@ -576,7 +590,6 @@ confirmation uses. A line with
 no candidate, more than one candidate, or only a partial match MUST stay
 unmatched for a person to resolve.
 
-@e2e exclude booking on arrival is service behaviour, asserted by BankfeedIntakeServiceTest::testExactPaymentSettlesItsInvoice through the declared lifecycles
 
 #### Scenario: A customer payment settles its invoice as it arrives
 
@@ -585,7 +598,6 @@ unmatched for a person to resolve.
 - THEN the invoice shows state paid
 - AND its reconciliation match names system:bankfeed and the exact amount and reference as the reason
 
-@e2e exclude asserted by BankfeedIntakeServiceTest::testAmbiguousPaymentWaits
 
 #### Scenario: An ambiguous payment waits for a person
 
@@ -610,7 +622,6 @@ payouts on the tab.
 - WHEN a bookkeeper opens the Provider payouts tab on the receivables page
 - THEN the payout is listed first with the amount paid out, the fees, 14 matched and 1 open
 
-@e2e exclude the tab is manifest config, covered by tests/vitest/receivablesBoard.spec.js; the record and its counts by ProviderPayoutSchemaTest
 
 #### Scenario: A payout without its provider is refused
 
@@ -618,7 +629,6 @@ payouts on the tab.
 - WHEN the payout names no provider or no amount paid out
 - THEN the register refuses it
 
-@e2e exclude schema validation, covered by ProviderPayoutSchemaTest::testAPayoutWithoutProviderOrAmountIsRefused
 
 ### Requirement: A payout integriq reports is recorded with its transactions (REQ-RPPO-001)
 

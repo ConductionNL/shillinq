@@ -23,7 +23,6 @@ Rechtmatigheidsverantwoording (BBV artikel 17a, mandatory since 2023) declares t
 
 ---
 
-@e2e exclude unbuilt UI: rechtmatigheidsverantwoording pages not yet implemented
 
 ## Requirements
 

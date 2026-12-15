@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Service\PublicSector;
 use DomainException;
 use OCA\Shillinq\Kernel\Contracts\LawfulnessParagraphInterface;
 use OCA\Shillinq\Service\LedgerActuals;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * The totals of a lawfulness paragraph, computed from the posted ledger.
@@ -270,7 +271,7 @@ class LawfulnessParagraph implements LawfulnessParagraphInterface {
 			return 0;
 		}
 
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 	}//end cents()
 
 	/**

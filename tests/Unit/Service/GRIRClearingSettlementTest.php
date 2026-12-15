@@ -61,22 +61,33 @@ final class GRIRClearingSettlementTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->os = new InMemoryObjectService();
+		$this->service = $this->buildService(config: []);
 
+	}//end setUp()
+
+	/**
+	 * The service on the in-memory store with the given app config keys set.
+	 *
+	 * @param array<string,string> $config Keys the administrator set; absent keys give the default.
+	 *
+	 * @return GRIRClearingService
+	 */
+	private function buildService(array $config): GRIRClearingService {
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => $default
+			static fn (string $app, string $key, string $default = ''): string => ($config[$key] ?? $default)
 		);
 		$context = $this->createMock(AdministrationContextService::class);
 		$context->method('canAccess')->willReturn(true);
 
-		$this->service = new GRIRClearingService(
+		return new GRIRClearingService(
 			appConfig: $appConfig,
 			administrationContext: $context,
 			logger: $this->createStub(LoggerInterface::class),
 			objectService: new DuckObjectServiceAdapter($this->os),
 		);
 
-	}//end setUp()
+	}//end buildService()
 
 	/**
 	 * Seed one supplier invoice.
@@ -210,4 +221,29 @@ final class GRIRClearingSettlementTest extends TestCase {
 		self::assertSame(['', '', ''], array_column($lines, 'costCenter'));
 
 	}//end testMatchedSettlementUsesSelfIdAndInvoiceNumber()
+
+	/**
+	 * An account the administrator blanked is not configured: the settlement
+	 * is refused and nothing is booked on the RGS default (cov-unit-5 NOTE item 2).
+	 *
+	 * @return void
+	 */
+	public function testABlankedAccountRefusesTheSettlement(): void {
+		$this->seedInvoice(['totalExclVat' => 1000, 'totalVat' => 210]);
+		$match = ['invoiceId' => 'inv-9', '@self' => ['id' => 'm-1']];
+
+		$cases = [
+			GRIRClearingService::CFG_GR_IR_CLEARING_ACCOUNT => 'Settlement accounts not configured',
+			GRIRClearingService::CFG_ACCOUNTS_PAYABLE_ACCOUNT => 'Settlement accounts not configured',
+			GRIRClearingService::CFG_VAT_PAYABLE_ACCOUNT => 'VAT settlement account not configured',
+		];
+		foreach ($cases as $key => $message) {
+			$this->service = $this->buildService(config: [$key => '  ']);
+			self::assertSame(['posted' => false, 'message' => $message], $this->settle($match), $key);
+		}
+
+		self::assertSame([], $this->os->setSchema('GLTransaction')->findAll());
+		self::assertSame([], $this->os->setSchema('GLLine')->findAll());
+
+	}//end testABlankedAccountRefusesTheSettlement()
 }//end class

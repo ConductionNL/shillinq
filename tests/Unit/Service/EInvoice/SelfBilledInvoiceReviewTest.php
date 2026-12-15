@@ -49,6 +49,13 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 	private array $rows = [];
 
 	/**
+	 * The store behind the last review built.
+	 *
+	 * @var object|null
+	 */
+	private ?object $store = null;
+
+	/**
 	 * Seed the self-billed draft SB-2026-00042 for De Kuil, with an agreement.
 	 *
 	 * @return void
@@ -90,14 +97,23 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 	/**
 	 * The review over the in-memory register; the user may reach adm-jansen only.
 	 *
+	 * @param string $register The configured register slug.
+	 *
 	 * @return SelfBilledInvoiceReview
 	 */
-	private function review(): SelfBilledInvoiceReview {
+	private function review(string $register = 'shillinq'): SelfBilledInvoiceReview {
 		$store = new class($this->rows) {
 			/**
 			 * @var string
 			 */
 			private string $schema = '';
+
+			/**
+			 * Registers the store was pointed at, in order.
+			 *
+			 * @var list<string>
+			 */
+			public array $registers = [];
 
 			/**
 			 * @param array<string,array<int,array<string,mixed>>> $rows Rows by schema, by reference.
@@ -123,7 +139,7 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 			 * @return static
 			 */
 			public function setRegister(string $register): static {
-				unset($register);
+				$this->registers[] = $register;
 				return $this;
 			}
 
@@ -175,7 +191,8 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 		$context->method('canAccess')->willReturnCallback(static fn (string $administrationId): bool => $administrationId === 'adm-jansen');
 
 		$appConfig = $this->createStub(IAppConfig::class);
-		$appConfig->method('getValueString')->willReturn('shillinq');
+		$appConfig->method('getValueString')->willReturn($register);
+		$this->store = $store;
 
 		return new SelfBilledInvoiceReview(
 			objectService: new DuckObjectServiceAdapter($store),
@@ -213,6 +230,23 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 	public function testACurrentAgreementLetsTheInvoiceBeIssued(): void {
 		self::assertNull($this->refusal(invoice: self::draft()));
 	}//end testACurrentAgreementLetsTheInvoiceBeIssued()
+
+	/**
+	 * A blank register setting still reads the agreement from the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testABlankRegisterSettingReadsTheShillinqRegister(): void {
+		$guard = new SelfBillingAgreementGuard(review: $this->review(''));
+		$invoice = self::draft();
+
+		self::assertSame(
+			$invoice,
+			$guard->execute(new LifecycleActionContext(objectData: $invoice, previousData: [], parameters: [], actionName: 'issue'))
+		);
+		self::assertNotSame([], $this->store->registers);
+		self::assertSame(['shillinq'], array_values(array_unique($this->store->registers)));
+	}//end testABlankRegisterSettingReadsTheShillinqRegister()
 
 	/**
 	 * An expired, absent or unmatched agreement, and a rejected invoice, refuse with the reason.
@@ -282,6 +316,20 @@ final class SelfBilledInvoiceReviewTest extends TestCase {
 		);
 		self::assertCount(1, $this->rows['ARInvoice']);
 	}//end testARejectionKeepsTheReasonAndLeavesTheInvoiceUnbooked()
+
+	/**
+	 * A malformed selfBilling block is replaced by one holding only the reason.
+	 *
+	 * @return void
+	 */
+	public function testARejectionReplacesAMalformedSelfBillingBlock(): void {
+		$this->rows['ARInvoice'][0]['selfBilling'] = 'corrupt';
+
+		$invoice = $this->review()->reject(administrationId: 'adm-jansen', invoiceNumber: 'SB-2026-00042', reason: 'Prijs');
+
+		self::assertSame(['rejectionReason' => 'Prijs'], $invoice['selfBilling']);
+		self::assertSame(['rejectionReason' => 'Prijs'], $this->rows['ARInvoice'][0]['selfBilling']);
+	}//end testARejectionReplacesAMalformedSelfBillingBlock()
 
 	/**
 	 * What a rejection refuses, with nothing written.

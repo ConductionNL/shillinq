@@ -59,7 +59,7 @@ interface FinancialDocumentFinderInterface {
 	 *
 	 * @return array<string, mixed>|null The schedule, or null.
 	 *
-	 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
 	public function publishedFee(string $register, string $schema, string $objectId): ?array;
 }//end interface

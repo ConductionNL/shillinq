@@ -40,6 +40,8 @@ use RuntimeException;
  */
 #[CoversClass(VarianceGate::class)]
 #[UsesClass(VariancePostCheck::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class VarianceGateGapsTest extends TestCase {
 
 	/**

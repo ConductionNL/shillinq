@@ -26,10 +26,10 @@
  * @spec openspec/changes/archive/2026-11-30-abstract-order-primitive/specs/order-primitive/spec.md
  *
  * Gate-19 scenario traceability (order-primitive spec):
- * @e2e order-primitive::a-subsidy-is-an-order-of-type-subsidy
+ * @e2e order-primitive::a-subsidie-is-an-order-of-type-subsidie
  * @e2e order-primitive::a-purchase-order-is-an-order-of-type-purchase
  * @e2e order-primitive::a-dba-engagement-is-an-order-of-type-engagement
- * @e2e order-primitive::subsidy-keeps-its-statutory-lifecycle
+ * @e2e order-primitive::subsidie-keeps-its-statutory-lifecycle
  * @e2e order-primitive::a-transition-never-crosses-ordertype-boundaries
  */
 

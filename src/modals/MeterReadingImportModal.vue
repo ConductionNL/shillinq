@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Import readings')"
 		size="normal"
 		data-testid="meter-reading-import-modal"
@@ -42,9 +42,15 @@
 				</label>
 				<p v-if="rows.length" data-testid="meter-reading-count">
 					{{
-						t('shillinq', '{count} rows to import.', {
-							count: rows.length,
-						})
+						n(
+							'shillinq',
+							'{count} row to import.',
+							'{count} rows to import.',
+							rows.length,
+							{
+								count: rows.length,
+							},
+						)
 					}}
 				</p>
 			</template>
@@ -95,21 +101,22 @@
 				{{ t('shillinq', 'Import') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
-import { translate as t } from '@nextcloud/l10n'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog } from '@nextcloud/vue'
+import { NcButton } from '@nextcloud/vue'
 import { errorMessage } from '../utils/downPaymentApi.js'
 import { importReadings, parseReadingsCsv } from '../utils/usageBilling.js'
 
 export default {
 	name: 'MeterReadingImportModal',
 
-	components: { NcButton, NcDialog },
+	components: { NcButton, CnDialog },
 
 	emits: ['close'],
 
@@ -158,6 +165,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Read the chosen file into rows.

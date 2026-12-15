@@ -207,7 +207,11 @@
 									v-if="!item.resolved"
 									variant="secondary"
 									:disabled="checklistBusy"
-									:aria-label="t('shillinq', 'Resolve {item}', { item: item.description })"
+									:aria-label="
+										t('shillinq', 'Resolve {item}', {
+											item: item.description,
+										})
+									"
 									:data-testid="`period-close-detail-checklist-resolve-${item.id}`"
 									@click="resolveItem(item)">
 									{{ t('shillinq', 'Resolve') }}
@@ -216,7 +220,11 @@
 									v-else
 									variant="tertiary"
 									:disabled="checklistBusy"
-									:aria-label="t('shillinq', 'Reopen {item}', { item: item.description })"
+									:aria-label="
+										t('shillinq', 'Reopen {item}', {
+											item: item.description,
+										})
+									"
 									:data-testid="`period-close-detail-checklist-reopen-${item.id}`"
 									@click="reopenItem(item)">
 									{{ t('shillinq', 'Reopen') }}
@@ -365,7 +373,15 @@ const STATE_OPEN = 'open'
 const STATE_CLOSING = 'closing'
 const STATE_CLOSED = 'closed'
 const STATE_AUDIT_LOCKED = 'audit-locked'
-const CHECKLIST_CATEGORIES = ['ap', 'ar', 'bank', 'expense-claims', 'vat', 'accruals', 'other']
+const CHECKLIST_CATEGORIES = [
+	'ap',
+	'ar',
+	'bank',
+	'expense-claims',
+	'vat',
+	'accruals',
+	'other',
+]
 
 export default {
 	name: 'PeriodCloseDetail',
@@ -459,14 +475,22 @@ export default {
 		 * @return {boolean}
 		 */
 		checklistEditable() {
-			return !!this.period && [STATE_OPEN, STATE_CLOSING].includes(this.period.state || STATE_OPEN)
+			return (
+				!!this.period
+				&& [STATE_OPEN, STATE_CLOSING].includes(
+					this.period.state || STATE_OPEN,
+				)
+			)
 		},
 
 		/**
 		 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-period-close/spec.md#requirement-a-person-resolves-reopens-and-adds-checklist-items-req-lpe-002
 		 */
 		categoryOptions() {
-			return CHECKLIST_CATEGORIES.map((value) => ({ value, label: this.categoryLabel(value) }))
+			return CHECKLIST_CATEGORIES.map((value) => ({
+				value,
+				label: this.categoryLabel(value),
+			}))
 		},
 
 		checklistItems() {
@@ -522,7 +546,10 @@ export default {
 				}
 				this.applyLoaded((await axios.get(this.periodUrl('')))?.data?.data)
 			} catch (err) {
-				this.loadError = this.extractErrorMessage(err, t('shillinq', 'Failed to load period.'))
+				this.loadError = this.extractErrorMessage(
+					err,
+					t('shillinq', 'Failed to load period.'),
+				)
 			} finally {
 				this.loading = false
 			}
@@ -557,13 +584,15 @@ export default {
 		},
 
 		/**
-		 * The period's endpoint, with an optional action path, naming the administration worked in.
+		 * The period's endpoint, with an optional action path.
 		 *
 		 * @param {string} suffix The action path, such as `/close`, or empty.
 		 * @return {string} The URL.
 		 */
 		periodUrl(suffix) {
-			const url = generateUrl(`/apps/shillinq/api/period-close/${encodeURIComponent(this.recordId)}${suffix}`)
+			const url = generateUrl(
+				`/apps/shillinq/api/period-close/${encodeURIComponent(this.recordId)}${suffix}`,
+			)
 			return this.administrationId ? `${url}?administration_id=${encodeURIComponent(this.administrationId)}` : url
 		},
 
@@ -673,11 +702,17 @@ export default {
 			this.transitionError = ''
 			this.transitionNotice = ''
 			try {
-				const response = await axios.post(this.periodUrl(`/${action}`), body || {})
+				const response = await axios.post(
+					this.periodUrl(`/${action}`),
+					body || {},
+				)
 				await this.takePeriod(response?.data?.data)
 				this.transitionNotice = successMessage
 			} catch (err) {
-				this.transitionError = this.extractErrorMessage(err, t('shillinq', 'Transition failed.'))
+				this.transitionError = this.extractErrorMessage(
+					err,
+					t('shillinq', 'Transition failed.'),
+				)
 			} finally {
 				this.transitioning = false
 			}
@@ -692,7 +727,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async resolveItem(item) {
-			await this.changeChecklist(`/checklist/${encodeURIComponent(item.id)}/resolve`, {})
+			await this.changeChecklist(
+				`/checklist/${encodeURIComponent(item.id)}/resolve`,
+				{},
+			)
 		},
 
 		/**
@@ -704,7 +742,10 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async reopenItem(item) {
-			await this.changeChecklist(`/checklist/${encodeURIComponent(item.id)}/reopen`, {})
+			await this.changeChecklist(
+				`/checklist/${encodeURIComponent(item.id)}/reopen`,
+				{},
+			)
 		},
 
 		/**
@@ -720,7 +761,9 @@ export default {
 				return
 			}
 			const category = this.newItemCategory?.value || 'other'
-			if (await this.changeChecklist('/checklist', { category, description })) {
+			if (
+				await this.changeChecklist('/checklist', { category, description })
+			) {
 				this.newItemDescription = ''
 				this.newItemCategory = null
 			}
@@ -744,7 +787,10 @@ export default {
 				await this.takePeriod(response?.data?.data)
 				return true
 			} catch (err) {
-				this.checklistError = this.extractErrorMessage(err, t('shillinq', 'The checklist could not be changed.'))
+				this.checklistError = this.extractErrorMessage(
+					err,
+					t('shillinq', 'The checklist could not be changed.'),
+				)
 				return false
 			} finally {
 				this.checklistBusy = false
@@ -773,7 +819,10 @@ export default {
 			try {
 				await this.postReopen(trimmed)
 			} catch (err) {
-				this.reopenError = this.extractErrorMessage(err, t('shillinq', 'Reopen failed.'))
+				this.reopenError = this.extractErrorMessage(
+					err,
+					t('shillinq', 'Reopen failed.'),
+				)
 			} finally {
 				this.reopenSubmitting = false
 			}
@@ -801,7 +850,9 @@ export default {
 		 * @return {Promise<void>}
 		 */
 		async postReopen(closeReason) {
-			const response = await axios.post(this.periodUrl('/reopen'), { closeReason })
+			const response = await axios.post(this.periodUrl('/reopen'), {
+				closeReason,
+			})
 			await this.takePeriod(response?.data?.data)
 			this.reopenDialogOpen = false
 			this.transitionNotice = t('shillinq', 'Period reopened.')

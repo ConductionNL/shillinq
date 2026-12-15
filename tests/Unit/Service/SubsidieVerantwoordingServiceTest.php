@@ -168,4 +168,40 @@ class SubsidieVerantwoordingServiceTest extends TestCase {
 	// caller. It exercised a hand-rolled ObjectService stub rather than any
 	// live path; the builders it complemented are pure and are still covered
 	// by the cases above.
+
+	/**
+	 * Without dates both builders use today, and an unparseable award date
+	 * starts the period at the report date.
+	 *
+	 * @return void
+	 */
+	public function testMissingDatesDefaultToTodayAndABadAwardDateToTheReportDate(): void {
+		$today = (new \DateTimeImmutable())->format('Y-m-d');
+
+		$payload = $this->service->buildVerantwoordingForGrant(grant: ['grantId' => 'G-1', 'awardDate' => 'not a date']);
+		self::assertSame($today, $payload['reportDate']);
+		self::assertSame($today . ' to ' . $today, $payload['reportingPeriod']);
+
+		$statement = $this->service->buildAuditorStatementForVerantwoording(
+			accountability: ['grantId' => 'G-1', 'awardedAmount' => 30000.0],
+			auditorUserId: 'auditor',
+			auditDate: ''
+		);
+		self::assertSame($today, $statement['auditDate']);
+	}//end testMissingDatesDefaultToTodayAndABadAwardDateToTheReportDate()
+
+	/**
+	 * A numeric configured threshold replaces the EUR 25,000 default.
+	 *
+	 * @return void
+	 */
+	public function testConfiguredThresholdApplies(): void {
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->expects($this->atLeastOnce())->method('getValueString')
+			->with('shillinq', 'auditor_threshold', '')->willReturn('1000');
+		$service = new SubsidieVerantwoordingService(appConfig: $appConfig);
+
+		self::assertTrue($service->requiresAuditorStatement(awardedAmount: 1000.0));
+		self::assertFalse($service->requiresAuditorStatement(awardedAmount: 999.99));
+	}//end testConfiguredThresholdApplies()
 }//end class

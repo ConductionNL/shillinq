@@ -90,6 +90,9 @@ class CycleCountServiceEmitAdjustmentsTest extends TestCase {
 			/** @var bool when true a StockMove save throws */
 			public bool $throwOnMove = false;
 
+			/** @var bool when true findAll throws */
+			public bool $throwOnFind = false;
+
 			/** Set OR register; chainable. */
 			public function setRegister(string $register): self {
 				return $this;
@@ -103,6 +106,10 @@ class CycleCountServiceEmitAdjustmentsTest extends TestCase {
 
 			/** Stubbed findAll returning the line fixture. */
 			public function findAll(array $args = []): array {
+				if ($this->throwOnFind === true) {
+					throw new RuntimeException('register offline');
+				}
+
 				return $this->lineRows;
 			}
 
@@ -315,4 +322,63 @@ class CycleCountServiceEmitAdjustmentsTest extends TestCase {
 		self::assertTrue($this->service->emitAdjustments($this->cycleCount()));
 
 	}//end testMissingFieldsAndNoLinesLogInfo()
+
+	/**
+	 * A failing line lookup is logged and reads as a count without lines.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLineLookupIsLoggedAndReadsAsNoLines(): void {
+		$this->objectService->throwOnFind = true;
+		$this->logger->expects(self::once())->method('error')->with(
+			'CycleCountService: findLinesForCount failed',
+			['countId' => 'CC-9', 'exception' => 'register offline']
+		);
+
+		self::assertTrue($this->service->emitAdjustments($this->cycleCount()));
+		self::assertSame([], $this->objectService->saves);
+
+	}//end testAFailingLineLookupIsLoggedAndReadsAsNoLines()
+
+	/**
+	 * An entity row is read through jsonSerialize(); a row that serialises
+	 * to no record, or is no entity at all, is dropped.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreReadAndUnusableRowsDropped(): void {
+		$line = $this->line(['lineId' => 'L-e']);
+		$this->objectService->lineRows = [
+			new class($line) implements \JsonSerializable {
+				/**
+				 * @param array<string,mixed> $row The row.
+				 */
+				public function __construct(private readonly array $row) {
+				}
+
+				/**
+				 * @return array<string,mixed>
+				 */
+				public function jsonSerialize(): array {
+					return $this->row;
+				}
+			},
+			new class implements \JsonSerializable {
+				/**
+				 * @return string
+				 */
+				public function jsonSerialize(): string {
+					return 'no record';
+				}
+			},
+			'garbage',
+		];
+
+		self::assertTrue($this->service->emitAdjustments($this->cycleCount()));
+
+		$saves = $this->objectService->saves;
+		self::assertSame(['StockMove', 'InventoryCycleCountLine'], array_column($saves, 0));
+		self::assertSame('L-e', $saves[1][1]['lineId']);
+
+	}//end testEntityRowsAreReadAndUnusableRowsDropped()
 }//end class

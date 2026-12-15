@@ -70,6 +70,8 @@ use OCA\Shillinq\Kernel\Contracts\ComplianceDeadlineCalendarServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ComplianceServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConfirmationTokenServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\TokenConfirmationRunnerInterface;
+use OCA\Shillinq\Kernel\Contracts\TransactionSampleServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConflictDetectionServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ConnectionReportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContactCustomerResolverInterface;
@@ -95,6 +97,7 @@ use OCA\Shillinq\Kernel\Contracts\SisaAppendixInterface;
 use OCA\Shillinq\Kernel\Contracts\SmsReminderRunnerInterface;
 use OCA\Shillinq\Kernel\Contracts\SubscriptionCancellationServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ContributionRaiseServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\CouncilExportServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\CommercialActivityCostScanInterface;
 use OCA\Shillinq\Kernel\Contracts\CustomerBridgeMetricsServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\DBAVbarMonitorServiceInterface;
@@ -280,6 +283,7 @@ use OCA\Shillinq\Service\Bank\StatementIntakeService;
 use OCA\Shillinq\Service\Billing\BillableWorkService;
 use OCA\Shillinq\Service\Booking\CalendarRows;
 use OCA\Shillinq\Service\Booking\ConfirmationTokenService;
+use OCA\Shillinq\Service\Booking\TokenConfirmationRunner;
 use OCA\Shillinq\Service\Booking\TransactionalGuard;
 use OCA\Shillinq\Service\ChartTemplate\ChartTemplateService;
 use OCA\Shillinq\Service\Commitment\CommitmentCarryOverService;
@@ -429,12 +433,15 @@ final class ContractRegistrar {
 		ComplianceExportServiceInterface::class => ComplianceExportService::class,
 		ComplianceServiceInterface::class => ComplianceService::class,
 		ConfirmationTokenServiceInterface::class => ConfirmationTokenService::class,
+		TokenConfirmationRunnerInterface::class => TokenConfirmationRunner::class,
+		TransactionSampleServiceInterface::class => TransactionSampleService::class,
 		ConflictDetectionServiceInterface::class => ConflictDetectionService::class,
 		ConnectionReportServiceInterface::class => ConnectionReportService::class,
 		ContactCustomerResolverInterface::class => ContactCustomerResolver::class,
 		ContractCostRollupServiceInterface::class => ContractCostRollupService::class,
 		ContributionDeclineServiceInterface::class => ContributionDeclineService::class,
 		ContributionRaiseServiceInterface::class => ContributionRaiseService::class,
+		CouncilExportServiceInterface::class => CouncilExportService::class,
 		CommercialActivityCostScanInterface::class => CommercialActivityCostScan::class,
 		CustomerBridgeMetricsServiceInterface::class => CustomerBridgeMetricsService::class,
 		DBAVbarMonitorServiceInterface::class => DBAVbarMonitorService::class,

@@ -33,6 +33,9 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\App\IAppManager;
 use OCP\IAppConfig;
+use OCP\IGroup;
+use OCP\IGroupManager;
+use OCP\IUser;
 use OCP\Migration\IOutput;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -366,6 +369,7 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 	 * @param array<string,list<array<string,mixed>>> $rowsBySchema Fixture rows keyed by schema.
 	 * @param list<string> $failIds Object ids whose saveObject() throws.
 	 * @param list<string> $failFindAllSchemas Schemas whose findAll() throws.
+	 * @param IGroupManager|null $groupManager Group manager the container serves, or none.
 	 *
 	 * @return RematerialiseConvertedCalculations The repair step under test.
 	 */
@@ -373,6 +377,7 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 		array $rowsBySchema,
 		array $failIds = [],
 		array $failFindAllSchemas = [],
+		?IGroupManager $groupManager = null,
 	): RematerialiseConvertedCalculations {
 		$this->fakeObjectService = new class($rowsBySchema, $failIds, $failFindAllSchemas) {
 
@@ -517,14 +522,26 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 					throw new \RuntimeException('saveObject failed for ' . $id);
 				}
 
-				$this->saves[] = ['object' => $object, 'register' => $register, 'schema' => $schema];
+				$this->saves[] = ['object' => $object, 'register' => $register, 'schema' => $schema, 'currentUser' => $currentUser];
 			}//end saveObject()
 		};
 
+		$fake = $this->fakeObjectService;
 		$this->container
 			->method('get')
-			->with('OCA\OpenRegister\Service\ObjectService')
-			->willReturn($this->fakeObjectService);
+			->willReturnCallback(
+				static function (string $id) use ($fake, $groupManager): object {
+					if ($id === IGroupManager::class && $groupManager !== null) {
+						return $groupManager;
+					}
+
+					if ($id === 'OCA\OpenRegister\Service\ObjectService') {
+						return $fake;
+					}
+
+					throw new \RuntimeException('Unexpected container lookup: ' . $id);
+				}
+			);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
@@ -549,4 +566,82 @@ class RematerialiseConvertedCalculationsTest extends TestCase {
 		);
 
 	}//end makeStep()
+	/**
+	 * The first admin-group member is passed as the acting user of every
+	 * re-save, so the write has folder access.
+	 *
+	 * @return void
+	 */
+	public function testResavesActAsTheFirstAdminUser(): void {
+		$first = $this->createMock(IUser::class);
+		$second = $this->createMock(IUser::class);
+		$group = $this->createMock(IGroup::class);
+		$group->method('getUsers')->willReturn([$first, $second]);
+		$groupManager = $this->createMock(IGroupManager::class);
+		$groupManager->expects(self::once())->method('get')->with('admin')->willReturn($group);
+
+		$step = $this->makeStep(
+			rowsBySchema: ['FixedAsset' => [['id' => 'fa-1'], ['id' => 'fa-2']]],
+			groupManager: $groupManager
+		);
+		$step->run($this->output);
+
+		self::assertCount(2, $this->fakeObjectService->saves);
+		foreach ($this->fakeObjectService->saves as $save) {
+			self::assertSame($first, $save['currentUser']);
+		}
+
+	}//end testResavesActAsTheFirstAdminUser()
+
+	/**
+	 * Without an admin group, or with an empty one, the re-saves still run,
+	 * session-less.
+	 *
+	 * @return void
+	 */
+	public function testMissingOrEmptyAdminGroupResavesWithoutActor(): void {
+		$emptyGroup = $this->createMock(IGroup::class);
+		$emptyGroup->method('getUsers')->willReturn([]);
+
+		foreach ([null, $emptyGroup] as $group) {
+			$groupManager = $this->createMock(IGroupManager::class);
+			$groupManager->method('get')->with('admin')->willReturn($group);
+			$this->appConfigValues = [];
+			$this->container = $this->createMock(ContainerInterface::class);
+
+			$step = $this->makeStep(
+				rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]],
+				groupManager: $groupManager
+			);
+			$step->run($this->output);
+
+			self::assertCount(1, $this->fakeObjectService->saves);
+			self::assertNull($this->fakeObjectService->saves[0]['currentUser']);
+		}
+
+	}//end testMissingOrEmptyAdminGroupResavesWithoutActor()
+
+	/**
+	 * A failure outside the per-schema loop (here: resolving the register)
+	 * is logged and warned, never thrown, and leaves the marker unset.
+	 *
+	 * @return void
+	 */
+	public function testUnexpectedFailureIsWarnedAndSwallowed(): void {
+		$this->settingsService = $this->createMock(RegisterLocation::class);
+		$this->settingsService->method('getRegisterSlug')->willThrowException(new \RuntimeException('no register'));
+		$this->output->expects(self::once())
+			->method('warning')
+			->with('Shillinq: calc rematerialisation failed: no register');
+		$this->logger->expects(self::once())
+			->method('warning')
+			->with('Shillinq: RematerialiseConvertedCalculations failed', ['exception' => 'no register']);
+
+		$step = $this->makeStep(rowsBySchema: ['FixedAsset' => [['id' => 'fa-1']]]);
+		$step->run($this->output);
+
+		self::assertSame([], $this->fakeObjectService->saves);
+		self::assertSame([], $this->appConfigValues);
+
+	}//end testUnexpectedFailureIsWarnedAndSwallowed()
 }//end class

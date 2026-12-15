@@ -27,7 +27,6 @@ the one verified adapter.
 - THEN the port calls `MolliePaymentAdapterInterface::createPayment()` with `method: 'ideal'`, the server-side amount/currency, and the app-config API key/test-mode
 - AND it returns the Mollie `checkoutUrl` + `paymentId`
 - AND when the bound adapter is dormant it returns a deferred outcome with no checkout URL and the endpoint responds `503`/`deferred` rather than a fabricated URL
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: A bearer-subject-scoped initiation endpoint returns a checkout URL for an owned invoice (REQ-SPPI-002)
 
@@ -52,7 +51,6 @@ downstream/OpenRegister failure without leaking internals.
 - GIVEN a POST to the portal payment initiation endpoint
 - WHEN the `X-Portal-Subject` header is absent, has `alg` other than `HS256`, has `iss` other than `portaliq`, has `use` other than `assertion`, is expired, or its signature does not match the shared secret, or no shared secret is configured
 - THEN the receiver responds `401` and performs no OpenRegister read, no PaymentRequest write and no PSP call
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 #### Scenario: A verified owning subject receives a checkout URL
 
@@ -60,7 +58,6 @@ downstream/OpenRegister failure without leaking internals.
 - WHEN the receiver processes the `pay` action
 - THEN it mints (or reuses a pending) `PaymentRequest` for that invoice, drives the provider port with `method: 'ideal'`, persists the `paymentIntentId`, and relays `{ checkoutUrl }`
 - AND a downstream/PSP/OpenRegister failure is relayed as `502` with no raw exception text
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: Ownership is server-derived and a non-owned invoice is unreachable (REQ-SPPI-003)
 
@@ -87,7 +84,6 @@ oracle), and MUST NOT call the PSP. A body-supplied `customerId` / `amount` /
 - THEN it fails closed with the identical not-authorised response for a foreign invoice, a non-payable invoice, and a non-existent id (no existence oracle)
 - AND the PSP is never called and no `PaymentRequest` is written
 - AND an `invoiceId` value that is a full URL or contains a path is rejected before any lookup
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: The charged amount is the server-side invoice amount (REQ-SPPI-004)
 
@@ -103,7 +99,6 @@ server-side outstanding amount.
 - AND a request body that also carries a smaller `amount`
 - WHEN the receiver mints the payment session
 - THEN the `PaymentRequest.amount` and the PSP payload amount are A (the server invoice amount), and the body `amount` is ignored entirely
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: The signature-verified webhook settles idempotently and writes a subject confirmation (REQ-SPPI-005)
 
@@ -122,7 +117,6 @@ by the caller: settlement reconciles the PSP event against the stored
 - THEN the `PaymentRequest` moves to captured/paid, the linked `ARInvoice.state` becomes `paid`, and a subject-safe `confirmationSummary` is written and exposed through the `paymentRequests` collection
 - AND a replayed webhook event is an idempotent no-op that does not double-settle or overwrite the confirmation
 - AND the settlement amount is reconciled from the stored `PaymentRequest`, never from a client-supplied amount
-- @e2e exclude e2e added in apply phase - spec-only PR
 
 ### Requirement: The customer manifest declares a pay action as a rowAction on open invoices (REQ-SPPI-006)
 
@@ -148,7 +142,6 @@ constructor); it only adds pure-data action and rowAction declarations.
 - THEN the returned manifest's `actions` are exactly `pay` and `pay-request`, both of type `endpoint-forward` with an instance-local relative `endpoint` under `/apps/shillinq/api/portal/payments/`, method `POST`, a `minTrust` tracking the AR surface, a `rowField` and a `rowWhen`
 - AND `salesInvoices` references `pay` as a `rowAction`, `requestPayments` references `pay-request`, and `paymentRequests` references none
 - AND the `supplier` and `accountant` manifests' `actions` stay empty
-- @e2e exclude manifest declaration; covered by `PortalContributionProviderTest::testCustomerManifestPayActionAndRowAction`
 
 ### Requirement: The customer manifest names the fields ARInvoice declares (REQ-SPPI-007)
 
@@ -163,7 +156,6 @@ SHALL NOT list `totalAmount`, `taxAmount`, `lines`, `state` or `ublXml`.
 - GIVEN the merged register and the customer manifest
 - WHEN every listed field of every collection is looked up on its schema
 - THEN each one is a declared property, and the invoice columns are invoice, date, due, `grossAmount` and `lifecycleState`
-- @e2e exclude manifest declaration; covered by `PortalContributionProviderTest::testEveryListedFieldIsADeclaredProperty`
 
 ### Requirement: A request without an invoice is listed and paid in the portal (REQ-SPPI-008)
 
@@ -187,21 +179,18 @@ invoice and is `pending`; every other target SHALL get the same 403.
 - GIVEN a pending leges request of 125 euro without an invoice, whose debtor is the subject's customer
 - WHEN the subject activates pay on it
 - THEN a checkout opens for exactly 125 euro and the provider's intent id is saved on that request
-- @e2e exclude needs a live provider round trip; covered by `PortalPaymentSessionServiceTest::testACitizenPaysARequestWithoutAnInvoice`
 
 #### Scenario: Another citizen's request, an invoice-backed one and a paid one are refused
 
 - GIVEN a request for another customer, a request with an `invoiceReference`, and a captured request
 - WHEN the subject activates pay on each
 - THEN each answer is forbidden and no provider session is opened
-- @e2e exclude security boundary; covered by `PortalPaymentSessionServiceTest::testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable`
 
 #### Scenario: The request carries its customer from the moment it is raised
 
 - GIVEN a leges request raised on a case with `debtor.customerMasterId`, and a contribution request with an invoice
 - WHEN each is stamped
 - THEN the leges request carries `customerId` and the contribution request does not
-- @e2e exclude write path; covered by `PaymentRequestPortalScopeTest`, `LegesIntakeStepServiceTest` and `PaymentRequestLeafProviderTest`
 
 #### Scenario: Requests raised before this change are back-filled
 
@@ -226,7 +215,6 @@ because its row id is a payment request, not an invoice.
 - WHEN portaliq reads the `pay` action and the `salesInvoices` collection
 - THEN `pay` carries `rowField: invoiceId` and `rowWhen` on `lifecycleState` with issued, partially-paid and overdue, equal to the receiver's payable states
 - AND `salesInvoices` carries `noticeField: invoiceNote`, and `paymentRequests` names no row action
-- @e2e exclude manifest declaration; covered by `PortalContributionProviderTest::testThePayActionNamesItsRowKeyAndItsPayableRows`
 
 ### Requirement: An operator sets where the checkout returns (REQ-SPPI-010)
 
@@ -241,14 +229,12 @@ the instance root.
 - GIVEN an administrator on the settings page
 - WHEN they save `https://portaal.gemeente.example/betalen`
 - THEN the pay flow's return address is that value
-- @e2e exclude settings API; covered by `SettingsServiceTest::testThePortalReturnAddressIsStoredOnlyWhenHttps`
 
 #### Scenario: A non-https address is refused
 
 - GIVEN an administrator
 - WHEN they save `http://portaal.example` or `javascript:alert(1)`
 - THEN the answer is 400 and the stored value is unchanged
-- @e2e exclude settings API; covered by `SettingsServiceTest::testThePortalReturnAddressIsStoredOnlyWhenHttps` and `SettingsControllerWriteTest::testAnUnsafeReturnAddressIsRefusedWith400`
 
 ### Requirement: REQ-SPPI-011: The invoice target SHALL be read by its uuid, then by its slug
 
@@ -265,11 +251,9 @@ error.
 - AND an object service that, like OpenRegister, matches nothing on an `id` filter
 - WHEN the customer initiates a payment
 - THEN a checkout URL is returned for the server amount
-- @e2e exclude service lookup; covered by `PortalPaymentSessionServiceTest::testHappyPathReturnsCheckoutUrl`
 
 #### Scenario: A customer pays an invoice addressed by its slug
 
 - GIVEN the same invoice carrying slug `inv-2026-0001`
 - WHEN the customer initiates a payment for `inv-2026-0001`
 - THEN a checkout URL is returned
-- @e2e exclude service lookup; covered by `PortalPaymentSessionServiceTest::testAnInvoiceAddressedBySlugResolves`

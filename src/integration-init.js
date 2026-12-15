@@ -11,12 +11,13 @@
 // bundle on that app's routes, so without this entry the panels would exist
 // only on shillinq's own pages, where nobody needs them.
 //
-// Deliberately tiny. It imports the two registrations and nothing else: no
+// Deliberately tiny. It imports the registrations and nothing else: no
 // router, no store, no app shell.
 
 import { registerContractLeaf } from './integrations/registerContractLeaf.js'
 import { registerFinancialDocumentsLeaf } from './integrations/registerFinancialDocumentsLeaf.js'
 import { registerPaymentRequestsLeaf } from './integrations/registerPaymentRequestsLeaf.js'
+import { registerLegesPaymentStep } from './journey/registerLegesPaymentStep.js'
 
 // Sets __webpack_public_path__ / __webpack_nonce__ for this entry. The panels
 // load as lazy chunks, and a chunk fetched from the wrong webroot does not 404
@@ -29,3 +30,6 @@ import './setPublicPath.js'
 registerPaymentRequestsLeaf()
 registerContractLeaf()
 registerFinancialDocumentsLeaf()
+// The `payment` step of an intake journey, for provider shillinq
+// (leges-at-intake 2.2): a journey on any app's page can ask for leges.
+registerLegesPaymentStep()

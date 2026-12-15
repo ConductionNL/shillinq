@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-006, REQ-SOPR-008)
+ * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-006, REQ-SOPR-008)
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -259,6 +259,85 @@ final class FeeScheduleServiceTest extends TestCase {
 	}//end testAMissingProductLeavesTheScheduleUnpriced()
 
 	/**
+	 * A product read that throws, or answers a row that is not an array, leaves
+	 * the schedule unpriced; a blank register setting reads from `shillinq`.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableProductLeavesTheScheduleUnpriced(): void {
+		foreach (['throws', 'scalar-row'] as $mode) {
+			$double = new class($this->schedule(['productRef' => 'prod-1', 'amount' => 999.0]), $mode) {
+				/**
+				 * Registers the chain selected.
+				 *
+				 * @var list<string>
+				 */
+				public array $registers = [];
+
+				/**
+				 * The schema last selected.
+				 *
+				 * @var string
+				 */
+				private string $schema = '';
+
+				/**
+				 * @param array<string, mixed> $schedule The schedule row.
+				 * @param string               $mode     How the product read fails.
+				 */
+				public function __construct(private array $schedule, private string $mode) {
+				}
+
+				public function setRegister(string $register): static {
+					$this->registers[] = $register;
+					return $this;
+				}
+
+				public function setSchema(string $schema): static {
+					$this->schema = $schema;
+					return $this;
+				}
+
+				/**
+				 * @param array<string, mixed> $params Query params.
+				 *
+				 * @return array<int, mixed>
+				 */
+				public function findAll(array $params = []): array {
+					if ($this->schema === 'FeeSchedule') {
+						return [$this->schedule];
+					}
+
+					if ($this->mode === 'throws') {
+						throw new \RuntimeException('pipelinq down');
+					}
+
+					return ['not-a-row'];
+				}
+			};
+			$appConfig = $this->createMock(IAppConfig::class);
+			$appConfig->method('getValueString')->willReturn('');
+			$logger = $this->createMock(LoggerInterface::class);
+			$logger->expects(self::once())->method('warning')->with(
+				'Shillinq: a fee schedule references a product that cannot be read',
+				['productRef' => 'prod-1']
+			);
+			$service = new FeeScheduleService(
+				objectService: new DuckObjectServiceAdapter(inner: $double),
+				appConfig: $appConfig,
+				logger: $logger,
+			);
+
+			$resolved = $service->resolve($this->tuple(), '', '2026-06-01');
+
+			self::assertArrayNotHasKey('amount', $resolved, $mode);
+			self::assertSame('product-missing', $resolved['amountSource'], $mode);
+			self::assertContains('shillinq', $double->registers, $mode);
+			self::assertNotContains('', $double->registers, $mode);
+		}//end foreach
+	}//end testAnUnreadableProductLeavesTheScheduleUnpriced()
+
+	/**
 	 * A second schedule overlapping the first is refused, and the refusal names
 	 * the window it collides with (REQ-SOPR-006).
 	 *
@@ -426,7 +505,7 @@ final class FeeScheduleServiceTest extends TestCase {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/leges-at-intake/tasks.md#task-4.2
+	 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-4.2
 	 */
 	public function testAFeeResolvesFromEntityRowsWithoutARegisterFilter(): void {
 		$double = new class([$this->schedule(), $this->schedule(overrides: ['id' => 'fs-other', 'register' => 'other', 'amount' => 1.0])]) {

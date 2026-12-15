@@ -268,7 +268,6 @@ a **read-only federated consumer view** that lists docudesk `signingRequest`/
 `signingAuditEntry` records and decidesk `Decision` (sign-off/adoption) records for finance
 documents — with no write actions and no local event store.
 
-@e2e exclude unbuilt UI: the read-only federated signing view is not yet implemented
 
 #### Scenario: The signing-trail nav leaf is removed but the page stays routable
 

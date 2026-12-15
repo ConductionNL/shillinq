@@ -86,7 +86,7 @@
         "x-openregister-calculations": {
           "effectiveToOnOrAfterFrom": {
             "description": "Cross-field validator: rejects mappings where effectiveTo is set and earlier than effectiveFrom. Returns null when valid, an error string when invalid. Empty/null effectiveTo is treated as open-ended and skips the check.",
-            "expression": "@self.effectiveTo == null || @self.effectiveTo >= @self.effectiveFrom ? null : 'effectiveTo must be on or after effectiveFrom'"
+            "expression": {"if": [{"or": [{"eq": [{"prop": "effectiveTo"}, {"lit": null}]}, {"gte": [{"prop": "effectiveTo"}, {"prop": "effectiveFrom"}]}]}, {"lit": null}, {"lit": "effectiveTo must be on or after effectiveFrom"}]}
           }
         }
       }

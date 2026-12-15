@@ -260,4 +260,32 @@ class InvoiceNumberSequenceServiceTest extends TestCase {
 		$this->assertSame('{year}-{seq:4}', $service->patternOf(administrationId: 'adm-vd', kind: 'sales'));
 		$this->assertSame('2026-0001', $service->next(administrationId: 'adm-vd', kind: 'sales', year: 2026));
 	}//end testARowOfAnotherAdministrationIsNeverTaken()
-}//end class
+
+	/**
+	 * A store that refuses the write refuses the number, and the series lock is still released.
+	 *
+	 * @return void
+	 */
+	public function testAStoreThatRefusesTheWriteRefusesTheNumber(): void {
+		$store = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnSelf();
+		$store->method('setSchema')->willReturnSelf();
+		$store->method('findAll')->willReturn([$this->vanDijk2026()]);
+		$store->method('runAsSystem')->willReturnCallback(static fn (callable $work): mixed => $work());
+		$store->method('saveObject')->willThrowException(new \RuntimeException('disk full'));
+		$location = $this->createMock(RegisterLocation::class);
+		$location->method('getRegisterSlug')->willReturn('shillinq');
+		$locks = $this->createMock(ILockingProvider::class);
+		$locks->expects($this->once())->method('acquireLock');
+		$locks->expects($this->once())->method('releaseLock');
+		$service = new InvoiceNumberSequenceService(objectService: $store, registerLocation: $location, locks: $locks, lockPause: 0);
+
+		try {
+			$service->next(administrationId: 'adm-vd', kind: 'sales', year: 2026);
+			$this->fail('A refused write must not hand out a number.');
+		} catch (\RuntimeException $e) {
+			$this->assertSame('The invoice number series could not be saved: disk full', $e->getMessage());
+			$this->assertSame('disk full', $e->getPrevious()?->getMessage());
+		}
+	}//end testAStoreThatRefusesTheWriteRefusesTheNumber()
+}

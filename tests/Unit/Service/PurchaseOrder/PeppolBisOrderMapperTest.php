@@ -20,10 +20,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Service\PurchaseOrder;
 
+require_once __DIR__ . '/../Support/ServiceFunctionShadow.php';
+
 use DOMDocument;
 use DOMXPath;
 use OCA\Shillinq\Service\PurchaseOrder\LogPurchaseOrderMailer;
 use OCA\Shillinq\Service\PurchaseOrder\PeppolBisOrderMapper;
+use OCA\Shillinq\Tests\Unit\Service\Support\ServiceFunctionShadow;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
 
@@ -171,4 +174,27 @@ final class PeppolBisOrderMapperTest extends TestCase {
 
 		return $xpath;
 	}//end order()
+
+	/**
+	 * A quantity whose formatted digits trim away entirely is written as 0.
+	 *
+	 * @return void
+	 */
+	public function testAQuantityThatFormatsToNothingIsWrittenAsZero(): void {
+		ServiceFunctionShadow::set(
+			ServiceFunctionShadow::PURCHASE_ORDER,
+			'number_format',
+			static fn (float $num, int $decimals = 0, ?string $point = '.', ?string $thousands = ','): string => ($decimals === 4 && $num === 2.5)
+				? ''
+				: \number_format($num, $decimals, $point, $thousands)
+		);
+		try {
+			$xpath = $this->order(['poNumber' => 'PO-6', 'lines' => [['lineNumber' => 1, 'productCode' => 'A-1', 'quantity' => 2.5, 'unitPrice' => 4]]]);
+		} finally {
+			ServiceFunctionShadow::reset();
+		}
+
+		$this->assertSame('0', $xpath->evaluate('string(//cac:OrderLine/cac:LineItem/cbc:Quantity)'));
+
+	}//end testAQuantityThatFormatsToNothingIsWrittenAsZero()
 }//end class

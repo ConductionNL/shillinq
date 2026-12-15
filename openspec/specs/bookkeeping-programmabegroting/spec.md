@@ -15,7 +15,6 @@ This specification defines the requirements for bookkeeping programmabegroting i
 
 ## Requirements
 
-@e2e exclude pure backend/compliance: programmabegroting — not browser-testable
 
 
 ### REQ-001: Programmabegroting SHALL be declared as a master register with version, organisationType, status, and sluitend-flags
@@ -48,6 +47,7 @@ Schema.org annotation: `schema:Plan` or `schema:Report`.
 - **THEN** the record MUST be created with status `draft`, version 1, and empty sluitend-flags.
 
 #### Scenario: Sluitend-flags are computed on in-behandeling → vastgesteld transition
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programmabegroting in status `in-behandeling` with meerjarenraming populated for T+1..T+4
 - **WHEN** the raad adopts the begroting (vaststellingsBesluit is set, status → vastgesteld)
@@ -73,12 +73,14 @@ The `Programma` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Programma aggregates child Taakvelden without rounding error
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programma with two child Taakvelden: T1 (baten 100, lasten 500) and T2 (baten 50, lasten 450)
 - **WHEN** the Programma is saved
 - **THEN** batenTotaal MUST equal 150, lastenTotaal MUST equal 950 (no rounding drift).
 
 #### Scenario: Programma mutation test for saldoNaMutaties
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programma with saldoVoorMutaties = -500 and mutatiesReserves = 200
 - **WHEN** the record is saved
@@ -103,6 +105,7 @@ A Taakveld MUST NOT span multiple Programma's within one Begroting (uniqueness c
 Schema.org annotation: `schema:DefinedTerm`.
 
 #### Scenario: Taakveld code validated against catalogue
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the BBVTaakveldCatalogus for 2027 loaded (from `bookkeeping-bbv-compliance`)
 - **WHEN** a Taakveld is created with taakveldCode "6.71"
@@ -110,6 +113,7 @@ Schema.org annotation: `schema:DefinedTerm`.
   with a "invalid taakveld code" error.
 
 #### Scenario: Taakveld uniqueness prevents splitting
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Programmabegroting B1 with Programma P1 and P2
 - **WHEN** P1 has Taakveld T1 (code "6.71", baten 100, lasten 500)
@@ -137,6 +141,7 @@ Per BBV Article 25, the system MUST include the verplichte beleidsindicatoren fr
 catalogue. Local indicators may be added at administration discretion.
 
 #### Scenario: Indicator with bron reference
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programma "Veiligheid"
 - **WHEN** an Indicator is created with code "VEI-001", omschrijving "Aantal misdrijven", 
@@ -144,6 +149,7 @@ catalogue. Local indicators may be added at administration discretion.
 - **THEN** the Indicator MUST be saved and the bron MUST be stored for audit.
 
 #### Scenario: Realisatie updated post-jaarrekening
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an Indicator with streefwaarde 500 and realisatie initially null
 - **WHEN** the jaarrekening is approved, realisatie is set to 487
@@ -165,6 +171,7 @@ The `Investering` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Kapitaallastenschedule computed from afschrijvingstermijn
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an Investering with bruto 400000, eersteAfschrijvingsjaar 2027, afschrijvingstermijn 20
 - **WHEN** the record is saved
@@ -201,12 +208,14 @@ The `Voorziening` register MUST exist with the following minimum field set:
 | `administrationId` | string | Yes | FK to administration |
 
 #### Scenario: Reserve balance arithmetic
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Reserve with beginsaldo 50000, toevoegingen 10000, onttrekkingen 5000
 - **WHEN** the record is saved
 - **THEN** eindsaldo MUST equal 55000.
 
 #### Scenario: Voorziening with BBV Article 44 grondslag
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Voorziening for employee insurances with grondslag "a" (verplichte dotatie)
 - **WHEN** the record is saved
@@ -238,6 +247,7 @@ All seven Paragraaf records MUST be created automatically when a Programmabegrot
 The narrative MUST be non-empty before the begroting can transition to `vastgesteld` status.
 
 #### Scenario: All seven paragrafen created on begroting draft
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a new Programmabegroting is created
 - **WHEN** the record is saved with status `draft`
@@ -276,6 +286,7 @@ The system MUST compute:
   sluitendReëel = TRUE for all jaren T+1..T+4.
 
 #### Scenario: Meerjarenraming seeded from forecast
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** `bookkeeping-budget-forecast` provides forecast cijfers for jaren T+1..T+4
 - **WHEN** a Programmabegroting is created for begrotingsjaar B
@@ -283,6 +294,7 @@ The system MUST compute:
   with forecast batenStructureel and lastenStructureel values; operator may override.
 
 #### Scenario: Sluitend-criteria evaluated correctly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Meerjarenraming for T+1 with batenStructureel 1000, lastenStructureel 900, saldoReëel 100 
   (after nominale correction)
@@ -290,6 +302,7 @@ The system MUST compute:
 - **THEN** saldoStructureel MUST equal 100, sluitend MUST be TRUE.
 
 #### Scenario: Sluitend-criteria fails for early year
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Meerjarenraming for T+1 with batenStructureel 1000, lastenStructureel 1100, saldoReëel -50 
   (after nominale correction)
@@ -325,6 +338,7 @@ vastgestelde wijziging.
 - **THEN** the transition MUST fail with "raadsbesluit reference required for vaststelling".
 
 #### Scenario: Wijziging delta stacks correctly
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** vastgestelde begroting B1 with Programma P1, Taakveld T1 (baten 100, lasten 500)
 - **AND** vastgestelde wijziging W1 with mutatie T1 (baten_delta +50, lasten_delta -100)
@@ -342,12 +356,14 @@ When a `JournalEntry` is materialised (boekstuk posted to GL), the system MUST v
 The error MUST list any draft Begrotingswijziging's that could resolve the overrun once vastgesteld.
 
 #### Scenario: GL posting within budget succeeds
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** Programmabegroting B1 vastgesteld with Programma P1, Taakveld T1 (authorized lasten 500)
 - **WHEN** a GL posting of 400 is booked to T1
 - **THEN** the posting MUST succeed and audit trail MUST record the budget consumption.
 
 #### Scenario: GL posting exceeding budget fails
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** same setup with authorized lasten 500 and prior postings totalling 450
 - **WHEN** a GL posting of 100 is attempted (would total 550)
@@ -371,6 +387,7 @@ On transition to `vastgesteld`, the system MUST:
 4. Lock the vastgestelde begroting against future direct edits (wijzigingen only).
 
 #### Scenario: Transition to vastgesteld computes sluitend-flags and regime
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a Programmabegroting in status `in-behandeling` with meerjarenraming completed
 - **WHEN** raadsbesluit is set and status transitions to `vastgesteld`
@@ -395,6 +412,7 @@ Programma narratives) exported as machine-readable JSON for hergebruik by resear
 waarstaatjegemeente, openspending, and other third parties.
 
 #### Scenario: iv3-export aggregated by taakveld
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a vastgestelde Programmabegroting with two Taakvelden T1 and T2
 - **WHEN** iv3-export is generated
@@ -402,6 +420,7 @@ waarstaatjegemeente, openspending, and other third parties.
   (summing any Programma's that contain that taakveld).
 
 #### Scenario: JSON export conforms to OpenCatalogi schema
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a vastgestelde Programmabegroting
 - **WHEN** JSON export is generated

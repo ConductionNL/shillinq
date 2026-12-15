@@ -320,4 +320,67 @@ final class CancellationServiceTest extends TestCase {
 		);
 
 	}//end testInitiateCancellationThrowsOnAlreadyCancelled()
+
+	/**
+	 * Malformed policy and start times degrade to a full refund; an
+	 * unparseable start is logged.
+	 *
+	 * @return void
+	 */
+	public function testMalformedInputsGiveAFullRefund(): void {
+		$logger = $this->createMock(originalClassName: LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')
+			->with('Shillinq: unparseable startTime for refund calc: not-a-date');
+		$service = new CancellationService(logger: $logger);
+		$brackets = ['lateFeeBrackets' => [['daysBeforeStart' => 0, 'feeType' => 'percentage', 'feeAmount' => 50]]];
+		$at = $this->utc(iso: '2026-05-27T10:00:00Z');
+
+		self::assertSame(10000, $service->calculateRefund(['appointmentCost' => 10000, 'appliedPolicy' => ['lateFeeBrackets' => 'none']], $at));
+		self::assertSame(10000, $service->calculateRefund(['appointmentCost' => 10000, 'appliedPolicy' => $brackets], $at));
+		self::assertSame(10000, $service->calculateRefund(['appointmentCost' => 10000, 'startTime' => 'not-a-date', 'appliedPolicy' => $brackets], $at));
+
+	}//end testMalformedInputsGiveAFullRefund()
+
+	/**
+	 * Cancelling later than every threshold applies the smallest-threshold
+	 * bracket; a start already passed counts as zero days.
+	 *
+	 * @return void
+	 */
+	public function testLaterThanEveryThresholdAppliesTheSmallestBracket(): void {
+		$appointment = [
+			'appointmentCost' => 10000,
+			'startTime' => '2026-05-28T14:00:00Z',
+			'appliedPolicy' => [
+				'lateFeeBrackets' => [
+					['daysBeforeStart' => 7, 'feeType' => 'percentage', 'feeAmount' => 10],
+					['daysBeforeStart' => 3, 'feeType' => 'percentage', 'feeAmount' => 30],
+				],
+			],
+		];
+
+		self::assertSame(7000, $this->service->calculateRefund($appointment, $this->utc(iso: '2026-05-29T10:00:00Z')));
+		self::assertSame(9000, $this->service->calculateRefund($appointment, $this->utc(iso: '2026-05-01T10:00:00Z')));
+
+	}//end testLaterThanEveryThresholdAppliesTheSmallestBracket()
+
+	/**
+	 * Fee amounts are clamped: negative to zero, a fixed fee to the cost and a
+	 * percentage to 100.
+	 *
+	 * @return void
+	 */
+	public function testFeeAmountsAreClamped(): void {
+		$at = $this->utc(iso: '2026-05-28T08:00:00Z');
+		$with = static fn (string $type, int $amount): array => [
+			'appointmentCost' => 10000,
+			'startTime' => '2026-05-28T14:00:00Z',
+			'appliedPolicy' => ['lateFeeBrackets' => [['daysBeforeStart' => 0, 'feeType' => $type, 'feeAmount' => $amount]]],
+		];
+
+		self::assertSame(10000, $this->service->calculateRefund($with('fixed', -500), $at));
+		self::assertSame(0, $this->service->calculateRefund($with('fixed', 25000), $at));
+		self::assertSame(0, $this->service->calculateRefund($with('percentage', 150), $at));
+
+	}//end testFeeAmountsAreClamped()
 }//end class

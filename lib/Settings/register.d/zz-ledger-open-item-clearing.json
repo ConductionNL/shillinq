@@ -147,7 +147,7 @@
         "x-openregister-calculations": {
           "balanceCents": {
             "description": "Signed sum of the group's lines: debit positive, credit negative.",
-            "expression": "debitCents - creditCents",
+            "expression": {"-": [{"prop": "debitCents"}, {"prop": "creditCents"}]},
             "dependsOn": [
               "debitCents",
               "creditCents"

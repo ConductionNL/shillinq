@@ -167,4 +167,63 @@ final class WBSOExportValidationGuardTest extends TestCase {
 		self::assertTrue($allowed);
 
 	}//end testValidateAllowedWithNoEntries()
-}//end class
+
+	/**
+	 * An ObjectService that vanishes before the activity-code sub-check skips that
+	 * advisory check and still allows the fully tagged export.
+	 *
+	 * @return void
+	 */
+	public function testActivityCodeCheckSkippedWhenObjectServiceUnavailable(): void {
+		$entries = new class {
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			/**
+			 * One fully tagged entry.
+			 *
+			 * @param array<string,mixed> $params Query parameters.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $params = []): array {
+				return [['id' => 'ur-1', 'wbsoTagId' => 'tag-1', 'activityCodeId' => 'code-1']];
+			}
+		};
+
+		$container = $this->createMock(ContainerInterface::class);
+		$container->expects($this->exactly(2))->method('get')->willReturnOnConsecutiveCalls(
+			$entries,
+			$this->throwException(new \RuntimeException('container gone'))
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->never())->method('error');
+		$logger->expects($this->never())->method('warning');
+
+		$guard = new WBSOExportValidationGuard(container: $container, appConfig: $appConfig, logger: $logger);
+
+		self::assertTrue($guard->requireEligibleEntries(['administrationId' => 'adm-1']));
+
+	}//end testActivityCodeCheckSkippedWhenObjectServiceUnavailable()
+}

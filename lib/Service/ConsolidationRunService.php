@@ -33,6 +33,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use DateTimeImmutable;
 use InvalidArgumentException;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
@@ -225,8 +226,8 @@ class ConsolidationRunService {
 					continue;
 				}
 
-				$debit = (int)round(((float)($line['debit'] ?? ($line['debitAmount'] ?? 0))) * 100);
-				$credit = (int)round(((float)($line['credit'] ?? ($line['creditAmount'] ?? 0))) * 100);
+				$debit = Cents::of(amount: (float)($line['debit'] ?? ($line['debitAmount'] ?? 0)));
+				$credit = Cents::of(amount: (float)($line['credit'] ?? ($line['creditAmount'] ?? 0)));
 				$cents[$account] = (($cents[$account] ?? 0) + $debit - $credit);
 				$debitTotal += $debit;
 				if ($source !== '' && in_array($source, ($sources[$account] ?? []), true) === false) {

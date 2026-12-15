@@ -271,4 +271,74 @@ final class IcpStatementFilerTest extends TestCase {
 		$this->assertStringContainsString('<bd-i:filerVatId></bd-i:filerVatId>', $xml);
 		$this->assertStringContainsString('<bd-i:amount>12000.00</bd-i:amount>', $xml);
 	}//end testTheInstanceOfAPreparedStatementCanBeDownloaded()
+
+	/**
+	 * A monthly statement is filed for that month, an unrecognised period
+	 * with no dates; the administration is read from an entity row, rows of
+	 * no usable shape are passed over, and an empty register setting reads
+	 * as shillinq.
+	 *
+	 * @return void
+	 */
+	public function testAMonthlyStatementAndEntityAdministrationRows(): void {
+		$statement = self::rows('finalized')['IcpOpgaaf'][0];
+		$admin     = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$admin->method('jsonSerialize')->willReturn(['id' => 'adm-1', 'name' => 'Brouwerij De Molen BV', 'kvkNumber' => '12345678', 'rsin' => '001234567', 'vatNumber' => 'NL001234567B01']);
+		$opaque = $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class);
+		$opaque->method('jsonSerialize')->willReturn('opaque');
+
+		$registers = [];
+		$schema    = '';
+		$store     = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnCallback(
+			static function (string|int $name) use (&$registers, $store): \OCA\OpenRegister\Contract\ObjectServiceInterface {
+				$registers[] = (string)$name;
+				return $store;
+			}
+		);
+		$store->method('setSchema')->willReturnCallback(
+			static function (string|int $name) use (&$schema, $store): \OCA\OpenRegister\Contract\ObjectServiceInterface {
+				$schema = (string)$name;
+				return $store;
+			}
+		);
+		$store->method('findAll')->willReturnCallback(
+			static function (array $config) use (&$schema, $statement, $admin, $opaque): array {
+				return match ($schema) {
+					'IcpOpgaaf' => [array_merge($statement, ['period' => (string)($config['filters']['period'] ?? '')])],
+					'Administration' => ['garbage', $opaque, $admin],
+					default => [],
+				};
+			}
+		);
+		$store->method('saveObject')->willReturnCallback(
+			fn (array $object): \OCA\OpenRegister\Contract\ObjectEntityInterface => $this->createMock(\OCA\OpenRegister\Contract\ObjectEntityInterface::class)
+		);
+
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturn('');
+		$icp = $this->createMock(IcpServiceInterface::class);
+		$icp->method('reconcile')->willReturn(['matches' => true, 'missing' => false]);
+		$time = $this->createMock(ITimeFactory::class);
+		$time->method('getDateTime')->willReturn(new DateTime('2026-10-20T09:30:00+00:00'));
+		$digipoort = new IntegriqSbrHandoffAdapter();
+		$filer = new IcpStatementFiler(
+			preparer: new IcpStatementPreparer(icpService: $icp, objectService: $store, appConfig: $config),
+			icpService: $icp,
+			calculator: new IcpCalculator(),
+			digipoort: $digipoort,
+			objectService: $store,
+			appConfig: $config,
+			time: $time,
+		);
+
+		$filer->file(administrationId: 'adm-1', period: '2026-07');
+		$filer->file(administrationId: 'adm-1', period: '2026-H2');
+
+		$this->assertSame(['2026-07-01', '2026-07-31'], [$digipoort->handed[0]['reportingPeriodStartDate'], $digipoort->handed[0]['reportingPeriodEndDate']]);
+		$this->assertSame(['', ''], [$digipoort->handed[1]['reportingPeriodStartDate'], $digipoort->handed[1]['reportingPeriodEndDate']]);
+		$this->assertSame('Brouwerij De Molen BV', $digipoort->handed[0]['organizationLegalName']);
+		$this->assertContains('shillinq', $registers);
+		$this->assertNotContains('', $registers);
+	}//end testAMonthlyStatementAndEntityAdministrationRows()
 }//end class

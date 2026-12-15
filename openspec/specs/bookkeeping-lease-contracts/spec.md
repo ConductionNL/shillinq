@@ -15,7 +15,6 @@ The lease-contract register is the master record for every lease under IFRS 16 t
 
 ## Requirements
 
-@e2e exclude unbuilt UI: lease register detail via OR API, page not yet implemented
 
 
 ### Requirement: REQ-LC-001: The system SHALL store lease contracts as an OpenRegister-managed `lease-contract` register

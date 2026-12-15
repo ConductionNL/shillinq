@@ -65,15 +65,24 @@ final class ContributionRaiseServiceTest extends TestCase {
 	 *
 	 * @param array<string, array<int, array<string, mixed>>> $data Schema => rows.
 	 * @param bool $allowed Whether the caller carries payment.request.
+	 * @param PaymentLinkCreator|null $linkCreator The link creator, or none.
+	 * @param InMemoryObjectServiceStub|null $store The store, or a fresh one over $data.
+	 * @param string $register The configured register setting.
 	 *
 	 * @return ContributionRaiseService The service.
 	 */
-	private function service(array $data = [], bool $allowed = true, ?PaymentLinkCreator $linkCreator = null): ContributionRaiseService {
-		$this->store = new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true);
+	private function service(
+		array $data = [],
+		bool $allowed = true,
+		?PaymentLinkCreator $linkCreator = null,
+		?InMemoryObjectServiceStub $store = null,
+		string $register = 'shillinq',
+	): ContributionRaiseService {
+		$this->store = ($store ?? new InMemoryObjectServiceStub(data: $data, findAllRendersEntities: true));
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturnCallback(
-			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? 'shillinq' : $default)
+			static fn (string $app, string $key, string $default = ''): string => ($key === 'register' ? $register : $default)
 		);
 
 		$user = $this->createMock(IUser::class);
@@ -442,4 +451,161 @@ final class ContributionRaiseServiceTest extends TestCase {
 
 		self::assertSame([], $this->store->saved);
 	}//end testRefusesACallerWithoutTheAction()
-}//end class
+	/**
+	 * A store that fails or answers without an id for one schema.
+	 *
+	 * @param array<string, mixed> $data   The fixture.
+	 * @param string               $schema The schema whose save misbehaves.
+	 * @param bool                 $throw  True to throw, false to answer without an id.
+	 *
+	 * @return InMemoryObjectServiceStub The store.
+	 */
+	private function faultyStore(array $data, string $schema, bool $throw): InMemoryObjectServiceStub {
+		return new class($data, $schema, $throw) extends InMemoryObjectServiceStub {
+			/**
+			 * @param array<string, mixed> $data   The fixture.
+			 * @param string               $faulty The schema whose save misbehaves.
+			 * @param bool                 $throw  True to throw, false to answer without an id.
+			 */
+			public function __construct(array $data, private string $faulty, private bool $throw) {
+				parent::__construct(data: $data, findAllRendersEntities: true);
+			}
+
+			/**
+			 * Save, misbehaving for the faulty schema.
+			 *
+			 * @param array<string, mixed>                                                               $object        The object.
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options The options.
+			 * @param bool                                                                               $_rbac         RBAC.
+			 * @param bool                                                                               $_multitenancy Multitenancy.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(
+				array $object,
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				if ($options->target->schema === $this->faulty) {
+					if ($this->throw === true) {
+						throw new RuntimeException('disk full');
+					}
+
+					return new \OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub(payload: ['invoiceNumber' => 'x']);
+				}
+
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+		};
+	}//end faultyStore()
+
+	/**
+	 * A request that cannot be written fails the recipient, logs, and names
+	 * the invoice already written so the operator can see it stands alone.
+	 *
+	 * @return void
+	 */
+	public function testAFailedRequestWriteReportsTheWrittenInvoice(): void {
+		$store = $this->faultyStore($this->customers(), 'PaymentRequest', true);
+
+		$result = $this->service(store: $store)->raise($this->call([$this->recipient('cm-1', 'child-a')]));
+
+		self::assertSame(1, $result['failed']);
+		self::assertSame('failed', $result['results'][0]['status']);
+		self::assertSame('The contribution could not be written: disk full', $result['results'][0]['reason']);
+		$invoices = $this->savedIn('ARInvoice');
+		self::assertCount(1, $invoices);
+		self::assertSame($invoices[0]['id'], $result['results'][0]['invoiceId']);
+	}//end testAFailedRequestWriteReportsTheWrittenInvoice()
+
+	/**
+	 * An invoice saved without an id fails the recipient and writes no request.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceSavedWithoutAnIdFailsTheRecipient(): void {
+		$store = $this->faultyStore($this->customers(), 'ARInvoice', false);
+
+		$result = $this->service(store: $store)->raise($this->call([$this->recipient('cm-1', 'child-a')]));
+
+		self::assertSame('failed', $result['results'][0]['status']);
+		self::assertSame(
+			'The contribution could not be written: The ARInvoice was saved but OpenRegister answered without an id.',
+			$result['results'][0]['reason']
+		);
+		self::assertArrayNotHasKey('invoiceId', $result['results'][0]);
+		self::assertSame([], $this->savedIn('PaymentRequest'));
+	}//end testAnInvoiceSavedWithoutAnIdFailsTheRecipient()
+
+	/**
+	 * A dormant provider gives no link fields, so the request is saved once
+	 * and carries no checkout link.
+	 *
+	 * @return void
+	 */
+	public function testADormantProviderStoresNoLink(): void {
+		$provider = $this->createMock(PaymentProviderInterface::class);
+		$provider->expects($this->once())->method('createSession')
+			->willReturn(new PaymentSessionResult(dormant: true, checkoutUrl: '', paymentIntentId: ''));
+		$urls = $this->createMock(IURLGenerator::class);
+		$urls->method('linkToRouteAbsolute')->willReturn('https://instance.example/webhook');
+		$urls->method('getAbsoluteURL')->willReturn('https://instance.example/');
+		$creator = new PaymentLinkCreator(provider: $provider, urlGenerator: $urls, appConfig: $this->createMock(IAppConfig::class), logger: $this->createMock(LoggerInterface::class));
+
+		$result = $this->service($this->customers(), linkCreator: $creator)->raise($this->call([$this->recipient('cm-1', 'child-a')]));
+
+		self::assertSame(1, $result['raised']);
+		$requests = $this->savedIn('PaymentRequest');
+		self::assertCount(1, $requests);
+		self::assertArrayNotHasKey('paymentLink', $requests[0]);
+	}//end testADormantProviderStoresNoLink()
+
+	/**
+	 * An empty register setting falls back to the shillinq register.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyRegisterSettingWritesToShillinq(): void {
+		$store = new class($this->customers()) extends InMemoryObjectServiceStub {
+			/**
+			 * The register of every save.
+			 *
+			 * @var array<int, string|null>
+			 */
+			public array $registers = [];
+
+			/**
+			 * @param array<string, mixed> $data The fixture.
+			 */
+			public function __construct(array $data) {
+				parent::__construct(data: $data, findAllRendersEntities: true);
+			}
+
+			/**
+			 * Record the register, then save.
+			 *
+			 * @param array<string, mixed>                                                               $object        The object.
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options The options.
+			 * @param bool                                                                               $_rbac         RBAC.
+			 * @param bool                                                                               $_multitenancy Multitenancy.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(
+				array $object,
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				$this->registers[] = $options->target->register;
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+		};
+
+		$result = $this->service(store: $store, register: '')->raise($this->call([$this->recipient('cm-1', 'child-a')]));
+
+		self::assertSame(1, $result['raised']);
+		self::assertSame(['shillinq', 'shillinq'], $store->registers);
+	}//end testAnEmptyRegisterSettingWritesToShillinq()
+}

@@ -27,6 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Vat;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Box semantics of the VAT return.
  *
@@ -102,7 +104,7 @@ class VatReturnBox {
 			$ownSide = 'debit';
 		}
 
-		$cents = (int)round((float)($line['amount'] ?? 0) * 100);
+		$cents = Cents::of(amount: ($line['amount'] ?? 0));
 		if ((string)($line['side'] ?? '') !== $ownSide) {
 			return -$cents;
 		}

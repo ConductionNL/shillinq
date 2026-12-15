@@ -18,7 +18,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Save as template')"
 		size="small"
 		data-testid="save-template-modal"
@@ -56,19 +56,20 @@
 				{{ t('shillinq', 'Save template') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { saveAdministrationAsTemplate } from '../utils/administrationTemplateActions.js'
 
 export default {
 	name: 'SaveAdministrationTemplateModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		// The administration whose chart of accounts becomes the template.
@@ -111,12 +112,19 @@ export default {
 			}
 			this.submitting = true
 			try {
-				const template = await saveAdministrationAsTemplate(this.administrationId, name)
+				const template = await saveAdministrationAsTemplate(
+					this.administrationId,
+					name,
+				)
 				showSuccess(t('shillinq', 'Template saved.'))
 				this.$emit('close', template)
 			} catch (error) {
 				const data = error?.response?.data
-				this.error = String(data?.error || data?.message || t('shillinq', 'The template could not be saved.'))
+				this.error = String(
+					data?.error
+						|| data?.message
+						|| t('shillinq', 'The template could not be saved.'),
+				)
 			} finally {
 				this.submitting = false
 			}

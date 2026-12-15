@@ -55,6 +55,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\FixedAssetDisposalServiceInterface;
@@ -213,7 +214,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 		$this->assertAccess(administrationId: $administrationId);
 
 		$normalised = $this->normaliseAsset(asset: $asset);
-		if ((int)round(((float)($normalised['acquisitionCost'] ?? 0)) * 100.0) <= 0) {
+		if (Cents::of(amount: (float)($normalised['acquisitionCost'] ?? 0)) <= 0) {
 			return self::SKIPPED_WITHOUT_COST;
 		}
 
@@ -410,7 +411,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 			return null;
 		}
 
-		$costCents = (int)round(((float)($asset['acquisitionCost'] ?? 0)) * 100.0);
+		$costCents = Cents::of(amount: (float)($asset['acquisitionCost'] ?? 0));
 		$bookCents = max(0, ($costCents - $accumulatedCents));
 
 		return round(($bookCents / 100.0), 2);
@@ -461,7 +462,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 			}
 
 			$bestDate         = $periodEnd;
-			$accumulatedCents = (int)round(((float)($row['accumulatedDepreciation'] ?? 0)) * 100.0);
+			$accumulatedCents = Cents::of(amount: (float)($row['accumulatedDepreciation'] ?? 0));
 		}
 
 		return $accumulatedCents;
@@ -580,7 +581,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 		$debitCents = 0;
 		foreach ($journal['lines'] as $line) {
 			if ((string)($line['side'] ?? '') === 'debit') {
-				$debitCents += (int)round(((float)($line['amount'] ?? 0)) * 100.0);
+				$debitCents += Cents::of(amount: (float)($line['amount'] ?? 0));
 			}
 		}
 

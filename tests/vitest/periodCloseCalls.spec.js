@@ -94,14 +94,18 @@ describe('PeriodCloseDetail calls', () => {
 
 	it('reports a load failure with the server message or the fallback', async () => {
 		const vm = detail({ period: { id: 'kept' } })
-		axios.get.mockRejectedValueOnce({ response: { status: 500, data: { message: 'Boom' } } })
+		axios.get.mockRejectedValueOnce({
+			response: { status: 500, data: { message: 'Boom' } },
+		})
 		await vm.load()
 		expect(vm.loadError).toBe('Boom')
 		expect(vm.period).toEqual({ id: 'kept' })
 
 		axios.get.mockRejectedValueOnce({ response: { status: 403 } })
 		await vm.load()
-		expect(vm.loadError).toBe('You do not have permission to perform this action.')
+		expect(vm.loadError).toBe(
+			'You do not have permission to perform this action.',
+		)
 
 		axios.get.mockRejectedValueOnce(new Error('x'))
 		await vm.load()
@@ -110,7 +114,11 @@ describe('PeriodCloseDetail calls', () => {
 	})
 
 	it('posts a transition and merges the returned period', async () => {
-		const vm = detail({ period: { id: 'p/1', state: 'open', name: 'Q1' }, transitionError: 'e', transitionNotice: 'n' })
+		const vm = detail({
+			period: { id: 'p/1', state: 'open', name: 'Q1' },
+			transitionError: 'e',
+			transitionNotice: 'n',
+		})
 		axios.post.mockImplementationOnce(async () => {
 			expect(vm.transitioning).toBe(true)
 			expect(vm.transitionError).toBe('')
@@ -124,7 +132,9 @@ describe('PeriodCloseDetail calls', () => {
 		expect(vm.transitioning).toBe(false)
 
 		axios.post.mockResolvedValueOnce({ data: {} })
-		axios.get.mockResolvedValueOnce({ data: { data: { id: 'p/1', state: 'closed' } } })
+		axios.get.mockResolvedValueOnce({
+			data: { data: { id: 'p/1', state: 'closed' } },
+		})
 		await vm.transition('close', 'Done.', null)
 		expect(axios.post).toHaveBeenLastCalledWith(`${URL}/close`, {})
 		expect(axios.get).toHaveBeenCalledWith(URL)
@@ -132,14 +142,18 @@ describe('PeriodCloseDetail calls', () => {
 		expect(vm.transitionNotice).toBe('Done.')
 
 		await vm.transition('lock-audit', 'Locked.', { reason: 'r' })
-		expect(axios.post).toHaveBeenLastCalledWith(`${URL}/lock-audit`, { reason: 'r' })
+		expect(axios.post).toHaveBeenLastCalledWith(`${URL}/lock-audit`, {
+			reason: 'r',
+		})
 	})
 
 	it('reports a transition failure and skips without an id', async () => {
 		const vm = detail()
 		axios.post.mockRejectedValueOnce({ response: { status: 403 } })
 		await vm.onLockAudit()
-		expect(vm.transitionError).toBe('You do not have permission to perform this action.')
+		expect(vm.transitionError).toBe(
+			'You do not have permission to perform this action.',
+		)
 		expect(vm.transitionNotice).toBe('')
 		expect(vm.transitioning).toBe(false)
 
@@ -155,21 +169,29 @@ describe('PeriodCloseDetail calls', () => {
 	})
 
 	it('reopens with a trimmed reason, closes the dialog and announces it', async () => {
-		const vm = detail({ period: { id: 'p/1', state: 'closed' }, reopenDialogOpen: true, reopenError: 'old' })
+		const vm = detail({
+			period: { id: 'p/1', state: 'closed' },
+			reopenDialogOpen: true,
+			reopenError: 'old',
+		})
 		axios.post.mockImplementationOnce(async () => {
 			expect(vm.reopenSubmitting).toBe(true)
 			expect(vm.reopenError).toBe('')
 			return { data: { data: { state: 'open' } } }
 		})
 		await vm.onReopenConfirmed('  late invoice  ')
-		expect(axios.post).toHaveBeenCalledWith(`${URL}/reopen`, { closeReason: 'late invoice' })
+		expect(axios.post).toHaveBeenCalledWith(`${URL}/reopen`, {
+			closeReason: 'late invoice',
+		})
 		expect(vm.period).toEqual({ id: 'p/1', state: 'open' })
 		expect(vm.reopenDialogOpen).toBe(false)
 		expect(vm.transitionNotice).toBe('Period reopened.')
 		expect(vm.reopenSubmitting).toBe(false)
 
 		axios.post.mockResolvedValueOnce({ data: { data: null } })
-		axios.get.mockResolvedValueOnce({ data: { data: { id: 'p/1', state: 'open', reloaded: true } } })
+		axios.get.mockResolvedValueOnce({
+			data: { data: { id: 'p/1', state: 'open', reloaded: true } },
+		})
 		vm.reopenDialogOpen = true
 		await vm.onReopenConfirmed('again')
 		expect(vm.period).toEqual({ id: 'p/1', state: 'open', reloaded: true })
@@ -184,7 +206,9 @@ describe('PeriodCloseDetail calls', () => {
 		expect(vm.reopenError).toBe('Close reason is required.')
 		expect(vm.reopenSubmitting).toBe(false)
 
-		axios.post.mockRejectedValueOnce({ response: { status: 409, data: { message: 'Locked for audit' } } })
+		axios.post.mockRejectedValueOnce({
+			response: { status: 409, data: { message: 'Locked for audit' } },
+		})
 		await vm.onReopenConfirmed('why')
 		expect(vm.reopenError).toBe('Locked for audit')
 		expect(vm.reopenDialogOpen).toBe(true)

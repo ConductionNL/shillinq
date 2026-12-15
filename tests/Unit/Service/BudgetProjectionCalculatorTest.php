@@ -515,4 +515,17 @@ final class BudgetProjectionCalculatorTest extends TestCase {
 		$this->assertSame(-3, $calculator->monthOffset('2027-02', '2026-11'));
 
 	}//end testMonthOffsetCountsAcrossYearBoundary()
+
+	/**
+	 * A group without members has no history to project from.
+	 *
+	 * @return void
+	 */
+	public function testAnEmptyGroupIsUnprojectable(): void {
+		$this->assertSame(
+			['kind' => 'unprojectable', 'reason' => 'no-history', 'validSteps' => 0],
+			(new BudgetProjectionCalculator())->groupProjected([])
+		);
+
+	}//end testAnEmptyGroupIsUnprojectable()
 }//end class

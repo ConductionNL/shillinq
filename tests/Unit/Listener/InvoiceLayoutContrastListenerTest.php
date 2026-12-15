@@ -125,6 +125,24 @@ final class InvoiceLayoutContrastListenerTest extends TestCase {
 	}//end testOtherSchemasAreUntouched()
 
 	/**
+	 * An event that is no pre-save write carries no entity: the schema is not
+	 * consulted and nothing is refused.
+	 *
+	 * @return void
+	 */
+	public function testAnEventWithoutAnIncomingEntityIsUntouched(): void {
+		$resolver = $this->createMock(ListenerSchemaResolver::class);
+		$resolver->expects(self::never())->method('matchesSchema');
+		$logger = $this->createMock(\Psr\Log\LoggerInterface::class);
+		$logger->expects(self::never())->method(self::anything());
+		$event = new \OCP\EventDispatcher\Event();
+
+		(new InvoiceLayoutContrastListener(contrast: new ColourContrast(), logger: $logger, schemaResolver: $resolver))->handle($event);
+
+		self::assertFalse($event->isPropagationStopped());
+	}//end testAnEventWithoutAnIncomingEntityIsUntouched()
+
+	/**
 	 * The listener over a resolver that does or does not match InvoiceLayout.
 	 *
 	 * @param bool $matches Whether the entity is an InvoiceLayout.

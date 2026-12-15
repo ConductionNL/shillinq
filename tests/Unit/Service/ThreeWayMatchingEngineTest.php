@@ -278,6 +278,26 @@ final class ThreeWayMatchingEngineTest extends TestCase {
 	}//end testMatchLineItemsPairsOnProductCodeThenLineNumber()
 
 	/**
+	 * A PO line without an id never picks up a GRN line that lacks a poLineId.
+	 *
+	 * @return void
+	 */
+	public function testAPoLineWithoutAnIdHasNoGrnLine(): void {
+		$saved = [];
+		$engine = $this->buildEngine(data: [], saved: $saved);
+
+		$tuples = $engine->matchLineItems(
+			invoiceLines: [['lineNumber' => 1, 'productCode' => 'X-1', 'quantity' => 1]],
+			poLines:      [['lineNumber' => 1, 'productOrServiceCode' => 'X-1', 'quantityOrdered' => 1]],
+			grnLines:     [['id' => 'grl-orphan', 'quantityReceived' => 1, 'quantityAccepted' => 1]]
+		);
+
+		self::assertSame('X-1', $tuples[0]['poLine']['productOrServiceCode']);
+		self::assertNull($tuples[0]['grnLine']);
+
+	}//end testAPoLineWithoutAnIdHasNoGrnLine()
+
+	/**
 	 * Integration test: auto-approve when every line is exact.
 	 *
 	 * @return void

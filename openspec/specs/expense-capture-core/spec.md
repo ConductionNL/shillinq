@@ -16,7 +16,6 @@ This specification defines the requirements for expense capture core in the Shil
 
 ## Requirements
 
-@e2e exclude unbuilt UI: expense capture pages not yet implemented
 
 
 ### REQ-EC-001: Expense capture SHALL be declared as `Receipt`, `MileageEntry`, `PerDiem`, and `ExpenseClaimEntry` registers

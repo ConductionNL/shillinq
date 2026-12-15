@@ -90,7 +90,7 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	 *
 	 * @param DateTimeImmutable $now The moment of the run.
 	 *
-	 * @return array<int,array<string,mixed>> One report per administration that was enabled.
+	 * @return array<int,array<string,mixed>> One report per administration that was enabled; the others are only marked.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-3.1
 	 */
@@ -100,6 +100,10 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 				$reports = [];
 				foreach ($this->page(schema: 'Administration', filters: []) as $administration) {
 					if (($administration[self::ENABLED_PROPERTY] ?? false) !== true) {
+						// Late is a state for every administration, not only those
+						// that send reminders (commercial-invoice-facts D1): mark,
+						// send nothing, report nothing.
+						$this->runAdministration(administration: $administration, now: $now, remind: false);
 						continue;
 					}
 
@@ -119,12 +123,13 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	 *
 	 * @param array<string,mixed> $administration The Administration record.
 	 * @param DateTimeImmutable   $now            The moment of the run.
+	 * @param bool                $remind         False to only mark late invoices overdue, sending no reminders.
 	 *
 	 * @return array<string,mixed> The run report: markedOverdue, sent, failed, manual, skipped, errors, locked.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-3.1
 	 */
-	public function runAdministration(array $administration, DateTimeImmutable $now): array {
+	public function runAdministration(array $administration, DateTimeImmutable $now, bool $remind = true): array {
 		$keys   = $this->administrationKeys(administration: $administration);
 		$report = [
 			'administrationId' => ($keys[0] ?? ''),
@@ -152,7 +157,9 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 		try {
 			foreach ($keys as $key) {
 				$this->markOverdue(administrationId: $key, now: $now, report: $report);
-				$this->tickOverdue(administrationId: $key, now: $now, report: $report);
+				if ($remind === true) {
+					$this->tickOverdue(administrationId: $key, now: $now, report: $report);
+				}
 			}
 		} finally {
 			$this->locks->releaseLock($lock, ILockingProvider::LOCK_EXCLUSIVE);

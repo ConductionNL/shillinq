@@ -41,6 +41,7 @@ use RuntimeException;
  */
 #[CoversClass(FiledReturnDriftCheck::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class FiledReturnDriftCheckTest extends TestCase {
 
 	/**

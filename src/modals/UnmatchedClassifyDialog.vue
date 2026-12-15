@@ -17,16 +17,22 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="title"
 		size="normal"
 		data-testid="unmatched-classify-dialog"
 		@closing="close">
 		<p>
 			{{
-				t('shillinq', '{count} items selected.', {
-					count: selectedIds.length,
-				})
+				n(
+					'shillinq',
+					'{count} item selected.',
+					'{count} items selected.',
+					selectedIds.length,
+					{
+						count: selectedIds.length,
+					},
+				)
 			}}
 		</p>
 		<NcTextField
@@ -53,21 +59,22 @@
 				{{ t('shillinq', 'Classify') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { emit } from '@nextcloud/event-bus'
-import { translate as t } from '@nextcloud/l10n'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { translatePlural as n, translate as t } from '@nextcloud/l10n'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { classifyUnmatchedItems } from '../utils/bankMatchApi.js'
 
 export default {
 	name: 'UnmatchedClassifyDialog',
 	components: {
 		NcButton,
-		NcDialog,
+		CnDialog,
 		NcTextField,
 	},
 
@@ -113,6 +120,7 @@ export default {
 
 	methods: {
 		t,
+		n,
 
 		/**
 		 * Classify the selection with the reason and report the totals.
@@ -160,9 +168,15 @@ export default {
 				return
 			}
 			showSuccess(
-				t('shillinq', '{count} items classified.', {
-					count: result.applied,
-				}),
+				n(
+					'shillinq',
+					'{count} item classified.',
+					'{count} items classified.',
+					result.applied,
+					{
+						count: result.applied,
+					},
+				),
 			)
 		},
 

@@ -40,6 +40,7 @@ use OCA\Shillinq\Service\RegisterLocation;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OutOfBoundsException;
 use Psr\Log\LoggerInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Quote to sales order, sales order to draft invoice.
@@ -649,7 +650,7 @@ class SalesOrderInvoicingService {
 			return 0;
 		}
 
-		return (int)round((float)$amount * 100);
+		return Cents::of(amount: $amount);
 
 	}//end cents()
 

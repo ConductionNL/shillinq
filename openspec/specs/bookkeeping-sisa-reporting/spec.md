@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping sisa reporting in th
 
 ## Requirements
 
-@e2e exclude unbuilt UI: SISA compliance audit page not yet implemented
 
 ### REQ-SISA-001: Single Information Single Audit SHALL be declared as `SisaReport` + `AuditDocument` + `ComplianceAuditTrail` registers, not a parallel audit database
 

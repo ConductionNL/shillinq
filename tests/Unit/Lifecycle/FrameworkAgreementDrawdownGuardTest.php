@@ -430,4 +430,41 @@ final class FrameworkAgreementDrawdownGuardTest extends TestCase {
 		self::assertSame('FA-1', $found['agreementNumber']);
 		self::assertSame(4800000, $guard->assertWithinCeiling(administrationId: 'adm-1', frameworkAgreementId: 'FA-1', addCents: 150000)['drawnAmount']);
 	}//end testAgreementRowsAsEntitiesAreRead()
+	/**
+	 * An agreement outside its validity window is blocked.
+	 *
+	 * @return void
+	 */
+	public function testCallOffOutsideValidityWindowIsBlocked(): void {
+		$agreement = $this->nearCeilingAgreement();
+		$agreement['validUntil'] = '2000-01-01';
+		$guard = $this->buildGuard(agreements: [$agreement]);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Framework agreement is outside its validity window.');
+		$guard->assertWithinCeiling(administrationId: 'adm-1', frameworkAgreementId: 'FA-1', addCents: 1000);
+	}//end testCallOffOutsideValidityWindowIsBlocked()
+
+	/**
+	 * A non-runtime failure of the lookup is logged and rethrown as a
+	 * fail-closed refusal.
+	 *
+	 * @return void
+	 */
+	public function testLookupFailureFailsClosed(): void {
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willThrowException(new \LogicException('store down'));
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with(
+			'FrameworkAgreementDrawdownGuard: drawdown check failed — denying (fail-closed)',
+			['frameworkAgreementId' => 'FA-1', 'exception' => 'store down']
+		);
+		$guard = new FrameworkAgreementDrawdownGuard(appConfig: $appConfig, logger: $logger, objectService: $objectService);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('Framework agreement drawdown check failed.');
+		$guard->assertWithinCeiling(administrationId: 'adm-1', frameworkAgreementId: 'FA-1', addCents: 1000);
+	}//end testLookupFailureFailsClosed()
 }//end class

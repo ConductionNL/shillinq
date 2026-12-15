@@ -66,10 +66,7 @@ export function draftReviewHint(requiresReview) {
 	return requiresReview
 		? t(
 				'shillinq',
-				'Some fields have low confidence — please review before confirming.',
+				'Some fields have low confidence. Please review before confirming.',
 			)
-		: t(
-				'shillinq',
-				'Extraction confidence is high. Review and confirm.',
-			)
+		: t('shillinq', 'Extraction confidence is high. Review and confirm.')
 }

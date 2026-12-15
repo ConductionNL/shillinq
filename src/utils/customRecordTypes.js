@@ -18,7 +18,9 @@ export const GUARDED_ROUTES = ['CustomRecords', 'CustomRecordDetail']
  */
 export async function fetchShownTypes() {
 	try {
-		const { data } = await axios.get(generateUrl('/apps/shillinq/api/custom-record-types'))
+		const { data } = await axios.get(
+			generateUrl('/apps/shillinq/api/custom-record-types'),
+		)
 		return Array.isArray(data?.types) ? data.types : []
 	} catch {
 		return []
@@ -37,7 +39,9 @@ export function isShown(types, slug) {
 	if (typeof slug !== 'string' || slug === '') {
 		return false
 	}
-	return types.some((type) => String(type.slug).toLowerCase() === slug.toLowerCase())
+	return types.some(
+		(type) => String(type.slug).toLowerCase() === slug.toLowerCase(),
+	)
 }
 
 /**
@@ -86,6 +90,9 @@ export function customRecordGuard(fetchTypes = fetchShownTypes) {
 		if (isShown(await fetchTypes(), schema)) {
 			return true
 		}
-		return { name: 'CustomRecordTypes', query: { unavailable: String(schema ?? '') } }
+		return {
+			name: 'CustomRecordTypes',
+			query: { unavailable: String(schema ?? '') },
+		}
 	}
 }

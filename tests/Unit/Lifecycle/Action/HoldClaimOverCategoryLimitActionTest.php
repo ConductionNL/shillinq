@@ -42,6 +42,7 @@ use RuntimeException;
  */
 #[CoversClass(HoldClaimOverCategoryLimitAction::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class HoldClaimOverCategoryLimitActionTest extends TestCase {
 	/**
 	 * A EUR 210 hotel night over the EUR 150 limit holds the claim and shows
@@ -191,4 +192,37 @@ final class HoldClaimOverCategoryLimitActionTest extends TestCase {
 
 		return $location;
 	}//end location()
-}//end class
+
+	/**
+	 * A receipt that cannot be found, or whose category has no limit, is
+	 * skipped; the remaining over-limit line is still reported.
+	 *
+	 * @return void
+	 */
+	public function testUnknownReceiptsAndUnlimitedCategoriesAreSkipped(): void {
+		$claim = $this->claim();
+		$claim['receiptIds'] = ['r-missing', 'r-hotel'];
+
+		$out = $this->action(hotelAmount: 200.0)->exceedances(claim: $claim);
+
+		$this->assertSame(['r-hotel'], array_column($out, 'receiptId'));
+	}//end testUnknownReceiptsAndUnlimitedCategoriesAreSkipped()
+
+	/**
+	 * A claim naming neither a policy nor an administration has no limits and
+	 * reads no policy rows.
+	 *
+	 * @return void
+	 */
+	public function testAClaimWithoutAdministrationHasNoPolicy(): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->expects($this->never())->method('findAll');
+		$action = new HoldClaimOverCategoryLimitAction(
+			objectService: $store,
+			registerLocation: $this->location(),
+			logger: $this->createMock(LoggerInterface::class)
+		);
+
+		$this->assertSame([], $action->exceedances(claim: ['id' => 'claim-3', 'receiptIds' => ['r-hotel']]));
+	}//end testAClaimWithoutAdministrationHasNoPolicy()
+}

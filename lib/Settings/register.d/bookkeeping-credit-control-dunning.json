@@ -164,6 +164,17 @@
             "description": "FK to the owning Administration.",
             "example": "adm-1",
             "title": "Administration ID"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "draft",
+              "active",
+              "archived"
+            ],
+            "default": "draft",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
@@ -302,6 +313,17 @@
             "description": "FK to the owning Administration.",
             "example": "adm-1",
             "title": "Administration ID"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "draft",
+              "active",
+              "superseded"
+            ],
+            "default": "draft",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
@@ -555,6 +577,17 @@
             "type": "string",
             "description": "FK to the owning Administration.",
             "title": "Administration ID"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "draft",
+              "executed",
+              "locked"
+            ],
+            "default": "draft",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
@@ -1077,6 +1110,17 @@
             "type": "string",
             "description": "FK to the owning Administration.",
             "title": "Administration ID"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "active",
+              "resolved",
+              "hardDeadlineExpired"
+            ],
+            "default": "active",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
@@ -1213,6 +1257,16 @@
             "type": "string",
             "description": "FK to the owning Administration.",
             "title": "Administration ID"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "active",
+              "stale"
+            ],
+            "default": "active",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {
@@ -1322,6 +1376,17 @@
             "type": "string",
             "description": "FK to the owning Administration.",
             "title": "Administration ID"
+          },
+          "lifecycleState": {
+            "type": "string",
+            "title": "State",
+            "enum": [
+              "draft",
+              "posted",
+              "voided"
+            ],
+            "default": "draft",
+            "description": "Lifecycle state, moved only by the transitions of x-openregister-lifecycle. Declared here because OpenRegister keeps only declared properties: without it the state was dropped on save."
           }
         },
         "x-openregister-lifecycle": {

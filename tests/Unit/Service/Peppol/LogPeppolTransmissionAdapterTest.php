@@ -209,7 +209,7 @@ final class LogPeppolTransmissionAdapterTest extends TestCase {
 		self::assertSame(
 			[
 				['Vendor', ['filters' => ['administrationId' => 'adm-1', 'id' => 'P-1']]],
-				['CustomerMaster', ['filters' => ['administrationId' => 'adm-1', 'customerId' => 'P-1']]],
+				['CustomerMaster', ['filters' => ['administrationId' => 'adm-1', 'uuid' => 'P-1']]],
 			],
 			$queries
 		);

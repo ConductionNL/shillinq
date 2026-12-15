@@ -17,7 +17,6 @@ This specification defines the `CancellationPolicy` register and extends the `Ap
 
 ## Requirements
 
-@e2e exclude unbuilt UI: cancellation policies pages not yet implemented
 
 ### Requirement: CancellationPolicy Register Definition
 

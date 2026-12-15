@@ -23,7 +23,7 @@ export const leafRaiseFeeMixin = {
 		 * The published fee's amount, formatted, or '' when no fee with an amount is published.
 		 *
 		 * @return {string} The amount.
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		legesAmount() {
 			if (this.fee === null || typeof this.fee !== 'object') {
@@ -36,13 +36,15 @@ export const leafRaiseFeeMixin = {
 		 * The action's label, with the amount the clerk will ask for.
 		 *
 		 * @return {string} The label, or '' without a fee.
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		raiseLegesLabel() {
 			if (this.legesAmount === '') {
 				return ''
 			}
-			return t('shillinq', 'Raise leges request ({amount})', { amount: this.legesAmount })
+			return t('shillinq', 'Raise leges request ({amount})', {
+				amount: this.legesAmount,
+			})
 		},
 	},
 
@@ -52,14 +54,17 @@ export const leafRaiseFeeMixin = {
 		 * then read the list again so the request shows (REQ-SOPR-008).
 		 *
 		 * @return {Promise<void>}
-		 * @spec openspec/changes/leges-at-intake/specs/object-payment-requests/spec.md (REQ-SOPR-008)
+		 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 		 */
 		async raise() {
 			this.raising = true
 			this.raiseNotice = ''
 			try {
 				await raiseLeges(hostIdentity(this.$props))
-				this.raiseNotice = t('shillinq', 'The leges request is on the record.')
+				this.raiseNotice = t(
+					'shillinq',
+					'The leges request is on the record.',
+				)
 				await this.load()
 			} catch (e) {
 				this.raiseNotice = this.refusal(e)

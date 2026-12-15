@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		:name="t('shillinq', 'Carry open commitments to next year')"
 		size="normal"
 		data-testid="carry-over-modal"
@@ -119,21 +119,22 @@
 				{{ t('shillinq', 'Carry over') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 import { carryOver, euro, previewCarryOver } from '../utils/commitmentYearEndApi.js'
 import { errorMessage } from '../utils/downPaymentApi.js'
 
 export default {
 	name: 'CarryOverCommitmentsModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	emits: ['close'],
 

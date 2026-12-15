@@ -13,7 +13,6 @@ status: done
 
 This specification defines the requirements for bookkeeping cost centers dimensions in the Shillinq Nextcloud accounting application, establishing the data model, behaviour and acceptance scenarios for this capability.
 
-@e2e exclude pure backend/data: dimension registers, allocation rules and roll-up aggregation are schema + OR-relation-engine behaviour — not browser-testable
 
 ## Requirements
 
@@ -32,6 +31,7 @@ PHP layer (per ADR-022 — consume OR's register abstraction rather
 than write a parallel dimension table).
 
 #### Scenario: Reviewer confirms no parallel dimension table
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
@@ -68,6 +68,7 @@ distinction is semantic (per Dutch GAAP and accounting practice)
 and surfaces in the UI labels.
 
 #### Scenario: A cost-center hierarchy resolves via OR's relation engine
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** cost-center `KC-100 Sales` and child `KC-110 Sales NL`
 - **WHEN** the child's `parentCode` is set to `KC-100`
@@ -95,12 +96,14 @@ register). Validation is declared via OR's relation engine, not
 written in PHP.
 
 #### Scenario: A line referencing a non-existent custom dimension key fails validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** no `Campaign` register is registered
 - **WHEN** a `GLLine` is saved with `dimensions: {"campaign": "SUMMER2026"}`
 - **THEN** the save MUST fail with an "unknown dimension key" error.
 
 #### Scenario: A line referencing a missing dimension value fails validation
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `Campaign` register is registered but contains no
   record with `code: "SUMMER2026"`
@@ -134,6 +137,7 @@ an OR `ScheduledWorkflow` evaluates the rule on its cadence (per
 ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
 
 #### Scenario: Reviewer confirms no allocation service
+@e2e exclude a static register/schema or code-shape rule with no runtime behaviour in the page
 
 - **GIVEN** the shillinq codebase
 - **WHEN** scanned for `lib/Service/` classes with method names
@@ -142,6 +146,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   declared.
 
 #### Scenario: A fixed-percentage rule fails validation when targets do not sum to 100
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the `AllocationRule` schema
 - **WHEN** a rule is saved with `driver: fixed-percentage` and
@@ -150,6 +155,7 @@ ADR-031). No PHP `AllocationService.allocate()` ever runs the rule.
   error.
 
 #### Scenario: A per-posting rule splits a line on post
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** an active `AllocationRule` matching source account
   `4900` with `driver: fixed-percentage`, targets
@@ -181,6 +187,7 @@ No PHP `SegmentReportService.getByDimension()` aggregates from
 ledger lines — the aggregation is declarative.
 
 #### Scenario: Aggregation rolls dimension amounts up to a parent
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** posted lines tagged `KC-110 Sales NL` and `KC-120 Sales BE`
   (both children of `KC-100 Sales`)
@@ -200,6 +207,7 @@ page. All pages MUST be rendered by the generic
 components — no bespoke Vue files (per ADR-024 Tier-4).
 
 #### Scenario: A newly registered custom dimension appears in the nav after manifest reload
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** the operator adds a `Campaign` dimension register and
   a corresponding manifest entry
@@ -219,6 +227,7 @@ per fiscal year. This requirement names a downstream dependency;
 it does not require any WBSO code in this capability.
 
 #### Scenario: A WBSO-style projection query works without changes
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - **GIVEN** a hypothetical `TimeEntry` register tagged by
   `projectCode`
@@ -235,7 +244,6 @@ Shillinq SHALL provide a `PostingRestriction` schema per administration with
 `validTo` and a lifecycle, and a settings page to list, add and retire
 restrictions.
 
-@e2e exclude the pages are generic index and detail pages of the PostingRestriction schema, held to the menu by tests/vitest/ledgerBookingRules.spec.js
 
 #### Scenario: A controller adds a restriction
 
@@ -251,7 +259,6 @@ active restriction's `accountPattern` and the line's cost centre and project
 match the restriction's (an empty value on the restriction matches any),
 on the posting date. The refusal SHALL name the restriction's reason.
 
-@e2e exclude the refusal runs in the post guards, asserted by PostingGuardsThroughAdapterTest::testAGlTransactionOnABlockedCombinationIsRefusedWithTheReason and PostingRestrictionGuardTest::testABlockedCombinationIsRefusedWithItsReason
 
 #### Scenario: A bookkeeper books a sports subsidy on the wrong cost centre
 
@@ -260,6 +267,7 @@ on the posting date. The refusal SHALL name the restriction's reason.
 - THEN the post is refused with the reason "Sportakkoord-subsidies lopen via Sociaal Domein, niet via bestuursondersteuning"
 
 #### Scenario: The same line on the allowed cost centre posts
+@e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
 - GIVEN the same restriction
 - WHEN the line is on cost centre KP-300 Sociaal Domein
@@ -271,8 +279,8 @@ on the posting date. The refusal SHALL name the restriction's reason.
 to minus `amount` for a debit line.
 
 #### Scenario: A cost line is negative
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
-- @e2e exclude pure backend: signedAmount is a register calculation, proven by GlLineResultStampsTest::testACostLineIsNegative against the real fragment
 
 - GIVEN a posted debit line of EUR 3,000 on 4100 Huisvesting
 - WHEN its signed amount is read
@@ -286,8 +294,8 @@ its lines and the lines of the transaction it reverses SHALL stop counting.
 Segment aggregations MUST include only lines of class `pnl` that count.
 
 #### Scenario: A bank line and a draft are left out
+@e2e exclude an HTTP contract with no screen of its own; Playwright tests the UI only, the API check is Newman's job
 
-- @e2e exclude pure backend: the stamps and the aggregation filter are proven by GlLineResultStampsTest::testTheSegmentResultOfKp300IsTwelveThousand
 
 - GIVEN posted lines for KP-300 of EUR 40,000 credit on 8200, EUR 25,000 debit on 4000, EUR 3,000 debit on 4100 and EUR 40,000 debit on bank account 1100, and a draft line of EUR 5,000 debit on 4000
 - WHEN the segment result for KP-300 in September 2026 is read
@@ -306,3 +314,103 @@ period, the revenue, the costs and the result.
 - GIVEN a manager on the segment P&L dashboard with segment type cost centre and period September 2026
 - WHEN the table loads
 - THEN the row for KP-300 Sociaal Domein shows revenue EUR 40,000, costs EUR 28,000 and result EUR 12,000
+
+### Requirement: REQ-ADIM-001 — The system SHALL provide ONE canonical analytical-dimension register discriminated by a `dimensionType` enum
+
+Cost centers, cost objects, custom dimensions and projects MUST all be
+`AnalyticalDimension` objects (register fragment
+`bookkeeping-cost-centers-dimensions.json`), told apart by `dimensionType`:
+`cost-center`, `cost-object`, `custom` or `project`. `CostCenter` and
+`KostenDrager` are no longer declared. `code` MUST be unique per
+`(administrationId, dimensionType)`.
+
+#### Scenario: A cost object is a dimension
+
+- GIVEN a bookkeeper who adds kostendrager "Product A"
+- WHEN it is saved
+- THEN it is an `AnalyticalDimension` with `dimensionType: cost-object`
+
+### Requirement: REQ-ADIM-002 — The unified register SHALL preserve Dutch cost-accounting semantics as values of `dimensionType`, not as separate registers
+
+Kostenplaats MUST be `cost-center` (with budget, `spentToDate`,
+`allocatedBudget`, `organizationId`, `responsibleUser`,
+`enterpriseActivity`), kostendrager MUST be `cost-object` (hierarchy
+without budget), and an operator-defined dimension MUST be `custom` (with
+`dataType`, `isHierarchical`, `referenceRegister` / `referenceSchema`).
+The former CostProject fields (`projectNumber`, `startDate`, `endDate`,
+`totalBudget`, `totalEstimatedCosts`, `externalProjectRef`) MUST be
+carried by `project`.
+
+#### Scenario: A custom dimension with a reference list
+
+- GIVEN an operator who adds dimension "Region" with `dataType` reference
+- WHEN it is saved
+- THEN it is a `custom` dimension that names the schema its values come from
+
+### Requirement: REQ-ADIM-003 — Hierarchy SHALL be preserved across all dimension types via the `parentCode` self-relation
+
+`parentCode` MUST point at the `code` of a parent `AnalyticalDimension`
+with the same `dimensionType` and `administrationId`, for every type.
+
+#### Scenario: A sub cost center
+
+- GIVEN cost center `100` "Operations"
+- WHEN cost center `110` is saved with `parentCode: 100`
+- THEN `110` sits under `100` in the hierarchy
+
+### Requirement: REQ-ADIM-004 — Segment-P&L and budget aggregations SHALL be re-homed onto the unified register, scoped by `dimensionType`
+
+`AnalyticalDimension` MUST declare `segmentPnl` (non-eliminated GLLine
+debit/credit per `costCenterCode`, period and account), `segmentPnlByCostObject`
+(the same per `costCarrierCode`, replacing the retired
+`KostenDrager.segmentPnl`) and `spentToDate` (GL debits tagged to a
+cost center, recursive over its descendants, scoped to
+`dimensionType: cost-center`).
+
+#### Scenario: Spend rolls up
+
+- GIVEN cost center `110` under `100`, with 500 posted on `110` and 300 on `100`
+- WHEN `spentToDate` of `100` is read
+- THEN it is 800
+
+### Requirement: REQ-ADIM-005 — The `ondernemingsActiviteit` flag SHALL stay addressable by `VpbBalansLink`
+
+A cost-center dimension MUST carry the ondernemingsactiviteit flag (now
+`enterpriseActivity`; Wet modernisering Vpb-plicht), default false, and
+`VpbBalansLink.costCenterId` MUST reference the `code` of such a
+dimension.
+
+#### Scenario: A Vpb-liable activity
+
+- GIVEN cost center `200` with the enterprise-activity flag set
+- WHEN a `VpbBalansLink` names `200`
+- THEN the Vpb-balans aggregation groups that activity's accounts under `200`
+
+### Requirement: REQ-ADIM-006 — An idempotent migration SHALL fold existing `CostCenter` and `KostenDrager` objects into the unified register before any register is removed
+
+The repair step `OCA\Shillinq\Repair\UnifyAnalyticalDimensions` (in
+`appinfo/info.xml`) MUST copy every `CostCenter` object to
+`AnalyticalDimension` as `cost-center` and every `KostenDrager` object as
+`cost-object`, matching on `(administrationId, code, dimensionType)`. It
+MUST skip records already migrated, leave the source objects in place,
+log and continue on a failing record, and report a missing OpenRegister
+as a warning without blocking the upgrade.
+
+#### Scenario: Running the migration twice
+
+- GIVEN an instance already migrated
+- WHEN the repair step runs again
+- THEN no dimension is created or changed
+
+### Requirement: REQ-ADIM-007 — FK references to dimensions by `code` SHALL remain stable across the migration
+
+The migration MUST copy `code` byte-for-byte, so `GLLine.costCenterCode`,
+`GLLine.costCarrierCode`, `GLLine.dimensions` and
+`VpbBalansLink.costCenterId` keep resolving. A cost center and a cost
+object sharing a `code` in one administration MUST both survive.
+
+#### Scenario: Same code, two types
+
+- GIVEN cost center `A1` and kostendrager `A1` in one administration
+- WHEN they are migrated
+- THEN two dimensions `A1` exist, one `cost-center` and one `cost-object`

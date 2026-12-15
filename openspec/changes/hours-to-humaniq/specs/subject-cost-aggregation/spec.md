@@ -28,5 +28,4 @@ does not answer it SHALL answer 200 with `hours` and `costCents` null and
 - **WHEN** the caller requests `GET /api/subject-cost` for a subject
 - **THEN** the response is 200 with `hours` null, `costCents` null and
   `missingApp` `Humaniq`
-- @e2e exclude a server answer for a disabled app; covered by PHPUnit
   `SubjectCostServiceTest::testAbsentHumaniqIsNamedNotZero`

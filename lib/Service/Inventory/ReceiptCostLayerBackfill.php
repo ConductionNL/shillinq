@@ -30,6 +30,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Inventory;
 
+use OCA\Shillinq\Support\Cents;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\ReceiptCostLayerBackfillInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
@@ -163,7 +164,7 @@ class ReceiptCostLayerBackfill implements ReceiptCostLayerBackfillInterface {
 		foreach ($transactions as $transaction) {
 			$lines = $this->rows(schema: 'GLLine', filters: ['transactionId' => ObjectIdentifier::resolve(saved: $transaction), 'side' => 'debit']);
 			foreach ($lines as $line) {
-				$cents += (int)round((float)($this->store()->toArray(row: $line)['amount'] ?? 0) * 100);
+				$cents += Cents::of(amount: (float)($this->store()->toArray(row: $line)['amount'] ?? 0));
 			}
 		}
 

@@ -50,6 +50,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Treasury;
 
+use OCA\Shillinq\Support\Cents;
 use DateTimeImmutable;
 use DateTimeInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
@@ -258,7 +259,7 @@ class RealisedFxSettlementService {
 		// the payment-date rate minus the same amount valued at the invoice-date
 		// rate. Positive = gain (foreign currency strengthened), negative = loss.
 		$realisedDiff = ($run->grossAmount * ($run->paymentRate - $run->invoiceRate));
-		$run->diffCents = (int)round($realisedDiff * 100);
+		$run->diffCents = Cents::of(amount: $realisedDiff);
 		if ($run->diffCents === 0) {
 			return 'no-fx-movement';
 		}

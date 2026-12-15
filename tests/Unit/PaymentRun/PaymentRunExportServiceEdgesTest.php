@@ -59,6 +59,8 @@ use RuntimeException;
  * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreLog
  * @uses   \OCA\Shillinq\Reporting\TaggedFileStoreMessages
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
+ * @uses \OCA\Shillinq\PaymentRun\PaymentRunApprovalLock
+ * @uses \OCA\Shillinq\PaymentRun\PaymentRunReadiness
  */
 class PaymentRunExportServiceEdgesTest extends TestCase {
 

@@ -67,6 +67,8 @@ The lifecycle MUST be declared via `x-openregister-lifecycle` on the
 - `expiring` → `expired`: time-based, when today > `endDate` and no renewal was executed.
 - `active` / `expiring` → `terminated`: requires `terminationReason` (fail-closed guard; ADR-031 exception path only if not expressible declaratively).
 - `expiring` / `expired` → `renewed`: executes the renewal action — a successor `Contract` is created in `draft` carrying the renewal terms forward, with `predecessorContract` / `successorContract` set on both records.
+  The action is `RenewContractAction`: the successor's contract number is the predecessor's with a `-R<n>` suffix (`C-7` → `C-7-R1` → `C-7-R2`), editable while it is a draft; a contract that already names a successor gets no second one.
+- A refused `activate` or `terminate` names what is missing ("fill in the contract owner first"), translated, instead of the generic guard refusal.
 
 #### Scenario: Activation requires the mandatory fields
 

@@ -74,4 +74,42 @@ final class FilingPeriodRowTest extends TestCase {
 		self::assertSame(expected: $label, actual: $period->label(row: $row));
 
 	}//end testPeriodEndAndLabel()
+	/**
+	 * The due date is the last day of the month after the period end; an
+	 * unusable end gives null.
+	 *
+	 * @return void
+	 */
+	public function testDueDateAfter(): void {
+		$period = new FilingPeriodRow();
+
+		self::assertSame(expected: '2026-02-28', actual: $period->dueDateAfter(periodEnd: '2026-01-31'));
+		self::assertNull($period->dueDateAfter(periodEnd: ''));
+
+	}//end testDueDateAfter()
+
+	/**
+	 * A month that cannot be parsed gives null rather than throwing.
+	 *
+	 * @return void
+	 */
+	public function testLastDayOfUnparseableMonth(): void {
+		$period = new FilingPeriodRow();
+
+		self::assertSame(expected: '2024-02-29', actual: $period->lastDayOf(year: 2024, month: 2));
+		self::assertNull($period->lastDayOf(year: 2026, month: 13));
+
+	}//end testLastDayOfUnparseableMonth()
+
+	/**
+	 * Today is at midnight.
+	 *
+	 * @return void
+	 */
+	public function testTodayIsMidnight(): void {
+		$today = (new FilingPeriodRow())->today();
+
+		self::assertSame(expected: date('Y-m-d') . ' 00:00:00', actual: $today->format('Y-m-d H:i:s'));
+
+	}//end testTodayIsMidnight()
 }//end class

@@ -75,6 +75,7 @@ class StatementPeriodsTest extends TestCase {
 			'a timestamp without a zone is left for date() to refuse' => ['2026-09-30T10:00:00', '2026-09-30T10:00:00'],
 			'anything else is left for date() to refuse' => ['30-09-2026', '30-09-2026'],
 			'empty stays empty' => ['', ''],
+			'a timestamp-shaped impossible instant is left for date() to refuse' => ['2026-13-45T99:99Z', '2026-13-45T99:99Z'],
 		];
 	}
 

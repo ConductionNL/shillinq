@@ -579,4 +579,25 @@ class ProvisionGuardTest extends TestCase {
 
 	}//end testMovementWithoutClosingBalanceBlocksClose()
 
+	/**
+	 * When the movement cannot be loaded the close is denied (fail-closed) and
+	 * the failure is logged as an error with the movement id.
+	 *
+	 * @return void
+	 */
+	public function testMovementLookupFailureDeniesCloseAndLogs(): void {
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willThrowException(new \RuntimeException('register gone'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with(
+			'ProvisionGuard: movement close check failed — denying transition (fail-closed)',
+			['movementId' => 'pm-9', 'exception' => 'register gone']
+		);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+		$guard = new ProvisionGuard(appConfig: $this->appConfig, logger: $logger, objectService: $objectService);
+
+		self::assertFalse($guard->canCloseMovement(movementId: 'pm-9'));
+
+	}//end testMovementLookupFailureDeniesCloseAndLogs()
 }//end class

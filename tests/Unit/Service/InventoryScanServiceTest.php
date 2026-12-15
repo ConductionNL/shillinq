@@ -621,4 +621,53 @@ class InventoryScanServiceTest extends TestCase {
 		$this->assertCount(2, $full);
 
 	}//end testStockDeltaFiltersByTimestamp()
+	/**
+	 * A blank barcode resolves to nothing without a lookup.
+	 *
+	 * @return void
+	 */
+	public function testABlankBarcodeResolvesToNothing(): void {
+		$this->store->records['InventoryItem'][] = ['administrationId' => 'adm-1', 'sku' => '', 'barcode' => ''];
+
+		$this->assertNull($this->service->resolveBarcode('   ', 'adm-1'));
+
+	}//end testABlankBarcodeResolvesToNothing()
+
+	/**
+	 * An unreadable cut-off syncs everything; rows without a readable
+	 * modification time are always included.
+	 *
+	 * @return void
+	 */
+	public function testUnreadableTimestampsAreIncluded(): void {
+		$this->store->records['InventoryStock'] = [
+			['administrationId' => 'adm-1', 'sku' => 'A', 'lastModified' => '2026-05-10T00:00:00Z'],
+			['administrationId' => 'adm-1', 'sku' => 'B', 'lastModified' => ''],
+			['administrationId' => 'adm-1', 'sku' => 'C', 'lastModified' => 'yesterday-ish'],
+		];
+
+		$this->assertSame(['A', 'B', 'C'], array_column($this->service->getStockDelta('not a time', 'adm-1'), 'sku'));
+		$this->assertSame(['B', 'C'], array_column($this->service->getStockDelta('2026-05-15T00:00:00Z', 'adm-1'), 'sku'));
+
+	}//end testUnreadableTimestampsAreIncluded()
+
+	/**
+	 * A failing lookup is logged at debug level and reads as empty.
+	 *
+	 * @return void
+	 */
+	public function testAFailingLookupReadsAsEmpty(): void {
+		$objects = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objects->method('setRegister')->willReturnSelf();
+		$objects->method('setSchema')->willReturnSelf();
+		$objects->method('findAll')->willThrowException(new \RuntimeException('schema missing'));
+		$this->logger->expects($this->once())->method('debug')->with(
+			'InventoryScanService: schema lookup unavailable (T1 state) — treating as empty',
+			['schema' => 'InventoryStock', 'exception' => 'schema missing']
+		);
+		$service = new InventoryScanService(appConfig: $this->appConfig, logger: $this->logger, objectService: $objects);
+
+		$this->assertSame([], $service->getStockDelta(null, 'adm-1'));
+
+	}//end testAFailingLookupReadsAsEmpty()
 }//end class

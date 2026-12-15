@@ -159,4 +159,41 @@ final class DownPaymentControllerTest extends TestCase {
 		self::assertSame(5445.0, $data['openOrders'][0]['grossAmount']);
 
 	}//end testShowAnswersPositionAndOpenOrders()
+
+	/**
+	 * Deducting onto an accessible draft passes the trimmed order reference and answers 200.
+	 *
+	 * @return void
+	 */
+	public function testDeductAnswersTheFinalInvoice(): void {
+		$invoice = ['id' => 'ar-final', 'administrationId' => 'adm-kvl', 'lifecycleState' => 'draft'];
+		$service = $this->createMock(DownPaymentService::class);
+		$service->method('findInvoice')->willReturn($invoice);
+		$service->expects(self::once())->method('deductOnto')
+			->with($invoice, 'order-117')
+			->willReturn(['id' => 'ar-final', 'netAmount' => 100.0]);
+
+		$response = $this->controller($service, true, ['orderReference' => '  order-117 '])->deduct('ar-final');
+
+		self::assertSame(200, $response->getStatus());
+		self::assertSame(['id' => 'ar-final', 'netAmount' => 100.0], $response->getData());
+
+	}//end testDeductAnswersTheFinalInvoice()
+
+	/**
+	 * An unexpected failure is logged and answers 500 with a translated generic message.
+	 *
+	 * @return void
+	 */
+	public function testAnUnexpectedFailureIsLoggedAs500(): void {
+		$service = $this->createMock(DownPaymentService::class);
+		$service->method('findInvoice')->willReturn(['id' => 'ar-final', 'administrationId' => 'adm-kvl']);
+		$service->method('deductOnto')->willThrowException(new \RuntimeException('db gone'));
+
+		$response = $this->controller($service, true, ['orderReference' => 'o'])->deduct('ar-final');
+
+		self::assertSame(500, $response->getStatus());
+		self::assertSame('NL:The down payment could not be saved.', $response->getData()['message']);
+
+	}//end testAnUnexpectedFailureIsLoggedAs500()
 }//end class

@@ -35,6 +35,8 @@ use RuntimeException;
  * @covers \OCA\Shillinq\Lifecycle\CcmFindingGuard
  * @uses   \OCA\Shillinq\Lifecycle\GuardObjectLookup
  * @uses   \OCA\Shillinq\Lifecycle\GuardSubject
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class CcmFindingGuardLookupTest extends TestCase {
 

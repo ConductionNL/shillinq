@@ -392,4 +392,120 @@ class HrmqCostRateAdapterTest extends TestCase {
 		);
 
 	}//end testRateMapAndHrmqCallsAreExact()
+	/**
+	 * The register is the first candidate the ObjectService accepts; when
+	 * none does, the newest name is assumed. The answer is cached.
+	 *
+	 * @return void
+	 */
+	public function testTheRegisterIsTheFirstThatAnswers(): void {
+		$probed = [];
+		$objectService = new class($probed) {
+			/**
+			 * @param array<int,string> $probed Every slug probed.
+			 * @param array<int,string> $accept Slugs accepted.
+			 */
+			public function __construct(public array &$probed, public array $accept = ['hrmq']) {
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				$this->probed[] = $register;
+				if (in_array($register, $this->accept, true) === false) {
+					throw new RuntimeException('no register ' . $register);
+				}
+
+				return $this;
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($objectService);
+		$adapter = new HrmqCostRateAdapter($container, new NullLogger());
+
+		self::assertSame('hrmq', $adapter->registerSlug());
+		self::assertSame('hrmq', $adapter->registerSlug());
+		self::assertSame(['humaniq', 'hrmq'], $probed);
+
+		$objectService->accept = [];
+		$probed = [];
+		$fresh = new HrmqCostRateAdapter($container, new NullLogger());
+		self::assertSame('humaniq', $fresh->registerSlug());
+		self::assertSame(['humaniq', 'hrmq'], $probed);
+	}//end testTheRegisterIsTheFirstThatAnswers()
+
+	/**
+	 * A contract read that fails prices the person without a contract; an
+	 * Employee whose payload is no array is not priced at all.
+	 *
+	 * @return void
+	 */
+	public function testAFailedContractReadAndAnUnreadableEmployee(): void {
+		$service = new class {
+			/**
+			 * Every resolve() call.
+			 *
+			 * @var array<int,array<int,mixed>>
+			 */
+			public array $calls = [];
+
+			/**
+			 * @return array<string, mixed> The resolved rate.
+			 */
+			public function resolve(array $employee, ?array $contract, string $period, array $extraAdditions): array {
+				$this->calls[] = [$employee, $contract];
+				return ['totalCentsPerHour' => 4100];
+			}
+		};
+		$odd = new class {
+			public function getObject(): string {
+				return 'not a payload';
+			}
+		};
+		$objectService = new class(['carol' => ['id' => 'carol'], 'odd' => $odd]) {
+			/**
+			 * @param array<string,mixed> $objects Rows by id.
+			 */
+			public function __construct(private array $objects) {
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			/**
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			/**
+			 * @return mixed The row.
+			 */
+			public function find(string $id): mixed {
+				return $this->objects[$id];
+			}
+
+			/**
+			 * @return array<int,mixed> Never: the contract store is down.
+			 */
+			public function findAll(array $config = []): array {
+				throw new RuntimeException('contracts unavailable');
+			}
+		};
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => (str_contains($id, 'ObjectService') === true ? $objectService : $service)
+		);
+
+		$rates = (new HrmqCostRateAdapter($container, new NullLogger()))->ratesFor(['carol', 'odd']);
+
+		self::assertSame(['carol' => 4100], $rates);
+		self::assertSame([[['id' => 'carol'], null]], $service->calls);
+	}//end testAFailedContractReadAndAnUnreadableEmployee()
 }

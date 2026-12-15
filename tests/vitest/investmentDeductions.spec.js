@@ -24,10 +24,17 @@ vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } })
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }))
 vi.mock('@nextcloud/l10n', () => ({
 	translate: (app, text, vars) =>
-		text.replace(/\{(\w+)\}/g, (m, key) => (vars && key in vars ? String(vars[key]) : m)),
+		text.replace(/\{(\w+)\}/g, (m, key) =>
+			vars && key in vars ? String(vars[key]) : m,
+		),
 }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcDialog: {}, NcTextField: {} }))
-vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: vi.fn(() => 'dialog') }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
+vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcTextField: {} }))
+vi.mock('@nextcloud/vue/functions/dialog', () => ({
+	spawnDialog: vi.fn(() => 'dialog'),
+}))
 
 /**
  * A fake component instance: data, bound methods, live computed getters,
@@ -44,15 +51,25 @@ function instance(state = {}) {
 		vm[name] = method.bind(vm)
 	}
 	for (const [name, getter] of Object.entries(Comp.computed)) {
-		Object.defineProperty(vm, name, { get: () => getter.call(vm), configurable: true })
+		Object.defineProperty(vm, name, {
+			get: () => getter.call(vm),
+			configurable: true,
+		})
 	}
 	Object.assign(vm, Comp.data.call(vm), state)
 	return vm
 }
 
-const httpError = (status) => Object.assign(new Error('x'), { response: { status, data: {} } })
+function httpError(status) {
+	return Object.assign(new Error('x'), { response: { status, data: {} } })
+}
 
-const RESULT = { year: 2026, totals: { KIA: 1792000, EIA: 560000, MIA: 0 }, claims: 4, kept: 0 }
+const RESULT = {
+	year: 2026,
+	totals: { KIA: 1792000, EIA: 560000, MIA: 0 },
+	claims: 4,
+	kept: 0,
+}
 
 beforeEach(() => {
 	axios.post.mockReset()
@@ -74,14 +91,21 @@ describe('investmentDeductionApi', () => {
 			{ scheme: 'EIA', amount: '5,600.00' },
 			{ scheme: 'MIA', amount: '0.00' },
 		])
-		expect(totalRows(null).map((row) => row.amount)).toEqual(['0.00', '0.00', '0.00'])
+		expect(totalRows(null).map((row) => row.amount)).toEqual([
+			'0.00',
+			'0.00',
+			'0.00',
+		])
 	})
 
-	it('posts to the year\'s calculate route, with the administration only when given', async () => {
+	it("posts to the year's calculate route, with the administration only when given", async () => {
 		axios.post.mockResolvedValue({ data: RESULT })
 
 		expect(await recalculateYear(2026)).toBe(RESULT)
-		expect(axios.post).toHaveBeenLastCalledWith('/index.php/apps/shillinq/api/investment-deductions/2026/calculate', {})
+		expect(axios.post).toHaveBeenLastCalledWith(
+			'/index.php/apps/shillinq/api/investment-deductions/2026/calculate',
+			{},
+		)
 
 		await recalculateYear('2025', 'adm-korenaar')
 		expect(axios.post).toHaveBeenLastCalledWith(
@@ -91,18 +115,31 @@ describe('investmentDeductionApi', () => {
 	})
 
 	it('names each refusal by its status', () => {
-		expect(recalculateErrorText(httpError(400))).toBe('Choose a year between 2000 and 2100.')
-		expect(recalculateErrorText(httpError(404))).toBe('You cannot calculate investment deductions for this administration.')
-		expect(recalculateErrorText(httpError(401))).toBe(recalculateErrorText(httpError(404)))
-		expect(recalculateErrorText(httpError(422))).toBe('There are no investment deduction tables for that year yet.')
-		expect(recalculateErrorText(new Error('network'))).toMatch(/^The investment deductions could not be calculated\./)
+		expect(recalculateErrorText(httpError(400))).toBe(
+			'Choose a year between 2000 and 2100.',
+		)
+		expect(recalculateErrorText(httpError(404))).toBe(
+			'You cannot calculate investment deductions for this administration.',
+		)
+		expect(recalculateErrorText(httpError(401))).toBe(
+			recalculateErrorText(httpError(404)),
+		)
+		expect(recalculateErrorText(httpError(422))).toBe(
+			'There are no investment deduction tables for that year yet.',
+		)
+		expect(recalculateErrorText(new Error('network'))).toMatch(
+			/^The investment deductions could not be calculated\./,
+		)
 	})
 })
 
 describe('openRecalculateInvestmentDeductions', () => {
 	it('opens the dialog', () => {
 		expect(openRecalculateInvestmentDeductions()).toBe('dialog')
-		expect(spawnDialog).toHaveBeenCalledWith(RecalculateInvestmentDeductionsModal, {})
+		expect(spawnDialog).toHaveBeenCalledWith(
+			RecalculateInvestmentDeductionsModal,
+			{},
+		)
 	})
 })
 
@@ -121,7 +158,10 @@ describe('RecalculateInvestmentDeductionsModal', () => {
 
 		await vm.submit()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/investment-deductions/2026/calculate', {})
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/investment-deductions/2026/calculate',
+			{},
+		)
 		expect(vm.result).toBe(RESULT)
 		expect(vm.submitting).toBe(false)
 		expect(vm.error).toBe('')
@@ -143,6 +183,8 @@ describe('RecalculateInvestmentDeductionsModal', () => {
 
 		expect(vm.result).toBeNull()
 		expect(vm.submitting).toBe(false)
-		expect(vm.error).toBe('There are no investment deduction tables for that year yet.')
+		expect(vm.error).toBe(
+			'There are no investment deduction tables for that year yet.',
+		)
 	})
 })

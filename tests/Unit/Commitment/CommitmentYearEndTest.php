@@ -188,6 +188,32 @@ final class CommitmentYearEndTest extends TestCase {
 	}//end testTheGuardsResolveAndNameTheShortfall()
 
 	/**
+	 * A guard that throws refuses the transition with the plain message and
+	 * logs why; a commitment without lines has no shortfall to name.
+	 *
+	 * @return void
+	 */
+	public function testAThrowingGuardRefusesAndAnEmptyCommitmentHasNoShortfall(): void {
+		$store = $this->store;
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(static fn (): object => $store);
+		$config = $this->createMock(IAppConfig::class);
+		$config->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())->method('error')->with('CommitmentGuardAdapter: guard threw, transition refused', self::callback(static fn (array $context): bool => $context['method'] === 'noSuchCheck' && $context['action'] === 'aangaan'));
+		$adapter = new CommitmentGuardAdapter(new MandateEnforcer($container, $config, $logger), 'noSuchCheck', 'Refused.', $this->ledger(), $logger);
+
+		$refused = $adapter->check($this->get('Commitment', $this->ids['v0114']), 'aangaan', 'm.jansen');
+
+		$this->assertFalse($refused->isAllowed());
+		$this->assertSame('Refused.', $refused->getMessage());
+		$this->assertNull($adapter->shortfall(['commitmentNumber' => 'V-NONE', 'administrationId' => 'adm-1']));
+
+		$this->store->setSchema('CommitmentLine')->patchObject(new ObjectPatch(objectId: $this->ids['line0114'], data: ['programme' => '9.9']));
+		$this->assertSame('There is no 2026 budget for programme 9.9.', $adapter->shortfall($this->get('Commitment', $this->ids['v0114'])));
+	}//end testAThrowingGuardRefusesAndAnEmptyCommitmentHasNoShortfall()
+
+	/**
 	 * An approved EUR 15,000 invoice leaves EUR 5,000 remaining, partially invoiced, once.
 	 *
 	 * @return void
@@ -332,4 +358,32 @@ final class CommitmentYearEndTest extends TestCase {
 			$this->assertTrue($factory($container)->check($commitment, 'aangaan', 'm.jansen')->isAllowed());
 		}
 	}//end testTheGuardTagsAreRegistered()
+	/**
+	 * An invoice matched to no known purchase order books on no commitment.
+	 *
+	 * @return void
+	 */
+	public function testAnInvoiceWithoutAKnownOrderBooksNothing(): void {
+		$invoice = $this->get('SupplierInvoice', $this->ids['invoice']);
+		$invoice['matchedPoIds'] = ['44444444-0000-4000-8000-000000000000'];
+
+		$this->assertNull($this->invoicing()->book($invoice));
+		$this->assertSame([], $this->all('CommitmentMovement'));
+	}//end testAnInvoiceWithoutAKnownOrderBooksNothing()
+
+	/**
+	 * Only an approved invoice can be named the last one.
+	 *
+	 * @return void
+	 */
+	public function testAnUnapprovedInvoiceCannotBeTheLastOne(): void {
+		$invoice = $this->get('SupplierInvoice', $this->ids['invoice']);
+		$invoice['statusCode'] = 'pending';
+		$this->store->setSchema('SupplierInvoice')->saveObject($invoice);
+
+		$this->expectException(\DomainException::class);
+		$this->expectExceptionMessage('Only an approved invoice can be marked as the last one.');
+
+		$this->invoicing()->lastInvoice('adm-voorbeeld', $this->ids['invoice']);
+	}//end testAnUnapprovedInvoiceCannotBeTheLastOne()
 }//end class

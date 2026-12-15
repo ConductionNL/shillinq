@@ -16,7 +16,6 @@ This specification defines the requirements for inventory reorder automation in 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: reorder rule pages not yet implemented
 
 ### Requirement: REQ-IRA-001: Inventory reorder automation SHALL be declared as `InventoryReorderRule` register with per-location, per-supplier granularity
 

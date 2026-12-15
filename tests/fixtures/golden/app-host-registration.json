@@ -29,7 +29,8 @@
                 "appName": "shillinq",
                 "request": "get:OCP\\IRequest",
                 "manifestLoader": "get:OCA\\OpenRegister\\AppHost\\Observability\\ManifestLoader",
-                "engine": "get:OCA\\OpenRegister\\AppHost\\Observability\\MetricsEngine"
+                "engine": "get:OCA\\OpenRegister\\AppHost\\Observability\\MetricsEngine",
+                "accessGuard": "get:OCA\\OpenRegister\\AppHost\\Observability\\MetricsAccessGuard"
             }
         }
     },

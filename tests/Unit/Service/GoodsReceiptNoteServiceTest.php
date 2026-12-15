@@ -641,4 +641,142 @@ final class GoodsReceiptNoteServiceTest extends TestCase {
 		self::assertSame(['file-1', 'file-2', 'file-3'], $updated['photos']);
 
 	}//end testUploadPhotosAppendsAndDeduplicates()
+
+	/**
+	 * A one-GRN-line fixture: PO po-1, its line poline-1 and received GRN grn-1.
+	 *
+	 * @return array<string,array<int,array<string,mixed>>>
+	 */
+	private function lineFixture(): array {
+		return [
+			'PurchaseOrder' => [
+				['id' => 'po-1', 'administrationId' => 'adm-1'],
+			],
+			'PurchaseOrderLine' => [
+				['id' => 'poline-1', 'poId' => 'po-1', 'administrationId' => 'adm-1', 'quantityOrdered' => 200.0],
+			],
+			'GoodsReceiptNote' => [
+				['id' => 'grn-1', 'administrationId' => 'adm-1', 'poIds' => ['po-1'], 'statusCode' => 'received'],
+			],
+		];
+
+	}//end lineFixture()
+
+	/**
+	 * createGRN refuses a payload without purchase orders.
+	 *
+	 * @return void
+	 */
+	public function testCreateGrnRequiresAPurchaseOrder(): void {
+		$saved = [];
+		$service = $this->buildService(data: [], saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+
+		$this->expectException(\RuntimeException::class);
+		$this->expectExceptionMessage('At least one purchase order id is required');
+		$service->createGRN(administrationId: 'adm-1', payload: ['poIds' => []]);
+
+	}//end testCreateGrnRequiresAPurchaseOrder()
+
+	/**
+	 * The GRN number counts only this year's GRNs, and the temperature log
+	 * keeps only well-formed entries.
+	 *
+	 * @return void
+	 */
+	public function testCreateGrnNumbersPerYearAndCleansTheTemperatureLog(): void {
+		$saved = [];
+		$year = (int)date('Y');
+		$data = [
+			'PurchaseOrder' => [
+				['id' => 'po-1', 'administrationId' => 'adm-1'],
+			],
+			'GoodsReceiptNote' => [
+				['id' => 'g-1', 'administrationId' => 'adm-1', 'receivedAt' => $year . '-01-02T10:00:00+00:00'],
+				['id' => 'g-2', 'administrationId' => 'adm-1', 'receivedAt' => $year . '-03-04T10:00:00+00:00'],
+				['id' => 'g-3', 'administrationId' => 'adm-1', 'receivedAt' => ($year - 1) . '-12-31T10:00:00+00:00'],
+				['id' => 'g-4', 'administrationId' => 'adm-1'],
+			],
+		];
+		$service = $this->buildService(data: $data, saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+
+		$grn = $service->createGRN(
+			administrationId: 'adm-1',
+			payload: [
+				'poIds' => ['po-1'],
+				'temperatureLog' => [
+					'junk',
+					['temperatureC' => 4.0],
+					['recordedAt' => ' 2026-05-01T08:00:00Z ', 'temperatureC' => '3.5'],
+					['recordedAt' => '2026-05-01T09:00:00Z'],
+				],
+			]
+		);
+
+		self::assertSame(sprintf('GRN-%d-adm-1-000003', $year), $grn['grnNumber']);
+		self::assertSame(
+			[
+				['recordedAt' => '2026-05-01T08:00:00Z', 'temperatureC' => 3.5],
+				['recordedAt' => '2026-05-01T09:00:00Z', 'temperatureC' => 0.0],
+			],
+			$grn['temperatureLog']
+		);
+
+		$other = $service->createGRN(administrationId: 'adm-1', payload: ['poIds' => ['po-1'], 'temperatureLog' => 'not-a-list']);
+		self::assertSame([], $other['temperatureLog']);
+
+	}//end testCreateGrnNumbersPerYearAndCleansTheTemperatureLog()
+
+	/**
+	 * addGRNLine refuses an unknown GRN, a missing or unknown PO line and a
+	 * non-positive received quantity.
+	 *
+	 * @return void
+	 */
+	public function testAddGrnLineRefusesMissingInputs(): void {
+		$saved = [];
+		$service = $this->buildService(data: $this->lineFixture(), saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+		$cases = [
+			['grn-x', ['poLineId' => 'poline-1', 'quantityReceived' => 1.0], 'Goods receipt note not found'],
+			['grn-1', ['quantityReceived' => 1.0], 'poLineId is required'],
+			['grn-1', ['poLineId' => 'poline-x', 'quantityReceived' => 1.0], 'Purchase order line not found'],
+			['grn-1', ['poLineId' => 'poline-1', 'quantityReceived' => 0], 'quantityReceived must be positive'],
+		];
+
+		foreach ($cases as [$grnId, $payload, $message]) {
+			try {
+				$service->addGRNLine(administrationId: 'adm-1', grnId: $grnId, payload: $payload);
+				self::fail('Accepted: ' . $message);
+			} catch (\RuntimeException $e) {
+				self::assertSame($message, $e->getMessage());
+			}
+		}
+
+		self::assertSame([], $saved);
+
+	}//end testAddGrnLineRefusesMissingInputs()
+
+	/**
+	 * qualityCheckPass refuses an unknown GRN and moves a received one to quality_checked.
+	 *
+	 * @return void
+	 */
+	public function testQualityCheckPassesAReceivedGrn(): void {
+		$saved = [];
+		$service = $this->buildService(data: $this->lineFixture(), saved: $saved, userId: 'warehouse-01', accessibleAdministrations: ['adm-1']);
+
+		try {
+			$service->qualityCheckPass(administrationId: 'adm-1', grnId: 'grn-x');
+			self::fail('An unknown GRN passed quality check.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('Goods receipt note not found', $e->getMessage());
+		}
+
+		$grn = $service->qualityCheckPass(administrationId: 'adm-1', grnId: 'grn-1');
+
+		self::assertSame('quality_checked', $grn['statusCode']);
+		self::assertTrue($grn['qualityCheckPassed']);
+		self::assertSame('GoodsReceiptNote', $saved[0]['schema']);
+
+	}//end testQualityCheckPassesAReceivedGrn()
+
 }//end class

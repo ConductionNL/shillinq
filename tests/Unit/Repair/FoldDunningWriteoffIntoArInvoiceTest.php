@@ -354,6 +354,24 @@ class FoldDunningWriteoffIntoArInvoiceTest extends TestCase {
 	}//end testAFailingDunningReadLeavesDunningOut()
 
 	/**
+	 * Runs that exist but none of which outranks the "no run yet" sentinel
+	 * (a malformed negative stageNr) yield no dunning summary.
+	 *
+	 * @return void
+	 */
+	public function testRunsBelowTheStageSentinelLeaveDunningOut(): void {
+		$this->rows['OninbaarAfschrijving'] = [['invoiceId' => 'inv-1', 'art29OBDeclaration' => 'x']];
+		$this->rows['DunningRun'] = [['invoiceId' => 'inv-1', 'stageNr' => -5, 'executedOn' => '2026-05-01', 'ladderId' => 'lad-1']];
+		$this->invoices['inv-1'] = ['id' => 'inv-1'];
+
+		$this->step()->run($this->output);
+
+		self::assertCount(1, $this->saved);
+		self::assertArrayNotHasKey('dunning', $this->saved[0]['object']);
+		self::assertContains(['DunningRun', ['invoiceId' => 'inv-1']], $this->filtersSeen);
+	}//end testRunsBelowTheStageSentinelLeaveDunningOut()
+
+	/**
 	 * Unlinked folded and missing rows are counted not saved.
 	 *
 	 * @return void

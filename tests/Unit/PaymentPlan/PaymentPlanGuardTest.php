@@ -96,4 +96,25 @@ final class PaymentPlanGuardTest extends TestCase {
 		$this->assertFalse($this->guard([2420.00])->check(['totalAmount' => 2420.00], 'activate', 'bookkeeper')->isAllowed());
 		$this->assertTrue($this->guard([])->check(['id' => 'plan-7'], 'cancel', 'bookkeeper')->isAllowed());
 	}//end testAPlanWithoutAnIdIsRefused()
+
+	/**
+	 * When the instalments cannot be read the guard fails closed and logs why.
+	 *
+	 * @return void
+	 */
+	public function testAnUnreadableScheduleIsRefusedAndLogged(): void {
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willThrowException(new \RuntimeException('register offline'));
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'PaymentPlanGuard: instalments could not be read',
+			['planId' => 'plan-7', 'exception' => 'register offline']
+		);
+		$guard = new PaymentPlanGuard(new InMemoryObjectServiceStub([]), $settings, new PaymentPlanSchedule(), $logger);
+
+		$result = $guard->requireBalancedSchedule(['id' => 'plan-7', 'totalAmount' => 10.0]);
+
+		$this->assertFalse($result->isAllowed());
+		$this->assertSame(PaymentPlanGuard::MESSAGE_INDETERMINATE, $result->getMessage());
+	}//end testAnUnreadableScheduleIsRefusedAndLogged()
 }//end class

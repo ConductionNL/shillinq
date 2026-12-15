@@ -18,3 +18,6 @@ export const CnChartWidget = { name: 'CnChartWidget', render: () => null }
 
 // The objects-changed signal an index page reloads on; a no-op in node.
 export const dispatchObjectsChanged = () => true
+
+// leges-at-intake 2.2 registers shillinq's `payment` journey step renderer.
+export const registerJourneyPaymentRenderer = () => () => {}

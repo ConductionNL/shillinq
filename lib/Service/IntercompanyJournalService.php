@@ -36,6 +36,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use OCA\Shillinq\Kernel\Contracts\IntercompanyJournalServiceInterface;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Computes intercompany mirroring + reconciliation and validates the status flow.
@@ -72,7 +73,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function toCents(float|int|string $amount): int {
-		return (int)round(((float)$amount) * 100);
+		return Cents::of(amount: $amount);
 	}//end toCents()
 
 	/**

@@ -167,4 +167,20 @@ final class EliminationBalanceGuardTest extends TestCase {
 		self::assertTrue($this->guard->isBalanced($journal));
 
 	}//end testNonArrayLineSkipped()
+
+	/**
+	 * A balance check that throws denies the create (fail-closed) and logs it.
+	 *
+	 * @return void
+	 */
+	public function testAFailingCheckDeniesTheCreate(): void {
+		$this->logger->method('warning')->willThrowException(new \RuntimeException('log sink down'));
+		$this->logger->expects(self::once())->method('error')->with(
+			'EliminationBalanceGuard: balance check failed — denying create (fail-closed)',
+			['eliminationId' => 'EL-9', 'exception' => 'log sink down']
+		);
+
+		self::assertFalse($this->guard->isBalanced(['eliminationId' => 'EL-9', 'lines' => []]));
+
+	}//end testAFailingCheckDeniesTheCreate()
 }//end class

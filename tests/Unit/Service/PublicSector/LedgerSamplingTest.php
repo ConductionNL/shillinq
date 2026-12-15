@@ -87,7 +87,11 @@ final class LedgerSamplingTest extends TestCase {
 		}
 
 		return [
-			'Controleprotocol' => [['id' => 'prot-2026', 'organisationId' => 'gem', 'auditYear' => 2026]],
+			'Controleprotocol' => [
+				['id' => 'prot-2026', 'organisationId' => 'gem', 'auditYear' => 2026],
+				['id' => 'prot-orphan', 'auditYear' => 2026],
+				['id' => 'prot-2030', 'organisationId' => 'gem', 'auditYear' => 2030],
+			],
 			'GLTransaction' => $transactions,
 			'GLLine' => $lines,
 		];
@@ -172,4 +176,22 @@ final class LedgerSamplingTest extends TestCase {
 		$this->expectExceptionMessage('Audit protocol prot-nope does not exist.');
 		$sampling->draw(protocolId: 'prot-nope', request: ['size' => 1]);
 	}//end testAnImpossibleDrawIsRefused()
+
+	/**
+	 * A protocol without an organisation, or for a year without posted
+	 * transactions, has an empty population, so any draw is refused.
+	 *
+	 * @return void
+	 */
+	public function testAProtocolWithoutPostedLinesHasNoPopulation(): void {
+		$sampling = $this->sampling();
+		foreach (['prot-orphan', 'prot-2030'] as $protocolId) {
+			try {
+				$sampling->draw(protocolId: $protocolId, request: ['size' => 1]);
+				$this->fail($protocolId . ' drew from an empty population.');
+			} catch (DomainException $e) {
+				$this->assertSame('A sample must hold between 1 and 0 lines; 1 were asked.', $e->getMessage(), $protocolId);
+			}
+		}
+	}//end testAProtocolWithoutPostedLinesHasNoPopulation()
 }//end class

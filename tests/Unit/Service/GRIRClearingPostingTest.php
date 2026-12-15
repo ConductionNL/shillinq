@@ -154,4 +154,129 @@ final class GRIRClearingPostingTest extends TestCase {
 		self::assertSame('match-5', $second['threeWayMatchId']);
 
 	}//end testClearingPayloads()
+
+	/**
+	 * When a saved entity's jsonSerialize() is not an array, the posting reads
+	 * the record from getObject() instead: the header id still links the lines.
+	 *
+	 * @return void
+	 */
+	public function testAnEntityThatDoesNotSerialiseToAnArrayIsReadFromGetObject(): void {
+		$this->os->seed(
+			'PurchaseOrderLine',
+			[['id' => 'pl-1', 'administrationId' => 'adm-1', 'glAccount' => '1200', 'unitPrice' => 250]]
+		);
+		$double = new class ($this->os) {
+			/**
+			 * @param InMemoryObjectService $os The store.
+			 */
+			public function __construct(private InMemoryObjectService $os) {
+			}
+
+			/**
+			 * @param string $register The register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				$this->os->setRegister($register);
+				return $this;
+			}
+
+			/**
+			 * @param string $schema The schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				$this->os->setSchema($schema);
+				return $this;
+			}
+
+			/**
+			 * @param array<string,mixed> $args The query.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $args = []): array {
+				return $this->os->findAll($args);
+			}
+
+			/**
+			 * Save, answering an entity whose serialisation is a string.
+			 *
+			 * @param array<string,mixed> $data The record.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(array $data): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				return $this->entityOf($this->os->saveObject($data));
+			}
+
+			/**
+			 * @param array<string,mixed> $saved The saved record.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			private function entityOf(array $saved): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				return new class ($saved) implements \OCA\OpenRegister\Contract\ObjectEntityInterface {
+					/**
+					 * @param array<string,mixed> $saved The record.
+					 */
+					public function __construct(private array $saved) {
+					}
+
+					public function jsonSerialize(): mixed {
+						return 'not-an-array';
+					}
+
+					public function getObject(): array {
+						return $this->saved;
+					}
+
+					public function getSchema(): ?string {
+						return null;
+					}
+
+					public function getRegister(): ?string {
+						return null;
+					}
+
+					public function getUuid(): ?string {
+						return (string)$this->saved['id'];
+					}
+
+					public function getOwner(): ?string {
+						return null;
+					}
+
+					public function getOrganisation(): ?string {
+						return null;
+					}
+				};
+			}
+		};
+
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(
+			static fn (string $app, string $key, string $default = ''): string => $default
+		);
+		$context = $this->createMock(AdministrationContextService::class);
+		$context->method('canAccess')->willReturn(true);
+		$service = new GRIRClearingService(
+			appConfig: $appConfig,
+			administrationContext: $context,
+			logger: $this->createStub(LoggerInterface::class),
+			objectService: new DuckObjectServiceAdapter($double),
+		);
+
+		$result = $service->createGRIRPosting('adm-1', ['grnNumber' => 'GRN-1'], ['id' => 'l-1', 'poLineId' => 'pl-1', 'quantityAccepted' => 1]);
+
+		$txn = $this->os->setSchema('GLTransaction')->findAll()[0];
+		self::assertSame(250, $result['amountCents']);
+		self::assertSame($txn, $result['transaction']);
+		$lines = $this->os->setSchema('GLLine')->findAll();
+		self::assertSame([$txn['id'], $txn['id']], array_column($lines, 'transactionId'));
+
+	}//end testAnEntityThatDoesNotSerialiseToAnArrayIsReadFromGetObject()
 }//end class

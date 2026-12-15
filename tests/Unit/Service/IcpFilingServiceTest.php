@@ -112,6 +112,13 @@ final class IcpFilingServiceTest extends TestCase {
 			public array $saved = [];
 
 			/**
+			 * Whether saveObject() throws.
+			 *
+			 * @var bool
+			 */
+			public bool $failSave = false;
+
+			/**
 			 * Constructor.
 			 *
 			 * @param array<int,array<string,mixed>> $supplies IcpSupply records.
@@ -194,6 +201,10 @@ final class IcpFilingServiceTest extends TestCase {
 			 * @return array<string,mixed>
 			 */
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				if ($this->failSave === true) {
+					throw new \RuntimeException('register down');
+				}
+
 				$register = $options->target->register ?? '';
 				$schema = $options->target->schema ?? '';
 				$target = ($schema !== '') ? $schema : $this->schema;
@@ -332,6 +343,67 @@ final class IcpFilingServiceTest extends TestCase {
 		self::assertFalse($byVat['BE0222222222']['escalate']);
 
 	}//end testPendingOutagesEscalatesAfterFourteenDays()
+
+	/**
+	 * A correction whose save fails is still returned, flagged unsaved.
+	 *
+	 * @return void
+	 */
+	public function testCreateCorrectionReportsAFailedSave(): void {
+		$service = $this->buildService([], [], []);
+		$this->lastStub->failSave = true;
+
+		$result = $service->createCorrection(
+			administrationId: 'adm-1',
+			correctsPeriod: '2026-Q1',
+			correctiveLines: [['buyerVatId' => 'DE123456789', 'supplyType' => 'L', 'amountExclVat' => 100.0]],
+			reason: 'Wrong buyer'
+		);
+
+		self::assertFalse($result['saved']);
+		self::assertSame([], $result['evidence']);
+		self::assertSame(100.0, $result['totalGoods']);
+		self::assertSame([], $this->lastStub->saved);
+
+	}//end testCreateCorrectionReportsAFailedSave()
+
+	/**
+	 * Without a filed opgaaf the bundle has no XBRL and an empty reference, and
+	 * each supply carries the VIES request id of the validation it references.
+	 *
+	 * @return void
+	 */
+	public function testExportForInspectionWithoutOpgaafMapsRequestIds(): void {
+		$supplies = [
+			['administrationId' => 'adm-1', 'supplyDate' => '2026-06-15', 'buyerVatId' => 'BE0123456789', 'supplyType' => 'L', 'amountExclVat' => 10.0, 'invoiceId' => 'INV-1', 'viesValidationId' => 'v1'],
+			['administrationId' => 'adm-1', 'supplyDate' => '2026-06-15', 'buyerVatId' => 'DE123456789', 'supplyType' => 'S', 'amountExclVat' => 20.0, 'invoiceId' => 'INV-2', 'viesValidationId' => 'v2'],
+		];
+		$validations = [
+			['administrationId' => 'adm-1', '@self' => ['id' => 'v1'], 'requestId' => 'REQ-ONE'],
+			['administrationId' => 'adm-1', 'id' => 'v2', 'requestId' => 'REQ-TWO'],
+			['administrationId' => 'adm-1', 'id' => 'v9', 'requestId' => 'REQ-UNREFERENCED'],
+			['administrationId' => 'adm-1', 'requestId' => 'REQ-NO-ID'],
+		];
+
+		$bundle = $this->buildService($supplies, $validations, [])->exportForInspection(administrationId: 'adm-1', period: '2026-Q2');
+
+		self::assertSame('', $bundle['reference']);
+		self::assertSame(['kenmerk.txt', 'supplies.csv', 'manifest.txt'], $bundle['manifest']);
+		self::assertSame(2, $bundle['supplyCount']);
+
+		$zip = new \ZipArchive();
+		self::assertTrue($zip->open($bundle['zipPath']));
+		$csv = $zip->getFromName('supplies.csv');
+		$xbrl = $zip->getFromName('opgaaf.xbrl');
+		$zip->close();
+		@unlink($bundle['zipPath']);
+
+		self::assertFalse($xbrl);
+		self::assertStringContainsString('"INV-1","BE0123456789","L","10.00","REQ-ONE"', $csv);
+		self::assertStringContainsString('"INV-2","DE123456789","S","20.00","REQ-TWO"', $csv);
+		self::assertStringNotContainsString('REQ-UNREFERENCED', $csv);
+
+	}//end testExportForInspectionWithoutOpgaafMapsRequestIds()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

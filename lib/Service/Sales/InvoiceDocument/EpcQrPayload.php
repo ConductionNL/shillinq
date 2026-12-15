@@ -28,6 +28,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service\Sales\InvoiceDocument;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Builds the EPC069-12 payload.
  *
@@ -71,7 +73,7 @@ class EpcQrPayload {
 		$iban = strtoupper(str_replace(' ', '', (string)($creditor['iban'] ?? '')));
 		$bic = (string)($creditor['bic'] ?? '');
 		$name = self::clip(value: (string)($creditor['legalName'] ?? ''), length: self::MAX_NAME);
-		$cents = (int)round($amount * 100);
+		$cents = Cents::of(amount: $amount);
 		$qualifies = (strtoupper(trim($currency)) === 'EUR' && preg_match('/^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$/', $iban) === 1
 			&& $name !== '' && $cents > 0 && $amount <= self::MAX_AMOUNT);
 		if ($qualifies === false) {

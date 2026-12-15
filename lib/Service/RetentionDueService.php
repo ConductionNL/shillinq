@@ -111,7 +111,10 @@ class RetentionDueService implements RetentionDueServiceInterface {
 			);
 		}
 
-		usort($due, static fn (array $a, array $b): int => [$a['endDate'], $a['register'], $a['recordId']] <=> [$b['endDate'], $b['register'], $b['recordId']]);
+		usort(
+			$due,
+			static fn (array $a, array $b): int => [$a['endDate'], $a['register'], $a['recordId']] <=> [$b['endDate'], $b['register'], $b['recordId']]
+		);
 
 		return $due;
 	}//end dueFor()

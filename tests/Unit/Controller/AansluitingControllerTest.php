@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\AansluitingController;
 use OCA\Shillinq\Service\AansluitingService;
+use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -135,7 +136,7 @@ final class AansluitingControllerTest extends TestCase {
 			logger: $this->logger,
 		);
 
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_UNAUTHORIZED, $response->getStatus());
 
@@ -148,7 +149,7 @@ final class AansluitingControllerTest extends TestCase {
 	 */
 	public function testComputeMissingPeriodReturns400(): void {
 		$this->withParams([]);
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
@@ -161,7 +162,7 @@ final class AansluitingControllerTest extends TestCase {
 	 */
 	public function testComputeMalformedAansluitingIdReturns400(): void {
 		$this->withParams(['period_id' => '2026-Q2']);
-		$response = $this->controller->compute(reconciliationId: '../../etc');
+		$response = $this->controller->compute(aansluitingId: '../../etc');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 
@@ -180,7 +181,7 @@ final class AansluitingControllerTest extends TestCase {
 			->with('aansl-1', '2026-Q2')
 			->willReturn($payload);
 
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
 		self::assertSame($payload, $response->getData());
@@ -197,12 +198,31 @@ final class AansluitingControllerTest extends TestCase {
 		$this->service->method('compute')->willThrowException(new RuntimeException('No filed VATReturn found — internal detail'));
 		$this->logger->expects($this->once())->method('error');
 
-		$response = $this->controller->compute(reconciliationId: 'aansl-1');
+		$response = $this->controller->compute(aansluitingId: 'aansl-1');
 
 		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
 		self::assertStringNotContainsString('internal detail', (string)json_encode($response->getData()));
 
 	}//end testComputeServiceFailureReturns500WithoutLeakingDetail()
+
+	/**
+	 * An unknown result id is a 404 on resolve and reopen, not a logged 500.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-aansluitingen/spec.md
+	 */
+	public function testAnUnknownResultIdReturns404(): void {
+		$this->withParams([]);
+		$miss = new DoesNotExistException('AansluitingResult res-404 not found');
+		$this->service->method('resolve')->willThrowException($miss);
+		$this->service->method('reopen')->willThrowException($miss);
+		$this->logger->expects($this->never())->method('error');
+
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->resolve(resultId: 'res-404')->getStatus());
+		self::assertSame(Http::STATUS_NOT_FOUND, $this->controller->reopen(resultId: 'res-404')->getStatus());
+
+	}//end testAnUnknownResultIdReturns404()
 
 	/**
 	 * A missing reason_text yields HTTP 400 on explain (REQ-AANS-006).

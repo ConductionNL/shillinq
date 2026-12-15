@@ -190,6 +190,31 @@ class VatPreconditionGuardTest extends TestCase {
 	}//end testServiceLineWith6PercentReturnsFalse()
 
 	/**
+	 * Product line with the reduced rate 9% is permitted; the old 6% is not.
+	 *
+	 * @return void
+	 */
+	public function testProductLineReducedRateIsNinePercent(): void {
+		foreach ([9 => true, 6 => false] as $rate => $expected) {
+			$lines = [
+				['invoiceId' => 'inv-p', 'lineSequence' => 1, 'serviceCategory' => 'product', 'vatRate' => $rate],
+			];
+
+			$this->wireObjectService(
+				store: $this->buildObjectServiceStub(
+					vatGlAccounts: [$this->defaultGlAccounts()],
+					lines: $lines,
+					overrides: []
+				)
+			);
+
+			// phpcs:ignore CustomSniffs.Functions.NamedParameters
+			self::assertSame($expected, $this->guard->validate(invoiceId: 'inv-p', administrationId: 'adm-1'), "product {$rate}%");
+		}
+
+	}//end testProductLineReducedRateIsNinePercent()
+
+	/**
 	 * Exempt line with rate 21% returns false — exempt only permits 0%.
 	 *
 	 * @return void
@@ -245,11 +270,12 @@ class VatPreconditionGuardTest extends TestCase {
 	}//end testOverrideRecordPermitsForbiddenCombination()
 
 	/**
-	 * Missing VATGLAccounts record blocks issuance (returns false) per REQ-VAT-006.
+	 * A missing VATGLAccounts record no longer blocks issuance: valid lines still pass
+	 * (coordinator decision 13 Dec 2026, until administrations are seeded).
 	 *
 	 * @return void
 	 */
-	public function testMissingVatGlAccountsReturnsFalse(): void {
+	public function testMissingVatGlAccountsStillPassesValidLines(): void {
 		$lines = [
 			['invoiceId' => 'inv-6', 'lineSequence' => 1, 'serviceCategory' => 'product', 'vatRate' => 21],
 		];
@@ -263,9 +289,9 @@ class VatPreconditionGuardTest extends TestCase {
 		);
 
 		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		self::assertFalse($this->guard->validate(invoiceId: 'inv-6', administrationId: 'adm-1'));
+		self::assertTrue($this->guard->validate(invoiceId: 'inv-6', administrationId: 'adm-1'));
 
-	}//end testMissingVatGlAccountsReturnsFalse()
+	}//end testMissingVatGlAccountsStillPassesValidLines()
 
 	/**
 	 * Exception in ObjectService causes fail-closed response (returns false, logs error).
@@ -468,24 +494,32 @@ class VatPreconditionGuardTest extends TestCase {
 	}//end buildFailingObjectServiceStub()
 
 	/**
-	 * Characterisation: missing GL accounts log one warning with both ids.
+	 * Missing GL accounts log one warning with both ids, and a forbidden line is
+	 * still refused.
 	 *
 	 * @return void
 	 */
-	public function testMissingVatGlAccountsLogsTheBlock(): void {
+	public function testMissingVatGlAccountsWarnsAndLinesStillDecide(): void {
 		$this->wireObjectService(
-			store: $this->buildObjectServiceStub(vatGlAccounts: [], lines: [], overrides: [])
+			store: $this->buildObjectServiceStub(
+				vatGlAccounts: [],
+				lines: [['invoiceId' => 'inv-7', 'lineSequence' => 1, 'serviceCategory' => 'exempt', 'vatRate' => 21]],
+				overrides: []
+			)
 		);
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters
-		$this->logger->expects($this->once())->method('warning')->with(
-			'VatPreconditionGuard: VAT GL accounts not configured — blocking issuance',
-			['administrationId' => 'adm-1', 'invoiceId' => 'inv-7']
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		$this->logger->expects($this->exactly(2))->method('warning')->with(
+			$this->logicalOr(
+				'VatPreconditionGuard: VAT GL accounts not configured — issuance allowed until the administration is seeded',
+				'VatPreconditionGuard: line rejected — serviceCategory does not permit vatRate'
+			),
+			$this->anything()
 		);
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
 
-		// phpcs:ignore CustomSniffs.Functions.NamedParameters
 		self::assertFalse($this->guard->validate(invoiceId: 'inv-7', administrationId: 'adm-1'));
 
-	}//end testMissingVatGlAccountsLogsTheBlock()
+	}//end testMissingVatGlAccountsWarnsAndLinesStillDecide()
 
 	/**
 	 * Characterisation: only the FIRST rejected line is logged, with its
@@ -521,4 +555,88 @@ class VatPreconditionGuardTest extends TestCase {
 		self::assertFalse($this->guard->validate(invoiceId: 'inv-8', administrationId: 'adm-1'));
 
 	}//end testFirstRejectedLineIsLoggedWithItsFields()
-}//end class
+
+	/**
+	 * A blank VAT GL account field counts as unconfigured: one warning, issuance allowed.
+	 *
+	 * @return void
+	 */
+	public function testBlankGlAccountFieldWarns(): void {
+		$accounts = $this->defaultGlAccounts();
+		$accounts['vat6Account'] = '';
+		$this->wireObjectService(
+			store: $this->buildObjectServiceStub(
+				vatGlAccounts: [$accounts],
+				lines: [['invoiceId' => 'inv-1', 'lineSequence' => 1, 'serviceCategory' => 'product', 'vatRate' => 21]],
+				overrides: []
+			)
+		);
+		$this->logger->expects($this->once())->method('warning')->with(
+			'VatPreconditionGuard: VAT GL accounts not configured — issuance allowed until the administration is seeded',
+			['administrationId' => 'adm-1', 'invoiceId' => 'inv-1']
+		);
+
+		self::assertTrue($this->guard->validate('inv-1', 'adm-1'));
+
+	}//end testBlankGlAccountFieldWarns()
+
+	/**
+	 * A blank configured register falls back to the 'shillinq' register slug.
+	 *
+	 * @return void
+	 */
+	public function testBlankRegisterConfigFallsBackToShillinq(): void {
+		$store = new class {
+			/** @var array<int,string> */
+			public array $registers = [];
+
+			/**
+			 * Record the register.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				$this->registers[] = $register;
+				return $this;
+			}
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			/**
+			 * No records anywhere.
+			 *
+			 * @param array<string,mixed> $params Query params.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $params = []): array {
+				return [];
+			}
+		};
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('');
+		$guard = new VatPreconditionGuard(
+			appConfig: $appConfig,
+			logger: $this->logger,
+			objectService: new DuckObjectServiceAdapter($store),
+		);
+
+		// phpcs:disable CustomSniffs.Functions.NamedParameters
+		self::assertTrue($guard->validate('inv-1', 'adm-1'), 'no lines, nothing to refuse');
+		self::assertNotSame([], $store->registers);
+		self::assertSame(['shillinq'], array_values(array_unique($store->registers)));
+		// phpcs:enable CustomSniffs.Functions.NamedParameters
+
+	}//end testBlankRegisterConfigFallsBackToShillinq()
+}

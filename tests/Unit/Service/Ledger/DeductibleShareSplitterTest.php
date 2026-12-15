@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Ledger;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\Ledger\DeductibleShareSplitter;
+use OCA\Shillinq\Tests\Unit\Service\Support\ObjectEntityStub;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -105,6 +106,19 @@ final class DeductibleShareSplitterTest extends TestCase {
 		self::assertCount(1, $this->queries);
 		self::assertSame(['administrationId' => 'adm-1'], $this->queries[0]['filters']);
 	}//end testThePercentageComesFromTheLineThenTheAccountThenHundred()
+
+	/**
+	 * Account rows the register answers as entities are read through their
+	 * payload, like plain rows.
+	 *
+	 * @return void
+	 */
+	public function testAccountEntitiesAreReadThroughTheirPayload(): void {
+		$splitter = $this->splitter([new ObjectEntityStub(self::car()), new ObjectEntityStub(['accountNumber' => ''])]);
+
+		self::assertSame(70.0, $splitter->percentage(['accountNumber' => '4520']));
+		self::assertSame(100.0, $splitter->percentage(['accountNumber' => '4300']));
+	}//end testAccountEntitiesAreReadThroughTheirPayload()
 
 	/**
 	 * A percentage outside 0 to 100, or not a number, is refused by account.

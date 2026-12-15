@@ -15,7 +15,6 @@ This specification defines the requirements for bookings create appointment in t
 
 ## Requirements
 
-@e2e exclude unbuilt UI: appointment creation pages not yet implemented
 
 ### REQ-BCA-001: The system SHALL store appointments as an OpenRegister-managed `Appointment` register
 

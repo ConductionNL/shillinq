@@ -233,4 +233,24 @@ final class GroupScopeAssessmentJobTest extends TestCase {
 
 		$this->assertSame(604800, $job->getInterval());
 	}//end testTheJobRunsWeekly()
+	/**
+	 * A notification that cannot be sent is logged with the group.
+	 *
+	 * @return void
+	 */
+	public function testAFailedNotificationIsLogged(): void {
+		$scope = $this->createMock(GroupScopeService::class);
+		$scope->method('dueUltimateParents')->willReturn([['id' => 'upe-1', 'responsibleOwner' => 'tax.director', 'entityName' => 'A B.V.']]);
+		$scope->method('assess')->willReturn(['cbcrInScope' => true, 'pillar2InScope' => false, 'previous' => ['cbcrInScope' => false]]);
+		$manager = $this->createMock(INotificationManager::class);
+		$manager->method('createNotification')->willThrowException(new RuntimeException('notifications off'));
+		$manager->expects($this->never())->method('notify');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('warning')->with(
+			'GroupScopeAssessmentJob: sending the scope notification failed',
+			['upeId' => 'upe-1', 'exception' => 'notifications off']
+		);
+
+		self::runJob(new GroupScopeAssessmentJob($this->createMock(ITimeFactory::class), $scope, $manager, $logger));
+	}//end testAFailedNotificationIsLogged()
 }//end class

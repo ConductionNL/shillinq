@@ -144,4 +144,30 @@ class InvoiceSendingControllerTest extends TestCase {
 
 		$this->assertSame([Http::STATUS_BAD_REQUEST, ['error' => 'A batch sends at most 200 invoices.']], [$response->getStatus(), $response->getData()]);
 	}//end testARefusedSelectionIsABadRequestWithTheReason()
+
+	public function testASendBatchWithoutTheBatchServiceIsNotFound(): void {
+		$controller = new InvoiceSendingController(
+			request: $this->createMock(IRequest::class),
+			sending: $this->sending,
+			context: $this->context,
+			logger: new NullLogger(),
+		);
+
+		$response = $controller->sendBatch(administrationId: 'adm-1', invoiceIds: ['inv-1']);
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Administration not found']], [$response->getStatus(), $response->getData()]);
+	}//end testASendBatchWithoutTheBatchServiceIsNotFound()
+
+	public function testASendBatchTheServiceMasksOrFailsOnAnswersWithoutTheDetail(): void {
+		$this->batches->method('queue')->willReturnOnConsecutiveCalls(
+			$this->throwException(new OutOfBoundsException('Administration not found')),
+			$this->throwException(new RuntimeException('database password wrong'))
+		);
+
+		$masked = $this->controller->sendBatch(administrationId: 'adm-1', invoiceIds: ['inv-1']);
+		$failed = $this->controller->sendBatch(administrationId: 'adm-1', invoiceIds: ['inv-1']);
+
+		$this->assertSame([Http::STATUS_NOT_FOUND, ['error' => 'Administration not found']], [$masked->getStatus(), $masked->getData()]);
+		$this->assertSame([Http::STATUS_INTERNAL_SERVER_ERROR, ['error' => 'The batch could not be queued.']], [$failed->getStatus(), $failed->getData()]);
+	}//end testASendBatchTheServiceMasksOrFailsOnAnswersWithoutTheDetail()
 }//end class

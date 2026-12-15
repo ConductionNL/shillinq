@@ -508,4 +508,211 @@ final class TimeIntakeServiceTest extends TestCase {
 		$this->svc()->ingest('adm-1', 'alice', $body);
 
 	}//end testUnresolvableRequestLevelRateCardIdIs422()
+
+	/**
+	 * Build the service over a store that delegates to the fake but can fail
+	 * chosen operations ('find:Schema', 'findAll:Schema') or return a
+	 * RateCard without an id ('noid:RateCard').
+	 *
+	 * @param array<int,string> $failOn Operations to break.
+	 *
+	 * @return TimeIntakeService
+	 */
+	private function svcFailing(array $failOn): TimeIntakeService {
+		$store = new class($this->fake, $failOn) {
+			/**
+			 * Active schema.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * Constructor.
+			 *
+			 * @param FakeIntakeObjectService $inner  The fake.
+			 * @param array<int,string>       $failOn Operations to break.
+			 */
+			public function __construct(private FakeIntakeObjectService $inner, private array $failOn) {
+			}
+
+			/**
+			 * Delegate the register.
+			 *
+			 * @param string $r Register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $r): self {
+				$this->inner->setRegister($r);
+				return $this;
+			}
+
+			/**
+			 * Delegate and remember the schema.
+			 *
+			 * @param string $s Schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $s): self {
+				$this->schema = $s;
+				$this->inner->setSchema($s);
+				return $this;
+			}
+
+			/**
+			 * Delegate or fail.
+			 *
+			 * @param array<string,mixed> $config Find configuration.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $config = []): array {
+				$this->maybeFail(op: 'findAll');
+				return $this->inner->findAll($config);
+			}
+
+			/**
+			 * Delegate or fail.
+			 *
+			 * @param string $id Object id.
+			 *
+			 * @return array<string,mixed>|null
+			 */
+			public function find(string $id): ?array {
+				$this->maybeFail(op: 'find');
+				return $this->inner->find($id);
+			}
+
+			/**
+			 * Delegate; an id-less answer when configured.
+			 *
+			 * @param array<string,mixed> $data Object body.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function saveObject(array $data): array {
+				if (in_array('noid:' . $this->schema, $this->failOn, true) === true) {
+					return ['description' => 'saved without id'];
+				}
+
+				return $this->inner->saveObject($data);
+			}
+
+			/**
+			 * Throw when the operation on the active schema is configured to fail.
+			 *
+			 * @param string $op The operation.
+			 *
+			 * @return void
+			 *
+			 * @throws \RuntimeException When configured to fail.
+			 */
+			private function maybeFail(string $op): void {
+				if (in_array($op . ':' . $this->schema, $this->failOn, true) === true) {
+					throw new \RuntimeException($op . ' broke');
+				}
+			}
+		};
+
+		return new TimeIntakeService(
+			$this->appConfig,
+			$this->logger,
+			$this->invoiceGenerationService,
+			objectService: new DuckObjectServiceAdapter($store),
+		);
+
+	}//end svcFailing()
+
+	/**
+	 * A replay names the stored invoice's number; when the invoice cannot be
+	 * read the number is empty but the replay still answers.
+	 *
+	 * @return void
+	 */
+	public function testReplayReadsTheInvoiceNumberWhenItCan(): void {
+		$this->fake->stored['BillableInvoice'] = [['id' => 'inv-1', 'invoiceNumber' => 'BIL-2026-0001']];
+		$body = $this->validBody();
+		$this->svc()->ingest('adm-1', 'alice', $body);
+
+		$replay = $this->svc()->ingest('adm-1', 'alice', $body);
+		self::assertTrue($replay['duplicated']);
+		self::assertSame('BIL-2026-0001', $replay['invoiceNumber']);
+
+		$broken = $this->svcFailing(['find:BillableInvoice'])->ingest('adm-1', 'alice', $body);
+		self::assertTrue($broken['duplicated']);
+		self::assertSame('inv-1', $broken['invoiceId']);
+		self::assertSame('', $broken['invoiceNumber']);
+
+	}//end testReplayReadsTheInvoiceNumberWhenItCan()
+
+	/**
+	 * A failing rate-card lookup is logged and a rate card is created instead.
+	 *
+	 * @return void
+	 */
+	public function testFailingRateCardLookupIsLoggedAndACardCreated(): void {
+		$this->logger->expects(self::once())->method('error')
+			->with('TimeIntakeService findAll(RateCard) failed: findAll broke');
+
+		$result = $this->svcFailing(['findAll:RateCard'])->ingest('adm-1', 'alice', $this->validBody());
+
+		self::assertFalse($result['duplicated']);
+		self::assertCount(1, $this->fake->stored['RateCard']);
+
+	}//end testFailingRateCardLookupIsLoggedAndACardCreated()
+
+	/**
+	 * A rate card saved without an id leaves the batch without a rate card: refused.
+	 *
+	 * @return void
+	 */
+	public function testRateCardSavedWithoutIdIsRefused(): void {
+		$this->expectException(RuntimeException::class);
+		$this->expectExceptionMessage('rateCardId could not be resolved for this batch.');
+
+		$this->svcFailing(['noid:RateCard'])->ingest('adm-1', 'alice', $this->validBody());
+
+	}//end testRateCardSavedWithoutIdIsRefused()
+
+	/**
+	 * An existing rate card at the first entry's rate is reused.
+	 *
+	 * @return void
+	 */
+	public function testExistingRateCardAtTheRateIsReused(): void {
+		$this->fake->stored['RateCard'] = [['id' => 'rc-150', 'administrationId' => 'adm-1', 'hourlyRate' => 150.0]];
+		$rateCardIds = [];
+		$this->invoiceGenerationService = $this->createMock(InvoiceGenerationService::class);
+		$this->invoiceGenerationService->method('draftInvoice')->willReturnCallback(
+			static function (\OCA\Shillinq\Request\InvoiceGenerationRequest $request) use (&$rateCardIds): array {
+				$rateCardIds[] = $request->rateCardId;
+				return ['id' => 'inv-1', 'invoiceNumber' => 'BIL-2026-0001'];
+			}
+		);
+
+		$this->svc()->ingest('adm-1', 'alice', $this->validBody());
+
+		self::assertCount(1, $this->fake->stored['RateCard']);
+		self::assertSame(['rc-150'], $rateCardIds);
+
+	}//end testExistingRateCardAtTheRateIsReused()
+
+	/**
+	 * A payload that is not valid UTF-8 still hashes (serialised instead of
+	 * JSON-encoded), so the batch is ingested.
+	 *
+	 * @return void
+	 */
+	public function testNonUtf8PayloadStillHashes(): void {
+		$body = $this->validBody();
+		$body['entries'][0]['externalId'] = "pl-time-\xB1";
+
+		$result = $this->svc()->ingest('adm-1', 'alice', $body);
+
+		self::assertFalse($result['duplicated']);
+		self::assertSame(64, strlen($this->fake->stored['TimeIntakeBatch'][0]['payloadHash']));
+
+	}//end testNonUtf8PayloadStillHashes()
 }//end class

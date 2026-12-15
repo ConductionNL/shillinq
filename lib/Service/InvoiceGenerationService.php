@@ -39,6 +39,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
+use OCA\Shillinq\Support\Cents;
 
 /**
  * Drafting, validation, and GL posting of BillableInvoice rows.
@@ -520,7 +521,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	public function calculateNetAmount(array $lineItems): int {
 		$total = 0;
 		foreach ($lineItems as $line) {
-			$total += (int)($line['costAmountCents'] ?? (int)round(((float)($line['costAmount'] ?? 0)) * 100));
+			$total += (int)($line['costAmountCents'] ?? Cents::of(amount: ($line['costAmount'] ?? 0)));
 		}
 
 		return $total;
@@ -807,7 +808,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 
 		// A daily rate is billed per hour at the day rate over the working day.
 		$hours = (float)$entry['hours'];
-		$rateCents = (int)round(((float)$answer['rate'] * 100));
+		$rateCents = Cents::of(amount: (float)$answer['rate']);
 		if ($hours > 0 && ($answer['unit'] ?? 'hourly') !== 'hourly') {
 			$rateCents = (int)round(((float)$answer['value'] * 100) / $hours);
 		}
@@ -1223,7 +1224,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 			return $value;
 		}
 
-		return (int)round((float)$value * 100);
+		return Cents::of(amount: $value);
 	}//end toCents()
 
 	/**

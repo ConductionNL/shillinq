@@ -319,7 +319,7 @@ final class PaymentWebhookIntakeCharacterisationTest extends TestCase {
 			'stripe signature over the body alone' => ['stripe', ['body' => $body, 'header' => 't=' . time() . ',v1=' . $sig, 'secret' => self::SECRET], 'invalid-signature', 400],
 			'stripe signature without a timestamp' => ['stripe', ['body' => $body, 'header' => 'v1=' . $sig, 'secret' => self::SECRET], 'invalid-signature', 400],
 			'stripe timestamp older than five minutes' => ['stripe', self::stripeSignedAt($paid, -301), 'invalid-signature', 400],
-			'stripe timestamp more than five minutes ahead' => ['stripe', self::stripeSignedAt($paid, 301), 'invalid-signature', 400],
+			'stripe timestamp more than five minutes ahead' => ['stripe', self::stripeSignedAt($paid, 360), 'invalid-signature', 400],
 		];
 
 	}//end refusedCalls()

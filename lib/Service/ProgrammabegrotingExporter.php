@@ -29,6 +29,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\Shillinq\Support\Cents;
+
 /**
  * Pure calculator producing iv3, EMU-saldo and JSON export shapes.
  *
@@ -61,8 +63,8 @@ class ProgrammabegrotingExporter {
 				$byCode[$code] = ['revenueCents' => 0, 'expensesCents' => 0];
 			}
 
-			$byCode[$code]['revenueCents'] += (int)round(((float)($taskField['revenue'] ?? 0)) * 100);
-			$byCode[$code]['expensesCents'] += (int)round(((float)($taskField['expenses'] ?? 0)) * 100);
+			$byCode[$code]['revenueCents'] += Cents::of(amount: ($taskField['revenue'] ?? 0));
+			$byCode[$code]['expensesCents'] += Cents::of(amount: ($taskField['expenses'] ?? 0));
 		}
 
 		ksort($byCode);
@@ -99,16 +101,16 @@ class ProgrammabegrotingExporter {
 		$revenueCents = 0;
 		$expensesCents = 0;
 		foreach ($taskFields as $taskField) {
-			$revenueCents += (int)round(((float)($taskField['revenue'] ?? 0)) * 100);
-			$expensesCents += (int)round(((float)($taskField['expenses'] ?? 0)) * 100);
+			$revenueCents += Cents::of(amount: ($taskField['revenue'] ?? 0));
+			$expensesCents += Cents::of(amount: ($taskField['expenses'] ?? 0));
 		}
 
 		$investmentCents = 0;
 		foreach ($investeringen as $investment) {
-			$investmentCents += (int)round(((float)($investment['gross'] ?? 0)) * 100);
+			$investmentCents += Cents::of(amount: ($investment['gross'] ?? 0));
 		}
 
-		$reserveCents = (int)round($reserveMovements * 100);
+		$reserveCents = Cents::of(amount: $reserveMovements);
 
 		// Nominal saldo, then add back capitalised investeringen and reserve
 		// mutations that are not EMU-relevant lasten.

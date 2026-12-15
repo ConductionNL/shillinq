@@ -527,4 +527,138 @@ final class BankRuleControllerTest extends TestCase {
 		$controller->suggestions();
 
 	}//end testSuggestionsRejectUnauthenticatedSession()
+	/**
+	 * Build a controller around an explicit object service and administration context.
+	 *
+	 * @param array<string,mixed>              $params        Request params.
+	 * @param ObjectServiceInterface           $objectService The object service.
+	 * @param AdministrationContextService     $admin         The administration context.
+	 * @param LoggerInterface                  $logger        The logger.
+	 *
+	 * @return BankRuleController
+	 */
+	private function makeWith(array $params, ObjectServiceInterface $objectService, AdministrationContextService $admin, LoggerInterface $logger): BankRuleController {
+		$request = $this->createMock(IRequest::class);
+		$request->method('getParam')->willReturnCallback(
+			static fn (string $key, $default = null) => ($params[$key] ?? $default)
+		);
+		$user = $this->createMock(IUser::class);
+		$user->method('getUID')->willReturn('alice');
+		$session = $this->createMock(IUserSession::class);
+		$session->method('getUser')->willReturn($user);
+
+		return new BankRuleController(
+			$request,
+			new BankRulePreviewService(),
+			new BankRuleSuggestionService($this->createMock(LoggerInterface::class)),
+			$admin,
+			$objectService,
+			$session,
+			$logger,
+		);
+
+	}//end makeWith()
+
+	/**
+	 * suggestAccount answers a 500 without the store's detail when the read fails.
+	 *
+	 * @return void
+	 */
+	public function testSuggestAccountReadFailureReturns500WithoutLeak(): void {
+		$fake = new class() {
+			/**
+			 * @param string $r Register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $r): self {
+				return $this;
+			}
+
+			/**
+			 * @param string $s Schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $s): self {
+				return $this;
+			}
+
+			/**
+			 * The line exists.
+			 *
+			 * @param string $id Id.
+			 *
+			 * @return array<string,mixed>
+			 */
+			public function find(string $id): array {
+				return ['id' => $id, 'amount' => 200.0, 'administrationId' => 'adm-1'];
+			}
+
+			/**
+			 * The rule read fails.
+			 *
+			 * @param array<string,mixed> $query Query.
+			 *
+			 * @return array<int,array<string,mixed>>
+			 */
+			public function findAll(array $query): array {
+				throw new \RuntimeException('SQLSTATE[HY000] gone away');
+			}
+		};
+		$objectService = new DuckObjectServiceAdapter($fake);
+		$admin = $this->createMock(AdministrationContextService::class);
+		$admin->method('buildContext')->willReturn(['activeAdministrationId' => 'adm-1']);
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects($this->once())->method('error')->with('BankRuleController.suggestAccount failed: SQLSTATE[HY000] gone away');
+
+		$response = $this->makeWith(['lineId' => 'bl-1'], $objectService, $admin, $logger)->suggestAccount();
+
+		self::assertSame(Http::STATUS_INTERNAL_SERVER_ERROR, $response->getStatus());
+		self::assertSame(['error' => 'suggest-account failed; see server log'], $response->getData());
+
+	}//end testSuggestAccountReadFailureReturns500WithoutLeak()
+
+	/**
+	 * suggestAccount requires a lineId.
+	 *
+	 * @return void
+	 */
+	public function testSuggestAccountRequiresALineId(): void {
+		$response = $this->make(['lineId' => '  '])->suggestAccount();
+
+		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertSame(['error' => 'lineId is required'], $response->getData());
+
+	}//end testSuggestAccountRequiresALineId()
+
+	/**
+	 * When the administration context cannot be built the 'default'
+	 * administration is used: its lines are found, other lines are not.
+	 *
+	 * @return void
+	 */
+	public function testAFailingContextFallsBackToTheDefaultAdministration(): void {
+		$fake = new FakeBankRuleObjectService(
+			[
+				'BankStatementLine' => [
+					['id' => 'bl-default', 'amount' => 200.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'administrationId' => 'default'],
+					['id' => 'bl-adm', 'amount' => 200.0, 'counterpartyIban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'],
+				],
+				'MatchingRule' => [
+					['id' => 'r1', 'ruleName' => 'Acme', 'priority' => 10, 'targetType' => 'gl-transaction', 'targetGlAccount' => '4000', 'lifecycleState' => 'active', 'administrationId' => 'default', 'predicates' => [['op' => 'counterparty-iban', 'iban' => 'NL91ABNA0417164300']]],
+				],
+			]
+		);
+		$admin = $this->createMock(AdministrationContextService::class);
+		$admin->method('buildContext')->willThrowException(new \RuntimeException('no session context'));
+
+		$found = $this->makeWith(['lineId' => 'bl-default'], new DuckObjectServiceAdapter($fake), $admin, $this->createMock(LoggerInterface::class))->suggestAccount();
+		$other = $this->makeWith(['lineId' => 'bl-adm'], new DuckObjectServiceAdapter($fake), $admin, $this->createMock(LoggerInterface::class))->suggestAccount();
+
+		self::assertSame(Http::STATUS_OK, $found->getStatus());
+		self::assertSame('4000', $found->getData()['suggestion']['targetGlAccount']);
+		self::assertSame(Http::STATUS_NOT_FOUND, $other->getStatus());
+
+	}//end testAFailingContextFallsBackToTheDefaultAdministration()
 }//end class

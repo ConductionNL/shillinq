@@ -18,8 +18,8 @@ const ROOT = path.resolve(__dirname, '../..')
 const read = (file) => JSON.parse(fs.readFileSync(path.join(ROOT, file), 'utf8'))
 const manifest = read('src/manifest.json')
 const einvoicing = read('src/manifest.d/add-shillinq-einvoicing-ubl-peppol.json')
-const nl = read('l10n/nl.json').translations
-const en = read('l10n/en.json').translations
+const nl = read('l10n/source/nl.json').translations
+const en = read('l10n/source/en.json').translations
 const registrySource = fs.readFileSync(path.join(ROOT, 'src/registry.js'), 'utf8')
 
 const pageOf = (doc, id) => doc.pages.find((p) => p.id === id)
@@ -59,7 +59,12 @@ describe('invoice pages on the 2.85 library', () => {
 		const action = config.headerActions.find((a) => a.id === primary.action)
 		expect(action).toMatchObject({ type: 'open-form', schema: 'arInvoice' })
 		const menu = config.headerButtons.find((b) => b.action === 'actions-menu')
-		expect(menu.items).toEqual(['new-down-payment-invoice', 'generate-invoices', 'new-invoice-batch', 'invoice-batches'])
+		expect(menu.items).toEqual([
+			'new-down-payment-invoice',
+			'generate-invoices',
+			'new-invoice-batch',
+			'invoice-batches',
+		])
 		expect(config.showAdd).toBe(false)
 	})
 

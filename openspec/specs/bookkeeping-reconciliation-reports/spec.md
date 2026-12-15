@@ -17,7 +17,6 @@ This specification defines the requirements for bookkeeping reconciliation repor
 
 ## Requirements
 
-@e2e exclude unbuilt UI: reconciliation reports pages not yet implemented
 
 ### REQ-REC-001: Bank reconciliation SHALL be declared as `BankReconciliation` + `ReconciliationMatch` + `ReconciliationReport` registers
 
@@ -345,7 +344,6 @@ once per reconciliation of the selected items, with those items and the
 reason, so that classifying a selection as timing, pending or adjustment is
 saved and the rest of each item is kept.
 
-@e2e exclude the grouping and the calls are asserted by tests/vitest/bankManualMatch.spec.js and the kept fields by ReconciliationResolutionServiceTest::testResolveKeepsTheMatchFields
 
 #### Scenario: A controller classifies three items as timing
 
@@ -389,7 +387,6 @@ chosen period, every linked relation of the administration with its invoiced
 sales, invoiced purchases, open receivable, open payable and net position, and
 SHALL export the list as CSV.
 
-@e2e exclude the CSV body is asserted by RelationBothSidesServiceTest::testTheControllerExportsTheYear and RelationControllerTest::testTheReportAndItsCsv; a browser download adds nothing
 
 #### Scenario: The controller exports the year
 

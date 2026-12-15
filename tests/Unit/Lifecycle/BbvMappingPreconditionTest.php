@@ -226,6 +226,21 @@ final class BbvMappingPreconditionTest extends TestCase {
 	}//end testPermissiveShortCircuits()
 
 	/**
+	 * A transaction without an id has no lines to read, so it is permitted
+	 * without a GLLine query.
+	 *
+	 * @return void
+	 */
+	public function testATransactionWithoutAnIdReadsNoLines(): void {
+		$rows = self::rows();
+		$rows['GLLine'][] = ['transactionId' => '', 'accountNumber' => '8000'];
+
+		self::assertTrue($this->guard($rows)->allLinesMappedForMunicipalAdmin(['administrationId' => 'GEM-1', 'postingDate' => '2026-02-01']));
+		self::assertSame(['Administration'], array_values(array_unique(array_column($this->queries, 0))));
+
+	}//end testATransactionWithoutAnIdReadsNoLines()
+
+	/**
 	 * A failing administration or line lookup bypasses the gate; a failing mapping lookup counts as unmapped.
 	 *
 	 * @return void

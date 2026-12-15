@@ -56,6 +56,8 @@ use RuntimeException;
 #[UsesClass(ObjectTransitionRunner::class)]
 #[UsesClass(RegisterLocation::class)]
 #[UsesClass(ObjectIdentifier::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Support\Cents::class)]
 final class OpenItemClearingControllerTest extends TestCase {
 
 	/**

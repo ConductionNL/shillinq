@@ -122,6 +122,19 @@ if (class_exists('Doctrine\\DBAL\\Types\\Types', false) === false) {
 	);
 }
 
+// OCP\DB\QueryBuilder\IExpressionBuilder's comparison constants reference
+// Doctrine\DBAL\Query\Expression\ExpressionBuilder, so mocking it (e.g. for
+// a query builder's expr()) needs the same constant-only stub; values mirror
+// doctrine/dbal.
+if (class_exists('Doctrine\\DBAL\\Query\\Expression\\ExpressionBuilder', false) === false) {
+	eval(
+		'namespace Doctrine\\DBAL\\Query\\Expression; '
+		. 'class ExpressionBuilder { '
+		. "const EQ = '='; const NEQ = '<>'; const LT = '<'; const LTE = '<='; "
+		. "const GT = '>'; const GTE = '>='; }"
+	);
+}
+
 // OCP\Http\Client\IClient extends Psr\Http\Client\ClientInterface (since NC30+).
 // PSR-18 is not in composer.json (the real NC ships it at system level), so
 // declare a minimal stub so the OCP interface can be reflected in unit tests.
@@ -240,3 +253,14 @@ if (class_exists('OC', false) === false) {
 // Unit tests run against the nextcloud/ocp stubs only (pure PHP, no full NC
 // environment). Integration tests that need the full Nextcloud bootstrap use
 // bootstrap.php / phpunit.xml instead.
+
+// The pass-through function shadows of the Service namespaces load before any
+// test file is collected: PHP binds an unqualified call to the function it
+// resolved first, so a service call that ran during collection (a data
+// provider) before a test file required the shadows would never see them.
+require_once __DIR__ . '/Unit/Service/Support/ServiceFunctionShadow.php';
+
+// Pass-through function shadows for app namespaces (tests/Unit/Shadow): PHP
+// caches how an unqualified call resolves the first time it runs, so they are
+// declared here, before any test file or data provider can run app code.
+require_once __DIR__ . '/Unit/Shadow/AppFunctionShadows.php';

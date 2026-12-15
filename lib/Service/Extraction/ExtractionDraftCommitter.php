@@ -65,7 +65,7 @@ class ExtractionDraftCommitter {
 	 *
 	 * @throws \Throwable Whatever the save throws; nothing is fed back then.
 	 *
-	 * @spec openspec/changes/mcp-action-tool-surface/tasks.md
+	 * @spec openspec/changes/archive/2026-12-07-mcp-action-tool-surface/tasks.md
 	 */
 	public function commit(string $schema, array $draft): array {
 		$record = $this->save(schema: $schema, draft: $draft);

@@ -17,7 +17,7 @@
 -->
 
 <template>
-	<NcDialog
+	<CnDialog
 		v-if="open"
 		:name="title"
 		size="normal"
@@ -61,20 +61,21 @@
 				{{ submitLabel || t('shillinq', 'Run') }}
 			</NcButton>
 		</template>
-	</NcDialog>
+	</CnDialog>
 </template>
 
 <script>
+import { CnDialog } from '@conduction/nextcloud-vue'
 import axios from '@nextcloud/axios'
 import { emit } from '@nextcloud/event-bus'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
-import { NcButton, NcDialog, NcTextField } from '@nextcloud/vue'
+import { NcButton, NcTextField } from '@nextcloud/vue'
 
 export default {
 	name: 'FiscalYearActionModal',
 
-	components: { NcButton, NcDialog, NcTextField },
+	components: { NcButton, CnDialog, NcTextField },
 
 	props: {
 		open: {
@@ -145,7 +146,12 @@ export default {
 		 */
 		canSubmit() {
 			const year = Number(this.fiscalYear)
-			return this.effectiveId !== '' && Number.isInteger(year) && year >= 2000 && year <= 2100
+			return (
+				this.effectiveId !== ''
+				&& Number.isInteger(year)
+				&& year >= 2000
+				&& year <= 2100
+			)
 		},
 
 		/**
@@ -155,14 +161,29 @@ export default {
 		 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-6.2
 		 */
 		doneText() {
-			const parts = [t('shillinq', 'Done for {year}.', { year: this.fiscalYear })]
-			const skipped = Array.isArray(this.done?.skipped) ? this.done.skipped : []
+			const parts = [
+				t('shillinq', 'Done for {year}.', { year: this.fiscalYear }),
+			]
+			const skipped = Array.isArray(this.done?.skipped)
+				? this.done.skipped
+				: []
 			if (skipped.length > 0) {
-				parts.push(t('shillinq', 'Left as they were (reconciled or locked): {list}.', { list: skipped.join(', ') }))
+				parts.push(
+					t(
+						'shillinq',
+						'Left as they were (reconciled or locked): {list}.',
+						{ list: skipped.join(', ') },
+					),
+				)
 			}
-			const notRead = this.done?.notRead && typeof this.done.notRead === 'object' ? Object.keys(this.done.notRead) : []
+			const notRead =
+				this.done?.notRead && typeof this.done.notRead === 'object'
+					? Object.keys(this.done.notRead)
+					: []
 			if (notRead.length > 0) {
-				parts.push(t('shillinq', 'Not read: {list}.', { list: notRead.join(', ') }))
+				parts.push(
+					t('shillinq', 'Not read: {list}.', { list: notRead.join(', ') }),
+				)
 			}
 			return parts.join(' ')
 		},
@@ -180,14 +201,24 @@ export default {
 			this.error = ''
 			this.submitting = true
 			try {
-				const url = generateUrl('/apps/shillinq' + this.endpoint.replace(':id', encodeURIComponent(this.effectiveId)))
-				const response = await axios.post(url, { fiscalYear: Number(this.fiscalYear) })
+				const url = generateUrl(
+					'/apps/shillinq'
+						+ this.endpoint.replace(
+							':id',
+							encodeURIComponent(this.effectiveId),
+						),
+				)
+				const response = await axios.post(url, {
+					fiscalYear: Number(this.fiscalYear),
+				})
 				this.done = response?.data ?? {}
 				if (this.refreshWidget !== '') {
 					emit('cn:widget:refresh', { widget: this.refreshWidget })
 				}
 			} catch (error) {
-				this.error = error?.response?.data?.error || t('shillinq', 'The action could not be completed.')
+				this.error =
+					error?.response?.data?.error
+					|| t('shillinq', 'The action could not be completed.')
 			} finally {
 				this.submitting = false
 			}

@@ -36,12 +36,24 @@ const shirt = {
 	unitPrice: 20,
 	taxRate: 21,
 	variants: [
-		{ sku: 'WS-S', name: 'Werkshirt S', unitPrice: 20, attributes: { Maat: 'S' } },
+		{
+			sku: 'WS-S',
+			name: 'Werkshirt S',
+			unitPrice: 20,
+			attributes: { Maat: 'S' },
+		},
 		{ sku: 'WS-XL', name: 'XL', unitPrice: 24.5, attributes: { Maat: 'XL' } },
 		{ sku: 'WS-M', name: 'M', unitPrice: null, attributes: { Maat: 'M' } },
 	],
 }
-const advice = { productId: 'p-advice', sku: '', name: 'Advice hour', unitPrice: 95, taxRate: 6, variants: [] }
+const advice = {
+	productId: 'p-advice',
+	sku: '',
+	name: 'Advice hour',
+	unitPrice: 95,
+	taxRate: 6,
+	variants: [],
+}
 
 /**
  * A fake modal with computeds as getters and methods bound.
@@ -63,7 +75,9 @@ function modal() {
 
 describe('invoiceQuickDraft — product and variant options', () => {
 	it('offers each named product by its id, with its code beside the name', () => {
-		const options = productOptions({ products: [shirt, advice, { productId: 'p-x' }, { name: 'No id' }, null] })
+		const options = productOptions({
+			products: [shirt, advice, { productId: 'p-x' }, { name: 'No id' }, null],
+		})
 
 		expect(options.map((o) => [o.value, o.display])).toEqual([
 			['p-shirt', 'Werkshirt (WS)'],
@@ -77,7 +91,7 @@ describe('invoiceQuickDraft — product and variant options', () => {
 		expect(productOptions({ products: 'none' })).toEqual([])
 	})
 
-	it('offers a product\'s variants by name with the code as value', () => {
+	it("offers a product's variants by name with the code as value", () => {
 		expect(variantOptions(shirt).map((o) => [o.value, o.display])).toEqual([
 			['WS-S', 'Werkshirt S'],
 			['WS-XL', 'XL'],
@@ -95,15 +109,26 @@ describe('invoiceQuickDraft — filling a line', () => {
 
 		applyProductToLine(line, shirt)
 
-		expect(line).toEqual({ description: 'Werkshirt', quantity: 1, unitPrice: 20, vatRate: 21, productId: 'p-shirt', sellersItemId: 'WS' })
+		expect(line).toEqual({
+			description: 'Werkshirt',
+			quantity: 1,
+			unitPrice: 20,
+			vatRate: 21,
+			productId: 'p-shirt',
+			sellersItemId: 'WS',
+		})
 	})
 
-	it('keeps the line\'s VAT rate when the product\'s is not one the line offers, and has no code without one', () => {
+	it("keeps the line's VAT rate when the product's is not one the line offers, and has no code without one", () => {
 		const line = { ...defaultDraftLine(), vatRate: 9 }
 
 		applyProductToLine(line, advice)
 
-		expect([line.vatRate, line.unitPrice, line.sellersItemId]).toEqual([9, 95, ''])
+		expect([line.vatRate, line.unitPrice, line.sellersItemId]).toEqual([
+			9,
+			95,
+			'',
+		])
 	})
 
 	it('fills a line from a variant: its code, its price and a name that says the variant', () => {
@@ -111,13 +136,21 @@ describe('invoiceQuickDraft — filling a line', () => {
 		applyProductToLine(line, shirt)
 
 		applyVariantToLine(line, shirt, shirt.variants[1])
-		expect([line.sellersItemId, line.unitPrice, line.description]).toEqual(['WS-XL', 24.5, 'Werkshirt, XL'])
+		expect([line.sellersItemId, line.unitPrice, line.description]).toEqual([
+			'WS-XL',
+			24.5,
+			'Werkshirt, XL',
+		])
 
 		applyVariantToLine(line, shirt, shirt.variants[0])
-		expect([line.sellersItemId, line.unitPrice, line.description]).toEqual(['WS-S', 20, 'Werkshirt S'])
+		expect([line.sellersItemId, line.unitPrice, line.description]).toEqual([
+			'WS-S',
+			20,
+			'Werkshirt S',
+		])
 	})
 
-	it('gives a variant without a price the product\'s price', () => {
+	it("gives a variant without a price the product's price", () => {
 		const line = { ...defaultDraftLine(), unitPrice: 99 }
 
 		applyVariantToLine(line, shirt, shirt.variants[2])
@@ -131,22 +164,49 @@ describe('invoiceQuickDraft — filling a line', () => {
 		applyVariantToLine(line, shirt, shirt.variants[1])
 
 		applyVariantToLine(line, shirt, null)
-		expect([line.sellersItemId, line.unitPrice, line.description]).toEqual(['WS', 20, 'Werkshirt'])
+		expect([line.sellersItemId, line.unitPrice, line.description]).toEqual([
+			'WS',
+			20,
+			'Werkshirt',
+		])
 
 		applyProductToLine(line, null)
-		expect([line.productId, line.sellersItemId, line.description, line.unitPrice]).toEqual(['', '', 'Werkshirt', 20])
+		expect([
+			line.productId,
+			line.sellersItemId,
+			line.description,
+			line.unitPrice,
+		]).toEqual(['', '', 'Werkshirt', 20])
 	})
 
 	it('sends the product and the item code of a picked line, and neither for a typed one', () => {
 		const picked = defaultDraftLine()
 		applyProductToLine(picked, shirt)
 		applyVariantToLine(picked, shirt, shirt.variants[1])
-		const typed = { description: 'Travel', quantity: 1, unitPrice: 30, vatRate: 21, productId: '', sellersItemId: '' }
+		const typed = {
+			description: 'Travel',
+			quantity: 1,
+			unitPrice: 30,
+			vatRate: 21,
+			productId: '',
+			sellersItemId: '',
+		}
 
-		const { lines } = buildQuickDraftRequest({ customerId: 'C-1', invoiceDate: '2026-11-30', lines: [picked, typed] })
+		const { lines } = buildQuickDraftRequest({
+			customerId: 'C-1',
+			invoiceDate: '2026-11-30',
+			lines: [picked, typed],
+		})
 
 		expect(lines).toEqual([
-			{ description: 'Werkshirt, XL', quantity: 1, unitPrice: 24.5, vatRate: 21, productId: 'p-shirt', sellersItemId: 'WS-XL' },
+			{
+				description: 'Werkshirt, XL',
+				quantity: 1,
+				unitPrice: 24.5,
+				vatRate: 21,
+				productId: 'p-shirt',
+				sellersItemId: 'WS-XL',
+			},
 			{ description: 'Travel', quantity: 1, unitPrice: 30, vatRate: 21 },
 		])
 	})
@@ -161,7 +221,9 @@ describe('InvoiceQuickDraftModal — product pickers', () => {
 		const vm = modal()
 		axios.get.mockResolvedValueOnce({ data: { products: [shirt] } })
 		await vm.fetchProducts()
-		expect(axios.get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/inventory/products')
+		expect(axios.get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/inventory/products',
+		)
 		expect(vm.productChoices.map((o) => o.value)).toEqual(['p-shirt'])
 
 		axios.get.mockRejectedValueOnce(new Error('down'))
@@ -175,7 +237,9 @@ describe('InvoiceQuickDraftModal — product pickers', () => {
 
 		InvoiceQuickDraftModal.watch.open.handler.call(vm, true)
 
-		await vi.waitFor(() => expect(vm.productChoices.map((o) => o.value)).toEqual(['p-advice']))
+		await vi.waitFor(() =>
+			expect(vm.productChoices.map((o) => o.value)).toEqual(['p-advice']),
+		)
 	})
 
 	it('picks a product and a variant onto a line and shows what was picked', () => {
@@ -183,16 +247,28 @@ describe('InvoiceQuickDraftModal — product pickers', () => {
 		vm.productChoices = productOptions({ products: [shirt, advice] })
 		const line = vm.form.lines[0]
 
-		expect([vm.productOptionFor(line), vm.variantChoicesFor(line), vm.variantOptionFor(line)]).toEqual([null, [], null])
+		expect([
+			vm.productOptionFor(line),
+			vm.variantChoicesFor(line),
+			vm.variantOptionFor(line),
+		]).toEqual([null, [], null])
 
 		vm.onProductSelected(line, vm.productChoices[0])
 		expect(vm.productOptionFor(line).value).toBe('p-shirt')
-		expect(vm.variantChoicesFor(line).map((o) => o.value)).toEqual(['WS-S', 'WS-XL', 'WS-M'])
+		expect(vm.variantChoicesFor(line).map((o) => o.value)).toEqual([
+			'WS-S',
+			'WS-XL',
+			'WS-M',
+		])
 		expect(vm.variantOptionFor(line)).toBe(null)
 
 		vm.onVariantSelected(line, vm.variantChoicesFor(line)[1])
 		expect(vm.variantOptionFor(line).value).toBe('WS-XL')
-		expect([line.description, line.unitPrice, line.sellersItemId]).toEqual(['Werkshirt, XL', 24.5, 'WS-XL'])
+		expect([line.description, line.unitPrice, line.sellersItemId]).toEqual([
+			'Werkshirt, XL',
+			24.5,
+			'WS-XL',
+		])
 
 		vm.onVariantSelected(line, null)
 		expect(line.sellersItemId).toBe('WS')

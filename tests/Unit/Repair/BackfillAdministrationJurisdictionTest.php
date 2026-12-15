@@ -81,6 +81,33 @@ final class BackfillAdministrationJurisdictionTest extends TestCase {
 	}//end testEmptyJurisdictionsBecomeDutchAndOthersAreKept()
 
 	/**
+	 * Rows the engine renders as entities are read through their serialised payload.
+	 *
+	 * @return void
+	 */
+	public function testEntityRowsAreReadThroughTheirPayload(): void {
+		$store = new InMemoryObjectServiceStub(
+			[
+				'Administration' => [
+					['id' => 'a-1', 'name' => 'Zonder jurisdictie'],
+					['id' => 'a-2', 'name' => 'Belgisch', 'jurisdiction' => 'BE'],
+				],
+			],
+			findAllRendersEntities: true
+		);
+		$settings = $this->createMock(RegisterLocation::class);
+		$settings->method('getRegisterSlug')->willReturn('shillinq');
+		$step = new BackfillAdministrationJurisdiction($store, $settings, $this->createMock(LoggerInterface::class));
+		$output = $this->createMock(IOutput::class);
+		$output->expects($this->once())->method('info')->with('Shillinq: 1 administration(s) given jurisdiction NL.');
+
+		$step->run($output);
+
+		$this->assertSame('NL', $store->find(id: 'a-1', options: new ObjectFindOptions(schema: 'Administration'))->getObject()['jurisdiction']);
+		$this->assertSame('BE', $store->find(id: 'a-2', options: new ObjectFindOptions(schema: 'Administration'))->getObject()['jurisdiction']);
+	}//end testEntityRowsAreReadThroughTheirPayload()
+
+	/**
 	 * A failing store is reported as a warning, not thrown.
 	 *
 	 * @return void

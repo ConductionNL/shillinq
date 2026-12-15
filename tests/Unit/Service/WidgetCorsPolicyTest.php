@@ -45,6 +45,7 @@ use Psr\Log\LoggerInterface;
 #[CoversClass(WidgetCorsPolicy::class)]
 #[CoversClass(WidgetAuthService::class)]
 #[UsesClass(RegisterLocation::class)]
+#[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class WidgetCorsPolicyTest extends TestCase {
 
 	/**

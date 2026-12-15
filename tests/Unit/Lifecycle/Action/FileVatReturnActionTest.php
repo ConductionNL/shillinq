@@ -103,7 +103,7 @@ final class FileVatReturnActionTest extends TestCase {
 		$builder = $this->createMock(VatReturnXbrlBuilder::class);
 		$builder->expects($this->never())->method('instanceFor');
 
-		$this->expectException(RuntimeException::class);
+		$this->expectException(\OCA\Shillinq\Lifecycle\FilingNotConfiguredException::class);
 		$this->expectExceptionMessage(HandToDigipoortAction::NOT_CONFIGURED);
 
 		(new FileVatReturnAction($this->adapter(true), $builder, $this->transitions()))->execute(

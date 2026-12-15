@@ -36,6 +36,7 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * write cannot be made.
  *
  * @covers \OCA\Shillinq\Lifecycle\StockMoveOffsetCreator
+ * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class StockMoveOffsetCreatorTest extends TestCase {
 

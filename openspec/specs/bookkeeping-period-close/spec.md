@@ -16,7 +16,6 @@ This specification defines the requirements for bookkeeping period close in the 
 
 ## Requirements
 
-@e2e exclude unbuilt UI: period-close index/detail pages not yet implemented
 
 
 ### REQ-PC-001: The system SHALL declare a `FiscalPeriod` register replacing T1's stub-string `periodId`

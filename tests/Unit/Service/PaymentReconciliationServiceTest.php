@@ -996,4 +996,240 @@ final class PaymentReconciliationServiceTest extends TestCase {
 		self::assertCount(1, $saved);
 		self::assertSame(['failed', 'mollie', 'Payment failed at gateway.'], [$saved[0]['object']['state'], $saved[0]['object']['paymentGateway'], $saved[0]['object']['failureReason']]);
 	}//end testPollPendingSkipsRecordsWithoutIntentOrOutcome()
+	/**
+	 * A captured invoice request without an invoiceReference settles nothing
+	 * and lands in captured_unapplied.
+	 *
+	 * @return void
+	 */
+	public function testCaptureWithoutInvoiceReferenceIsUnapplied(): void {
+		$saved = [];
+		$stub = $this->buildObjectServiceStub(
+			[
+				'PaymentRequest' => [['paymentIntentId' => 'tr_noref', 'state' => 'pending']],
+				'ARInvoice' => [['id' => 'inv-1', 'state' => 'issued']],
+			],
+			$saved
+		);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturn($stub);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$logger = $this->createMock(LoggerInterface::class);
+		$logger->expects(self::once())
+			->method('warning')
+			->with('Shillinq: captured PaymentRequest has no invoiceReference; routing to captured_unapplied');
+		$service = new PaymentReconciliationService(
+			container: $container,
+			appConfig: $appConfig,
+			logger: $logger,
+			objectService: new DuckObjectServiceAdapter(inner: $stub),
+		);
+
+		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_noref', 'outcome' => 'captured']);
+
+		self::assertSame(PaymentReconciliationService::RESULT_UNAPPLIED, $out['result']);
+		self::assertSame([], $this->savedIn($saved, 'ARInvoice'));
+		self::assertSame('captured_unapplied', $this->savedIn($saved, 'PaymentRequest')[0]['state']);
+	}//end testCaptureWithoutInvoiceReferenceIsUnapplied()
+
+	/**
+	 * An object request without a requestType, or without a positive amount,
+	 * books nothing and is left unapplied with the reason.
+	 *
+	 * @return void
+	 */
+	public function testObjectRequestWithoutTypeOrAmountDoesNotBook(): void {
+		$cases = [
+			'no type' => [
+				['requestType' => ''],
+				'This payment request stands on an object but names no requestType, so no revenue account can be resolved.',
+			],
+			'no amount' => [
+				['amount' => 0],
+				'This payment request carries no amount above zero, so there is nothing to book.',
+			],
+		];
+
+		foreach ($cases as $name => [$overrides, $reason]) {
+			$saved = [];
+			$stub = $this->buildObjectServiceStub(['PaymentRequest' => [array_merge($this->objectRequest('dwangsom'), $overrides)]], $saved);
+			$service = $this->makeServiceWithAccounts($stub, ['dwangsom' => '8400', 'clearing' => '1100']);
+
+			$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured']);
+
+			self::assertSame(PaymentReconciliationService::RESULT_UNAPPLIED, $out['result'], $name);
+			self::assertSame([], $this->savedIn($saved, 'JournalEntry'), $name);
+			$request = $this->savedIn($saved, 'PaymentRequest')[0];
+			self::assertSame('captured_unapplied', $request['state'], $name);
+			self::assertSame($reason, $request['failureReason'], $name);
+		}
+	}//end testObjectRequestWithoutTypeOrAmountDoesNotBook()
+
+	/**
+	 * A receipt journal that comes back without an id is never posted, and the
+	 * capture is left unapplied.
+	 *
+	 * @return void
+	 */
+	public function testAJournalSavedWithoutIdIsNotPosted(): void {
+		$saved = [];
+		$inner = $this->buildObjectServiceStub(['PaymentRequest' => [$this->objectRequest('dwangsom')]], $saved);
+		$stub = new class($inner) {
+			/**
+			 * The selected schema.
+			 *
+			 * @var string
+			 */
+			private string $schema = '';
+
+			/**
+			 * @param object $inner The stub every call is delegated to.
+			 */
+			public function __construct(private object $inner) {
+			}
+
+			/**
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				$this->inner->setRegister($register);
+				return $this;
+			}
+
+			/**
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				$this->schema = $schema;
+				$this->inner->setSchema($schema);
+				return $this;
+			}
+
+			/**
+			 * @param array<string, mixed> $params Query params.
+			 * @param bool                 $_rbac  Whether OpenRegister RBAC applies.
+			 *
+			 * @return array<int, array<string, mixed>>
+			 */
+			public function findAll(array $params = [], bool $_rbac = true): array {
+				return $this->inner->findAll($params, $_rbac);
+			}
+
+			/**
+			 * Saves through the inner stub, dropping the id of a JournalEntry.
+			 *
+			 * @param array<string, mixed> $object  Object to persist.
+			 * @param ObjectSaveOptions    $options Save options.
+			 * @param bool                 $_rbac   Whether OpenRegister RBAC applies.
+			 * @param bool                 $_multitenancy Whether the organisation scope applies.
+			 *
+			 * @return array<string, mixed>
+			 */
+			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
+				$result = $this->inner->saveObject($object, $options, $_rbac, $_multitenancy);
+				if ($this->schema === 'JournalEntry') {
+					unset($result['id']);
+				}
+
+				return $result;
+			}
+		};
+		$transitions = $this->createMock(ObjectTransitionRunner::class);
+		$transitions->expects(self::never())->method('run');
+		$service = $this->makeServiceWithAccounts($stub, ['dwangsom' => '8400', 'clearing' => '1100'], $transitions);
+
+		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured']);
+
+		self::assertSame(PaymentReconciliationService::RESULT_UNAPPLIED, $out['result']);
+		$request = $this->savedIn($saved, 'PaymentRequest')[0];
+		self::assertSame('captured_unapplied', $request['state']);
+		self::assertSame('The receipt could not be posted: the journal entry was saved without an id.', $request['failureReason']);
+	}//end testAJournalSavedWithoutIdIsNotPosted()
+
+	/**
+	 * The confirmation of an object request whose subject carries no id names
+	 * the request type and the subject type only.
+	 *
+	 * @return void
+	 */
+	public function testObjectConfirmationWithoutSubjectId(): void {
+		$saved = [];
+		$request = $this->objectRequest('dwangsom');
+		$request['subject'] = ['type' => 'case'];
+		$stub = $this->buildObjectServiceStub(['PaymentRequest' => [$request]], $saved);
+		$service = $this->makeServiceWithAccounts($stub, ['dwangsom' => '8400', 'clearing' => '1100']);
+
+		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_obj', 'outcome' => 'captured', 'settlementReference' => 'st_9']);
+
+		self::assertSame(PaymentReconciliationService::RESULT_APPLIED, $out['result']);
+		self::assertSame(
+			'dwangsom on a case paid on ' . gmdate('Y-m-d') . ', reference st_9.',
+			$this->savedIn($saved, 'PaymentRequest')[0]['confirmationSummary']
+		);
+	}//end testObjectConfirmationWithoutSubjectId()
+
+	/**
+	 * A settlement FX rate on the request is handed to the realised-FX posting
+	 * with the capture day.
+	 *
+	 * @return void
+	 */
+	public function testSettlementFxRateIsPassedToRealisedFxPosting(): void {
+		$saved = [];
+		$stub = $this->buildObjectServiceStub(
+			[
+				'PaymentRequest' => [['paymentIntentId' => 'tr_fx', 'state' => 'pending', 'invoiceReference' => 'inv-1', 'settlementFxRate' => 1.0825]],
+				'ARInvoice' => [['id' => 'inv-1', 'state' => 'issued', 'currency' => 'USD']],
+			],
+			$saved
+		);
+		$fx = $this->createMock(\OCA\Shillinq\Service\Treasury\RealisedFxSettlementService::class);
+		$fx->expects(self::once())
+			->method('postRealisedFxOnSettlement')
+			->with(
+				self::callback(static fn (array $invoice): bool => ($invoice['id'] ?? null) === 'inv-1'),
+				1.0825,
+				gmdate('Y-m-d'),
+			);
+		$container = $this->createMock(ContainerInterface::class);
+		$container->method('get')->willReturnCallback(
+			static fn (string $id): object => ($id === 'OCA\Shillinq\Service\Treasury\RealisedFxSettlementService' ? $fx : $stub)
+		);
+		$appConfig = $this->createMock(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturn('shillinq');
+		$service = new PaymentReconciliationService(
+			container: $container,
+			appConfig: $appConfig,
+			logger: $this->createMock(LoggerInterface::class),
+			objectService: new DuckObjectServiceAdapter(inner: $stub),
+		);
+
+		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_fx', 'outcome' => 'captured']);
+
+		self::assertSame(PaymentReconciliationService::RESULT_APPLIED, $out['result']);
+	}//end testSettlementFxRateIsPassedToRealisedFxPosting()
+
+	/**
+	 * A row that is neither an array nor serialisable reads as an empty record.
+	 *
+	 * @return void
+	 */
+	public function testAScalarRowReadsAsAnEmptyRecord(): void {
+		$saved = [];
+		$stub = $this->buildObjectServiceStub(['DepositPayment' => ['not-a-record']], $saved);
+		$service = $this->makeService($stub);
+
+		$out = $service->reconcile('mollie', ['paymentIntentId' => 'tr_x', 'outcome' => 'failed', 'failureReason' => 'declined']);
+
+		self::assertSame('DepositPayment', $out['schema']);
+		$deposit = $this->savedIn($saved, 'DepositPayment')[0];
+		self::assertSame('failed', $deposit['state']);
+		self::assertSame('mollie', $deposit['paymentGateway']);
+		self::assertArrayNotHasKey('paymentIntentId', $deposit);
+	}//end testAScalarRowReadsAsAnEmptyRecord()
 }//end class

@@ -127,6 +127,7 @@ final class PendingApprovalOrderStore {
  * The repair step moves only pending-approval orders, once.
  *
  * @covers \OCA\Shillinq\Repair\ResetPendingApprovalPurchaseOrders
+ * @uses \OCA\Shillinq\Util\ObjectIdentifier
  */
 final class ResetPendingApprovalPurchaseOrdersTest extends TestCase {
 
@@ -192,6 +193,23 @@ final class ResetPendingApprovalPurchaseOrdersTest extends TestCase {
 
 		self::assertSame(['statusCode' => 'approved'], $store->saved[0]['object']);
 	}//end testASetStatusCodeIsKept()
+
+	/**
+	 * A pending order the store returns without an id cannot be written back, so it is skipped.
+	 *
+	 * @return void
+	 */
+	public function testAnOrderWithoutAnIdIsSkipped(): void {
+		$store       = new PendingApprovalOrderStore();
+		$store->rows = ['po-anon' => ['id' => '', 'poNumber' => 'PO-2026-009', 'lifecycleState' => 'pending_approval']];
+		$output      = $this->createMock(IOutput::class);
+		$output->expects(self::once())->method('info')
+			->with('Shillinq: 0 purchase order(s) waiting on the old approval chain moved to draft.');
+
+		$this->step(store: $store)->run(output: $output);
+
+		self::assertSame([], $store->saved);
+	}//end testAnOrderWithoutAnIdIsSkipped()
 
 	/**
 	 * A failing read warns instead of blocking the upgrade, and saves nothing.

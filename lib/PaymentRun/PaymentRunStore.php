@@ -77,7 +77,7 @@ class PaymentRunStore {
 			return null;
 		}
 
-		$run = ObjectIdentifier::findScoped(scoped: $this->scoped(), id: $id);
+		$run = ObjectIdentifier::findScopedOrNull(scoped: $this->scoped(), id: $id);
 		if ($run === null) {
 			return null;
 		}

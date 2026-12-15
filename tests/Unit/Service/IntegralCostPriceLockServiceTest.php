@@ -131,4 +131,14 @@ final class IntegralCostPriceLockServiceTest extends TestCase {
 
 	}//end testShouldLockFiresAtYearEndPlus3Months()
 
+	/**
+	 * A malformed fiscal year or an unparseable today never triggers the lock.
+	 */
+	public function testShouldLockRefusesMalformedInput(): void {
+		self::assertFalse($this->svc->shouldLock('25', '2030-01-01'));
+		self::assertFalse($this->svc->shouldLock('FY2025', '2030-01-01'));
+		self::assertFalse($this->svc->shouldLock('2025', 'not a date'));
+
+	}//end testShouldLockRefusesMalformedInput()
+
 }//end class

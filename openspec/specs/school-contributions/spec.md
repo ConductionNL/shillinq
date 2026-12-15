@@ -40,21 +40,18 @@ array in and out.
 - GIVEN a charge of 60 euro and one recipient carrying `amount: 30`
 - WHEN the raise runs
 - THEN that recipient's invoice and request carry 30 euro
-- @e2e exclude pure payload arithmetic; covered by `ContributionInvoiceBuilderTest::testRecipientAmountOverridesTheCharge`
 
 #### Scenario: One failing recipient does not stop the batch
 
 - GIVEN three recipients of which the second names a `customerMasterId` that does not exist
 - WHEN the raise runs
 - THEN the first and third are raised and the second is reported `failed` with a reason naming the missing customer
-- @e2e exclude failure isolation inside one call; covered by `ContributionRaiseServiceTest::testOneFailingRecipientDoesNotStopTheOthers`
 
 #### Scenario: A malformed call is refused whole
 
 - GIVEN a call whose chargeable has no `id`, or with 201 recipients, or an amount of zero
 - WHEN the raise runs
 - THEN nothing is written and the endpoint answers 400 naming the problem
-- @e2e exclude input validation; covered by `ContributionRaiseServiceTest::testRefusesAMalformedCall` and `ContributionControllerTest`
 
 ### Requirement: Only a user with the payment.request action raises (REQ-SCON-002)
 
@@ -68,7 +65,6 @@ when it refuses.
 - GIVEN a user whose groups are not mapped to `payment.request`
 - WHEN that user calls the raise
 - THEN the endpoint answers 403 and no invoice or request exists
-- @e2e exclude authorization guard; covered by `ContributionControllerTest::testRefusesACallerWithoutThePaymentRequestAction`
 
 ### Requirement: The raise is idempotent per chargeable and child (REQ-SCON-003)
 
@@ -86,14 +82,12 @@ beneficiary SHALL use its debtor's `CustomerMaster` as the beneficiary.
 - GIVEN a raise that already billed the guardian of child A for a `FeeItem`
 - WHEN the same call is sent again
 - THEN no new invoice or request is written for child A and the result says `skipped`, `already-raised`, with the existing request id
-- @e2e exclude idempotency invariant; covered by `ContributionRaiseServiceTest::testSkipsARecipientWhoseChildIsAlreadyBilled`
 
 #### Scenario: Two children on one fee item are both pending
 
 - GIVEN a pending contribution request for child A on a `FeeItem`
 - WHEN a pending request for child B on the same `FeeItem` is validated
 - THEN the validator accepts it, and a second pending request for child A is refused naming the first
-- @e2e exclude validator invariant; covered by `ObjectPaymentRequestValidatorTest::testTheBeneficiaryJoinsTheUniquenessKey`
 
 ### Requirement: The payment request references the chargeable in the owning app (REQ-SCON-004)
 
@@ -112,14 +106,12 @@ first 200, with `beneficiary`, `invoiceReference`, `voluntary`, `settledAt` and
 - GIVEN 250 contribution requests raised on one `FeeItem`
 - WHEN learniq lists the leaf on that `FeeItem`
 - THEN it receives all 250, each with its beneficiary, its state and its `settledAt`
-- @e2e exclude leaf read over OpenRegister; covered by `PaymentRequestLeafProviderTest::testListReadsEveryPageOfRequests`
 
 #### Scenario: The reference names the owning app
 
 - GIVEN a raise for portaliq's `activityOffer`
 - WHEN the request is written
 - THEN `subject` reads `{app: portaliq, type: activity-offer, register: portaliq, schema: activityOffer, id}` and the invoice's `contribution.chargeable` reads the same
-- @e2e exclude payload shape; covered by `ContributionInvoiceBuilderTest::testTheRequestReferencesTheChargeableAndTheChild`
 
 ### Requirement: The debtor resolves to a customer the portal can scope (REQ-SCON-005)
 
@@ -138,14 +130,12 @@ bill, with `portalLinked: false`.
 - GIVEN a recipient with a `portalSubjectRef`, a name and an email, no claim on the account and no customer with that email
 - WHEN the raise runs
 - THEN one `CustomerMaster` is created with that name and email, the invoice's `customerId` is its id, and the claim event is dispatched for the account
-- @e2e exclude cross-app claim dispatch; covered by `ContributionDebtorResolverTest::testCreatesACustomerAndLinksThePortalAccount`
 
 #### Scenario: A guardian billed before is found again
 
 - GIVEN a customer with that email already exists in the administration
 - WHEN the raise runs for a recipient with that email
 - THEN no second customer is created and the existing one is billed
-- @e2e exclude lookup order; covered by `ContributionDebtorResolverTest::testFindsTheCustomerByEmailBeforeCreatingOne`
 
 ### Requirement: An invoice-backed payment request settles its invoice (REQ-SCON-006)
 
@@ -162,7 +152,6 @@ from `lifecycleState` (falling back to `state`) and SHALL write
 - GIVEN an issued contribution invoice and its pending object request with `invoiceReference`
 - WHEN the signed webhook reports the payment captured
 - THEN the invoice's `lifecycleState` is `paid`, the request is `captured`, and no `GLTransaction` is posted by the object branch
-- @e2e exclude webhook and ledger posting; covered by `PaymentReconciliationServiceTest::testAnInvoiceBackedObjectRequestSettlesItsInvoiceAndBooksNoReceipt`
 
 ### Requirement: A voluntary contribution says so on the invoice (REQ-SCON-007)
 
@@ -177,7 +166,6 @@ language (Dutch by default). A compulsory charge SHALL carry neither.
 - GIVEN a voluntary charge raised in Dutch
 - WHEN the invoice is built
 - THEN `invoiceNote` reads "Deze bijdrage is vrijwillig. Uw kind doet mee, of u nu betaalt of niet." and the line ends with "(vrijwillig)"
-- @e2e exclude invoice text; covered by `ContributionInvoiceBuilderTest::testAVoluntaryChargeIsMarkedOnTheInvoice`
 
 ### Requirement: A voluntary contribution is never dunned beyond one reminder (REQ-SCON-008)
 
@@ -200,7 +188,6 @@ every other invoice SHALL be dunned as before.
 - GIVEN a voluntary contribution invoice
 - WHEN an operator asks for the incasso transfer
 - THEN the service refuses and no dossier is sent
-- @e2e exclude refusal path; covered by `DunningRunServiceTest::testAVoluntaryContributionIsNeverHandedToACollectionAgency`
 
 ### Requirement: Shillinq signals the moment a request is settled (REQ-SCON-009)
 
@@ -218,14 +205,12 @@ SHALL NOT call the owning app.
 - GIVEN a pending contribution request without `settledAt`
 - WHEN the webhook reports it captured, and then reports it captured again
 - THEN the first save carries `settledAt` and `settledVia = provider`, and the replay saves nothing
-- @e2e exclude event edge over OpenRegister; covered by `PaymentReconciliationServiceTest::testACaptureStampsTheSettledEdgeOnce`
 
 #### Scenario: Cash at the school desk settles it too
 
 - GIVEN a pending contribution request of 60 euro
 - WHEN an administrator records 60 euro cash against it
 - THEN the saved request carries `settledAt` and `settledVia = cash`
-- @e2e exclude settlement endpoint; covered by `PaymentSettlementServiceTest::testStampSettledMarksTheFirstPaidReport` and `PaymentRequestActionControllerTest::testSettleStampsTheSettledEdge`
 
 ### Requirement: A guardian sees and pays the contribution from the portal (REQ-SCON-010)
 
@@ -242,14 +227,12 @@ contribution reference onto it so the settled signal still names the owning app.
 - GIVEN an issued contribution invoice whose customer is the parent's `customerMasterId` claim
 - WHEN the parent activates pay in the portal
 - THEN a checkout URL is returned for exactly the invoice amount through the raised pending request
-- @e2e exclude needs a live provider round trip; covered by `PortalPaymentSessionServiceTest::testAParentPaysAnIssuedContributionInvoice`
 
 #### Scenario: A retry after a failed payment keeps the reference
 
 - GIVEN a contribution invoice whose only request failed
 - WHEN the parent activates pay again
 - THEN the new request carries `subjectKind = object`, the chargeable as `subject`, the beneficiary and `requestType = contribution`
-- @e2e exclude mint path; covered by `PortalPaymentSessionServiceTest::testAFreshRequestForAContributionKeepsItsReference`
 
 ### Requirement: The voluntary reminder has its own template in English and Dutch (REQ-SCON-011)
 
@@ -300,7 +283,6 @@ SHALL keep the stage template as before.
 - GIVEN a voluntary contribution invoice
 - WHEN `executeStage()` is called with `templateId = tpl-dunning-stage1-nl` and a rendered body that names an IBAN
 - THEN the saved run carries the voluntary template id and its own body
-- @e2e exclude operator dunning endpoint; covered by `DunningRunServiceTest::testExecuteStageAlwaysUsesTheVoluntaryTemplate`
 
 ### Requirement: A guardian can say they will not pay a voluntary contribution (REQ-SCON-013)
 
@@ -322,21 +304,18 @@ The customer manifest SHALL NOT carry the action.
 - GIVEN an overdue voluntary contribution owned by the guardian's customer and one pending payment request on it
 - WHEN the guardian chooses "I will not pay"
 - THEN the invoice is `declined` with `contribution.declinedAt` set, the request is `voided`, and the answer is 200 `declined`
-- @e2e exclude server-to-server receiver; covered by `ContributionDeclineServiceTest::testAGuardianDeclinesTheirOwnVoluntaryContribution`
 
 #### Scenario: A compulsory, foreign or paid invoice cannot be declined
 
 - GIVEN a compulsory contribution, another guardian's voluntary contribution, and a paid voluntary contribution
 - WHEN the guardian asks to decline each
 - THEN each answer is the same 403 and nothing is saved
-- @e2e exclude server-to-server receiver; covered by `ContributionDeclineServiceTest::testEverythingButAnOpenOwnVoluntaryContributionIsForbidden`
 
 #### Scenario: The receiver refuses a request without a verified parent assertion
 
 - GIVEN no assertion, and separately a supplier assertion
 - WHEN the decline endpoint is called
 - THEN the first answer is 401 and the second 403, before any read
-- @e2e exclude server-to-server receiver; covered by `PortalContributionDeclineControllerTest::testTheReceiverGatesTheAssertionAndTheAudience`
 
 ### Requirement: A declined contribution is closed (REQ-SCON-014)
 
@@ -359,7 +338,6 @@ declined invoice SHALL NOT count as overdue. `tickInvoice()` SHALL run nothing f
 - GIVEN a voluntary and a compulsory contribution invoice
 - WHEN the `decline` transition asks the guard
 - THEN the guard admits the first and refuses the second
-- @e2e exclude lifecycle guard; covered by `VoluntaryDeclineGuardTest::testOnlyAVoluntaryContributionMayBeDeclined`
 
 ### Requirement: A charge may carry a VAT rate (REQ-SCON-015)
 
@@ -385,4 +363,3 @@ The raise call SHALL accept an optional `vatRate`, a percentage from 0 to 100. W
 - GIVEN a raise call with `vatRate` 101
 - WHEN the raise runs
 - THEN nothing is written and the call is refused naming the vatRate
-- @e2e exclude input validation; covered by `ContributionInvoiceBuilderTest::testAMalformedRateIsRefused`

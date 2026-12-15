@@ -83,6 +83,78 @@ class RecurringInvoiceSendingTest extends TestCase {
 	}//end testAFailedSendKeepsTheInvoiceAndAdvancesTheProfile()
 
 	/**
+	 * A store that answers saveObject() with an entity rather than an array:
+	 * the generator keeps its own payload, and the send falls back to the
+	 * invoice number as reference.
+	 *
+	 * @return void
+	 */
+	public function testANonArraySaveFallsBackToThePayloadAndItsNumber(): void {
+		$store = new class {
+			/**
+			 * @param string $register Register.
+			 *
+			 * @return self
+			 */
+			public function setRegister(string $register): self {
+				return $this;
+			}
+
+			/**
+			 * @param string $schema Schema.
+			 *
+			 * @return self
+			 */
+			public function setSchema(string $schema): self {
+				return $this;
+			}
+
+			/**
+			 * @param array<string,mixed> $args Query.
+			 *
+			 * @return array<int,mixed>
+			 */
+			public function findAll(array $args = []): array {
+				return [];
+			}
+
+			/**
+			 * @param array<string,mixed> $data Body.
+			 *
+			 * @return \stdClass
+			 */
+			public function saveObject(array $data): \stdClass {
+				return new \stdClass();
+			}
+		};
+		$container = $this->createStub(ContainerInterface::class);
+		$container->method('get')->willReturn($store);
+		$appConfig = $this->createStub(IAppConfig::class);
+		$appConfig->method('getValueString')->willReturnCallback(static fn (string $app, string $key, string $default = ''): string => $default);
+		$generator = new RecurringInvoiceGenerator(
+			container: $container,
+			appConfig: $appConfig,
+			logger: $this->createStub(LoggerInterface::class),
+			sending: $this->sending
+		);
+
+		$expectedRef = '';
+		$this->sending->expects($this->once())->method('sendUnattended')
+			->with('adm-1', $this->callback(static function (string $id) use (&$expectedRef): bool {
+				$expectedRef = $id;
+				return true;
+			}), 'email')
+			->willReturn(['status' => 'sent', 'sending' => [], 'error' => '']);
+
+		$result = $generator->generateForProfile(self::profile(['issueMode' => 'auto-issue']));
+
+		$this->assertArrayNotHasKey('id', $result['invoice']);
+		$this->assertSame('prof-1', $result['invoice']['recurringProfileId']);
+		$this->assertSame((string)($result['invoice']['invoiceNumber'] ?? ''), $expectedRef);
+		$this->assertSame('prof-1', $result['profile']['id']);
+	}//end testANonArraySaveFallsBackToThePayloadAndItsNumber()
+
+	/**
 	 * The generator over the in-memory store, with the send double.
 	 *
 	 * @return RecurringInvoiceGenerator

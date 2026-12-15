@@ -42,7 +42,7 @@ use Psr\Log\LoggerInterface;
  *
  * @covers \OCA\Shillinq\Listener\BookingLifecycleTransitionListener
  * @uses   \OCA\Shillinq\Listener\BookingTimelineFields
- * @uses   \OCA\Shillinq\Service\Pipelinq\TimelineEventDto
+ * @uses   \OCA\Shillinq\Kernel\Model\TimelineEventDto
  */
 final class BookingLifecycleTransitionListenerFailSoftTest extends TestCase {
 	/**

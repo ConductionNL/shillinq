@@ -25,6 +25,8 @@ use PHPUnit\Framework\TestCase;
  * @covers \OCA\Shillinq\Service\WbsoAccountService
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
+ * @uses \OCA\Shillinq\Support\RegisterSlug
+ * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class WbsoAccountHierarchyTest extends TestCase {
 

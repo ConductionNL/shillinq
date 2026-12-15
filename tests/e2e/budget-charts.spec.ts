@@ -41,10 +41,10 @@
  * `ChartOfAccountsDetail`, which DOES exist and DOES carry this change's
  * own chart today.
  *
- * @e2e budget-charts::grid-row-trend-toggle-renders-chart
- * @e2e budget-charts::account-detail-chart-renders
- * @e2e budget-charts::cumulative-toggle-changes-rendering
- * @e2e budget-charts::unprojectable-renders-as-text-not-zero
+ * @e2e budget-charts::opening-a-verzamelpost-rows-chart-reveals-a-three-series-chart-inline
+ * @e2e budget-charts::the-account-detail-page-renders-its-own-trend-chart
+ * @e2e budget-charts::the-cumulative-toggle-changes-rendered-values-for-a-flow-account
+ * @e2e budget-charts::an-unprojectable-month-shows-explicit-text-not-a-zero-value
  *
  * The axe pass of tasks.md (design.md §9) runs over both consuming pages with
  * the chart open: the account detail's Trend tab and, once BudgetGrid ships,
@@ -75,10 +75,18 @@ async function axeOnChart(page: Page): Promise<string[]> {
 	await page.addScriptTag({ path: AXE })
 	return page.evaluate(async () => {
 		// @ts-expect-error axe is injected above
-		const result = await window.axe.run(document.querySelector('[data-testid="budget-trend-chart"]') ?? document, {
-			runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'] },
-		})
-		return result.violations.map((v: { id: string, nodes: unknown[] }) => `${v.id} (${v.nodes.length})`)
+		const result = await window.axe.run(
+			document.querySelector('[data-testid="budget-trend-chart"]') ?? document,
+			{
+				runOnly: {
+					type: 'tag',
+					values: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa'],
+				},
+			},
+		)
+		return result.violations.map(
+			(v: { id: string; nodes: unknown[] }) => `${v.id} (${v.nodes.length})`,
+		)
 	})
 }
 
@@ -173,7 +181,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::account-detail-chart-renders
+	 * @e2e budget-charts::the-account-detail-page-renders-its-own-trend-chart
 	 */
 	test('ChartOfAccountsDetail renders the Trend chart with all three series labelled', async ({
 		page,
@@ -192,7 +200,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::unprojectable-renders-as-text-not-zero
+	 * @e2e budget-charts::an-unprojectable-month-shows-explicit-text-not-a-zero-value
 	 */
 	test('an unprojectable month reads "Cannot project yet" in the data table, never blank or €0', async ({
 		page,
@@ -223,7 +231,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::cumulative-toggle-changes-rendering
+	 * @e2e budget-charts::the-cumulative-toggle-changes-rendered-values-for-a-flow-account
 	 */
 	test('the Cumulative toggle changes the rendered data-table values for a flow account', async ({
 		page,
@@ -253,7 +261,7 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 	})
 
 	/**
-	 * @e2e budget-charts::grid-row-trend-toggle-renders-chart
+	 * @e2e budget-charts::opening-a-verzamelpost-rows-chart-reveals-a-three-series-chart-inline
 	 *
 	 * See the file-header note: `budget-grid-view`'s `BudgetGrid` page has
 	 * not landed in this worktree — `gotoRouteOrSkip()` skips honestly
@@ -293,17 +301,30 @@ test.describe('budget-charts — actual/projected/begroot trend+cumulative chart
 		await expect(page.getByTestId('budget-trend-chart')).toHaveCount(1)
 	})
 
-	test('the open chart passes axe on the account detail Trend tab and on BudgetGrid', async ({ page }) => {
+	test('the open chart passes axe on the account detail Trend tab and on BudgetGrid', async ({
+		page,
+	}) => {
 		const shown = await openTrendTableOnAccountDetail(page)
 		test.skip(!shown, 'chart did not render for this account')
-		expect(await axeOnChart(page), 'axe on ChartOfAccountsDetail, Trend tab').toEqual([])
+		expect(
+			await axeOnChart(page),
+			'axe on ChartOfAccountsDetail, Trend tab',
+		).toEqual([])
 
 		const resolved = await gotoRouteOrSkip(page, BUDGET_GRID_ROUTE)
-		test.skip(!resolved, 'budget-grid-view has not landed — BudgetGrid page does not exist yet')
+		test.skip(
+			!resolved,
+			'budget-grid-view has not landed — BudgetGrid page does not exist yet',
+		)
 		const toggle = page.getByTestId('budget-grid-view-trend-toggle').first()
-		test.skip(!(await becomesVisible(toggle)), 'no LedgerGroup/Account rows rendered on BudgetGrid')
+		test.skip(
+			!(await becomesVisible(toggle)),
+			'no LedgerGroup/Account rows rendered on BudgetGrid',
+		)
 		await toggle.click()
-		await expect(page.getByTestId('budget-trend-chart').first()).toBeVisible({ timeout: 10_000 })
+		await expect(page.getByTestId('budget-trend-chart').first()).toBeVisible({
+			timeout: 10_000,
+		})
 		expect(await axeOnChart(page), 'axe on BudgetGrid, inline chart').toEqual([])
 	})
 })

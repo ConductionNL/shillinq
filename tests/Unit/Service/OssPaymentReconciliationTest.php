@@ -104,5 +104,26 @@ class OssPaymentReconciliationTest extends TestCase {
 
 	}//end testReconcileDistribution()
 
+	/**
+	 * A declared line without a country is not part of the distribution.
+	 *
+	 * @return void
+	 */
+	public function testALineWithoutACountryIsIgnored(): void {
+		$return = [
+			'lineItems' => [
+				['countryCode' => 'DE', 'vatAmount' => 10.0],
+				['countryCode' => '', 'vatAmount' => 5.0],
+				['vatAmount' => 7.0],
+			],
+		];
+
+		self::assertSame(
+			['status' => 'reconciled', 'differences' => []],
+			$this->service->reconcileDistribution($return, ['DE' => 10.0])
+		);
+
+	}//end testALineWithoutACountryIsIgnored()
+
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

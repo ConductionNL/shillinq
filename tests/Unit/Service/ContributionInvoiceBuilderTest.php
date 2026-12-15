@@ -393,6 +393,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 			'bad invoice date' => [['invoiceDate' => '2026-13-01'], 'invoiceDate'],
 			'due before invoice' => [['dueDate' => '2026-09-01'], 'before the invoice date'],
 			'no description' => [['description' => '  '], 'description'],
+			'chargeable not a reference' => [['chargeable' => 'fee-1'], 'A contribution needs the chargeable it is raised from.'],
+			'currency not a code' => [['currency' => 'euro'], 'The currency is a three-letter ISO 4217 code.'],
 		];
 	}//end malformedCalls()
 
@@ -420,4 +422,33 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		}
 
 	}//end testBeneficiaryForEveryShapeIsExact()
-}//end class
+	/**
+	 * A chargeable without a type is a 'chargeable'; a given due date on or
+	 * after the invoice date is kept; the currency is upper-cased; an unusable
+	 * language falls back to Dutch while a region is kept.
+	 *
+	 * @return void
+	 */
+	public function testNormaliseDefaultsAndKeepsValidParts(): void {
+		$charge = $this->builder->normaliseCharge(
+			$this->call(
+				[
+					'chargeable' => ['app' => 'learniq', 'type' => ' ', 'register' => 'learniq', 'schema' => 'FeeItem', 'id' => 'fee-1'],
+					'dueDate' => '2026-10-01',
+					'currency' => 'usd',
+					'language' => 'english',
+				]
+			),
+			'2026-09-27'
+		);
+
+		self::assertSame('chargeable', $charge['chargeable']['type']);
+		self::assertSame('2026-10-01', $charge['dueDate']);
+		self::assertSame('USD', $charge['currency']);
+		self::assertSame('nl', $charge['language']);
+
+		$regional = $this->builder->normaliseCharge($this->call(['language' => 'en_GB']), '2026-09-27');
+		self::assertSame('en_GB', $regional['language']);
+		self::assertSame('2026-10-31', $regional['dueDate']);
+	}//end testNormaliseDefaultsAndKeepsValidParts()
+}

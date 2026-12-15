@@ -16,6 +16,8 @@
 
 ---
 
+Mirror: https://codeberg.org/Conduction/shillinq (read-only; work and issues on GitHub)
+
 ## Test coverage
 
 <!-- coverage:start -->

@@ -274,4 +274,56 @@ final class ChartOfAccountsCandidateServiceTest extends TestCase {
 		);
 
 	}//end testScopedQueryAndCandidatesAreExact()
-}//end class
+
+	/**
+	 * A findAll() that answers something other than a list yields no candidates.
+	 *
+	 * @return void
+	 */
+	public function testANonListResultYieldsNoCandidates(): void {
+		$stub = new class {
+			/**
+			 * Fluent register setter.
+			 *
+			 * @param string $register Register slug.
+			 *
+			 * @return static
+			 */
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			/**
+			 * Fluent schema setter.
+			 *
+			 * @param string $schema Schema slug.
+			 *
+			 * @return static
+			 */
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			/**
+			 * A non-list answer.
+			 *
+			 * @param array<string,mixed> $config Query.
+			 *
+			 * @return null
+			 */
+			public function findAll(array $config): mixed {
+				return null;
+			}
+		};
+		$this->container->method('get')->willReturn($stub);
+
+		$service = new ChartOfAccountsCandidateService(
+			container: $this->container,
+			appConfig: $this->appConfig,
+			logger: $this->createMock(LoggerInterface::class),
+		);
+
+		self::assertSame([], $service->activeCandidates(administrationId: 'adm-1'));
+
+	}//end testANonListResultYieldsNoCandidates()
+}

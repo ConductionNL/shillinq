@@ -57,6 +57,25 @@ use RuntimeException;
 #[UsesClass(ObjectIdentifier::class)]
 #[UsesClass(GuardObjectLookup::class)]
 #[UsesClass(GuardSubject::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\AmlBankingChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ChartOfAccountsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\ComplianceTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinalTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\FinancialStatementsChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoiceMentionsTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingExtraChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\InvoicingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\LedgerIntegrityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalExtraTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\NationalReportingTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\OssIossChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\PublicSectorIpsasGasbChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\RemainingVatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\SustainabilityChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
 final class CbcrCheckRunnerTest extends TestCase {
 	/**
 	 * The in-memory register.
@@ -378,4 +397,30 @@ final class CbcrCheckRunnerTest extends TestCase {
 		);
 		$this->assertFalse($this->guard($broken, $logger)->canApproveGir('g-2026', $valid));
 	}//end testApprovingAGirNeedsAValidFileAndFailsClosed()
+	/**
+	 * A statement's translation key doubles a literal percent sign, which
+	 * Nextcloud's vsprintf() would otherwise read as a placeholder; every
+	 * CbC and GIR statement with one has its doubled key in both catalogues.
+	 *
+	 * @return void
+	 */
+	public function testAStatementWithAPercentSignIsKeyedDoubled(): void {
+		$this->assertSame('no more than 1%% from', CbcrCheckRunner::statementKey('no more than 1% from'));
+		$this->assertSame('No percent here.', CbcrCheckRunner::statementKey('No percent here.'));
+
+		$root  = dirname(__DIR__, 4);
+		$rules = json_decode((string)file_get_contents($root . '/lib/Standards/rules/cbcr-pillar2.json'), true);
+		foreach (['en', 'nl'] as $lang) {
+			$catalogue = json_decode((string)file_get_contents($root . '/l10n/source/' . $lang . '.json'), true)['translations'];
+			array_walk_recursive(
+				$rules,
+				function (mixed $value, string|int $key) use ($catalogue, $lang): void {
+					if ($key === 'statement' && is_string($value) === true && str_contains($value, '%') === true) {
+						$this->assertArrayHasKey(CbcrCheckRunner::statementKey($value), $catalogue, $lang . ': ' . $value);
+						vsprintf($catalogue[CbcrCheckRunner::statementKey($value)], []);
+					}
+				}
+			);
+		}
+	}//end testAStatementWithAPercentSignIsKeyedDoubled()
 }//end class

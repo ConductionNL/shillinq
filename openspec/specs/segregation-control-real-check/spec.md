@@ -81,7 +81,6 @@ This change MUST perform a sweep of `ComplianceValidator.php` and sibling `*Vali
 - **THEN** a Codeberg issue MUST exist documenting the finding (shillinq#442)
 - **AND** `evaluateRule()`'s `default` arm MUST remain unchanged by this change
 
-@e2e exclude: a documentation/process requirement with no runtime behaviour of its own to drive; verified by the presence of the filed issue and an unchanged `default` arm in the diff.
 
 ## Notes
 
