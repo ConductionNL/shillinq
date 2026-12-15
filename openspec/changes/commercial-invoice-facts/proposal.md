@@ -28,8 +28,8 @@ payments, plus last year for comparison, so the dashboard is not empty.
 - A daily job moves every `issued` invoice whose `dueDate` is before today to
   `overdue` through the declared `mark-overdue` transition, for every
   administration, independent of dunning. Dunning keeps its own pass.
-- `ARInvoice.paidAt` (date-time, read-only), written when the payment that brings
-  `amountDue` to zero is booked; cleared when that payment is reversed.
+- `ARInvoice.paidAt` (date-time), stamped by the lifecycle when the invoice moves
+  to `paid` (`mark-paid`, `pay-overdue`), on every payment path.
 - `ARInvoice.sourceLead` and `ARInvoice.sourceContract`: typed references
   (`format: uuid`, `$ref` to pipelinq `lead` / `salesContract`), additive. The
   string `relatedOpportunityReference` stays and keeps working; when it holds a

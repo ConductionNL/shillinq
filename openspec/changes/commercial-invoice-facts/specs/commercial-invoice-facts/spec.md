@@ -18,16 +18,16 @@ The system SHALL move every `ARInvoice` in `lifecycleState` `issued` whose `dueD
 
 ### Requirement: An invoice records when it was paid
 
-The system SHALL set `ARInvoice.paidAt` to the date of the payment that brings `amountDue` to zero, and SHALL clear it when a reversal makes `amountDue` positive again.
+The system SHALL set `ARInvoice.paidAt` to the moment the invoice moves to `paid` through `mark-paid` or `pay-overdue`, whichever code path moves it, and SHALL leave it empty while the invoice is not paid.
 
 #### Scenario: settled by the last payment
-- **GIVEN** an invoice with amountDue 100 and a payment of 100 on 2026-03-05
-- **WHEN** the payment is booked
-- **THEN** paidAt is 2026-03-05
+- **GIVEN** an issued invoice
+- **WHEN** the payment that settles it moves it to paid
+- **THEN** paidAt holds the moment of that transition
 
 #### Scenario: partial payment
-- **GIVEN** an invoice with amountDue 100
-- **WHEN** a payment of 40 is booked
+- **GIVEN** an issued invoice with amountDue 100
+- **WHEN** a payment of 40 is booked and the invoice stays issued
 - **THEN** paidAt stays empty
 
 ### Requirement: An invoice can name the lead or contract it comes from

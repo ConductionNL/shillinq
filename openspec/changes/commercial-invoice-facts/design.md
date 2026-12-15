@@ -14,12 +14,19 @@ with automatic reminders. The window between midnight and the job is at most a
 day, which the board's "te laat" accepts. The dunning pass keeps calling the same
 transition; running it on an invoice that is already `overdue` is a no-op.
 
-## D2. paidAt comes from the settling payment
+## D2. paidAt is stamped on the transition into paid
 
-`paidAt` is the `paymentDate` of the payment (or the bank match) that brings
-`amountDue` to zero, written by the same code that books it
-(PaymentReconciliationService). A partial payment does not set it. A reversal
-that makes `amountDue` positive again clears it. Read-only in the API.
+Options: (a) the settling code writes the payment's `paymentDate`, (b) the
+lifecycle stamps the moment of the transition into `paid`.
+
+Chosen: (b). Four paths move an invoice to paid (provider capture in
+PaymentReconciliationService, the bank match, payment plans, webshop orders);
+a `set-fields` action with `@now` on the declared transitions `mark-paid` and
+`pay-overdue` covers all of them and any path added later, with no code. The
+cost: for a bank match the stamp is the day the match was made, not the
+statement's value date; the dashboard counts per month, so that rarely moves an
+invoice to another month. No transition leads out of `paid`, so nothing clears
+it. Not read only: the settling code saves the whole invoice.
 
 ## D3. Typed source next to the string
 

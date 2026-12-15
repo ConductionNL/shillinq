@@ -4,7 +4,7 @@
     "spdx-copyright": "2026 Conduction B.V.",
     "change": "commercial-invoice-facts",
     "adr": "ADR-037 modular register fragment; never edit shillinq_register.json",
-    "description": "kind: code. Facts the commercial dashboard reads from ARInvoice: paidAt (date of the payment that settles the invoice, design D2) and the typed source references sourceLead and sourceContract beside the string relatedOpportunityReference (design D3). Additive only."
+    "description": "kind: code. Facts the commercial dashboard reads from ARInvoice: paidAt (date of the payment that settles the invoice, design D2) and the typed source references sourceLead and sourceContract beside the string relatedOpportunityReference (design D3). Additive only. paidAt is stamped by set-fields @now on the transitions into paid (mark-paid, pay-overdue), so every payment path sets it."
   },
   "info": {
     "version": "0.1.0-commercial-invoice-facts"
@@ -17,9 +17,8 @@
             "type": "string",
             "format": "date-time",
             "nullable": true,
-            "readOnly": true,
             "title": "Paid at",
-            "description": "When the payment that brought amountDue to zero was made. Empty while anything is still due; cleared when a reversal makes the invoice due again."
+            "description": "When the invoice was recorded as paid: stamped by the mark-paid and pay-overdue transitions, whichever path (bank match, payment provider, payment plan, webshop) moves it to paid. Not read only: the settling code saves the whole invoice, and OpenRegister refuses a read-only property in a write."
           },
           "sourceLead": {
             "type": "string",
@@ -34,6 +33,34 @@
             "nullable": true,
             "title": "Source contract",
             "description": "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract."
+          }
+        },
+        "x-openregister-lifecycle": {
+          "transitions": {
+            "mark-paid": {
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "set-fields",
+                  "description": "Stamp paidAt with the moment the invoice was recorded as paid.",
+                  "actionParameters": {
+                    "paidAt": "@now"
+                  }
+                }
+              ]
+            },
+            "pay-overdue": {
+              "actions": [
+                {
+                  "trigger": "x-openregister-lifecycle-action",
+                  "action": "set-fields",
+                  "description": "Stamp paidAt with the moment the invoice was recorded as paid.",
+                  "actionParameters": {
+                    "paidAt": "@now"
+                  }
+                }
+              ]
+            }
           }
         }
       }
