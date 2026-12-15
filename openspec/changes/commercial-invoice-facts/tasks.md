@@ -1,6 +1,6 @@
 # Tasks: commercial-invoice-facts
 
-- [ ] 1.1 Daily `MarkOverdueJob`: every administration, `issued` with `dueDate` < today -> `mark-overdue`; idempotent; unit test (due yesterday moves, due today stays, paid/cancelled/written-off untouched).
+- [x] 1.1 Every administration gets the daily mark-overdue: DunningTickJob's runner marks `issued` invoices with `dueDate` < today `overdue` also where reminders are off (no reminder, no run report); idempotent through the declared transition; unit tests (DunningTickRunnerTest: the off administration's late invoice moves, no mail, locks per administration). No separate MarkOverdueJob: the daily pass already owns the transition (design D1).
 - [x] 2.1 `ARInvoice.paidAt` in register.d (additive, readOnly, date-time).
 - [ ] 2.2 PaymentReconciliationService writes `paidAt` when `amountDue` reaches zero, clears it on reversal; unit tests.
 - [x] 3.1 `ARInvoice.sourceLead` / `sourceContract` (uuid, `$ref` pipelinq) in register.d.
