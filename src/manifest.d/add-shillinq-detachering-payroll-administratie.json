@@ -61,7 +61,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "-loontijdvak",
+				"defaultSort": [{"field": "loontijdvak", "order": "desc"}],
 				"detailRoute": "SalarisFeedDetail"
 			}
 		},
@@ -213,7 +213,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "-looptijdStart",
+				"defaultSort": [{"field": "looptijdStart", "order": "desc"}],
 				"detailRoute": "OpdrachtgeversVerklaringDetail"
 			}
 		},
@@ -369,7 +369,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "-belastingjaar",
+				"defaultSort": [{"field": "belastingjaar", "order": "desc"}],
 				"detailRoute": "IB47RecordDetail",
 				"headerActions": [
 					{

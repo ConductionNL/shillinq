@@ -55,7 +55,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "accountPattern",
+				"defaultSort": [{"field": "accountPattern", "order": "asc"}],
 				"detailRoute": "PostingRestrictionDetail"
 			}
 		},
