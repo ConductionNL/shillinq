@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "commercial-invoice-facts",
+    "adr": "ADR-037 modular register fragment; never edit shillinq_register.json",
+    "description": "kind: code. Facts the commercial dashboard reads from ARInvoice: paidAt (date of the payment that settles the invoice, design D2) and the typed source references sourceLead and sourceContract beside the string relatedOpportunityReference (design D3). Additive only."
+  },
+  "info": {
+    "version": "0.1.0-commercial-invoice-facts"
+  },
+  "components": {
+    "schemas": {
+      "ARInvoice": {
+        "properties": {
+          "paidAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "readOnly": true,
+            "title": "Paid at",
+            "description": "When the payment that brought amountDue to zero was made. Empty while anything is still due; cleared when a reversal makes the invoice due again."
+          },
+          "sourceLead": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "title": "Source lead",
+            "description": "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is."
+          },
+          "sourceContract": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true,
+            "title": "Source contract",
+            "description": "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract."
+          }
+        }
+      }
+    }
+  }
+}
