@@ -58,7 +58,7 @@ final class StatementPeriods {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
 	public static function date(string $date, string $field): DateTimeImmutable {
-		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new \DateTimeZone('UTC'));
+		$parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date, new DateTimeZone('UTC'));
 		if ($parsed === false || $parsed->format('Y-m-d') !== $date) {
 			throw new InvalidArgumentException($field . ' must be a date as YYYY-MM-DD.');
 		}

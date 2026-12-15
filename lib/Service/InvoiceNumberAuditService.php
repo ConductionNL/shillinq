@@ -236,7 +236,8 @@ final class InvoiceNumberAuditService {
 			}
 
 			$offset += self::PAGE;
-		} while (count($rows) === self::PAGE);
+			$fetched = count($rows);
+		} while ($fetched === self::PAGE);
 
 		return $numbers;
 	}//end numbers()

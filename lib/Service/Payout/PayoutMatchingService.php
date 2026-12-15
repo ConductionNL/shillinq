@@ -148,15 +148,12 @@ class PayoutMatchingService {
 
 		$type = (string)($line['type'] ?? 'payment');
 		$paymentId = trim((string)($line['providerPaymentId'] ?? ''));
-		$found = null;
-		if ($type === 'payment') {
-			$found = $this->find(paymentId: $paymentId, administrationId: $administrationId);
-		} else {
-			// A refund or chargeback settles against the invoice its original payment paid.
-			$found = $this->invoiceOf(
+		// A refund or chargeback settles against the invoice its original payment paid.
+		$found = ($type === 'payment')
+			? $this->find(paymentId: $paymentId, administrationId: $administrationId)
+			: $this->invoiceOf(
 				paid: $this->find(paymentId: trim((string)($line['originalPaymentId'] ?? '')), administrationId: $administrationId)
 			);
-		}
 
 		if ($found === null) {
 			$line['status'] = 'unmatched';

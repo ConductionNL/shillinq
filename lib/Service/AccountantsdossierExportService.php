@@ -492,19 +492,19 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 		$attachments = [];
 		$attachments[] = 'attachments/controleprotocol/controleprotocol.json';
 
-		foreach ($bundle['toleranceMatrix'] as $index => $row) {
+		foreach (array_keys($bundle['toleranceMatrix']) as $index) {
 			$attachments[] = sprintf('attachments/tolerance-matrix/row-%04d.json', ($index + 1));
 		}
 
-		foreach ($bundle['materialiteit'] as $index => $row) {
+		foreach (array_keys($bundle['materialiteit']) as $index) {
 			$attachments[] = sprintf('attachments/materialiteit/row-%04d.json', ($index + 1));
 		}
 
-		foreach ($bundle['auditSamples'] as $index => $row) {
+		foreach (array_keys($bundle['auditSamples']) as $index) {
 			$attachments[] = sprintf('attachments/audit-samples/sample-%04d.json', ($index + 1));
 		}
 
-		foreach ($bundle['auditFindings'] as $index => $row) {
+		foreach (array_keys($bundle['auditFindings']) as $index) {
 			$attachments[] = sprintf('attachments/audit-findings/finding-%04d.json', ($index + 1));
 		}
 
@@ -512,7 +512,7 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 			$attachments[] = 'attachments/verklaring-draft/verklaring-draft.json';
 		}
 
-		foreach ($bundle['sisaAssurance'] as $index => $row) {
+		foreach (array_keys($bundle['sisaAssurance']) as $index) {
 			$attachments[] = sprintf('attachments/sisa-assurance/row-%04d.json', ($index + 1));
 		}
 

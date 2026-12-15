@@ -602,7 +602,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function esefBlockTaggingNotes(array $o): bool {
-		return self::notListedOr($o, static fn (array $x): bool => self::isTrue($x, 'notesBlockTagged'));
+		return self::notListedOr($o, static fn (array $object): bool => self::isTrue($object, 'notesBlockTagged'));
 
 	}//end esefBlockTaggingNotes()
 
@@ -616,7 +616,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function esefTaxonomyExtension(array $o): bool {
-		return self::notListedOr($o, static fn (array $x): bool => self::taxonomyExtensionValid($x));
+		return self::notListedOr($o, static fn (array $object): bool => self::taxonomyExtensionValid($object));
 
 	}//end esefTaxonomyExtension()
 

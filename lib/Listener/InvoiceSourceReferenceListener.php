@@ -134,7 +134,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 			return;
 		}
 
-		foreach (self::SOURCES as $schema => $field) {
+		foreach (self::SOURCES as $field) {
 			if (self::text(value: ($invoice[$field] ?? null)) !== '') {
 				// Already linked: never overwrite, and never link a second kind.
 				return;
