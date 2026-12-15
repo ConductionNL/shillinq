@@ -1,0 +1,119 @@
+<?php
+
+/**
+ * shillinq's part of the Conduction example set: a year of monthly invoices and
+ * payments (and the year before) for the commercial dashboard.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Settings
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/changes/commercial-invoice-facts/tasks.md (task 4.1)
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Settings;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Reads the shipped conduction example-set fragment from disk.
+ */
+class ConductionInvoicesExampleSetTest extends TestCase {
+
+	private const FRAGMENT = __DIR__ . '/../../../lib/Settings/example-sets/conduction.json';
+
+	/**
+	 * The fragment's objects by key.
+	 *
+	 * @return array<string, array<string, mixed>> The objects
+	 */
+	private static function objects(): array {
+		self::assertFileExists(filename: self::FRAGMENT);
+		$fragment = json_decode((string)file_get_contents(self::FRAGMENT), true);
+		self::assertSame(expected: 'conduction', actual: $fragment['set']);
+		$byKey = [];
+		foreach ($fragment['objects'] as $object) {
+			$byKey[$object['key']] = $object;
+		}
+
+		return $byKey;
+	}//end objects()
+
+	/**
+	 * The objects of one schema.
+	 *
+	 * @param string $schema The schema name.
+	 *
+	 * @return array<string, array<string, mixed>> The objects by key
+	 */
+	private static function ofSchema(string $schema): array {
+		return array_filter(self::objects(), fn (array $o): bool => $o['schema'] === $schema);
+	}//end ofSchema()
+
+	/**
+	 * Every contract client invoices once a month, 24 months back for the oldest,
+	 * so this year compares with last year; dates use the month anchors.
+	 *
+	 * @return void
+	 */
+	public function testEveryClientIsInvoicedMonthlyOverTwoYears(): void {
+		$zuiddrecht = array_filter(
+			self::ofSchema(schema: 'ARInvoice'),
+			fn (string $key): bool => str_starts_with($key, 'cd-invoice-zuiddrecht-'),
+			ARRAY_FILTER_USE_KEY
+		);
+		$this->assertCount(expectedCount: 24, haystack: $zuiddrecht);
+
+		foreach (self::ofSchema(schema: 'ARInvoice') as $key => $invoice) {
+			$data = $invoice['data'];
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{date:m-\d{1,2}\+0\}\}$/', string: $data['invoiceDate'], message: $key);
+			$this->assertMatchesRegularExpression(pattern: '/^\{\{month:m-\d{1,2}\}\}$/', string: $data['periodId'], message: $key);
+			$this->assertEqualsWithDelta(expected: $data['netAmount'] * 1.21, actual: $data['grossAmount'], delta: 0.01, message: $key);
+			$required = ['customerId', 'administrationId', 'invoiceDate', 'dueDate', 'grossAmount', 'netAmount', 'currency', 'periodId', 'lifecycleState'];
+			foreach ($required as $field) {
+				$this->assertArrayHasKey(key: $field, array: $data, message: $key);
+			}
+		}
+	}//end testEveryClientIsInvoicedMonthlyOverTwoYears()
+
+	/**
+	 * Past invoices are paid with a Payment and carry paidAt; the install
+	 * month's are issued; one invoice is overdue so the dashboard shows it.
+	 *
+	 * @return void
+	 */
+	public function testPaymentsSettleThePastAndOneInvoiceIsOverdue(): void {
+		$objects = self::objects();
+		$states  = [];
+		foreach (self::ofSchema(schema: 'ARInvoice') as $key => $invoice) {
+			$state = $invoice['data']['lifecycleState'];
+			$states[$state] = (($states[$state] ?? 0) + 1);
+			$payment = $objects[str_replace('cd-invoice-', 'cd-payment-', $key)] ?? null;
+			if ($state === 'paid') {
+				$this->assertNotNull(actual: $payment, message: $key);
+				$this->assertSame(expected: '{{object:' . $key . '.id}}', actual: $payment['data']['linkedInvoiceId']);
+				$this->assertSame(expected: $invoice['data']['grossAmount'], actual: $payment['data']['amount']);
+				$this->assertArrayHasKey(key: 'paidAt', array: $invoice['data']);
+				$this->assertSame(expected: 0, actual: $invoice['data']['amountDue']);
+				continue;
+			}
+
+			$this->assertNull(actual: $payment, message: $key);
+			$this->assertArrayNotHasKey(key: 'paidAt', array: $invoice['data'], message: $key);
+		}
+
+		$this->assertSame(expected: 5, actual: $states['issued']);
+		$this->assertSame(expected: 1, actual: $states['overdue']);
+		$this->assertSame(expected: 'overdue', actual: $objects['cd-invoice-hoekschewaard-m-2']['data']['lifecycleState']);
+	}//end testPaymentsSettleThePastAndOneInvoiceIsOverdue()
+}//end class

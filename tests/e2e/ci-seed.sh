@@ -1183,7 +1183,10 @@ fi
 # legitimate build shrinking by half still passes.
 BUNDLE_MIN_BYTES=1000000
 
-if [ "${GITHUB_ACTIONS:-}" = "true" ] || [ "${CI:-}" = "true" ]; then
+# The Newman job runs this same seed but builds no frontend (it tests the API
+# only), so its seed command sets CI_SEED_BUNDLE_GATE=off. The Playwright job
+# leaves it on.
+if { [ "${GITHUB_ACTIONS:-}" = "true" ] || [ "${CI:-}" = "true" ]; } && [ "${CI_SEED_BUNDLE_GATE:-on}" != "off" ]; then
 	case "$BUNDLE_INFO" in
 		*javascript*)
 			echo "[ci-seed] bundle content-type verified as JavaScript."

@@ -136,7 +136,8 @@ class AccountBalanceGuard {
 			$batch = $this->linePage(account: $account, page: $page);
 			$lines = array_merge($lines, $batch);
 			$page++;
-		} while (count($batch) === self::LINE_PAGE_SIZE);
+			$fetched = count($batch);
+		} while ($fetched === self::LINE_PAGE_SIZE);
 
 		return $lines;
 	}//end accountLines()

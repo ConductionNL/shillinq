@@ -26,8 +26,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Support;
 
-use OCA\Shillinq\Support\Cents;
-
 /**
  * One conversion of a money amount to whole cents.
  *

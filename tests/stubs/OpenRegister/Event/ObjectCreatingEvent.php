@@ -36,6 +36,13 @@ class ObjectCreatingEvent extends Event {
 	private array $errors = [];
 
 	/**
+	 * Data a hook asks to store with the object (WriteVetoState in OpenRegister).
+	 *
+	 * @var array<string,mixed>
+	 */
+	private array $modifiedData = [];
+
+	/**
 	 * Construct the event.
 	 *
 	 * @param ObjectEntity|null $object The object being created.
@@ -76,4 +83,25 @@ class ObjectCreatingEvent extends Event {
 	public function getErrors(): array {
 		return $this->errors;
 	}//end getErrors()
+
+	/**
+	 * Replace the data a hook asks to store with the object.
+	 *
+	 * @param array<string,mixed> $data The data.
+	 *
+	 * @return void
+	 */
+	public function setModifiedData(array $data): void {
+		$this->modifiedData = $data;
+
+	}//end setModifiedData()
+
+	/**
+	 * Return the data hooks asked to store with the object.
+	 *
+	 * @return array<string,mixed>
+	 */
+	public function getModifiedData(): array {
+		return $this->modifiedData;
+	}//end getModifiedData()
 }//end class

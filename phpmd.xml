@@ -81,6 +81,14 @@
         group cost source rows and read a period's days, pure functions of
         their arguments on the same testable claim as (f): final, NO constructor,
         NO properties, NO collaborators. Remove an entry if that stops being true.
+        (n) PipelinqContact, KlantbeeldResult, KlantbeeldTransaction and
+        PortalPaymentSessionResult moved to OCA\Shillinq\Kernel\Model; their
+        entries follow the move (same classes, same category (a) reason).
+        (o) Support\Cents (one static of(): an amount to integer cents) and
+        Mcp\McpResult (static error()/isError() helpers for the MCP result
+        array) are pure functions of their arguments on the same testable claim
+        as (f): final, NO constructor, NO properties, NO collaborators. Remove an
+        entry if that stops being true.
     -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
@@ -114,10 +122,12 @@
                 OCA\Shillinq\AppInfo\OpenRegisterAutoloader,
                 OCA\OpenRegister\AppHost\Bootstrap,
                 OCA\Shillinq\Request\InvoiceGenerationRequest,
-                OCA\Shillinq\Service\Pipelinq\PipelinqContact,
-                OCA\Shillinq\Service\Pipelinq\KlantbeeldResult,
-                OCA\Shillinq\Service\Pipelinq\KlantbeeldTransaction,
-                OCA\Shillinq\Service\Payment\PortalPaymentSessionResult,
+                OCA\Shillinq\Kernel\Model\PipelinqContact,
+                OCA\Shillinq\Kernel\Model\KlantbeeldResult,
+                OCA\Shillinq\Kernel\Model\KlantbeeldTransaction,
+                OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult,
+                OCA\Shillinq\Support\Cents,
+                OCA\Shillinq\Mcp\McpResult,
                 PhpOffice\PhpWord\Shared\Converter,
                 PhpOffice\PhpWord\Settings,
                 PhpOffice\PhpWord\IOFactory

@@ -702,7 +702,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 			return $lines;
 		}
 
-		foreach ($lines as $index => $line) {
+		foreach (array_keys($lines) as $index) {
 			$lines[$index]['_receivedAt'] = $receivedAt;
 		}
 

@@ -54,7 +54,7 @@ final class FirstDenyingGuard implements LifecycleGuardInterface {
 	 *
 	 * @return GuardResult
 	 *
-	 * @spec openspec/specs/expense-capture-core/spec.md#requirement-req-ec-007
+	 * @spec openspec/specs/expense-capture-core/spec.md#req-ec-007
 	 */
 	public function check(array $object, string $action, string $userId): GuardResult {
 		foreach ($this->guards as $guard) {
