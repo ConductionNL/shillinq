@@ -9151,6 +9151,7 @@
         "Council export: transactions without personal details": "Export voor de raad: transacties zonder persoonsgegevens",
         "No posted transactions in this period.": "Geen geboekte transacties in deze periode.",
         "Description (hashed)": "Omschrijving (gehasht)",
+        "Rekenkamer audit pack": "Auditpakket Rekenkamer",
         "Paid at": "Betaald op",
         "When the invoice was recorded as paid: stamped by the mark-paid and pay-overdue transitions, whichever path (bank match, payment provider, payment plan, webshop) moves it to paid. Not read only: the settling code saves the whole invoice, and OpenRegister refuses a read-only property in a write.": "Wanneer de factuur als betaald is vastgelegd: gezet door de overgangen naar betaald, via welke weg de factuur ook betaald wordt (bankmatch, betaalprovider, betalingsregeling, webshop). Niet alleen-lezen: de code die afrekent slaat de hele factuur op, en OpenRegister weigert een alleen-lezen eigenschap bij schrijven.",
         "Source lead": "Bronlead",
