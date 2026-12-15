@@ -59,8 +59,7 @@
 					{ "key": "countDate", "label": "Date Range", "type": "dateRange" },
 					{ "key": "locationFilter", "label": "Location", "type": "string" }
 				],
-				"defaultSort": "countDate",
-				"defaultSortDirection": "desc",
+				"defaultSort": [{"field": "countDate", "order": "desc"}],
 				"detailRoute": "CycleCountDetail",
 				"description": "Periodic stock-take batches. Each row drills down to the line snapshot, the variance review and the reconciliation actions. Filter by status, type, date range and, for partial counts, location."
 			}
@@ -217,8 +216,7 @@
 						"options": ["damage", "loss", "obsolescence", "error-counting", "error-stocking", "system-discrepancy", "other"] },
 					{ "key": "isActive", "label": "Active", "type": "boolean" }
 				],
-				"defaultSort": "reasonId",
-				"defaultSortDirection": "asc",
+				"defaultSort": [{"field": "reasonId", "order": "asc"}],
 				"description": "The reason codes offered when a counted quantity differs from the recorded one. Bookkeepers can retire a code without affecting counts that already use it, and warehouse managers and bookkeepers can add new ones per administration."
 			}
 		},
@@ -252,8 +250,7 @@
 					{ "key": "countId", "label": "Count", "type": "string" }
 				],
 				"groupBy": "reasonCode",
-				"defaultSort": "countId",
-				"defaultSortDirection": "desc",
+				"defaultSort": [{"field": "countId", "order": "desc"}],
 				"detailRoute": "CycleCountDetail",
 				"_note_rowRoute": "`detailRoute` is inert; the implicit fallback matches by register+schema and this index is bound to InventoryCycleCountLine. The description below promises a row-click drilldown that did nothing without `rowRoute`.",
 				"rowRoute": "CycleCountDetail",

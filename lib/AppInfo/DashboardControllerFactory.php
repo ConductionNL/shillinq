@@ -26,6 +26,8 @@ declare(strict_types=1);
 namespace OCA\Shillinq\AppInfo;
 
 use Psr\Container\ContainerInterface;
+use ReflectionClass;
+use ReflectionParameter;
 
 /**
  * Builds the generic dashboard controller that serves shillinq's SPA page.
@@ -102,13 +104,13 @@ final class DashboardControllerFactory {
 			return false;
 		}
 
-		$constructor = (new \ReflectionClass($this->controllerClass))->getConstructor();
+		$constructor = (new ReflectionClass($this->controllerClass))->getConstructor();
 		if ($constructor === null) {
 			return false;
 		}
 
 		$names = array_map(
-			static fn (\ReflectionParameter $p): string => $p->getName(),
+			static fn (ReflectionParameter $parameter): string => $parameter->getName(),
 			$constructor->getParameters()
 		);
 

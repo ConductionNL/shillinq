@@ -339,7 +339,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"filters": [
 					{
 						"key": "documentType",
@@ -513,7 +513,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "reviewDueDate",
+				"defaultSort": [{"field": "reviewDueDate", "order": "asc"}],
 				"filters": [
 					{
 						"key": "status",
@@ -667,7 +667,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "reviewDueDate",
+				"defaultSort": [{"field": "reviewDueDate", "order": "asc"}],
 				"filters": [
 					{
 						"key": "policyId",

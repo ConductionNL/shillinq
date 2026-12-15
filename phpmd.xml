@@ -81,15 +81,19 @@
         group cost source rows and read a period's days, pure functions of
         their arguments on the same testable claim as (f): final, NO constructor,
         NO properties, NO collaborators. Remove an entry if that stops being true.
-        (n) Cents, McpResult, StatementPeriods, PayrollScope, RevenueWindow,
-        OssReturnRequest, OssRateQuery and DeadlineCategoryChange are final
-        value objects or pure functions of their arguments on the same testable
-        claim as (f): NO collaborators, nothing to mock. The Kernel\Model value
-        classes (PipelinqContact, KlantbeeldResult, KlantbeeldTransaction,
-        PortalPaymentSessionResult) moved out of Service\ and the entries (a)
-        names are corrected to their current namespace. Remove an entry if that
-        stops being true.
-        (o) GirChecks, CbcrChecks, ApiPathAliases and PassThroughMarkupResolver
+        (n) PipelinqContact, KlantbeeldResult, KlantbeeldTransaction and
+        PortalPaymentSessionResult moved to OCA\Shillinq\Kernel\Model; their
+        entries follow the move (same classes, same category (a) reason).
+        (o) Support\Cents (one static of(): an amount to integer cents) and
+        Mcp\McpResult (static error()/isError() helpers for the MCP result
+        array) are pure functions of their arguments on the same testable claim
+        as (f): final, NO constructor, NO properties, NO collaborators. Remove an
+        entry if that stops being true.
+        (q) StatementPeriods, PayrollScope, RevenueWindow, OssReturnRequest,
+        OssRateQuery and DeadlineCategoryChange are final value objects or pure
+        functions of their arguments on the same testable claim as (f): NO
+        collaborators, nothing to mock. Remove an entry if that stops being true.
+        (r) GirChecks, CbcrChecks, ApiPathAliases and PassThroughMarkupResolver
         are stateless rule or lookup registries of category (b): NO constructor,
         NO properties. CbcrCheckRunner, GirXmlBuilder, InvoiceSettlementService,
         FxAtBookingResolver, InvestmentDeductionService, InvoiceBatchSendService,
@@ -129,8 +133,6 @@
                 OCA\Shillinq\Service\LedgerGroupEntryKey,
                 OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping,
                 OCA\Shillinq\Reporting\CostSource\ReportPeriod,
-                OCA\Shillinq\Support\Cents,
-                OCA\Shillinq\Mcp\McpResult,
                 OCA\Shillinq\Reporting\StatementPeriods,
                 OCA\Shillinq\Controller\PayrollScope,
                 OCA\Shillinq\Controller\RevenueWindow,
@@ -156,6 +158,8 @@
                 OCA\Shillinq\Kernel\Model\KlantbeeldResult,
                 OCA\Shillinq\Kernel\Model\KlantbeeldTransaction,
                 OCA\Shillinq\Kernel\Model\PortalPaymentSessionResult,
+                OCA\Shillinq\Support\Cents,
+                OCA\Shillinq\Mcp\McpResult,
                 PhpOffice\PhpWord\Shared\Converter,
                 PhpOffice\PhpWord\Settings,
                 PhpOffice\PhpWord\IOFactory

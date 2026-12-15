@@ -80,6 +80,7 @@ use OCA\Shillinq\PaymentRun\PaymentRunLockRegistration;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\AppFramework\Http\Events\BeforeTemplateRenderedEvent;
 use OCP\EventDispatcher\IEventDispatcher;
+use Psr\Log\LoggerInterface;
 
 /**
  * Event listener registrations of the Listener component.
@@ -570,13 +571,16 @@ final class ListenerRegistrar {
 	/**
 	 * Subscribe the listeners that only hear objects of some schemas.
 	 *
-	 * @param IEventDispatcher $dispatcher The live event dispatcher
+	 * @param IEventDispatcher     $dispatcher The live event dispatcher
+	 * @param LoggerInterface|null $logger     Logs a listener that falls back to an unfiltered registration
 	 *
 	 * @return void
 	 *
 	 * @spec exclude Structural composition root, no functional requirement.
 	 */
-	public function subscribe(IEventDispatcher $dispatcher): void {
+	public function subscribe(IEventDispatcher $dispatcher, ?LoggerInterface $logger = null): void {
+		$this->fallbackLogger = $logger;
+
 		// Bookings-confirm-flow REQ-BCF-001/010 — issue a ConfirmationToken
 		// + dispatch the confirmation email when a new Appointment record is
 		// created with status `pending_confirmation` (customer self-service).

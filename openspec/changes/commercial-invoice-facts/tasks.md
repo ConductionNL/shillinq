@@ -5,4 +5,4 @@
 - [x] 2.2 `paidAt` stamped by set-fields `@now` on `mark-paid` and `pay-overdue` (design D2, revised: every payment path, no code); not read only.
 - [x] 3.1 `ARInvoice.sourceLead` / `sourceContract` (uuid, `$ref` pipelinq) in register.d.
 - [x] 3.2 Fill the typed field from `relatedOpportunityReference` when it is a resolvable UUID; unit test that the string keeps working (InvoiceSourceReferenceListener on creating and updating; InvoiceSourceReferenceListenerTest).
-- [ ] 4.1 Example set `conduction`: monthly invoices and payments, this year and last year.
+- [x] 4.1 Example set `conduction`: monthly invoices and payments, this year and last year.

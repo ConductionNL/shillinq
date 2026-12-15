@@ -11,11 +11,13 @@
 import axios from '@nextcloud/axios'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import PeriodCloseDetail from '../../src/components/period-close/PeriodCloseDetail.vue'
+import { fetchActiveAdministrationId } from '../../src/api/administrationApi.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 vi.mock('@nextcloud/vue', () => ({ NcButton: {}, NcSelect: {}, NcTextField: {} }))
 vi.mock('../../src/modals/ReopenPeriodDialog.vue', () => ({ default: {} }))
+vi.mock('../../src/api/administrationApi.js', () => ({ fetchActiveAdministrationId: vi.fn(async () => '') }))
 
 const URL = '/index.php/apps/shillinq/api/period-close/p%2F1'
 
@@ -38,10 +40,25 @@ describe('PeriodCloseDetail calls', () => {
 		globalThis.t = (app, text) => text
 		axios.get.mockReset()
 		axios.post.mockReset()
+		fetchActiveAdministrationId.mockClear()
 	})
 
 	afterEach(() => {
 		delete globalThis.t
+	})
+
+	it('names the active administration on every call, as the controller requires', async () => {
+		fetchActiveAdministrationId.mockResolvedValueOnce('ADM-001')
+		const vm = detail()
+		axios.get.mockResolvedValueOnce({ data: { data: { id: 'p/1', state: 'open' } } })
+		await vm.load()
+		expect(axios.get).toHaveBeenCalledWith(`${URL}?administration_id=ADM-001`)
+		expect(vm.periodUrl('/close')).toBe(`${URL}/close?administration_id=ADM-001`)
+
+		// Loaded once, the administration is not asked for again.
+		axios.get.mockResolvedValueOnce({ data: { data: { id: 'p/1', state: 'open' } } })
+		await vm.load()
+		expect(fetchActiveAdministrationId).toHaveBeenCalledTimes(1)
 	})
 
 	it('refuses to load without an id', async () => {

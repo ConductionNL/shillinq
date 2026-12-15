@@ -98,7 +98,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "PayeeDetail",
 				"look": "board",
 				"showTitle": true,
@@ -372,7 +372,7 @@
 					{"key": "totalAmount", "label": "Total (EUR)", "sortable": true},
 					{"key": "state", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "dueDate",
+				"defaultSort": [{"field": "dueDate", "order": "asc"}],
 				"detailRoute": "APTransactionDetail"
 			}
 		},
@@ -631,7 +631,7 @@
 					{"key": "dispatchedBy", "label": "By", "sortable": true},
 					{"key": "acknowledgedAt", "label": "Acknowledged", "sortable": true}
 				],
-				"defaultSort": "dispatchedAt",
+				"defaultSort": [{"field": "dispatchedAt", "order": "asc"}],
 				"detailRoute": "DunningNoticeDetail"
 			}
 		},
@@ -756,7 +756,7 @@
 					{"key": "totalAmount", "label": "Total (EUR)", "sortable": true},
 					{"key": "lifecycleState", "label": "Lifecycle", "sortable": true}
 				],
-				"defaultSort": "runNumber",
+				"defaultSort": [{"field": "runNumber", "order": "asc"}],
 				"detailRoute": "PaymentRunDetail",
 				"headerActions": [
 					{"id": "propose-payment-run", "label": "Propose payment run", "icon": "CashFast", "handler": "openProposePaymentRun", "description": "Put every open supplier invoice due by a date on a draft run. Blocked, disputed and already batched invoices stay off it."}

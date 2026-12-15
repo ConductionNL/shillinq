@@ -42,7 +42,7 @@
 					{"key": "totalScore", "label": "Total score", "sortable": true},
 					{"key": "interpretation", "label": "Risk band", "sortable": true}
 				],
-				"defaultSort": "filledOn",
+				"defaultSort": [{"field": "filledOn", "order": "asc"}],
 				"detailRoute": "DBAIntakeDetail"
 			}
 		},
@@ -200,7 +200,7 @@
 					{"key": "detectieMoment", "label": "Detected", "sortable": true},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "detectieMoment",
+				"defaultSort": [{"field": "detectieMoment", "order": "asc"}],
 				"detailRoute": "DBARisicoflagDetail"
 			}
 		},
