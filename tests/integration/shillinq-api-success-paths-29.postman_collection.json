@@ -1,0 +1,2813 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-29",
+		"description": "Success path with depth for the period-close checklist and audit lock: POST checklist (next id, trimmed values, unknown category / empty / over-long description 422, exactly 500 characters accepted), POST checklist/{item}/resolve and /reopen (who and when stamped, idempotent, other items untouched, unknown item 404, malformed id 400, closed period 409), POST lock-audit (closed to audit-locked with who and when, terminal 409, open period 409), and per route 400 for a malformed period or missing administration, 404 for an administration the caller is not in, 403 for a user without the period-closer role, 401 anonymous. Seeds a membership, a plain user and three fiscal periods, removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "open_pid",
+			"value": ""
+		},
+		{
+			"key": "closed_pid",
+			"value": ""
+		},
+		{
+			"key": "lock_pid",
+			"value": ""
+		},
+		{
+			"key": "plain_user",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "plain_membership_id",
+			"value": ""
+		},
+		{
+			"key": "open_uuid",
+			"value": ""
+		},
+		{
+			"key": "closed_uuid",
+			"value": ""
+		},
+		{
+			"key": "lock_uuid",
+			"value": ""
+		}
+	],
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"an app password is issued\", function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set(\"admin_token\", pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"const t = Date.now();",
+									"pm.collectionVariables.set('administration_id', 'newman-pcl-' + t);",
+									"pm.collectionVariables.set('open_pid', 'pcl-open-' + t);",
+									"pm.collectionVariables.set('closed_pid', 'pcl-closed-' + t);",
+									"pm.collectionVariables.set('lock_pid', 'pcl-lock-' + t);",
+									"pm.collectionVariables.set('plain_user', 'pclplain' + t);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"membership_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "plain user without the period-closer role",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userid\": \"{{plain_user}}\", \"password\": \"Newman-Pcl-9x!Secret\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"user created\", function () { pm.response.to.have.status(200); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of the plain user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{plain_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": false}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"plain_membership_id\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "open period with two checklist items",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"periodId\": \"{{open_pid}}\", \"name\": \"Newman {{open_pid}}\", \"administrationId\": \"{{administration_id}}\", \"startDate\": \"2026-04-01\", \"endDate\": \"2026-04-30\", \"fiscalYear\": 2026, \"state\": \"open\", \"reopenedHistory\": [], \"taskChecklistItems\": [{\"id\": \"item-1\", \"category\": \"ap\", \"description\": \"Book the open supplier invoices\", \"resolved\": false}, {\"id\": \"item-2\", \"category\": \"bank\", \"description\": \"Reconcile the business account\", \"resolved\": true, \"resolvedAt\": \"2026-04-28T09:00:00+00:00\", \"resolvedBy\": \"admin\"}], \"aiFlags\": []}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"open_uuid\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "closed period",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"periodId\": \"{{closed_pid}}\", \"name\": \"Newman {{closed_pid}}\", \"administrationId\": \"{{administration_id}}\", \"startDate\": \"2026-04-01\", \"endDate\": \"2026-04-30\", \"fiscalYear\": 2026, \"state\": \"closed\", \"reopenedHistory\": [], \"taskChecklistItems\": [{\"id\": \"item-1\", \"category\": \"ap\", \"description\": \"Book the open supplier invoices\", \"resolved\": false}], \"aiFlags\": [], \"closedAt\": \"2026-05-05T10:00:00+00:00\", \"closedBy\": \"admin\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"closed_uuid\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "closed period for the audit lock",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"periodId\": \"{{lock_pid}}\", \"name\": \"Newman {{lock_pid}}\", \"administrationId\": \"{{administration_id}}\", \"startDate\": \"2026-04-01\", \"endDate\": \"2026-04-30\", \"fiscalYear\": 2026, \"state\": \"closed\", \"reopenedHistory\": [], \"taskChecklistItems\": [], \"aiFlags\": [], \"closedAt\": \"2026-05-05T10:00:00+00:00\", \"closedBy\": \"admin\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"pm.collectionVariables.set(\"lock_uuid\", pm.response.json().id);"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Checklist routes",
+			"item": [
+				{
+					"name": "add an item: appended as the next id, open and unresolved",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), it = b.data.taskChecklistItems;",
+									"pm.test(\"the item gets the next id and starts unresolved\", function () { pm.expect(it.length).to.eql(3); const n = it[2]; pm.expect(n.id).to.eql(\"item-3\"); pm.expect(n.category).to.eql(\"ap\"); pm.expect(n.description).to.eql(\"Check the supplier credit notes\"); pm.expect(n.resolved).to.eql(false); pm.expect(n).to.not.have.property(\"resolvedAt\"); pm.expect(n).to.not.have.property(\"resolvedBy\"); });",
+									"pm.test(\"the earlier items are untouched\", function () { pm.expect(it[0].id).to.eql(\"item-1\"); pm.expect(it[0].resolved).to.eql(false); pm.expect(it[1].resolved).to.eql(true); });",
+									"pm.test(\"the period stays open\", function () { pm.expect(b.data.state).to.eql(\"open\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item trims category and description whitespace",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"category\": \" vat \", \"description\": \"  File the March VAT return  \"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), it = b.data.taskChecklistItems;",
+									"pm.test(\"trimmed values are stored under the next id\", function () { pm.expect(it.length).to.eql(4); pm.expect(it[3].id).to.eql(\"item-4\"); pm.expect(it[3].category).to.eql(\"vat\"); pm.expect(it[3].description).to.eql(\"File the March VAT return\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item with an unknown category is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"category\": \"coffee\", \"description\": \"Nope\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal names the category\", function () { pm.expect(pm.response.json().error).to.eql(\"Unknown checklist category\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item without a description is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"category\": \"ap\", \"description\": \"   \"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+									"pm.test(\"the refusal asks for a description\", function () { pm.expect(pm.response.json().error).to.contain(\"needs a description\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item with a description over 500 characters is 422",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"category\": \"ap\", \"description\": \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item with a description of exactly 500 characters is accepted",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"category\": \"other\", \"description\": \"yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), it = b.data.taskChecklistItems;",
+									"pm.test(\"the long item is stored whole\", function () { pm.expect(it.length).to.eql(5); pm.expect(it[4].description.length).to.eql(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item to a closed period is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{closed_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });",
+									"pm.test(\"the refusal says the checklist is frozen\", function () { pm.expect(pm.response.json().error).to.contain(\"cannot change\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item to a period that does not exist is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/pcl-missing/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item with a malformed period id is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/bad%20id/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item without an administration is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item for an administration the caller is not in is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}-other\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item as a user without the period-closer role is 403",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{plain_user}}"
+								},
+								{
+									"key": "password",
+									"value": "Newman-Pcl-9x!Secret"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "add an item anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve an item stamps who and when",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), it = b.data.taskChecklistItems;",
+									"pm.test(\"item-1 is resolved by the caller with a timestamp\", function () { const i = it.find(x => x.id === \"item-1\"); pm.expect(i.resolved).to.eql(true); pm.expect(i.resolvedBy).to.eql(pm.collectionVariables.get(\"admin_user\")); pm.expect(new Date(i.resolvedAt).getTime()).to.be.above(0); pm.expect(i.description).to.eql(\"Book the open supplier invoices\"); });",
+									"pm.test(\"the other items keep their state\", function () { pm.expect(it.find(x => x.id === \"item-2\").resolvedAt).to.eql(\"2026-04-28T09:00:00+00:00\"); pm.expect(it.find(x => x.id === \"item-3\").resolved).to.eql(false); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve an item that is already resolved keeps it resolved",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), it = b.data.taskChecklistItems;",
+									"pm.test(\"still resolved, still one item-1\", function () { pm.expect(it.filter(x => x.id === \"item-1\").length).to.eql(1); pm.expect(it.find(x => x.id === \"item-1\").resolved).to.eql(true); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reopen an item clears the resolution",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-2/reopen",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json(), it = b.data.taskChecklistItems;",
+									"pm.test(\"item-2 is open again with no resolver\", function () { const i = it.find(x => x.id === \"item-2\"); pm.expect(i.resolved).to.eql(false); pm.expect(i).to.not.have.property(\"resolvedAt\"); pm.expect(i).to.not.have.property(\"resolvedBy\"); pm.expect(i.category).to.eql(\"bank\"); });",
+									"pm.test(\"item-1 stays resolved\", function () { pm.expect(it.find(x => x.id === \"item-1\").resolved).to.eql(true); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve an unknown item is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-99/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+									"pm.test(\"the refusal names the item\", function () { pm.expect(pm.response.json().error).to.eql(\"Checklist item not found\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reopen an unknown item is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-99/reopen",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve with a malformed item id is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/bad%20item/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reopen with a malformed item id is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/bad%20item/reopen",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve an item of a closed period is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{closed_pid}}/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reopen an item of a closed period is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{closed_pid}}/checklist/item-1/reopen",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve an item of a missing period is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/pcl-missing/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve without an administration is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve for an administration the caller is not in is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}-other\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve as a user without the period-closer role is 403",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-2/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{plain_user}}"
+								},
+								{
+									"key": "password",
+									"value": "Newman-Pcl-9x!Secret"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reopen as a user without the period-closer role is 403",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/reopen",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{plain_user}}"
+								},
+								{
+									"key": "password",
+									"value": "Newman-Pcl-9x!Secret"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 403\", function () { pm.response.to.have.status(403); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "resolve anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/resolve",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "reopen anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/checklist/item-1/reopen",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the stored period carries the checklist changes",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{open_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const it = pm.response.json().taskChecklistItems;",
+									"pm.test(\"five items, item-1 resolved, item-2 open\", function () { pm.expect(it.length).to.eql(5); pm.expect(it.find(x => x.id === \"item-1\").resolved).to.eql(true); pm.expect(it.find(x => x.id === \"item-2\").resolved).to.eql(false); pm.expect(it.find(x => x.id === \"item-4\").category).to.eql(\"vat\"); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Audit lock route",
+			"item": [
+				{
+					"name": "lock-audit on an open period is 409",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{open_pid}}/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit on a closed period stamps who and when",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{lock_pid}}/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"const d = pm.response.json().data;",
+									"pm.test(\"the period is audit-locked by the caller\", function () { pm.expect(d.state).to.eql(\"audit-locked\"); pm.expect(d.auditLockedBy).to.eql(pm.collectionVariables.get(\"admin_user\")); pm.expect(new Date(d.auditLockedAt).getTime()).to.be.above(0); pm.expect(d.periodId).to.eql(pm.collectionVariables.get(\"lock_pid\")); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "the audit lock is stored",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{lock_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+									"pm.test(\"state audit-locked\", function () { pm.expect(pm.response.json().state).to.eql(\"audit-locked\"); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit again is 409 because the lock is terminal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{lock_pid}}/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "an audit-locked period cannot get a checklist item (409)",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{lock_pid}}/checklist",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"category\": \"ap\", \"description\": \"Check the supplier credit notes\", \"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 409\", function () { pm.response.to.have.status(409); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit on a period that does not exist is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/pcl-missing/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit with a malformed period id is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/bad%20id/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit without an administration is 400",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{closed_pid}}/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit for an administration the caller is not in is 404",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{closed_pid}}/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}-other\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "lock-audit anonymous is 401",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/period-close/{{closed_pid}}/lock-audit",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\"}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Cleanup",
+			"item": [
+				{
+					"name": "delete open period",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{open_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete closed period",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{closed_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete locked period",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/FiscalPeriod/{{lock_uuid}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete plain membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{plain_membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete the plain user",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/cloud/users/{{plain_user}}?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_password}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test(\"removed\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 404]); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	]
+}
