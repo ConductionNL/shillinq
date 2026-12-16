@@ -176,7 +176,7 @@ class BudgetVsActualsCalculator {
 	 * @return string|null The entry's id or slug, or null when neither is set.
 	 */
 	private function keyForIndex(int $index, array $context): ?string {
-		return LedgerGroupEntryKey::of(entry: ($context['ledgerGroupEntries'][$index] ?? null));
+		return LedgerGroupEntryKey::fromEntry(entry: ($context['ledgerGroupEntries'][$index] ?? null));
 
 	}//end keyForIndex()
 
@@ -188,7 +188,7 @@ class BudgetVsActualsCalculator {
 	 * @return string The field name; `month01Amount` for any out-of-range input.
 	 */
 	private function monthField(int $monthNumber): string {
-		return BudgetMonthFields::of(monthNumber: $monthNumber);
+		return BudgetMonthFields::forMonth(monthNumber: $monthNumber);
 
 	}//end monthField()
 }//end class

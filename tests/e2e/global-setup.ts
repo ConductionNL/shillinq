@@ -245,7 +245,9 @@ async function markSupportDialogSeen(page: Page): Promise<void> {
 		)
 	}
 
-	console.log(`[playwright globalSetup] ${SUPPORT_DIALOG_KEY} = 1 (support note will not auto-open)`)
+	console.log(
+		`[playwright globalSetup] ${SUPPORT_DIALOG_KEY} = 1 (support note will not auto-open)`,
+	)
 }
 
 async function ensureNextcloudReachable(baseURL: string): Promise<void> {

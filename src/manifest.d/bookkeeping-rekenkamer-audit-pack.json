@@ -63,7 +63,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "periodId",
+				"defaultSort": [{"field": "periodId", "order": "asc"}],
 				"rowRoute": "AuditPackPeriod"
 			}
 		},

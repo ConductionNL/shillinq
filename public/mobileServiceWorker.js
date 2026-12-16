@@ -50,7 +50,11 @@ self.addEventListener('activate', (event) => {
 			.then((keys) =>
 				Promise.all(
 					keys
-						.filter((key) => key.startsWith('mobile-') && !key.startsWith(VERSION))
+						.filter(
+							(key) =>
+								key.startsWith('mobile-')
+								&& !key.startsWith(VERSION),
+						)
 						.map((key) => caches.delete(key)),
 				),
 			),
@@ -116,7 +120,14 @@ async function cacheFirstWithExpiry(req, cacheName, maxAgeMs) {
 			const headers = new Headers(response.headers)
 			headers.set('x-sw-cached-at', String(Date.now()))
 			const body = await response.clone().blob()
-			cache.put(req, new Response(body, { status: response.status, statusText: response.statusText, headers }))
+			cache.put(
+				req,
+				new Response(body, {
+					status: response.status,
+					statusText: response.statusText,
+					headers,
+				}),
+			)
 		}
 		return response
 	} catch (e) {

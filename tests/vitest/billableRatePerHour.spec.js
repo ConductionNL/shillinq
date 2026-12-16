@@ -13,7 +13,12 @@ import { describe, expect, it, vi } from 'vitest'
 import { createSSRApp } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import Generator from '../../src/components/invoice/InvoiceGenerator.vue'
-import { euro, RATE_CARD_MODELS, rateLabel, tierLabel } from '../../src/utils/billableRate.js'
+import {
+	euro,
+	RATE_CARD_MODELS,
+	rateLabel,
+	tierLabel,
+} from '../../src/utils/billableRate.js'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn(), post: vi.fn() } }))
 
@@ -49,7 +54,11 @@ function render(form) {
 			return { ...base, form: { ...base.form, ...form } }
 		},
 	}
-	return renderToString(createSSRApp(component, { rateCards: [{ id: 'rc-standaard', label: 'Standaard 2026' }] }))
+	return renderToString(
+		createSSRApp(component, {
+			rateCards: [{ id: 'rc-standaard', label: 'Standaard 2026' }],
+		}),
+	)
 }
 
 describe('the rate card on the Generate invoice page', () => {
@@ -58,35 +67,62 @@ describe('the rate card on the Generate invoice page', () => {
 	})
 
 	it('is hidden for time and material and shown for mixed', async () => {
-		expect(await render({ billingModel: 't_and_m' })).not.toContain('Standaard 2026')
+		expect(await render({ billingModel: 't_and_m' })).not.toContain(
+			'Standaard 2026',
+		)
 		expect(await render({ billingModel: 'mixed' })).toContain('Standaard 2026')
 	})
 
 	it('is not sent for time and material, even when one was picked under another model', () => {
-		const payload = instance({ billingModel: 't_and_m', rateCardId: 'rc-standaard' }).payload
+		const payload = instance({
+			billingModel: 't_and_m',
+			rateCardId: 'rc-standaard',
+		}).payload
 		expect(payload.rateCardId).toBe('')
 		expect(payload.billingModel).toBe('t_and_m')
 	})
 
 	it('is sent for mixed', () => {
-		expect(instance({ billingModel: 'mixed', rateCardId: 'rc-standaard' }).payload.rateCardId).toBe('rc-standaard')
+		expect(
+			instance({ billingModel: 'mixed', rateCardId: 'rc-standaard' }).payload
+				.rateCardId,
+		).toBe('rc-standaard')
 	})
 })
 
-describe('how an hour\'s rate reads', () => {
+describe("how an hour's rate reads", () => {
 	it('names the amount, the unit and the tier', () => {
-		expect(rateLabel({ status: 'rated', rate: 130, unit: 'hourly', tier: 'user' })).toBe(`${euro(130)} per hour · Personal rate`)
-		expect(rateLabel({ status: 'rated', rate: 960, unit: 'daily', tier: 'blended' })).toBe(`${euro(960)} per day · Standard rate`)
+		expect(
+			rateLabel({ status: 'rated', rate: 130, unit: 'hourly', tier: 'user' }),
+		).toBe(`${euro(130)} per hour · Personal rate`)
+		expect(
+			rateLabel({
+				status: 'rated',
+				rate: 960,
+				unit: 'daily',
+				tier: 'blended',
+			}),
+		).toBe(`${euro(960)} per day · Standard rate`)
 	})
 
 	it('says no rate, and nothing without a resolution', () => {
-		expect(rateLabel({ status: 'no-rate', reason: 'no-assignment' })).toBe('No rate')
+		expect(rateLabel({ status: 'no-rate', reason: 'no-assignment' })).toBe(
+			'No rate',
+		)
 		expect(rateLabel(undefined)).toBe('')
 	})
 
 	it('names every tier and nothing else', () => {
-		expect(['user', 'role', 'project', 'client', 'blended', 'other'].map(tierLabel))
-			.toEqual(['Personal rate', 'Role rate', 'Project rate', 'Client rate', 'Standard rate', ''])
+		expect(
+			['user', 'role', 'project', 'client', 'blended', 'other'].map(tierLabel),
+		).toEqual([
+			'Personal rate',
+			'Role rate',
+			'Project rate',
+			'Client rate',
+			'Standard rate',
+			'',
+		])
 	})
 
 	it('shows an em dash for a missing amount', () => {

@@ -19,7 +19,9 @@ import { generateUrl } from '@nextcloud/router'
  * @spec openspec/changes/archive/2026-11-24-public-sector-council-and-auditor-statements/specs/bookkeeping-ensia-zelfevaluatie/spec.md
  */
 export function ensiaFileName(headers, fallback) {
-	const match = String(headers?.['content-disposition'] || '').match(/filename="?([^";]+)"?/)
+	const match = String(headers?.['content-disposition'] || '').match(
+		/filename="?([^";]+)"?/,
+	)
 	return match ? match[1] : fallback
 }
 
@@ -48,17 +50,27 @@ function saveBlob(blob, fileName) {
  * @return {Promise<string|null>} The file name, or null when it failed.
  */
 async function downloadCycleFile(scope, file) {
-	const id = String(scope?.item?.id || window.location.pathname.split('/').pop() || '')
+	const id = String(
+		scope?.item?.id || window.location.pathname.split('/').pop() || '',
+	)
 	if (!id) {
 		return null
 	}
 	try {
 		const response = await axios.get(
-			generateUrl('/apps/shillinq/api/v1/public-sector/ensia/{id}/' + file.path, { id }),
+			generateUrl(
+				'/apps/shillinq/api/v1/public-sector/ensia/{id}/' + file.path,
+				{ id },
+			),
 			{ responseType: 'blob' },
 		)
 		const fileName = ensiaFileName(response.headers, file.fallback)
-		saveBlob(response.data instanceof Blob ? response.data : new Blob([response.data]), fileName)
+		saveBlob(
+			response.data instanceof Blob
+				? response.data
+				: new Blob([response.data]),
+			fileName,
+		)
 		return fileName
 	} catch (error) {
 		showError(error?.response?.status === 409 ? file.missing : file.failed)
@@ -93,7 +105,10 @@ export function downloadEnsiaStatement(scope) {
 	return downloadCycleFile(scope, {
 		path: 'statement',
 		fallback: 'college-verklaring-ensia.docx',
-		missing: t('shillinq', 'Move the cycle to college approval before downloading its statement.'),
+		missing: t(
+			'shillinq',
+			'Move the cycle to college approval before downloading its statement.',
+		),
 		failed: t('shillinq', 'The college statement could not be downloaded.'),
 	})
 }

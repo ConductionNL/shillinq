@@ -211,7 +211,10 @@
 								v-if="report.kind === 'view'"
 								class="reporting-overview__generate"
 								:data-testid="`reporting-open-${report.id}`"
-								:to="{ name: report.route || report.id, query: report.query || {} }">
+								:to="{
+									name: report.route || report.id,
+									query: report.query || {},
+								}">
 								{{ t('shillinq', 'Open') }}
 							</router-link>
 							<button
@@ -246,7 +249,10 @@ import { showError, showSuccess } from '@nextcloud/dialogs'
 import { translate as t } from '@nextcloud/l10n'
 import { generateUrl } from '@nextcloud/router'
 import GenerateReportDialog from '../../modals/GenerateReportDialog.vue'
-import { administrationOptions, fetchAdministrationContext } from '../../utils/administrationContext.js'
+import {
+	administrationOptions,
+	fetchAdministrationContext,
+} from '../../utils/administrationContext.js'
 import { reportViewCategories, reportViews } from './reportViews.js'
 
 export default {

@@ -62,7 +62,10 @@ const QUESTION = 'hoe sluit ik september af?'
  * @param appId The app id.
  * @return True when the app is there.
  */
-async function appInstalled(api: APIRequestContext, appId: string): Promise<boolean> {
+async function appInstalled(
+	api: APIRequestContext,
+	appId: string,
+): Promise<boolean> {
 	const apps = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', {
 		headers: { ...HEADERS, Accept: 'application/json' },
 	})
@@ -97,7 +100,11 @@ function rowsOf(body: unknown): Array<Record<string, unknown>> {
 		return body as Array<Record<string, unknown>>
 	}
 	const wrapped = (body ?? {}) as Record<string, unknown>
-	return (wrapped.results ?? wrapped.items ?? wrapped.agents ?? wrapped.data ?? []) as Array<Record<string, unknown>>
+	return (wrapped.results
+		?? wrapped.items
+		?? wrapped.agents
+		?? wrapped.data
+		?? []) as Array<Record<string, unknown>>
 }
 
 test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', () => {
@@ -110,14 +117,23 @@ test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', (
 	 *
 	 * @return The article, or undefined when it was not seeded.
 	 */
-	async function periodCloseArticle(): Promise<Record<string, unknown> | undefined> {
-		const res = await api.get(`${OBJECTS}/HelpArticle?_limit=500`, { headers: HEADERS })
+	async function periodCloseArticle(): Promise<
+		Record<string, unknown> | undefined
+	> {
+		const res = await api.get(`${OBJECTS}/HelpArticle?_limit=500`, {
+			headers: HEADERS,
+		})
 		expect(res.ok(), `HelpArticle list: HTTP ${res.status()}`).toBeTruthy()
-		return rowsOf(await res.json()).find((article) => article.sourcePath === ARTICLE_SOURCE)
+		return rowsOf(await res.json()).find(
+			(article) => article.sourcePath === ARTICLE_SOURCE,
+		)
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 		hermiq = await appInstalled(api, 'hermiq')
 	})
@@ -126,55 +142,106 @@ test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', (
 		await api?.dispose()
 	})
 
-	test('the period close guide page is a help article with its documentation link @spec REQ-PHA-001', async ({ page }) => {
+	test('the period close guide page is a help article with its documentation link @spec REQ-PHA-001', async ({
+		page,
+	}) => {
 		const missing = await fx.missingSchema(['HelpArticle'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const article = await periodCloseArticle()
 		expect(article, `SeedHelpArticles seeded ${ARTICLE_SOURCE}`).toBeTruthy()
 		expect(article?.title).toBe('Close a fiscal period')
-		expect(article?.documentationUrl).toBe('https://shillinq.conduction.nl/user-guide/user/period-close')
+		expect(article?.documentationUrl).toBe(
+			'https://shillinq.conduction.nl/user-guide/user/period-close',
+		)
 		expect(String(article?.body ?? '')).toContain('period close')
 		expect(String(article?.sourceHash ?? '')).toMatch(/^[0-9a-f]{64}$/)
 		// Design D1 ties the article to the pages it explains; the helper prefers
 		// it on the period close page through these ids (REQ-PHA-003).
-		expect.soft(article?.pageIds, 'the period close pages carry a documentationUrl to this article').toEqual(expect.arrayContaining(['PeriodClose', 'PeriodCloseDetail']))
+		expect
+			.soft(
+				article?.pageIds,
+				'the period close pages carry a documentationUrl to this article',
+			)
+			.toEqual(expect.arrayContaining(['PeriodClose', 'PeriodCloseDetail']))
 
 		await page.goto(`${APP}/documentation/help-articles`)
 		await dismissOverlays(page)
-		await expect(page.getByText('Close a fiscal period').first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText('Close a fiscal period').first()).toBeVisible({
+			timeout: 20_000,
+		})
 	})
 
-	test('an administrator instantiates the Shillinq helper from hermiq\'s agent templates @spec REQ-PHA-002', async () => {
-		test.skip(!hermiq, 'hermiq is not installed: the helper is offered to hermiq\'s template catalogue')
+	test("an administrator instantiates the Shillinq helper from hermiq's agent templates @spec REQ-PHA-002", async () => {
+		test.skip(
+			!hermiq,
+			"hermiq is not installed: the helper is offered to hermiq's template catalogue",
+		)
 		const html = await (await api.get(`${APP}/`)).text()
 		const token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
-		const post = { ...HEADERS, requesttoken: token, 'Content-Type': 'application/json' }
+		const post = {
+			...HEADERS,
+			requesttoken: token,
+			'Content-Type': 'application/json',
+		}
 
 		// Hermiq asks every installed app for its offers (CollectAgentTemplatesEvent);
 		// OfferHelperAgentTemplate answers with the packaged template.
-		const collected = await api.post(`${HERMIQ}/agent-templates/collect-from-apps`, { headers: post, data: {} })
-		expect(collected.ok(), `collect-from-apps: HTTP ${collected.status()}`).toBeTruthy()
-		const templates = rowsOf(await (await api.get(`${HERMIQ}/agent-templates`, { headers: HEADERS })).json())
-		const template = templates.find((row) => row.name === HELPER && row.offeredBy === 'shillinq')
+		const collected = await api.post(
+			`${HERMIQ}/agent-templates/collect-from-apps`,
+			{ headers: post, data: {} },
+		)
+		expect(
+			collected.ok(),
+			`collect-from-apps: HTTP ${collected.status()}`,
+		).toBeTruthy()
+		const templates = rowsOf(
+			await (
+				await api.get(`${HERMIQ}/agent-templates`, { headers: HEADERS })
+			).json(),
+		)
+		const template = templates.find(
+			(row) => row.name === HELPER && row.offeredBy === 'shillinq',
+		)
 		expect(template, 'hermiq holds the template shillinq offered').toBeTruthy()
-		expect((template?.scanReport as Record<string, unknown> | undefined)?.safe, 'the offer scans clean').toBe(true)
+		expect(
+			(template?.scanReport as Record<string, unknown> | undefined)?.safe,
+			'the offer scans clean',
+		).toBe(true)
 		const templateId = String(template?.uuid ?? template?.id ?? '')
 
-		const agents = rowsOf(await (await api.get(`${HERMIQ}/agents`, { headers: HEADERS })).json())
-		test.skip(agents.some((agent) => agent.name === HELPER), `a "${HELPER}" agent exists already; not making a second one`)
+		const agents = rowsOf(
+			await (await api.get(`${HERMIQ}/agents`, { headers: HEADERS })).json(),
+		)
+		test.skip(
+			agents.some((agent) => agent.name === HELPER),
+			`a "${HELPER}" agent exists already; not making a second one`,
+		)
 
 		// An app's offer arrives quarantined: the administrator reviews and approves it,
 		// then uses the template ("Use this template").
 		if (template?.state === 'quarantined') {
-			const approved = await api.post(`${HERMIQ}/agent-templates/${templateId}/approve`, { headers: post, data: {} })
+			const approved = await api.post(
+				`${HERMIQ}/agent-templates/${templateId}/approve`,
+				{ headers: post, data: {} },
+			)
 			expect(approved.ok(), `approve: HTTP ${approved.status()}`).toBeTruthy()
 		}
-		const made = await api.post(`${HERMIQ}/agent-templates/${templateId}/instantiate`, { headers: post, data: {} })
-		expect(made.status(), `instantiate: ${(await made.text()).slice(0, 300)}`).toBe(201)
-		const agent = ((await made.json()) as Record<string, unknown>).agent as Record<string, unknown>
+		const made = await api.post(
+			`${HERMIQ}/agent-templates/${templateId}/instantiate`,
+			{ headers: post, data: {} },
+		)
+		expect(
+			made.status(),
+			`instantiate: ${(await made.text()).slice(0, 300)}`,
+		).toBe(201)
+		const agent = ((await made.json()) as Record<string, unknown>)
+			.agent as Record<string, unknown>
 		expect(agent?.name).toBe(HELPER)
-		expect(agent?.tools).toEqual(['shillinq.HelpArticle.search', 'shillinq.HelpArticle.get'])
+		expect(agent?.tools).toEqual([
+			'shillinq.HelpArticle.search',
+			'shillinq.HelpArticle.get',
+		])
 	})
 
 	test('asked "hoe sluit ik september af?" on the period close page, the helper answers with the guide\'s link @spec REQ-PHA-003', async () => {
@@ -182,14 +249,25 @@ test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', (
 		// A model turn with two tool rounds can take minutes; chat/send itself allows 180 s.
 		test.setTimeout(240_000)
 		const health = await api.get(`${HERMIQ}/chat/health`, { headers: HEADERS })
-		test.skip(!health.ok(), `hermiq's chat engine does not answer its health probe (HTTP ${health.status()}): enable it and give it a model`)
+		test.skip(
+			!health.ok(),
+			`hermiq's chat engine does not answer its health probe (HTTP ${health.status()}): enable it and give it a model`,
+		)
 
 		const agents = await api.get(`${HERMIQ}/agents`, { headers: HEADERS })
 		expect(agents.ok(), `hermiq agents: HTTP ${agents.status()}`).toBeTruthy()
-		const helper = rowsOf(await agents.json()).find((agent) => agent.name === HELPER)
-		test.skip(helper === undefined, `no "${HELPER}" agent yet: an administrator instantiates it from hermiq's agent templates`)
+		const helper = rowsOf(await agents.json()).find(
+			(agent) => agent.name === HELPER,
+		)
+		test.skip(
+			helper === undefined,
+			`no "${HELPER}" agent yet: an administrator instantiates it from hermiq's agent templates`,
+		)
 		const agentUuid = String(helper?.uuid ?? helper?.id ?? '')
-		test.info().annotations.push({ type: 'helper agent', description: agentUuid })
+		test.info().annotations.push({
+			type: 'helper agent',
+			description: agentUuid,
+		})
 
 		const article = await periodCloseArticle()
 		expect(article, `SeedHelpArticles seeded ${ARTICLE_SOURCE}`).toBeTruthy()
@@ -200,11 +278,23 @@ test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', (
 		const html = await (await api.get(`${APP}/`)).text()
 		const token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
 		const sent = await api.post(`${HERMIQ}/chat/send`, {
-			headers: { ...HEADERS, requesttoken: token, 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/json' },
+			headers: {
+				...HEADERS,
+				requesttoken: token,
+				'X-Requested-With': 'XMLHttpRequest',
+				'Content-Type': 'application/json',
+			},
 			data: {
 				message: QUESTION,
 				content: QUESTION,
-				context: { appId: 'shillinq', pageKind: 'custom', pageId: 'PeriodCloseDetail', route: { path: '/apps/shillinq/bookkeeping/period-close/2026-09' } },
+				context: {
+					appId: 'shillinq',
+					pageKind: 'custom',
+					pageId: 'PeriodCloseDetail',
+					route: {
+						path: '/apps/shillinq/bookkeeping/period-close/2026-09',
+					},
+				},
 				newThread: true,
 				conversation: null,
 				conversationUuid: null,
@@ -213,13 +303,21 @@ test.describe('platform-help-agent: the Shillinq helper in hermiq (task 3.2)', (
 			timeout: 180_000,
 		})
 		const sentText = await sent.text()
-		expect(sent.ok(), `chat/send: HTTP ${sent.status()} ${sentText.slice(0, 500)}`).toBeTruthy()
+		expect(
+			sent.ok(),
+			`chat/send: HTTP ${sent.status()} ${sentText.slice(0, 500)}`,
+		).toBeTruthy()
 		const reply = JSON.parse(sentText) as Record<string, unknown>
 		const answer = String(reply.content ?? reply.message ?? reply.reply ?? '')
-		test.info().annotations.push({ type: 'helper answer', description: answer.slice(0, 2000) })
+		test.info().annotations.push({
+			type: 'helper answer',
+			description: answer.slice(0, 2000),
+		})
 		test.info().annotations.push({ type: 'helper link', description: link })
 
 		expect(answer.trim(), 'the helper answered').not.toBe('')
-		expect(answer, 'the answer links the period close guide page').toContain(link)
+		expect(answer, 'the answer links the period close guide page').toContain(
+			link,
+		)
 	})
 })

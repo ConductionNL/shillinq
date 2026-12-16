@@ -30,11 +30,10 @@ vi.mock('@nextcloud/vue', () => {
 		name,
 		props: ['name', 'description', 'size'],
 		render() {
-			return h(
-				tag,
-				{ 'data-stub': name, 'data-name': this.name },
-				[this.description, this.$slots.default?.()],
-			)
+			return h(tag, { 'data-stub': name, 'data-name': this.name }, [
+				this.description,
+				this.$slots.default?.(),
+			])
 		},
 	})
 	return {
@@ -84,17 +83,32 @@ vi.mock('../../src/components/BudgetGridCell.vue', () => ({
 		render() {
 			return h(
 				'span',
-				{ 'data-stub': 'BudgetGridCell', 'data-account': String(this.isAccount) },
+				{
+					'data-stub': 'BudgetGridCell',
+					'data-account': String(this.isAccount),
+				},
 				String(this.cell?.budget ?? '—'),
 			)
 		},
 	},
 }))
 vi.mock('../../src/components/BudgetLinesEditor.vue', () => ({
-	default: { name: 'BudgetLinesEditor', props: ['administrationId'], render() { return h('div', { 'data-stub': 'BudgetLinesEditor' }) } },
+	default: {
+		name: 'BudgetLinesEditor',
+		props: ['administrationId'],
+		render() {
+			return h('div', { 'data-stub': 'BudgetLinesEditor' })
+		},
+	},
 }))
 vi.mock('../../src/components/MultiYearBudget.vue', () => ({
-	default: { name: 'MultiYearBudget', props: ['administrationId'], render() { return h('div', { 'data-stub': 'MultiYearBudget' }) } },
+	default: {
+		name: 'MultiYearBudget',
+		props: ['administrationId'],
+		render() {
+			return h('div', { 'data-stub': 'MultiYearBudget' })
+		},
+	},
 }))
 
 const { default: BudgetGrid } = await import('../../src/views/BudgetGrid.vue')
@@ -210,7 +224,9 @@ describe('BudgetGrid rendering', () => {
 		const html = await render({ loading: false, columns: COLUMNS, rows: ROWS })
 
 		expect(html.match(/data-testid="budget-grid-row"/g)).toHaveLength(1)
-		expect(html.match(/data-testid="budget-grid-column-header"/g)).toHaveLength(2)
+		expect(html.match(/data-testid="budget-grid-column-header"/g)).toHaveLength(
+			2,
+		)
 		expect(html).toContain('budget-grid__total-col')
 		expect(html).toContain('data-testid="budget-grid-expand-toggle"')
 		expect(html).toMatch(/aria-expanded="false"[^>]*>?/)
@@ -253,17 +269,27 @@ describe('BudgetGrid rendering', () => {
 			columns: COLUMNS,
 			rows: ROWS,
 			computedRows: [
-				{ id: 'c1', kind: 'computed', label: 'Resultaat', cells: { '2026-01': { budget: 40 }, total: { budget: 40 } } },
+				{
+					id: 'c1',
+					kind: 'computed',
+					label: 'Resultaat',
+					cells: { '2026-01': { budget: 40 }, total: { budget: 40 } },
+				},
 			],
 		})
 
 		expect(html).toContain('Resultaat')
 		expect(html).toContain('data-account="false"')
-		expect(html.match(/data-testid="budget-grid-expand-toggle"/g)).toHaveLength(1)
+		expect(html.match(/data-testid="budget-grid-expand-toggle"/g)).toHaveLength(
+			1,
+		)
 	})
 
 	it('shows the error as an alert and keeps the editors on the page', async () => {
-		const html = await render({ loading: false, errorMessage: 'No accessible administration.' })
+		const html = await render({
+			loading: false,
+			errorMessage: 'No accessible administration.',
+		})
 
 		expect(html).toMatch(/role="alert"[^>]*>\s*No accessible administration\./)
 		expect(html).toContain('data-stub="BudgetLinesEditor"')
@@ -288,11 +314,16 @@ describe('BudgetGrid administration', () => {
 		const empty = context({ administrationId: 'stale' })
 		await empty.resolveAdministration()
 
-		administrationApi.fetchAdministrationContext.mockRejectedValue(new Error('no session'))
+		administrationApi.fetchAdministrationContext.mockRejectedValue(
+			new Error('no session'),
+		)
 		const failed = context({ administrationId: 'stale' })
 		await failed.resolveAdministration()
 
-		expect([empty.administrationId, failed.administrationId]).toEqual([null, null])
+		expect([empty.administrationId, failed.administrationId]).toEqual([
+			null,
+			null,
+		])
 	})
 
 	it('resolves the administration before loading the grid on mount', async () => {
@@ -314,7 +345,10 @@ describe('BudgetGrid administration', () => {
 describe('BudgetGrid row state', () => {
 	it('flattens only the expanded branches, with their depth', () => {
 		const collapsed = context({ rows: ROWS }).visibleRows
-		const expanded = context({ rows: ROWS, expandedIds: new Set(['g1']) }).visibleRows
+		const expanded = context({
+			rows: ROWS,
+			expandedIds: new Set(['g1']),
+		}).visibleRows
 
 		expect(collapsed.map((row) => [row.id, row.depth])).toEqual([['g1', 0]])
 		expect(expanded.map((row) => [row.id, row.depth])).toEqual([

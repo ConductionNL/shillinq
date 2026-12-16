@@ -66,9 +66,12 @@ const ADMINISTRATION_ID = `${UNIQUE_PREFIX}-gemeente`
 const QUARTER = '2026-Q3'
 const PRICED_PERSON = process.env.E2E_HUMANIQ_EMPLOYEE_ID ?? ''
 const PERSON = PRICED_PERSON !== '' ? PRICED_PERSON : `${UNIQUE_PREFIX}-person`
-const MISSING_DOSSIQ_FIELD = /^(Case costs per task field come from Dossiq\. Dossiq is not installed\.|Zaakkosten per taakveld komen uit Dossiq\. Dossiq is niet geïnstalleerd\.)$/
-const MISSING_DOSSIQ_TYPE = /^(Case costs per case type come from Dossiq\. Dossiq is not installed\.|Zaakkosten per zaaktype komen uit Dossiq\. Dossiq is niet geïnstalleerd\.)$/
-const MISSING_HUMANIQ = /^(Hours come from Humaniq\. Humaniq is not installed\.|Uren komen uit Humaniq\. Humaniq is niet geïnstalleerd\.)$/
+const MISSING_DOSSIQ_FIELD =
+	/^(Case costs per task field come from Dossiq\. Dossiq is not installed\.|Zaakkosten per taakveld komen uit Dossiq\. Dossiq is niet geïnstalleerd\.)$/
+const MISSING_DOSSIQ_TYPE =
+	/^(Case costs per case type come from Dossiq\. Dossiq is not installed\.|Zaakkosten per zaaktype komen uit Dossiq\. Dossiq is niet geïnstalleerd\.)$/
+const MISSING_HUMANIQ =
+	/^(Hours come from Humaniq\. Humaniq is not installed\.|Uren komen uit Humaniq\. Humaniq is niet geïnstalleerd\.)$/
 const TOTAL = /^(Total|Totaal)$/
 
 /** One row of the Case costs tables, as `GET /api/reporting/subject-costs` answers it. */
@@ -99,7 +102,7 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	let previousActive: string | null = null
 	let hoursRegister = ''
 	/** Objects written in another app's register, removed in afterAll. */
-	const foreign: Array<{ register: string, schema: string, id: string }> = []
+	const foreign: Array<{ register: string; schema: string; id: string }> = []
 	const reportIds = new Set<string>()
 	const cases: TestCase[] = []
 
@@ -122,7 +125,11 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 * @return The headers.
 	 */
 	async function writeHeaders(): Promise<Record<string, string>> {
-		return { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' }
+		return {
+			requesttoken: await requestToken(),
+			'OCS-APIRequest': 'true',
+			'Content-Type': 'application/json',
+		}
 	}
 
 	/**
@@ -134,12 +141,23 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 */
 	async function appEnabled(ids: string[]): Promise<boolean> {
 		if (enabled === null) {
-			const res = await api.get('/ocs/v2.php/cloud/apps?filter=enabled&format=json', { headers: { 'OCS-APIRequest': 'true' } })
+			const res = await api.get(
+				'/ocs/v2.php/cloud/apps?filter=enabled&format=json',
+				{ headers: { 'OCS-APIRequest': 'true' } },
+			)
 			const body = res.ok() ? await res.json().catch(() => ({})) : {}
 			enabled = new Set<string>((body?.ocs?.data?.apps ?? []) as string[])
 		}
 		for (const id of ids) {
-			if (enabled.size > 0 ? enabled.has(id) : (await api.get(`/index.php/apps/${id}/`, { maxRedirects: 0 })).status() === 200) {
+			if (
+				enabled.size > 0
+					? enabled.has(id)
+					: (
+							await api.get(`/index.php/apps/${id}/`, {
+								maxRedirects: 0,
+							})
+						).status() === 200
+			) {
 				return true
 			}
 		}
@@ -172,7 +190,11 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 		if (administrationReady) {
 			return
 		}
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'GeneratedReport'])
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'GeneratedReport',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		await fx.create('Administration', {
 			administrationCode: ADMINISTRATION_ID,
@@ -192,10 +214,19 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 			validFrom: '2024-01-01',
 			validUntil: null,
 		})
-		const context = await api.get(`${APP}/api/administrations/context`, { headers: { 'OCS-APIRequest': 'true' } })
-		expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
-		previousActive = ((await context.json()).activeAdministrationId ?? null) as string | null
-		const switched = await api.post(`${APP}/api/administrations/switch`, { headers: await writeHeaders(), data: { administrationId: ADMINISTRATION_ID } })
+		const context = await api.get(`${APP}/api/administrations/context`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
+		expect(
+			context.ok(),
+			`administration context: HTTP ${context.status()}`,
+		).toBeTruthy()
+		previousActive = ((await context.json()).activeAdministrationId ?? null) as
+			string | null
+		const switched = await api.post(`${APP}/api/administrations/switch`, {
+			headers: await writeHeaders(),
+			data: { administrationId: ADMINISTRATION_ID },
+		})
 		expect(switched.status(), await switched.text()).toBe(200)
 		administrationReady = true
 	}
@@ -208,9 +239,19 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 * @param data     The object.
 	 * @return Its id.
 	 */
-	async function createIn(register: string, schema: string, data: Record<string, unknown>): Promise<string> {
-		const res = await api.post(`${OR_API}/objects/${register}/${schema}`, { headers: await writeHeaders(), data })
-		expect(res.ok(), `create ${register}/${schema}: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+	async function createIn(
+		register: string,
+		schema: string,
+		data: Record<string, unknown>,
+	): Promise<string> {
+		const res = await api.post(`${OR_API}/objects/${register}/${schema}`, {
+			headers: await writeHeaders(),
+			data,
+		})
+		expect(
+			res.ok(),
+			`create ${register}/${schema}: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 		const body = await res.json()
 		const id = String((body['@self'] ?? body).id ?? body.id ?? '')
 		expect(id, `no id for ${register}/${schema}`).not.toBe('')
@@ -225,7 +266,10 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 */
 	async function hoursRegisterSlug(): Promise<string> {
 		if (hoursRegister === '') {
-			const probe = await api.get(`${OR_API}/objects/humaniq/TimeEntry?_limit=1`, { headers: { 'OCS-APIRequest': 'true' } })
+			const probe = await api.get(
+				`${OR_API}/objects/humaniq/TimeEntry?_limit=1`,
+				{ headers: { 'OCS-APIRequest': 'true' } },
+			)
 			hoursRegister = probe.ok() ? 'humaniq' : 'hrmq'
 		}
 		return hoursRegister
@@ -240,14 +284,22 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 * @param date      The day they are booked on.
 	 * @return The case.
 	 */
-	async function caseWithHours(suffix: string, taskField: string, hours: number, date: string): Promise<TestCase> {
+	async function caseWithHours(
+		suffix: string,
+		taskField: string,
+		hours: number,
+		date: string,
+	): Promise<TestCase> {
 		const typeTitle = `Zaaktype ${suffix} ${UNIQUE_PREFIX}`
 		const type: Record<string, unknown> = { title: typeTitle }
 		if (taskField !== '') {
 			type.iv3TaskField = taskField
 		}
 		const typeId = await createIn('dossiq', 'caseType', type)
-		const caseId = await createIn('dossiq', 'case', { title: `Zaak ${suffix} ${UNIQUE_PREFIX}`, caseType: typeId })
+		const caseId = await createIn('dossiq', 'case', {
+			title: `Zaak ${suffix} ${UNIQUE_PREFIX}`,
+			caseType: typeId,
+		})
 		await createIn(await hoursRegisterSlug(), 'TimeEntry', {
 			employeeId: PERSON,
 			date,
@@ -269,11 +321,17 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 * @return The rows.
 	 */
 	async function costRows(grouping: '' | 'type'): Promise<CostRow[]> {
-		const query = new URLSearchParams({ period: QUARTER, administrationId: ADMINISTRATION_ID })
+		const query = new URLSearchParams({
+			period: QUARTER,
+			administrationId: ADMINISTRATION_ID,
+		})
 		if (grouping !== '') {
 			query.set('grouping', grouping)
 		}
-		const res = await api.get(`${APP}/api/reporting/subject-costs?${query.toString()}`, { headers: { 'OCS-APIRequest': 'true' } })
+		const res = await api.get(
+			`${APP}/api/reporting/subject-costs?${query.toString()}`,
+			{ headers: { 'OCS-APIRequest': 'true' } },
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		return (await res.json()).rows as CostRow[]
 	}
@@ -287,14 +345,24 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	async function csvOf(reportType: string): Promise<string[][]> {
 		const generated = await api.post(`${APP}/api/reporting/generate`, {
 			headers: await writeHeaders(),
-			data: { reportType, period: QUARTER, administrationId: ADMINISTRATION_ID, format: 'csv' },
+			data: {
+				reportType,
+				period: QUARTER,
+				administrationId: ADMINISTRATION_ID,
+				format: 'csv',
+			},
 		})
 		expect(generated.status(), await generated.text()).toBe(201)
 		const report = await generated.json()
 		reportIds.add(String(report.id ?? ''))
-		const download = await api.get(String(report.downloadPath), { headers: { 'OCS-APIRequest': 'true' } })
+		const download = await api.get(String(report.downloadPath), {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(download.status()).toBe(200)
-		return (await download.text()).split(/\r?\n/).filter((line) => line !== '').map(csvFields)
+		return (await download.text())
+			.split(/\r?\n/)
+			.filter((line) => line !== '')
+			.map(csvFields)
 	}
 
 	/**
@@ -332,8 +400,14 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 	 */
 	async function openCaseCosts(page: Page): Promise<void> {
 		await page.goto(`${APP}/overheid/zaakkosten`)
-		await page.getByRole('textbox', { name: /period|periode/i }).first().fill(QUARTER)
-		await page.getByRole('button', { name: /^(show|tonen)$/i }).first().click()
+		await page
+			.getByRole('textbox', { name: /period|periode/i })
+			.first()
+			.fill(QUARTER)
+		await page
+			.getByRole('button', { name: /^(show|tonen)$/i })
+			.first()
+			.click()
 	}
 
 	/**
@@ -347,23 +421,38 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 			expect(row.incomplete, 'every hour is priced').toBe('')
 			expect(Number(row.cost)).toBeGreaterThan(0)
 		} else {
-			expect(row.incomplete.split(', ').sort(), 'an unpriced case is listed, not summed').toEqual([...caseIds].sort())
+			expect(
+				row.incomplete.split(', ').sort(),
+				'an unpriced case is listed, not summed',
+			).toEqual([...caseIds].sort())
 			expect(Number(row.cost)).toBe(0)
 		}
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
 	test.afterAll(async () => {
 		const headers = api ? await writeHeaders() : {}
 		if (administrationReady && previousActive !== null) {
-			await api?.post(`${APP}/api/administrations/switch`, { headers, data: { administrationId: previousActive } }).catch(() => undefined)
+			await api
+				?.post(`${APP}/api/administrations/switch`, {
+					headers,
+					data: { administrationId: previousActive },
+				})
+				.catch(() => undefined)
 		}
 		for (const { register, schema, id } of [...foreign].reverse()) {
-			await api?.delete(`${OR_API}/objects/${register}/${schema}/${id}`, { headers }).catch(() => undefined)
+			await api
+				?.delete(`${OR_API}/objects/${register}/${schema}/${id}`, {
+					headers,
+				})
+				.catch(() => undefined)
 		}
 		for (const id of reportIds) {
 			await fx?.remove('GeneratedReport', id)
@@ -372,16 +461,27 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 		await api?.dispose()
 	})
 
-	test('hours on cases typed 6.71 and 6.71a land in one row 6.71 of the case cost section @spec REQ-IV3-010', async ({ page }) => {
-		test.skip(!(await dossiq()), 'dossiq is not enabled on this instance; the missing-app test below covers it')
-		test.skip(!(await humaniq()), 'humaniq is not enabled on this instance; the missing-app test below covers it')
+	test('hours on cases typed 6.71 and 6.71a land in one row 6.71 of the case cost section @spec REQ-IV3-010', async ({
+		page,
+	}) => {
+		test.skip(
+			!(await dossiq()),
+			'dossiq is not enabled on this instance; the missing-app test below covers it',
+		)
+		test.skip(
+			!(await humaniq()),
+			'humaniq is not enabled on this instance; the missing-app test below covers it',
+		)
 		await administration()
 
 		const old = await caseWithHours('A', '6.71', 8, '2026-08-04')
 		const refined = await caseWithHours('B', '6.71a', 4, '2026-08-05')
 
 		const rows = await costRows('')
-		expect(rows.some((row) => row.label === '6.71a'), 'the refinement code has no row of its own').toBe(false)
+		expect(
+			rows.some((row) => row.label === '6.71a'),
+			'the refinement code has no row of its own',
+		).toBe(false)
 		const [row] = rows.filter((candidate) => candidate.label === '6.71')
 		expect(row, 'one row 6.71').toBeTruthy()
 		expect(row.objects).toBe(2)
@@ -393,14 +493,19 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 
 		// The page shows the row.
 		await openCaseCosts(page)
-		const pageRow = page.getByRole('row').filter({ hasText: /^\s*6\.71(?!a)/ }).first()
+		const pageRow = page
+			.getByRole('row')
+			.filter({ hasText: /^\s*6\.71(?!a)/ })
+			.first()
 		await expect(pageRow).toBeVisible({ timeout: 20_000 })
 		await expect(pageRow).toContainText('2')
 		await expect(pageRow).toContainText('12')
 
 		// The Iv3 report's CSV holds the same row in its own section, after the GL totals.
 		const csv = await csvOf('iv3')
-		const header = csv.findIndex((line) => line[0] === 'subjectCostsPerTaskField')
+		const header = csv.findIndex(
+			(line) => line[0] === 'subjectCostsPerTaskField',
+		)
 		expect(header, 'the CSV has the case cost section').toBeGreaterThan(-1)
 		const section = csv.slice(header + 1)
 		const line = section.find((fields) => fields[0] === '6.71')
@@ -412,17 +517,30 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 		expect(section.some((fields) => fields[0] === '6.71a')).toBe(false)
 	})
 
-	test('a third case type gets its own row and the per type total equals the per taakveld total, on the page and in the CSV @spec REQ-IV3-012', async ({ page }) => {
-		test.skip(!(await dossiq()), 'dossiq is not enabled on this instance; the missing-app test below covers it')
-		test.skip(!(await humaniq()), 'humaniq is not enabled on this instance; the missing-app test below covers it')
-		test.skip(cases.length !== 2, 'the hours of the 6.71 test above were not booked')
+	test('a third case type gets its own row and the per type total equals the per taakveld total, on the page and in the CSV @spec REQ-IV3-012', async ({
+		page,
+	}) => {
+		test.skip(
+			!(await dossiq()),
+			'dossiq is not enabled on this instance; the missing-app test below covers it',
+		)
+		test.skip(
+			!(await humaniq()),
+			'humaniq is not enabled on this instance; the missing-app test below covers it',
+		)
+		test.skip(
+			cases.length !== 2,
+			'the hours of the 6.71 test above were not booked',
+		)
 		await administration()
 
 		const untyped = await caseWithHours('C', '', 2, '2026-09-10')
 
 		const perType = await costRows('type')
 		for (const made of cases) {
-			const [row] = perType.filter((candidate) => candidate.label === made.typeTitle)
+			const [row] = perType.filter(
+				(candidate) => candidate.label === made.typeTitle,
+			)
 			expect(row, `one row for ${made.typeTitle}`).toBeTruthy()
 			expect(row.objects).toBe(1)
 			expect(row.hours).toBe(made.hours)
@@ -434,7 +552,11 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 
 		// The same rows grouped per taakveld: the untyped case is on "No task field", naming its type.
 		const perField = await costRows('')
-		const noField = perField.find((candidate) => candidate.label === 'No task field' || candidate.label === 'Geen taakveld')
+		const noField = perField.find(
+			(candidate) =>
+				candidate.label === 'No task field'
+				|| candidate.label === 'Geen taakveld',
+		)
 		expect(noField?.objects).toBe(1)
 		expect(noField?.types).toBe(untyped.typeTitle)
 		const fieldTotal = perField.find((candidate) => TOTAL.test(candidate.label))
@@ -444,33 +566,69 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 
 		// And equal to the case cost section of the Iv3 report itself.
 		const iv3 = await csvOf('iv3')
-		const section = iv3.slice(iv3.findIndex((line) => line[0] === 'subjectCostsPerTaskField') + 1)
-		expect(section.length, 'the Iv3 CSV has the case cost section').toBeGreaterThan(0)
+		const section = iv3.slice(
+			iv3.findIndex((line) => line[0] === 'subjectCostsPerTaskField') + 1,
+		)
+		expect(
+			section.length,
+			'the Iv3 CSV has the case cost section',
+		).toBeGreaterThan(0)
 		expect(section.reduce((sum, line) => sum + Number(line[1]), 0)).toBe(3)
-		expect(money(section.reduce((sum, line) => sum + Number(line[2]), 0))).toBe(14)
-		expect(money(section.reduce((sum, line) => sum + Number(line[3]), 0))).toBe(money(Number(typeTotal?.cost)))
+		expect(money(section.reduce((sum, line) => sum + Number(line[2]), 0))).toBe(
+			14,
+		)
+		expect(money(section.reduce((sum, line) => sum + Number(line[3]), 0))).toBe(
+			money(Number(typeTotal?.cost)),
+		)
 
 		// The page shows one row per type.
 		await openCaseCosts(page)
 		for (const made of cases) {
-			await expect(page.getByRole('row').filter({ hasText: made.typeTitle }).first()).toBeVisible({ timeout: 20_000 })
+			await expect(
+				page.getByRole('row').filter({ hasText: made.typeTitle }).first(),
+			).toBeVisible({ timeout: 20_000 })
 		}
 
 		// "Zaakkosten per zaaktype" as CSV: the same rows and the same total.
 		const csv = await csvOf('subject-costs-per-type')
-		expect(csv[0]).toEqual(['period', 'type', 'objects', 'hours', 'cost', 'incomplete'])
+		expect(csv[0]).toEqual([
+			'period',
+			'type',
+			'objects',
+			'hours',
+			'cost',
+			'incomplete',
+		])
 		for (const made of cases) {
 			const line = csv.find((fields) => fields[1] === made.typeTitle)
-			const row = perType.find((candidate) => candidate.label === made.typeTitle)
+			const row = perType.find(
+				(candidate) => candidate.label === made.typeTitle,
+			)
 			expect(line, `the CSV has a line for ${made.typeTitle}`).toBeTruthy()
-			expect(line).toEqual([QUARTER, made.typeTitle, '1', made.hours.toFixed(2), Number(row?.cost).toFixed(2), PRICED_PERSON !== '' ? '0' : '1'])
+			expect(line).toEqual([
+				QUARTER,
+				made.typeTitle,
+				'1',
+				made.hours.toFixed(2),
+				Number(row?.cost).toFixed(2),
+				PRICED_PERSON !== '' ? '0' : '1',
+			])
 		}
 		const totalLine = csv.find((fields) => TOTAL.test(fields[1] ?? ''))
-		expect(totalLine?.slice(2, 5)).toEqual(['3', '14.00', Number(typeTotal?.cost).toFixed(2)])
+		expect(totalLine?.slice(2, 5)).toEqual([
+			'3',
+			'14.00',
+			Number(typeTotal?.cost).toFixed(2),
+		])
 	})
 
-	test('without dossiq the case cost section and the per type report name dossiq and show no figure @spec REQ-IV3-011 @spec REQ-IV3-012', async ({ page }) => {
-		test.skip(await dossiq(), 'dossiq is enabled here; uninstalling it mid-run would take it from every other spec in the nightly, so this runs on an instance without dossiq')
+	test('without dossiq the case cost section and the per type report name dossiq and show no figure @spec REQ-IV3-011 @spec REQ-IV3-012', async ({
+		page,
+	}) => {
+		test.skip(
+			await dossiq(),
+			'dossiq is enabled here; uninstalling it mid-run would take it from every other spec in the nightly, so this runs on an instance without dossiq',
+		)
 		await administration()
 
 		const [field] = await costRows('')
@@ -483,14 +641,24 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 		expect(type.cost).toBeNull()
 
 		await openCaseCosts(page)
-		await expect(page.getByText(MISSING_DOSSIQ_FIELD).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(MISSING_DOSSIQ_FIELD).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(page.getByText(MISSING_DOSSIQ_TYPE).first()).toBeVisible()
 		await expect(page.getByText(/€\s?0[.,]00|EUR\s?0[.,]00/)).toHaveCount(0)
 	})
 
-	test('with dossiq and without humaniq the per type report names humaniq and shows no figure @spec REQ-IV3-012', async ({ page }) => {
-		test.skip(!(await dossiq()), 'dossiq is not enabled here; the dossiq message is the one shown, covered above')
-		test.skip(await humaniq(), 'humaniq is enabled here; uninstalling it mid-run would take it from every other spec in the nightly, so this runs on an instance without humaniq')
+	test('with dossiq and without humaniq the per type report names humaniq and shows no figure @spec REQ-IV3-012', async ({
+		page,
+	}) => {
+		test.skip(
+			!(await dossiq()),
+			'dossiq is not enabled here; the dossiq message is the one shown, covered above',
+		)
+		test.skip(
+			await humaniq(),
+			'humaniq is enabled here; uninstalling it mid-run would take it from every other spec in the nightly, so this runs on an instance without humaniq',
+		)
 		await administration()
 
 		const [type] = await costRows('type')
@@ -499,7 +667,9 @@ test.describe('iv3-report-takes-case-costs-by-case-type: case costs per taakveld
 		expect(type.cost).toBeNull()
 
 		await openCaseCosts(page)
-		await expect(page.getByText(MISSING_HUMANIQ).first()).toBeVisible({ timeout: 20_000 })
+		await expect(page.getByText(MISSING_HUMANIQ).first()).toBeVisible({
+			timeout: 20_000,
+		})
 		await expect(page.getByText(/€\s?0[.,]00|EUR\s?0[.,]00/)).toHaveCount(0)
 	})
 })

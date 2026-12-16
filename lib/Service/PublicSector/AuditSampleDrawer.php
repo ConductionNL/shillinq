@@ -169,8 +169,8 @@ class AuditSampleDrawer {
 		mt_srand($seed, MT_RAND_MT19937);
 		$last = (count($ids) - 1);
 		for ($i = 0; $i < $size; $i++) {
-			$j = mt_rand($i, $last);
-			[$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+			$swap = mt_rand($i, $last);
+			[$ids[$i], $ids[$swap]] = [$ids[$swap], $ids[$i]];
 		}
 
 		mt_srand();

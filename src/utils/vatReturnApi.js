@@ -75,7 +75,12 @@ export function prepareErrorText(error) {
 	}
 	// REQ-TVRB-003: a member of a VAT fiscal unity is refused with a sentence naming the unity.
 	const data = error?.response?.data
-	if (status === 409 && data?.error === 'vat-fiscal-unity-member' && typeof data.message === 'string' && data.message !== '') {
+	if (
+		status === 409
+		&& data?.error === 'vat-fiscal-unity-member'
+		&& typeof data.message === 'string'
+		&& data.message !== ''
+	) {
 		return data.message
 	}
 	return t(

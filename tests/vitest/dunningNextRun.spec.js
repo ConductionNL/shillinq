@@ -67,7 +67,10 @@ vi.mock(
 )
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/utils/preloadWidgetRenderers.js',
-	() => ({ pageWidgetDefs: () => [], preloadWidgetRenderers: () => Promise.resolve() }),
+	() => ({
+		pageWidgetDefs: () => [],
+		preloadWidgetRenderers: () => Promise.resolve(),
+	}),
 )
 vi.mock(
 	'../../node_modules/@conduction/nextcloud-vue/dist/esm/components/CnDependencyMissing/CnDependencyMissing.vue.js',
@@ -282,9 +285,10 @@ describe('Switch on reminders on an administration', () => {
 		expect(
 			evaluateVisibleWhenLocal(action.visibleWhen, { dunningEnabled: true }),
 		).toBe(false)
-		expect(detail.config.widgets.find((widget) => widget.type === 'data').content.include).toContain(
-			'dunningEnabled',
-		)
+		expect(
+			detail.config.widgets.find((widget) => widget.type === 'data').content
+				.include,
+		).toContain('dunningEnabled')
 
 		vi.stubGlobal('window', {
 			location: {

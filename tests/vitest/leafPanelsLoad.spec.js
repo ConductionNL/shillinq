@@ -36,7 +36,12 @@ function vm(component, props) {
 	const declared = Object.assign({}, ...layers.map((layer) => layer.props || {}))
 	const $props = {}
 	for (const [name, def] of Object.entries(declared)) {
-		$props[name] = name in props ? props[name] : (typeof def.default === 'function' ? def.default() : def.default)
+		$props[name] =
+			name in props
+				? props[name]
+				: typeof def.default === 'function'
+					? def.default()
+					: def.default
 	}
 	const ctx = { ...component.data.call({}), $props, ...$props }
 	for (const layer of layers) {
@@ -49,52 +54,78 @@ function vm(component, props) {
 
 const HOST = { register: 'r', schema: 's', objectId: 7 }
 const PANELS = [
-	['contract', ShillinqContractPanel, 'shillinq-contracts', { items: [{ id: 'c' }] }, (ctx) => ctx.contracts, 'The contract could not be read.'],
-	['payment requests', ShillinqPaymentRequestsPanel, 'shillinq-payment-requests', { items: [{ id: 'p' }], fee: { amount: 5 } }, (ctx) => [ctx.requests, ctx.fee], 'The payment requests could not be read.'],
-	['financial documents', ShillinqFinancialDocumentsPanel, 'shillinq-financial-documents', { items: [{ id: 'f' }], acts: { send: true } }, (ctx) => [ctx.rows, ctx.acts], 'The financial documents could not be read.'],
+	[
+		'contract',
+		ShillinqContractPanel,
+		'shillinq-contracts',
+		{ items: [{ id: 'c' }] },
+		(ctx) => ctx.contracts,
+		'The contract could not be read.',
+	],
+	[
+		'payment requests',
+		ShillinqPaymentRequestsPanel,
+		'shillinq-payment-requests',
+		{ items: [{ id: 'p' }], fee: { amount: 5 } },
+		(ctx) => [ctx.requests, ctx.fee],
+		'The payment requests could not be read.',
+	],
+	[
+		'financial documents',
+		ShillinqFinancialDocumentsPanel,
+		'shillinq-financial-documents',
+		{ items: [{ id: 'f' }], acts: { send: true } },
+		(ctx) => [ctx.rows, ctx.acts],
+		'The financial documents could not be read.',
+	],
 ]
 
-describe.each(PANELS)('the %s panel load()', (name, component, leaf, envelope, kept, failure) => {
-	it('refuses without a resolvable host', async () => {
-		const get = vi.fn()
-		axios.get = get
-		const ctx = vm(component, { register: 'r' })
-		await ctx.load()
-		expect(ctx.error).toBe('This panel needs a record to stand on.')
-		expect(ctx.loading).toBe(false)
-		expect(get).not.toHaveBeenCalled()
-	})
-
-	it('reads the leaf of the host, from props or the integration context', async () => {
-		const urls = []
-		axios.get = vi.fn(async (url) => {
-			urls.push(url)
-			return { data: envelope }
+describe.each(PANELS)(
+	'the %s panel load()',
+	(name, component, leaf, envelope, kept, failure) => {
+		it('refuses without a resolvable host', async () => {
+			const get = vi.fn()
+			axios.get = get
+			const ctx = vm(component, { register: 'r' })
+			await ctx.load()
+			expect(ctx.error).toBe('This panel needs a record to stand on.')
+			expect(ctx.loading).toBe(false)
+			expect(get).not.toHaveBeenCalled()
 		})
-		const ctx = vm(component, { integrationContext: { ...HOST } })
-		ctx.error = 'old'
-		await ctx.load()
-		expect(urls).toEqual([`/index.php/apps/openregister/api/objects/r/s/7/integrations/${leaf}`])
-		expect([ctx.error, ctx.loading]).toEqual(['', false])
-		expect(kept(ctx)).toMatchSnapshot()
-	})
 
-	it('keeps an empty list when the envelope has none', async () => {
-		axios.get = vi.fn(async () => ({ data: { items: 'x' } }))
-		const ctx = vm(component, HOST)
-		await ctx.load()
-		expect(kept(ctx)).toMatchSnapshot()
-	})
-
-	it('reports a failed read', async () => {
-		axios.get = vi.fn(async () => {
-			throw new Error('down')
+		it('reads the leaf of the host, from props or the integration context', async () => {
+			const urls = []
+			axios.get = vi.fn(async (url) => {
+				urls.push(url)
+				return { data: envelope }
+			})
+			const ctx = vm(component, { integrationContext: { ...HOST } })
+			ctx.error = 'old'
+			await ctx.load()
+			expect(urls).toEqual([
+				`/index.php/apps/openregister/api/objects/r/s/7/integrations/${leaf}`,
+			])
+			expect([ctx.error, ctx.loading]).toEqual(['', false])
+			expect(kept(ctx)).toMatchSnapshot()
 		})
-		const ctx = vm(component, HOST)
-		await ctx.load()
-		expect([ctx.error, ctx.loading]).toEqual([failure, false])
-	})
-})
+
+		it('keeps an empty list when the envelope has none', async () => {
+			axios.get = vi.fn(async () => ({ data: { items: 'x' } }))
+			const ctx = vm(component, HOST)
+			await ctx.load()
+			expect(kept(ctx)).toMatchSnapshot()
+		})
+
+		it('reports a failed read', async () => {
+			axios.get = vi.fn(async () => {
+				throw new Error('down')
+			})
+			const ctx = vm(component, HOST)
+			await ctx.load()
+			expect([ctx.error, ctx.loading]).toEqual([failure, false])
+		})
+	},
+)
 
 describe.each([
 	['payment requests', ShillinqPaymentRequestsPanel],

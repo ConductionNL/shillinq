@@ -44,7 +44,10 @@ const ADMINISTRATION_ID = process.env.E2E_ADMINISTRATION_ID ?? 'ADM-001'
 const TAX_YEAR = 2026
 const OR_API = '/index.php/apps/openregister/api'
 /** The second controller who approves the runs the administrator prepared. */
-const APPROVER = `ib47-approver-${UNIQUE_PREFIX}`.toLowerCase().replace(/[^a-z0-9_-]/g, '-').slice(0, 60)
+const APPROVER = `ib47-approver-${UNIQUE_PREFIX}`
+	.toLowerCase()
+	.replace(/[^a-z0-9_-]/g, '-')
+	.slice(0, 60)
 const APPROVER_PASS = `Ib47-${UNIQUE_PREFIX}-approve!`
 const CONTROLLER_GROUP = 'shillinq_controller'
 
@@ -88,7 +91,11 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 	 */
 	async function post(path: string, data: Record<string, unknown>) {
 		return api.post(APP_API + path, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: await requestToken(),
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data,
 		})
 	}
@@ -102,7 +109,8 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 	 * @return The statement XML.
 	 */
 	function camtFor(endToEndId: string, amount: number, day: string): string {
-		return '<?xml version="1.0" encoding="UTF-8"?>'
+		return (
+			'<?xml version="1.0" encoding="UTF-8"?>'
 			+ '<Document xmlns="urn:iso:std:iso:20022:tech:xsd:camt.053.001.02"><BkToCstmrStmt><Stmt>'
 			+ `<Id>${endToEndId}</Id>`
 			+ `<Ntry><Amt Ccy="EUR">${amount.toFixed(2)}</Amt><CdtDbtInd>DBIT</CdtDbtInd><Sts>BOOK</Sts>`
@@ -112,6 +120,7 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			+ '<RltdPties><CdtrAcct><Id><IBAN>NL91ABNA0417164300</IBAN></Id></CdtrAcct></RltdPties>'
 			+ '</TxDtls></NtryDtls></Ntry>'
 			+ '</Stmt></BkToCstmrStmt></Document>'
+		)
 	}
 
 	/**
@@ -124,7 +133,12 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 	 * @param day      The execution date (YYYY-MM-DD).
 	 * @return The run's id and the state the instance stored.
 	 */
-	async function reconciledRun(suffix: string, payeeId: string, amount: number, day: string): Promise<{ id: string, state: string }> {
+	async function reconciledRun(
+		suffix: string,
+		payeeId: string,
+		amount: number,
+		day: string,
+	): Promise<{ id: string; state: string }> {
 		const invoiceNumber = `${UNIQUE_PREFIX}-AP-${suffix}`
 		await fx.create('APTransaction', {
 			invoiceNumber,
@@ -136,7 +150,9 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			taxAmount: 0,
 			administrationId: ADMINISTRATION_ID,
 			state: 'draft',
-			lines: [{ accountNumber: '4000', amount, description: 'Freelance work' }],
+			lines: [
+				{ accountNumber: '4000', amount, description: 'Freelance work' },
+			],
 		})
 		const runNumber = `${UNIQUE_PREFIX}-IB47-${suffix}`
 		const { id } = await fx.create('PaymentRun', {
@@ -145,21 +161,37 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			executionDate: day,
 			totalAmount: amount,
 			currency: 'EUR',
-			paymentLines: [{
-				payeeId,
-				creditorIban: 'NL91ABNA0417164300',
-				amount,
-				apTransactionRef: invoiceNumber,
-				requestedExecutionDate: day,
-			}],
+			paymentLines: [
+				{
+					payeeId,
+					creditorIban: 'NL91ABNA0417164300',
+					amount,
+					apTransactionRef: invoiceNumber,
+					requestedExecutionDate: day,
+				},
+			],
 		})
 
-		const approved = await approver.post(`${OR_API}/objects/${encodeURIComponent(id)}/transition`, { data: { action: 'approve' } })
-		expect(approved.status(), `approve by the second controller: ${await approved.text()}`).toBe(200)
-		const exported = await post(`/v1/payment-runs/${encodeURIComponent(id)}/export`, {})
+		const approved = await approver.post(
+			`${OR_API}/objects/${encodeURIComponent(id)}/transition`,
+			{ data: { action: 'approve' } },
+		)
+		expect(
+			approved.status(),
+			`approve by the second controller: ${await approved.text()}`,
+		).toBe(200)
+		const exported = await post(
+			`/v1/payment-runs/${encodeURIComponent(id)}/export`,
+			{},
+		)
 		expect(exported.status(), `export: ${await exported.text()}`).toBe(200)
-		const reconciled = await post(`/v1/payment-runs/${encodeURIComponent(id)}/reconcile`, { contents: camtFor(`${runNumber}-1`, amount, day) })
-		expect(reconciled.status(), `reconcile: ${await reconciled.text()}`).toBe(200)
+		const reconciled = await post(
+			`/v1/payment-runs/${encodeURIComponent(id)}/reconcile`,
+			{ contents: camtFor(`${runNumber}-1`, amount, day) },
+		)
+		expect(reconciled.status(), `reconcile: ${await reconciled.text()}`).toBe(
+			200,
+		)
 
 		const stored = await fx.get('PaymentRun', id)
 		return { id, state: String(stored.lifecycleState ?? '') }
@@ -172,12 +204,20 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 	 * @return Every prepared entry for the payee (one, when the batch is idempotent).
 	 */
 	async function prepare(payeeId: string): Promise<PreparedEntry[]> {
-		const res = await post('/ib47/batches/prepare', { taxYear: String(TAX_YEAR), administration_id: ADMINISTRATION_ID })
-		test.skip(res.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		const res = await post('/ib47/batches/prepare', {
+			taxYear: String(TAX_YEAR),
+			administration_id: ADMINISTRATION_ID,
+		})
+		test.skip(
+			res.status() === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
 		const batch = await res.json()
 		expect(batch.taxYear).toBe(TAX_YEAR)
-		const mine = (batch.prepared ?? []).filter((entry: PreparedEntry) => entry.payeeId === payeeId)
+		const mine = (batch.prepared ?? []).filter(
+			(entry: PreparedEntry) => entry.payeeId === payeeId,
+		)
 		for (const entry of mine) {
 			recordIds.add(String(entry.recordId))
 		}
@@ -194,7 +234,10 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 
 		// The four-eyes guard refuses the preparer: a second controller approves.
@@ -202,20 +245,31 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			headers: await ocsHeaders(),
 			data: { userid: APPROVER, password: APPROVER_PASS },
 		})
-		expect(user.ok(), `create the approving controller: ${user.status()} ${await user.text()}`).toBe(true)
+		expect(
+			user.ok(),
+			`create the approving controller: ${user.status()} ${await user.text()}`,
+		).toBe(true)
 		approverCreated = true
-		const group = await api.post(`/ocs/v2.php/cloud/users/${APPROVER}/groups?format=json`, {
-			headers: await ocsHeaders(),
-			data: { groupid: CONTROLLER_GROUP },
-		})
-		expect(group.ok(), `add the approver to ${CONTROLLER_GROUP}: ${group.status()}`).toBe(true)
+		const group = await api.post(
+			`/ocs/v2.php/cloud/users/${APPROVER}/groups?format=json`,
+			{
+				headers: await ocsHeaders(),
+				data: { groupid: CONTROLLER_GROUP },
+			},
+		)
+		expect(
+			group.ok(),
+			`add the approver to ${CONTROLLER_GROUP}: ${group.status()}`,
+		).toBe(true)
 		// An empty storage state: inside the runner a new context inherits the
 		// project's admin session, whose cookie would win over the Basic header.
 		approver = await pwRequest.newContext({
 			baseURL,
 			storageState: { cookies: [], origins: [] },
 			extraHTTPHeaders: {
-				Authorization: 'Basic ' + Buffer.from(`${APPROVER}:${APPROVER_PASS}`).toString('base64'),
+				Authorization:
+					'Basic '
+					+ Buffer.from(`${APPROVER}:${APPROVER_PASS}`).toString('base64'),
 				'OCS-APIRequest': 'true',
 				'Content-Type': 'application/json',
 			},
@@ -232,13 +286,16 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 		await fx?.cleanup()
 		await approver?.dispose()
 		if (approverCreated) {
-			await api.delete(`/ocs/v2.php/cloud/users/${APPROVER}?format=json`, { headers: await ocsHeaders() })
+			await api
+				.delete(`/ocs/v2.php/cloud/users/${APPROVER}?format=json`, {
+					headers: await ocsHeaders(),
+				})
 				.catch(() => undefined)
 		}
 		await api?.dispose()
 	})
 
-	test('a freelancer\'s payments land in the 2026 batch, and a second prepare writes no duplicate @spec REQ-DPA-021', async () => {
+	test("a freelancer's payments land in the 2026 batch, and a second prepare writes no duplicate @spec REQ-DPA-021", async () => {
 		const missing = await fx.missingSchema(['Payee', 'PaymentRun', 'IB47Record'])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
@@ -253,7 +310,13 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 			ib47Recipient: true,
 			bsn: '123456782',
 			ib47PaymentTypeCode: '1',
-			address: { street: 'Keizersgracht', houseNumber: '1', postcode: '1015CJ', city: 'Amsterdam', country: 'NL' },
+			address: {
+				street: 'Keizersgracht',
+				houseNumber: '1',
+				postcode: '1015CJ',
+				city: 'Amsterdam',
+				country: 'NL',
+			},
 		})
 
 		const runs = [
@@ -281,7 +344,9 @@ test.describe('people-ib47-statement: the annual IB47 batch and statement', () =
 		expect(generated.status(), await generated.text()).toBe(201)
 		const report = await generated.json()
 		reportIds.add(String(report.id ?? ''))
-		const download = await api.get(String(report.downloadPath), { headers: { 'OCS-APIRequest': 'true' } })
+		const download = await api.get(String(report.downloadPath), {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		expect(download.status()).toBe(200)
 		const csv = await download.text()
 		const line = csv.split(/\r?\n/).find((row) => row.includes(name)) ?? ''

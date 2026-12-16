@@ -18,11 +18,17 @@ const ROOT = path.resolve(__dirname, '../..')
 const FRAGMENTS = path.join(ROOT, 'src/manifest.d')
 
 const pages = [
-	...JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8')).pages,
-	...fs.readdirSync(FRAGMENTS)
+	...JSON.parse(fs.readFileSync(path.join(ROOT, 'src/manifest.json'), 'utf8'))
+		.pages,
+	...fs
+		.readdirSync(FRAGMENTS)
 		.filter((name) => name.endsWith('.json'))
 		.sort()
-		.flatMap((name) => JSON.parse(fs.readFileSync(path.join(FRAGMENTS, name), 'utf8')).pages ?? []),
+		.flatMap(
+			(name) =>
+				JSON.parse(fs.readFileSync(path.join(FRAGMENTS, name), 'utf8')).pages
+				?? [],
+		),
 ]
 
 const firstDetailFor = new Map()
@@ -46,9 +52,13 @@ describe('index page row targets', () => {
 				continue
 			}
 			checked++
-			const opens = config.rowRoute ?? firstDetailFor.get(`${config.register} ${config.schema}`)
+			const opens =
+				config.rowRoute
+				?? firstDetailFor.get(`${config.register} ${config.schema}`)
 			if (opens !== config.detailRoute) {
-				misrouted.push(`${page.id} names ${config.detailRoute} but opens ${opens}`)
+				misrouted.push(
+					`${page.id} names ${config.detailRoute} but opens ${opens}`,
+				)
 			}
 		}
 

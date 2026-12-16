@@ -87,7 +87,7 @@ class LawfulnessParagraph implements LawfulnessParagraphInterface {
 		$errorPercentage = (float)($tolerance['error_percentage'] ?? 0);
 		$uncertaintyPercentage = (float)($tolerance['uncertainty_percentage'] ?? 0);
 		$errorToleranceCents = (int)round($expenseCents * $errorPercentage / 100);
-		$uncertaintyToleranceCents = (int)round($expenseCents * $uncertaintyPercentage / 100);
+		$uncertaintyTolerance = (int)round($expenseCents * $uncertaintyPercentage / 100);
 
 		$findings = $this->findings(administrationId: $administrationId, financialYear: $financialYear);
 		$errorCents = 0;
@@ -104,10 +104,10 @@ class LawfulnessParagraph implements LawfulnessParagraphInterface {
 			'tolerance_limit_error_percentage' => $errorPercentage,
 			'tolerance_error_amount' => self::euros(cents: $errorToleranceCents),
 			'tolerance_limit_uncertainty_percentage' => $uncertaintyPercentage,
-			'tolerance_uncertainty_amount' => self::euros(cents: $uncertaintyToleranceCents),
+			'tolerance_uncertainty_amount' => self::euros(cents: $uncertaintyTolerance),
 			'total_identified_errors' => self::euros(cents: $errorCents),
 			'total_identified_uncertainties' => self::euros(cents: $uncertaintyCents),
-			'within_tolerance' => ($errorCents <= $errorToleranceCents && $uncertaintyCents <= $uncertaintyToleranceCents),
+			'within_tolerance' => ($errorCents <= $errorToleranceCents && $uncertaintyCents <= $uncertaintyTolerance),
 			'bevindingen' => $findingIds,
 		];
 	}//end compute()

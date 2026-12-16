@@ -15,6 +15,8 @@
  * @e2e bookkeeping-btw-oss-eu::deregistration-disables-eligibility-and-resets-counter
  */
 
+import type { APIRequestContext } from '@playwright/test'
+
 import { expect, test } from '@playwright/test'
 
 const INDEX = '/index.php/apps/shillinq/bookkeeping/oss/registration'
@@ -22,7 +24,7 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq/OssRegistrati
 const HEADERS = { 'OCS-APIRequest': 'true' }
 const STAMP = Date.now()
 
-async function removeByIdentifier(request: import('@playwright/test').APIRequestContext, identifier: string) {
+async function removeByIdentifier(request: APIRequestContext, identifier: string) {
 	const found = await request.get(`${OBJECTS}?_limit=200`, { headers: HEADERS })
 	const body = await found.json().catch(() => ({ results: [] }))
 	for (const row of body.results ?? []) {
@@ -42,11 +44,16 @@ test.describe('the OSS registration page', () => {
 		await removeByIdentifier(request, identifier)
 	})
 
-	test('an active registration is stored with its destination countries', async ({ page, request }) => {
+	test('an active registration is stored with its destination countries', async ({
+		page,
+		request,
+	}) => {
 		await page.goto(INDEX)
 		await page.getByRole('button', { name: /Add OSS-registratie/ }).click()
 		const dialog = page.getByRole('dialog').last()
-		await expect(dialog.getByText('Create OSS-registratie').first()).toBeVisible({ timeout: 30_000 })
+		await expect(dialog.getByText('Create OSS-registratie').first()).toBeVisible(
+			{ timeout: 30_000 },
+		)
 
 		await dialog.locator('#cn-form-ossIdentifier').fill(identifier)
 		await dialog.locator('#cn-form-effectiveDate').fill('2026-07-01')
@@ -57,18 +64,38 @@ test.describe('the OSS registration page', () => {
 		const countries = dialog.locator('#cn-form-destinationCountries')
 		for (const code of ['DE', 'FR', 'IT']) {
 			await countries.fill(code)
-			await page.getByRole('option', { name: code, exact: true }).first().click()
+			await page
+				.getByRole('option', { name: code, exact: true })
+				.first()
+				.click()
 		}
 
 		await dialog.getByRole('button', { name: 'Create', exact: true }).click()
 
 		// The registration is stored: the register holds it as active with the countries.
-		await expect.poll(async () => {
-			const res = await request.get(`${OBJECTS}?_limit=200`, { headers: HEADERS })
-			const body = await res.json().catch(() => ({ results: [] }))
-			const row = (body.results ?? []).find((r: { ossIdentifier?: string }) => r.ossIdentifier === identifier)
-			return row ? [row.registrationStatus, [...(row.destinationCountries ?? [])].sort().join(',')] : null
-		}, { timeout: 30_000 }).toEqual(['active', 'DE,FR,IT'])
+		await expect
+			.poll(
+				async () => {
+					const res = await request.get(`${OBJECTS}?_limit=200`, {
+						headers: HEADERS,
+					})
+					const body = await res.json().catch(() => ({ results: [] }))
+					const row = (body.results ?? []).find(
+						(r: { ossIdentifier?: string }) =>
+							r.ossIdentifier === identifier,
+					)
+					return row
+						? [
+								row.registrationStatus,
+								[...(row.destinationCountries ?? [])]
+									.sort()
+									.join(','),
+							]
+						: null
+				},
+				{ timeout: 30_000 },
+			)
+			.toEqual(['active', 'DE,FR,IT'])
 
 		// And the index lists it with its status.
 		await page.goto(INDEX)
@@ -77,7 +104,10 @@ test.describe('the OSS registration page', () => {
 		await expect(row).toContainText('active')
 	})
 
-	test('marking an active registration deregistered stores the status and the end date', async ({ page, request }) => {
+	test('marking an active registration deregistered stores the status and the end date', async ({
+		page,
+		request,
+	}) => {
 		const created = await request.post(OBJECTS, {
 			headers: HEADERS,
 			data: {
@@ -94,7 +124,9 @@ test.describe('the OSS registration page', () => {
 
 		await page.goto(INDEX)
 		await page.getByRole('link', { name: identifier }).click()
-		await expect(page.getByText('active', { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText('active', { exact: true })).toBeVisible({
+			timeout: 30_000,
+		})
 
 		await page.getByRole('button', { name: 'Edit', exact: true }).click()
 		const dialog = page.getByRole('dialog').last()
@@ -103,11 +135,18 @@ test.describe('the OSS registration page', () => {
 		await dialog.locator('#cn-form-deregistrationDate').fill('2026-12-31')
 		await dialog.getByRole('button', { name: /^(Save|Update)$/ }).click()
 
-		await expect.poll(async () => {
-			const res = await request.get(`${OBJECTS}/${id}`, { headers: HEADERS })
-			const row = await res.json().catch(() => ({}))
-			return [row.registrationStatus, row.deregistrationDate]
-		}, { timeout: 30_000 }).toEqual(['deregistered', '2026-12-31'])
+		await expect
+			.poll(
+				async () => {
+					const res = await request.get(`${OBJECTS}/${id}`, {
+						headers: HEADERS,
+					})
+					const row = await res.json().catch(() => ({}))
+					return [row.registrationStatus, row.deregistrationDate]
+				},
+				{ timeout: 30_000 },
+			)
+			.toEqual(['deregistered', '2026-12-31'])
 
 		await page.goto(INDEX)
 		const row = page.getByRole('row', { name: new RegExp(identifier) })

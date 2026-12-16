@@ -13,7 +13,11 @@
 export const SERVICE_UNITS = ['HUR', 'DAY', 'WEE', 'MON', 'MIN', 'E48']
 
 /** The three ways a line is confirmed, as the service-receipt endpoint names them. */
-export const CONFIRMATION_MODES = ['percentageComplete', 'quantityConfirmed', 'amountConfirmedCents']
+export const CONFIRMATION_MODES = [
+	'percentageComplete',
+	'quantityConfirmed',
+	'amountConfirmedCents',
+]
 
 /**
  * Whether an order line is a service, by its unit of measure.
@@ -62,7 +66,11 @@ export function linePayload(entry, period, administrationId) {
  * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-4.2
  */
 function confirmedValue(entry) {
-	if (!entry || !CONFIRMATION_MODES.includes(entry.mode) || [ '', null, undefined ].includes(entry.value)) {
+	if (
+		!entry
+		|| !CONFIRMATION_MODES.includes(entry.mode)
+		|| ['', null, undefined].includes(entry.value)
+	) {
 		return null
 	}
 	const number = Number(entry.value)
@@ -72,7 +80,10 @@ function confirmedValue(entry) {
 	if (entry.mode === 'amountConfirmedCents') {
 		return Math.round(number * 100)
 	}
-	if (entry.mode === 'percentageComplete' && (!Number.isInteger(number) || number > 100)) {
+	if (
+		entry.mode === 'percentageComplete'
+		&& (!Number.isInteger(number) || number > 100)
+	) {
 		return null
 	}
 	return number

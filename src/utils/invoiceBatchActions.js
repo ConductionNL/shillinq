@@ -74,10 +74,21 @@ async function queueSendBatch(ids) {
 			administrationId: context?.activeAdministrationId || '',
 			invoiceIds: ids,
 		})
-		showSuccess(n('shillinq', '{count} invoice is being sent. You get a notification when the batch is done.', '{count} invoices are being sent. You get a notification when the batch is done.', ids.length, { count: ids.length }))
+		showSuccess(
+			n(
+				'shillinq',
+				'{count} invoice is being sent. You get a notification when the batch is done.',
+				'{count} invoices are being sent. You get a notification when the batch is done.',
+				ids.length,
+				{ count: ids.length },
+			),
+		)
 		return response.data
 	} catch (error) {
-		showError(error?.response?.data?.error || t('shillinq', 'The invoices could not be queued for sending.'))
+		showError(
+			error?.response?.data?.error
+				|| t('shillinq', 'The invoices could not be queued for sending.'),
+		)
 		return undefined
 	}
 }

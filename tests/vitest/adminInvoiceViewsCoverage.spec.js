@@ -13,7 +13,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { createSSRApp, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 
-const api = vi.hoisted(() => ({ get: vi.fn(), list: vi.fn(), post: vi.fn(), exportPdf: vi.fn() }))
+const api = vi.hoisted(() => ({
+	get: vi.fn(),
+	list: vi.fn(),
+	post: vi.fn(),
+	exportPdf: vi.fn(),
+}))
 
 vi.mock('../../src/api/invoiceApi.js', () => ({ default: api }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
@@ -22,11 +27,20 @@ vi.mock('@conduction/nextcloud-vue', () => ({
 		name: 'CnDataTable',
 		props: ['columns', 'rows', 'emptyLabel'],
 		setup(props, { slots }) {
-			return () => h('table', { 'data-empty': props.emptyLabel, 'data-columns': props.columns.map((c) => c.key).join(',') },
-				props.rows.map((row) => h('tr', [
-					h('td', slots['cell-grossAmount']?.({ row })),
-					h('td', slots['cell-actions']?.({ row })),
-				])))
+			return () =>
+				h(
+					'table',
+					{
+						'data-empty': props.emptyLabel,
+						'data-columns': props.columns.map((c) => c.key).join(','),
+					},
+					props.rows.map((row) =>
+						h('tr', [
+							h('td', slots['cell-grossAmount']?.({ row })),
+							h('td', slots['cell-actions']?.({ row })),
+						]),
+					),
+				)
 		},
 	},
 }))
@@ -35,13 +49,19 @@ vi.mock('../../src/components/invoice/InvoiceLineItemReview.vue', () => ({
 		name: 'InvoiceLineItemReview',
 		props: ['lines', 'summary'],
 		setup(props) {
-			return () => h('div', { 'data-lines': props.lines.length, 'data-summary': props.summary?.invoiceNumber ?? '' })
+			return () =>
+				h('div', {
+					'data-lines': props.lines.length,
+					'data-summary': props.summary?.invoiceNumber ?? '',
+				})
 		},
 	},
 }))
 
-const { default: AdminInvoiceDetail } = await import('../../src/views/invoice/AdminInvoiceDetail.vue')
-const { default: AdminInvoiceList } = await import('../../src/views/invoice/AdminInvoiceList.vue')
+const { default: AdminInvoiceDetail } =
+	await import('../../src/views/invoice/AdminInvoiceDetail.vue')
+const { default: AdminInvoiceList } =
+	await import('../../src/views/invoice/AdminInvoiceList.vue')
 
 const RouterLink = {
 	name: 'RouterLink',
@@ -78,7 +98,15 @@ function instance(component, props = {}) {
  * @return {Promise<string>} The HTML.
  */
 async function render(component, props, state) {
-	const app = createSSRApp({ ...component, data() { return { ...component.data(), ...state } } }, props)
+	const app = createSSRApp(
+		{
+			...component,
+			data() {
+				return { ...component.data(), ...state }
+			},
+		},
+		props,
+	)
 	app.component('router-link', RouterLink)
 	// Drop the scoped-style attributes so assertions read the markup itself.
 	return (await renderToString(app)).replace(/ data-v-[0-9a-f]+/g, '')
@@ -90,7 +118,11 @@ describe('AdminInvoiceDetail', () => {
 	})
 
 	it('loads the invoice, its lines and its audit trail from the detail envelope', async () => {
-		api.get.mockResolvedValue({ invoice: { invoiceNumber: 'F-1' }, lines: [{ id: 1 }], auditTrail: [{ action: 'created' }] })
+		api.get.mockResolvedValue({
+			invoice: { invoiceNumber: 'F-1' },
+			lines: [{ id: 1 }],
+			auditTrail: [{ action: 'created' }],
+		})
 		const vm = instance(AdminInvoiceDetail, { invoiceId: 'inv 1' })
 
 		await AdminInvoiceDetail.mounted.call(vm)
@@ -133,11 +165,22 @@ describe('AdminInvoiceDetail', () => {
 	})
 
 	it('renders the meta list, the dashes for missing links, the audit trail and an enabled post for a draft', async () => {
-		const html = await render(AdminInvoiceDetail, { invoiceId: 'i1' }, {
-			invoice: { invoiceNumber: 'F-7', status: 'draft', posted: true, customerId: 'c-1' },
-			lines: [{ id: 1 }, { id: 2 }],
-			auditTrail: [{ timestamp: '2026-11-01', actor: 'anna', action: 'created' }],
-		})
+		const html = await render(
+			AdminInvoiceDetail,
+			{ invoiceId: 'i1' },
+			{
+				invoice: {
+					invoiceNumber: 'F-7',
+					status: 'draft',
+					posted: true,
+					customerId: 'c-1',
+				},
+				lines: [{ id: 1 }, { id: 2 }],
+				auditTrail: [
+					{ timestamp: '2026-11-01', actor: 'anna', action: 'created' },
+				],
+			},
+		)
 
 		expect(html).toContain('Invoice F-7')
 		expect(html).toContain('href="/invoice"')
@@ -152,9 +195,17 @@ describe('AdminInvoiceDetail', () => {
 	})
 
 	it('hides the audit trail when there is none and disables post for a posted invoice', async () => {
-		const html = await render(AdminInvoiceDetail, { invoiceId: 'i1' }, {
-			invoice: { status: 'posted', summary: { invoiceNumber: 'S-1' }, projectId: 'p-1' },
-		})
+		const html = await render(
+			AdminInvoiceDetail,
+			{ invoiceId: 'i1' },
+			{
+				invoice: {
+					status: 'posted',
+					summary: { invoiceNumber: 'S-1' },
+					projectId: 'p-1',
+				},
+			},
+		)
 
 		expect(html).not.toContain('Audit trail')
 		expect(html).not.toContain('(Posted)')
@@ -175,7 +226,12 @@ describe('AdminInvoiceList', () => {
 		vm.filters.status = 'draft'
 
 		await AdminInvoiceList.mounted.call(vm)
-		expect(api.list).toHaveBeenCalledWith({ fromDate: '', toDate: '', billingModel: '', status: 'draft' })
+		expect(api.list).toHaveBeenCalledWith({
+			fromDate: '',
+			toDate: '',
+			billingModel: '',
+			status: 'draft',
+		})
 		expect(vm.invoices).toEqual([{ id: 'i1' }])
 
 		api.list.mockRejectedValueOnce(new Error('down'))
@@ -183,7 +239,7 @@ describe('AdminInvoiceList', () => {
 		expect(vm.invoices).toEqual([])
 	})
 
-	it('posts a row and reloads, and exports a row\'s PDF', async () => {
+	it("posts a row and reloads, and exports a row's PDF", async () => {
 		api.list.mockResolvedValue([{ id: 'i1', status: 'posted' }])
 		const vm = instance(AdminInvoiceList)
 
@@ -206,21 +262,43 @@ describe('AdminInvoiceList', () => {
 	it('offers the columns in order with only actions unsortable', () => {
 		const vm = instance(AdminInvoiceList)
 
-		expect(vm.columns.map((column) => column.key)).toEqual(
-			['invoiceNumber', 'invoiceDate', 'dueDate', 'customerId', 'billingModel', 'grossAmount', 'status', 'actions'],
+		expect(vm.columns.map((column) => column.key)).toEqual([
+			'invoiceNumber',
+			'invoiceDate',
+			'dueDate',
+			'customerId',
+			'billingModel',
+			'grossAmount',
+			'status',
+			'actions',
+		])
+		expect(
+			vm.columns
+				.filter((column) => column.sortable === false)
+				.map((column) => column.key),
+		).toEqual(['actions'])
+		expect(vm.columns.find((column) => column.key === 'grossAmount').align).toBe(
+			'right',
 		)
-		expect(vm.columns.filter((column) => column.sortable === false).map((column) => column.key)).toEqual(['actions'])
-		expect(vm.columns.find((column) => column.key === 'grossAmount').align).toBe('right')
 	})
 
-	it('renders the filters, the table and each row\'s amount and actions', async () => {
-		const html = await render(AdminInvoiceList, {}, {
-			invoices: [{ id: 'i1', grossAmount: 1500, status: 'draft' }, { id: 'i2', grossAmount: 20, status: 'posted' }],
-		})
+	it("renders the filters, the table and each row's amount and actions", async () => {
+		const html = await render(
+			AdminInvoiceList,
+			{},
+			{
+				invoices: [
+					{ id: 'i1', grossAmount: 1500, status: 'draft' },
+					{ id: 'i2', grossAmount: 20, status: 'posted' },
+				],
+			},
+		)
 
 		expect(html).toContain('href="/invoice/generate"')
 		expect(html).toContain('data-empty="No invoices found"')
-		expect(html).toContain('data-columns="invoiceNumber,invoiceDate,dueDate,customerId,billingModel,grossAmount,status,actions"')
+		expect(html).toContain(
+			'data-columns="invoiceNumber,invoiceDate,dueDate,customerId,billingModel,grossAmount,status,actions"',
+		)
 		expect(html).toContain('€ 1.500,00')
 		expect(html).toContain('€ 20,00')
 		expect(html).toContain('href="/invoice/i1"')

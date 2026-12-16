@@ -217,13 +217,26 @@ function endConditionFields(form) {
  * @return {object|null} The customer, or null.
  */
 export function matchCustomer(customers, reference) {
-	const wanted = String(reference || '').trim().toLowerCase()
+	const wanted = String(reference || '')
+		.trim()
+		.toLowerCase()
 	if (wanted === '') {
 		return null
 	}
 	for (const customer of Array.isArray(customers) ? customers : []) {
-		const names = [customer?.customerId, customer?.legalName, customer?.tradeName]
-		if (names.some((name) => String(name ?? '').trim().toLowerCase() === wanted)) {
+		const names = [
+			customer?.customerId,
+			customer?.legalName,
+			customer?.tradeName,
+		]
+		if (
+			names.some(
+				(name) =>
+					String(name ?? '')
+						.trim()
+						.toLowerCase() === wanted,
+			)
+		) {
 			return customer
 		}
 	}

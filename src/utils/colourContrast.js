@@ -37,8 +37,8 @@ export function ratioAgainstWhite(hex) {
 	if (match === null) {
 		return null
 	}
-	const luminance
-		= 0.2126 * channel(match[1])
+	const luminance =
+		0.2126 * channel(match[1])
 		+ 0.7152 * channel(match[2])
 		+ 0.0722 * channel(match[3])
 	return 1.05 / (luminance + 0.05)
@@ -70,13 +70,13 @@ export function contrastVerdict(label, hex) {
 		passes,
 		text: passes
 			? t('shillinq', '{label}: contrast {ratio}:1 against white, readable.', {
-				label,
-				ratio: shown,
-			})
+					label,
+					ratio: shown,
+				})
 			: t(
-				'shillinq',
-				'{label}: contrast {ratio}:1 against white, below 4.5:1. Choose a darker colour.',
-				{ label, ratio: shown },
-			),
+					'shillinq',
+					'{label}: contrast {ratio}:1 against white, below 4.5:1. Choose a darker colour.',
+					{ label, ratio: shown },
+				),
 	}
 }

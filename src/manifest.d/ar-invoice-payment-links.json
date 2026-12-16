@@ -39,7 +39,7 @@
 					{"key": "state", "label": "State", "sortable": true},
 					{"key": "capturedAt", "label": "Captured", "sortable": true}
 				],
-				"defaultSort": "capturedAt",
+				"defaultSort": [{"field": "capturedAt", "order": "asc"}],
 				"detailRoute": "PaymentRequestDetail",
 				"actions": [
 					{"id": "approve-refund", "label": "Approve", "icon": "CheckCircleOutline", "handler": "approveRefund", "visibleWhen": {"field": "state", "op": "eq", "value": "refund_requested"}},

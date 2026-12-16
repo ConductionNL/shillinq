@@ -74,7 +74,15 @@ const PUBLIC_SECTOR_API = '/index.php/apps/shillinq/api/v1/public-sector'
 const HEADERS = { 'OCS-APIRequest': 'true' }
 const ADMINISTRATION_ID = process.env.E2E_ADMINISTRATION_ID ?? 'ADM-001'
 const SISA_YEAR = '2026'
-const BZK_COLUMNS = ['Code', 'Specifieke uitkering', 'Beschikking', 'Indicator', 'Omschrijving', 'Waarde', 'Eenheid']
+const BZK_COLUMNS = [
+	'Code',
+	'Specifieke uitkering',
+	'Beschikking',
+	'Indicator',
+	'Omschrijving',
+	'Waarde',
+	'Eenheid',
+]
 const A_SHA256 = 'a3f1c2d4e5b6978812345678901234567890abcdefabcdefabcdefabcdef0123'
 
 /** One appendix row as SisaAppendix answers it. */
@@ -96,7 +104,7 @@ interface Declaration {
 	expenditureIds: string[]
 	eligibleTotal: number
 	euShare: number
-	leftOut: Array<{ expenditureId: string, reason: string }>
+	leftOut: Array<{ expenditureId: string; reason: string }>
 }
 
 /**
@@ -106,14 +114,16 @@ interface Declaration {
  * @return Its cells, unquoted.
  */
 function cells(line: string): string[] {
-	return line.split(';').map((cell) => cell.replace(/^"|"$/g, '').replace(/""/g, '"'))
+	return line
+		.split(';')
+		.map((cell) => cell.replace(/^"|"$/g, '').replace(/""/g, '"'))
 }
 
 test.describe('public-sector-grant-accountability: grants, SiSa and EU declarations', () => {
 	let api: APIRequestContext
 	let fx: OrFixtures
 	let token = ''
-	const written: Array<{ schema: string, id: string }> = []
+	const written: Array<{ schema: string; id: string }> = []
 
 	/**
 	 * The CSRF token shillinq's own write routes need beside the session cookie.
@@ -137,7 +147,11 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 	 */
 	async function post(path: string, data: Record<string, unknown>) {
 		return api.post(PUBLIC_SECTOR_API + path, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: await requestToken(),
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data,
 		})
 	}
@@ -150,7 +164,10 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 	 * @param fields The grant's own fields.
 	 * @return The grant's id and number.
 	 */
-	async function grant(suffix: string, fields: Record<string, unknown>): Promise<{ id: string, subsidyNumber: string }> {
+	async function grant(
+		suffix: string,
+		fields: Record<string, unknown>,
+	): Promise<{ id: string; subsidyNumber: string }> {
 		const subsidyNumber = `${UNIQUE_PREFIX}-SUB-${suffix}`
 		const { id } = await fx.create('Subsidie', {
 			administrationId: ADMINISTRATION_ID,
@@ -162,7 +179,10 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 			...fields,
 		})
 		const state = String((await fx.get('Subsidie', id)).state ?? '')
-		test.skip(state !== 'granted', 'the instance keeps a seeded grant in its initial request state; verleen needs the dual-control approval workflow')
+		test.skip(
+			state !== 'granted',
+			'the instance keeps a seeded grant in its initial request state; verleen needs the dual-control approval workflow',
+		)
 		return { id, subsidyNumber }
 	}
 
@@ -173,13 +193,22 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 	 * @param action The transition.
 	 * @return Whether it passed, and its answer for the message.
 	 */
-	async function transition(id: string, action: string): Promise<{ ok: boolean, text: string }> {
+	async function transition(
+		id: string,
+		action: string,
+	): Promise<{ ok: boolean; text: string }> {
 		const res = await fx.transition(id, action)
-		return { ok: res.ok(), text: `${action} on ${id}: HTTP ${res.status()} ${await res.text()}` }
+		return {
+			ok: res.ok(),
+			text: `${action} on ${id}: HTTP ${res.status()} ${await res.text()}`,
+		}
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -192,7 +221,11 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 	})
 
 	test('determining a grant at EUR 8,500 after EUR 10,000 paid out reclaims EUR 1,500 on a draft invoice @spec REQ-SUBV-011', async () => {
-		const missing = await fx.missingSchema(['Subsidie', 'CustomerMaster', 'ARInvoice'])
+		const missing = await fx.missingSchema([
+			'Subsidie',
+			'CustomerMaster',
+			'ARInvoice',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const { id: clubId } = await fx.create('CustomerMaster', {
@@ -226,19 +259,31 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 		expect(settled.state).toBe('determined')
 		expect(Number(settled.reclaimedAmount)).toBe(1500)
 		expect(invoiceId, 'a reclaim invoice is written').not.toBe('')
-		expect(settled.reclaimPayableId ?? '', 'a grant given gets no payable').toBe('')
+		expect(settled.reclaimPayableId ?? '', 'a grant given gets no payable').toBe(
+			'',
+		)
 
 		const invoice = await fx.get('ARInvoice', invoiceId)
 		expect(invoice.lifecycleState).toBe('draft')
 		expect(Number(invoice.grossAmount)).toBe(1500)
 		expect(invoice.customerId, 'addressed to the sports club').toBe(clubId)
 		expect(invoice.invoiceNumber).toBe(`TV-${subsidyNumber}`)
-		const links = (invoice.linkedObjects ?? []) as Array<{ schema?: string, id?: string }>
-		expect(links.some((link) => link.schema === 'Subsidie' && link.id === grantId), 'the invoice names the grant').toBe(true)
+		const links = (invoice.linkedObjects ?? []) as Array<{
+			schema?: string
+			id?: string
+		}>
+		expect(
+			links.some((link) => link.schema === 'Subsidie' && link.id === grantId),
+			'the invoice names the grant',
+		).toBe(true)
 	})
 
 	test('generate report on a grant of EUR 150,000 stores the report and requires an auditor statement @spec REQ-SUBV-012', async () => {
-		const missing = await fx.missingSchema(['Subsidie', 'SubsidieVerantwoording', 'AuditorStatement'])
+		const missing = await fx.missingSchema([
+			'Subsidie',
+			'SubsidieVerantwoording',
+			'AuditorStatement',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const { id: grantId, subsidyNumber } = await grant('CULTUUR', {
@@ -250,28 +295,55 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 		})
 
 		const res = await post(`/grants/${grantId}/report`, {})
-		test.skip(res.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		test.skip(
+			res.status() === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		expect(res.status(), await res.text()).toBe(201)
-		const answer = await res.json() as { verantwoordingId: string, auditorStatementRequired: boolean, auditorStatementId: string | null }
-		written.push({ schema: 'SubsidieVerantwoording', id: answer.verantwoordingId })
+		const answer = (await res.json()) as {
+			verantwoordingId: string
+			auditorStatementRequired: boolean
+			auditorStatementId: string | null
+		}
+		written.push({
+			schema: 'SubsidieVerantwoording',
+			id: answer.verantwoordingId,
+		})
 		if (answer.auditorStatementId) {
-			written.push({ schema: 'AuditorStatement', id: answer.auditorStatementId })
+			written.push({
+				schema: 'AuditorStatement',
+				id: answer.auditorStatementId,
+			})
 		}
 
 		expect(answer.auditorStatementRequired).toBe(true)
-		expect(answer.auditorStatementId ?? '', 'the pending auditor statement is stored').not.toBe('')
-		const report = await fx.get('SubsidieVerantwoording', answer.verantwoordingId)
+		expect(
+			answer.auditorStatementId ?? '',
+			'the pending auditor statement is stored',
+		).not.toBe('')
+		const report = await fx.get(
+			'SubsidieVerantwoording',
+			answer.verantwoordingId,
+		)
 		expect(report.grantId).toBe(subsidyNumber)
 		expect(report.accountabilityId).toBe(`SV-${subsidyNumber}`)
 		expect(Number(report.awardedAmount)).toBe(150000)
 		expect(report.status).toBe('draft')
-		const statement = await fx.get('AuditorStatement', String(answer.auditorStatementId))
+		const statement = await fx.get(
+			'AuditorStatement',
+			String(answer.auditorStatementId),
+		)
 		expect(statement.status).toBe('pending')
 		expect(statement.grantId).toBe(subsidyNumber)
 	})
 
 	test('the 2026 SiSa appendix reads EUR 120,000 for D8 spending, marks the empty output indicator missing, and exports in BZK column order @spec REQ-SISA-012 @spec REQ-SISA-013', async () => {
-		const missing = await fx.missingSchema(['Subsidie', 'SisaIndicator', 'GLTransaction', 'GLLine'])
+		const missing = await fx.missingSchema([
+			'Subsidie',
+			'SisaIndicator',
+			'GLTransaction',
+			'GLLine',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const { id: grantId, subsidyNumber } = await grant('D8', {
@@ -313,7 +385,10 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 			description: `${UNIQUE_PREFIX} spending on specific grant D8`,
 		})
 		const stored = await fx.get('GLTransaction', transactionId)
-		test.skip(stored.state !== 'posted', 'the instance keeps a seeded GL transaction in draft; the appendix reads posted lines only')
+		test.skip(
+			stored.state !== 'posted',
+			'the instance keeps a seeded GL transaction in draft; the appendix reads posted lines only',
+		)
 		await fx.create('GLLine', {
 			transactionId,
 			administrationId: ADMINISTRATION_ID,
@@ -336,11 +411,19 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 			currency: 'EUR',
 		})
 
-		const query = new URLSearchParams({ administrationId: ADMINISTRATION_ID, year: SISA_YEAR })
-		const res = await api.get(`${PUBLIC_SECTOR_API}/sisa?${query.toString()}`, { headers: HEADERS })
-		test.skip(res.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		const query = new URLSearchParams({
+			administrationId: ADMINISTRATION_ID,
+			year: SISA_YEAR,
+		})
+		const res = await api.get(`${PUBLIC_SECTOR_API}/sisa?${query.toString()}`, {
+			headers: HEADERS,
+		})
+		test.skip(
+			res.status() === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		expect(res.status(), await res.text()).toBe(200)
-		const appendix = await res.json() as { year: number, rows: SisaRow[] }
+		const appendix = (await res.json()) as { year: number; rows: SisaRow[] }
 		expect(appendix.year).toBe(Number(SISA_YEAR))
 		const mine = appendix.rows.filter((row) => row.grantId === grantId)
 		const spending = mine.find((row) => row.kind === 'spending')
@@ -353,25 +436,47 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 		const output = mine.find((row) => row.kind === 'output')
 		expect(output?.indicatorCode).toBe('D8 / 03')
 		expect(output?.value).toBeNull()
-		expect(output?.missing, 'an output indicator without a value is marked missing').toBe(true)
+		expect(
+			output?.missing,
+			'an output indicator without a value is marked missing',
+		).toBe(true)
 
 		// Export: one row per indicator, in the BZK template's column order.
 		query.set('format', 'csv')
-		const csv = await api.get(`${PUBLIC_SECTOR_API}/sisa?${query.toString()}`, { headers: HEADERS })
+		const csv = await api.get(`${PUBLIC_SECTOR_API}/sisa?${query.toString()}`, {
+			headers: HEADERS,
+		})
 		expect(csv.status()).toBe(200)
 		expect(csv.headers()['content-type'] ?? '').toContain('text/csv')
 		const lines = (await csv.text()).split(/\r?\n/).filter((line) => line !== '')
 		expect(cells(lines[0])).toEqual(BZK_COLUMNS)
-		const rows = lines.slice(1).map(cells).filter((row) => row[2] === subsidyNumber)
+		const rows = lines
+			.slice(1)
+			.map(cells)
+			.filter((row) => row[2] === subsidyNumber)
 		expect(rows, 'one row per indicator of the grant').toHaveLength(mine.length)
 		for (const row of rows) {
 			expect(row).toHaveLength(BZK_COLUMNS.length)
 		}
-		expect(rows.find((row) => row[3] === 'D8 / 01')).toEqual(['D8', 'Specifieke uitkering D8 (e2e)', subsidyNumber, 'D8 / 01', 'Besteding (jaar T)', '120000.00', 'EUR'])
+		expect(rows.find((row) => row[3] === 'D8 / 01')).toEqual([
+			'D8',
+			'Specifieke uitkering D8 (e2e)',
+			subsidyNumber,
+			'D8 / 01',
+			'Besteding (jaar T)',
+			'120000.00',
+			'EUR',
+		])
 	})
 
 	test('proposing the 2026-Q3 declaration bundles two expenditures with evidence, leaves the third out, and submitting submits both @spec REQ-EUF-012 @spec REQ-EUF-013 @spec REQ-EUF-007', async () => {
-		const missing = await fx.missingSchema(['EuProject', 'EuExpenditure', 'SupportingDocument', 'EuDeclaration', 'IrregularityReport'])
+		const missing = await fx.missingSchema([
+			'EuProject',
+			'EuExpenditure',
+			'SupportingDocument',
+			'EuDeclaration',
+			'IrregularityReport',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const { id: projectId } = await fx.create('EuProject', {
@@ -407,7 +512,11 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 			})
 			expenditureIds.push(id)
 		}
-		const states = await Promise.all(expenditureIds.map(async (id) => String((await fx.get('EuExpenditure', id)).state ?? '')))
+		const states = await Promise.all(
+			expenditureIds.map(async (id) =>
+				String((await fx.get('EuExpenditure', id)).state ?? ''),
+			),
+		)
 		test.skip(
 			states.some((state) => state !== 'gedeclareerd'),
 			'the instance keeps a seeded expenditure in its initial posted state; declare needs an active eligibility rule for the fund',
@@ -429,13 +538,20 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 		}
 
 		// Scenario: the project leader proposes the quarterly declaration.
-		const proposed = await post(`/eu-projects/${projectId}/declarations`, { period: '2026-Q3' })
-		test.skip(proposed.status() === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		const proposed = await post(`/eu-projects/${projectId}/declarations`, {
+			period: '2026-Q3',
+		})
+		test.skip(
+			proposed.status() === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		expect(proposed.status(), await proposed.text()).toBe(201)
-		const declaration = await proposed.json() as Declaration
+		const declaration = (await proposed.json()) as Declaration
 		written.push({ schema: 'EuDeclaration', id: declaration.id })
 		expect(declaration.state).toBe('draft')
-		expect([...declaration.expenditureIds].sort()).toEqual(expenditureIds.slice(0, 2).sort())
+		expect([...declaration.expenditureIds].sort()).toEqual(
+			expenditureIds.slice(0, 2).sort(),
+		)
 		expect(Number(declaration.eligibleTotal)).toBe(30000)
 		expect(Number(declaration.euShare)).toBe(18000)
 		expect(declaration.leftOut).toHaveLength(1)
@@ -449,9 +565,15 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 		expect(stored.state).toBe('submitted')
 		expect(String(stored.submittedAt ?? '')).not.toBe('')
 		for (const id of expenditureIds.slice(0, 2)) {
-			expect((await fx.get('EuExpenditure', id)).state, `expenditure ${id} is submitted`).toBe('submitted_at_ma')
+			expect(
+				(await fx.get('EuExpenditure', id)).state,
+				`expenditure ${id} is submitted`,
+			).toBe('submitted_at_ma')
 		}
-		expect((await fx.get('EuExpenditure', expenditureIds[2])).state, 'the left-out expenditure stays declared').toBe('gedeclareerd')
+		expect(
+			(await fx.get('EuExpenditure', expenditureIds[2])).state,
+			'the left-out expenditure stays declared',
+		).toBe('gedeclareerd')
 
 		// Scenario: double funding above the threshold blocks the project.
 		const irregularity = {
@@ -465,19 +587,37 @@ test.describe('public-sector-grant-accountability: grants, SiSa and EU declarati
 		}
 		const { id: largeId } = await fx.create('IrregularityReport', irregularity)
 		const refused = await transition(largeId, 'escalate')
-		expect(refused.ok, 'escalation asks for the external report reference and a recovery amount').toBe(false)
+		expect(
+			refused.ok,
+			'escalation asks for the external report reference and a recovery amount',
+		).toBe(false)
 		expect((await fx.get('IrregularityReport', largeId)).state).toBe('initieel')
-		const blocked = await post(`/eu-projects/${projectId}/declarations`, { period: '2026-Q4' })
-		expect(blocked.status(), 'a new declaration is refused while the irregularity is open').toBe(422)
+		const blocked = await post(`/eu-projects/${projectId}/declarations`, {
+			period: '2026-Q4',
+		})
+		expect(
+			blocked.status(),
+			'a new declaration is refused while the irregularity is open',
+		).toBe(422)
 		expect((await blocked.json()).message).toContain('irregularity')
 
-		await fx.update('IrregularityReport', largeId, { ...irregularity, imsReference: `IMS-${UNIQUE_PREFIX}`, recoveryAmount: 9240 })
+		await fx.update('IrregularityReport', largeId, {
+			...irregularity,
+			imsReference: `IMS-${UNIQUE_PREFIX}`,
+			recoveryAmount: 9240,
+		})
 		const escalated = await transition(largeId, 'escalate')
 		expect(escalated.ok, escalated.text).toBe(true)
-		expect((await fx.get('IrregularityReport', largeId)).state).toBe('vervolgcontrole')
+		expect((await fx.get('IrregularityReport', largeId)).state).toBe(
+			'vervolgcontrole',
+		)
 
 		// Scenario: a small irregularity escalates without a reference.
-		const { id: smallId } = await fx.create('IrregularityReport', { ...irregularity, nature: 'niet_subsidiabele_kosten', amountConcerned: 2000 })
+		const { id: smallId } = await fx.create('IrregularityReport', {
+			...irregularity,
+			nature: 'niet_subsidiabele_kosten',
+			amountConcerned: 2000,
+		})
 		const small = await transition(smallId, 'escalate')
 		expect(small.ok, small.text).toBe(true)
 		const smallStored = await fx.get('IrregularityReport', smallId)

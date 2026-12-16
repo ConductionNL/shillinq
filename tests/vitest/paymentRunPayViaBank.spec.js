@@ -13,9 +13,16 @@
 import { describe, expect, it } from 'vitest'
 
 const fs = await import('node:fs')
-const manifest = (await import('../../src/manifest.d/bookkeeping-accounts-payable-core.json')).default
-const routes = fs.readFileSync(new URL('../../appinfo/routes.php', import.meta.url), 'utf8')
-const nl = JSON.parse(fs.readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8')).translations
+const manifest = (
+	await import('../../src/manifest.d/bookkeeping-accounts-payable-core.json')
+).default
+const routes = fs.readFileSync(
+	new URL('../../appinfo/routes.php', import.meta.url),
+	'utf8',
+)
+const nl = JSON.parse(
+	fs.readFileSync(new URL('../../l10n/source/nl.json', import.meta.url), 'utf8'),
+).translations
 const page = manifest.pages.find((p) => p.id === 'PaymentRunDetail')
 const action = (id) => page.config.headerActions.find((a) => a.id === id)
 
@@ -24,13 +31,23 @@ describe('PaymentRunDetail: Pay via bank', () => {
 		const ids = page.config.headerActions.map((a) => a.id)
 		expect(ids.indexOf('pay-via-bank')).toBe(ids.indexOf('export-to-bank') + 1)
 		for (const id of ['export-to-bank', 'pay-via-bank']) {
-			expect(action(id).visibleWhen).toEqual({ field: 'lifecycleState', op: 'eq', value: 'approved' })
+			expect(action(id).visibleWhen).toEqual({
+				field: 'lifecycleState',
+				op: 'eq',
+				value: 'approved',
+			})
 		}
 	})
 
 	it('posts the run to the submit route the server declares', () => {
-		expect(action('pay-via-bank')).toMatchObject({ type: 'api-call', method: 'POST', url: '/apps/shillinq/api/v1/payment-runs/@objectId/submit' })
-		expect(routes).toContain("['name' => 'paymentRunSubmission#submit', 'url' => '/api/v1/payment-runs/{id}/submit', 'verb' => 'POST']")
+		expect(action('pay-via-bank')).toMatchObject({
+			type: 'api-call',
+			method: 'POST',
+			url: '/apps/shillinq/api/v1/payment-runs/@objectId/submit',
+		})
+		expect(routes).toContain(
+			"['name' => 'paymentRunSubmission#submit', 'url' => '/api/v1/payment-runs/{id}/submit', 'verb' => 'POST']",
+		)
 	})
 
 	it('reads as the board words it in Dutch', () => {

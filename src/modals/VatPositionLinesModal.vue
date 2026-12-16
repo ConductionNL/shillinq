@@ -22,10 +22,7 @@
 		<p v-if="lines.length === 0">
 			{{ t('shillinq', 'No posted lines make up this box yet.') }}
 		</p>
-		<table
-			v-else
-			class="vat-position-lines"
-			data-testid="vat-position-lines">
+		<table v-else class="vat-position-lines" data-testid="vat-position-lines">
 			<thead>
 				<tr>
 					<th scope="col">
@@ -46,7 +43,9 @@
 				</tr>
 			</thead>
 			<tbody>
-				<tr v-for="(line, index) in lines" :key="line.glTransactionId + '-' + (line.lineNumber || index)">
+				<tr
+					v-for="(line, index) in lines"
+					:key="line.glTransactionId + '-' + (line.lineNumber || index)">
 					<td>{{ line.glAccountNumber }}</td>
 					<td>{{ line.description }}</td>
 					<td>{{ line.glTransactionId }}</td>
@@ -108,7 +107,9 @@ export default {
 		},
 
 		title() {
-			return t('shillinq', 'Lines behind box {box}', { box: this.box.returnBox || '' })
+			return t('shillinq', 'Lines behind box {box}', {
+				box: this.box.returnBox || '',
+			})
 		},
 	},
 
@@ -121,7 +122,10 @@ export default {
 		 * @return {string}
 		 */
 		money(value) {
-			return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'EUR' }).format(Number(value) || 0)
+			return new Intl.NumberFormat(undefined, {
+				style: 'currency',
+				currency: 'EUR',
+			}).format(Number(value) || 0)
 		},
 	},
 }

@@ -52,9 +52,7 @@
 						type="text"
 						class="rip__input"
 						data-testid="rip-customer"
-						:placeholder="
-							t('shillinq', 'Nextcloud contact reference')
-						"
+						:placeholder="t('shillinq', 'Nextcloud contact reference')"
 						@change="applyCustomerTerm" />
 				</div>
 			</div>
@@ -461,12 +459,23 @@ export default {
 			try {
 				const context = await fetchAdministrationContext()
 				const response = await axios.get(
-					generateUrl(`/apps/openregister/api/objects/${REGISTER_SLUG}/CustomerMaster`),
-					{ params: { administrationId: context?.activeAdministrationId || '', _limit: 500 } },
+					generateUrl(
+						`/apps/openregister/api/objects/${REGISTER_SLUG}/CustomerMaster`,
+					),
+					{
+						params: {
+							administrationId: context?.activeAdministrationId || '',
+							_limit: 500,
+						},
+					},
 				)
 				const rows = response?.data?.results ?? response?.data?.objects ?? []
 				const days = customerTermDays(matchCustomer(rows, reference))
-				if (days !== null && !this.termTouched && this.form.customerReference.trim() === reference) {
+				if (
+					days !== null
+					&& !this.termTouched
+					&& this.form.customerReference.trim() === reference
+				) {
 					this.form.paymentTermsDays = days
 				}
 			} catch {

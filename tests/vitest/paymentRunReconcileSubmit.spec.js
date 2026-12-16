@@ -27,7 +27,12 @@ vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => '/index.php' + url }
  * @return {object}
  */
 function modal() {
-	const self = { ...PaymentRunReconcileModal.data.call({}), runId: 'run-1', fileContents: 'CAMT', emitted: [] }
+	const self = {
+		...PaymentRunReconcileModal.data.call({}),
+		runId: 'run-1',
+		fileContents: 'CAMT',
+		emitted: [],
+	}
 	for (const [name, method] of Object.entries(PaymentRunReconcileModal.methods)) {
 		self[name] = method.bind(self)
 	}
@@ -49,10 +54,19 @@ describe('PaymentRunReconcileModal submit', () => {
 
 		await vm.submit()
 
-		expect(axios.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/v1/payment-runs/run-1/reconcile', { contents: 'CAMT' })
+		expect(axios.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/v1/payment-runs/run-1/reconcile',
+			{ contents: 'CAMT' },
+		)
 		expect(showSuccess).toHaveBeenCalledWith('shillinq:Payment run reconciled.')
-		expect(emit).toHaveBeenCalledWith('cn:widget:refresh', { widget: 'PaymentRunDetail' })
-		expect([vm.emitted, vm.result, vm.submitting]).toEqual([[['reconciled', { result: 'full', matched: 3 }]], { result: 'full', matched: 3 }, false])
+		expect(emit).toHaveBeenCalledWith('cn:widget:refresh', {
+			widget: 'PaymentRunDetail',
+		})
+		expect([vm.emitted, vm.result, vm.submitting]).toEqual([
+			[['reconciled', { result: 'full', matched: 3 }]],
+			{ result: 'full', matched: 3 },
+			false,
+		])
 	})
 
 	it('keeps a partial match exported', async () => {
@@ -61,17 +75,31 @@ describe('PaymentRunReconcileModal submit', () => {
 
 		await vm.submit()
 
-		expect(showError).toHaveBeenCalledWith('shillinq:Partial match: the run stays exported.')
-		expect([vm.emitted, vm.result, emit.mock.calls.length]).toEqual([[], { result: 'partial' }, 0])
+		expect(showError).toHaveBeenCalledWith(
+			'shillinq:Partial match: the run stays exported.',
+		)
+		expect([vm.emitted, vm.result, emit.mock.calls.length]).toEqual([
+			[],
+			{ result: 'partial' },
+			0,
+		])
 	})
 
 	it('shows the server error, or the generic one', async () => {
-		for (const failure of [{ response: { data: { error: 'Unknown file' } } }, { response: { data: {} } }, new Error('x')]) {
+		for (const failure of [
+			{ response: { data: { error: 'Unknown file' } } },
+			{ response: { data: {} } },
+			new Error('x'),
+		]) {
 			axios.post.mockRejectedValueOnce(failure)
 			await modal().submit()
 		}
 
-		expect(showError.mock.calls).toEqual([['Unknown file'], ['shillinq:Could not reconcile the payment run.'], ['shillinq:Could not reconcile the payment run.']])
+		expect(showError.mock.calls).toEqual([
+			['Unknown file'],
+			['shillinq:Could not reconcile the payment run.'],
+			['shillinq:Could not reconcile the payment run.'],
+		])
 	})
 
 	it('does nothing without a file or while submitting', async () => {

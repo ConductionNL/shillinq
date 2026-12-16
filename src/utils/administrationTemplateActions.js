@@ -22,7 +22,9 @@ import SaveAdministrationTemplateModal from '../modals/SaveAdministrationTemplat
  */
 export async function saveAdministrationAsTemplate(administrationId, name) {
 	const response = await axios.post(
-		generateUrl('/apps/shillinq/api/administrations/{id}/template', { id: administrationId }),
+		generateUrl('/apps/shillinq/api/administrations/{id}/template', {
+			id: administrationId,
+		}),
 		{ name },
 	)
 	return response?.data ?? {}
