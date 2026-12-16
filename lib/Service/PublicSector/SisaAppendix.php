@@ -313,7 +313,8 @@ class SisaAppendix implements SisaAppendixInterface {
 	 * @return list<array<string,mixed>>
 	 */
 	private function rows(string $schema, array $filters): array {
-		$found = $this->objectService->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))->setSchema($schema)->findAll(['filters' => $filters]);
+		$register = RegisterSlug::fromConfig(config: $this->appConfig);
+		$found    = $this->objectService->setRegister($register)->setSchema($schema)->findAll(['filters' => $filters]);
 		$rows = [];
 		foreach ($found as $row) {
 			if (is_array($row) === false) {
