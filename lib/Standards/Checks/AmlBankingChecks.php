@@ -1357,9 +1357,6 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 		}
 
 		$deadline = $from->modify('+' . $days . ' days');
-		if ($deadline === false) {
-			return false;
-		}
 
 		return $filed >= $from && $filed <= $deadline;
 	}//end filedWithinDays()
@@ -1733,9 +1730,6 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 		}
 
 		$required = $from->modify('+' . $years . ' years');
-		if ($required === false) {
-			return false;
-		}
 
 		return $retention >= $required;
 	}//end retainsYearsFrom()
