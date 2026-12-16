@@ -28,11 +28,11 @@ final class GlTransactionLinesTest extends TestCase {
 	 * @return void
 	 */
 	public function testOfNormalisesTheLines(): void {
-		self::assertSame([], GlTransactionLines::of(transaction: []));
-		self::assertSame([], GlTransactionLines::of(transaction: ['lines' => 'x']));
+		self::assertSame([], GlTransactionLines::fromTransaction(transaction: []));
+		self::assertSame([], GlTransactionLines::fromTransaction(transaction: ['lines' => 'x']));
 		self::assertSame(
 			[['side' => 'debit'], ['side' => 'credit']],
-			GlTransactionLines::of(transaction: ['lines' => ['a' => ['side' => 'debit'], 'b' => 7, 'c' => ['side' => 'credit']]])
+			GlTransactionLines::fromTransaction(transaction: ['lines' => ['a' => ['side' => 'debit'], 'b' => 7, 'c' => ['side' => 'credit']]])
 		);
 
 	}//end testOfNormalisesTheLines()

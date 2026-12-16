@@ -941,7 +941,7 @@ final class LedgerIntegrityChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function completeAndDated(array $o): bool {
-		$lines = GlTransactionLines::of(transaction: $o);
+		$lines = GlTransactionLines::fromTransaction(transaction: $o);
 		if (count($lines) < 2) {
 			return false;
 		}
@@ -1072,7 +1072,7 @@ final class LedgerIntegrityChecks implements CheckProvider {
 			return false;
 		}
 
-		$lines = GlTransactionLines::of(transaction: $o);
+		$lines = GlTransactionLines::fromTransaction(transaction: $o);
 		if ($lines === []) {
 			return false;
 		}
