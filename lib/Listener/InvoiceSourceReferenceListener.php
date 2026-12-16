@@ -168,7 +168,12 @@ class InvoiceSourceReferenceListener implements IEventListener {
 				continue;
 			}
 
-			if ($found !== null) {
+			// OpenRegister's find() retries a uuid missed in the schema without the
+			// schema, so only an answer that IS a <schema> in the source register
+			// names the field; an object of another schema is a miss.
+			$isSource = $found !== null
+				&& $this->schemaResolver->matchesRegisterAndSchema(entity: $found, registerSlug: self::SOURCE_REGISTER, schemaSlug: $schema) === true;
+			if ($isSource === true) {
 				return $field;
 			}
 		}
