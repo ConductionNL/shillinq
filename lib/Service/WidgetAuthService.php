@@ -415,7 +415,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 				return ['success' => false, 'message' => 'Record is missing id.'];
 			}
 
-			$this->revokeRecord(record: $record, businessId: $businessId, actor: $actor);
+			$this->revokeRecord(record: $record + ['businessId' => $businessId], actor: $actor);
 		}
 
 		if ($live === []) {
@@ -428,19 +428,18 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	/**
 	 * Mark one WidgetAccessKey record revoked and audit it.
 	 *
-	 * @param array<string,mixed> $record     The stored key record, with an id.
-	 * @param string              $businessId Partner business id.
-	 * @param string              $actor      Nextcloud user id performing the revocation.
+	 * @param array<string,mixed> $record The stored key record, with an id and its businessId.
+	 * @param string              $actor  Nextcloud user id performing the revocation.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
-	private function revokeRecord(array $record, string $businessId, string $actor): void {
+	private function revokeRecord(array $record, string $actor): void {
 		$record['status'] = 'revoked';
 		$record['revokedAt'] = gmdate('c', $this->time->getTime());
 		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$record['id'], data: $record);
-		$this->writeAudit(administrationId: ((string)($record['administrationId'] ?? '')), businessId: $businessId, action: 'revoked', actor: $actor);
+		$this->writeAudit(administrationId: ((string)($record['administrationId'] ?? '')), businessId: ((string)$record['businessId']), action: 'revoked', actor: $actor);
 	}//end revokeRecord()
 
 	/**
