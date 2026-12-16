@@ -141,7 +141,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request')
+    if: (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
