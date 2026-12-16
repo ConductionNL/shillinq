@@ -399,6 +399,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $actor Nextcloud user id performing the revocation.
 	 *
 	 * @return array{success: bool, message?: string}
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	public function revokeApiKey(string $businessId, string $actor): array {
 		$records = $this->findAllKeysByBusinessId(businessId: $businessId);
@@ -438,6 +440,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $businessId Partner business id.
 	 *
 	 * @return array<int,array<string,mixed>>
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function findAllKeysByBusinessId(string $businessId): array {
 		$objectService = $this->widgetObjectService();
