@@ -567,6 +567,26 @@ final class WidgetAuthServiceKeysTest extends TestCase {
 	}//end testRevokePersistsAndAudits()
 
 	/**
+	 * revokeApiKey() ends every live record of a business: after a rotation the old key is rotating and the new one active.
+	 *
+	 * @return void
+	 */
+	public function testRevokeEndsRotatingAndActiveKeys(): void {
+		$store = $this->store(
+			keys: [
+				['id' => 'old', 'businessId' => 'salon-1', 'administrationId' => 'adm', 'status' => 'rotating'],
+				['id' => 'new', 'businessId' => 'salon-1', 'administrationId' => 'adm', 'status' => 'active'],
+			]
+		);
+
+		self::assertSame(['success' => true], $this->service->revokeApiKey(businessId: 'salon-1', actor: 'bob'));
+
+		$statuses = array_column($this->savedFor(store: $store, schema: 'WidgetAccessKey'), 'status', 'id');
+		self::assertSame(['old' => 'revoked', 'new' => 'revoked'], $statuses);
+
+	}//end testRevokeEndsRotatingAndActiveKeys()
+
+	/**
 	 * findActiveKeyByBusinessId() skips revoked rows and honours a rotating predecessor.
 	 *
 	 * @return void

@@ -401,33 +401,67 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @return array{success: bool, message?: string}
 	 */
 	public function revokeApiKey(string $businessId, string $actor): array {
-		$record = $this->findKeyByBusinessId(businessId: $businessId);
-		if ($record === null) {
+		$records = $this->findAllKeysByBusinessId(businessId: $businessId);
+		if ($records === []) {
 			return ['success' => false, 'message' => 'No WidgetAccessKey found for businessId.'];
 		}
 
-		if (((string)($record['status'] ?? '')) === 'revoked') {
+		// A rotation leaves the old key rotating next to the new active one: every live record of the business is revoked.
+		$administrationId = '';
+		foreach ($records as $record) {
+			if (((string)($record['status'] ?? '')) === 'revoked') {
+				continue;
+			}
+
+			$recordId = ($record['id'] ?? null);
+			if ($recordId === null) {
+				return ['success' => false, 'message' => 'Record is missing id.'];
+			}
+
+			$record['status'] = 'revoked';
+			$record['revokedAt'] = gmdate('c', $this->time->getTime());
+			$this->updateObject(schema: 'WidgetAccessKey', id: (string)$recordId, data: $record);
+			$administrationId = ((string)($record['administrationId'] ?? ''));
+			$this->writeAudit(administrationId: $administrationId, businessId: $businessId, action: 'revoked', actor: $actor);
+		}
+
+		if ($administrationId === '') {
 			return ['success' => true, 'message' => 'Already revoked.'];
 		}
 
-		$recordId = ($record['id'] ?? null);
-		if ($recordId === null) {
-			return ['success' => false, 'message' => 'Record is missing id.'];
-		}
-
-		$record['status'] = 'revoked';
-		$record['revokedAt'] = gmdate('c', $this->time->getTime());
-		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$recordId, data: $record);
-
-		$this->writeAudit(
-			administrationId: ((string)($record['administrationId'] ?? '')),
-			businessId: $businessId,
-			action: 'revoked',
-			actor: $actor
-		);
-
 		return ['success' => true];
 	}//end revokeApiKey()
+
+	/**
+	 * Every WidgetAccessKey record of a businessId, whatever its status.
+	 *
+	 * @param string $businessId Partner business id.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function findAllKeysByBusinessId(string $businessId): array {
+		$objectService = $this->widgetObjectService();
+		if ($objectService === null || $this->settings->isOpenRegisterAvailable() === false) {
+			return [];
+		}
+
+		try {
+			$records = $objectService
+				->setRegister($this->settings->getRegisterSlug())
+				->setSchema('WidgetAccessKey')
+				->findAll(config: ['filters' => ['businessId' => $businessId], 'limit' => 25], _rbac: false);
+		} catch (\Throwable $e) {
+			$this->logger->error('Shillinq widget auth: lookup failed', ['exception' => $e->getMessage()]);
+			return [];
+		}
+
+		$rows = [];
+		foreach ($records as $candidate) {
+			$rows[] = $this->toArray(object: $candidate);
+		}
+
+		return $rows;
+	}//end findAllKeysByBusinessId()
 
 	/**
 	 * The user who owns the administration's live widget key: the user who
