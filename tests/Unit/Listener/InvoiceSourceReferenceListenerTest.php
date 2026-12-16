@@ -35,7 +35,7 @@ use RuntimeException;
 /**
  * The string reference fills the typed source and keeps working (commercial-invoice-facts D3).
  *
- * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
  */
 class InvoiceSourceReferenceListenerTest extends TestCase {
 

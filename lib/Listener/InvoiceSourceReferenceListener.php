@@ -14,7 +14,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -47,7 +47,7 @@ use Throwable;
  *
  * @template-implements IEventListener<Event>
  *
- * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+ * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
  */
 class InvoiceSourceReferenceListener implements IEventListener {
 
@@ -84,7 +84,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
 	 */
 	public function __construct(
 		private readonly ListenerSchemaResolverInterface $schemaResolver,
@@ -100,7 +100,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
 	 */
 	public function handle(Event $event): void {
 		if ($event instanceof ObjectCreatingEvent) {
@@ -121,7 +121,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
 	 */
 	private function fill(ObjectCreatingEvent|ObjectUpdatingEvent $event, mixed $entity): void {
 		if (is_object($entity) === false || $this->schemaResolver->matchesSchema(entity: $entity, expectedSlug: 'ARInvoice') === false) {
@@ -157,7 +157,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 	 *
 	 * @return string|null The field name.
 	 *
-	 * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
 	 */
 	private function sourceField(string $uuid): ?string {
 		foreach (self::SOURCES as $schema => $field) {
@@ -188,7 +188,7 @@ class InvoiceSourceReferenceListener implements IEventListener {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/commercial-invoice-facts/tasks.md#task-3.2
+	 * @spec openspec/changes/archive/2026-12-16-commercial-invoice-facts/tasks.md#task-3.2
 	 */
 	private static function text(mixed $value): string {
 		if (is_scalar($value) === false) {
