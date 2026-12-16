@@ -245,7 +245,7 @@ class PurchaseOrderController extends Controller {
 			$amount = 0.0;
 		}
 
-		$chain = $this->approvalTiers->rolesFor(cents: Cents::of(amount: $amount));
+		$chain = $this->approvalTiers->rolesFor(cents: Cents::fromAmount(amount: $amount));
 
 		return new JSONResponse(['chain' => $chain], Http::STATUS_OK);
 	}//end previewApprovalChain()

@@ -164,8 +164,8 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 		$oci = (self::number(value: ($movement['actuarialLossGainDBO'] ?? null)) ?? 0.0) - $assetRemeasurement;
 
 		return [
-			'plCents' => Cents::of(amount: $pl),
-			'ociCents' => Cents::of(amount: $oci),
+			'plCents' => Cents::fromAmount(amount: $pl),
+			'ociCents' => Cents::fromAmount(amount: $oci),
 			'netInterest' => $netInterest,
 			'assetRemeasurement' => $assetRemeasurement,
 		];

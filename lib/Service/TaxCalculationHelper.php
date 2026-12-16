@@ -89,7 +89,7 @@ class TaxCalculationHelper {
 	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**

@@ -340,6 +340,6 @@ final class ExpenseClaimPosting {
 			return 0;
 		}
 
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end cents()
 }//end class

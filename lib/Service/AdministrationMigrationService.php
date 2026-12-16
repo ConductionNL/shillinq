@@ -79,7 +79,7 @@ class AdministrationMigrationService {
 	 * @return int Amount in cents.
 	 */
 	public function toCents(float|int|string $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**

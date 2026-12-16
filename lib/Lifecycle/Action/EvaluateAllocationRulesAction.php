@@ -242,7 +242,7 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 		$name = (string)($rule['name'] ?? $ruleId);
 		$dimensionField = $this->dimensionField(rule: $rule, name: $name);
 
-		$sourceCents = Cents::of(amount: ($line['amount'] ?? 0));
+		$sourceCents = Cents::fromAmount(amount: ($line['amount'] ?? 0));
 		$shares = $this->shares(rule: $rule, name: $name, sourceCents: $sourceCents);
 		$allocated = array_sum(array_column($shares, 1));
 		if ($allocated === 0) {
@@ -440,7 +440,7 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	private function rawShares(array $targets, string $driver, int $sourceCents): array {
 		$shares = [];
 		foreach ($targets as $target) {
-			$cents = Cents::of(amount: ($target['amount'] ?? 0));
+			$cents = Cents::fromAmount(amount: ($target['amount'] ?? 0));
 			if ($driver === 'fixed-percentage') {
 				$cents = (int)round($sourceCents * (float)($target['percentage'] ?? 0) / 100);
 			}
@@ -618,6 +618,6 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

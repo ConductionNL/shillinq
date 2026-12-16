@@ -363,7 +363,7 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 	 * @return int
 	 */
 	private static function cents(mixed $value): int {
-		return Cents::of(amount: $value);
+		return Cents::fromAmount(amount: $value);
 
 	}//end cents()
 
@@ -373,7 +373,7 @@ class EuDeclarationBuilder implements EuDeclarationBuilderInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 
 	}//end register()
 }//end class

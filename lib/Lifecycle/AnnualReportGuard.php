@@ -231,8 +231,8 @@ class AnnualReportGuard {
 		$totalLiabilities = ($balanceSheet['totalLiabilities'] ?? null);
 		if ($totalAssets !== null && $totalLiabilities !== null) {
 			return [
-				Cents::of(amount: $totalAssets),
-				Cents::of(amount: $totalLiabilities),
+				Cents::fromAmount(amount: $totalAssets),
+				Cents::fromAmount(amount: $totalLiabilities),
 			];
 		}
 
@@ -259,7 +259,7 @@ class AnnualReportGuard {
 		$cents = 0;
 		foreach ($rubrieken as $section) {
 			if (is_array($section) === true && ($section['side'] ?? '') === $side) {
-				$cents += Cents::of(amount: (float)($section['currentYear'] ?? 0));
+				$cents += Cents::fromAmount(amount: (float)($section['currentYear'] ?? 0));
 			}
 		}
 
@@ -340,6 +340,6 @@ class AnnualReportGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

@@ -73,7 +73,7 @@ class IntercompanyJournalService implements IntercompanyJournalServiceInterface 
 	 * @spec openspec/changes/bookkeeping-multi-administratie/tasks.md#task-18
 	 */
 	public function toCents(float|int|string $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**

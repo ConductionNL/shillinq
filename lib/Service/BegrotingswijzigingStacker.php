@@ -88,8 +88,8 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 			}
 
 			$position[$code] = [
-				'revenueCents' => Cents::of(amount: ($taskField['revenue'] ?? 0)),
-				'expensesCents' => Cents::of(amount: ($taskField['expenses'] ?? 0)),
+				'revenueCents' => Cents::fromAmount(amount: ($taskField['revenue'] ?? 0)),
+				'expensesCents' => Cents::fromAmount(amount: ($taskField['expenses'] ?? 0)),
 			];
 		}
 
@@ -140,8 +140,8 @@ class BegrotingswijzigingStacker implements BegrotingswijzigingStackerInterface 
 				$position[$code] = ['revenueCents' => 0, 'expensesCents' => 0];
 			}
 
-			$position[$code]['revenueCents'] += Cents::of(amount: (float)($movement['baten_delta'] ?? 0));
-			$position[$code]['expensesCents'] += Cents::of(amount: (float)($movement['lasten_delta'] ?? 0));
+			$position[$code]['revenueCents'] += Cents::fromAmount(amount: (float)($movement['baten_delta'] ?? 0));
+			$position[$code]['expensesCents'] += Cents::fromAmount(amount: (float)($movement['lasten_delta'] ?? 0));
 		}
 
 		return $position;

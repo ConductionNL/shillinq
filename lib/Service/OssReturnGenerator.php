@@ -67,7 +67,7 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 	 * @return int Whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**
@@ -295,6 +295,6 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

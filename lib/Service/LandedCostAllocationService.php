@@ -230,7 +230,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	private function landedLine(array $move, int $shareCents): array {
 		$qty = (float)($move['quantity'] ?? 0);
 		$origUnit = (float)($move['unitCost'] ?? 0);
-		$origValCents = Cents::of(amount: $qty * $origUnit);
+		$origValCents = Cents::fromAmount(amount: $qty * $origUnit);
 
 		$landedUnit = $origUnit;
 		if ($qty > 0) {
@@ -305,7 +305,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 			}
 
 			$unit = (float)($move['unitCost'] ?? 0);
-			$weights[$index] = Cents::of(amount: $qty * $unit);
+			$weights[$index] = Cents::fromAmount(amount: $qty * $unit);
 		}
 
 		return $weights;
@@ -454,7 +454,7 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 		}
 
 		$qty = (float)($valuation['quantity'] ?? 0);
-		$totalCents = Cents::of(amount: ($valuation['totalValue'] ?? 0));
+		$totalCents = Cents::fromAmount(amount: ($valuation['totalValue'] ?? 0));
 		$newTotalCents = ($totalCents + $shareCents);
 		$valuation['totalValue'] = round(($newTotalCents / 100), 2);
 		if ($qty > 0) {
@@ -698,6 +698,6 @@ class LandedCostAllocationService implements LandedCostAllocationServiceInterfac
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

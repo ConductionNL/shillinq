@@ -190,7 +190,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 	public function netAdjustmentEffect(array $adjustments): float {
 		$cents = 0;
 		foreach ($adjustments as $adj) {
-			$amountCents = Cents::of(amount: ($adj['amount'] ?? 0));
+			$amountCents = Cents::fromAmount(amount: ($adj['amount'] ?? 0));
 			$direction = (string)($adj['direction'] ?? 'balance-neutral');
 			if ($direction === 'balance-increasing') {
 				$cents += $amountCents;
@@ -225,7 +225,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 				continue;
 			}
 
-			$cents = Cents::of(amount: (float)($pos['outstandingDebt'] ?? 0));
+			$cents = Cents::fromAmount(amount: (float)($pos['outstandingDebt'] ?? 0));
 			$perCategoryCents[$category] = ($perCategoryCents[$category] ?? 0) + $cents;
 			$grossCents += $cents;
 		}//end foreach
@@ -389,7 +389,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 		$cumulatiefCents = 0;
 		$previousCents = null;
 		foreach ($quarterSaldi as $balance) {
-			$cents = Cents::of(amount: $balance);
+			$cents = Cents::fromAmount(amount: $balance);
 			$cumulatiefCents += $cents;
 			if ($previousCents === null) {
 				$deltasCents[] = 0;
@@ -491,7 +491,7 @@ class EmuReportingService implements EmuReportingServiceInterface {
 		foreach ($adjustments as $adj) {
 			$type = (string)($adj['type'] ?? '');
 			$direction = (string)($adj['direction'] ?? 'balance-neutral');
-			$amountCents = Cents::of(amount: ($adj['amount'] ?? 0));
+			$amountCents = Cents::fromAmount(amount: ($adj['amount'] ?? 0));
 			if ($direction === 'balance-decreasing') {
 				$amountCents = -1 * $amountCents;
 			} elseif ($direction === 'balance-neutral') {

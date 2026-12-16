@@ -484,7 +484,7 @@ class QuickDraftInvoiceService implements QuickDraftInvoiceServiceInterface {
 		$netCentsPerRate = [];
 		foreach ($lines as $line) {
 			$key = (string)$line['vatRate'];
-			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + Cents::of(amount: $line['netAmount']));
+			$netCentsPerRate[$key] = (($netCentsPerRate[$key] ?? 0) + Cents::fromAmount(amount: $line['netAmount']));
 		}
 
 		$netCents = 0;

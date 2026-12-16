@@ -271,7 +271,7 @@ class FifoValuationService implements FifoValuationServiceInterface {
 			$qty = (float)($lot['quantity'] ?? 0);
 			$cost = (float)($lot['unitCost'] ?? 0);
 			$totalQty += $qty;
-			$totalCents += Cents::of(amount: $qty * $cost);
+			$totalCents += Cents::fromAmount(amount: $qty * $cost);
 		}
 
 		$unitCost = 0.0;
@@ -446,6 +446,6 @@ class FifoValuationService implements FifoValuationServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

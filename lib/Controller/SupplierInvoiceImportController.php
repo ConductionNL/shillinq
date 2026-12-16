@@ -689,7 +689,7 @@ class SupplierInvoiceImportController extends Controller {
 			return null;
 		}
 
-		return Cents::of(amount: (float)$normalised);
+		return Cents::fromAmount(amount: (float)$normalised);
 	}//end toCents()
 
 	/**

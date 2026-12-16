@@ -164,7 +164,7 @@ class ReceiptCostLayerBackfill implements ReceiptCostLayerBackfillInterface {
 		foreach ($transactions as $transaction) {
 			$lines = $this->rows(schema: 'GLLine', filters: ['transactionId' => ObjectIdentifier::resolve(saved: $transaction), 'side' => 'debit']);
 			foreach ($lines as $line) {
-				$cents += Cents::of(amount: (float)($this->store()->toArray(row: $line)['amount'] ?? 0));
+				$cents += Cents::fromAmount(amount: (float)($this->store()->toArray(row: $line)['amount'] ?? 0));
 			}
 		}
 

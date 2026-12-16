@@ -80,7 +80,7 @@ class BankReconciliationGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -414,7 +414,7 @@ class BankReconciliationGuard {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end cents()
 
 	/**

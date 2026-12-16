@@ -456,7 +456,7 @@ class CommitmentMaterialisationService implements CommitmentMaterialisationServi
 	private function buildRulesFromContract(array $contract): array {
 		$administrationId = (string)($contract['administrationId'] ?? '');
 		$costCentre = trim((string)($contract['costCenter'] ?? ''));
-		$totalCents = Cents::of(amount: ($contract['totalContractValue'] ?? 0));
+		$totalCents = Cents::fromAmount(amount: ($contract['totalContractValue'] ?? 0));
 
 		$years = $this->resolveFinancialYearSpan(
 			startDate: (string)($contract['startDate'] ?? ''),
@@ -772,7 +772,7 @@ class CommitmentMaterialisationService implements CommitmentMaterialisationServi
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

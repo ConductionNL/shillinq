@@ -49,6 +49,6 @@ class StoredMoney {
 			return $value;
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromAmount(amount: $value);
 	}//end cents()
 }//end class

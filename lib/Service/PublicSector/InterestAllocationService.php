@@ -147,7 +147,7 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 	private static function interestTotal(array $lines): float {
 		$cents = 0;
 		foreach ($lines as $line) {
-			$cents += Cents::of(amount: $line['interest']);
+			$cents += Cents::fromAmount(amount: $line['interest']);
 		}
 
 		return (float)($cents / 100);
@@ -252,7 +252,7 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 	private function interestPerTaskField(array $run): array {
 		$perTaskField = [];
 		foreach ((array)($run['lines'] ?? []) as $line) {
-			$cents = Cents::of(amount: ($line['interest'] ?? 0));
+			$cents = Cents::fromAmount(amount: ($line['interest'] ?? 0));
 			if ($cents > 0 && (string)($line['taskFieldCode'] ?? '') !== '') {
 				$code = (string)$line['taskFieldCode'];
 				$perTaskField[$code] = (($perTaskField[$code] ?? 0) + $cents);
@@ -344,10 +344,10 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			$schedule = $this->schedule->schedule(gross: (float)$investment['gross'], firstDepreciationYear: $first, depreciationTerm: $term);
 		}
 
-		$cents = Cents::of(amount: $investment['gross']);
+		$cents = Cents::fromAmount(amount: $investment['gross']);
 		foreach ($schedule as $scheduleYear => $amount) {
 			if ((int)$scheduleYear < $year) {
-				$cents -= Cents::of(amount: $amount);
+				$cents -= Cents::fromAmount(amount: $amount);
 			}
 		}
 
@@ -404,7 +404,7 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 		$year = (int)($run['year'] ?? 0);
 		$lines = [];
 		foreach ((array)($run['reserveLines'] ?? []) as $line) {
-			$cents = Cents::of(amount: ($line['interest'] ?? 0));
+			$cents = Cents::fromAmount(amount: ($line['interest'] ?? 0));
 			if ($cents <= 0) {
 				continue;
 			}

@@ -204,7 +204,7 @@ class SluitendCalculator {
 	 * @return int The amount in integer cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**

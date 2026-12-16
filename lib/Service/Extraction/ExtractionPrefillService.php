@@ -373,6 +373,6 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 			return null;
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromAmount(amount: $value);
 	}//end toCents()
 }//end class

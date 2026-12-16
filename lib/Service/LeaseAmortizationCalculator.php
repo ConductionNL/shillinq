@@ -68,7 +68,7 @@ class LeaseAmortizationCalculator {
 	 * @spec openspec/specs/bookkeeping-lease-accounting/spec.md
 	 */
 	public function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**

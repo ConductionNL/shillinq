@@ -216,7 +216,7 @@ class PayoutPostingRule {
 			return 0;
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromAmount(amount: $value);
 	}//end cents()
 
 	/**

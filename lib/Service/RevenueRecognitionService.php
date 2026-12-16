@@ -467,7 +467,7 @@ class RevenueRecognitionService implements RevenueRecognitionServiceInterface {
 	 * @return int Amount in whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**
@@ -487,6 +487,6 @@ class RevenueRecognitionService implements RevenueRecognitionServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

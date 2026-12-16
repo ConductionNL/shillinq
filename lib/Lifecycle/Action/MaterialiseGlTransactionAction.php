@@ -1326,7 +1326,7 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 			return 0;
 		}
 
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end cents()
 
 	/**
@@ -1380,6 +1380,6 @@ class MaterialiseGlTransactionAction implements LifecycleActionInterface, Materi
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class
