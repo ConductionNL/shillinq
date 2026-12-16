@@ -95,6 +95,19 @@
         or entry they are given, immutable after that. RevenueWindow::isIsoDate()
         is a pure function of its argument (a pattern match). Remove an entry if
         a factory gains a collaborator.
+        (q) StatementPeriods is a final value object, a pure function of its
+        arguments on the same testable claim as (f): NO collaborators, nothing to
+        mock. Remove the entry if that stops being true.
+        (r) GirChecks, CbcrChecks, ApiPathAliases and PassThroughMarkupResolver
+        are stateless rule or lookup registries of category (b): NO constructor,
+        NO properties. CbcrCheckRunner, GirXmlBuilder, InvoiceSettlementService,
+        FxAtBookingResolver, InvestmentDeductionService, InvoiceBatchSendService,
+        PaymentLinkCreator and WebshopVatRoute do hold injected collaborators,
+        but the callers use only their public static helpers, which are pure
+        functions of their arguments and touch no collaborator, so there is
+        nothing to mock at those call sites. A caller that starts using an
+        instance method of one of these classes statically-or-not must come off
+        this list.
     -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
@@ -130,6 +143,19 @@
                 OCA\Shillinq\Service\LedgerGroupEntryKey,
                 OCA\Shillinq\Reporting\CostSource\SubjectCostGrouping,
                 OCA\Shillinq\Reporting\CostSource\ReportPeriod,
+                OCA\Shillinq\Reporting\StatementPeriods,
+                OCA\Shillinq\Standards\Checks\GirChecks,
+                OCA\Shillinq\Standards\Checks\CbcrChecks,
+                OCA\Shillinq\Middleware\Support\ApiPathAliases,
+                OCA\Shillinq\Service\PassThroughMarkupResolver,
+                OCA\Shillinq\Service\Cbcr\CbcrCheckRunner,
+                OCA\Shillinq\Service\Cbcr\GirXmlBuilder,
+                OCA\Shillinq\Service\Bank\InvoiceSettlementService,
+                OCA\Shillinq\Service\Treasury\FxAtBookingResolver,
+                OCA\Shillinq\Service\InvestmentDeduction\InvestmentDeductionService,
+                OCA\Shillinq\Service\InvoiceBatchSendService,
+                OCA\Shillinq\Service\Payment\PaymentLinkCreator,
+                OCA\Shillinq\Service\Webshop\WebshopVatRoute,
                 OCA\Shillinq\AppInfo\OpenRegisterAutoloader,
                 OCA\OpenRegister\AppHost\Bootstrap,
                 OCA\Shillinq\Request\InvoiceGenerationRequest,
