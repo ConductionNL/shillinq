@@ -1106,9 +1106,6 @@ final class LedgerIntegrityChecks implements CheckProvider {
 		}
 
 		$required = $posting->modify('+' . $years . ' years');
-		if ($required === false) {
-			return false;
-		}
 
 		return $retention >= $required;
 	}//end retainsYears()

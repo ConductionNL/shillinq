@@ -684,9 +684,6 @@ class BbvComplianceGuard {
 
 		// First depreciation accrues in the month AFTER ingebruikname (REQ-BBV-005).
 		$next = $date->modify(modifier: 'first day of next month');
-		if ($next === false) {
-			return null;
-		}
 
 		return $next->format(format: 'Y-m');
 	}//end depreciationStartMonth()
