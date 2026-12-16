@@ -26,8 +26,8 @@ class AggregationQuery {
 	 *
 	 * @param string $metric Aggregation metric.
 	 * @param string|null $field Numeric field (null for count).
-	 * @param array<string,mixed> $filter Filter map.
-	 * @param array<string,mixed>|null $groupBy Optional single-field groupBy spec {field: <name>}.
+	 * @param array<array-key, mixed> $filter Filter map.
+	 * @param array<array-key, mixed>|null $groupBy Optional single-field groupBy spec {field: <name>}.
 	 */
 	private function __construct(
 		public readonly string $metric,
@@ -43,7 +43,7 @@ class AggregationQuery {
 	 *
 	 * @param string $metric One of count/sum/avg/min/max.
 	 * @param string|null $field Field for non-count metrics.
-	 * @param array<string,mixed> $filter Filter map.
+	 * @param array<array-key, mixed> $filter Filter map.
 	 *
 	 * @return self
 	 */
@@ -60,8 +60,8 @@ class AggregationQuery {
 	 *
 	 * @param string $metric One of count/sum/avg/min/max.
 	 * @param string|null $field Field for non-count metrics.
-	 * @param array<string,mixed> $filter Filter map.
-	 * @param array<string,mixed>|null $groupBy Optional {field: <name>}.
+	 * @param array<array-key, mixed> $filter Filter map.
+	 * @param array<array-key, mixed>|null $groupBy Optional {field: <name>}.
 	 *
 	 * @return self
 	 */
