@@ -1,0 +1,1745 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-35",
+    "description": "VAT supplementary return (btw-suppletie): prepare, download and file of a detected VatCorrection, with the netting of output and input VAT, the 1000 threshold, the 8 week deadline and every refusal.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "administration_id",
+      "value": ""
+    },
+    {
+      "key": "membership_id",
+      "value": ""
+    },
+    {
+      "key": "vc_small",
+      "value": ""
+    },
+    {
+      "key": "vc_large",
+      "value": ""
+    },
+    {
+      "key": "vc_neg",
+      "value": ""
+    },
+    {
+      "key": "vc_raw",
+      "value": ""
+    },
+    {
+      "key": "vc_foreign",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "app password for {{admin_user}}",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+                  "pm.collectionVariables.set('administration_id', 'newman-vcorr-' + Date.now());"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "membership of {{admin_user}} in the administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('membership stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('membership_id', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: small output-VAT correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationId\": \"{{administration_id}}\", \"originalVatReturnId\": \"orig-small\", \"correctionAmount\": 0, \"reason\": \"newman suppletie\", \"state\": \"draft\", \"periodType\": \"quarter\", \"periodYear\": 2026, \"correctionReason\": \"late-discovery\", \"filedSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 210, \"totalTaxableAmount\": 1000}], \"currentSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 252, \"totalTaxableAmount\": 1200}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vc_small', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: large mixed correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationId\": \"{{administration_id}}\", \"originalVatReturnId\": \"orig-large\", \"correctionAmount\": 0, \"reason\": \"newman suppletie\", \"state\": \"draft\", \"periodType\": \"quarter\", \"periodYear\": 2026, \"correctionReason\": \"late-discovery\", \"filedSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 1000, \"totalTaxableAmount\": 4762}, {\"type\": \"paid\", \"taxRate\": 21, \"returnBox\": \"5b\", \"totalVATAmount\": 500, \"totalTaxableAmount\": 2381}], \"currentSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 21000, \"totalTaxableAmount\": 100000}, {\"type\": \"paid\", \"taxRate\": 21, \"returnBox\": \"5b\", \"totalVATAmount\": 5500, \"totalTaxableAmount\": 26190}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vc_large', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: negative correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationId\": \"{{administration_id}}\", \"originalVatReturnId\": \"orig-neg\", \"correctionAmount\": 0, \"reason\": \"newman suppletie\", \"state\": \"draft\", \"periodType\": \"quarter\", \"periodYear\": 2026, \"correctionReason\": \"late-discovery\", \"filedSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 1000, \"totalTaxableAmount\": 4762}], \"currentSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 400, \"totalTaxableAmount\": 1905}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vc_neg', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: never prepared",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationId\": \"{{administration_id}}\", \"originalVatReturnId\": \"orig-raw\", \"correctionAmount\": 0, \"reason\": \"newman suppletie\", \"state\": \"draft\", \"periodType\": \"quarter\", \"periodYear\": 2026, \"correctionReason\": \"late-discovery\", \"filedSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 100, \"totalTaxableAmount\": 476}], \"currentSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 150, \"totalTaxableAmount\": 714}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vc_raw', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: another administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"administrationId\": \"newman-vcorr-not-mine\", \"originalVatReturnId\": \"orig-foreign\", \"correctionAmount\": 0, \"reason\": \"newman suppletie\", \"state\": \"draft\", \"periodType\": \"quarter\", \"periodYear\": 2026, \"correctionReason\": \"late-discovery\", \"filedSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 100, \"totalTaxableAmount\": 476}], \"currentSnapshot\": [{\"type\": \"collected\", \"taxRate\": 21, \"returnBox\": \"1a\", \"totalVATAmount\": 150, \"totalTaxableAmount\": 714}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('vc_foreign', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Prepare",
+      "item": [
+        {
+          "name": "download refused: the correction is not prepared yet",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_raw}}/supplementary-return",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('download of an unprepared correction answers 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('says to prepare first', function () { pm.expect(pm.response.json().error).to.include('Prepare the supplementary return'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "file refused: the correction is not prepared yet",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_raw}}/file",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('filing an unprepared correction answers 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('says to prepare first', function () { pm.expect(pm.response.json().error).to.include('Prepare the supplementary return'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare: a small output-VAT correction is netted and stamped",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_small}}/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('net correction is the 42 of VAT, below the threshold, no deadline', function () { pm.expect(d.correctionAmount).to.eql(42); pm.expect(d.adjustmentAmount).to.eql(42); pm.expect(d.thresholdExceeded).to.eql(false); pm.expect(d.filingDeadline).to.eql(null); });",
+                  "pm.test('one delta for box 1a with the taxable difference', function () { pm.expect(d.categoryDeltas.length).to.eql(1); pm.expect(d.categoryDeltas[0].returnBox).to.eql('1a'); pm.expect(d.categoryDeltas[0].deltaVATAmount).to.eql(42); pm.expect(d.categoryDeltas[0].deltaTaxableAmount).to.eql(200); });",
+                  "pm.test('stamped as prepared with a posted GL correction', function () { pm.expect(d.preparedAt).to.be.a('string'); pm.expect(d.glCorrectionTransactionId).to.be.a('string').and.not.empty; pm.expect(d.state).to.eql('draft'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare refused: a prepared correction cannot be prepared again",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_small}}/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('second prepare answers 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('names the detected sub-state', function () { pm.expect(pm.response.json().error).to.include('not in the detected sub-state'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare: input VAT (box 5b) is subtracted and a net of 1000 or more sets the 8 week deadline",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_large}}/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('20000 owed on 1a less 5000 more input VAT on 5b is 15000', function () { pm.expect(d.correctionAmount).to.eql(15000); pm.expect(d.adjustmentAmount).to.eql(15000); });",
+                  "pm.test('both boxes carry their delta', function () { var by = {}; d.categoryDeltas.forEach(function (x) { by[x.returnBox] = x; }); pm.expect(by['1a'].deltaVATAmount).to.eql(20000); pm.expect(by['1a'].deltaTaxableAmount).to.eql(95238); pm.expect(by['5b'].deltaVATAmount).to.eql(5000); pm.expect(by['5b'].deltaTaxableAmount).to.eql(23809); });",
+                  "pm.test('threshold exceeded, filing deadline 8 weeks (56 days) after preparation', function () { pm.expect(d.thresholdExceeded).to.eql(true); var prepared = new Date(d.preparedAt); var due = new Date(d.filingDeadline + 'T00:00:00Z'); var days = Math.round((due - Date.UTC(prepared.getUTCFullYear(), prepared.getUTCMonth(), prepared.getUTCDate())) / 86400000); pm.expect(days).to.eql(56); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare: a lower current figure gives a negative correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_neg}}/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare answers 200', function () { pm.response.to.have.status(200); });",
+                  "var d = pm.response.json().data;",
+                  "pm.test('600 less owed is minus 600, below the threshold', function () { pm.expect(d.correctionAmount).to.eql(-600); pm.expect(d.thresholdExceeded).to.eql(false); pm.expect(d.filingDeadline).to.eql(null); pm.expect(d.categoryDeltas[0].deltaVATAmount).to.eql(-600); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare refused: a made-up correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/does-not-exist/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare of a made-up correction answers 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('says not found', function () { pm.expect(pm.response.json().error).to.eql('VAT correction not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare refused: a correction of an administration the caller is not a member of",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_foreign}}/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare of a foreign correction answers 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('looks the same as a missing one', function () { pm.expect(pm.response.json().error).to.eql('VAT correction not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare refused: a malformed id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/bad%20id/prepare",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('prepare with a malformed id answers 400', function () { pm.response.to.have.status(400); });",
+                  "pm.test('names the id', function () { pm.expect(pm.response.json().error).to.eql('correctionId is required'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "prepare: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_raw}}/prepare",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous prepare answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Download",
+      "item": [
+        {
+          "name": "download: the prepared return lists the boxes and the net correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_large}}/supplementary-return",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('download answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('served as a JSON attachment named after the correction', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('application/json'); pm.expect(pm.response.headers.get('Content-Disposition')).to.include('suppletie-' + pm.collectionVariables.get('vc_large') + '.json'); });",
+                  "var d = pm.response.json();",
+                  "pm.test('document identifies the correction and its original return', function () { pm.expect(d.filingType).to.eql('btw-suppletie'); pm.expect(d.correctionId).to.eql(pm.collectionVariables.get('vc_large')); pm.expect(d.originalReturnId).to.eql('orig-large'); pm.expect(d.administrationId).to.eql(pm.collectionVariables.get('administration_id')); pm.expect(d.periodType).to.eql('quarter'); pm.expect(d.periodYear).to.eql(2026); pm.expect(d.currency).to.eql('EUR'); });",
+                  "pm.test('boxes carry the deltas, net 15000 over the threshold with a deadline', function () { pm.expect(d.boxes.length).to.eql(2); var by = {}; d.boxes.forEach(function (x) { by[x.returnBox] = x; }); pm.expect(by['1a'].deltaVATAmount).to.eql(20000); pm.expect(by['5b'].deltaVATAmount).to.eql(5000); pm.expect(d.netCorrection).to.eql(15000); pm.expect(d.thresholdExceeded).to.eql(true); pm.expect(d.filingDeadline).to.match(/^\\d{4}-\\d{2}-\\d{2}$/); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "download: the negative correction keeps its sign",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_neg}}/supplementary-return",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('download answers 200', function () { pm.response.to.have.status(200); });",
+                  "pm.test('net minus 600, no deadline', function () { var d = pm.response.json(); pm.expect(d.netCorrection).to.eql(-600); pm.expect(d.thresholdExceeded).to.eql(false); pm.expect(d.filingDeadline).to.eql(null); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "download refused: a made-up correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/does-not-exist/supplementary-return",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('download of a made-up correction answers 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "download refused: a correction of another administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_foreign}}/supplementary-return",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('download of a foreign correction answers 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "download refused: a malformed id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/bad%20id/supplementary-return",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('download with a malformed id answers 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "download: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_small}}/supplementary-return",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous download answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "File",
+      "item": [
+        {
+          "name": "file refused: Digipoort is not connected, the answer points at the download",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_small}}/file",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('filing without Digipoort answers 409', function () { pm.response.to.have.status(409); });",
+                  "pm.test('explains and links the download of this correction', function () { var d = pm.response.json(); pm.expect(d.error).to.include('Digipoort is not connected'); pm.expect(d.download).to.eql('/apps/shillinq/api/vat-corrections/' + pm.collectionVariables.get('vc_small') + '/supplementary-return'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "file refused: a made-up correction",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/does-not-exist/file",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('filing a made-up correction answers 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "file refused: a correction of another administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_foreign}}/file",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('filing a foreign correction answers 404', function () { pm.response.to.have.status(404); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "file refused: a malformed id",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/bad%20id/file",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('filing with a malformed id answers 400', function () { pm.response.to.have.status(400); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "file: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/vat-corrections/{{vc_small}}/file",
+            "auth": {
+              "type": "noauth"
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous filing answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teardown",
+      "item": [
+        {
+          "name": "delete vc_small",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{vc_small}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete vc_large",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{vc_large}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete vc_neg",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{vc_neg}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete vc_raw",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{vc_raw}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete vc_foreign",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/VatCorrection/{{vc_foreign}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('correction removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete membership",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('membership removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204]); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
