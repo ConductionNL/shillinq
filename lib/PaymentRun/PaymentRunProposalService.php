@@ -230,6 +230,9 @@ class PaymentRunProposalService implements PaymentRunProposalServiceInterface {
 		}
 
 		$amount = round((float)($invoice['totalAmount'] ?? 0) - ($paidOut[$ref] ?? 0.0), 2);
+		if ($amount <= 0.0) {
+			return ['reason' => self::REASON_ALREADY_ON_RUN] + $skip;
+		}
 
 		return [
 			'payeeId' => (string)($payee['id'] ?? ($invoice['vendorId'] ?? '')),
