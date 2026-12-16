@@ -43,7 +43,7 @@ async function stubApis(
 ): Promise<object[]> {
 	const posted: object[] = []
 	await page.route(
-		'**/apps/openregister/api/objects/shillinq/BankStatementLine**',
+		'**/apps/openregister/api/**/shillinq/BankStatementLine**',
 		(route: Route) => {
 			const url = route.request().url()
 			const body = url.includes('/BankStatementLine/')
@@ -53,7 +53,7 @@ async function stubApis(
 		},
 	)
 	await page.route(
-		'**/apps/openregister/api/objects/shillinq/APTransaction**',
+		'**/apps/openregister/api/**/shillinq/APTransaction**',
 		(route: Route) =>
 			route.fulfill({
 				json: {
@@ -70,7 +70,7 @@ async function stubApis(
 			}),
 	)
 	await page.route(
-		'**/apps/openregister/api/objects/shillinq/Account**',
+		'**/apps/openregister/api/**/shillinq/Account**',
 		(route: Route) =>
 			route.fulfill({
 				json: { results: [{ accountNumber: '4910', name: 'Bankkosten' }] },
