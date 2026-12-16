@@ -1,0 +1,1915 @@
+{
+ "info": {
+  "name": "shillinq-api-success-paths-22",
+  "description": "Success path with depth for the CbC scope routes on a group entity: POST cbcr/entities/{id}/assess-scope (out of scope below the threshold, in scope with the deadlines and first years, one stored assessment per year), read-figures (zero figures of an empty administration), prepare (one draft summary per jurisdiction), safe-harbour (refused while out of scope, tested per jurisdiction once in scope), and the refusals per route (no or out-of-range fiscal year 400, an entity of another administration or unknown 404, anonymous 401). Seeds a membership and two entities, removes what it creates.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "item": [
+  {
+   "name": "Setup",
+   "item": [
+    {
+     "name": "app password for {{admin_user}}",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"an app password is issued\", function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+         "pm.collectionVariables.set('administration_id', 'newman-cbcr-' + Date.now());"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership of {{admin_user}}",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+         "pm.collectionVariables.set('membership_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "group parent entity in the administration",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GroupEntityRegistry",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"entityName\": \"Newman CbCR parent\", \"jurisdiction\": \"NL\", \"consolidationMethod\": \"full\", \"state\": \"approved\", \"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+         "pm.collectionVariables.set('upe_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "group entity of an administration the caller is not in",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GroupEntityRegistry",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"entityName\": \"Newman CbCR foreign\", \"jurisdiction\": \"DE\", \"consolidationMethod\": \"full\", \"state\": \"approved\", \"administrationId\": \"{{administration_id}}-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"created\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+         "pm.collectionVariables.set('foreign_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "CbC scope routes",
+   "item": [
+    {
+     "name": "assess-scope below the threshold: out of scope, no deadlines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026, \"enteredRevenue\": {\"2021\": 100, \"2022\": 100, \"2023\": 100, \"2024\": 100, \"2025\": 100}}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+         "const b = pm.response.json();",
+         "pm.test(\"neither return is in scope\", function () { pm.expect(b.cbcrInScope).to.eql(false); pm.expect(b.pillar2InScope).to.eql(false); });",
+         "pm.test(\"no deadlines are given\", function () { pm.expect(b.cbcrFilingDeadline).to.eql(null); pm.expect(b.girFilingDeadline).to.eql(null); pm.expect(b.bijheffingReturnDeadline).to.eql(null); });",
+         "pm.test(\"the six years rest on the entered revenue\", function () { pm.expect(b.revenueByYear.length).to.eql(6); pm.expect(b.revenueByYear[0].year).to.eql(2021); pm.expect(b.revenueByYear[0].amount).to.eql(100); pm.expect(b.revenueByYear[0].source).to.eql('entered'); pm.expect(b.revenueByYear[5].source).to.eql('none'); });",
+         "pm.test(\"the year bounds and the assessor are stored\", function () { pm.expect(b.fiscalYearStart).to.eql('2026-01-01'); pm.expect(b.fiscalYearEnd).to.eql('2026-12-31'); pm.expect(b.assessedBy).to.eql(pm.collectionVariables.get('admin_user')); pm.expect(b.ultimateParentEntity).to.eql(pm.collectionVariables.get('upe_id')); });",
+         "pm.collectionVariables.set('assessment_id', b.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour while the group is out of scope is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 422\", function () { pm.response.to.have.status(422); });",
+         "pm.test(\"names the missing assessment\", function () { pm.expect(pm.response.json().error).to.include('assess its scope first'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "assess-scope above the threshold: in scope with the filing deadlines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026, \"enteredRevenue\": {\"2021\": 800000000, \"2022\": 800000000, \"2023\": 800000000, \"2024\": 800000000, \"2025\": 800000000}}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+         "const b = pm.response.json();",
+         "pm.test(\"both returns are in scope\", function () { pm.expect(b.cbcrInScope).to.eql(true); pm.expect(b.pillar2InScope).to.eql(true); });",
+         "pm.test(\"first years follow the four-of-five rule\", function () { pm.expect(b.firstCbcrYear).to.eql(2022); pm.expect(b.firstPillar2Year).to.eql(2023); });",
+         "pm.test(\"deadlines follow the fiscal year end\", function () { pm.expect(b.cbcrFilingDeadline).to.eql('2027-12-31'); pm.expect(b.girFilingDeadline).to.eql('2028-03-31'); pm.expect(b.bijheffingReturnDeadline).to.eql('2028-05-31'); });",
+         "pm.test(\"the amounts are the entered ones\", function () { pm.expect(b.revenueByYear[1].amount).to.eql(800000000); pm.expect(b.revenueByYear[1].source).to.eql('entered'); });",
+         "pm.test(\"re-assessing keeps one stored assessment\", function () { pm.expect(b.id).to.eql(pm.collectionVariables.get('assessment_id')); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "read-figures: an empty administration reads zero figures from the books",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/read-figures",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+         "const b = pm.response.json();",
+         "pm.test(\"figures are of the entity, year and source\", function () { pm.expect(b.entity).to.eql(pm.collectionVariables.get('upe_id')); pm.expect(b.fiscalYear).to.eql(2026); pm.expect(b.source).to.eql('books'); pm.expect(b.currency).to.eql('EUR'); });",
+         "pm.test(\"every amount is zero and nothing is unmapped\", function () { ['unrelatedPartyRevenue','relatedPartyRevenue','profitBeforeTax','incomeTaxPaidCash','incomeTaxAccrued','statedCapital','eligiblePayroll'].forEach(function (k) { pm.expect(b[k]).to.eql(0); }); pm.expect(b.unmappedAccounts).to.eql([]); pm.expect(b.yearClosed).to.eql(false); });",
+         "pm.collectionVariables.set('figures_id', b.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "prepare: one summary per jurisdiction of the group",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/prepare",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+         "const b = pm.response.json();",
+         "pm.test(\"one draft summary for NL\", function () { pm.expect(b.summaries.length).to.eql(1); pm.expect(b.summaries[0].jurisdiction).to.eql('NL'); pm.expect(b.summaries[0].period).to.eql('FY2026'); pm.expect(b.summaries[0].state).to.eql('draft'); pm.expect(b.summaries[0].ultimateParentEntity).to.eql(pm.collectionVariables.get('upe_id')); });",
+         "pm.test(\"nothing skipped, nothing unread\", function () { pm.expect(b.skipped).to.eql([]); pm.expect(b.withoutFigures).to.eql([]); pm.expect(b.notRead).to.eql([]); });",
+         "pm.collectionVariables.set('summary_id', b.summaries[0].id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour with the group in scope tests each jurisdiction",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 200\", function () { pm.response.to.have.status(200); });",
+         "const b = pm.response.json();",
+         "pm.test(\"NL passes the de-minimis and routine-profits tests\", function () { pm.expect(Object.keys(b.jurisdictions)).to.eql(['NL']); pm.expect(b.jurisdictions.NL.passed).to.eql(['de-minimis','routine-profits']); pm.expect(b.jurisdictions.NL.computation).to.eql(null); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "assess-scope without a fiscal year is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+         "pm.test(\"asks for the year\", function () { pm.expect(pm.response.json().error).to.include('fiscal year'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "assess-scope with a year outside 2000-2100 is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2101}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "assess-scope on an entity of an administration the caller is not in is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{foreign_id}}/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+         "pm.test(\"says not found\", function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "assess-scope on an unknown entity is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/does-not-exist/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "assess-scope anonymous is 401",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/assess-scope",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "read-figures without a fiscal year is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/read-figures",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+         "pm.test(\"asks for the year\", function () { pm.expect(pm.response.json().error).to.include('fiscal year'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "read-figures with a year outside 2000-2100 is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/read-figures",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2101}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "read-figures on an entity of an administration the caller is not in is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{foreign_id}}/read-figures",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+         "pm.test(\"says not found\", function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "read-figures on an unknown entity is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/does-not-exist/read-figures",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "read-figures anonymous is 401",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/read-figures",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "prepare without a fiscal year is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/prepare",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+         "pm.test(\"asks for the year\", function () { pm.expect(pm.response.json().error).to.include('fiscal year'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "prepare with a year outside 2000-2100 is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/prepare",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2101}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "prepare on an entity of an administration the caller is not in is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{foreign_id}}/prepare",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+         "pm.test(\"says not found\", function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "prepare on an unknown entity is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/does-not-exist/prepare",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "prepare anonymous is 401",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/prepare",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour without a fiscal year is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });",
+         "pm.test(\"asks for the year\", function () { pm.expect(pm.response.json().error).to.include('fiscal year'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour with a year outside 2000-2100 is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2101}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 400\", function () { pm.response.to.have.status(400); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour on an entity of an administration the caller is not in is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{foreign_id}}/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });",
+         "pm.test(\"says not found\", function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour on an unknown entity is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/does-not-exist/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 404\", function () { pm.response.to.have.status(404); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "safe-harbour anonymous is 401",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/cbcr/entities/{{upe_id}}/safe-harbour",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"fiscalYear\": 2026}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"answers 401\", function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Cleanup",
+   "item": [
+    {
+     "name": "delete summary",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CbcrJurisdictionSummary/{{summary_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"cleanup answered\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete figures",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CbcrEntityFigures/{{figures_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"cleanup answered\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete assessment",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GroupScopeAssessment/{{assessment_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"cleanup answered\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete parent entity",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GroupEntityRegistry/{{upe_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"cleanup answered\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete foreign entity",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GroupEntityRegistry/{{foreign_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"cleanup answered\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete membership",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test(\"cleanup answered\", function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ],
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  },
+  {
+   "key": "admin_token",
+   "value": ""
+  },
+  {
+   "key": "administration_id",
+   "value": ""
+  },
+  {
+   "key": "membership_id",
+   "value": ""
+  },
+  {
+   "key": "upe_id",
+   "value": ""
+  },
+  {
+   "key": "foreign_id",
+   "value": ""
+  },
+  {
+   "key": "assessment_id",
+   "value": ""
+  },
+  {
+   "key": "figures_id",
+   "value": ""
+  },
+  {
+   "key": "summary_id",
+   "value": ""
+  }
+ ]
+}
