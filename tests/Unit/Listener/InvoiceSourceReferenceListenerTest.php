@@ -41,6 +41,7 @@ class InvoiceSourceReferenceListenerTest extends TestCase {
 
 	private const LEAD     = '0b6a2c3e-1d4f-4a5b-8c9d-0e1f2a3b4c5d';
 	private const CONTRACT = '7f1e2d3c-4b5a-4968-8776-655443322110';
+	private const OTHER    = '2c4e6a8b-1d3f-4a5c-9e7b-0a2c4e6a8b1d';
 
 	/**
 	 * Schema slugs looked up, in order.
@@ -61,6 +62,11 @@ class InvoiceSourceReferenceListenerTest extends TestCase {
 		$resolver->method('matchesSchema')->willReturnCallback(
 			static fn (?object $entity, string $expectedSlug): bool => $expectedSlug === $schema
 		);
+		$resolver->method('matchesRegisterAndSchema')->willReturnCallback(
+			static fn (?object $entity, string $registerSlug, string $schemaSlug): bool => $entity instanceof ObjectEntity
+				&& $entity->getRegister() === $registerSlug
+				&& $entity->getSchema() === $schemaSlug
+		);
 
 		$objects = $this->createMock(ObjectServiceInterface::class);
 		$objects->method('find')->willReturnCallback(
@@ -71,8 +77,15 @@ class InvoiceSourceReferenceListenerTest extends TestCase {
 					throw new RuntimeException('register missing');
 				}
 
-				$known = ['lead' => self::LEAD, 'salesContract' => self::CONTRACT];
-				return ($known[(string)$options?->schema] ?? null) === $id ? new ObjectEntity() : null;
+				// As OpenRegister does: a uuid missed in the schema asked for is
+				// retried without it, so the answer may be of another schema.
+				$known = ['lead' => self::LEAD, 'salesContract' => self::CONTRACT, 'contactPerson' => self::OTHER];
+				$schema = array_search($id, $known, true);
+				if ($schema === false) {
+					return null;
+				}
+
+				return (new ObjectEntity())->setRegister('pipelinq')->setSchema($schema);
 			}
 		);
 
@@ -119,6 +132,21 @@ class InvoiceSourceReferenceListenerTest extends TestCase {
 		$this->assertSame(['sourceContract' => self::CONTRACT], $event->getModifiedData());
 		$this->assertSame(['lead', 'salesContract'], $this->lookups);
 	}//end testAContractUuidFillsSourceContractOnUpdate()
+
+	/**
+	 * A UUID that find() answers with an object of another schema fills nothing.
+	 *
+	 * @return void
+	 */
+	public function testAUuidOfAnotherSchemaFillsNothing(): void {
+		$event = new ObjectCreatingEvent($this->invoice(['relatedOpportunityReference' => self::OTHER]));
+		$event->setModifiedData(['invoiceNumber' => 'F-2026-0002']);
+
+		$this->listener()->handle($event);
+
+		$this->assertSame(['invoiceNumber' => 'F-2026-0002'], $event->getModifiedData());
+		$this->assertSame(['lead', 'salesContract'], $this->lookups);
+	}//end testAUuidOfAnotherSchemaFillsNothing()
 
 	/**
 	 * A free-text reference, an unknown or unreadable UUID, a set typed field and another schema change nothing.

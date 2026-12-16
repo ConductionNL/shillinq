@@ -105,10 +105,10 @@ final class InstantiateCloseChecklistActionTest extends TestCase {
 
 		$this->assertSame(
 			[
-				['id' => 'bank', 'category' => 'bank', 'description' => 'Bankmutaties volledig verwerkt', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
-				['id' => 'btw', 'category' => 'vat', 'description' => 'BTW-aangifte voorbereid', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
-				['id' => 'memo', 'category' => 'other', 'description' => 'Memoriaal nagelopen', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
-				['id' => 'task-4', 'category' => 'other', 'description' => 'Zonder id', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
+				['id' => 'bank', 'category' => 'bank', 'description' => 'Bankmutaties volledig verwerkt', 'resolved' => false],
+				['id' => 'btw', 'category' => 'vat', 'description' => 'BTW-aangifte voorbereid', 'resolved' => false],
+				['id' => 'memo', 'category' => 'other', 'description' => 'Memoriaal nagelopen', 'resolved' => false],
+				['id' => 'task-4', 'category' => 'other', 'description' => 'Zonder id', 'resolved' => false],
 			],
 			$result['taskChecklistItems']
 		);

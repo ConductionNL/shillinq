@@ -124,8 +124,8 @@ class PeriodChecklistService {
 			itemId: $itemId,
 			userId: $userId,
 			change: static fn (array $item): array => array_merge(
-				$item,
-				['resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null]
+				array_diff_key($item, ['resolvedAt' => true, 'resolvedBy' => true]),
+				['resolved' => false]
 			)
 		);
 	}//end reopenItem()
@@ -170,8 +170,6 @@ class PeriodChecklistService {
 			'category' => $category,
 			'description' => $description,
 			'resolved' => false,
-			'resolvedAt' => null,
-			'resolvedBy' => null,
 		];
 
 		return $this->store(record: $record, items: $items);

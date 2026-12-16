@@ -45,14 +45,14 @@ final class GlTransactionLines {
 	 *
 	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md
 	 */
-	public static function of(array $transaction): array {
+	public static function fromTransaction(array $transaction): array {
 		$lines = ($transaction['lines'] ?? []);
 		if (is_array($lines) === false) {
 			return [];
 		}
 
 		return array_values(array_filter($lines, 'is_array'));
-	}//end of()
+	}//end fromTransaction()
 
 	/**
 	 * Double-entry balance: Σ debit-side amounts = Σ credit-side amounts (to the
@@ -65,7 +65,7 @@ final class GlTransactionLines {
 	 * @spec openspec/specs/bookkeeping-rule-engine/spec.md
 	 */
 	public static function balanced(array $transaction): bool {
-		$lines = self::of(transaction: $transaction);
+		$lines = self::fromTransaction(transaction: $transaction);
 		if ($lines === []) {
 			return false;
 		}

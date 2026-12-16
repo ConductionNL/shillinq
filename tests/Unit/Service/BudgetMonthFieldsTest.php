@@ -30,11 +30,11 @@ final class BudgetMonthFieldsTest extends TestCase {
 	 */
 	public function testMonthField(): void {
 		self::assertCount(12, BudgetMonthFields::FIELDS);
-		self::assertSame('month01Amount', BudgetMonthFields::of(1));
-		self::assertSame('month07Amount', BudgetMonthFields::of(7));
-		self::assertSame('month12Amount', BudgetMonthFields::of(12));
-		self::assertSame('month01Amount', BudgetMonthFields::of(0));
-		self::assertSame('month01Amount', BudgetMonthFields::of(13));
+		self::assertSame('month01Amount', BudgetMonthFields::forMonth(1));
+		self::assertSame('month07Amount', BudgetMonthFields::forMonth(7));
+		self::assertSame('month12Amount', BudgetMonthFields::forMonth(12));
+		self::assertSame('month01Amount', BudgetMonthFields::forMonth(0));
+		self::assertSame('month01Amount', BudgetMonthFields::forMonth(13));
 
 	}//end testMonthField()
 
@@ -44,11 +44,11 @@ final class BudgetMonthFieldsTest extends TestCase {
 	 * @return void
 	 */
 	public function testEntryKey(): void {
-		self::assertSame('g-1', LedgerGroupEntryKey::of(['id' => 'g-1', 'slug' => 'personeel']));
-		self::assertSame('personeel', LedgerGroupEntryKey::of(['id' => '', 'slug' => 'personeel']));
-		self::assertNull(LedgerGroupEntryKey::of(['id' => '', 'slug' => '']));
-		self::assertNull(LedgerGroupEntryKey::of([]));
-		self::assertNull(LedgerGroupEntryKey::of(null));
+		self::assertSame('g-1', LedgerGroupEntryKey::fromEntry(['id' => 'g-1', 'slug' => 'personeel']));
+		self::assertSame('personeel', LedgerGroupEntryKey::fromEntry(['id' => '', 'slug' => 'personeel']));
+		self::assertNull(LedgerGroupEntryKey::fromEntry(['id' => '', 'slug' => '']));
+		self::assertNull(LedgerGroupEntryKey::fromEntry([]));
+		self::assertNull(LedgerGroupEntryKey::fromEntry(null));
 
 	}//end testEntryKey()
 }//end class

@@ -80,7 +80,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 			'administrationId' => 'ADM-001',
 			'state' => 'closing',
 			'taskChecklistItems' => [
-				['id' => 'bank', 'category' => 'bank', 'description' => 'Bankmutaties volledig verwerkt', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
+				['id' => 'bank', 'category' => 'bank', 'description' => 'Bankmutaties volledig verwerkt', 'resolved' => false],
 				['id' => 'ap', 'category' => 'ap', 'description' => 'Inkoopfacturen geboekt', 'resolved' => true, 'resolvedAt' => '2026-10-01T09:00:00+00:00', 'resolvedBy' => 'bob'],
 			],
 		];
@@ -163,7 +163,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 		$result = $this->service()->reopenItem('2026-09', 'ADM-001', 'ap', 'alice');
 
 		$this->assertSame(
-			['id' => 'ap', 'category' => 'ap', 'description' => 'Inkoopfacturen geboekt', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
+			['id' => 'ap', 'category' => 'ap', 'description' => 'Inkoopfacturen geboekt', 'resolved' => false],
 			$result['taskChecklistItems'][1]
 		);
 
@@ -176,7 +176,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 
 		$this->assertCount(4, $result['taskChecklistItems']);
 		$this->assertSame(
-			['id' => 'item-4', 'category' => 'other', 'description' => 'loonjournaal geboekt', 'resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null],
+			['id' => 'item-4', 'category' => 'other', 'description' => 'loonjournaal geboekt', 'resolved' => false],
 			$result['taskChecklistItems'][3]
 		);
 
