@@ -13,8 +13,9 @@
  * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
  */
 
-import { expect, test, request as pwRequest } from '@playwright/test'
 import type { APIRequestContext } from '@playwright/test'
+
+import { expect, request as pwRequest, test } from '@playwright/test'
 import { OrFixtures, UNIQUE_PREFIX } from './workflows/_fixtures.ts'
 
 const APP_API = '/index.php/apps/shillinq/api/vat-returns'

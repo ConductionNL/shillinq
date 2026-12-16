@@ -45,11 +45,19 @@ async function pick(dialog: Locator, label: string, option: string): Promise<voi
  * @param fields The mandate to register.
  * @return The open dialog.
  */
-async function fill(page: Page, fields: { reference: string, scheme: string, account: string }): Promise<Locator> {
+async function fill(
+	page: Page,
+	fields: { reference: string; scheme: string; account: string },
+): Promise<Locator> {
 	await page.goto(PAGE)
-	await page.getByRole('button', { name: /^Add SEPA Mandate/ }).first().click()
+	await page
+		.getByRole('button', { name: /^Add SEPA Mandate/ })
+		.first()
+		.click()
 	const dialog = page.getByRole('dialog').first()
-	await expect(dialog.getByLabel('Mandate Reference')).toBeVisible({ timeout: 30_000 })
+	await expect(dialog.getByLabel('Mandate Reference')).toBeVisible({
+		timeout: 30_000,
+	})
 	await dialog.getByLabel('Creditor Identifier').fill(CREDITOR)
 	await dialog.getByLabel('Debtor IBAN').fill('NL91ABNA0417164300')
 	await dialog.getByLabel('Debtor Name').fill(`E2E ${RUN}`)
@@ -67,7 +75,10 @@ test.describe('registering a SEPA mandate', () => {
 	const reference = `E2E-${RUN}`
 
 	test.afterAll(async ({ request }) => {
-		const found = await request.get(`${OBJECTS}?mandateReference=${reference}&_limit=20`, { headers: HEADERS })
+		const found = await request.get(
+			`${OBJECTS}?mandateReference=${reference}&_limit=20`,
+			{ headers: HEADERS },
+		)
 		const body = await found.json().catch(() => ({ results: [] }))
 		for (const row of body.results ?? []) {
 			const id = row.id ?? row['@self']?.id
@@ -78,10 +89,19 @@ test.describe('registering a SEPA mandate', () => {
 	})
 
 	test('core mandate for consumer is accepted', async ({ page, request }) => {
-		const dialog = await fill(page, { reference, scheme: 'CORE', account: 'consumer' })
+		const dialog = await fill(page, {
+			reference,
+			scheme: 'CORE',
+			account: 'consumer',
+		})
 		await dialog.getByRole('button', { name: /^Create/ }).click()
-		await expect(page.getByRole('row').filter({ hasText: reference })).toBeVisible({ timeout: 30_000 })
-		const found = await request.get(`${OBJECTS}?mandateReference=${reference}&_limit=20`, { headers: HEADERS })
+		await expect(
+			page.getByRole('row').filter({ hasText: reference }),
+		).toBeVisible({ timeout: 30_000 })
+		const found = await request.get(
+			`${OBJECTS}?mandateReference=${reference}&_limit=20`,
+			{ headers: HEADERS },
+		)
 		const rows = (await found.json()).results ?? []
 		expect(rows).toHaveLength(1)
 		expect(rows[0].status).toBe('active')

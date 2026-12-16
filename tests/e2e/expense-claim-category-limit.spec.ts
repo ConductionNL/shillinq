@@ -174,12 +174,18 @@ test('a claim within the limits goes on without the approval step, a claim over 
 	page,
 }) => {
 	const over = await claimWithHotelNight('OVER', 210)
-	expect(await submitFromPage(page, over.id), 'the submit is accepted').toBeLessThan(300)
+	expect(
+		await submitFromPage(page, over.id),
+		'the submit is accepted',
+	).toBeLessThan(300)
 	const overRow = await rowOf(page, over.number)
 	await expect(overRow).toContainText('pending')
 
 	const within = await claimWithHotelNight('WITHIN', 120)
-	expect(await submitFromPage(page, within.id), 'the submit is accepted').toBeLessThan(300)
+	expect(
+		await submitFromPage(page, within.id),
+		'the submit is accepted',
+	).toBeLessThan(300)
 	const withinRow = await rowOf(page, within.number)
 	await expect(withinRow).toContainText('submitted')
 	await expect(withinRow).toContainText('not-required')
@@ -188,8 +194,13 @@ test('a claim within the limits goes on without the approval step, a claim over 
 	await page.goto(`${APP}/inkoop/expense-claims`)
 	await page.getByRole('button', { name: /Awaiting approval/ }).click()
 	await page.getByRole('searchbox').first().fill(`-${RUN}`)
-	await expect(page.getByRole('row').filter({ hasText: over.number })).toHaveCount(1, {
-		timeout: 20_000,
-	})
-	await expect(page.getByRole('row').filter({ hasText: within.number })).toHaveCount(0)
+	await expect(page.getByRole('row').filter({ hasText: over.number })).toHaveCount(
+		1,
+		{
+			timeout: 20_000,
+		},
+	)
+	await expect(
+		page.getByRole('row').filter({ hasText: within.number }),
+	).toHaveCount(0)
 })

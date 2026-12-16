@@ -15,8 +15,6 @@
 import type { Page } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
-import { readFile } from 'node:fs/promises'
-import { resolveBaseURL } from './base-url.ts'
 
 const APP = '/index.php/apps/shillinq'
 const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq'
@@ -142,7 +140,10 @@ async function headerAction(page: Page, name: string): Promise<void> {
 		await button.click()
 		return
 	}
-	await detail.getByRole('button', { name: /^more$/i }).first().click()
+	await detail
+		.getByRole('button', { name: /^more$/i })
+		.first()
+		.click()
 	await page.getByRole('menuitem', { name }).click()
 }
 
@@ -243,7 +244,9 @@ test.describe('A batch whose mandate IBAN is invalid', () => {
 			`${APP}/api/v1/direct-debit-batches/propose`,
 			{ administrationId, collectionDate },
 		)
-		expect(proposed.status, JSON.stringify(proposed.body).slice(0, 300)).toBe(201)
+		expect(proposed.status, JSON.stringify(proposed.body).slice(0, 300)).toBe(
+			201,
+		)
 		batchId = idOf((proposed.body.batches as Array<Record<string, unknown>>)[0])
 
 		await open(page, `/bookkeeping/direct-debit-batches/${batchId}`)
@@ -261,7 +264,11 @@ test.describe('A batch whose mandate IBAN is invalid', () => {
 		})
 
 		// The batch stays draft and no file was stored.
-		const batch = await api(page, 'GET', `${OBJECTS}/DirectDebitBatch/${batchId}`)
+		const batch = await api(
+			page,
+			'GET',
+			`${OBJECTS}/DirectDebitBatch/${batchId}`,
+		)
 		expect(batch.body.status).toBe('draft')
 	})
 })

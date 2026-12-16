@@ -59,7 +59,10 @@ test.describe('the Treasury position dashboard', () => {
 					aboveThreshold: above,
 				},
 			})
-			expect(response.ok(), `seeding day ${back}: ${response.status()}`).toBeTruthy()
+			expect(
+				response.ok(),
+				`seeding day ${back}: ${response.status()}`,
+			).toBeTruthy()
 			const body = await response.json()
 			ids.push(String(body.id ?? body['@self']?.id))
 		}
@@ -75,26 +78,36 @@ test.describe('the Treasury position dashboard', () => {
 		}
 	})
 
-	test('counts the days above the threshold in the last 90 days and lists the ten newest positions', async ({ page }) => {
+	test('counts the days above the threshold in the last 90 days and lists the ten newest positions', async ({
+		page,
+	}) => {
 		await page.goto(PAGE)
 
 		const block = page.getByText('Days above threshold').first()
 		await expect(block).toBeVisible({ timeout: 30_000 })
-		const stat = page.locator('.cn-stats-block, [class*="stats-block"]').filter({ hasText: 'Days above threshold' }).first()
+		const stat = page
+			.locator('.cn-stats-block, [class*="stats-block"]')
+			.filter({ hasText: 'Days above threshold' })
+			.first()
 		await expect(stat).toContainText('3', { timeout: 30_000 })
 		await expect(stat).not.toContainText('5')
 
-		const table = page.locator('table').filter({ hasText: 'Business date' }).first()
+		const table = page
+			.locator('table')
+			.filter({ hasText: 'Business date' })
+			.first()
 		await expect(table).toBeVisible({ timeout: 30_000 })
 		const rows = table.locator('tbody tr')
 		await expect(rows).toHaveCount(10, { timeout: 30_000 })
 		const positions: number[] = []
 		for (let i = 0; i < 10; i++) {
 			const text = await rows.nth(i).innerText()
-			const match = text.match(/5[.,\s ]?00\d[.,\s ]?\d{3}/)
+			const match = text.match(/5[.,\s\u00A0]?00\d[.,\s\u00A0]?\d{3}/)
 			expect(match, `row ${i}: ${text}`).not.toBeNull()
 			positions.push(Number((match as RegExpMatchArray)[0].replace(/\D/g, '')))
 		}
-		expect(positions).toEqual([...Array(10).keys()].map((back) => 5_000_000 + back))
+		expect(positions).toEqual(
+			[...Array(10).keys()].map((back) => 5_000_000 + back),
+		)
 	})
 })

@@ -20,9 +20,27 @@ const OBJECTS = '/index.php/apps/openregister/api/objects/shillinq'
 const RUN = Date.now()
 
 const CUSTOMERS = [
-	{ suffix: 'A', name: 'Bakkerij De Korenaar', term: 14, delivery: 'email', limit: 5000 },
-	{ suffix: 'B', name: 'Stichting Buurthuis De Linde', term: 30, delivery: 'post', limit: 1250 },
-	{ suffix: 'C', name: 'Gemeente Voorbeeld', term: 60, delivery: 'email', limit: 25000 },
+	{
+		suffix: 'A',
+		name: 'Bakkerij De Korenaar',
+		term: 14,
+		delivery: 'email',
+		limit: 5000,
+	},
+	{
+		suffix: 'B',
+		name: 'Stichting Buurthuis De Linde',
+		term: 30,
+		delivery: 'post',
+		limit: 1250,
+	},
+	{
+		suffix: 'C',
+		name: 'Gemeente Voorbeeld',
+		term: 60,
+		delivery: 'email',
+		limit: 25000,
+	},
 ]
 
 test.describe('Customers list shows a value in every column', () => {
@@ -35,13 +53,23 @@ test.describe('Customers list shows a value in every column', () => {
 	test.beforeAll(async () => {
 		api = await playwrightRequest.newContext({
 			baseURL: resolveBaseURL(),
-			httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER ?? 'admin',
+				password: process.env.NC_ADMIN_PASS ?? 'admin',
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const ctx = await api.get(`${APP}/api/administrations/context`)
 		expect(ctx.ok(), 'the administration context answers').toBe(true)
-		administrationId = String(((await ctx.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		administrationId = String(
+			((await ctx.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 
 		for (const c of CUSTOMERS) {
 			const res = await api.post(`${OBJECTS}/CustomerMaster`, {
@@ -57,7 +85,10 @@ test.describe('Customers list shows a value in every column', () => {
 				},
 			})
 			expect(res.status(), await res.text()).toBeLessThan(300)
-			const body = await res.json() as { id?: string, '@self'?: { id?: string } }
+			const body = (await res.json()) as {
+				id?: string
+				'@self'?: { id?: string }
+			}
 			created.push(String(body.id ?? body['@self']?.id ?? ''))
 		}
 	})
@@ -71,18 +102,29 @@ test.describe('Customers list shows a value in every column', () => {
 		await api.dispose()
 	})
 
-	test('each customer row carries its code, name, term, delivery, limit and status', async ({ page }) => {
+	test('each customer row carries its code, name, term, delivery, limit and status', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1800, height: 1000 })
 		await page.goto(`${APP}/bookkeeping/customers`)
 
 		const headers = page.locator('main thead')
 		await expect(headers).toBeVisible({ timeout: 30_000 })
-		for (const label of ['Code', 'Name', 'Payment term', 'Delivery method', 'Credit limit', 'Status']) {
+		for (const label of [
+			'Code',
+			'Name',
+			'Payment term',
+			'Delivery method',
+			'Credit limit',
+			'Status',
+		]) {
 			await expect(headers).toContainText(label)
 		}
 
 		for (const c of CUSTOMERS) {
-			const row = page.locator('main tbody tr', { hasText: `E2E-${RUN}-${c.suffix}` })
+			const row = page.locator('main tbody tr', {
+				hasText: `E2E-${RUN}-${c.suffix}`,
+			})
 			await expect(row).toBeVisible({ timeout: 30_000 })
 			await expect(row).toContainText(`${c.name} ${RUN}`)
 			await expect(row).toContainText(String(c.term))
@@ -91,8 +133,13 @@ test.describe('Customers list shows a value in every column', () => {
 
 			// No data cell stands empty: every cell shows text, not a bare placeholder.
 			const cells = await row.locator('td').allInnerTexts()
-			const filled = cells.map((t) => t.trim()).filter((t) => t !== '' && t !== '—' && t !== '-')
-			expect(filled.length, `${c.name}: cells ${JSON.stringify(cells)}`).toBeGreaterThanOrEqual(6)
+			const filled = cells
+				.map((t) => t.trim())
+				.filter((t) => t !== '' && t !== '—' && t !== '-')
+			expect(
+				filled.length,
+				`${c.name}: cells ${JSON.stringify(cells)}`,
+			).toBeGreaterThanOrEqual(6)
 		}
 	})
 })

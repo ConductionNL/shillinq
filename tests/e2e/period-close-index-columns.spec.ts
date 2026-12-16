@@ -31,13 +31,23 @@ test.describe('Period Close index lists periods with their state', () => {
 	test.beforeAll(async () => {
 		api = await playwrightRequest.newContext({
 			baseURL: resolveBaseURL(),
-			httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER ?? 'admin',
+				password: process.env.NC_ADMIN_PASS ?? 'admin',
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const ctx = await api.get(`${APP}/api/administrations/context`)
 		expect(ctx.ok(), 'the administration context answers').toBe(true)
-		administrationId = String(((await ctx.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		administrationId = String(
+			((await ctx.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 		const res = await api.post(`${OBJECTS}/FiscalPeriod`, {
 			data: {
 				periodId: `E2E-${RUN}`,
@@ -50,7 +60,7 @@ test.describe('Period Close index lists periods with their state', () => {
 			},
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
-		const body = await res.json() as { id?: string, '@self'?: { id?: string } }
+		const body = (await res.json()) as { id?: string; '@self'?: { id?: string } }
 		periodId = String(body.id ?? body['@self']?.id ?? '')
 		expect(periodId).not.toBe('')
 	})
@@ -62,7 +72,9 @@ test.describe('Period Close index lists periods with their state', () => {
 		await api.dispose()
 	})
 
-	test('a period appears with its name, dates, fiscal year and state', async ({ page }) => {
+	test('a period appears with its name, dates, fiscal year and state', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1600, height: 1000 })
 		await page.goto(`${APP}/bookkeeping/period-close`)
 
@@ -73,7 +85,14 @@ test.describe('Period Close index lists periods with their state', () => {
 		await expect(row).toContainText(/closing/i)
 
 		const headers = page.locator('main thead')
-		for (const label of [/period/i, /name/i, /start/i, /end/i, /fiscal year/i, /state/i]) {
+		for (const label of [
+			/period/i,
+			/name/i,
+			/start/i,
+			/end/i,
+			/fiscal year/i,
+			/state/i,
+		]) {
 			await expect(headers).toContainText(label)
 		}
 	})

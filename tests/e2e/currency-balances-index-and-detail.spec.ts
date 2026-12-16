@@ -38,9 +38,17 @@ test.describe('the currency balances pages', () => {
 	test.beforeAll(async ({ request }) => {
 		const account = await request.post(ACCOUNTS, {
 			headers: HEADERS,
-			data: { accountName: RUN, iban: 'NL91ABNA0417164300', primaryCurrency: 'EUR', lifecycleState: 'active' },
+			data: {
+				accountName: RUN,
+				iban: 'NL91ABNA0417164300',
+				primaryCurrency: 'EUR',
+				lifecycleState: 'active',
+			},
 		})
-		expect(account.ok(), `seeding the bank account: ${account.status()}`).toBeTruthy()
+		expect(
+			account.ok(),
+			`seeding the bank account: ${account.status()}`,
+		).toBeTruthy()
 		accountId = String((await account.json()).id)
 		for (const row of ROWS) {
 			const response = await request.post(OBJECTS, {
@@ -54,7 +62,10 @@ test.describe('the currency balances pages', () => {
 					lastUpdated: '2026-05-21T09:00:00Z',
 				},
 			})
-			expect(response.ok(), `seeding ${row.currency}: ${response.status()}`).toBeTruthy()
+			expect(
+				response.ok(),
+				`seeding ${row.currency}: ${response.status()}`,
+			).toBeTruthy()
 			const body = await response.json()
 			ids[row.currency] = String(body.id ?? body['@self']?.id)
 		}
@@ -69,7 +80,9 @@ test.describe('the currency balances pages', () => {
 		}
 	})
 
-	test('currency balances index loads and displays multi-account view', async ({ page }) => {
+	test('currency balances index loads and displays multi-account view', async ({
+		page,
+	}) => {
 		await page.goto(PAGE)
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 		// The Account column shows the first eight characters of the account id.
@@ -81,14 +94,28 @@ test.describe('the currency balances pages', () => {
 		await expect(mine.filter({ hasText: 'USD' })).toContainText('18750')
 		await expect(mine.filter({ hasText: 'USD' })).toContainText('18000')
 		// Sortable by currency, as the scenario asks.
-		await expect(page.getByRole('columnheader', { name: /Currency/ }).getByRole('button', { name: 'Currency', exact: true })).toBeVisible()
+		await expect(
+			page
+				.getByRole('columnheader', { name: /Currency/ })
+				.getByRole('button', { name: 'Currency', exact: true }),
+		).toBeVisible()
 	})
 
-	test('detail page shows the current and previous balance and the timestamp', async ({ page }) => {
+	test('detail page shows the current and previous balance and the timestamp', async ({
+		page,
+	}) => {
 		await page.goto(`${PAGE}/${ids.USD}`)
-		await expect(page.getByRole('button', { name: /18,750 Edit Balance/ })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: /18,000 Edit Previous Balance/ })).toBeVisible()
-		await expect(page.getByRole('button', { name: /USD Edit Currency/ })).toBeVisible()
-		await expect(page.getByRole('button', { name: /2026.*Edit Last Updated/ })).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /18,750 Edit Balance/ }),
+		).toBeVisible({ timeout: 30_000 })
+		await expect(
+			page.getByRole('button', { name: /18,000 Edit Previous Balance/ }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /USD Edit Currency/ }),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: /2026.*Edit Last Updated/ }),
+		).toBeVisible()
 	})
 })

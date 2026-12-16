@@ -32,15 +32,28 @@ test.describe('the currency balances index filtered by account', () => {
 	async function seedAccount(request, suffix: string): Promise<string> {
 		const response = await request.post(ACCOUNTS, {
 			headers: HEADERS,
-			data: { accountName: `${RUN}-${suffix}`, iban: 'NL91ABNA0417164300', primaryCurrency: 'EUR', lifecycleState: 'active' },
+			data: {
+				accountName: `${RUN}-${suffix}`,
+				iban: 'NL91ABNA0417164300',
+				primaryCurrency: 'EUR',
+				lifecycleState: 'active',
+			},
 		})
-		expect(response.ok(), `seeding account ${suffix}: ${response.status()}`).toBeTruthy()
+		expect(
+			response.ok(),
+			`seeding account ${suffix}: ${response.status()}`,
+		).toBeTruthy()
 		const id = String((await response.json()).id)
 		accountIds.push(id)
 		return id
 	}
 
-	async function seedBalance(request, accountId: string, currency: string, balance: number) {
+	async function seedBalance(
+		request,
+		accountId: string,
+		currency: string,
+		balance: number,
+	) {
 		const response = await request.post(OBJECTS, {
 			headers: HEADERS,
 			data: {
@@ -52,7 +65,10 @@ test.describe('the currency balances index filtered by account', () => {
 				lastUpdated: '2026-05-21T09:00:00Z',
 			},
 		})
-		expect(response.ok(), `seeding ${currency}: ${response.status()}`).toBeTruthy()
+		expect(
+			response.ok(),
+			`seeding ${currency}: ${response.status()}`,
+		).toBeTruthy()
 		const body = await response.json()
 		balanceIds.push(String(body.id ?? body['@self']?.id))
 	}
@@ -75,11 +91,15 @@ test.describe('the currency balances index filtered by account', () => {
 		}
 	})
 
-	test('filtering on one account returns one row per currency and nothing else', async ({ page }) => {
+	test('filtering on one account returns one row per currency and nothing else', async ({
+		page,
+	}) => {
 		await page.goto(PAGE)
 		await expect(page.getByRole('table')).toBeVisible({ timeout: 30_000 })
 		// Before filtering both accounts show.
-		await expect(page.getByRole('row').filter({ hasText: other.slice(0, 8) })).toHaveCount(1, { timeout: 30_000 })
+		await expect(
+			page.getByRole('row').filter({ hasText: other.slice(0, 8) }),
+		).toHaveCount(1, { timeout: 30_000 })
 
 		await page.getByRole('button', { name: 'Filter by Account' }).click()
 		await page.getByRole('checkbox', { name: target }).check()
@@ -90,6 +110,8 @@ test.describe('the currency balances index filtered by account', () => {
 		for (const currency of ['EUR', 'USD', 'GBP']) {
 			await expect(mine.filter({ hasText: currency })).toHaveCount(1)
 		}
-		await expect(page.getByRole('row').filter({ hasText: other.slice(0, 8) })).toHaveCount(0)
+		await expect(
+			page.getByRole('row').filter({ hasText: other.slice(0, 8) }),
+		).toHaveCount(0)
 	})
 })

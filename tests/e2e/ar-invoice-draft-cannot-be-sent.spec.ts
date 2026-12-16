@@ -30,17 +30,29 @@ test.describe('A draft AR invoice cannot be sent', () => {
 	test.beforeAll(async () => {
 		api = await playwrightRequest.newContext({
 			baseURL: resolveBaseURL(),
-			httpCredentials: { username: process.env.NC_ADMIN_USER ?? 'admin', password: process.env.NC_ADMIN_PASS ?? 'admin', send: 'always' },
+			httpCredentials: {
+				username: process.env.NC_ADMIN_USER ?? 'admin',
+				password: process.env.NC_ADMIN_PASS ?? 'admin',
+				send: 'always',
+			},
 			extraHTTPHeaders: { 'OCS-APIRequest': 'true' },
 		})
 		const ctx = await api.get(`${APP}/api/administrations/context`)
 		expect(ctx.ok(), 'the administration context answers').toBe(true)
-		const administrationId = String(((await ctx.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '')
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		const administrationId = String(
+			((await ctx.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 
 		const customers = await api.get(`${OBJECTS}/CustomerMaster?_limit=1`)
 		expect(customers.ok(), 'the customer list answers').toBe(true)
-		const customer = ((await customers.json()) as { results: Array<{ id: string }> }).results[0]
+		const customer = (
+			(await customers.json()) as { results: Array<{ id: string }> }
+		).results[0]
 		expect(customer, 'the seed provides a customer').toBeTruthy()
 
 		const res = await api.post(`${OBJECTS}/ARInvoice`, {
@@ -57,7 +69,7 @@ test.describe('A draft AR invoice cannot be sent', () => {
 			},
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
-		const body = await res.json() as { id?: string, '@self'?: { id?: string } }
+		const body = (await res.json()) as { id?: string; '@self'?: { id?: string } }
 		invoiceId = String(body.id ?? body['@self']?.id ?? '')
 		expect(invoiceId).not.toBe('')
 	})
@@ -69,13 +81,17 @@ test.describe('A draft AR invoice cannot be sent', () => {
 		await api.dispose()
 	})
 
-	test('the send action is disabled and the page states that only an issued invoice can be sent', async ({ page }) => {
+	test('the send action is disabled and the page states that only an issued invoice can be sent', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1600, height: 1200 })
 		await page.goto(`${APP}/bookkeeping/accounts-receivable/${invoiceId}`)
 
 		const send = page.getByTestId('ar-invoice-send')
 		await expect(send).toBeVisible({ timeout: 30_000 })
 		await expect(send).toBeDisabled()
-		await expect(page.getByTestId('ar-invoice-send-disabled-reason')).toContainText('Only an issued invoice can be sent.')
+		await expect(
+			page.getByTestId('ar-invoice-send-disabled-reason'),
+		).toContainText('Only an issued invoice can be sent.')
 	})
 })

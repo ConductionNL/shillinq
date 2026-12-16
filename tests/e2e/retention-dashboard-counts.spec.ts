@@ -52,9 +52,13 @@ async function tile(page: Page, label: string): Promise<number> {
 	await expect(main).toContainText('Disposed documents', { timeout: 30_000 })
 	// The tile title is followed by its number; the same title heads the list below.
 	await expect
-		.poll(async () => new RegExp(`${label}\\s+\\d+\\s`).test(await main.innerText()), {
-			timeout: 30_000,
-		})
+		.poll(
+			async () =>
+				new RegExp(`${label}\\s+\\d+\\s`).test(await main.innerText()),
+			{
+				timeout: 30_000,
+			},
+		)
 		.toBe(true)
 	const match = new RegExp(`${label}\\s+(\\d+)\\s`).exec(await main.innerText())
 	return Number(match?.[1])
@@ -67,7 +71,10 @@ async function tile(page: Page, label: string): Promise<number> {
  * @param data The fields the scenario names.
  * @return The document id.
  */
-async function retention(name: string, data: Record<string, unknown>): Promise<string> {
+async function retention(
+	name: string,
+	data: Record<string, unknown>,
+): Promise<string> {
 	const documentId = `${UNIQUE_PREFIX}-${name}`
 	await fx.create('DocumentRetention', {
 		documentId,
@@ -84,10 +91,16 @@ test.beforeAll(async ({ baseURL }) => {
 		storageState: 'tests/e2e/.auth/admin.json',
 	})
 	fx = new OrFixtures(api)
-	const context = await api.get('/index.php/apps/shillinq/api/administrations/context', {
-		headers: { 'OCS-APIRequest': 'true' },
-	})
-	expect(context.ok(), `administration context: HTTP ${context.status()}`).toBeTruthy()
+	const context = await api.get(
+		'/index.php/apps/shillinq/api/administrations/context',
+		{
+			headers: { 'OCS-APIRequest': 'true' },
+		},
+	)
+	expect(
+		context.ok(),
+		`administration context: HTTP ${context.status()}`,
+	).toBeTruthy()
 	administrationId = String((await context.json())?.activeAdministrationId ?? '')
 	expect(administrationId, 'an active administration exists').not.toEqual('')
 	policyId = (

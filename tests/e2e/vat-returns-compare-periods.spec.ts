@@ -103,7 +103,9 @@ test.describe('the bookkeeper compares periods', () => {
 				.locator('tr[data-testid="cn-object-row"]')
 				.filter({ hasText: r.returnNumber })
 			await expect(row).toHaveCount(1, { timeout: 30_000 })
-			const cells = (await row.locator('td').allInnerTexts()).map((t) => t.trim())
+			const cells = (await row.locator('td').allInnerTexts()).map((t) =>
+				t.trim(),
+			)
 			expect(cells, `cells of ${r.returnNumber}`).toContain('quarter')
 			expect(cells).toContain('standard')
 			expect(cells).toContain('draft')

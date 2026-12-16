@@ -29,13 +29,20 @@ test.describe('generate invoice: the customer sets the due date', () => {
 	let draftId = ''
 
 	test.beforeAll(async ({ request }) => {
-		const ctx = await request.get('/index.php/apps/shillinq/api/administrations/context', {
-			headers: HEADERS,
-		})
-		const administrationId = String(
-			((await ctx.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '',
+		const ctx = await request.get(
+			'/index.php/apps/shillinq/api/administrations/context',
+			{
+				headers: HEADERS,
+			},
 		)
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		const administrationId = String(
+			((await ctx.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 		const res = await request.post(`${OBJECTS}/CustomerMaster`, {
 			headers: HEADERS,
 			data: {
@@ -55,19 +62,31 @@ test.describe('generate invoice: the customer sets the due date', () => {
 
 	test.afterAll(async ({ request }) => {
 		if (draftId) {
-			await request.delete(`${OBJECTS}/BillableInvoice/${draftId}`, { headers: HEADERS })
+			await request.delete(`${OBJECTS}/BillableInvoice/${draftId}`, {
+				headers: HEADERS,
+			})
 		}
 		if (customerId) {
-			await request.delete(`${OBJECTS}/CustomerMaster/${customerId}`, { headers: HEADERS })
+			await request.delete(`${OBJECTS}/CustomerMaster/${customerId}`, {
+				headers: HEADERS,
+			})
 		}
 	})
 
 	// @e2e bookkeeping-accounts-receivable-core::the-time-and-expense-generator-uses-the-customer-s-term
-	test('the drafted invoice is due 21 days after the period end', async ({ page }) => {
+	test('the drafted invoice is due 21 days after the period end', async ({
+		page,
+	}) => {
 		await page.setViewportSize({ width: 1600, height: 1200 })
 		await page.goto(PAGE)
-		await page.getByRole('button', { name: /^Actions$/ }).first().click()
-		await page.getByRole('menuitem', { name: /Generate invoices/ }).first().click()
+		await page
+			.getByRole('button', { name: /^Actions$/ })
+			.first()
+			.click()
+		await page
+			.getByRole('menuitem', { name: /Generate invoices/ })
+			.first()
+			.click()
 		const wizard = page.getByTestId('invoice-generate-wizard')
 		await expect(wizard).toBeVisible({ timeout: 30_000 })
 
@@ -76,7 +95,10 @@ test.describe('generate invoice: the customer sets the due date', () => {
 		await wizard.getByTestId('igw-from').fill('2026-10-01')
 		await wizard.getByTestId('igw-to').fill('2026-10-31')
 		await wizard.getByTestId('igw-model').click()
-		await page.locator('.vs__dropdown-option', { hasText: 'Fixed fee' }).first().click()
+		await page
+			.locator('.vs__dropdown-option', { hasText: 'Fixed fee' })
+			.first()
+			.click()
 		await wizard.getByTestId('igw-fixed-fee').fill('1000')
 		await wizard.getByRole('button', { name: 'Next' }).click()
 		// The lines step is up once the chosen-lines counter shows.
@@ -91,7 +113,9 @@ test.describe('generate invoice: the customer sets the due date', () => {
 			`${OBJECTS}/BillableInvoice?customerId=${customerId}&_limit=5`,
 			{ headers: HEADERS },
 		)
-		const rows = ((await found.json()) as { results?: Array<Record<string, unknown>> }).results ?? []
+		const rows =
+			((await found.json()) as { results?: Array<Record<string, unknown>> })
+				.results ?? []
 		expect(rows).toHaveLength(1)
 		expect(rows[0].dueDate).toContain('2026-11-21')
 		expect(rows[0].paymentTerms).toBe('net 21')

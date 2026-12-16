@@ -33,7 +33,9 @@ test.describe('a return with a VAT line without a box', () => {
 		const html = await (await request.get('/index.php/apps/shillinq/')).text()
 		token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
 		const headers = { ...HEADERS, requesttoken: token }
-		const context = await request.get(`${API}/administrations/context`, { headers })
+		const context = await request.get(`${API}/administrations/context`, {
+			headers,
+		})
 		const administrationId = String(
 			((await context.json()) as { activeAdministrationId?: string })
 				.activeAdministrationId ?? '',
@@ -100,7 +102,9 @@ test.describe('a return with a VAT line without a box', () => {
 			.filter({ hasText: 'NL-2026-Q1' })
 		await expect(row).toHaveCount(1, { timeout: 30_000 })
 		await row.locator('a[data-testid="cn-row-link"]').first().click()
-		await expect(page.getByTestId('cn-detail-page')).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByTestId('cn-detail-page')).toBeVisible({
+			timeout: 15_000,
+		})
 
 		await page.getByRole('button', { name: 'More' }).click()
 		await page.getByRole('menuitem', { name: 'Open sidebar' }).click()
@@ -114,10 +118,17 @@ test.describe('a return with a VAT line without a box', () => {
 
 		// Pressing Submit is refused, naming the check and the transaction.
 		const refused = page.waitForResponse(
-			(r) => r.url().includes('/transition') && r.request().method() === 'POST',
+			(r) =>
+				r.url().includes('/transition') && r.request().method() === 'POST',
 		)
-		await page.getByRole('button', { name: /^More$/ }).first().click()
-		await page.getByRole('menuitem', { name: /Submit/ }).first().click()
+		await page
+			.getByRole('button', { name: /^More$/ })
+			.first()
+			.click()
+		await page
+			.getByRole('menuitem', { name: /Submit/ })
+			.first()
+			.click()
 		const response = await refused
 		expect(response.status(), await response.text()).toBe(422)
 		// The refusal names the check by what it states, and the transaction behind it.
@@ -125,7 +136,9 @@ test.describe('a return with a VAT line without a box', () => {
 			`has a VAT return box: ${TRANSACTION}`,
 		)
 		await expect(
-			page.getByText(/The return cannot be submitted until these checks pass/).first(),
+			page
+				.getByText(/The return cannot be submitted until these checks pass/)
+				.first(),
 		).toBeVisible({ timeout: 10_000 })
 	})
 })

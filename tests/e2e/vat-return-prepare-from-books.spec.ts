@@ -109,9 +109,7 @@ test.describe('a quarterly return prepared from the books', () => {
 		request,
 	}) => {
 		await page.goto(PAGE)
-		const trigger = page
-			.getByRole('button', { name: /Prepare return/ })
-			.first()
+		const trigger = page.getByRole('button', { name: /Prepare return/ }).first()
 		if (!(await trigger.isVisible().catch(() => false))) {
 			await page
 				.getByRole('button', { name: /^(Actions|Acties)$/i })
@@ -125,7 +123,11 @@ test.describe('a quarterly return prepared from the books', () => {
 		const dialog = page.getByTestId('prepare-vat-return-modal')
 		await expect(dialog).toBeVisible()
 		await dialog.getByLabel('Year', { exact: true }).fill('2026')
-		await dialog.getByTestId('prepare-number').locator('input').or(dialog.getByLabel(/Quarter/)).fill('3')
+		await dialog
+			.getByTestId('prepare-number')
+			.locator('input')
+			.or(dialog.getByLabel(/Quarter/))
+			.fill('3')
 
 		const prepared = page.waitForResponse(
 			(r) =>
@@ -143,12 +145,16 @@ test.describe('a quarterly return prepared from the books', () => {
 		)
 
 		// The boxes behind the return: 1b holds 10,000 and 900, 5b the input tax.
-		const lines = await request.get(`${API}/vat-returns/${returnId}/declarations`, {
-			headers: HEADERS,
-		})
+		const lines = await request.get(
+			`${API}/vat-returns/${returnId}/declarations`,
+			{
+				headers: HEADERS,
+			},
+		)
 		expect(lines.ok(), await lines.text()).toBe(true)
 		const decl = await lines.json()
-		const rows: Array<Record<string, unknown>> = decl.data ?? decl.results ?? decl
+		const rows: Array<Record<string, unknown>> =
+			decl.data ?? decl.results ?? decl
 		const box = (b: string) => rows.find((r) => r.returnBox === b)
 		expect(Number(box('1b')?.totalTaxableAmount)).toBe(10000)
 		expect(Number(box('1b')?.totalVATAmount)).toBe(900)

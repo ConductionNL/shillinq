@@ -13,7 +13,7 @@
  * @e2e bookkeeping-fixed-assets-depreciation::asset-index-lists-fixed-assets
  */
 
-import type { APIRequestContext } from '@playwright/test';
+import type { APIRequestContext } from '@playwright/test'
 
 import { expect, test } from '@playwright/test'
 

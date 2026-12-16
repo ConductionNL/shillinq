@@ -61,13 +61,20 @@ async function saveCustomer(
 
 test.describe('quick draft invoice: the customer sets the due date', () => {
 	test.beforeAll(async ({ request }) => {
-		const ctx = await request.get('/index.php/apps/shillinq/api/administrations/context', {
-			headers: HEADERS,
-		})
-		const administrationId = String(
-			((await ctx.json()) as { activeAdministrationId?: string }).activeAdministrationId ?? '',
+		const ctx = await request.get(
+			'/index.php/apps/shillinq/api/administrations/context',
+			{
+				headers: HEADERS,
+			},
 		)
-		expect(administrationId, 'the suite user has an active administration').not.toBe('')
+		const administrationId = String(
+			((await ctx.json()) as { activeAdministrationId?: string })
+				.activeAdministrationId ?? '',
+		)
+		expect(
+			administrationId,
+			'the suite user has an active administration',
+		).not.toBe('')
 		await saveCustomer(request, administrationId, SHORT)
 		await saveCustomer(request, administrationId, LONG)
 	})
@@ -94,7 +101,9 @@ test.describe('quick draft invoice: the customer sets the due date', () => {
 
 		for (const customer of [SHORT, LONG]) {
 			await page.getByTestId('iqd-customer').click()
-			await page.locator('.vs__dropdown-option', { hasText: customer.name }).click()
+			await page
+				.locator('.vs__dropdown-option', { hasText: customer.name })
+				.click()
 			await expect(page.getByTestId('iqd-due-date')).toHaveValue(customer.due)
 		}
 	})

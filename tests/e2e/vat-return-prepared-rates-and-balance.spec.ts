@@ -98,7 +98,10 @@ test.describe('returns prepared from the books', () => {
 		if (await trigger.isVisible().catch(() => false)) {
 			await trigger.click()
 		} else {
-			await page.getByRole('button', { name: /^(Actions|Acties)$/i }).first().click()
+			await page
+				.getByRole('button', { name: /^(Actions|Acties)$/i })
+				.first()
+				.click()
 			await page.getByRole('menuitem', { name: /Prepare return/ }).click()
 		}
 		const dialog = page.getByTestId('prepare-vat-return-modal')
@@ -112,7 +115,9 @@ test.describe('returns prepared from the books', () => {
 			await page.keyboard.press('Enter')
 		}
 		const prepared = page.waitForResponse(
-			(r) => r.request().method() === 'POST' && r.url().includes('/api/vat-returns'),
+			(r) =>
+				r.request().method() === 'POST'
+				&& r.url().includes('/api/vat-returns'),
 		)
 		await dialog.getByTestId('prepare-submit').click()
 		const response = await prepared
@@ -120,9 +125,12 @@ test.describe('returns prepared from the books', () => {
 		const body = await response.json()
 		returnId = String(body.id ?? body.data?.id ?? body['@self']?.id ?? '')
 		await expect(dialog.getByTestId('prepare-created')).toBeVisible()
-		const res = await request.get(`${API}/vat-returns/${returnId}/declarations`, {
-			headers: HEADERS,
-		})
+		const res = await request.get(
+			`${API}/vat-returns/${returnId}/declarations`,
+			{
+				headers: HEADERS,
+			},
+		)
 		expect(res.ok(), await res.text()).toBe(true)
 		const decl = await res.json()
 		return decl.data ?? decl.results ?? decl
@@ -131,7 +139,9 @@ test.describe('returns prepared from the books', () => {
 	test.beforeAll(async ({ request }) => {
 		const html = await (await request.get('/index.php/apps/shillinq/')).text()
 		token = html.match(/data-requesttoken="([^"]+)"/)?.[1] ?? ''
-		const context = await request.get(`${API}/administrations/context`, { headers: HEADERS })
+		const context = await request.get(`${API}/administrations/context`, {
+			headers: HEADERS,
+		})
 		administrationId = String(
 			((await context.json()) as { activeAdministrationId?: string })
 				.activeAdministrationId ?? '',
@@ -196,7 +206,9 @@ test.describe('returns prepared from the books', () => {
 			['1230', 'debit', 600, '5b', 'vat', 'high'],
 		])
 		await prepare(page, request, '1')
-		const res = await request.get(`${API}/vat-returns/${returnId}`, { headers: HEADERS })
+		const res = await request.get(`${API}/vat-returns/${returnId}`, {
+			headers: HEADERS,
+		})
 		const data = (await res.json()).data ?? {}
 		expect(Number(data.totalVATCollected)).toBe(2100)
 		expect(Number(data.totalVATPaid)).toBe(600)
@@ -230,7 +242,9 @@ test.describe('returns prepared from the books', () => {
 		])
 		const rows = await prepare(page, request, '1', 'Small business scheme (KOR)')
 		expect(rows.length).toBe(0)
-		const res = await request.get(`${API}/vat-returns/${returnId}`, { headers: HEADERS })
+		const res = await request.get(`${API}/vat-returns/${returnId}`, {
+			headers: HEADERS,
+		})
 		const data = (await res.json()).data ?? {}
 		expect(data.regime).toBe('kor')
 		expect(Number(data.totalVATCollected)).toBe(0)
