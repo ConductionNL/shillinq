@@ -338,7 +338,10 @@ class BankRuleController extends Controller {
 	 */
 	private function rulePayload(array $input, string $admin): array {
 		$payload = [
+			'ruleId' => 'RULE-'.bin2hex(random_bytes(6)),
 			'ruleName' => $input['ruleName'],
+			'name' => $input['ruleName'],
+			'isActive' => true,
 			'priority' => (int)$this->request->getParam('priority', '100'),
 			'targetType' => $input['targetType'],
 			'predicates' => array_values($input['predicates']),
