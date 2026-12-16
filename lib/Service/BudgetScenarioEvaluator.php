@@ -714,7 +714,7 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 * @return string|null The entry's id or slug, or null when neither is set.
 	 */
 	private function keyForIndex(int $index, array $entries): ?string {
-		return LedgerGroupEntryKey::of(entry: ($entries[$index] ?? null));
+		return LedgerGroupEntryKey::fromEntry(entry: ($entries[$index] ?? null));
 
 	}//end keyForIndex()
 
@@ -726,7 +726,7 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 * @return string The field name; `month01Amount` for any out-of-range input.
 	 */
 	private function monthField(int $monthNumber): string {
-		return BudgetMonthFields::of(monthNumber: $monthNumber);
+		return BudgetMonthFields::forMonth(monthNumber: $monthNumber);
 
 	}//end monthField()
 
