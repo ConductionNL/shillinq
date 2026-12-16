@@ -157,8 +157,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: shillinq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # nextcloud-test-refs is deliberately not set: the shared quality.yml
       # derives the Nextcloud matrix from appinfo/info.xml (min-version 32 to
       # max-version 35), so the tested range follows the declared range.
