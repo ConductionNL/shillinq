@@ -439,7 +439,12 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		$record['status'] = 'revoked';
 		$record['revokedAt'] = gmdate('c', $this->time->getTime());
 		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$record['id'], data: $record);
-		$this->writeAudit(administrationId: ((string)($record['administrationId'] ?? '')), businessId: ((string)$record['businessId']), action: 'revoked', actor: $actor);
+		$this->writeAudit(
+			administrationId: ((string)($record['administrationId'] ?? '')),
+			businessId: ((string)$record['businessId']),
+			action: 'revoked',
+			actor: $actor
+		);
 	}//end revokeRecord()
 
 	/**
