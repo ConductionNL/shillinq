@@ -35,7 +35,7 @@
 					{"key": "scheme", "label": "Scheme", "type": "select", "options": ["KIA", "EIA", "MIA", "Vamil"]},
 					{"key": "status", "label": "Status", "type": "select", "options": ["draft", "submitted", "final"]}
 				],
-				"defaultSort": "financialYear",
+				"defaultSort": [{"field": "financialYear", "order": "asc"}],
 				"detailRoute": "InvestmentDeductionDetail",
 				"headerActions": [
 					{
@@ -159,7 +159,7 @@
 					{"key": "rvoReportDeadline", "label": "Notification deadline", "sortable": true},
 					{"key": "rvoReportStatus", "label": "Notification status", "sortable": true}
 				],
-				"defaultSort": "acquisitionDate",
+				"defaultSort": [{"field": "acquisitionDate", "order": "asc"}],
 				"detailRoute": "InvestmentAssetDetail"
 			}
 		},

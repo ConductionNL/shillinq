@@ -57,7 +57,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "AnnuleringsbeleidDetail"
 			}
 		},

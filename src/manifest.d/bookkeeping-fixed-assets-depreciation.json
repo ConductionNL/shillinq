@@ -41,7 +41,7 @@
 					{ "key": "costCenterCode", "label": "Cost Centre", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "fiscalYear",
+				"defaultSort": [{"field": "fiscalYear", "order": "asc"}],
 				"filters": [
 					{ "key": "fiscalYear", "label": "Fiscal Year" },
 					{ "key": "depreciationMethod", "label": "Method" },
@@ -238,7 +238,7 @@
 					{ "key": "depreciationAmount", "label": "Depreciation Amount", "sortable": true },
 					{ "key": "accumulatedDepreciation", "label": "Accumulated", "sortable": true }
 				],
-				"defaultSort": "costCenterCode",
+				"defaultSort": [{"field": "costCenterCode", "order": "asc"}],
 				"filters": [
 					{ "key": "fiscalYear", "label": "Fiscal Year" },
 					{ "key": "costCenterCode", "label": "Cost Centre" },

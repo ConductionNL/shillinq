@@ -48,7 +48,7 @@
 					{"key": "customerId", "label": "Customer", "type": "string"},
 					{"key": "periodEnd", "label": "Period", "type": "dateRange"}
 				],
-				"defaultSort": "-periodEnd",
+				"defaultSort": [{"field": "periodEnd", "order": "desc"}],
 				"detailRoute": "MeterReadingDetail",
 				"headerActions": [
 					{
@@ -180,7 +180,7 @@
 					{"key": "vatRate", "label": "VAT %"},
 					{"key": "effectiveFrom", "label": "From", "sortable": true}
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "UsageRatePlanDetail",
 				"documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/usage-billing"
 			}

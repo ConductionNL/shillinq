@@ -61,7 +61,7 @@
 					{"key": "mappingProfile", "label": "Mapping profile", "sortable": false},
 					{"key": "status", "label": "Status", "sortable": true}
 				],
-				"defaultSort": "migrationDate",
+				"defaultSort": [{"field": "migrationDate", "order": "asc"}],
 				"detailRoute": "ImportBatchDetail"
 			}
 		},
@@ -277,7 +277,7 @@
 						"options": ["true", "false"]
 					}
 				],
-				"defaultSort": "sourceCode",
+				"defaultSort": [{"field": "sourceCode", "order": "asc"}],
 				"detailRoute": "ImportMappingDetail"
 			}
 		},

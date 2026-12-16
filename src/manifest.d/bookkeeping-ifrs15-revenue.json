@@ -70,7 +70,7 @@
 					{ "key": "currency", "label": "Currency", "sortable": true },
 					{ "key": "lifecycleState", "label": "State", "sortable": true }
 				],
-				"defaultSort": "contractNumber",
+				"defaultSort": [{"field": "contractNumber", "order": "asc"}],
 				"detailRoute": "RevenueContractDetail"
 			}
 		},
@@ -251,7 +251,7 @@
 					{ "key": "percentageComplete", "label": "% Complete", "sortable": true },
 					{ "key": "statusAtPeriodEnd", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "contractId"
+				"defaultSort": [{"field": "contractId", "order": "asc"}]
 			}
 		},
 		{
@@ -271,7 +271,7 @@
 					{ "key": "remainingAmount", "label": "Remaining", "sortable": true },
 					{ "key": "remainingMonths", "label": "Remaining Months", "sortable": true }
 				],
-				"defaultSort": "periodEnd"
+				"defaultSort": [{"field": "periodEnd", "order": "asc"}]
 			}
 		},
 		{
@@ -289,7 +289,7 @@
 					{ "key": "accrualAmount", "label": "Accrued Revenue", "sortable": true },
 					{ "key": "currentPeriodMovement", "label": "Period Movement", "sortable": true }
 				],
-				"defaultSort": "periodEnd"
+				"defaultSort": [{"field": "periodEnd", "order": "asc"}]
 			}
 		},
 		{
@@ -307,7 +307,7 @@
 					{ "key": "status", "label": "Status", "sortable": true },
 					{ "key": "newTransactionPrice", "label": "New Price", "sortable": true }
 				],
-				"defaultSort": "modificationDate"
+				"defaultSort": [{"field": "modificationDate", "order": "asc"}]
 			}
 		},
 		{
@@ -326,7 +326,7 @@
 					{ "key": "amortisedToDate", "label": "Amortised", "sortable": true },
 					{ "key": "carriedAmount", "label": "Carried Amount", "sortable": true }
 				],
-				"defaultSort": "contractId"
+				"defaultSort": [{"field": "contractId", "order": "asc"}]
 			}
 		}
 	]

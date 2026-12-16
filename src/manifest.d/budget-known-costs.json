@@ -48,7 +48,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "lastGeneratedAt",
+				"defaultSort": [{"field": "lastGeneratedAt", "order": "asc"}],
 				"detailRoute": "BudgetLineDerivationDetail",
 				"headerActions": [
 					{

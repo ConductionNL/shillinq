@@ -68,7 +68,7 @@
 					{ "key": "totalEligibleBudget", "label": "Budget", "sortable": true },
 					{ "key": "projectStatus", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "cciNumber",
+				"defaultSort": [{"field": "cciNumber", "order": "asc"}],
 				"detailRoute": "EuProjectDetail"
 			}
 		},
@@ -347,7 +347,7 @@
 					{ "key": "declarationPeriod", "label": "Period", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "declarationPeriod",
+				"defaultSort": [{"field": "declarationPeriod", "order": "asc"}],
 				"detailRoute": "EuDeclaratieDetail"
 			}
 		},
@@ -508,7 +508,7 @@
 					{ "key": "retentionUntilDate", "label": "Retained until", "sortable": true },
 					{ "key": "state", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "documentType",
+				"defaultSort": [{"field": "documentType", "order": "asc"}],
 				"detailRoute": "EuBewijsstukDetail"
 			}
 		},
@@ -648,7 +648,7 @@
 					{ "key": "amountConcerned", "label": "Amount", "sortable": true },
 					{ "key": "state", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "detectionDate",
+				"defaultSort": [{"field": "detectionDate", "order": "asc"}],
 				"detailRoute": "EuOnregelmatigheidDetail"
 			}
 		},
@@ -792,7 +792,7 @@
 					{ "key": "eventType", "label": "Event", "sortable": true },
 					{ "key": "actorRole", "label": "Role", "sortable": true }
 				],
-				"defaultSort": "timestamp",
+				"defaultSort": [{"field": "timestamp", "order": "asc"}],
 				"detailRoute": "EuAuditTrailDetail"
 			}
 		},
@@ -911,7 +911,7 @@
 					{ "key": "euShare", "label": "EU share", "sortable": true },
 					{ "key": "state", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "-periodFrom",
+				"defaultSort": [{"field": "periodFrom", "order": "desc"}],
 				"detailRoute": "EuBetaalaanvraagDetail"
 			}
 		},

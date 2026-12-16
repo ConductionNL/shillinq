@@ -60,7 +60,7 @@
 					{"key": "effectiveDate", "label": "Effective", "sortable": true},
 					{"key": "baseCurrencyDefault", "label": "Currency", "sortable": true}
 				],
-				"defaultSort": "identifier",
+				"defaultSort": [{"field": "identifier", "order": "asc"}],
 				"detailRoute": "AccountingFrameworkDetail"
 			}
 		},
@@ -148,7 +148,7 @@
 					{"key": "coveragePercent", "label": "Coverage %", "sortable": true},
 					{"key": "effectiveFrom", "label": "Effective from", "sortable": true}
 				],
-				"defaultSort": "sourceAccount",
+				"defaultSort": [{"field": "sourceAccount", "order": "asc"}],
 				"detailRoute": "ChartOfAccountsMappingDetail"
 			}
 		},
@@ -277,7 +277,7 @@
 					{"key": "toFramework", "label": "To", "sortable": true},
 					{"key": "closingBalanceIfrs", "label": "Closing IFRS", "sortable": true}
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "ReconciliationBridgeDetail"
 			}
 		},
@@ -459,7 +459,7 @@
 					{"key": "divergenceAmount", "label": "Divergence", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "baseTransactionId",
+				"defaultSort": [{"field": "baseTransactionId", "order": "asc"}],
 				"detailRoute": "DualTransactionDetail"
 			}
 		},
@@ -606,7 +606,7 @@
 					{"key": "effectiveFrom", "label": "Effective from", "sortable": true},
 					{"key": "state", "label": "State", "sortable": true}
 				],
-				"defaultSort": "legalEntityId",
+				"defaultSort": [{"field": "legalEntityId", "order": "asc"}],
 				"detailRoute": "FrameworkElectionDetail"
 			}
 		},

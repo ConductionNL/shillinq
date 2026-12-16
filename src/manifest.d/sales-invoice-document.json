@@ -48,7 +48,7 @@
 						"label": "Show QR codes"
 					}
 				],
-				"defaultSort": "administrationId",
+				"defaultSort": [{"field": "administrationId", "order": "asc"}],
 				"detailRoute": "InvoiceLayoutDetail",
 				"description": "How each administration's invoices look: logo, colours, layout variant, footer and the QR codes to pay."
 			}
