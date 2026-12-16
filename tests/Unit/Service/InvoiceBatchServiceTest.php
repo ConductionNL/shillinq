@@ -240,7 +240,7 @@ class InvoiceBatchServiceTest extends TestCase {
 	}//end request()
 
 	/**
-	 * The stored invoices, keyed by customer code.
+	 * The stored invoices, keyed by the customer's object id.
 	 *
 	 * @return array<string, array<string, mixed>>
 	 */
@@ -262,9 +262,9 @@ class InvoiceBatchServiceTest extends TestCase {
 
 		$invoices = $this->invoicesByCustomer();
 		$this->assertCount(3, $invoices);
-		$this->assertSame('2026-10-15', $invoices['C-001']['dueDate']);
-		$this->assertSame('2026-10-31', $invoices['C-002']['dueDate']);
-		$this->assertSame('2026-10-22', $invoices['C-003']['dueDate']);
+		$this->assertSame('2026-10-15', $invoices['cust-korenaar']['dueDate']);
+		$this->assertSame('2026-10-31', $invoices['cust-voorbeeld']['dueDate']);
+		$this->assertSame('2026-10-22', $invoices['cust-linde']['dueDate']);
 		foreach ($invoices as $invoice) {
 			$this->assertSame('issued', $invoice['lifecycleState']);
 			$this->assertSame(250.0, $invoice['netAmount']);
@@ -467,6 +467,12 @@ class InvoiceBatchServiceTest extends TestCase {
 		$this->assertMatchesRegularExpression('/^BATCH-[0-9A-F]{12}$/', $batch['batchId']);
 		$this->assertSame(['shillinq'], array_values(array_unique($this->registers)));
 	}//end testWithoutAReferenceTheBatchGetsOneAndAnEmptyRegisterReadsAsShillinq()
+
+	public function testACustomerWithACodeIsBilledByItsObjectIdNotItsCode(): void {
+		$this->service()->create(administrationId: 'adm-kade', request: self::request(['send' => false, 'customerIds' => ['C-001']]));
+
+		$this->assertSame('cust-korenaar', array_values($this->store['ARInvoice'])[0]['customerId']);
+	}//end testACustomerWithACodeIsBilledByItsObjectIdNotItsCode()
 
 	public function testACustomerWithoutACodeIsBilledByItsId(): void {
 		$this->store['CustomerMaster']['cust-nocode'] = ['id' => 'cust-nocode', 'customerId' => '', 'administrationId' => 'adm-kade', 'legalName' => 'No Code B.V.'];
