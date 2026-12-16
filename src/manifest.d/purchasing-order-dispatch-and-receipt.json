@@ -37,7 +37,7 @@
 					{ "key": "statusCode", "label": "Status", "sortable": true },
 					{ "key": "confirmedAt", "label": "Confirmed", "sortable": true }
 				],
-				"defaultSort": "periodStart",
+				"defaultSort": [{"field": "periodStart", "order": "asc"}],
 				"rowRoute": "ServiceReceiptDetail"
 			}
 		},

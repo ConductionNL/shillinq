@@ -55,7 +55,7 @@
       "sortable": true
      }
     ],
-    "defaultSort": "dueOn",
+    "defaultSort": [{"field": "dueOn", "order": "asc"}],
     "quickFilters": [
      {
       "label": "To approve",

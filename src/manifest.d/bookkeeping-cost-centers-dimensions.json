@@ -48,7 +48,7 @@
 					{ "key": "isHierarchical", "label": "Hierarchical", "sortable": true },
 					{ "key": "lifecycleState", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "sortOrder",
+				"defaultSort": [{"field": "sortOrder", "order": "asc"}],
 				"filterOptions": [
 					{ "key": "lifecycleState", "label": "Status" },
 					{ "key": "dataType", "label": "Data type" }

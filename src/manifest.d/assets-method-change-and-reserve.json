@@ -34,7 +34,7 @@
 					{"key": "expiresOn", "label": "Expires on", "sortable": true},
 					{"key": "lifecycleState", "label": "State", "sortable": true}
 				],
-				"defaultSort": "expiresOn",
+				"defaultSort": [{"field": "expiresOn", "order": "asc"}],
 				"documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/reinvestment-reserve"
 			}
 		}

@@ -21,6 +21,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Listener\Registration;
 
 use OCP\EventDispatcher\IEventDispatcher;
+use Psr\Log\LoggerInterface;
 
 /**
  * Registers object-lifecycle listeners that declare their interest up front.
@@ -34,6 +35,14 @@ use OCP\EventDispatcher\IEventDispatcher;
  *       a spec describes.
  */
 trait FilteredObjectListenerTrait {
+
+	/**
+	 * Logs an unfiltered fallback; handed in by the caller, so no global container lookup.
+	 *
+	 * @var LoggerInterface|null
+	 */
+	private ?LoggerInterface $fallbackLogger = null;
+
 	/**
 	 * Register one listener for BOTH the create and the update event.
 	 *
@@ -143,7 +152,7 @@ trait FilteredObjectListenerTrait {
 
 		// Loud on purpose. This fallback is correct but UNFILTERED, and while it
 		// was silent it was indistinguishable from a working narrowing.
-		\OCP\Server::get(\Psr\Log\LoggerInterface::class)->warning(
+		$this->fallbackLogger?->warning(
 			'OpenRegister ObjectEventSubscription unavailable: ' . $listener
 			. ' fell back to an UNFILTERED registration for ' . $event
 			. ' and will be invoked on every object write instance-wide.',

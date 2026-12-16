@@ -53,7 +53,7 @@
 					{ "key": "presentationOnBalanceSheet", "label": "Presentation", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "recognitionDate",
+				"defaultSort": [{"field": "recognitionDate", "order": "asc"}],
 				"filters": [
 					{ "key": "provisionType", "label": "Type" },
 					{ "key": "status", "label": "Status" }
@@ -78,7 +78,7 @@
 					{ "key": "closingBalance", "label": "Closing", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"filters": [
 					{ "key": "period", "label": "Period" },
 					{ "key": "status", "label": "Status" }
@@ -100,7 +100,7 @@
 					{ "key": "estimatedAmount", "label": "Estimated amount", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "description",
+				"defaultSort": [{"field": "description", "order": "asc"}],
 				"filters": [
 					{ "key": "probabilityCategory", "label": "Probability" },
 					{ "key": "status", "label": "Status" }

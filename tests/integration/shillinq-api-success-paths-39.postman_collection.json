@@ -1,0 +1,740 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-39",
+    "description": "Dunning ladder stage preview: stage order, channel labels and texts in English and Dutch, the default notice for a stage without text, and the refusals.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "adm_mine",
+      "value": ""
+    },
+    {
+      "key": "adm_other",
+      "value": ""
+    },
+    {
+      "key": "mem_mine",
+      "value": ""
+    },
+    {
+      "key": "ladder_mine",
+      "value": ""
+    },
+    {
+      "key": "ladder_other",
+      "value": ""
+    },
+    {
+      "key": "outsider_user",
+      "value": ""
+    },
+    {
+      "key": "member_password",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Setup",
+      "item": [
+        {
+          "name": "app password for {{admin_user}}",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+                  "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+                  "var s = Date.now().toString(36);",
+                  "pm.collectionVariables.set('adm_mine', 'newman-ladder-' + s); pm.collectionVariables.set('adm_other', 'newman-ladder-other-' + s); pm.collectionVariables.set('outsider_user', 'nld' + s); pm.collectionVariables.set('member_password', 'Nld-' + s + '-Pass!9x');"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: outsider user",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userid\": \"{{outsider_user}}\", \"password\": \"{{member_password}}\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('user created', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: membership of {{admin_user}}",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{adm_mine}}\", \"role\": \"eigenaar\"}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('AdministrationMembership stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('mem_mine', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: ladder with stages stored out of order",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/DunningLadder",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman ladder\", \"customerGroup\": \"DEFAULT\", \"actief\": true, \"administrationId\": \"{{adm_mine}}\", \"stages\": [{\"nr\": 2, \"name\": \"Second\", \"daysAfterExpiryDate\": 14, \"channel\": \"REGISTERED_POST\", \"subject\": {\"nl\": \"Tweede\", \"en\": \"Second notice\"}, \"body\": {\"nl\": \"Betaal nu\", \"en\": \"Pay now\"}}, {\"nr\": 1, \"name\": \"First\", \"daysAfterExpiryDate\": 7, \"channel\": \"EMAIL\", \"subject\": {\"en\": \"First notice\"}, \"body\": {\"en\": \"Please pay\"}}, {\"nr\": 3, \"name\": \"Third\", \"daysAfterExpiryDate\": 30, \"channel\": \"COLLECTION_AGENCY_API\"}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('DunningLadder stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('ladder_mine', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "seed: ladder of another administration",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/DunningLadder",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"name\": \"Newman ladder\", \"customerGroup\": \"DEFAULT\", \"actief\": true, \"administrationId\": \"{{adm_other}}\", \"stages\": [{\"nr\": 2, \"name\": \"Second\", \"daysAfterExpiryDate\": 14, \"channel\": \"REGISTERED_POST\", \"subject\": {\"nl\": \"Tweede\", \"en\": \"Second notice\"}, \"body\": {\"nl\": \"Betaal nu\", \"en\": \"Pay now\"}}, {\"nr\": 1, \"name\": \"First\", \"daysAfterExpiryDate\": 7, \"channel\": \"EMAIL\", \"subject\": {\"en\": \"First notice\"}, \"body\": {\"en\": \"Please pay\"}}, {\"nr\": 3, \"name\": \"Third\", \"daysAfterExpiryDate\": 30, \"channel\": \"COLLECTION_AGENCY_API\"}]}"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('DunningLadder stored', function () { pm.response.to.have.status(201); });",
+                  "pm.collectionVariables.set('ladder_other', pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Ladder stages",
+      "item": [
+        {
+          "name": "stages: the ladder rendered in English",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/dunning/ladders/{{ladder_mine}}/stages",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('stages answers 200', function () { pm.response.to.have.status(200); });",
+                  "var rows = pm.response.json().rows;",
+                  "pm.test('three stages in stage order, whatever the stored order', function () { pm.expect(rows.map(function (r) { return r.nr; })).to.eql([1, 2, 3]); pm.expect(rows.map(function (r) { return r.days; })).to.eql([7, 14, 30]); });",
+                  "pm.test('channels with their English labels', function () { pm.expect(rows.map(function (r) { return r.channel; })).to.eql(['EMAIL', 'REGISTERED_POST', 'COLLECTION_AGENCY_API']); pm.expect(rows.map(function (r) { return r.channelLabel; })).to.eql(['Email', 'Registered post', 'Collection agency']); });",
+                  "pm.test('stages with their own text use it', function () { pm.expect(rows[0].subject).to.eql('First notice'); pm.expect(rows[0].body).to.eql('Please pay'); pm.expect(rows[1].subject).to.eql('Second notice'); pm.expect(rows[1].body).to.eql('Pay now'); });",
+                  "pm.test('a stage without text gets the default 14 day notice with its placeholders', function () { pm.expect(rows[2].subject).to.eql('Final notice: pay within 14 days to avoid collection costs'); pm.expect(rows[2].body).to.include('{klantNaam}').and.include('{factuurNummer}').and.include('{incassokosten}').and.include('{rente}').and.include('{iban}'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "stages: the same ladder in Dutch (Accept-Language)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept-Language",
+                "value": "nl"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/dunning/ladders/{{ladder_mine}}/stages",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('stages in Dutch answers 200', function () { pm.response.to.have.status(200); });",
+                  "var rows = pm.response.json().rows;",
+                  "pm.test('same order and timing', function () { pm.expect(rows.map(function (r) { return r.nr; })).to.eql([1, 2, 3]); pm.expect(rows.map(function (r) { return r.days; })).to.eql([7, 14, 30]); });",
+                  "pm.test('channel labels in Dutch', function () { pm.expect(rows.map(function (r) { return r.channelLabel; })).to.eql(['E-mail', 'Aangetekende post', 'Incassobureau']); });",
+                  "pm.test('the Dutch text is used where it exists', function () { pm.expect(rows[1].subject).to.eql('Tweede'); pm.expect(rows[1].body).to.eql('Betaal nu'); });",
+                  "pm.test('a stage with English text only falls back to it', function () { pm.expect(rows[0].subject).to.eql('First notice'); pm.expect(rows[0].body).to.eql('Please pay'); });",
+                  "pm.test('a stage without text gets the Dutch default notice', function () { pm.expect(rows[2].subject).to.eql('Aanmaning: betaal binnen 14 dagen om incassokosten te voorkomen'); pm.expect(rows[2].body).to.include('Geachte {klantNaam}').and.include('{incassokosten}'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "stages refused: a ladder of an administration the caller is not a member of (not an owner either)",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/dunning/ladders/{{ladder_mine}}/stages",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{outsider_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{member_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('stages by an outsider answers 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('says ladder not found', function () { pm.expect(pm.response.json().error).to.eql('Ladder not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "stages refused: a made-up ladder",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/dunning/ladders/does-not-exist/stages",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('stages of a made-up ladder answers 404', function () { pm.response.to.have.status(404); });",
+                  "pm.test('says ladder not found', function () { pm.expect(pm.response.json().error).to.eql('Ladder not found'); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "stages: anonymous is refused",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/shillinq/api/dunning/ladders/{{ladder_mine}}/stages",
+            "auth": {
+              "type": "noauth"
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('anonymous stages answers 401', function () { pm.response.to.have.status(401); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Teardown",
+      "item": [
+        {
+          "name": "delete ladder_mine",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/DunningLadder/{{ladder_mine}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete ladder_other",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/DunningLadder/{{ladder_other}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete mem_mine",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{mem_mine}}",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_token}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('removed', function () { pm.expect(pm.response.code).to.be.oneOf([200, 204, 404]); });"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "delete user outsider_user",
+          "protocolProfileBehavior": {
+            "disableCookies": true
+          },
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "OCS-APIRequest",
+                "value": "true"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{base_url}}/ocs/v2.php/cloud/users/{{outsider_user}}?format=json",
+            "auth": {
+              "type": "basic",
+              "basic": [
+                {
+                  "key": "username",
+                  "value": "{{admin_user}}"
+                },
+                {
+                  "key": "password",
+                  "value": "{{admin_password}}"
+                }
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('user removed', function () { pm.response.to.have.status(200); });"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

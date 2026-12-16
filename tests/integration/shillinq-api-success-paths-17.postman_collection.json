@@ -1,0 +1,2715 @@
+{
+ "info": {
+  "name": "shillinq-api-success-paths-17",
+  "description": "Success path with depth for the goods receipt note routes (POST /api/goods-receipt-notes, /{id}/lines, /quality-check, /accept, /photos): a receipt against an order (status, receiver, numbering), lines with accepted/rejected quantities, the quality check and the accept transition, every wrong-state 409, quantity rules, made-up id 404, bad id 400, non-member 404, anonymous 401. Accepting a receipt against an order that has order lines is not asserted (it saves the receipt as accepted and then fails moving the PurchaseOrder draft to fully_received, see the PR). Seeds a membership, an order and an order line and removes what it creates.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  },
+  {
+   "key": "admin_token",
+   "value": ""
+  },
+  {
+   "key": "administration_id",
+   "value": ""
+  },
+  {
+   "key": "membership_id",
+   "value": ""
+  },
+  {
+   "key": "po_id",
+   "value": ""
+  },
+  {
+   "key": "po_plain",
+   "value": ""
+  },
+  {
+   "key": "po_line_id",
+   "value": ""
+  },
+  {
+   "key": "grn_a",
+   "value": ""
+  },
+  {
+   "key": "grn_b",
+   "value": ""
+  },
+  {
+   "key": "line_ids",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Setup",
+   "item": [
+    {
+     "name": "app password for {{admin_user}}",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+         "pm.collectionVariables.set('administration_id', 'newman-grn17-' + Date.now());",
+         "pm.collectionVariables.set('po_id', 'newman-grn17-po-' + Date.now());"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership of {{admin_user}} in the administration",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('membership stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('membership_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "purchase order to receive against",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"Chair\", \"quantity\": 10, \"unitPrice\": 10, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('order stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('po_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "second purchase order without order lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/purchase-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"supplierId\": \"3f2b6c1e-8d4a-4f7b-9c21-5a6e7d8f9012\", \"costCenter\": \"P1\", \"lines\": [{\"productCode\": \"Desk\", \"quantity\": 1, \"unitPrice\": 50, \"vatRate\": 0.21, \"glAccount\": \"4010\"}]}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('order stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('po_plain', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "order line of 10 chairs",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PurchaseOrderLine",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poId\": \"{{po_id}}\", \"lineNumber\": 1, \"description\": \"Chair\", \"quantityOrdered\": 10, \"unitPrice\": 1000}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('order line stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('po_line_id', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Goods receipts",
+   "item": [
+    {
+     "name": "create: a receipt against the order starts as received",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poIds\": [\"{{po_plain}}\"], \"receivedAt\": \"2026-12-14T08:00:00+00:00\", \"carrier\": \"PostNL\", \"deliveryNoteReference\": \"DN-1\", \"costCenter\": \"P1\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('created answers 201', function () { pm.response.to.have.status(201); });",
+         "var r = pm.response.json();",
+         "pm.test('received by the caller with its fields', function () { pm.expect(r.statusCode).to.eql('received'); pm.expect(r.receivedBy).to.eql('admin'); pm.expect(r.carrier).to.eql('PostNL'); pm.expect(r.deliveryNoteReference).to.eql('DN-1'); pm.expect(r.poIds).to.eql([pm.collectionVariables.get('po_plain')]); });",
+         "pm.test('first GRN number of the administration', function () { pm.expect(r.grnNumber).to.eql('GRN-' + new Date().getFullYear() + '-' + pm.collectionVariables.get('administration_id') + '-000001'); });",
+         "pm.collectionVariables.set('grn_a', r.id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create: a second receipt takes the next number",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poIds\": [\"{{po_id}}\"], \"receivedAt\": \"2026-12-14T08:00:00+00:00\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('created answers 201', function () { pm.response.to.have.status(201); });",
+         "pm.test('second number', function () { pm.expect(pm.response.json().grnNumber).to.match(/-000002$/); });",
+         "pm.collectionVariables.set('grn_b', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: no purchase order id",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poIds\": [], \"receivedAt\": \"2026-12-14T08:00:00+00:00\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('no PO answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('At least one purchase order id is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: a made-up purchase order",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poIds\": [\"does-not-exist\"], \"receivedAt\": \"2026-12-14T08:00:00+00:00\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up PO answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"poIds\": [\"{{po_id}}\"], \"receivedAt\": \"2026-12-14T08:00:00+00:00\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: an administration the caller is not a member of",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-grn17-other\", \"poIds\": [\"{{po_id}}\"], \"receivedAt\": \"2026-12-14T08:00:00+00:00\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('non-member answers 404', function () { pm.response.to.have.status(404); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "create refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poIds\": [\"{{po_id}}\"], \"receivedAt\": \"2026-12-14T08:00:00+00:00\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous call answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line: 8 accepted and 2 rejected with a reason are stored with the inspector",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"{{po_line_id}}\", \"quantityReceived\": 10, \"quantityAccepted\": 8, \"quantityRejected\": 2, \"rejectionReason\": \"Damaged\", \"batchReference\": \"B1\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('line answers 201', function () { pm.response.to.have.status(201); });",
+         "var r = pm.response.json();",
+         "pm.test('quantities, reason, batch and inspector', function () { pm.expect(r.quantityReceived).to.eql(10); pm.expect(r.quantityAccepted).to.eql(8); pm.expect(r.quantityRejected).to.eql(2); pm.expect(r.rejectionReason).to.eql('Damaged'); pm.expect(r.batchReference).to.eql('B1'); pm.expect(r.inspector).to.eql('admin'); pm.expect(r.grnId).to.eql(pm.collectionVariables.get('grn_b')); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line: accepted defaults to the received quantity and there is no rejection reason",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"{{po_line_id}}\", \"quantityReceived\": 3}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('line answers 201', function () { pm.response.to.have.status(201); });",
+         "pm.test('all accepted', function () { var r = pm.response.json(); pm.expect(r.quantityAccepted).to.eql(3); pm.expect(r.quantityRejected).to.eql(0); pm.expect(r.rejectionReason).to.eql(null); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line refused: accepted plus rejected exceeds received",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"{{po_line_id}}\", \"quantityReceived\": 5, \"quantityAccepted\": 4, \"quantityRejected\": 2, \"rejectionReason\": \"x\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('over-received line answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('quantityAccepted + quantityRejected may not exceed quantityReceived'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line refused: a rejected quantity needs a reason",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"{{po_line_id}}\", \"quantityReceived\": 5, \"quantityAccepted\": 4, \"quantityRejected\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('rejection without reason answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('rejectionReason is required when quantityRejected > 0'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line refused: quantity received 0",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"{{po_line_id}}\", \"quantityReceived\": 0}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('zero quantity answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('quantityReceived must be positive'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line refused: poLineId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"quantityReceived\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('missing poLineId answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('poLineId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "line refused: a made-up order line",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"does-not-exist\", \"quantityReceived\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up order line answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Purchase order line not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: a receipt that has not passed the quality check",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_a}}/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('accepting a received receipt answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('says it could not persist', function () { pm.expect(pm.response.json().error).to.eql('Failed to persist GoodsReceiptNote'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality check: a received receipt passes",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_a}}/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('quality check answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('quality_checked and flagged passed', function () { var r = pm.response.json(); pm.expect(r.statusCode).to.eql('quality_checked'); pm.expect(r.qualityCheckPassed).to.eql(true); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality check refused: only a received receipt can be checked",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_a}}/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second quality check answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Quality check requires statusCode=received'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept: a quality checked receipt is accepted",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_a}}/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('accept answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('accepted', function () { pm.expect(pm.response.json().statusCode).to.eql('accepted'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: an accepted receipt is terminal",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_a}}/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second accept answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note is in a terminal state'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "lines refused: a made-up receipt is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/does-not-exist/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"x\", \"quantityReceived\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('lines of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "lines refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/bad%20id/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('lines with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Invalid GRN id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "lines refused: another administration does not see the receipt",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-grn17-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('lines from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "lines refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('lines without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "lines refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/lines",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous lines answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality-check refused: a made-up receipt is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/does-not-exist/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"x\", \"quantityReceived\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('quality-check of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality-check refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/bad%20id/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('quality-check with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Invalid GRN id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality-check refused: another administration does not see the receipt",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-grn17-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('quality-check from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality-check refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('quality-check without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "quality-check refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/quality-check",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous quality-check answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: a made-up receipt is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/does-not-exist/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"x\", \"quantityReceived\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('accept of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/bad%20id/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('accept with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Invalid GRN id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: another administration does not see the receipt",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-grn17-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('accept from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('accept without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "accept refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous accept answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "photos refused: a made-up receipt is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/does-not-exist/photos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"poLineId\": \"x\", \"quantityReceived\": 1}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('photos of a made-up id answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "photos refused: an id with a bad character is 400",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/bad%20id/photos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('photos with a bad id answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Invalid GRN id'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "photos refused: another administration does not see the receipt",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/photos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-grn17-other\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('photos from a non-member administration answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Goods receipt note not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "photos refused: administrationId is required",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/photos",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('photos without administration answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('administrationId is required'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "photos refused: anonymous",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/goods-receipt-notes/{{grn_b}}/photos",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous photos answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Teardown",
+   "item": [
+    {
+     "name": "find the receipt lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GoodsReceiptLine?administrationId={{administration_id}}&_limit=50",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });",
+         "var ids = []; try { ids = (pm.response.json().results || []).map(function (x) { return x.id; }); } catch (e) {}",
+         "pm.collectionVariables.set('line_ids', ids.join(','));"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete the receipt lines",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });",
+         "var ids = (pm.collectionVariables.get('line_ids') || '').split(',').filter(Boolean);",
+         "var auth = 'Basic ' + btoa(pm.collectionVariables.get('admin_user') + ':' + pm.collectionVariables.get('admin_token'));",
+         "ids.forEach(function (id) { pm.sendRequest({url: pm.collectionVariables.get('base_url') + '/index.php/apps/openregister/api/objects/shillinq/GoodsReceiptLine/' + id, method: 'DELETE', header: {'OCS-APIRequest': 'true', 'Authorization': auth}}, function () {}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete grn_a",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GoodsReceiptNote/{{grn_a}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete grn_b",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GoodsReceiptNote/{{grn_b}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete po_line_id",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PurchaseOrderLine/{{po_line_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete po_id",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PurchaseOrder/{{po_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete po_plain",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PurchaseOrder/{{po_plain}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete membership_id",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

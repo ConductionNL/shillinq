@@ -285,7 +285,13 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			);
 		}
 
-		return $this->postToOpenconnector(notification: $dispatch->via(channel: $channel, rendered: $rendered));
+		return $this->sendViaOpenconnector(
+			channel: $channel,
+			recipient: $dispatch->address(),
+			subject: (string)($rendered['subject'] ?? ''),
+			body: (string)($rendered['body'] ?? ''),
+			templateId: (string)($dispatch->template['id'] ?? '')
+		);
 	}//end deliver()
 
 	/**

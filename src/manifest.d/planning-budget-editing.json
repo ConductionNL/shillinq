@@ -74,7 +74,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "number",
+				"defaultSort": [{"field": "number", "order": "asc"}],
 				"detailRoute": "BegrotingswijzigingDetail",
 				"quickFilters": [
 					{
@@ -268,7 +268,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "year",
+				"defaultSort": [{"field": "year", "order": "asc"}],
 				"detailRoute": "MeerjarenramingDetail"
 			}
 		},
@@ -362,7 +362,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "financialYear",
+				"defaultSort": [{"field": "financialYear", "order": "asc"}],
 				"detailRoute": "MeerjarenBudgetDetail"
 			}
 		},

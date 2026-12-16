@@ -62,7 +62,7 @@
 						"sortable": true
 					}
 				],
-				"defaultSort": "financialYearEnd",
+				"defaultSort": [{"field": "financialYearEnd", "order": "asc"}],
 				"detailRoute": "JaarrekeningDetail"
 			}
 		},

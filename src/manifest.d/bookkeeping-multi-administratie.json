@@ -84,7 +84,7 @@
 					{ "key": "status", "label": "Status", "sortable": true },
 					{ "key": "backupSchedule", "label": "Backup", "sortable": true }
 				],
-				"defaultSort": "administrationCode",
+				"defaultSort": [{"field": "administrationCode", "order": "asc"}],
 				"detailRoute": "AdministratieDetail",
 				"_boardNote": "Board ShAdministrations: title and the count line under it, as the other index pages.",
 				"showTitle": true,
@@ -336,7 +336,7 @@
 					{ "key": "mayPostJournalEntries", "label": "May post", "sortable": false },
 					{ "key": "mayCloseFiscalYear", "label": "May close", "sortable": false }
 				],
-				"defaultSort": "administrationId",
+				"defaultSort": [{"field": "administrationId", "order": "asc"}],
 				"detailRoute": "AdministratieLidmaatschapDetail"
 			}
 		},
@@ -453,7 +453,7 @@
 					{ "key": "amount", "label": "Amount", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "date",
+				"defaultSort": [{"field": "date", "order": "asc"}],
 				"detailRoute": "IntercompanyBoekingDetail"
 			}
 		},
@@ -597,7 +597,7 @@
 					{ "key": "destinationAdministrationId", "label": "Target", "sortable": true },
 					{ "key": "currencyTranslationMethod", "label": "Currency method", "sortable": true }
 				],
-				"defaultSort": "name",
+				"defaultSort": [{"field": "name", "order": "asc"}],
 				"detailRoute": "ConsolidatieMappingDetail"
 			}
 		},
@@ -708,7 +708,7 @@
 					{ "key": "destinationAdministrationId", "label": "Target", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "migrationNumber",
+				"defaultSort": [{"field": "migrationNumber", "order": "asc"}],
 				"detailRoute": "AdministratieMigratieDetail"
 			}
 		},
