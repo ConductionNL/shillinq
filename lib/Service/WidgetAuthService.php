@@ -408,31 +408,40 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			return ['success' => false, 'message' => 'No WidgetAccessKey found for businessId.'];
 		}
 
-		// A rotation leaves the old key rotating next to the new active one: every live record of the business is revoked.
-		$administrationId = '';
-		foreach ($records as $record) {
-			if (((string)($record['status'] ?? '')) === 'revoked') {
-				continue;
-			}
-
-			$recordId = ($record['id'] ?? null);
-			if ($recordId === null) {
+		// A rotation leaves the old key rotating next to the new active one: every live record is revoked.
+		$live = array_filter($records, static fn (array $record): bool => ((string)($record['status'] ?? '')) !== 'revoked');
+		foreach ($live as $record) {
+			if (($record['id'] ?? null) === null) {
 				return ['success' => false, 'message' => 'Record is missing id.'];
 			}
 
-			$record['status'] = 'revoked';
-			$record['revokedAt'] = gmdate('c', $this->time->getTime());
-			$this->updateObject(schema: 'WidgetAccessKey', id: (string)$recordId, data: $record);
-			$administrationId = ((string)($record['administrationId'] ?? ''));
-			$this->writeAudit(administrationId: $administrationId, businessId: $businessId, action: 'revoked', actor: $actor);
+			$this->revokeRecord(record: $record, businessId: $businessId, actor: $actor);
 		}
 
-		if ($administrationId === '') {
+		if ($live === []) {
 			return ['success' => true, 'message' => 'Already revoked.'];
 		}
 
 		return ['success' => true];
 	}//end revokeApiKey()
+
+	/**
+	 * Mark one WidgetAccessKey record revoked and audit it.
+	 *
+	 * @param array<string,mixed> $record     The stored key record, with an id.
+	 * @param string              $businessId Partner business id.
+	 * @param string              $actor      Nextcloud user id performing the revocation.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
+	 */
+	private function revokeRecord(array $record, string $businessId, string $actor): void {
+		$record['status'] = 'revoked';
+		$record['revokedAt'] = gmdate('c', $this->time->getTime());
+		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$record['id'], data: $record);
+		$this->writeAudit(administrationId: ((string)($record['administrationId'] ?? '')), businessId: $businessId, action: 'revoked', actor: $actor);
+	}//end revokeRecord()
 
 	/**
 	 * Every WidgetAccessKey record of a businessId, whatever its status.
@@ -444,14 +453,9 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function findAllKeysByBusinessId(string $businessId): array {
-		$objectService = $this->widgetObjectService();
-		if ($objectService === null || $this->settings->isOpenRegisterAvailable() === false) {
-			return [];
-		}
-
 		try {
-			$records = $objectService
-				->setRegister($this->settings->getRegisterSlug())
+			$records = $this->widgetObjectService()
+				?->setRegister($this->settings->getRegisterSlug())
 				->setSchema('WidgetAccessKey')
 				->findAll(config: ['filters' => ['businessId' => $businessId], 'limit' => 25], _rbac: false);
 		} catch (\Throwable $e) {
@@ -459,12 +463,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			return [];
 		}
 
-		$rows = [];
-		foreach ($records as $candidate) {
-			$rows[] = $this->toArray(object: $candidate);
-		}
-
-		return $rows;
+		return array_map(fn ($candidate): array => $this->toArray(object: $candidate), array_values((array)($records ?? [])));
 	}//end findAllKeysByBusinessId()
 
 	/**
