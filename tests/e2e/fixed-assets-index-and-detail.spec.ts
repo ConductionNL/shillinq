@@ -13,7 +13,9 @@
  * @e2e bookkeeping-fixed-assets-depreciation::asset-index-lists-fixed-assets
  */
 
-import { expect, test, type APIRequestContext } from '@playwright/test'
+import type { APIRequestContext } from '@playwright/test';
+
+import { expect, test } from '@playwright/test'
 
 const BASE = '/index.php/apps/openregister/api/objects/shillinq'
 const HEADERS = { 'OCS-APIRequest': 'true' }
