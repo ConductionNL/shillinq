@@ -344,4 +344,43 @@ class TaxCalculationHelper {
 	): int {
 		return ($originatedInPeriod + $reversedInPeriod + $rateChangeAdjustment + $acquiredViaBusinessCombination);
 	}//end computeMovementRecognisedInPL()
+
+	/**
+	 * The movement recognised in P&L.
+	 *
+	 * @param array<string,int> $figures The movement's roll-forward figures.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
+	 */
+	public function movementRecognisedInPl(array $figures): int {
+		return $this->computeMovementRecognisedInPL(
+			originatedInPeriod: $figures['originatedInPeriod'],
+			reversedInPeriod: $figures['reversedInPeriod'],
+			rateChangeAdjustment: $figures['rateChangeAdjustment'],
+			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination']
+		);
+	}//end movementRecognisedInPl()
+
+	/**
+	 * The movement's closing balance.
+	 *
+	 * @param array<string,int> $figures The movement's roll-forward figures.
+	 *
+	 * @return int
+	 *
+	 * @spec openspec/specs/bookkeeping-deferred-tax/spec.md
+	 */
+	public function movementClosingBalance(array $figures): int {
+		return $this->computeMovementClosingBalance(
+			openingBalance: $figures['openingBalance'],
+			originatedInPeriod: $figures['originatedInPeriod'],
+			reversedInPeriod: $figures['reversedInPeriod'],
+			rateChangeAdjustment: $figures['rateChangeAdjustment'],
+			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination'],
+			translationAdjustment: $figures['translationAdjustment'],
+			recognisedInOCI: $figures['recognisedInOCI']
+		);
+	}//end movementClosingBalance()
 }//end class

@@ -662,46 +662,11 @@ class TaxCalculationService {
 			'recognisedInOCI' => (int)($existing['recognisedInOCI'] ?? 0),
 			'closingBalance' => 0,
 		];
-		$figures['recognisedInPL'] = $this->movementRecognisedInPl(figures: $figures);
-		$figures['closingBalance'] = $this->movementClosingBalance(figures: $figures);
+		$figures['recognisedInPL'] = $this->helper->movementRecognisedInPl(figures: $figures);
+		$figures['closingBalance'] = $this->helper->movementClosingBalance(figures: $figures);
 
 		return $figures;
 	}//end movementFigures()
-
-	/**
-	 * The movement recognised in P&L.
-	 *
-	 * @param array<string,int> $figures The movement's roll-forward figures.
-	 *
-	 * @return int
-	 */
-	private function movementRecognisedInPl(array $figures): int {
-		return $this->helper->computeMovementRecognisedInPL(
-			originatedInPeriod: $figures['originatedInPeriod'],
-			reversedInPeriod: $figures['reversedInPeriod'],
-			rateChangeAdjustment: $figures['rateChangeAdjustment'],
-			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination']
-		);
-	}//end movementRecognisedInPl()
-
-	/**
-	 * The movement's closing balance.
-	 *
-	 * @param array<string,int> $figures The movement's roll-forward figures.
-	 *
-	 * @return int
-	 */
-	private function movementClosingBalance(array $figures): int {
-		return $this->helper->computeMovementClosingBalance(
-			openingBalance: $figures['openingBalance'],
-			originatedInPeriod: $figures['originatedInPeriod'],
-			reversedInPeriod: $figures['reversedInPeriod'],
-			rateChangeAdjustment: $figures['rateChangeAdjustment'],
-			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination'],
-			translationAdjustment: $figures['translationAdjustment'],
-			recognisedInOCI: $figures['recognisedInOCI']
-		);
-	}//end movementClosingBalance()
 
 	/**
 	 * The DTA total (negative closing balances, as a positive amount) and the
