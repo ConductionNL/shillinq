@@ -81,9 +81,9 @@ class BudgetOverrunGuard {
 	 * @spec openspec/changes/bookkeeping-programmabegroting/tasks.md#task-27
 	 */
 	public function isWithinBudget(float $authorizedExpenses, float $alreadyPosted, float $attempted): bool {
-		$authorizedCents = Cents::of(amount: $authorizedExpenses);
-		$postedCents = Cents::of(amount: $alreadyPosted);
-		$attemptedCents = Cents::of(amount: $attempted);
+		$authorizedCents = Cents::fromEuros(amount: $authorizedExpenses);
+		$postedCents = Cents::fromEuros(amount: $alreadyPosted);
+		$attemptedCents = Cents::fromEuros(amount: $attempted);
 
 		return (($postedCents + $attemptedCents) <= $authorizedCents);
 	}//end isWithinBudget()
@@ -170,7 +170,7 @@ class BudgetOverrunGuard {
 		);
 		$alreadyPostedCents = 0;
 		foreach ($glLines as $line) {
-			$alreadyPostedCents += Cents::of(amount: ($line['amount'] ?? 0));
+			$alreadyPostedCents += Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		}
 
 		return ($alreadyPostedCents / 100);
@@ -194,6 +194,6 @@ class BudgetOverrunGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

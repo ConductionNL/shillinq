@@ -95,7 +95,7 @@ final class RunConsolidationActionTest extends TestCase {
 		return new RunConsolidationAction(
 			runs: new ConsolidationRunService(
 				trialBalance: $trialBalance,
-				mapping: new ConsolidationMappingService(container: $container, appConfig: $config, logger: $logger),
+				mapping: new ConsolidationMappingService(objectService: $objectService, appConfig: $config, logger: $logger),
 				objectService: $objectService,
 				appConfig: $config,
 				logger: $logger,

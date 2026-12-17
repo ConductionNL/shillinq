@@ -1177,4 +1177,20 @@ final class VATReturnServiceTest extends TestCase {
 
 		self::assertSame(['id' => 'ret-e', 'statusCode' => 'draft'], $service->findReturn(returnId: 'ret-e'));
 	}//end testFindReturnReadsAnEntityThroughGetObject()
+
+	/**
+	 * deleteReturn() deletes the BtwAangifte with that id in the configured register.
+	 *
+	 * @return void
+	 */
+	public function testDeleteReturnDeletesTheReturnInTheConfiguredRegister(): void {
+		$objectService = $this->createMock(\OCA\OpenRegister\Contract\ObjectServiceInterface::class);
+		$objectService->expects(self::once())->method('setRegister')->with('shillinq')->willReturnSelf();
+		$objectService->expects(self::once())->method('setSchema')->with('BtwAangifte')->willReturnSelf();
+		$objectService->expects(self::once())->method('deleteObject')
+			->with(self::callback(static fn (ObjectDeletion $deletion): bool => $deletion->uuid === 'ret-del'));
+		$service = new VATReturnService(appConfig: $this->appConfig, logger: $this->logger, objectService: $objectService);
+
+		$service->deleteReturn(returnId: 'ret-del');
+	}//end testDeleteReturnDeletesTheReturnInTheConfiguredRegister()
 }//end class

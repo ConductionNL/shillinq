@@ -511,4 +511,27 @@ final class TaxCalculationHelperTest extends TestCase {
 		self::assertSame(150000000, $utilisable);
 
 	}//end testApplyFiftyCentCapLossCapped()
+
+	/**
+	 * The figure-array forms read the same roll-forward as the scalar ones:
+	 * opening 380,000 + originated 95,000 - reversed 42,000 + rate change 8,000
+	 * + OCI 1,000 closes at 442,000, and only the first four reach P&L.
+	 *
+	 * @return void
+	 */
+	public function testMovementFiguresRollForward(): void {
+		$figures = [
+			'openingBalance' => 38000000,
+			'originatedInPeriod' => 9500000,
+			'reversedInPeriod' => -4200000,
+			'rateChangeAdjustment' => 800000,
+			'acquiredViaBusinessCombination' => 0,
+			'translationAdjustment' => 0,
+			'recognisedInOCI' => 100000,
+		];
+
+		self::assertSame(6100000, $this->helper->movementRecognisedInPl(figures: $figures));
+		self::assertSame(44200000, $this->helper->movementClosingBalance(figures: $figures));
+
+	}//end testMovementFiguresRollForward()
 }//end class

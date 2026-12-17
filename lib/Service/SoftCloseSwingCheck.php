@@ -191,8 +191,8 @@ class SoftCloseSwingCheck {
 				continue;
 			}
 
-			$debit = Cents::of(amount: (float)($row['debitMovement'] ?? 0));
-			$credit = Cents::of(amount: (float)($row['creditMovement'] ?? 0));
+			$debit = Cents::fromEuros(amount: (float)($row['debitMovement'] ?? 0));
+			$credit = Cents::fromEuros(amount: (float)($row['creditMovement'] ?? 0));
 			$movements[$number] = (($movements[$number] ?? 0) + $debit - $credit);
 		}
 

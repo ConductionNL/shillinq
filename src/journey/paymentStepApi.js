@@ -24,21 +24,39 @@ export const STEP_OUTCOMES = ['noFee', 'complete', 'blocked', 'unpriced']
  *
  * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
-export function legesStepTarget(subject, step) {
-	if (!subject || typeof subject !== 'object') {
+export function paymentStepTarget(subject, step) {
+	const [register, schema, objectId] = [
+		subject?.register,
+		subject?.schema,
+		subject?.id,
+	].map(asText)
+	if ([register, schema, objectId].includes('')) {
 		return null
 	}
-	const register = String(subject.register || '')
-	const schema = String(subject.schema || '')
-	const objectId = String(subject.id || '')
-	if (register === '' || schema === '' || objectId === '') {
-		return null
-	}
-	const intakeChannel =
-		step && typeof step.intakeChannel === 'string' && step.intakeChannel !== ''
-			? step.intakeChannel
-			: 'portal'
-	return { register, schema, objectId, intakeChannel }
+	return { register, schema, objectId, intakeChannel: channelOf(step) }
+}
+
+/**
+ * A value as text, '' for nothing.
+ *
+ * @param {*} value The value.
+ *
+ * @return {string}
+ */
+function asText(value) {
+	return String(value || '')
+}
+
+/**
+ * The step's intake channel; `portal` when it names none.
+ *
+ * @param {object|null} step The step.
+ *
+ * @return {string}
+ */
+function channelOf(step) {
+	const channel = step?.intakeChannel
+	return typeof channel === 'string' && channel !== '' ? channel : 'portal'
 }
 
 /**
@@ -50,7 +68,7 @@ export function legesStepTarget(subject, step) {
  *
  * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
-export async function evaluateLegesStep(target) {
+export async function evaluatePaymentStep(target) {
 	const { data } = await axios.post(
 		generateUrl('/apps/shillinq/api/journey/payment-step'),
 		target,

@@ -81,7 +81,7 @@
 import { translate as t } from '@nextcloud/l10n'
 import { NcButton, NcLoadingIcon, NcNoteCard } from '@nextcloud/vue'
 import { formatAmount } from '../integrations/leafApi.js'
-import { evaluateLegesStep, legesStepTarget } from './legesStepApi.js'
+import { evaluatePaymentStep, paymentStepTarget } from './paymentStepApi.js'
 
 /**
  * The request states in which the fee counts as paid for this step.
@@ -91,7 +91,7 @@ import { evaluateLegesStep, legesStepTarget } from './legesStepApi.js'
 const PAID_STATES = ['authorized', 'captured']
 
 export default {
-	name: 'ShillinqLegesPaymentStep',
+	name: 'ShillinqJourneyPaymentStep',
 
 	components: { NcButton, NcLoadingIcon, NcNoteCard },
 
@@ -146,7 +146,7 @@ export default {
 		 * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
 		 */
 		async evaluate() {
-			const target = legesStepTarget(this.subject, this.step)
+			const target = paymentStepTarget(this.subject, this.step)
 			if (target === null) {
 				this.error = t(
 					'shillinq',
@@ -157,7 +157,7 @@ export default {
 			this.loading = true
 			this.error = ''
 			try {
-				this.answer = await evaluateLegesStep(target)
+				this.answer = await evaluatePaymentStep(target)
 				this.$emit('outcome', {
 					outcome: this.answer.outcome,
 					requestId: this.answer.requestId || null,

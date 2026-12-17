@@ -103,7 +103,7 @@ class ExpenseReimbursementGuard {
 	 * @return string The non-empty register slug.
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**

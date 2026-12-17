@@ -27,7 +27,7 @@ use OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
@@ -41,6 +41,8 @@ use RuntimeException;
  * @uses \OCA\Shillinq\Util\ObjectRows
  */
 final class IntercompanyTransactionGuardGapsTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * The object service double.
@@ -57,11 +59,11 @@ final class IntercompanyTransactionGuardGapsTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	/**
-	 * The DI container double handing out the object service.
+	 * The object service double the guard is built over.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Every findAll() call as [schema, params].
@@ -85,10 +87,7 @@ final class IntercompanyTransactionGuardGapsTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
-		$this->container = $this->createMock(ContainerInterface::class);
-		$this->container->method('get')
-			->with('OCA\\OpenRegister\\Service\\ObjectService')
-			->willReturn($this->objects);
+		$this->objectService = $this->objects;
 	}//end setUp()
 
 	/**
@@ -104,7 +103,7 @@ final class IntercompanyTransactionGuardGapsTest extends TestCase {
 			static fn (string $app, string $key, string $default = ''): string => $key === 'register' ? $register : $default
 		);
 
-		return new IntercompanyTransactionGuard(container: $this->container, appConfig: $config, logger: $this->logger);
+		return new IntercompanyTransactionGuard(objectService: $this->objectService, appConfig: $config, logger: $this->logger);
 	}//end guard()
 
 	/**
@@ -147,7 +146,7 @@ final class IntercompanyTransactionGuardGapsTest extends TestCase {
 	 * @return void
 	 */
 	public function testPostWithoutObjectOrIdIsRefusedWithoutLookup(): void {
-		$this->container->expects($this->never())->method('get');
+		$this->forbidObjectServiceCalls($this->objectService);
 
 		self::assertFalse($this->guard()->canPost(transactionId: ''));
 	}//end testPostWithoutObjectOrIdIsRefusedWithoutLookup()

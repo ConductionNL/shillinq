@@ -128,8 +128,8 @@ class VpbBerekeningGuard {
 		$tarief2 = (float)($rate['tarief2'] ?? 0);
 		$grens = (float)($rate['taxableAmountThreshold'] ?? 0);
 
-		$taxableCents = Cents::of(amount: $taxable);
-		$grensCents = Cents::of(amount: $grens);
+		$taxableCents = Cents::fromEuros(amount: $taxable);
+		$grensCents = Cents::fromEuros(amount: $grens);
 
 		$schijf1Cents = min($taxableCents, $grensCents);
 		$schijf2Cents = max(0, ($taxableCents - $grensCents));
@@ -222,6 +222,6 @@ class VpbBerekeningGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

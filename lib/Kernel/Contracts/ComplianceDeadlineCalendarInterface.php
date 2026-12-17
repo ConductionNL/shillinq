@@ -37,7 +37,7 @@ use DateTimeInterface;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface ComplianceDeadlineCalendarServiceInterface {
+interface ComplianceDeadlineCalendarInterface {
 
 	/**
 	 * Deadline category: BTW / ICP / VPB filing deadlines (REQ-CDC-002).

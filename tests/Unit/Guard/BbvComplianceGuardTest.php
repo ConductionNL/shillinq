@@ -26,7 +26,8 @@ use OCA\Shillinq\Guard\BbvComplianceGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -37,13 +38,15 @@ use Psr\Log\LoggerInterface;
  * REQ-BBV-005 (MVA-activering), plus non-BBV bypass and fail-closed behaviour.
  */
 class BbvComplianceGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock IAppConfig.
@@ -74,7 +77,7 @@ class BbvComplianceGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
@@ -82,7 +85,7 @@ class BbvComplianceGuardTest extends TestCase {
 		$this->appConfig->method('getValueInt')->willReturn(5000000);
 
 		$this->guard = new BbvComplianceGuard(
-			container: $this->container,
+			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
@@ -156,7 +159,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testExploitatieLineWithoutTaakveldIsRejected(): void {
 		$account = ['accountNumber' => '4310', 'administrationId' => 'gem-1', 'bbvClassificatie' => 'exploitatie'];
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: $account));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: $account));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -177,7 +180,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testExploitatieLineWithClassificationIsPermitted(): void {
 		$account = ['accountNumber' => '4310', 'administrationId' => 'gem-1', 'bbvClassificatie' => 'exploitatie'];
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: $account));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: $account));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -199,7 +202,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonBbvLineBypassesClassification(): void {
-		$this->container->expects($this->never())->method('get');
+		$this->forbidObjectServiceCalls($this->objectService);
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -223,7 +226,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testReserveMutationOffTaakveld010IsRejected(): void {
 		$account = ['accountNumber' => '2310', 'administrationId' => 'gem-1', 'bbvClassificatie' => 'reserve'];
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: $account));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: $account));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -245,7 +248,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testReserveMutationOnTaakveld010IsPermitted(): void {
 		$account = ['accountNumber' => '2310', 'administrationId' => 'gem-1', 'bbvClassificatie' => 'reserve'];
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: $account));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: $account));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -272,7 +275,7 @@ class BbvComplianceGuardTest extends TestCase {
 			'bbvClassificatie' => 'voorziening',
 			'taskField' => '2.1',
 		];
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: $account));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: $account));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -299,7 +302,7 @@ class BbvComplianceGuardTest extends TestCase {
 			'bbvClassificatie' => 'voorziening',
 			'taskField' => '2.1',
 		];
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: $account));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: $account));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -320,7 +323,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testLineWithUnresolvableAccountIsFailClosed(): void {
-		$this->container->method('get')->willReturn($this->buildAccountStub(account: null));
+		$this->delegateObjectService($this->objectService, $this->buildAccountStub(account: null));
 
 		$result = $this->guard->requireLineClassification(
 			[
@@ -348,7 +351,7 @@ class BbvComplianceGuardTest extends TestCase {
 			['meerjarenHorizon' => 0, 'revenueCents' => 100, 'expensesCents' => 90, 'movementReservesCents' => 0],
 			['meerjarenHorizon' => 1, 'revenueCents' => 100, 'expensesCents' => 100, 'movementReservesCents' => 5],
 		];
-		$this->container->method('get')->willReturn($this->buildBudgetStub(rows: $rows));
+		$this->delegateObjectService($this->objectService, $this->buildBudgetStub(rows: $rows));
 
 		$result = $this->guard->requireMeerjarenramingSluitend(
 			[
@@ -372,7 +375,7 @@ class BbvComplianceGuardTest extends TestCase {
 			['meerjarenHorizon' => 0, 'revenueCents' => 100, 'expensesCents' => 90, 'movementReservesCents' => 0],
 			['meerjarenHorizon' => 2, 'revenueCents' => 100, 'expensesCents' => 220, 'movementReservesCents' => 0],
 		];
-		$this->container->method('get')->willReturn($this->buildBudgetStub(rows: $rows));
+		$this->delegateObjectService($this->objectService, $this->buildBudgetStub(rows: $rows));
 
 		$result = $this->guard->requireMeerjarenramingSluitend(
 			[
@@ -393,7 +396,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 */
 	public function testRaadsbesluitOverridePermitsPublish(): void {
 		// Override short-circuits before any budget lookup.
-		$this->container->expects($this->never())->method('get');
+		$this->forbidObjectServiceCalls($this->objectService);
 
 		$result = $this->guard->requireMeerjarenramingSluitend(
 			[
@@ -415,7 +418,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testMeerjarenramingLookupFailureIsFailClosed(): void {
-		$this->container->method('get')->willThrowException(new \RuntimeException('DB error'));
+		$this->objectService->method('setRegister')->willThrowException(new \RuntimeException('DB error'));
 
 		$result = $this->guard->requireMeerjarenramingSluitend(
 			[
@@ -585,7 +588,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testHistoricPostingIsExemptFromClassification(): void {
-		$container = $this->createMock(originalClassName: ContainerInterface::class);
+		$objectService = $this->createMock(originalClassName: ObjectServiceInterface::class);
 		$appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$logger = $this->createMock(originalClassName: LoggerInterface::class);
 
@@ -604,7 +607,7 @@ class BbvComplianceGuardTest extends TestCase {
 		$appConfig->method('getValueInt')->willReturn(5000000);
 
 		$guard = new BbvComplianceGuard(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: $logger,
 		);
@@ -650,8 +653,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testParagrafenCompletenessRejectsMissingTypes(): void {
-		$this->container->method('get')
-			->willReturn($this->buildParagraphStub(rows: [
+		$this->delegateObjectService($this->objectService, $this->buildParagraphStub(rows: [
 				['type' => 'lokale-heffingen'],
 				['type' => 'weerstandsvermogen'],
 			]));
@@ -674,8 +676,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testParagrafenCompletenessPermitsWhenAllSeven(): void {
-		$this->container->method('get')
-			->willReturn($this->buildParagraphStub(rows: [
+		$this->delegateObjectService($this->objectService, $this->buildParagraphStub(rows: [
 				['type' => 'lokale-heffingen'],
 				['type' => 'weerstandsvermogen'],
 				['type' => 'onderhoud-kapitaalgoederen'],
@@ -913,7 +914,7 @@ class BbvComplianceGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testNonBbvTenantPassesMeerjarenramingAndMvaChecks(): void {
-		$this->container->expects(self::never())->method('get');
+		$this->forbidObjectServiceCalls($this->objectService);
 
 		self::assertTrue(
 			$this->guard->requireMeerjarenramingSluitend(

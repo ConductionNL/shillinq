@@ -110,7 +110,7 @@ final class CycleCountLines {
 			return ($value * 100);
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromEuros(amount: $value);
 	}//end cents()
 
 	/**

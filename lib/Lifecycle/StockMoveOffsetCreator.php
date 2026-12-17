@@ -49,9 +49,9 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -66,12 +66,12 @@ class StockMoveOffsetCreator {
 	/**
 	 * Construct the service.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -130,7 +130,7 @@ class StockMoveOffsetCreator {
 		}
 
 		$offset        = self::offsetMove(original: $original, originalId: $originalId, administrationId: $administrationId);
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$objectService->saveObject(
 			object: $offset,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'StockMove'))
@@ -200,7 +200,7 @@ class StockMoveOffsetCreator {
 	 */
 	private function offsetAlreadyExists(string $originalId, string $administrationId): bool {
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$objectService = $this->objectService;
 			$rows = $objectService
 				->setRegister($this->register())
 				->setSchema('StockMove')
@@ -213,7 +213,7 @@ class StockMoveOffsetCreator {
 					]
 				);
 
-			return is_array($rows) === true && count($rows) > 0;
+			return count($rows) > 0;
 		} catch (\Throwable $e) {
 			// On query failure assume no offset; the upstream save attempt will
 			// surface a duplicate-key error through the unique index instead.
@@ -232,6 +232,6 @@ class StockMoveOffsetCreator {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class
