@@ -203,7 +203,10 @@ test.describe('inventory valuation: pages and lifecycle', () => {
 		await expect(page.getByTestId('cn-lifecycle-actions-error')).toHaveCount(0)
 		await page.reload()
 		await expect(
-			page.locator('main').getByText(/^(active|adjusted|obsolete)$/).first(),
+			page
+				.locator('main')
+				.getByText(/^(active|adjusted|obsolete)$/)
+				.first(),
 		).toHaveText('adjusted', { timeout: 30_000 })
 		expect((await stored(id)).status).toBe('adjusted')
 
@@ -211,10 +214,11 @@ test.describe('inventory valuation: pages and lifecycle', () => {
 			`${OBJECTS}/InventoryValuation/${id}/audit-trails`,
 		)
 		expect(audit.ok(), 'the audit trail answers').toBe(true)
-		const trail = ((await audit.json()) as { results: Array<Record<string, unknown>> })
-			.results
-		const change = trail.find(
-			(entry) => JSON.stringify(entry.changed ?? '').includes('adjusted'),
+		const trail = (
+			(await audit.json()) as { results: Array<Record<string, unknown>> }
+		).results
+		const change = trail.find((entry) =>
+			JSON.stringify(entry.changed ?? '').includes('adjusted'),
 		)
 		expect(change, 'the audit trail records the move to adjusted').toBeTruthy()
 		expect(change?.user).toBe(process.env.NC_ADMIN_USER ?? 'admin')
@@ -229,7 +233,10 @@ test.describe('inventory valuation: pages and lifecycle', () => {
 		})
 		await page.reload()
 		await expect(
-			page.locator('main').getByText(/^(active|adjusted|obsolete)$/).first(),
+			page
+				.locator('main')
+				.getByText(/^(active|adjusted|obsolete)$/)
+				.first(),
 		).toHaveText('active', { timeout: 30_000 })
 		expect((await stored(id)).status).toBe('active')
 	})

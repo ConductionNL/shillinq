@@ -131,7 +131,10 @@ test.describe('reorder rules: the create form', () => {
 				r.request().method() === 'POST'
 				&& r.url().includes('/InventoryReorderRule'),
 		)
-		await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Create' })
+			.click()
 		expect((await saved).status()).toBeLessThan(300)
 
 		const [rule] = await rulesFor(stockId)
@@ -161,7 +164,10 @@ test.describe('reorder rules: the create form', () => {
 				r.request().method() === 'POST'
 				&& r.url().includes('/InventoryReorderRule'),
 		)
-		await page.getByRole('dialog').getByRole('button', { name: 'Create' }).click()
+		await page
+			.getByRole('dialog')
+			.getByRole('button', { name: 'Create' })
+			.click()
 		expect((await saved).status()).toBe(422)
 		await expect(page.getByRole('dialog')).toContainText(
 			/reorderPoint must be greater than or equal to minimumLevel/i,
