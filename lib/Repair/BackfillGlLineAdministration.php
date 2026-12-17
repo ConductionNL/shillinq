@@ -27,7 +27,7 @@
  * Not "the batch reported success". This step RE-READS every `GLLine` row from
  * the store after writing, and counts — as a total, not a sample — how many
  * still carry no scope. Only a count of exactly zero writes
- * {@see GlLineAdministrationBackfillMigratorInterface::GATE_CONFIG_KEY}. The gate is a
+ * {@see GlLineAdministrationBackfillInterface::GATE_CONFIG_KEY}. The gate is a
  * measurement of the store, taken after the fact; the migrator's own return
  * value is a report, not proof.
  *
@@ -64,7 +64,7 @@ use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Kernel\Contracts\GlLineAdministrationBackfillMigratorInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineAdministrationBackfillInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
 use OCA\Shillinq\Kernel\Support\ReadsSourceRowsInBatches;
 use OCA\Shillinq\Repair\Support\RunsUnderSystemIdentity;
@@ -87,7 +87,7 @@ class BackfillGlLineAdministration implements IRepairStep {
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface $registerLocation Where the register lives (slug + OpenRegister availability).
-	 * @param GlLineAdministrationBackfillMigratorInterface $migrator The pure migration core.
+	 * @param GlLineAdministrationBackfillInterface $migrator The pure migration core.
 	 * @param IAppConfig $appConfig App config — holds the completeness gate.
 	 * @param LoggerInterface $logger The logger interface.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
@@ -96,7 +96,7 @@ class BackfillGlLineAdministration implements IRepairStep {
 	 */
 	public function __construct(
 		private readonly RegisterLocationInterface $registerLocation,
-		private readonly GlLineAdministrationBackfillMigratorInterface $migrator,
+		private readonly GlLineAdministrationBackfillInterface $migrator,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly ObjectServiceInterface $objectService,
@@ -158,8 +158,8 @@ class BackfillGlLineAdministration implements IRepairStep {
 		try {
 			$registerSlug = $this->registerLocation->getRegisterSlug();
 
-			$lines = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineAdministrationBackfillMigratorInterface::SCHEMA_GL_LINE);
-			$transactions = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineAdministrationBackfillMigratorInterface::SCHEMA_GL_TRANSACTION);
+			$lines = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineAdministrationBackfillInterface::SCHEMA_GL_LINE);
+			$transactions = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineAdministrationBackfillInterface::SCHEMA_GL_TRANSACTION);
 
 			try {
 				$report = $this->migrator->backfillBatch(glLines: $lines, glTransactions: $transactions);
@@ -216,7 +216,7 @@ class BackfillGlLineAdministration implements IRepairStep {
 	 * @return void
 	 */
 	private function proveAndOpenGate(string $registerSlug, IOutput $output): void {
-		$reread = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineAdministrationBackfillMigratorInterface::SCHEMA_GL_LINE);
+		$reread = $this->readPayloads(registerSlug: $registerSlug, schema: GlLineAdministrationBackfillInterface::SCHEMA_GL_LINE);
 		$missing = $this->migrator->countMissingAdministrationId(glLines: $reread);
 
 		if ($missing > 0) {
@@ -231,12 +231,12 @@ class BackfillGlLineAdministration implements IRepairStep {
 
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
-			GlLineAdministrationBackfillMigratorInterface::GATE_CONFIG_KEY,
-			GlLineAdministrationBackfillMigratorInterface::GATE_CONTRACT_VERSION
+			GlLineAdministrationBackfillInterface::GATE_CONFIG_KEY,
+			GlLineAdministrationBackfillInterface::GATE_CONTRACT_VERSION
 		);
 
 		$output->info(
-			'Shillinq: GLLine administration scope gate OPEN (' . GlLineAdministrationBackfillMigratorInterface::GATE_CONTRACT_VERSION
+			'Shillinq: GLLine administration scope gate OPEN (' . GlLineAdministrationBackfillInterface::GATE_CONTRACT_VERSION
 			. ') — re-read ' . count($reread) . ' line(s), 0 missing administrationId. '
 			. 'SpendAnalytics category / cost-centre / period views are now administration-scoped.'
 		);
@@ -274,7 +274,7 @@ class BackfillGlLineAdministration implements IRepairStep {
 					options: new ObjectSaveOptions(
 						target: new ObjectFindTarget(
 								register: $registerSlug,
-								schema: GlLineAdministrationBackfillMigratorInterface::SCHEMA_GL_LINE
+								schema: GlLineAdministrationBackfillInterface::SCHEMA_GL_LINE
 							),
 						uuid: $objectId
 					),
@@ -323,7 +323,7 @@ class BackfillGlLineAdministration implements IRepairStep {
 	private function closeGate(): void {
 		$this->appConfig->setValueString(
 			AppIdentity::APP_ID,
-			GlLineAdministrationBackfillMigratorInterface::GATE_CONFIG_KEY,
+			GlLineAdministrationBackfillInterface::GATE_CONFIG_KEY,
 			''
 		);
 	}//end closeGate()

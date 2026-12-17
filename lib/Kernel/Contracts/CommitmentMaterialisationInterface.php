@@ -37,7 +37,7 @@ use OCA\Shillinq\Kernel\Exception\InsufficientCommitmentBudgetException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface CommitmentMaterialisationServiceInterface {
+interface CommitmentMaterialisationInterface {
 
 	/**
 	 * Materialise a Commitment from an activated Contract (REQ-VPL-010,

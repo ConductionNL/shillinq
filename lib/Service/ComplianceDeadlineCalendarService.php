@@ -79,7 +79,7 @@ use DateTime;
 use DateTimeInterface;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Kernel\Contracts\ComplianceDeadlineCalendarServiceInterface;
+use OCA\Shillinq\Kernel\Contracts\ComplianceDeadlineCalendarInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use OCP\IConfig;
@@ -110,7 +110,7 @@ use Throwable;
  * domain's regulatory surface; splitting is out of scope for a mechanical
  * phpcs/phpmd cleanup. Deferred to a follow-up.
  */
-class ComplianceDeadlineCalendarService implements ComplianceDeadlineCalendarServiceInterface {
+class ComplianceDeadlineCalendarService implements ComplianceDeadlineCalendarInterface {
 
 	/**
 	 * The dedicated app-calendar URI looked up on the user's principal.
