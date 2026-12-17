@@ -318,6 +318,7 @@ class SlotService implements SlotServiceInterface {
 					config: ['filters' => $filters, 'limit' => 500],
 					// Availability must follow every rule of the resource, not only those the caller may read.
 					_rbac: false,
+					_multitenancy: false,
 				);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -612,6 +613,7 @@ class SlotService implements SlotServiceInterface {
 					],
 					// Availability must see every appointment on the resource, not only those the caller may read.
 					_rbac: false,
+					_multitenancy: false,
 				);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -706,6 +708,7 @@ class SlotService implements SlotServiceInterface {
 						'limit' => 1,
 					],
 					_rbac: false,
+					_multitenancy: false,
 				);
 			foreach ($records as $candidate) {
 				return $this->toArray(object: $candidate);

@@ -108,8 +108,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			return ['valid' => false, 'error' => 'Invalid or missing API key'];
 		}
 
-		$record = $this->findActiveKeyByBusinessId(businessId: $businessId);
-		if ($record === null) {
+		$records = $this->honourableKeysByBusinessId(businessId: $businessId);
+		if ($records === []) {
 			$this->logger->info(
 				'Shillinq widget auth: no active key for business',
 				['businessId' => $businessId]
@@ -117,11 +117,15 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			return ['valid' => false, 'error' => 'Invalid or missing API key'];
 		}
 
-		if ($this->keyAccepts(record: $record, businessId: $businessId, apiKey: $apiKey) === false) {
-			return ['valid' => false, 'error' => 'Invalid or missing API key'];
+		// During a rotation grace period the predecessor (rotating) and the new (active)
+		// record both hold a valid key, so the bearer is tried against each of them.
+		foreach ($records as $record) {
+			if ($this->keyAccepts(record: $record, businessId: $businessId, apiKey: $apiKey) === true) {
+				return ['valid' => true, 'key' => $record];
+			}
 		}
 
-		return ['valid' => true, 'key' => $record];
+		return ['valid' => false, 'error' => 'Invalid or missing API key'];
 	}//end validateApiKey()
 
 	/**
@@ -461,7 +465,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			$records = $this->widgetObjectService()
 				?->setRegister($this->settings->getRegisterSlug())
 				->setSchema('WidgetAccessKey')
-				->findAll(config: ['filters' => ['businessId' => $businessId], 'limit' => 25], _rbac: false);
+				->findAll(config: ['filters' => ['businessId' => $businessId], 'limit' => 25], _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq widget auth: lookup failed', ['exception' => $e->getMessage()]);
 			return [];
@@ -497,6 +501,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 					],
 					// Read by the booking listener, which may run without a session user; only the owner leaves here.
 					_rbac: false,
+					_multitenancy: false,
 				);
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq widget auth: key owner lookup failed', ['exception' => $e->getMessage()]);
@@ -523,13 +528,25 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @return array<string,mixed>|null
 	 */
 	public function findActiveKeyByBusinessId(string $businessId): ?array {
+		return ($this->honourableKeysByBusinessId(businessId: $businessId)[0] ?? null);
+
+	}//end findActiveKeyByBusinessId()
+
+	/**
+	 * Every WidgetAccessKey record of a business whose status is active or rotating.
+	 *
+	 * @param string $businessId Partner business id.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function honourableKeysByBusinessId(string $businessId): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
-			return null;
+			return [];
 		}
 
 		$objectService = $this->widgetObjectService();
 		if ($objectService === null) {
-			return null;
+			return [];
 		}
 
 		try {
@@ -544,9 +561,10 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 					],
 					// Callers are the key-authenticated public widget or an admin-setting endpoint; WidgetAccessKey itself is admin-only.
 					_rbac: false,
+					_multitenancy: false,
 				);
 
-			return $this->firstHonourableKey(records: $records);
+			return $this->honourableKeys(records: $records);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Shillinq widget auth: lookup failed',
@@ -554,8 +572,9 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			);
 		}//end try
 
-		return null;
-	}//end findActiveKeyByBusinessId()
+		return [];
+
+	}//end honourableKeysByBusinessId()
 
 	/**
 	 * OpenRegister's ObjectService, or null (logged) when it cannot be resolved.
@@ -573,6 +592,27 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 			return null;
 		}
 	}//end widgetObjectService()
+
+	/**
+	 * The keys whose status is active or rotating.
+	 *
+	 * @param iterable<mixed> $records WidgetAccessKey records of one business.
+	 *
+	 * @return list<array<string,mixed>>
+	 */
+	private function honourableKeys(iterable $records): array {
+		$keys = [];
+		foreach ($records as $candidate) {
+			$row = $this->toArray(object: $candidate);
+			$status = (string)($row['status'] ?? '');
+			if ($status === 'active' || $status === 'rotating') {
+				$keys[] = $row;
+			}
+		}
+
+		return $keys;
+
+	}//end honourableKeys()
 
 	/**
 	 * The first key whose status is active or rotating.
@@ -617,6 +657,7 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 						'limit' => 1,
 					],
 					_rbac: false,
+					_multitenancy: false,
 				);
 			foreach ($records as $candidate) {
 				return $this->toArray(object: $candidate);
