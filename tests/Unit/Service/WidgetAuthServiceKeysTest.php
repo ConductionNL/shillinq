@@ -567,6 +567,37 @@ final class WidgetAuthServiceKeysTest extends TestCase {
 	}//end testRevokePersistsAndAudits()
 
 	/**
+	 * revokeApiKey() answers that no key exists, and logs, when the key lookup itself fails.
+	 *
+	 * @return void
+	 */
+	public function testRevokeLogsAFailingKeyLookup(): void {
+		$this->appManager->method('isInstalled')->with('openregister')->willReturn(true);
+		$failing = new class () {
+			public function setRegister(string $register): static {
+				return $this;
+			}
+
+			public function setSchema(string $schema): static {
+				return $this;
+			}
+
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
+				throw new \RuntimeException('store down');
+			}
+		};
+		$this->container->method('get')->with('OCA\\OpenRegister\\Service\\ObjectService')->willReturn($failing);
+		$this->logger->expects(self::once())->method('error')
+			->with('Shillinq widget auth: lookup failed', ['exception' => 'store down']);
+
+		self::assertSame(
+			['success' => false, 'message' => 'No WidgetAccessKey found for businessId.'],
+			$this->service->revokeApiKey(businessId: 'salon-1', actor: 'admin')
+		);
+
+	}//end testRevokeLogsAFailingKeyLookup()
+
+	/**
 	 * revokeApiKey() ends every live record of a business: after a rotation the old key is rotating and the new one active.
 	 *
 	 * @return void

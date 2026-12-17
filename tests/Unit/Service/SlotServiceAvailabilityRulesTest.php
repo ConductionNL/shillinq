@@ -126,7 +126,7 @@ final class SlotServiceAvailabilityRulesTest extends TestCase {
 			 *
 			 * @return array<int,array<string,mixed>>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				if ($this->schema === $this->fails) {
 					throw new RuntimeException('read failed');
 				}
@@ -354,7 +354,7 @@ final class SlotServiceAvailabilityRulesTest extends TestCase {
 			 *
 			 * @return array<int,mixed>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				return $this->rows[$this->schema] ?? [];
 			}
 		};

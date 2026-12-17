@@ -263,7 +263,7 @@ class WidgetAuthServiceTest extends TestCase {
 			 *
 			 * @return array<int,array<string,mixed>>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->rbacFlags[] = $_rbac;
 				return [['businessId' => 'salon-001', 'status' => 'active']];
 			}//end findAll()
@@ -325,7 +325,7 @@ class WidgetAuthServiceTest extends TestCase {
 			 *
 			 * @return array<int,array<string,mixed>>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				if ($this->register !== 'finance') {
 					return [];
 				}
@@ -393,7 +393,7 @@ class WidgetAuthServiceTest extends TestCase {
 			 *
 			 * @return array<int,array<string,mixed>>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				return [['id' => 'key-uuid-1', 'businessId' => 'salon-001', 'status' => 'active', 'administrationId' => 'adm-1']];
 			}//end findAll()
 
@@ -453,7 +453,7 @@ class WidgetAuthServiceTest extends TestCase {
 				return $this;
 			}
 
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				return [['id' => 'key-uuid-1', 'businessId' => 'salon-001', 'status' => 'active']];
 			}
 
@@ -485,7 +485,7 @@ class WidgetAuthServiceTest extends TestCase {
 				return $this;
 			}
 
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				throw new \RuntimeException('db gone');
 			}
 		};

@@ -180,7 +180,7 @@ class WidgetService implements WidgetServiceInterface {
 						'limit' => 200,
 					],
 					// The public widget has no Nextcloud session; its API key is the authentication.
-					_rbac: false,
+					_rbac: false, _multitenancy: false,
 				);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -640,7 +640,7 @@ class WidgetService implements WidgetServiceInterface {
 						'filters' => ['serviceId' => $serviceId],
 						'limit' => 1,
 					],
-					_rbac: false,
+					_rbac: false, _multitenancy: false,
 				);
 		} catch (\Throwable $e) {
 			$this->logger->error(
