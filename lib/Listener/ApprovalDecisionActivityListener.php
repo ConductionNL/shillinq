@@ -111,29 +111,7 @@ class ApprovalDecisionActivityListener implements IEventListener {
 		}
 
 		try {
-			$sequence   = $event->getSequence();
-			$objectType = (self::CHAINS[self::text(value: $sequence->getChainKey())] ?? '');
-			$objectId   = self::text(value: $sequence->getAnchorObjectUuid());
-			if ($objectType === '' || $objectId === '') {
-				return;
-			}
-
-			if ($approved === true) {
-				$this->emitter->emitApprovalApproved(
-					objectType: $objectType,
-					objectId: $objectId,
-					actorUid: self::text(value: $event->getDecider())
-				);
-				return;
-			}
-
-			$task = $event->getTask();
-			$this->emitter->emitApprovalRejected(
-				objectType: $objectType,
-				objectId: $objectId,
-				actorUid: self::text(value: $task->getCompletedBy()),
-				reason: self::text(value: $task->getComment())
-			);
+			$this->publish(event: $event, approved: $approved);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'ApprovalDecisionActivityListener: the approval decision was not published to Activity; the decision itself stands',
@@ -141,6 +119,72 @@ class ApprovalDecisionActivityListener implements IEventListener {
 			);
 		}//end try
 	}//end handle()
+
+	/**
+	 * Emit the Activity row of a decision on one of shillinq's chains.
+	 *
+	 * @param Event $event    The dispatched event.
+	 * @param bool  $approved Whether the chain closed approved.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
+	 */
+	private function publish(Event $event, bool $approved): void {
+		$sequence   = $event->getSequence();
+		$objectType = (self::CHAINS[self::text(value: $sequence->getChainKey())] ?? '');
+		$objectId   = self::text(value: $sequence->getAnchorObjectUuid());
+		if ($objectType === '' || $objectId === '') {
+			return;
+		}
+
+		if ($approved === true) {
+			$this->publishApproved(event: $event, objectType: $objectType, objectId: $objectId);
+			return;
+		}
+
+		$this->publishRejected(event: $event, objectType: $objectType, objectId: $objectId);
+	}//end publish()
+
+	/**
+	 * Emit the Activity row of a rejected chain.
+	 *
+	 * @param Event  $event      The dispatched event.
+	 * @param string $objectType The kind of object the chain belongs to.
+	 * @param string $objectId   The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
+	 */
+	private function publishRejected(Event $event, string $objectType, string $objectId): void {
+		$task = $event->getTask();
+		$this->emitter->emitApprovalRejected(
+			objectType: $objectType,
+			objectId: $objectId,
+			actorUid: self::text(value: $task->getCompletedBy()),
+			reason: self::text(value: $task->getComment())
+		);
+	}//end publishRejected()
+
+	/**
+	 * Emit the Activity row of an approved chain.
+	 *
+	 * @param Event  $event      The dispatched event.
+	 * @param string $objectType The kind of object the chain belongs to.
+	 * @param string $objectId   The object's uuid.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
+	 */
+	private function publishApproved(Event $event, string $objectType, string $objectId): void {
+		$this->emitter->emitApprovalApproved(
+			objectType: $objectType,
+			objectId: $objectId,
+			actorUid: self::text(value: $event->getDecider())
+		);
+	}//end publishApproved()
 
 	/**
 	 * A trimmed string of a scalar, '' otherwise.
