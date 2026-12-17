@@ -28,6 +28,7 @@ use OCA\Shillinq\Standards\Checks\NationalReportingTailChecks;
 use OCA\Shillinq\Standards\Checks\RemainingVatChecks;
 use OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
+use OCA\Shillinq\Standards\Checks\VatInvoiceReadings;
 use OCA\Shillinq\Standards\RuleCatalogue;
 use OCA\Shillinq\Tests\Unit\Repair\Support\FunctionShadow;
 use PHPUnit\Framework\TestCase;
@@ -45,6 +46,7 @@ use ReflectionProperty;
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
  * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
+ * @covers \OCA\Shillinq\Standards\Checks\VatInvoiceReadings
  * @covers \OCA\Shillinq\Standards\RuleCatalogue
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
@@ -111,7 +113,7 @@ final class StandardsGuardTailTest extends TestCase {
 	 */
 	public function testMissingVatFieldsFail(): void {
 		self::assertFalse(self::check(RemainingVatChecks::class, 'icaTaxPointOk', ['supplyDate' => '2026-03-01']));
-		self::assertFalse(self::check(VatChecks::class, 'differentMemberState', ['buyerVatId' => '--', 'sellerVatId' => 'NL123']));
+		self::assertFalse(self::check(VatInvoiceReadings::class, 'differentMemberState', ['buyerVatId' => '--', 'sellerVatId' => 'NL123']));
 
 	}//end testMissingVatFieldsFail()
 

@@ -60,6 +60,7 @@ use PHPUnit\Framework\TestCase;
 #[UsesClass(\OCA\Shillinq\Standards\Checks\SustainabilityChecks::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatChecks::class)]
+#[UsesClass(\OCA\Shillinq\Standards\Checks\VatInvoiceReadings::class)]
 #[UsesClass(\OCA\Shillinq\Standards\Checks\VatReturnChecks::class)]
 final class CbcrGirChecksTest extends TestCase {
 	/**
