@@ -66,6 +66,7 @@
         (CheckFields, TailCheckValues, VatBreakdown, SaftFileGroups, StatementFields,
         NationalReportingConditions, FinancialStatementsConditions,
         IfrsUsGaapConditions, IfrsInstrumentLeaseConditions, UsGaapRules,
+        PublicSectorRows, IpsasConditions, GasbConditions,
         GlTransactionLines, InvoiceParts, BudgetMonthFields,
         LedgerGroupEntryKey) are pure functions of their arguments on the same
         testable claim as (f): final, NO constructor, NO properties, NO
@@ -154,6 +155,9 @@
                 OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions,
                 OCA\Shillinq\Standards\Checks\UsGaapRules,
                 OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions,
+                OCA\Shillinq\Standards\Checks\PublicSectorRows,
+                OCA\Shillinq\Standards\Checks\IpsasConditions,
+                OCA\Shillinq\Standards\Checks\GasbConditions,
                 OCA\Shillinq\Standards\Checks\GlTransactionLines,
                 OCA\Shillinq\Standards\Checks\InvoiceParts,
                 OCA\Shillinq\Service\BudgetMonthFields,
