@@ -29,9 +29,9 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Guard;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -50,12 +50,12 @@ class JournalVoidGuard {
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
-	 * @param ContainerInterface $container DI container — OR's ObjectService is fetched lazily.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for dynamic register slug resolution.
 	 * @param LoggerInterface $logger Nextcloud logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -137,7 +137,7 @@ class JournalVoidGuard {
 	 * @return bool
 	 */
 	private function hasReversal(string $glTransactionId): bool {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$reversals = $objectService
 			->setRegister($this->getRegisterSlug())
 			->setSchema('GLTransaction')

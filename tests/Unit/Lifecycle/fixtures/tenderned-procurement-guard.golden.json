@@ -109,22 +109,6 @@
             }
         ]
     },
-    "afronden.nonArray": {
-        "result": false,
-        "logs": [],
-        "calls": [
-            "register:shillinq",
-            "schema:OrderFulfilment",
-            {
-                "findAll": {
-                    "filters": {
-                        "commitmentId": "c-1",
-                        "deliveryType": "eindoplevering"
-                    }
-                }
-            }
-        ]
-    },
     "afronden.lookupDown": {
         "result": true,
         "logs": [

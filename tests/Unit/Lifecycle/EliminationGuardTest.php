@@ -26,7 +26,8 @@ use OCA\Shillinq\Lifecycle\EliminationGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -41,13 +42,15 @@ use Psr\Log\LoggerInterface;
  * - Fail-closed on exception → denies.
  */
 final class EliminationGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Mock DI container.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock app config.
@@ -78,14 +81,14 @@ final class EliminationGuardTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 
-		$this->container = $this->createMock(originalClassName: ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
 		$this->appConfig = $this->createMock(originalClassName: IAppConfig::class);
 		$this->logger = $this->createMock(originalClassName: LoggerInterface::class);
 
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->guard = new EliminationGuard(
-			container: $this->container,
+			objectService: $this->objectService,
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
@@ -169,7 +172,7 @@ final class EliminationGuardTest extends TestCase {
 	 */
 	public function testPermitsWhenReportDraft(): void {
 		$objectService = $this->buildObjectServiceStub(findAllReturn: [['id' => 'cr-1', 'status' => 'draft']]);
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		$result = $this->guard->canChangeEliminationStatus(
 			'ict-1',
@@ -185,7 +188,7 @@ final class EliminationGuardTest extends TestCase {
 	 */
 	public function testDeniesWhenReportFinal(): void {
 		$objectService = $this->buildObjectServiceStub(findAllReturn: [['id' => 'cr-1', 'status' => 'final']]);
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		$result = $this->guard->canChangeEliminationStatus(
 			'ict-1',
@@ -201,7 +204,7 @@ final class EliminationGuardTest extends TestCase {
 	 */
 	public function testDeniesWhenReportPublished(): void {
 		$objectService = $this->buildObjectServiceStub(findAllReturn: [['id' => 'cr-1', 'status' => 'published']]);
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		$result = $this->guard->canChangeEliminationStatus(
 			'ict-1',
@@ -217,7 +220,7 @@ final class EliminationGuardTest extends TestCase {
 	 */
 	public function testPermitsWhenReportNotFound(): void {
 		$objectService = $this->buildObjectServiceStub(findAllReturn: []);
-		$this->container->method('get')->willReturn($objectService);
+		$this->delegateObjectService($this->objectService, $objectService);
 
 		$result = $this->guard->canChangeEliminationStatus(
 			'ict-1',
@@ -232,7 +235,7 @@ final class EliminationGuardTest extends TestCase {
 	 * @return void
 	 */
 	public function testFailsClosedOnException(): void {
-		$this->container->method('get')->willThrowException(new \RuntimeException('OR unavailable'));
+		$this->objectService->method('setRegister')->willThrowException(new \RuntimeException('OR unavailable'));
 
 		$result = $this->guard->canChangeEliminationStatus(
 			'ict-1',

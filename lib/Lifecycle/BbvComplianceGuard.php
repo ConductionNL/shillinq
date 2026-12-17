@@ -34,10 +34,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -80,7 +80,7 @@ class BbvComplianceGuard {
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
-	 * @param ContainerInterface $container DI container — OR's ObjectService is
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 *                                      fetched lazily so the guard stays
 	 *                                      usable before registers exist.
 	 * @param IAppConfig $appConfig App config — stores the gate
@@ -91,7 +91,7 @@ class BbvComplianceGuard {
 	 *                                first unmapped account it finds.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -146,7 +146,7 @@ class BbvComplianceGuard {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$objectService = $this->objectService;
 			// Fall back to id-based lookup for installs that key on
 			// OpenRegister's internal id rather than the business code.
 			return $this->firstAdministration(objectService: $objectService, filters: ['administrationCode' => $administrationId])
@@ -217,7 +217,7 @@ class BbvComplianceGuard {
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function linesOf(string $transactionId): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		return $objectService
 			->setRegister($this->getRegisterSlug())
 			->setSchema('GLLine')
@@ -271,7 +271,7 @@ class BbvComplianceGuard {
 	 * @return array<string,mixed>|null
 	 */
 	private function firstMapping(string $administrationId, string $accountNumber): array|null {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$matches = $objectService
 			->setRegister($this->getRegisterSlug())
 			->setSchema('BbvAccountMapping')

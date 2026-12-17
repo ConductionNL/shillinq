@@ -25,7 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\ProgrammaLinkGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use stdClass;
 
@@ -33,6 +34,8 @@ use stdClass;
  * @covers \OCA\Shillinq\Guard\ProgrammaLinkGuard
  */
 final class ProgrammaLinkGuardFailClosedTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	public function testAnUnexpectedErrorDeniesTheSaveWithoutAWarning(): void {
 		$logger = $this->createMock(LoggerInterface::class);
@@ -43,7 +46,7 @@ final class ProgrammaLinkGuardFailClosedTest extends TestCase {
 		);
 
 		$guard = new ProgrammaLinkGuard(
-			container: $this->createMock(ContainerInterface::class),
+			objectService: $this->createMock(ObjectServiceInterface::class),
 			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger
 		);

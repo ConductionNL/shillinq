@@ -24,7 +24,8 @@ use OCA\Shillinq\Lifecycle\StockMoveOffsetCreator;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
@@ -39,6 +40,8 @@ use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
  * @uses \OCA\Shillinq\Support\RegisterSlug
  */
 final class StockMoveOffsetCreatorTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * The logger double.
@@ -153,12 +156,10 @@ final class StockMoveOffsetCreatorTest extends TestCase {
 	 * @return StockMoveOffsetCreator The creator.
 	 */
 	private function creator(object $objectService, string $register = 'shillinq-test'): StockMoveOffsetCreator {
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objectService);
-		$config = $this->createMock(IAppConfig::class);
+				$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->with('shillinq', 'register', 'shillinq')->willReturn($register);
 
-		return new StockMoveOffsetCreator($container, $config, $this->logger);
+		return new StockMoveOffsetCreator($objectService, $config, $this->logger);
 	}//end creator()
 
 	/**

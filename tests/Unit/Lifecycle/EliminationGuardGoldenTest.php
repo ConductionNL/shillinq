@@ -23,7 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\EliminationGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -35,6 +35,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class EliminationGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private const GOLDEN = __DIR__.'/fixtures/elimination-guard.golden.json';
 
@@ -109,11 +111,10 @@ final class EliminationGuardGoldenTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$guard = new EliminationGuard($container, $appConfig, $logger);
+		$guard = new EliminationGuard($objectService, $appConfig, $logger);
 
 		return [
 			'result' => $guard->canChangeEliminationStatus('ict-1', $object),

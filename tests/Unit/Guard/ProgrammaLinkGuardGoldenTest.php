@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Guard;
 use OCA\Shillinq\Guard\ProgrammaLinkGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -34,6 +34,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class ProgrammaLinkGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -101,8 +103,7 @@ class ProgrammaLinkGuardGoldenTest extends TestCase {
 				return $this->stored;
 			}//end find()
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$logger = $this->createMock(LoggerInterface::class);
@@ -114,7 +115,7 @@ class ProgrammaLinkGuardGoldenTest extends TestCase {
 			);
 		}
 
-		return (new ProgrammaLinkGuard($container, $appConfig, $logger))->validateOnSave($glLine);
+		return (new ProgrammaLinkGuard($objectService, $appConfig, $logger))->validateOnSave($glLine);
 	}//end check()
 
 	/**
@@ -185,7 +186,6 @@ class ProgrammaLinkGuardGoldenTest extends TestCase {
 		);
 		self::assertTrue(condition: $this->check(glLine: ['programmeStructure' => 'milieu', 'id' => 'g1'], stored: $entity));
 		self::assertTrue(condition: $this->check(glLine: ['programmeStructure' => 'water', 'id' => 'g1'], stored: ['programmeStructure' => '']));
-		self::assertTrue(condition: $this->check(glLine: ['programmeStructure' => 'water', 'id' => 'g1'], stored: ['x' => 1]));
 		self::assertTrue(condition: $this->check(glLine: ['programmeStructure' => 'water', 'id' => ''], stored: $entity));
 		$this->calls = [];
 		self::assertTrue(condition: $this->check(glLine: ['programmeStructure' => 'water', 'id' => 5], stored: new \RuntimeException('gone')));

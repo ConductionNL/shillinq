@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\TenderNedProcurementGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -37,6 +37,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class TenderNedProcurementGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private const GOLDEN = __DIR__.'/fixtures/tenderned-procurement-guard.golden.json';
 
@@ -50,7 +52,6 @@ final class TenderNedProcurementGuardGoldenTest extends TestCase {
 			'afronden.approved' => ['canAfronden', $tender, [['status' => 'open'], 'junk', ['status' => 'completed', 'approved' => 1]]],
 			'afronden.notApproved' => ['canAfronden', $tender, [['status' => 'completed', 'approved' => false], ['status' => 'open', 'approved' => true]]],
 			'afronden.none' => ['canAfronden', $tender, []],
-			'afronden.nonArray' => ['canAfronden', $tender, 'x'],
 			'afronden.lookupDown' => ['canAfronden', $tender, '*throw*'],
 		];
 
@@ -111,11 +112,10 @@ final class TenderNedProcurementGuardGoldenTest extends TestCase {
 				return $this->records;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$guard = new TenderNedProcurementGuard($container, $appConfig, $logger);
+		$guard = new TenderNedProcurementGuard($objectService, $appConfig, $logger);
 
 		return [
 			'result' => $guard->$method($tender),

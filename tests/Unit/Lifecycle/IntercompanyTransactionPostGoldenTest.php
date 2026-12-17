@@ -23,7 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\IntercompanyTransactionGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -35,6 +35,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class IntercompanyTransactionPostGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private const GOLDEN = __DIR__.'/fixtures/intercompany-transaction-post.golden.json';
 
@@ -106,11 +108,10 @@ final class IntercompanyTransactionPostGoldenTest extends TestCase {
 				return ($this->years[$args['filters']['administrationId'] ?? ''] ?? []);
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$guard = new IntercompanyTransactionGuard($container, $appConfig, $logger);
+		$guard = new IntercompanyTransactionGuard($objectService, $appConfig, $logger);
 
 		return [
 			'result' => $guard->canPost('ict-1', $object),

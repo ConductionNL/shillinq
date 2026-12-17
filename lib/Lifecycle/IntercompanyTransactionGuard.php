@@ -41,10 +41,10 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Lifecycle;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -83,12 +83,12 @@ class IntercompanyTransactionGuard {
 	/**
 	 * Construct the guard with DI dependencies.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for the register slug.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -231,7 +231,7 @@ class IntercompanyTransactionGuard {
 	 * @return array<int|string, mixed> The fiscal years.
 	 */
 	private function fiscalYearsCovering(string $administrationId, string $date): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		return $objectService
 			->setRegister(register: $this->getRegisterSlug())
 			->setSchema(schema: 'FiscalYear')
@@ -260,7 +260,7 @@ class IntercompanyTransactionGuard {
 		}
 
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$objectService = $this->objectService;
 			$register = $this->getRegisterSlug();
 
 			$rows = ObjectRows::all(rows: $objectService

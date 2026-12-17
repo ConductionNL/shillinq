@@ -25,13 +25,15 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\WBSOExportValidationGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class WBSOExportValidationGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 	/**
 	 * @param array<int,array<string,mixed>> $entries UrenRegistratie rows.
 	 *
@@ -81,14 +83,13 @@ final class WBSOExportValidationGuardTest extends TestCase {
 			}//end findAll()
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($stub);
+		$objectService = $this->objectServiceOver($stub);
 
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
 
 		return new WBSOExportValidationGuard(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $appConfig,
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -221,7 +222,7 @@ final class WBSOExportValidationGuardTest extends TestCase {
 		$logger->expects($this->never())->method('error');
 		$logger->expects($this->never())->method('warning');
 
-		$guard = new WBSOExportValidationGuard(container: $container, appConfig: $appConfig, logger: $logger);
+		$guard = new WBSOExportValidationGuard(objectService: $objectService, appConfig: $appConfig, logger: $logger);
 
 		self::assertTrue($guard->requireEligibleEntries(['administrationId' => 'adm-1']));
 

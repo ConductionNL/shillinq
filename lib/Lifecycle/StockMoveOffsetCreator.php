@@ -49,9 +49,9 @@ namespace OCA\Shillinq\Lifecycle;
 
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -66,12 +66,12 @@ class StockMoveOffsetCreator {
 	/**
 	 * Construct the service.
 	 *
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug.
 	 * @param LoggerInterface $logger Logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -130,7 +130,7 @@ class StockMoveOffsetCreator {
 		}
 
 		$offset        = self::offsetMove(original: $original, originalId: $originalId, administrationId: $administrationId);
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 		$objectService->saveObject(
 			object: $offset,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $this->register(), schema: 'StockMove'))
@@ -200,7 +200,7 @@ class StockMoveOffsetCreator {
 	 */
 	private function offsetAlreadyExists(string $originalId, string $administrationId): bool {
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$objectService = $this->objectService;
 			$rows = $objectService
 				->setRegister($this->register())
 				->setSchema('StockMove')

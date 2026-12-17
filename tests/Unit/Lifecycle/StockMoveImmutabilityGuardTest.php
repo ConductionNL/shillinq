@@ -25,7 +25,8 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\StockMoveImmutabilityGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -35,6 +36,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class StockMoveImmutabilityGuardTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private AbstractLogger $logger;
 
@@ -81,17 +84,10 @@ final class StockMoveImmutabilityGuardTest extends TestCase {
 				return $this->result;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturnCallback(
-			function (string $id): object {
-				self::assertSame('OCA\OpenRegister\Service\ObjectService', $id);
-				$this->containerGets++;
-				return $this->store;
-			}
-		);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$this->guard = new StockMoveImmutabilityGuard($container, $appConfig, $this->logger);
+		$this->guard = new StockMoveImmutabilityGuard($objectService, $appConfig, $this->logger);
 	}
 
 	public function testDraftAndCancelledNeverTouchTheStore(): void {
