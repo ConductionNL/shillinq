@@ -175,6 +175,13 @@
             "description": "Optional per-booking scope. When set, the trigger only fires for that single Booking slug: the modal-driven override pattern. When null, the trigger is global (applies to every Booking of the matching event type).",
             "title": "Applies To Booking Slug"
           },
+          "bookingId": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 120,
+            "description": "Id of the Booking this trigger was configured for through PATCH /api/bookings/{id}/notification-triggers. The booking's notification-trigger list and the ownership check on that route read this field. Empty for a global trigger.",
+            "title": "Booking Id"
+          },
           "lastDispatchedAt": {
             "type": "string",
             "format": "date-time",

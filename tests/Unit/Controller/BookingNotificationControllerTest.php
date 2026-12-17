@@ -596,6 +596,10 @@ class BookingNotificationControllerTest extends TestCase {
 	public function testDisableAllTriggersReturnsDisabledCount(): void {
 		// phpcs:disable
 		$objectService = new class {
+			/** @var array<int, array<string, mixed>> */
+			public array $filters = [];
+			/** @var array<int, array<string, mixed>> */
+			public array $saved = [];
 			public function setRegister(string $register): static {
 				return $this;
 			}
@@ -603,12 +607,12 @@ class BookingNotificationControllerTest extends TestCase {
 				return $this;
 			}
 			public function findAll(array $config = []): array {
-				return [['id' => 'trig-1', 'active' => true], ['id' => 'trig-2', 'active' => true]];
+				$this->filters[] = $config['filters'] ?? [];
+				return [['id' => 'trig-1', 'status' => 'enabled'], ['id' => 'trig-2', 'status' => 'enabled']];
 			}
 
 			public function saveObject(array $object, ObjectSaveOptions $options = new ObjectSaveOptions(), bool $_rbac = true, bool $_multitenancy = true): array {
-				$register = $options->target->register ?? '';
-				$schema = $options->target->schema ?? '';
+				$this->saved[] = $object;
 				return $object;
 			}
 		};
@@ -624,5 +628,9 @@ class BookingNotificationControllerTest extends TestCase {
 		static::assertInstanceOf(expected: JSONResponse::class, actual: $response);
 		$data = $response->getData();
 		static::assertSame(expected: 2, actual: $data['disabled']);
+		// The schema has a lifecycle status, no `active` flag: pick the enabled triggers, store them disabled.
+		static::assertSame(expected: [['status' => 'enabled']], actual: $objectService->filters);
+		static::assertSame(expected: ['disabled', 'disabled'], actual: array_column(array: $objectService->saved, column_key: 'status'));
+		static::assertArrayNotHasKey(key: 'active', array: $objectService->saved[0]);
 	}//end testDisableAllTriggersReturnsDisabledCount()
 }//end class

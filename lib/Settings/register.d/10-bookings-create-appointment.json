@@ -256,7 +256,8 @@
               "pending_confirmation",
               "confirmed",
               "completed",
-              "cancelled"
+              "cancelled",
+              "no_show"
             ],
             "default": "pending_confirmation",
             "example": "confirmed",
@@ -302,6 +303,10 @@
             "cancelled": {
               "label": "Cancelled",
               "description": "The appointment was cancelled (phase-2 flow). Remains queryable for audit."
+            },
+            "no_show": {
+              "label": "No-show",
+              "description": "The customer did not show up. The no-show fee, when the applied policy defines one, is captured on this transition."
             }
           },
           "preconditions": {
@@ -331,6 +336,12 @@
               "to": "cancelled",
               "label": "Cancel pending appointment",
               "description": "Cancel an appointment that was never confirmed."
+            },
+            "markNoShow": {
+              "from": "confirmed",
+              "to": "no_show",
+              "label": "Mark as no-show",
+              "description": "The customer did not show up for a confirmed appointment (POST /api/v1/appointments/{id}/no-show)."
             }
           }
         },
