@@ -59,7 +59,7 @@ final class IntercompanyTransactionGuardGapsTest extends TestCase {
 	private LoggerInterface&MockObject $logger;
 
 	/**
-	 * The DI container double handing out the object service.
+	 * The object service double the guard is built over.
 	 *
 	 * @var ObjectServiceInterface&MockObject
 	 */
@@ -87,10 +87,7 @@ final class IntercompanyTransactionGuardGapsTest extends TestCase {
 	protected function setUp(): void {
 		$this->objects = $this->createMock(ObjectServiceInterface::class);
 		$this->logger  = $this->createMock(LoggerInterface::class);
-		$this->objectService = $this->createMock(ObjectServiceInterface::class);
-		$this->container->method('get')
-			->with('OCA\\OpenRegister\\Service\\ObjectService')
-			->willReturn($this->objects);
+		$this->objectService = $this->objects;
 	}//end setUp()
 
 	/**

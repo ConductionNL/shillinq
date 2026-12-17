@@ -43,8 +43,6 @@ final class StockMoveImmutabilityGuardTest extends TestCase {
 
 	private object $store;
 
-	private int $containerGets = 0;
-
 	private StockMoveImmutabilityGuard $guard;
 
 	protected function setUp(): void {
@@ -84,7 +82,7 @@ final class StockMoveImmutabilityGuardTest extends TestCase {
 				return $this->result;
 			}
 		};
-		$objectService = $this->objectServiceOver($store);
+		$objectService = $this->objectServiceOver($this->store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$this->guard = new StockMoveImmutabilityGuard($objectService, $appConfig, $this->logger);
@@ -94,19 +92,19 @@ final class StockMoveImmutabilityGuardTest extends TestCase {
 		self::assertTrue($this->guard->canCancel([]));
 		self::assertTrue($this->guard->canCancel(['lifecycleState' => 'draft']));
 		self::assertFalse($this->guard->canCancel(['lifecycleState' => 'cancelled']));
-		self::assertSame(0, $this->containerGets);
+		self::assertSame([], $this->store->calls ?? []);
 		self::assertSame([], $this->logger->records);
 	}
 
 	public function testPostedWithoutIdsIsDeniedSilently(): void {
 		self::assertFalse($this->guard->canCancel(['lifecycleState' => 'posted', 'id' => 'm1']));
 		self::assertFalse($this->guard->canCancel(['lifecycleState' => 'posted', 'administrationId' => 'a1']));
-		self::assertSame(0, $this->containerGets);
+		self::assertSame([], $this->store->calls ?? []);
 		self::assertSame([], $this->logger->records);
 	}
 
 	public function testPostedWithoutOffsetIsCancellable(): void {
-		$this->store->result = 'not-an-array';
+		$this->store->result = [];
 		self::assertTrue($this->guard->canCancel(['lifecycleState' => 'posted', 'id' => 'm1', 'administrationId' => 'a1']));
 		self::assertSame(
 			[
@@ -201,7 +199,7 @@ final class StockMoveImmutabilityGuardTest extends TestCase {
 			}
 		};
 		$appConfig = $this->createMock(IAppConfig::class);
-		$guard = new StockMoveImmutabilityGuard($this->createMock(ContainerInterface::class), $appConfig, $logger);
+		$guard = new StockMoveImmutabilityGuard($this->createMock(ObjectServiceInterface::class), $appConfig, $logger);
 
 		self::assertFalse($guard->rejectLockedEdit(['locked' => true, 'movementNumber' => 'SM-7', 'quantity' => 1], ['quantity' => 2]));
 		self::assertSame(

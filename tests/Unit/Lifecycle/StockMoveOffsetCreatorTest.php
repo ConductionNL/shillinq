@@ -159,7 +159,7 @@ final class StockMoveOffsetCreatorTest extends TestCase {
 				$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->with('shillinq', 'register', 'shillinq')->willReturn($register);
 
-		return new StockMoveOffsetCreator($objectService, $config, $this->logger);
+		return new StockMoveOffsetCreator($this->objectServiceOver($objectService), $config, $this->logger);
 	}//end creator()
 
 	/**

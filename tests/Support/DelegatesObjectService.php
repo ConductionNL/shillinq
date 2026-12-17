@@ -55,8 +55,10 @@ trait DelegatesObjectService {
 			$mock->method($name)->willReturnCallback(
 				function (mixed ...$arguments) use ($stub, $name, $mock): mixed {
 					$result = $stub->$name(...$arguments);
-					$isRecord = (is_array($result) === true || ($result instanceof \JsonSerializable && ($result instanceof ObjectEntityInterface) === false));
-					if ($name === 'find' && $isRecord === true) {
+					$returnType = (new \ReflectionMethod(ObjectServiceInterface::class, $name))->getReturnType();
+					$wantsEntity = (str_contains((string) $returnType, 'ObjectEntityInterface') === true);
+					$isRecord = (is_array($result) === true || (is_object($result) === true && ($result instanceof ObjectEntityInterface) === false && ($result instanceof \JsonSerializable) === true));
+					if ($wantsEntity === true && $isRecord === true) {
 						$payload = ($result instanceof \JsonSerializable) ? $result->jsonSerialize() : $result;
 						$entity  = $this->createMock(ObjectEntityInterface::class);
 						$entity->method('jsonSerialize')->willReturn($payload);

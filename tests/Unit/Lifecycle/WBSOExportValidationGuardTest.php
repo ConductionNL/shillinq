@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\WBSOExportValidationGuard;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
 use OCA\Shillinq\Tests\Support\DelegatesObjectService;
@@ -211,10 +212,12 @@ final class WBSOExportValidationGuardTest extends TestCase {
 			}
 		};
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->exactly(2))->method('get')->willReturnOnConsecutiveCalls(
-			$entries,
-			$this->throwException(new \RuntimeException('container gone'))
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$objectService->method('setRegister')->willReturnSelf();
+		$objectService->method('setSchema')->willReturnSelf();
+		$objectService->expects($this->exactly(2))->method('findAll')->willReturnOnConsecutiveCalls(
+			$entries->findAll(),
+			$this->throwException(new \RuntimeException('object service gone'))
 		);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('shillinq');
