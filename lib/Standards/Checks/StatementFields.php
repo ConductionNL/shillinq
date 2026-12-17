@@ -172,4 +172,28 @@ final class StatementFields {
 		$entries = ($o[$key] ?? null);
 		return is_array($entries) === true && $entries !== [];
 	}//end hasEntries()
+
+	/**
+	 * The value under $key is one of $allowed (case-insensitive).
+	 *
+	 * @param array<string, mixed> $o The object.
+	 * @param string $key The field name.
+	 * @param array<int, string> $allowed Allowed values.
+	 *
+	 * @return bool
+	 */
+	public static function inEnum(array $o, string $key, array $allowed): bool {
+		if (CheckFields::present($o, $key) === false) {
+			return false;
+		}
+
+		$val = strtolower(trim((string)$o[$key]));
+		foreach ($allowed as $a) {
+			if (strtolower($a) === $val) {
+				return true;
+			}
+		}
+
+		return false;
+	}//end inEnum()
 }//end class

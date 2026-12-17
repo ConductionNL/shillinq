@@ -287,7 +287,7 @@ class FinancialStatementsChecks implements CheckProvider, SeedsObjects {
 	 */
 	private static function bwArt377PnlLayout(array $o): bool {
 		return self::pnlLayoutComplete($o)
-			&& FinancialStatementsConditions::inEnum($o, 'plPresentationModel', ['categorical', 'functional']);
+			&& StatementFields::inEnum($o, 'plPresentationModel', ['categorical', 'functional']);
 
 	}//end bwArt377PnlLayout()
 

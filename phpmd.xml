@@ -64,7 +64,9 @@
         is OpenRegister's static registration API, category (d).
         (i) The shared readers of the rule checks and the budget services
         (CheckFields, TailCheckValues, VatBreakdown, SaftFileGroups, StatementFields,
-        NationalReportingConditions, FinancialStatementsConditions, GlTransactionLines, InvoiceParts, BudgetMonthFields,
+        NationalReportingConditions, FinancialStatementsConditions,
+        IfrsUsGaapConditions, IfrsInstrumentLeaseConditions, UsGaapRules,
+        GlTransactionLines, InvoiceParts, BudgetMonthFields,
         LedgerGroupEntryKey) are pure functions of their arguments on the same
         testable claim as (f): final, NO constructor, NO properties, NO
         collaborators. Remove an entry if that stops being true.
@@ -149,6 +151,9 @@
                 OCA\Shillinq\Standards\Checks\StatementFields,
                 OCA\Shillinq\Standards\Checks\NationalReportingConditions,
                 OCA\Shillinq\Standards\Checks\FinancialStatementsConditions,
+                OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions,
+                OCA\Shillinq\Standards\Checks\UsGaapRules,
+                OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions,
                 OCA\Shillinq\Standards\Checks\GlTransactionLines,
                 OCA\Shillinq\Standards\Checks\InvoiceParts,
                 OCA\Shillinq\Service\BudgetMonthFields,

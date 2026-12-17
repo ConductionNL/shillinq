@@ -66,30 +66,6 @@ final class FinancialStatementsConditions {
 	}//end langIs()
 
 	/**
-	 * The value under $key is one of $allowed (case-insensitive).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 * @param array<int, string> $allowed Allowed values.
-	 *
-	 * @return bool
-	 */
-	public static function inEnum(array $o, string $key, array $allowed): bool {
-		if (CheckFields::present($o, $key) === false) {
-			return false;
-		}
-
-		$val = strtolower(trim((string)$o[$key]));
-		foreach ($allowed as $a) {
-			if (strtolower($a) === $val) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inEnum()
-
-	/**
 	 * A size class is declared from the allowed set.
 	 *
 	 * @param array<string, mixed> $o The object.
@@ -97,7 +73,7 @@ final class FinancialStatementsConditions {
 	 * @return bool
 	 */
 	public static function sizeClassDeclared(array $o): bool {
-		return self::inEnum(o: $o, key: 'sizeClass', allowed: ['micro', 'small', 'medium', 'large']);
+		return StatementFields::inEnum(o: $o, key: 'sizeClass', allowed: ['micro', 'small', 'medium', 'large']);
 	}//end sizeClassDeclared()
 
 	/**
