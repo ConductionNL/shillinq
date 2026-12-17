@@ -180,7 +180,12 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 			'invoiceDate' => $today,
 			'dueDate' => $today,
 			'periodId' => substr($today, 0, 7),
-			'precedingInvoiceReferences' => [(string)($invoice['invoiceNumber'] ?? $invoiceId)],
+			'precedingInvoiceReferences' => [
+				[
+					'reference' => (string)($invoice['invoiceNumber'] ?? $invoiceId),
+					'issueDate' => (string)($invoice['invoiceDate'] ?? ''),
+				],
+			],
 			'linkedObjects' => array_values((array)($invoice['linkedObjects'] ?? [])),
 			'invoiceLines' => array_map(
 				static fn (array $line): array => self::negated(values: $line, keys: ['netPrice', 'netAmount']),
