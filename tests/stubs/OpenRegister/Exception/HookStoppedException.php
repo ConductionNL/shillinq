@@ -30,7 +30,7 @@ class HookStoppedException extends Exception {
 	/**
 	 * Validation errors from the hook.
 	 *
-	 * @var array<string, mixed>
+	 * @var array<array-key, mixed>
 	 */
 	private readonly array $errors;
 
@@ -38,7 +38,7 @@ class HookStoppedException extends Exception {
 	 * Constructor.
 	 *
 	 * @param string               $message  Error message.
-	 * @param array<string, mixed> $errors   Hook validation errors.
+	 * @param array<array-key, mixed> $errors   Hook validation errors.
 	 * @param int                  $code     Error code.
 	 * @param Throwable|null       $previous Previous exception.
 	 */
@@ -55,7 +55,7 @@ class HookStoppedException extends Exception {
 	/**
 	 * Get the hook validation errors.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function getErrors(): array {
 		return $this->errors;

@@ -186,7 +186,7 @@ interface IntegrationProvider {
 	 * can render configure-buttons that delegate to OpenConnector's
 	 * credential management (AD-15).
 	 *
-	 * @return array<string,mixed> Auth-requirements descriptor.
+	 * @return array<array-key, mixed> Auth-requirements descriptor.
 	 *
 	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
@@ -203,7 +203,7 @@ interface IntegrationProvider {
 	 * render; it's used by admin UI and the OCS capabilities response
 	 * for discovery (AD-17).
 	 *
-	 * @return array<string,mixed> Health + auth descriptor.
+	 * @return array<array-key, mixed> Health + auth descriptor.
 	 *
 	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).

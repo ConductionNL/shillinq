@@ -40,7 +40,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 * filters MUST be ignored, not rejected.
 	 *
 	 * Return shape: implementations MAY return either
-	 *   - a flat list `array<int,array<string,mixed>>`, or
+	 *   - a flat list `array<int,array<array-key, mixed>>`, or
 	 *   - the paginated envelope `{items|results: array, total: int,
 	 *     nextCursor: ?string}` (a `PaginatedResult` or its array form)
 	 *     when the provider knows the cross-page total and/or can
@@ -54,9 +54,9 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 * `total = count(items)`, which disables frontend load-more.
 	 *
 	 * @param ObjectRef $ref The owning object: register, schema and uuid.
-	 * @param array<string,mixed> $filters Optional list filters.
+	 * @param array<array-key, mixed> $filters Optional list filters.
 	 *
-	 * @return array<int,array<string,mixed>>|array<string,mixed> Flat list
+	 * @return array<int,array<array-key, mixed>>|array<array-key, mixed> Flat list
 	 *                                                            of linked things, or a `{items, total, nextCursor}` envelope.
 	 *
 	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
@@ -79,7 +79,7 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 * @param ObjectRef $ref The owning object: register, schema and uuid.
 	 * @param string $entityId Linked-thing id.
 	 *
-	 * @return array<string,mixed> The linked thing.
+	 * @return array<array-key, mixed> The linked thing.
 	 *
 	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
@@ -93,9 +93,9 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 * NotImplementedException — there is no local store to write to.
 	 *
 	 * @param ObjectRef $ref The owning object: register, schema and uuid.
-	 * @param array<string,mixed> $payload New linked-thing fields.
+	 * @param array<array-key, mixed> $payload New linked-thing fields.
 	 *
-	 * @return array<string,mixed> The created linked thing.
+	 * @return array<array-key, mixed> The created linked thing.
 	 *
 	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).
@@ -110,9 +110,9 @@ interface RefIntegrationProvider extends IntegrationProvider {
 	 *
 	 * @param ObjectRef $ref The owning object: register, schema and uuid.
 	 * @param string $entityId Linked-thing id.
-	 * @param array<string,mixed> $payload Update payload.
+	 * @param array<array-key, mixed> $payload Update payload.
 	 *
-	 * @return array<string,mixed> The updated linked thing.
+	 * @return array<array-key, mixed> The updated linked thing.
 	 *
 	 * @link exclude Interface method declaration — pure contract shape; the behaviour lives in the implementing
 	 *              providers (annotated to their integration-* change / pluggable-integration-registry task-1).

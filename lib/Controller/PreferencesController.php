@@ -80,6 +80,10 @@ class PreferencesController extends Controller {
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
 	 *
+	 * @no-admin-idor-exempt No object is addressed. The read is keyed by the
+	 * session user's own uid, and the only request input is a key restricted to
+	 * [a-z0-9-]{1,64}, so another user's or tenant's data cannot be reached.
+	 *
 	 * @NoAdminRequired
 	 * @NoCSRFRequired
 	 */
@@ -119,6 +123,10 @@ class PreferencesController extends Controller {
 	 * @spec openspec/specs/apphost-adoption/spec.md#requirement-mechanical-boilerplate-served-by-apphost-generics
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 * @e2e exclude API-only endpoint, no UI surface (security-endpoint-guards)
+	 *
+	 * @no-admin-idor-exempt No object is addressed. The write is keyed by the
+	 * session user's own uid, and the only request input is a key restricted to
+	 * [a-z0-9-]{1,64}, so another user's or tenant's data cannot be written.
 	 *
 	 * @NoAdminRequired
 	 */

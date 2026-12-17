@@ -212,6 +212,11 @@
 						}
 					}
 				],
+				"layout": [
+					{"id": "1", "widgetId": "sample", "gridX": 0, "gridY": 0, "gridWidth": 12, "gridHeight": 6},
+					{"id": "2", "widgetId": "council-totals", "gridX": 0, "gridY": 6, "gridWidth": 12, "gridHeight": 6},
+					{"id": "3", "widgetId": "council-transactions", "gridX": 0, "gridY": 12, "gridWidth": 12, "gridHeight": 6}
+				],
 				"indexRoute": "AuditPack"
 			}
 		}

@@ -42,8 +42,8 @@ final class ObjectPatch {
 	 * @param ObjectFindTarget $target      The register and schema the caller named.
 	 * @param IUser|null       $currentUser Explicit acting user, or null for the session user.
 	 *
-	 * @phpstan-param array<string, mixed> $data
-	 * @psalm-param   array<string, mixed> $data
+	 * @phpstan-param array<array-key, mixed> $data
+	 * @psalm-param   array<array-key, mixed> $data
 	 *
 	 * @link openspec/specs/object-lifecycle/spec.md
 	 */
