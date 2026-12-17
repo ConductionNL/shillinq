@@ -295,7 +295,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 * @throws \RuntimeException When the period is malformed.
 	 */
 	private function openPeriod(VendorScorecardRun $run, string $period): void {
-		$window = $this->resolvePeriodWindow(period: $period);
+		$window = (new ScorecardPeriod(period: $period))->window();
 
 		$run->period = $period;
 		$run->from = $window['from'];
@@ -563,7 +563,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 			schema:  self::SCHEMA_VENDOR_PERFORMANCE,
 			filters: [
 				'supplierId' => $run->supplierId,
-				'period' => $this->priorPeriodOf(period: $run->period),
+				'period' => (new ScorecardPeriod(period: $run->period))->prior(),
 				'administrationId' => $run->administrationId,
 			]
 		);
@@ -1000,7 +1000,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	 */
 	private function isPastBootstrap(string $firstPeriod): bool {
 		try {
-			$firstDate = $this->periodToFirstDay(period: $firstPeriod);
+			$firstDate = (new ScorecardPeriod(period: $firstPeriod))->firstDay();
 			$today     = new DateTimeImmutable('today');
 			$ageDays   = (int)$firstDate->diff($today)->format('%a');
 			if ($firstDate > $today) {
@@ -1088,7 +1088,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 			return [];
 		}
 
-		$window   = $this->resolvePeriodWindow(period: $period);
+		$window   = (new ScorecardPeriod(period: $period))->window();
 		$rows     = $this->records()->findAll(schema: self::SCHEMA_SUPPLIER_INVOICE, filters: ['administrationId' => $administrationId]);
 		$invoices = $this->filterByDate(rows: $rows, field: 'invoiceDate', from: $window['from'], to: $window['to']);
 
@@ -1142,87 +1142,6 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 
 		return $scorecards;
 	}//end scorecardsFor()
-
-	/**
-	 * Resolve a period code to ['from' => 'YYYY-MM-DD', 'to' => 'YYYY-MM-DD'].
-	 *
-	 * @param string $period Period code.
-	 *
-	 * @return array{from:string,to:string}
-	 *
-	 * @throws \RuntimeException When the period is malformed.
-	 */
-	private function resolvePeriodWindow(string $period): array {
-		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$month = (int)$matches[2];
-			$from = sprintf('%04d-%02d-01', $year, $month);
-			$to = (new DateTimeImmutable($from))->modify('last day of this month')->format('Y-m-d');
-			return ['from' => $from, 'to' => $to];
-		}
-
-		if (preg_match('/^(\d{4})-Q([1-4])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$quarter = (int)$matches[2];
-			$startMo = (($quarter - 1) * 3) + 1;
-			$endMo = $startMo + 2;
-			$from = sprintf('%04d-%02d-01', $year, $startMo);
-			$endStart = sprintf('%04d-%02d-01', $year, $endMo);
-			$to = (new DateTimeImmutable($endStart))->modify('last day of this month')->format('Y-m-d');
-			return ['from' => $from, 'to' => $to];
-		}
-
-		throw new RuntimeException('Invalid period: ' . $period);
-	}//end resolvePeriodWindow()
-
-	/**
-	 * Compute the prior period code for a given period.
-	 *
-	 * @param string $period Period code.
-	 *
-	 * @return string Prior period code, or '' when undefined.
-	 */
-	private function priorPeriodOf(string $period): string {
-		if (preg_match('/^(\d{4})-(0[1-9]|1[0-2])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$month = (int)$matches[2];
-			$month--;
-			if ($month === 0) {
-				$month = 12;
-				$year--;
-			}
-
-			return sprintf('%04d-%02d', $year, $month);
-		}
-
-		if (preg_match('/^(\d{4})-Q([1-4])$/', $period, $matches) === 1) {
-			$year = (int)$matches[1];
-			$quarter = (int)$matches[2];
-			$quarter--;
-			if ($quarter === 0) {
-				$quarter = 4;
-				$year--;
-			}
-
-			return sprintf('%04d-Q%d', $year, $quarter);
-		}
-
-		return '';
-	}//end priorPeriodOf()
-
-	/**
-	 * Translate a period code into the DateTimeImmutable of its first day.
-	 *
-	 * @param string $period Period code.
-	 *
-	 * @return DateTimeImmutable
-	 *
-	 * @throws \RuntimeException When the period is malformed.
-	 */
-	private function periodToFirstDay(string $period): DateTimeImmutable {
-		$window = $this->resolvePeriodWindow(period: $period);
-		return new DateTimeImmutable($window['from']);
-	}//end periodToFirstDay()
 
 	/**
 	 * Earliest expectedDeliveryDate across a GRN's referenced POs.
