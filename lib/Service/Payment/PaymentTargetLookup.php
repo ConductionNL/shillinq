@@ -45,4 +45,24 @@ final class PaymentTargetLookup {
 		public readonly string $kind,
 	) {
 	}//end __construct()
+
+	/**
+	 * The slug query of an owner's invoice: at most one invoice of that
+	 * customer whose slug is this target id.
+	 *
+	 * @param string $customerMasterId The verified owner.
+	 *
+	 * @return array<string, mixed>
+	 *
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-002, REQ-SPPI-003, REQ-SPPI-004)
+	 */
+	public function invoiceSlugQuery(string $customerMasterId): array {
+		return [
+			'filters' => [
+				'slug' => $this->targetId,
+				'customerId' => $customerMasterId,
+			],
+			'limit' => 1,
+		];
+	}//end invoiceSlugQuery()
 }//end class
