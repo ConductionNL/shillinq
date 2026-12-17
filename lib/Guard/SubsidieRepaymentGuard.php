@@ -117,7 +117,7 @@ class SubsidieRepaymentGuard {
 	}//end nothingOutstanding()
 
 	/**
-	 * The subsidy's RepaymentInstallment rows ([] for a non-array answer).
+	 * The subsidy's RepaymentInstallment rows.
 	 *
 	 * @param mixed $subsidyId The Subsidie id.
 	 *
@@ -129,9 +129,6 @@ class SubsidieRepaymentGuard {
 			->setRegister($this->register())
 			->setSchema('RepaymentInstallment')
 			->findAll(['filters' => ['subsidyId' => $subsidyId]]);
-		if (is_array($installments) === false) {
-			return [];
-		}
 
 		return $installments;
 	}//end installments()

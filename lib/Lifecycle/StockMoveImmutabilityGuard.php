@@ -259,9 +259,6 @@ class StockMoveImmutabilityGuard {
 				]
 			);
 
-		if (is_array($existing) === false) {
-			return [];
-		}
 
 		return $existing;
 

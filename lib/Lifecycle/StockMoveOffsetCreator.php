@@ -213,7 +213,7 @@ class StockMoveOffsetCreator {
 					]
 				);
 
-			return is_array($rows) === true && count($rows) > 0;
+			return count($rows) > 0;
 		} catch (\Throwable $e) {
 			// On query failure assume no offset; the upstream save attempt will
 			// surface a duplicate-key error through the unique index instead.

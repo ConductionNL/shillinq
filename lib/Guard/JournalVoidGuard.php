@@ -143,6 +143,6 @@ class JournalVoidGuard {
 			->setSchema('GLTransaction')
 			->findAll(['filters' => ['reversesTransactionId' => $glTransactionId], 'limit' => 1]);
 
-		return is_array($reversals) === true && count($reversals) > 0;
+		return count($reversals) > 0;
 	}//end hasReversal()
 }//end class

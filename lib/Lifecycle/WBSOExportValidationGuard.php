@@ -155,9 +155,6 @@ class WBSOExportValidationGuard {
 			->setSchema('UrenRegistratie')
 			->findAll(['filters' => $filters]);
 
-		if (is_array($entries) === false) {
-			return [];
-		}
 
 		return $entries;
 
@@ -198,11 +195,7 @@ class WBSOExportValidationGuard {
 	 * @return void
 	 */
 	private function checkActivityCodeEligibility(array $entries): void {
-		try {
-			$objectService = $this->objectService;
-		} catch (\Throwable) {
-			return;
-		}
+		$objectService = $this->objectService;
 
 		foreach ($entries as $entry) {
 			$activityCodeId = ($entry['activityCodeId'] ?? null);
