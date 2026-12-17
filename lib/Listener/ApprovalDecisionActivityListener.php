@@ -139,29 +139,28 @@ class ApprovalDecisionActivityListener implements IEventListener {
 		}
 
 		if ($approved === true) {
-			$this->publishApproved(event: $event, objectType: $objectType, objectId: $objectId);
+			$this->publishApproved(event: $event, target: ['objectType' => $objectType, 'objectId' => $objectId]);
 			return;
 		}
 
-		$this->publishRejected(event: $event, objectType: $objectType, objectId: $objectId);
+		$this->publishRejected(event: $event, target: ['objectType' => $objectType, 'objectId' => $objectId]);
 	}//end publish()
 
 	/**
 	 * Emit the Activity row of a rejected chain.
 	 *
-	 * @param Event  $event      The dispatched event.
-	 * @param string $objectType The kind of object the chain belongs to.
-	 * @param string $objectId   The object's uuid.
+	 * @param Event                $event  The dispatched event.
+	 * @param array<string, string> $target The object the chain belongs to: its `objectType` and `objectId`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
 	 */
-	private function publishRejected(Event $event, string $objectType, string $objectId): void {
+	private function publishRejected(Event $event, array $target): void {
 		$task = $event->getTask();
 		$this->emitter->emitApprovalRejected(
-			objectType: $objectType,
-			objectId: $objectId,
+			objectType: $target['objectType'],
+			objectId: $target['objectId'],
 			actorUid: self::text(value: $task->getCompletedBy()),
 			reason: self::text(value: $task->getComment())
 		);
@@ -170,18 +169,17 @@ class ApprovalDecisionActivityListener implements IEventListener {
 	/**
 	 * Emit the Activity row of an approved chain.
 	 *
-	 * @param Event  $event      The dispatched event.
-	 * @param string $objectType The kind of object the chain belongs to.
-	 * @param string $objectId   The object's uuid.
+	 * @param Event                $event  The dispatched event.
+	 * @param array<string, string> $target The object the chain belongs to: its `objectType` and `objectId`.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
 	 */
-	private function publishApproved(Event $event, string $objectType, string $objectId): void {
+	private function publishApproved(Event $event, array $target): void {
 		$this->emitter->emitApprovalApproved(
-			objectType: $objectType,
-			objectId: $objectId,
+			objectType: $target['objectType'],
+			objectId: $target['objectId'],
 			actorUid: self::text(value: $event->getDecider())
 		);
 	}//end publishApproved()
