@@ -393,32 +393,13 @@ class ExceptionResolutionService implements ExceptionResolutionServiceInterface 
 	 */
 	private function submitFiling(DisputeFiling $filing): array {
 		$dispatch = $this->dispatchDispute(filing: $filing);
-		$filing->stamp['resolutionNotes'] = $this->disputeNotes(reason: $filing->reason, dispatch: $dispatch);
+		$filing->stamp['resolutionNotes'] = $filing->notesWith(dispatch: $dispatch);
 		$persisted = $this->saveObject(schema: self::SCHEMA_THREE_WAY_MATCH, object: array_replace($filing->match, $filing->stamp));
 		$this->notifyRole(alert: $this->disputeAlert(filing: $filing));
 
 		return ['match' => $persisted, 'dispatch' => $dispatch];
 
 	}//end submitFiling()
-
-	/**
-	 * The dispute reason, suffixed with the credit-note dispatch id when the
-	 * adapter returned one.
-	 *
-	 * @param string                                                $reason   Trimmed dispute reason.
-	 * @param array{accepted:bool,dispatchId:?string,error:?string} $dispatch Adapter outcome.
-	 *
-	 * @return string
-	 */
-	private function disputeNotes(string $reason, array $dispatch): string {
-		$dispatchId = ($dispatch['dispatchId'] ?? null);
-		if (is_string($dispatchId) === true && $dispatchId !== '') {
-			return $reason . ' [creditNoteDispatchId=' . $dispatchId . ']';
-		}
-
-		return $reason;
-
-	}//end disputeNotes()
 
 	/**
 	 * The Inkoper escalation for a filed dispute.
