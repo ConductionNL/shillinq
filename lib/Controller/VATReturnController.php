@@ -51,7 +51,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use OCA\OpenRegister\Kernel\Contracts\Value\ObjectDeletion;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VATReturnServiceInterface;
@@ -645,8 +644,7 @@ class VATReturnController extends Controller {
 			return new JSONResponse(['error' => 'Only draft returns can be deleted'], Http::STATUS_CONFLICT);
 		}
 
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$objectService->setRegister(register: 'shillinq')->setSchema(schema: 'BtwAangifte')->deleteObject(new ObjectDeletion(uuid: $returnId));
+		$this->service->deleteReturn(returnId: $returnId);
 
 		return new JSONResponse(['data' => ['id' => $returnId, 'deleted' => true]], Http::STATUS_OK);
 	}//end deleteAccessibleDraft()

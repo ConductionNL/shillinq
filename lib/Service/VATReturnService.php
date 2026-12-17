@@ -963,6 +963,23 @@ class VATReturnService implements VATReturnServiceInterface {
 	}//end purgeChildren()
 
 	/**
+	 * Delete a VAT return. The caller checks first that it is a draft the
+	 * caller may reach.
+	 *
+	 * @param string $returnId The VATReturn id.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function deleteReturn(string $returnId): void {
+		$this->objectService
+			->setRegister($this->register())
+			->setSchema('BtwAangifte')
+			->deleteObject(new ObjectDeletion(uuid: $returnId));
+	}//end deleteReturn()
+
+	/**
 	 * Look a VATReturn up by id, returning null when it genuinely does not exist.
 	 *
 	 * This is the ONLY correct way to resolve a BtwAangifte by id. OpenRegister's

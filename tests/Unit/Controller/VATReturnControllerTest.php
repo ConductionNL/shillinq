@@ -702,7 +702,7 @@ final class VATReturnControllerTest extends TestCase {
 	public function testDestroyDeletesDraft(): void {
 		$this->service->method('findReturn')
 			->willReturn(['id' => 'ret-del', 'statusCode' => 'draft']);
-		$this->withObjectService($this->fakeObjectService([]));
+		$this->service->expects($this->once())->method('deleteReturn')->with('ret-del');
 
 		$response = $this->controller->destroy(returnId: 'ret-del');
 		self::assertSame(Http::STATUS_OK, $response->getStatus());
@@ -717,7 +717,7 @@ final class VATReturnControllerTest extends TestCase {
 	public function testDestroyRejectsNonDraft(): void {
 		$this->service->method('findReturn')
 			->willReturn(['id' => 'ret-submitted', 'statusCode' => 'submitted']);
-		$this->withObjectService($this->fakeObjectService([]));
+		$this->service->expects($this->never())->method('deleteReturn');
 
 		$response = $this->controller->destroy(returnId: 'ret-submitted');
 		self::assertSame(Http::STATUS_CONFLICT, $response->getStatus());
