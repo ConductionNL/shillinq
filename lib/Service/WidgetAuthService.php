@@ -622,15 +622,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @return array<string,mixed>|null
 	 */
 	private function firstHonourableKey(iterable $records): array|null {
-		foreach ($records as $candidate) {
-			$row = $this->toArray(object: $candidate);
-			$status = (string)($row['status'] ?? '');
-			if ($status === 'active' || $status === 'rotating') {
-				return $row;
-			}
-		}
+		return ($this->honourableKeys(records: $records)[0] ?? null);
 
-		return null;
 	}//end firstHonourableKey()
 
 	/**
