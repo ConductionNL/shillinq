@@ -47,6 +47,8 @@ export const paymentStepPair = mountPairFor(
  *
  * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
-export function registerJourneyPaymentStep(register = registerJourneyPaymentRenderer) {
+export function registerJourneyPaymentStep(
+	register = registerJourneyPaymentRenderer,
+) {
 	return register(PAYMENT_STEP_PROVIDER, paymentStepPair)
 }
