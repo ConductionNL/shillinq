@@ -24,8 +24,8 @@ namespace OCA\Shillinq\Tests\Unit\Standards;
 require_once __DIR__ . '/../Shadow/AppFunctionShadows.php';
 
 use OCA\Shillinq\Standards\Checks\FinancialStatementsChecks;
-use OCA\Shillinq\Standards\Checks\NationalReportingTailChecks;
 use OCA\Shillinq\Standards\Checks\RemainingVatChecks;
+use OCA\Shillinq\Standards\Checks\StatementFields;
 use OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks;
 use OCA\Shillinq\Standards\Checks\VatChecks;
 use OCA\Shillinq\Standards\RuleCatalogue;
@@ -42,6 +42,7 @@ use ReflectionProperty;
  *
  * @covers \OCA\Shillinq\Standards\Checks\FinancialStatementsChecks
  * @covers \OCA\Shillinq\Standards\Checks\NationalReportingTailChecks
+ * @covers \OCA\Shillinq\Standards\Checks\StatementFields
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
  * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
@@ -97,9 +98,9 @@ final class StandardsGuardTailTest extends TestCase {
 		$keys = ['intangible', 'tangible'];
 		$total = ['balanceSheet' => ['fixedAssets' => 10]];
 
-		self::assertFalse(self::check(NationalReportingTailChecks::class, 'sumReconciles', ['fixedAssetClasses' => 'n/a'] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
-		self::assertFalse(self::check(NationalReportingTailChecks::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 'six']] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
-		self::assertTrue(self::check(NationalReportingTailChecks::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 6]] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
+		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => 'n/a'] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
+		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 'six']] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
+		self::assertTrue(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 6]] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
 
 	}//end testAMalformedBreakdownDoesNotReconcile()
 
