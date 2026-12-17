@@ -27,6 +27,7 @@ use OCA\Shillinq\Controller\ExtractionRequestController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Extraction\ChartOfAccountsCandidateService;
 use OCA\Shillinq\Service\Extraction\DocudeskExtractionClient;
+use OCA\Shillinq\Service\Extraction\ExtractionDraftCommitter;
 use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
 use OCA\Shillinq\Service\Extraction\GlAccountSuggestionClient;
 use OCA\Shillinq\Service\Purchasing\SupplierInvoiceChecks;
@@ -213,7 +214,7 @@ final class ExtractionRequestGoldenTest extends TestCase {
 			$this->createMock(SupplierInvoiceChecks::class),
 			$context,
 			$session,
-			$container,
+			new ExtractionDraftCommitter($container, $this->suggestion),
 			$logger,
 		);
 	}//end controller()

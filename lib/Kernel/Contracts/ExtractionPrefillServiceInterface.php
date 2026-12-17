@@ -52,6 +52,13 @@ interface ExtractionPrefillServiceInterface {
 	public const SCHEMA_RECEIPT = 'Receipt';
 
 	/**
+	 * Extraction status recorded on an uncommitted draft (REQ-RXC-001).
+	 *
+	 * @var string
+	 */
+	public const STATUS_PENDING_REVIEW = 'pending-review';
+
+	/**
 	 * Build (or refresh) a draft object payload from an extraction event.
 	 *
 	 * @param string $docType `receipt` or `supplier-invoice`.

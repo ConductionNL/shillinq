@@ -59,13 +59,6 @@ use OCA\Shillinq\Support\Cents;
 class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 
 	/**
-	 * Extraction status recorded on an uncommitted draft (REQ-RXC-001).
-	 *
-	 * @var string
-	 */
-	public const STATUS_PENDING_REVIEW = 'pending-review';
-
-	/**
 	 * Extraction status recorded once the operator commits (REQ-RXC-004).
 	 *
 	 * @var string

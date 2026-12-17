@@ -63,15 +63,12 @@ use OCA\Shillinq\Kernel\Contracts\ExtractionPrefillServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\GlAccountSuggestionClientInterface;
 use OCA\Shillinq\Kernel\Contracts\SupplierInvoiceChecksInterface;
 use OCA\Shillinq\Service\Extraction\ExtractionDraftCommitter;
-use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
-use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -92,13 +89,6 @@ use Throwable;
  */
 class ExtractionRequestController extends Controller {
 	/**
-	 * The OpenRegister register slug for shillinq objects.
-	 *
-	 * @var string
-	 */
-	private const REGISTER_SLUG = 'shillinq';
-
-	/**
 	 * Administration roles that approve receipts and may correct anyone's.
 	 *
 	 * @var array<string>
@@ -116,13 +106,6 @@ class ExtractionRequestController extends Controller {
 	];
 
 	/**
-	 * Saves a corrected draft and feeds its booking back to docudesk.
-	 *
-	 * @var ExtractionDraftCommitter
-	 */
-	private readonly ExtractionDraftCommitter $committer;
-
-	/**
 	 * Constructor.
 	 *
 	 * @param IRequest $request Request.
@@ -133,9 +116,8 @@ class ExtractionRequestController extends Controller {
 	 * @param SupplierInvoiceChecksInterface $invoiceChecks The duplicate-invoice rule.
 	 * @param AdministrationContextServiceInterface $administrationContext Server-resolved tenant scope (ADR-005).
 	 * @param IUserSession $session User session.
-	 * @param ContainerInterface $container DI container (OR ObjectService).
+	 * @param ExtractionDraftCommitter $committer Reads and saves drafts and feeds a booking back to docudesk.
 	 * @param LoggerInterface $logger Logger.
-	 * @param ExtractionDraftCommitter|null $committer Saves a draft and feeds its booking back; built here when absent.
 	 *
 	 * @return void
 	 */
@@ -148,13 +130,10 @@ class ExtractionRequestController extends Controller {
 		private readonly SupplierInvoiceChecksInterface $invoiceChecks,
 		private readonly AdministrationContextServiceInterface $administrationContext,
 		private readonly IUserSession $session,
-		private readonly ContainerInterface $container,
+		private readonly ExtractionDraftCommitter $committer,
 		private readonly LoggerInterface $logger,
-		?ExtractionDraftCommitter $committer = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->committer = $committer ?? new ExtractionDraftCommitter(container: $container, suggestionClient: $suggestionClient);
-
 	}//end __construct()
 
 	/**
@@ -269,7 +248,7 @@ class ExtractionRequestController extends Controller {
 	 * @return void
 	 */
 	private function persistExtractionId(ExtractionDraft $draft, string $extractionId): void {
-		$existing = $this->findById(schema: $draft->schema, id: $draft->id);
+		$existing = $this->committer->find(schema: $draft->schema, id: $draft->id);
 		if ($existing === null) {
 			return;
 		}
@@ -351,7 +330,7 @@ class ExtractionRequestController extends Controller {
 	 * @return array<string, mixed>|JSONResponse
 	 */
 	private function foundDraft(ExtractionDraft $draft): array|JSONResponse {
-		$existing = $this->findById(schema: $draft->schema, id: $draft->id);
+		$existing = $this->committer->find(schema: $draft->schema, id: $draft->id);
 		if ($existing === null) {
 			return new JSONResponse(['error' => 'Draft not found'], Http::STATUS_NOT_FOUND);
 		}
@@ -442,40 +421,9 @@ class ExtractionRequestController extends Controller {
 			}
 		}
 
-		return $this->ownerOf(schema: ExtractionPrefillServiceInterface::SCHEMA_RECEIPT, id: $id) === $userId;
+		return $this->committer->ownerOf(schema: ExtractionPrefillServiceInterface::SCHEMA_RECEIPT, id: $id) === $userId;
 
 	}//end mayEditReceipt()
-
-	/**
-	 * The user who created a record.
-	 *
-	 * @param string $schema The schema.
-	 * @param string $id     The record id.
-	 *
-	 * @return string The owner's user id; empty when it cannot be read.
-	 */
-	private function ownerOf(string $schema, string $id): string {
-		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$found         = ObjectIdentifier::findScoped(
-				scoped: $objectService->setRegister(self::REGISTER_SLUG)->setSchema($schema),
-				id: $id
-			);
-		} catch (Throwable $e) {
-			return '';
-		}
-
-		if (is_object($found) === true && method_exists($found, 'getOwner') === true) {
-			return (string)($found->getOwner() ?? '');
-		}
-
-		if (is_array($found) === true) {
-			return (string)($found['@self']['owner'] ?? ($found['owner'] ?? ''));
-		}
-
-		return '';
-
-	}//end ownerOf()
 
 	/**
 	 * A supplier invoice is confirmed once, from its review draft, and the
@@ -492,7 +440,7 @@ class ExtractionRequestController extends Controller {
 			return null;
 		}
 
-		if (($existing['extractionStatus'] ?? '') !== ExtractionPrefillService::STATUS_PENDING_REVIEW) {
+		if (($existing['extractionStatus'] ?? '') !== ExtractionPrefillServiceInterface::STATUS_PENDING_REVIEW) {
 			return new JSONResponse(['error' => 'This invoice is already confirmed.'], Http::STATUS_CONFLICT);
 		}
 
@@ -661,7 +609,7 @@ class ExtractionRequestController extends Controller {
 			return new JSONResponse(['error' => 'Draft not found'], Http::STATUS_NOT_FOUND);
 		}
 
-		return $this->tenantRefusal(existing: $this->findById(schema: $schema, id: $id));
+		return $this->tenantRefusal(existing: $this->committer->find(schema: $schema, id: $id));
 	}//end guardDraftAccess()
 
 	/**
@@ -687,32 +635,6 @@ class ExtractionRequestController extends Controller {
 
 		return null;
 	}//end tenantRefusal()
-
-	/**
-	 * Find an object by id via the real ObjectService API.
-	 *
-	 * @param string $schema OR schema slug.
-	 * @param string $id OR object id.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function findById(string $schema, string $id): ?array {
-		try {
-			// NOT findAll(['filters' => ['id' => …]]) — `filters` addresses
-			// JSON properties and the entity's `id` is not one, so that shape
-			// matched nothing for every value and this resolver returned null
-			// for every object it was asked for.
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			return ObjectIdentifier::findOne(
-				scoped: $objectService
-					->setRegister(self::REGISTER_SLUG)
-					->setSchema($schema),
-				id: $id
-			);
-		} catch (Throwable $e) {
-			return null;
-		}
-	}//end findById()
 
 	/**
 	 * Decode the JSON request body, falling back to POST params.

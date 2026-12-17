@@ -29,7 +29,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Extraction;
 
 use OCA\Shillinq\Kernel\Contracts\GlAccountSuggestionClientInterface;
+use OCA\Shillinq\Util\ObjectIdentifier;
 use Psr\Container\ContainerInterface;
+use Throwable;
 
 /**
  * Saves a corrected extraction draft and feeds its booking back.
@@ -125,4 +127,65 @@ class ExtractionDraftCommitter {
 
 		$this->suggestionClient->postCorrection(extractionId: $extractionId, accountCode: $accountCode, accountLabel: $accountLabel);
 	}//end feedBack()
+
+	/**
+	 * The user who created a record.
+	 *
+	 * @param string $schema The schema.
+	 * @param string $id     The record id.
+	 *
+	 * @return string The owner's user id; empty when it cannot be read.
+	 *
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md
+	 */
+	public function ownerOf(string $schema, string $id): string {
+		try {
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			$found         = ObjectIdentifier::findScoped(
+				scoped: $objectService->setRegister(self::REGISTER_SLUG)->setSchema($schema),
+				id: $id
+			);
+		} catch (Throwable $e) {
+			return '';
+		}
+
+		if (is_object($found) === true && method_exists($found, 'getOwner') === true) {
+			return (string)($found->getOwner() ?? '');
+		}
+
+		if (is_array($found) === true) {
+			return (string)($found['@self']['owner'] ?? ($found['owner'] ?? ''));
+		}
+
+		return '';
+
+	}//end ownerOf()
+
+	/**
+	 * Find an object by id via the real ObjectService API.
+	 *
+	 * @param string $schema OR schema slug.
+	 * @param string $id OR object id.
+	 *
+	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/specs/receipt-extraction-consume/spec.md
+	 */
+	public function find(string $schema, string $id): ?array {
+		try {
+			// NOT findAll(['filters' => ['id' => …]]) — `filters` addresses
+			// JSON properties and the entity's `id` is not one, so that shape
+			// matched nothing for every value and this resolver returned null
+			// for every object it was asked for.
+			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+			return ObjectIdentifier::findOne(
+				scoped: $objectService
+					->setRegister(self::REGISTER_SLUG)
+					->setSchema($schema),
+				id: $id
+			);
+		} catch (Throwable $e) {
+			return null;
+		}
+	}//end find()
 }//end class
