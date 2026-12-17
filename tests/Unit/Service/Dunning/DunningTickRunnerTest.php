@@ -41,6 +41,7 @@ use OCA\Shillinq\Service\Dunning\DunningStageDefaultTexts;
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
 use OCA\Shillinq\Service\Dunning\DunningTickRunner;
 use OCA\Shillinq\Service\Dunning\MailDunningChannelAdapter;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Service\EInvoice\ArInvoiceUblMapper;
 use OCA\Shillinq\Service\InvoicePdfGenerator;
@@ -351,7 +352,7 @@ final class DunningTickRunnerTest extends TestCase {
 		);
 
 		$appConfig = $this->appConfig();
-		$dunning   = new DunningRunService(container: $container, appConfig: $appConfig, logger: new NullLogger(), objectService: $store);
+		$dunning   = new DunningRunService(container: $container, appConfig: $appConfig, logger: new NullLogger(), records: new DunningRecords($store, $appConfig, new NullLogger()));
 
 		$faithful = new LifecycleFaithfulTransitionEngine(store: $store, schemas: ['ARInvoice']);
 		$refuses  = &$this->engineRefuses;

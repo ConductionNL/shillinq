@@ -47,11 +47,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
-use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\DunningRunServiceInterface;
 use OCA\Shillinq\Kernel\Model\DunningChannelSendResult;
 use OCA\Shillinq\Service\Dunning\DunningLetterComposer;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\Dunning\DunningStageChoice;
 use OCA\Shillinq\Service\Dunning\DunningStageDispatcher;
 use OCA\Shillinq\Service\Dunning\DunningStageSelector;
@@ -59,8 +59,6 @@ use OCA\Shillinq\Service\Dunning\EvidenceRetentionEnforcer;
 use OCA\Shillinq\Service\Dunning\IncassoBureauAdapterInterface;
 use OCA\Shillinq\Service\Dunning\PostNLAdapterInterface;
 use OCA\Shillinq\Service\Dunning\VoluntaryContributionPolicy;
-use OCA\Shillinq\Support\RegisterSlug;
-use OCA\Shillinq\Util\ObjectIdentifier;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
@@ -111,7 +109,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @param ContainerInterface $container Lazy DI container.
 	 * @param IAppConfig $appConfig App config.
 	 * @param LoggerInterface $logger Logger.
-	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
+	 * @param DunningRecords $records Reads and saves the dunning records in the register.
 	 * @param VoluntaryContributionPolicy $voluntary The one-reminder cap on a voluntary contribution.
 	 * @param DunningLetterComposer|null $letters The letter and record composition; built over $appConfig when absent.
 	 */
@@ -119,7 +117,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		private readonly ContainerInterface $container,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
-		private readonly ObjectServiceInterface $objectService,
+		private readonly DunningRecords $records,
 		private readonly VoluntaryContributionPolicy $voluntary = new VoluntaryContributionPolicy(),
 		private readonly ?DunningLetterComposer $letters = null,
 	) {
@@ -297,7 +295,10 @@ class DunningRunService implements DunningRunServiceInterface {
 			customerId: $choice->customerId,
 			baseLadderId: $baseLadderId
 		);
-		$choice->runs = $this->findAll(schema: 'DunningRun', filters: ['administrationId' => $choice->administrationId, 'invoiceId' => $choice->invoiceId]);
+		$choice->runs = $this->records->findAll(
+			schema: 'DunningRun',
+			filters: ['administrationId' => $choice->administrationId, 'invoiceId' => $choice->invoiceId]
+		);
 		return $choice->chooseDueStage();
 	}//end resolveStage()
 
@@ -316,15 +317,15 @@ class DunningRunService implements DunningRunServiceInterface {
 	public function baseLadderFor(string $administrationId, string $customerId): string {
 		$customer = null;
 		if ($customerId !== '') {
-			$customer = $this->fetchById(schema: 'CustomerMaster', id: $customerId);
+			$customer = $this->records->fetchById(schema: 'CustomerMaster', id: $customerId);
 		}
 
 		$ref = trim((string)($customer['dunningPolicyRef'] ?? ''));
-		if ($ref !== '' && $this->fetchById(schema: 'DunningLadder', id: $ref, fallbackProperty: 'slug') !== null) {
+		if ($ref !== '' && $this->records->fetchById(schema: 'DunningLadder', id: $ref, fallbackProperty: 'slug') !== null) {
 			return $ref;
 		}
 
-		$default = $this->fetchOne(
+		$default = $this->records->fetchOne(
 			schema: 'DunningLadder',
 			filters: ['administrationId' => $administrationId, 'customerGroup' => 'DEFAULT', 'lifecycleState' => 'active']
 		);
@@ -346,7 +347,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-1.3
 	 */
 	private function settledSinceListed(array $invoice, string $invoiceId): bool {
-		$current = ($this->fetchById(schema: 'ARInvoice', id: $invoiceId) ?? $invoice);
+		$current = ($this->records->fetchById(schema: 'ARInvoice', id: $invoiceId) ?? $invoice);
 		return in_array((string)($current['lifecycleState'] ?? ''), ['paid', 'written-off', 'disputed'], true);
 	}//end settledSinceListed()
 
@@ -373,7 +374,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *     changed in this style/quality-only pass.
 	 */
 	public function resolveLadderForKlant(string $administrationId, string $customerId, string $baseLadderId): array {
-		$baseLadder = $this->fetchById(
+		$baseLadder = $this->records->fetchById(
 			schema: 'DunningLadder',
 			id: $baseLadderId,
 			fallbackProperty: 'slug'
@@ -386,7 +387,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$stages = (array)($baseLadder['stages'] ?? []);
 
 		// Explicit per-klant override.
-		$override = $this->fetchOne(
+		$override = $this->records->fetchOne(
 			schema: 'KlantLadderOverride',
 			filters: [
 				'customerId' => $customerId,
@@ -456,17 +457,17 @@ class DunningRunService implements DunningRunServiceInterface {
 		// voluntary cap and the template fallback live in the composer
 		// (REQ-SCON-012, REQ-CCD-016, REQ-CCD-017).
 		$letters = ($this->letters ?? new DunningLetterComposer(appConfig: $this->appConfig, voluntary: $this->voluntary));
-		$invoice = ($this->fetchById(schema: 'ARInvoice', id: $invoiceId) ?? []);
+		$invoice = ($this->records->fetchById(schema: 'ARInvoice', id: $invoiceId) ?? []);
 		$params = $letters->prepare(
 			invoice: $invoice,
 			params: $params,
 			runsSoFar: fn (): int => $this->runCount(administrationId: $administrationId, invoiceId: $invoiceId)
 		);
-		$params = $letters->address(params: $params, invoice: $invoice, find: $this->fetchById(...), findAll: $this->findAll(...));
+		$params = $letters->address(params: $params, invoice: $invoice, find: $this->records->fetchById(...), findAll: $this->records->findAll(...));
 		$record = $letters->compose(administrationId: $administrationId, invoiceId: $invoiceId, params: $params, now: new DateTimeImmutable());
 
 		$record = $this->container->get(DunningStageDispatcher::class)->dispatch(record: $record, invoice: $invoice);
-		return $this->saveObject(schema: 'DunningRun', data: $record);
+		return $this->records->saveObject(schema: 'DunningRun', data: $record);
 	}//end executeStage()
 
 	/**
@@ -521,7 +522,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			'lifecycleState' => 'active',
 		];
 
-		return $this->saveObject(schema: 'DunningPauseDispute', data: $record);
+		return $this->records->saveObject(schema: 'DunningPauseDispute', data: $record);
 	}//end pause()
 
 	/**
@@ -552,7 +553,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		string $resolution = 'resolve',
 		?float $partialSettlement = null,
 	): array {
-		$pause = $this->fetchById(schema: 'DunningPauseDispute', id: $pauseId);
+		$pause = $this->records->fetchById(schema: 'DunningPauseDispute', id: $pauseId);
 		if ($pause === null) {
 			throw new RuntimeException(sprintf('DunningPauseDispute %s not found.', $pauseId));
 		}
@@ -594,7 +595,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			$pause['details'] = $detail . ' | partial settlement saldo ' . number_format($partialSettlement, 2, '.', '');
 		}
 
-		return $this->saveObject(schema: 'DunningPauseDispute', data: $pause);
+		return $this->records->saveObject(schema: 'DunningPauseDispute', data: $pause);
 	}//end resumePause()
 
 	/**
@@ -667,7 +668,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			'lifecycleState' => 'posted',
 		];
 
-		$saved = $this->saveObject(schema: 'OninbaarAfschrijving', data: $record);
+		$saved = $this->records->saveObject(schema: 'OninbaarAfschrijving', data: $record);
 
 		// Queue the BTW art. 29 OB correction for the next aangifte.
 		if ($vatAmount !== null && (float)$vatAmount > 0.0) {
@@ -756,7 +757,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		];
 
 		try {
-			$saved = $this->saveObject(schema: 'GLTransaction', data: $journal);
+			$saved = $this->records->saveObject(schema: 'GLTransaction', data: $journal);
 			return (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''));
 		} catch (\Throwable $e) {
 			$this->logger->warning(
@@ -820,7 +821,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		];
 
 		try {
-			$this->saveObject(schema: 'VATLine', data: $line);
+			$this->records->saveObject(schema: 'VATLine', data: $line);
 		} catch (\Throwable $e) {
 			$this->logger->warning(
 				'Shillinq: write-off VATLine queue failed (continuing): ' . $e->getMessage()
@@ -897,7 +898,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			return true;
 		}
 
-		$paidRuns = $this->findAll(
+		$paidRuns = $this->records->findAll(
 			schema: 'DunningRun',
 			filters: [
 				'administrationId' => $administrationId,
@@ -945,7 +946,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		string $customerId,
 		DateTimeImmutable $cutoff,
 	): bool {
-		$candidates = $this->findAll(
+		$candidates = $this->records->findAll(
 			schema: 'Invoice',
 			filters: [
 				'administrationId' => $administrationId,
@@ -1032,14 +1033,14 @@ class DunningRunService implements DunningRunServiceInterface {
 		string $dunningRunId,
 	): DunningChannelSendResult {
 		// 0. A voluntary contribution is never handed to a collection agency (REQ-SCON-008).
-		if ($this->voluntary->isVoluntary(invoice: $this->fetchById(schema: 'ARInvoice', id: $invoiceId)) === true) {
+		if ($this->voluntary->isVoluntary(invoice: $this->records->fetchById(schema: 'ARInvoice', id: $invoiceId)) === true) {
 			return new DunningChannelSendResult(channel: self::INCASSO_CHANNEL, deliveryStatus: 'FAILED', errorMessage: VoluntaryContributionPolicy::REFUSAL);
 		}
 
 		// 1. Resolve the run BEFORE anything leaves the building. A dossier
 		// dispatched against a run this app cannot find is a dossier with no
 		// evidence trail and no re-dispatch guard, so absent = refuse.
-		$run = $this->fetchById(schema: 'DunningRun', id: $dunningRunId);
+		$run = $this->records->fetchById(schema: 'DunningRun', id: $dunningRunId);
 		if ($run === null) {
 			$this->logger->error(
 				'Shillinq: transferToIncasso could not find DunningRun ' . $dunningRunId
@@ -1080,7 +1081,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$sealed['lifecycleState'] = 'locked';
 		$sealed['deliveryStatus'] = 'PENDING';
 		try {
-			$this->saveObject(schema: 'DunningRun', data: $sealed);
+			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Shillinq: failed to seal DunningRun ' . $dunningRunId
@@ -1125,7 +1126,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		}
 
 		try {
-			$this->saveObject(schema: 'DunningRun', data: $sealed);
+			$this->records->saveObject(schema: 'DunningRun', data: $sealed);
 		} catch (\Throwable $e) {
 			// The seal itself is already persisted, so the run cannot be
 			// re-dispatched; only the provider's dossierId is missing. Loud,
@@ -1158,7 +1159,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	private function releaseIncassoSeal(array $run, string $dunningRunId, string $outcome): void {
 		$run['deliveryStatus'] = $outcome;
 		try {
-			$this->saveObject(schema: 'DunningRun', data: $run);
+			$this->records->saveObject(schema: 'DunningRun', data: $run);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Shillinq: DunningRun ' . $dunningRunId . ' stays sealed after a ' . $outcome
@@ -1196,7 +1197,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$adapter = $this->container->get(PostNLAdapterInterface::class);
 		$result = $adapter->sendRegisteredLetter(payload: $payload);
 
-		$run = $this->fetchById(schema: 'DunningRun', id: $dunningRunId);
+		$run = $this->records->fetchById(schema: 'DunningRun', id: $dunningRunId);
 		if ($run !== null) {
 			$postage = ((array)($run['postageStatus'] ?? []));
 			$extras = $result->postageStatus();
@@ -1210,7 +1211,7 @@ class DunningRunService implements DunningRunServiceInterface {
 
 			$run['deliveryStatus'] = $result->deliveryStatus;
 			try {
-				$this->saveObject(schema: 'DunningRun', data: $run);
+				$this->records->saveObject(schema: 'DunningRun', data: $run);
 			} catch (\Throwable $e) {
 				$this->logger->warning('Shillinq: failed to update DunningRun ' . $dunningRunId . ' with PostNL evidence: ' . $e->getMessage());
 			}
@@ -1228,7 +1229,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @return int The number of runs.
 	 */
 	private function runCount(string $administrationId, string $invoiceId): int {
-		return count($this->findAll(schema: 'DunningRun', filters: ['administrationId' => $administrationId, 'invoiceId' => $invoiceId]));
+		return count($this->records->findAll(schema: 'DunningRun', filters: ['administrationId' => $administrationId, 'invoiceId' => $invoiceId]));
 	}//end runCount()
 
 	/**
@@ -1242,7 +1243,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
 	 */
 	public function hasActivePause(string $administrationId, string $invoiceId): bool {
-		$pauses = $this->findAll(
+		$pauses = $this->records->findAll(
 			schema: 'DunningPauseDispute',
 			filters: [
 				'administrationId' => $administrationId,
@@ -1252,121 +1253,4 @@ class DunningRunService implements DunningRunServiceInterface {
 		);
 		return $pauses !== [];
 	}//end hasActivePause()
-
-	/**
-	 * Find the first matching record (or null).
-	 *
-	 * @param string $schema Schema slug.
-	 * @param array<string,mixed> $filters Filter map.
-	 *
-	 * @return array<string,mixed>|null
-	 */
-	private function fetchOne(string $schema, array $filters): ?array {
-		$rows = $this->findAll(schema: $schema, filters: $filters);
-		if ($rows === []) {
-			return null;
-		}
-
-		return $rows[0];
-	}//end fetchOne()
-
-	/**
-	 * Look one record up by its IDENTIFIER.
-	 *
-	 * ⚠️ NOT `fetchOne(schema: …, filters: ['id' => …])`. `filters` addresses
-	 * the object's JSON properties; the ObjectEntity's `id` is its own column,
-	 * merged into the serialised output only afterwards. That shape matches
-	 * ZERO rows against real OpenRegister for every value, uuids included, and
-	 * it does so silently — no exception, nothing logged, an empty result
-	 * indistinguishable from a genuinely absent record. Every identifier
-	 * lookup in this service used to be written that way, so each one took its
-	 * not-found branch on every call in production while passing green under a
-	 * double that matched `id` as a plain array key.
-	 *
-	 * `ObjectIdentifier::findOne()` uses `find()`, which resolves the entity by
-	 * id/uuid/slug, and gives it its own try/catch because `find()` THROWS on a
-	 * miss rather than returning null.
-	 *
-	 * @param string      $schema           Schema slug.
-	 * @param string      $id               The record's uuid, id or slug.
-	 * @param string|null $fallbackProperty JSON property to match when $id is
-	 *                                      not an identifier the engine resolves.
-	 *
-	 * @return array<string,mixed>|null The record, or null when genuinely absent.
-	 */
-	private function fetchById(string $schema, string $id, ?string $fallbackProperty = null): ?array {
-		try {
-			$scoped = $this->objectService
-				->setRegister($this->register())
-				->setSchema($schema);
-		} catch (\Throwable $e) {
-			$this->logger->warning('Shillinq: dunning scope for ' . $schema . ' failed: ' . $e->getMessage());
-			return null;
-		}
-
-		return ObjectIdentifier::findOne(
-			scoped: $scoped,
-			id: $id,
-			fallbackProperty: $fallbackProperty
-		);
-	}//end fetchById()
-
-	/**
-	 * Find all matching records via the canonical OR ObjectService API.
-	 *
-	 * @param string $schema Schema slug.
-	 * @param array<string,mixed> $filters Filter map.
-	 *
-	 * @return array<int,array<string,mixed>>
-	 */
-	private function findAll(string $schema, array $filters): array {
-		try {
-			$rows = $this->objectService
-				->setRegister($this->register())
-				->setSchema($schema)
-				->findAll(['filters' => $filters]);
-			// OpenRegister answers ObjectEntity records; every caller reads arrays.
-			$records = [];
-			foreach (array_values((array) $rows) as $row) {
-				if ($row instanceof \JsonSerializable) {
-					$records[] = (array) $row->jsonSerialize();
-					continue;
-				}
-
-				$records[] = (array) $row;
-			}
-
-			return $records;
-		} catch (\Throwable $e) {
-			$this->logger->warning('Shillinq: dunning findAll(' . $schema . ') failed: ' . $e->getMessage());
-			return [];
-		}
-
-	}//end findAll()
-
-	/**
-	 * Persist a record via the canonical OR ObjectService API.
-	 *
-	 * @param string $schema Schema slug.
-	 * @param array<string,mixed> $data Record body.
-	 *
-	 * @return array<string,mixed> The saved record (with id).
-	 */
-	private function saveObject(string $schema, array $data): array {
-		$saved = $this->objectService
-			->setRegister($this->register())
-			->setSchema($schema)
-			->saveObject($data);
-
-		return $saved->jsonSerialize();
-	}//end saveObject()
-
-	/**
-	 * Resolve the configured OpenRegister register slug.
-	 *
-	 * @return string The register slug.
-	 */
-	private function register(): string {
-		return RegisterSlug::fromConfig(config: $this->appConfig);
-	}//end register()
 }//end class
