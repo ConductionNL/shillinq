@@ -43,8 +43,8 @@ namespace OCA\Shillinq\Service;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Support\RegisterSlug;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -62,12 +62,12 @@ class ConsolidationMappingService {
 	/**
 	 * Constructor.
 	 *
-	 * @param ContainerInterface $container DI container — OR's ObjectService is fetched lazily.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for the register slug.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -117,7 +117,7 @@ class ConsolidationMappingService {
 	private function candidates(string $sourceAdministrationId, string $destinationAdministrationId): mixed {
 		$filters = ['sourceAdministrationId' => $sourceAdministrationId, 'destinationAdministrationId' => $destinationAdministrationId];
 
-		return $this->container->get('OCA\OpenRegister\Service\ObjectService')
+		return $this->objectService
 			->setRegister($this->resolveRegister())
 			->setSchema('ConsolidationMapping')
 			->findAll(['filters' => $filters]);
