@@ -32,6 +32,7 @@ namespace OCA\Shillinq\Guard;
 
 use DateTimeImmutable;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Support\DateComparison;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
 use Psr\Container\ContainerInterface;
@@ -249,27 +250,8 @@ class BbvComplianceGuard {
 			return false;
 		}
 
-		return self::precedes(postingRaw: $postingRaw, installRaw: $installRaw);
+		return (new DateComparison())->precedes(earlierRaw: $postingRaw, laterRaw: $installRaw);
 	}//end isHistoricPosting()
-
-	/**
-	 * Whether the posting date lies before the installation date; false when either does not parse.
-	 *
-	 * @param string $postingRaw The line's postingDate.
-	 * @param string $installRaw The configured installation date.
-	 *
-	 * @return bool
-	 */
-	private static function precedes(string $postingRaw, string $installRaw): bool {
-		try {
-			$installDate = new DateTimeImmutable(datetime: $installRaw);
-			$postingDate = new DateTimeImmutable(datetime: $postingRaw);
-		} catch (\Throwable $e) {
-			return false;
-		}
-
-		return $postingDate < $installDate;
-	}//end precedes()
 
 	/**
 	 * REQ-BBV-004: reserve mutaties run uitsluitend via taakveld 0.10.
