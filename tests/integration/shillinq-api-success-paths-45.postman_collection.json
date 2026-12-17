@@ -1,0 +1,2510 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-45",
+    "description": "Public booking widget API (GET /api/widget/services, GET /api/widget/slots, POST /api/widget/appointments and the CORS preflight) called anonymously with a bearer key: only public services of the key's administration are listed, price visibility, slot list with ETag/304 and cache, booking stored with the customer, double booking and overlap 409, validation 400s, private and foreign services 404, per-key CORS origins, rotate (old key honoured during grace) and revoke (both refused).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "biz",
+      "value": ""
+    },
+    {
+      "key": "adm",
+      "value": ""
+    },
+    {
+      "key": "adm_other",
+      "value": ""
+    },
+    {
+      "key": "svc_pub",
+      "value": ""
+    },
+    {
+      "key": "svc_hid",
+      "value": ""
+    },
+    {
+      "key": "svc_priv",
+      "value": ""
+    },
+    {
+      "key": "svc_oth",
+      "value": ""
+    },
+    {
+      "key": "res",
+      "value": ""
+    },
+    {
+      "key": "key",
+      "value": ""
+    },
+    {
+      "key": "key_old",
+      "value": ""
+    },
+    {
+      "key": "etag",
+      "value": ""
+    },
+    {
+      "key": "appt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "seed: business key",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/admin/keys/create",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"businessId\":\"x\",\"administrationId\":\"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var s = Date.now().toString(36);",
+              "pm.collectionVariables.set('biz','wsp'+s);",
+              "pm.collectionVariables.set('adm','wspadm'+s);",
+              "pm.collectionVariables.set('adm_other','wspoth'+s);",
+              "pm.collectionVariables.set('svc_pub','wsp-pub-'+s);",
+              "pm.collectionVariables.set('svc_hid','wsp-hid-'+s);",
+              "pm.collectionVariables.set('svc_priv','wsp-priv-'+s);",
+              "pm.collectionVariables.set('svc_oth','wsp-oth-'+s);",
+              "pm.collectionVariables.set('res','wsp-res-'+s);",
+              "pm.request.body.raw = JSON.stringify({businessId: pm.collectionVariables.get('biz'), administrationId: pm.collectionVariables.get('adm')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('key', j.apiKey);",
+              "pm.test(\"a live key was minted\", function () { pm.expect(j.apiKey).to.match(/^bk_live_/); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: service Public cut",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Service",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"code\": \"wsp-pub\", \"serviceCategory\": \"cat\", \"name\": \"Public cut\", \"description\": \"d\", \"duration\": 30, \"basePrice\": 2500, \"priceVisible\": true, \"isPublic\": true, \"status\": \"active\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: service Hidden price",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Service",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_hid}}\", \"code\": \"wsp-hid\", \"serviceCategory\": \"cat\", \"name\": \"Hidden price\", \"description\": \"d\", \"duration\": 30, \"basePrice\": 700, \"priceVisible\": false, \"isPublic\": true, \"status\": \"active\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: service Private treatment",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Service",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_priv}}\", \"code\": \"wsp-priv\", \"serviceCategory\": \"cat\", \"name\": \"Private treatment\", \"description\": \"d\", \"duration\": 30, \"basePrice\": 900, \"priceVisible\": true, \"isPublic\": false, \"status\": \"active\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: service Other administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Service",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_oth}}\", \"code\": \"wsp-oth\", \"serviceCategory\": \"cat\", \"name\": \"Other administration\", \"description\": \"d\", \"duration\": 30, \"basePrice\": 100, \"priceVisible\": true, \"isPublic\": true, \"status\": \"active\", \"administrationId\": \"{{adm_other}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: resource",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Resource",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"resourceId\": \"{{res}}\", \"name\": \"Chair 1\", \"administrationId\": \"{{adm}}\", \"status\": \"active\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "services: lists only the public services of the key's administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); var ids = j.services.map(function (s) { return s.serviceId; }).sort();",
+              "pm.test(\"exactly the two public services of this administration\", function () { pm.expect(ids).to.eql([pm.collectionVariables.get('svc_hid'), pm.collectionVariables.get('svc_pub')].sort()); });",
+              "pm.test(\"a private service and another administration's service are withheld\", function () { pm.expect(ids).to.not.include(pm.collectionVariables.get('svc_priv')); pm.expect(ids).to.not.include(pm.collectionVariables.get('svc_oth')); });",
+              "pm.test(\"the visible price is published\", function () { var p = j.services.filter(function (s) { return s.serviceId === pm.collectionVariables.get('svc_pub'); })[0]; pm.expect(p.price).to.eql(2500); pm.expect(p.name).to.eql('Public cut'); pm.expect(p.duration).to.eql(30); pm.expect(p.currency).to.eql('EUR'); });",
+              "pm.test(\"a hidden price is not published\", function () { var h = j.services.filter(function (s) { return s.serviceId === pm.collectionVariables.get('svc_hid'); })[0]; pm.expect(h).to.not.have.property('price'); });",
+              "pm.test(\"no internal field leaks\", function () { j.services.forEach(function (s) { pm.expect(s).to.not.have.any.keys('administrationId', 'status', 'basePrice', 'isPublic', 'id', '@self'); }); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "services: no key is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test(\"says unauthorised\", function () { pm.expect(pm.response.json().error).to.eql('unauthorised'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "services: a wrong key is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer bk_live_not-the-key"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });",
+              "pm.test(\"says unauthorised\", function () { pm.expect(pm.response.json().error).to.eql('unauthorised'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "services: no businessId is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "services: another business id with this key is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId=nobody-{{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: a free day lists the day's slots with an ETag",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('etag', pm.response.headers.get('ETag'));",
+              "pm.test(\"the date is echoed and the answer is fresh\", function () { pm.expect(j.date).to.eql('2027-09-07'); pm.expect(j.cached).to.eql(false); });",
+              "pm.test(\"slots are UTC windows as long as the service\", function () { pm.expect(j.slots.length).to.be.above(0); var f = j.slots[0]; pm.expect(f.startTime).to.eql('2027-09-07T09:00:00Z'); pm.expect(f.endTime).to.eql('2027-09-07T09:30:00Z'); });",
+              "pm.test(\"every slot ends 30 minutes after it starts\", function () { j.slots.forEach(function (s) { pm.expect(Date.parse(s.endTime) - Date.parse(s.startTime)).to.eql(30 * 60000); }); });",
+              "pm.test(\"an ETag and a Cache-Control are sent\", function () { pm.expect(pm.response.headers.get('ETag')).to.be.a('string').that.is.not.empty; pm.expect(pm.response.headers.get('Cache-Control')).to.contain('max-age'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: the same query again is served from cache with the same ETag",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"cached and the same ETag\", function () { var j = pm.response.json(); pm.expect(j.cached).to.eql(true); pm.expect(pm.response.headers.get('ETag')).to.eql(pm.collectionVariables.get('etag')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: a current If-None-Match is 304",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          },
+          {
+            "key": "If-None-Match",
+            "value": "{{etag}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 304', function () { pm.response.to.have.status(304); });",
+              "pm.test(\"the ETag is repeated\", function () { pm.expect(pm.response.headers.get('ETag')).to.eql(pm.collectionVariables.get('etag')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: a stale If-None-Match gets the full list",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          },
+          {
+            "key": "If-None-Match",
+            "value": "\"stale\""
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"slots are returned\", function () { pm.expect(pm.response.json().slots).to.be.an('array').that.is.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: missing resourceId and date is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says what is required\", function () { pm.expect(pm.response.json().message).to.eql('serviceId, resourceId and date are required.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: a date that is not ISO is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=07-09-2027",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says the format\", function () { pm.expect(pm.response.json().message).to.eql('date must be ISO YYYY-MM-DD.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: a private service is 404, not 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_priv}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test(\"names no reason that would confirm the service exists\", function () { pm.expect(pm.response.json()).to.eql({error: 'service_not_found'}); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: a service of another administration is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_oth}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: an unknown service is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId=no-such-service&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "slots: no key is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a free slot is booked and answers 201 without echoing the customer",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T09:00:00Z\", \"endTime\": \"2027-09-07T09:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('appt', j.appointmentId);",
+              "pm.test(\"an id, a pending status and a message\", function () { pm.expect(j.appointmentId).to.match(/^wsw-/); pm.expect(j.status).to.eql('pending_confirmation'); pm.expect(j.confirmationMessage).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"no customer data is echoed\", function () { var raw = pm.response.text(); pm.expect(raw).to.not.contain('Jan Jansen'); pm.expect(raw).to.not.contain('jan@example.com'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: the booking is stored with the customer and the key's administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment?appointmentId={{appt}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); var r = (j.results || j)[0];",
+              "pm.test(\"one appointment\", function () { pm.expect((j.results || j).length).to.eql(1); });",
+              "pm.test(\"it belongs to the key's administration and carries the slot\", function () { pm.expect(r.administrationId).to.eql(pm.collectionVariables.get('adm')); pm.expect(r.serviceId).to.eql(pm.collectionVariables.get('svc_pub')); pm.expect(r.resourceId).to.eql(pm.collectionVariables.get('res')); pm.expect(Date.parse(r.startTime)).to.eql(Date.parse('2027-09-07T09:00:00Z')); pm.expect(Date.parse(r.endTime)).to.eql(Date.parse('2027-09-07T09:30:00Z')); });",
+              "pm.test(\"the customer's name and email are kept\", function () { pm.expect(r.customerName).to.eql('Jan Jansen'); pm.expect(r.customerEmail).to.eql('jan@example.com'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: the booked slot is gone from the slot list (cache invalidated)",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}&serviceId={{svc_pub}}&resourceId={{res}}&date=2027-09-07",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); var starts = j.slots.map(function (s) { return s.startTime; });",
+              "pm.test(\"09:00 and the overlapping 09:15 are taken\", function () { pm.expect(starts).to.not.include('2027-09-07T09:00:00Z'); pm.expect(starts).to.not.include('2027-09-07T09:15:00Z'); });",
+              "pm.test(\"09:30 is the next free slot\", function () { pm.expect(starts[0]).to.eql('2027-09-07T09:30:00Z'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: the same slot again is 409",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T09:00:00Z\", \"endTime\": \"2027-09-07T09:30:00Z\", \"customerName\": \"Piet Pietersen\", \"email\": \"piet@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 409', function () { pm.response.to.have.status(409); });",
+              "pm.test(\"tells the visitor to pick another time\", function () { var j = pm.response.json(); pm.expect(j.error).to.eql('slot-unavailable'); pm.expect(j.message).to.contain('select another time'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: an overlapping slot is 409",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T09:15:00Z\", \"endTime\": \"2027-09-07T09:45:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 409', function () { pm.response.to.have.status(409); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: the next free slot is booked",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T09:30:00Z\", \"endTime\": \"2027-09-07T10:00:00Z\", \"customerName\": \"Piet Pietersen\", \"email\": \"piet@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a name with digits is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"J4n\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().message).to.eql(\"customerName contains invalid characters.\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: an empty name is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().message).to.eql(\"customerName must be 1-255 characters.\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: an invalid email is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"not-an-email\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().message).to.eql(\"Please enter a valid email address.\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a missing email is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"Jan Jansen\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().message).to.eql(\"Please enter a valid email address.\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a start time that is not ISO UTC is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07 11:00\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().message).to.eql(\"startTime and endTime must be ISO 8601 UTC (YYYY-MM-DDTHH:MM:SSZ).\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a missing resourceId is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says why\", function () { pm.expect(pm.response.json().message).to.eql(\"serviceId, resourceId, startTime and endTime are required.\"); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a private service is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_priv}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test(\"explains it is not bookable online\", function () { pm.expect(pm.response.json().error).to.eql('service-not-found'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a service of another administration is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_oth}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T11:00:00Z\", \"endTime\": \"2027-09-07T11:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: no key is 401 and books nothing",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T12:00:00Z\", \"endTime\": \"2027-09-07T12:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "appointments: a refused booking left no appointment behind",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Appointment?administrationId={{adm}}&_limit=50",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); var rows = (j.results || j);",
+              "pm.test(\"exactly the two accepted bookings exist\", function () { pm.expect(rows.length).to.eql(2); var starts = rows.map(function (r) { return Date.parse(r.startTime); }).sort(); pm.expect(starts).to.eql([Date.parse('2027-09-07T09:00:00Z'), Date.parse('2027-09-07T09:30:00Z')]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preflight: an origin nobody allowed is 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "https://shop.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preflight: allow an origin for the key",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/admin/keys/origins",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"businessId\":\"x\",\"allowedOrigins\":[\"https://shop.example\"]}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.request.body.raw = JSON.stringify({businessId: pm.collectionVariables.get('biz'), allowedOrigins: ['https://shop.example']});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"stored\", function () { pm.expect(pm.response.json().allowedOrigins).to.eql(['https://shop.example']); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preflight: the allowed origin gets 204 and the CORS headers on /services",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "https://shop.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 204', function () { pm.response.to.have.status(204); });",
+              "pm.test(\"origin, methods, headers and max-age\", function () { var h = pm.response.headers; pm.expect(h.get('Access-Control-Allow-Origin')).to.eql('https://shop.example'); pm.expect(h.get('Access-Control-Allow-Methods')).to.eql('GET, POST, OPTIONS'); pm.expect(h.get('Access-Control-Allow-Headers')).to.eql('Authorization, Content-Type'); pm.expect(h.get('Access-Control-Max-Age')).to.eql('600'); pm.expect(h.get('Vary')).to.contain('Origin'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preflight: the allowed origin gets 204 and the CORS headers on /slots",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "https://shop.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/slots?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 204', function () { pm.response.to.have.status(204); });",
+              "pm.test(\"origin, methods, headers and max-age\", function () { var h = pm.response.headers; pm.expect(h.get('Access-Control-Allow-Origin')).to.eql('https://shop.example'); pm.expect(h.get('Access-Control-Allow-Methods')).to.eql('GET, POST, OPTIONS'); pm.expect(h.get('Access-Control-Allow-Headers')).to.eql('Authorization, Content-Type'); pm.expect(h.get('Access-Control-Max-Age')).to.eql('600'); pm.expect(h.get('Vary')).to.contain('Origin'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preflight: the allowed origin gets 204 and the CORS headers on /appointments",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "https://shop.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 204', function () { pm.response.to.have.status(204); });",
+              "pm.test(\"origin, methods, headers and max-age\", function () { var h = pm.response.headers; pm.expect(h.get('Access-Control-Allow-Origin')).to.eql('https://shop.example'); pm.expect(h.get('Access-Control-Allow-Methods')).to.eql('GET, POST, OPTIONS'); pm.expect(h.get('Access-Control-Allow-Headers')).to.eql('Authorization, Content-Type'); pm.expect(h.get('Access-Control-Max-Age')).to.eql('600'); pm.expect(h.get('Vary')).to.contain('Origin'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "preflight: a different origin is still 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "OPTIONS",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Origin",
+            "value": "https://evil.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cors: a real call from the allowed origin carries the allow-origin header",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          },
+          {
+            "key": "Origin",
+            "value": "https://shop.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"allow-origin echoes the origin\", function () { pm.expect(pm.response.headers.get('Access-Control-Allow-Origin')).to.eql('https://shop.example'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cors: a call from another origin carries no allow-origin header",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          },
+          {
+            "key": "Origin",
+            "value": "https://evil.example"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"no allow-origin\", function () { pm.expect(pm.response.headers.has('Access-Control-Allow-Origin')).to.eql(false); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rotate: mint a new key",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/admin/keys/rotate",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"businessId\":\"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.request.body.raw = JSON.stringify({businessId: pm.collectionVariables.get('biz')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json(); pm.collectionVariables.set('key_old', pm.collectionVariables.get('key')); pm.collectionVariables.set('key', j.apiKey);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rotate: the new key works",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "rotate: the old key is still honoured during the grace period",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key_old}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke: end the key",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/admin/keys/revoke",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"businessId\":\"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.request.body.raw = JSON.stringify({businessId: pm.collectionVariables.get('biz')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke: the revoked key is refused on services",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke: the key kept through the grace period is refused too",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key_old}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/services?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke: the revoked key cannot book either",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Authorization",
+            "value": "Bearer {{key}}"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/widget/appointments?businessId={{biz}}",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"serviceId\": \"{{svc_pub}}\", \"resourceId\": \"{{res}}\", \"startTime\": \"2027-09-07T13:00:00Z\", \"endTime\": \"2027-09-07T13:30:00Z\", \"customerName\": \"Jan Jansen\", \"email\": \"jan@example.com\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}
