@@ -25,7 +25,11 @@ export const STEP_OUTCOMES = ['noFee', 'complete', 'blocked', 'unpriced']
  * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
 export function paymentStepTarget(subject, step) {
-	const [register, schema, objectId] = [subject?.register, subject?.schema, subject?.id].map(asText)
+	const [register, schema, objectId] = [
+		subject?.register,
+		subject?.schema,
+		subject?.id,
+	].map(asText)
 	if ([register, schema, objectId].includes('')) {
 		return null
 	}
