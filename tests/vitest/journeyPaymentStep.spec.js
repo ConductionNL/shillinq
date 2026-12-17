@@ -13,19 +13,19 @@
 import axios from '@nextcloud/axios'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import {
-	evaluateLegesStep,
-	legesStepTarget,
-} from '../../src/journey/legesStepApi.js'
+	evaluatePaymentStep,
+	paymentStepTarget,
+} from '../../src/journey/paymentStepApi.js'
 import {
-	LEGES_PAYMENT_PROVIDER,
-	legesPaymentStepPair,
-	registerLegesPaymentStep,
-} from '../../src/journey/registerLegesPaymentStep.js'
+	PAYMENT_STEP_PROVIDER,
+	paymentStepPair,
+	registerJourneyPaymentStep,
+} from '../../src/journey/registerJourneyPaymentStep.js'
 
 vi.mock('@nextcloud/router', () => ({ generateUrl: (path) => `/index.php${path}` }))
 
 const { default: Step } =
-	await import('../../src/journey/ShillinqLegesPaymentStep.vue')
+	await import('../../src/journey/ShillinqJourneyPaymentStep.vue')
 
 const SUBJECT = { as: 'case', id: 'zaak-7', register: 'dossiq', schema: 'Zaak' }
 const STEP = {
@@ -136,7 +136,7 @@ describe('shillinq payment journey step', () => {
 
 	it('names the intake channel the step carries', () => {
 		expect(
-			legesStepTarget(SUBJECT, { ...STEP, intakeChannel: 'desk' })
+			paymentStepTarget(SUBJECT, { ...STEP, intakeChannel: 'desk' })
 				.intakeChannel,
 		).toBe('desk')
 	})
@@ -150,7 +150,7 @@ describe('shillinq payment journey step', () => {
 		expect(post).not.toHaveBeenCalled()
 		expect(vm.emitted).toEqual([])
 		expect(vm.error).not.toBe('')
-		expect(legesStepTarget(null, STEP)).toBeNull()
+		expect(paymentStepTarget(null, STEP)).toBeNull()
 	})
 
 	it('shows the server refusal and reports nothing', async () => {
@@ -170,18 +170,18 @@ describe('shillinq payment journey step', () => {
 		vi.spyOn(axios, 'post').mockResolvedValue({ data: { outcome: 'paid' } })
 
 		await expect(
-			evaluateLegesStep(legesStepTarget(SUBJECT, STEP)),
+			evaluatePaymentStep(paymentStepTarget(SUBJECT, STEP)),
 		).rejects.toThrow()
 	})
 
 	it('registers a mount pair under the provider id shillinq, for a journey in any bundle', () => {
 		const register = vi.fn(() => () => {})
 
-		registerLegesPaymentStep(register)
+		registerJourneyPaymentStep(register)
 
-		expect(LEGES_PAYMENT_PROVIDER).toBe('shillinq')
-		expect(register).toHaveBeenCalledWith('shillinq', legesPaymentStepPair)
-		expect(typeof legesPaymentStepPair.mount).toBe('function')
-		expect(typeof legesPaymentStepPair.unmount).toBe('function')
+		expect(PAYMENT_STEP_PROVIDER).toBe('shillinq')
+		expect(register).toHaveBeenCalledWith('shillinq', paymentStepPair)
+		expect(typeof paymentStepPair.mount).toBe('function')
+		expect(typeof paymentStepPair.unmount).toBe('function')
 	})
 })

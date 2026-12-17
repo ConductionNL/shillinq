@@ -24,7 +24,7 @@ import { mountPairFor } from '../integrations/leafMount.js'
  *
  * @type {string}
  */
-export const LEGES_PAYMENT_PROVIDER = 'shillinq'
+export const PAYMENT_STEP_PROVIDER = 'shillinq'
 
 /**
  * The mount pair. The journey hands `mount` the props
@@ -33,8 +33,8 @@ export const LEGES_PAYMENT_PROVIDER = 'shillinq'
  *
  * @type {{mount: (el: Element, props: object) => void, unmount: (el: Element) => void}}
  */
-export const legesPaymentStepPair = mountPairFor(
-	() => import('./ShillinqLegesPaymentStep.vue'),
+export const paymentStepPair = mountPairFor(
+	() => import('./ShillinqJourneyPaymentStep.vue'),
 )
 
 /**
@@ -47,6 +47,6 @@ export const legesPaymentStepPair = mountPairFor(
  *
  * @spec openspec/changes/archive/2026-12-07-leges-at-intake/tasks.md#task-2.2
  */
-export function registerLegesPaymentStep(register = registerJourneyPaymentRenderer) {
-	return register(LEGES_PAYMENT_PROVIDER, legesPaymentStepPair)
+export function registerJourneyPaymentStep(register = registerJourneyPaymentRenderer) {
+	return register(PAYMENT_STEP_PROVIDER, paymentStepPair)
 }
