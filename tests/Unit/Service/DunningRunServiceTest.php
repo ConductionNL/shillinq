@@ -39,6 +39,7 @@ use OCA\Shillinq\Service\Dunning\DunningStageSelector;
 use OCA\Shillinq\Service\Dunning\IncassoBureauAdapterInterface;
 use OCA\Shillinq\Service\Dunning\LogDunningChannelAdapter;
 use OCA\Shillinq\Service\Dunning\PostNLAdapterInterface;
+use OCA\Shillinq\Service\Dunning\DunningRecords;
 use OCA\Shillinq\Service\DunningRunService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCA\Shillinq\Tests\Unit\Service\Support\OpenRegisterFaithfulObjectService;
@@ -123,7 +124,7 @@ final class DunningRunServiceTest extends TestCase {
 			container: $container,
 			appConfig: $appConfig,
 			logger: new NullLogger(),
-			objectService: new DuckObjectServiceAdapter($os),
+			records: new DunningRecords(new DuckObjectServiceAdapter($os), $appConfig, new NullLogger()),
 		);
 
 	}//end makeService()
