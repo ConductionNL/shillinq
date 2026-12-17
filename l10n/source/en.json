@@ -6387,6 +6387,8 @@
         "Actual Cost To Date": "Actual Cost To Date",
         "Administration Code": "Administration Code",
         "Administration Id": "Administration Id",
+        "Booking Id": "Booking Id",
+        "Id of the Booking this trigger was configured for through PATCH /api/bookings/{id}/notification-triggers. The booking's notification-trigger list and the ownership check on that route read this field. Empty for a global trigger.": "Id of the Booking this trigger was configured for through PATCH /api/bookings/{id}/notification-triggers. The booking's notification-trigger list and the ownership check on that route read this field. Empty for a global trigger.",
         "Administration Type ID": "Administration Type ID",
         "Agreement Number": "Agreement Number",
         "Approval Date": "Approval Date",

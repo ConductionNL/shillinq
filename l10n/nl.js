@@ -8498,6 +8498,8 @@ OC.L10N.register(
         "Actual Cost To Date": "Werkelijke kosten tot nu toe",
         "Administration Code": "Administratiecode",
         "Administration Id": "Administratie-ID",
+        "Booking Id": "Boeking-ID",
+        "Id of the Booking this trigger was configured for through PATCH /api/bookings/{id}/notification-triggers. The booking's notification-trigger list and the ownership check on that route read this field. Empty for a global trigger.": "Id van de boeking waarvoor deze trigger is ingesteld via PATCH /api/bookings/{id}/notification-triggers. De triggerlijst van de boeking en de eigenaarscontrole op die route lezen dit veld. Leeg bij een globale trigger.",
         "Administration Type ID": "Administratietype-ID",
         "Agreement Number": "Overeenkomstnummer",
         "Approval Date": "Goedkeuringsdatum",
