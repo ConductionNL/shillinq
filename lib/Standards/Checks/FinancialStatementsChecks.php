@@ -646,8 +646,8 @@ class FinancialStatementsChecks implements CheckProvider, SeedsObjects {
 		return [
 			'FinancialStatement' => [
 				[...self::SEED_STATEMENT_BASE, 'jurisdiction' => 'NL', 'language' => 'nl'],
-				[...self::SEED_STATEMENT_BASE, 'jurisdiction' => 'DE', 'framework' => 'hgb', 'language' => 'de'],
-				[...self::SEED_STATEMENT_BASE, 'jurisdiction' => 'FR', 'framework' => 'pcg', 'language' => 'fr'],
+				array_merge(self::SEED_STATEMENT_BASE, ['jurisdiction' => 'DE', 'framework' => 'hgb', 'language' => 'de']),
+				array_merge(self::SEED_STATEMENT_BASE, ['jurisdiction' => 'FR', 'framework' => 'pcg', 'language' => 'fr']),
 				[...self::SEED_STATEMENT_BASE, ...self::SEED_EU_LISTED_ISSUER],
 			],
 		];

@@ -26,7 +26,7 @@ interface LifecycleGuardInterface {
 	/**
 	 * Authorise (or deny) a transition.
 	 *
-	 * @param array<string, mixed> $object The loaded object payload at its current state.
+	 * @param array<array-key, mixed> $object The loaded object payload at its current state.
 	 * @param string $action The transition action being applied.
 	 * @param string $userId The uid of the caller.
 	 *

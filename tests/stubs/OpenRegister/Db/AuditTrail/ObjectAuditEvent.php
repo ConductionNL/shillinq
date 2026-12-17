@@ -26,7 +26,7 @@ final class ObjectAuditEvent {
 	 *
 	 * @param ObjectEntity            $object  The object the entry relates to.
 	 * @param string                  $action  The action.
-	 * @param array<string, mixed>    $context Additional context data.
+	 * @param array<array-key, mixed>    $context Additional context data.
 	 * @param ObjectAuditEventOptions $options The explicit actor and calling address.
 	 */
 	public function __construct(

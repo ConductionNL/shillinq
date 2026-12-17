@@ -88,6 +88,11 @@ class VATLineController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 *
+	 * @no-admin-idor-exempt The tenant guard is not in this body. findLines()
+	 * reads through AdministrationScopedListing::scopedRows(), which queries only
+	 * the administrations the caller belongs to, so a quoted return id of another
+	 * tenant returns no rows.
 	 */
 	#[NoAdminRequired]
 	public function listByReturn(string $returnId): JSONResponse {
@@ -110,6 +115,11 @@ class VATLineController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 *
+	 * @no-admin-idor-exempt The tenant guard is not in this body. findLines()
+	 * reads through AdministrationScopedListing::scopedRows(), which queries only
+	 * the administrations the caller belongs to, so a quoted declaration id of
+	 * another tenant returns no rows.
 	 */
 	#[NoAdminRequired]
 	public function listByDeclaration(string $declarationId): JSONResponse {

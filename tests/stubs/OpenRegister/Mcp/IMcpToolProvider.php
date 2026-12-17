@@ -34,7 +34,7 @@ interface IMcpToolProvider {
 	/**
 	 * The tool descriptors.
 	 *
-	 * @return list<array<string, mixed>>
+	 * @return list<array<array-key, mixed>>
 	 */
 	public function getTools(): array;
 
@@ -42,9 +42,9 @@ interface IMcpToolProvider {
 	 * Invoke a tool by id.
 	 *
 	 * @param string               $toolId    The namespaced tool id.
-	 * @param array<string, mixed> $arguments The decoded arguments.
+	 * @param array<array-key, mixed> $arguments The decoded arguments.
 	 *
-	 * @return array<string, mixed>
+	 * @return array<array-key, mixed>
 	 */
 	public function invokeTool(string $toolId, array $arguments): array;
 }//end interface

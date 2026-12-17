@@ -29,7 +29,7 @@ interface RecipientResolverInterface {
 	 * Resolve the recipient uids for a notification dispatch.
 	 *
 	 * @param ObjectEntity $object The object the event happened on.
-	 * @param array<string, mixed> $context Trigger-specific extras.
+	 * @param array<array-key, mixed> $context Trigger-specific extras.
 	 *
 	 * @return array<int, string> List of Nextcloud uids.
 	 */

@@ -69,7 +69,7 @@ class ListenerDeferralService {
 	 * Queue one entry for a background job (real signature).
 	 *
 	 * @param string               $jobClass  The job class.
-	 * @param array<string, mixed> $entry     The entry.
+	 * @param array<array-key, mixed> $entry     The entry.
 	 * @param int                  $chunkSize Entries per job.
 	 * @param string|null          $dedupeKey Key that collapses duplicates.
 	 *
