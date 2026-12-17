@@ -309,7 +309,7 @@ class BookingNotificationController extends Controller {
 	/**
 	 * Disable all notification triggers globally (emergency off-switch).
 	 *
-	 * Sets active=false on every BookingNotificationTrigger in the register
+	 * Sets status=disabled on every enabled BookingNotificationTrigger in the register
 	 * per REQ-BNT-008. Admin-only.
 	 *
 	 * @return JSONResponse
@@ -324,11 +324,11 @@ class BookingNotificationController extends Controller {
 			$triggers = ObjectRows::all(rows: $this->objectService
 				->setRegister($registerSlug)
 				->setSchema('BookingNotificationTrigger')
-				->findAll(['filters' => ['active' => true], 'limit' => 1000]));
+				->findAll(['filters' => ['status' => 'enabled'], 'limit' => 1000]));
 
 			$disabled = 0;
 			foreach ($triggers as $trigger) {
-				$trigger['active'] = false;
+				$trigger['status'] = 'disabled';
 				$this->objectService->saveObject(
 					object: $trigger,
 					options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'BookingNotificationTrigger'))
