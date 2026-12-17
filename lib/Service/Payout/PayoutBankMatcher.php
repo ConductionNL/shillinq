@@ -80,7 +80,7 @@ class PayoutBankMatcher {
 	 * @spec openspec/changes/archive/2026-11-24-receivables-provider-payouts/tasks.md#task-2.5
 	 */
 	public function find(array $line): ?array {
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromAmount(amount: ($line['amount'] ?? 0));
 		$text = mb_strtolower(
 			implode(' ', [(string)($line['remittanceInfo'] ?? ''), (string)($line['endToEndRef'] ?? ''), (string)($line['reference'] ?? '')])
 		);
@@ -91,7 +91,7 @@ class PayoutBankMatcher {
 		$administrationId = trim((string)($line['administrationId'] ?? ''));
 		$found = [];
 		foreach ($this->bookedPayouts() as $payout) {
-			if (Cents::of(amount: ($payout['amountNet'] ?? 0)) !== $cents) {
+			if (Cents::fromAmount(amount: ($payout['amountNet'] ?? 0)) !== $cents) {
 				continue;
 			}
 

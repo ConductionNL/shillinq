@@ -443,7 +443,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * @return int
 	 */
 	private static function cents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 
 	}//end cents()
 

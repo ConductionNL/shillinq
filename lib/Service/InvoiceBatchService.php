@@ -397,7 +397,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$netCents = 0;
 		$perRate = [];
 		foreach ($lines as $line) {
-			$cents = Cents::of(amount: $line['netAmount']);
+			$cents = Cents::fromAmount(amount: $line['netAmount']);
 			$netCents += $cents;
 			$key = (string)$line['vatRate'];
 			$perRate[$key] = (($perRate[$key] ?? 0) + $cents);

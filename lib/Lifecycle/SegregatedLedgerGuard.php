@@ -94,12 +94,12 @@ class SegregatedLedgerGuard {
 			if (array_key_exists('reconciliationVariance', $ledger) === true
 				&& $ledger['reconciliationVariance'] !== null
 			) {
-				$varianceCents = Cents::of(amount: (float)$ledger['reconciliationVariance']);
+				$varianceCents = Cents::fromAmount(amount: (float)$ledger['reconciliationVariance']);
 				return $varianceCents === 0;
 			}
 
-			$regularCents = Cents::of(amount: ($ledger['regularGlBalanceEur'] ?? 0));
-			$euCents = Cents::of(amount: ($ledger['euAdministrationBalanceEur'] ?? 0));
+			$regularCents = Cents::fromAmount(amount: ($ledger['regularGlBalanceEur'] ?? 0));
+			$euCents = Cents::fromAmount(amount: ($ledger['euAdministrationBalanceEur'] ?? 0));
 			return $regularCents === $euCents;
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -148,6 +148,6 @@ class SegregatedLedgerGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

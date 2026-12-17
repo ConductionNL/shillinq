@@ -143,7 +143,7 @@ final class HoldClaimOverCategoryLimitAction implements LifecycleActionInterface
 				$unit = ($amount / max(1, (int)($receipt['nights'] ?? 1)));
 			}
 
-			if (Cents::of(amount: $unit) <= Cents::of(amount: $limit['limit'])) {
+			if (Cents::fromAmount(amount: $unit) <= Cents::fromAmount(amount: $limit['limit'])) {
 				continue;
 			}
 

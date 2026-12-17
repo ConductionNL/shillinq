@@ -264,7 +264,7 @@ class PeriodCloseGuard {
 			$side = (string)($line['side'] ?? '');
 			$inScope = ($scope === null || isset($scope[(string)($line['transactionId'] ?? '')]) === true);
 			if ($inScope === true && isset($cents[$side]) === true) {
-				$cents[$side] += Cents::of(amount: ($line['amount'] ?? 0));
+				$cents[$side] += Cents::fromAmount(amount: ($line['amount'] ?? 0));
 			}
 		}
 
@@ -545,6 +545,6 @@ class PeriodCloseGuard {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

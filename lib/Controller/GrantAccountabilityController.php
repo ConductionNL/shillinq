@@ -260,7 +260,7 @@ class GrantAccountabilityController extends Controller {
 		}
 
 		try {
-			$scoped = $this->objectService->setRegister(RegisterSlug::of(config: $this->appConfig))->setSchema($schema);
+			$scoped = $this->objectService->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))->setSchema($schema);
 			$record = ObjectIdentifier::findOneStrict(scoped: $scoped, id: $id);
 		} catch (Throwable) {
 			return null;

@@ -134,8 +134,8 @@ class EliminationBalanceGuard {
 				continue;
 			}
 
-			$sums['debit'] += Cents::of(amount: ($line['debitAmount'] ?? 0));
-			$sums['credit'] += Cents::of(amount: ($line['creditAmount'] ?? 0));
+			$sums['debit'] += Cents::fromAmount(amount: ($line['debitAmount'] ?? 0));
+			$sums['credit'] += Cents::fromAmount(amount: ($line['creditAmount'] ?? 0));
 		}
 
 		return $sums;
@@ -157,13 +157,13 @@ class EliminationBalanceGuard {
 	 */
 	private function totalsConsistent(array $journal, array $sums): bool {
 		if (array_key_exists('totalDebit', $journal) === true
-			&& Cents::of(amount: $journal['totalDebit']) !== $sums['debit']
+			&& Cents::fromAmount(amount: $journal['totalDebit']) !== $sums['debit']
 		) {
 			return false;
 		}
 
 		return array_key_exists('totalCredit', $journal) === false
-			|| Cents::of(amount: $journal['totalCredit']) === $sums['credit'];
+			|| Cents::fromAmount(amount: $journal['totalCredit']) === $sums['credit'];
 
 	}//end totalsConsistent()
 }//end class

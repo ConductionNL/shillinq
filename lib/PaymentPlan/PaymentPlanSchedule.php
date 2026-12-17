@@ -61,7 +61,7 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
 	public function build(float $total, string $frequency, string $firstDueDate, ?int $count, ?float $amount): array {
-		$totalCents = Cents::of(amount: $total);
+		$totalCents = Cents::fromAmount(amount: $total);
 		if ($totalCents <= 0) {
 			throw new InvalidArgumentException('The plan total must be above zero.');
 		}
@@ -102,10 +102,10 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 
 		$sum = 0;
 		foreach ($amounts as $amount) {
-			$sum += Cents::of(amount: $amount);
+			$sum += Cents::fromAmount(amount: $amount);
 		}
 
-		return $sum === Cents::of(amount: $total);
+		return $sum === Cents::fromAmount(amount: $total);
 
 	}//end balances()
 
@@ -129,7 +129,7 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 			return $amounts;
 		}
 
-		$amountCents = Cents::of(amount: $amount);
+		$amountCents = Cents::fromAmount(amount: $amount);
 		if ($amountCents <= 0) {
 			throw new InvalidArgumentException('Choose a number of instalments or an instalment amount.');
 		}

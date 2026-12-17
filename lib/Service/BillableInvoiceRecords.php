@@ -308,7 +308,7 @@ final class BillableInvoiceRecords {
 	 * @spec openspec/specs/invoice-from-time-and-expense/spec.md#requirement-invoice-generation-service
 	 */
 	public function centsOf(array $invoice, string $field): int {
-		return Cents::of(amount: (float)($invoice[$field] ?? 0));
+		return Cents::fromAmount(amount: (float)($invoice[$field] ?? 0));
 	}//end centsOf()
 
 

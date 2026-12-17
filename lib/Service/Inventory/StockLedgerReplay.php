@@ -203,7 +203,7 @@ final class StockLedgerReplay {
 		while ($left > 0 && $this->lots !== []) {
 			[$lotQuantity, $lotCost] = $this->lots[0];
 			$taken  = min($left, $lotQuantity);
-			$cents += Cents::of(amount: $taken * $lotCost);
+			$cents += Cents::fromAmount(amount: $taken * $lotCost);
 			$left  -= $taken;
 			if ($taken < $lotQuantity) {
 				$this->lots[0] = [($lotQuantity - $taken), $lotCost];
@@ -228,7 +228,7 @@ final class StockLedgerReplay {
 
 		$cents = 0;
 		foreach ($this->lots as [$lotQuantity, $lotCost]) {
-			$cents += Cents::of(amount: $lotQuantity * $lotCost);
+			$cents += Cents::fromAmount(amount: $lotQuantity * $lotCost);
 		}
 
 		return $cents;

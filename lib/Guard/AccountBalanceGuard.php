@@ -74,7 +74,7 @@ class AccountBalanceGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -299,7 +299,7 @@ class AccountBalanceGuard {
 	private function lineBalanceCents(mixed $row): int {
 		$line = $this->asArray(row: $row);
 
-		return Cents::of(amount: ((float)($line['debit'] ?? 0)) - ((float)($line['credit'] ?? 0)));
+		return Cents::fromAmount(amount: ((float)($line['debit'] ?? 0)) - ((float)($line['credit'] ?? 0)));
 	}//end lineBalanceCents()
 
 	/**

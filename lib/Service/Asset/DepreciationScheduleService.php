@@ -772,7 +772,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 * @return int The cents.
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 
 	}//end cents()
 }//end class

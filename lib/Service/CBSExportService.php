@@ -584,7 +584,7 @@ class CBSExportService implements CBSExportServiceInterface {
 			// treats inflows (credits to revenue / debits to costs) as
 			// positive contributions to the classification total, so we
 			// aggregate the absolute value.
-			$amount = Cents::of(amount: ($glLine['amount'] ?? 0));
+			$amount = Cents::fromAmount(amount: ($glLine['amount'] ?? 0));
 			$buckets[$key]['aggregatedAmount'] += $amount;
 			$buckets[$key]['glLineCount'] += 1;
 		}//end foreach
@@ -888,6 +888,6 @@ class CBSExportService implements CBSExportServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

@@ -785,7 +785,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 		foreach ($lines as $line) {
 			$side = (string)($line['side'] ?? '');
 			$amount = (float)($line['amount'] ?? 0);
-			$cents = Cents::of(amount: $amount);
+			$cents = Cents::fromAmount(amount: $amount);
 			if ($side === 'debit') {
 				$debitCents += $cents;
 			} elseif ($side === 'credit') {
@@ -1485,7 +1485,7 @@ class GRIRClearingService implements GRIRClearingServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 
 	/**

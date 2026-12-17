@@ -737,7 +737,7 @@ class OpenItemClearingService {
 	 * @return int
 	 */
 	private static function cents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 
 	}//end cents()
 

@@ -190,7 +190,7 @@ final class StockMoveReplay {
 
 		return [
 			'quantity' => $state['quantity'],
-			'totalValueCents' => Cents::of(amount: $state['quantity'] * $state['averageCost']),
+			'totalValueCents' => Cents::fromAmount(amount: $state['quantity'] * $state['averageCost']),
 			'lots' => [],
 		];
 	}//end replayAverage()
@@ -233,6 +233,6 @@ final class StockMoveReplay {
 	 * @return int
 	 */
 	private function lotCents(array $lot): int {
-		return Cents::of(amount: ((float)$lot['quantity']) * ((float)$lot['unitCost']));
+		return Cents::fromAmount(amount: ((float)$lot['quantity']) * ((float)$lot['unitCost']));
 	}//end lotCents()
 }//end class

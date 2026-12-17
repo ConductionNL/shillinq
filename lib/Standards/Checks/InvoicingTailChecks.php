@@ -487,7 +487,7 @@ final class InvoicingTailChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function centsEqual(float $a, float $b): bool {
-		return Cents::of(amount: $a) === Cents::of(amount: $b);
+		return Cents::fromAmount(amount: $a) === Cents::fromAmount(amount: $b);
 	}//end centsEqual()
 
 	/**

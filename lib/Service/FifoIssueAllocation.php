@@ -127,7 +127,7 @@ final class FifoIssueAllocation {
 		}
 
 		$take = min($lotQty, $this->remaining);
-		$this->cogsCents += Cents::of(amount: $take * $lotCost);
+		$this->cogsCents += Cents::fromAmount(amount: $take * $lotCost);
 		$this->cogsBasis[] = [
 			'lotCost' => $lotCost,
 			'quantity' => $take,

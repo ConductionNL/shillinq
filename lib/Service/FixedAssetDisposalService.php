@@ -214,7 +214,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 		$this->assertAccess(administrationId: $administrationId);
 
 		$normalised = $this->normaliseAsset(asset: $asset);
-		if (Cents::of(amount: (float)($normalised['acquisitionCost'] ?? 0)) <= 0) {
+		if (Cents::fromAmount(amount: (float)($normalised['acquisitionCost'] ?? 0)) <= 0) {
 			return self::SKIPPED_WITHOUT_COST;
 		}
 
@@ -411,7 +411,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 			return null;
 		}
 
-		$costCents = Cents::of(amount: (float)($asset['acquisitionCost'] ?? 0));
+		$costCents = Cents::fromAmount(amount: (float)($asset['acquisitionCost'] ?? 0));
 		$bookCents = max(0, ($costCents - $accumulatedCents));
 
 		return round(($bookCents / 100.0), 2);
@@ -462,7 +462,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 			}
 
 			$bestDate         = $periodEnd;
-			$accumulatedCents = Cents::of(amount: (float)($row['accumulatedDepreciation'] ?? 0));
+			$accumulatedCents = Cents::fromAmount(amount: (float)($row['accumulatedDepreciation'] ?? 0));
 		}
 
 		return $accumulatedCents;
@@ -581,7 +581,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 		$debitCents = 0;
 		foreach ($journal['lines'] as $line) {
 			if ((string)($line['side'] ?? '') === 'debit') {
-				$debitCents += Cents::of(amount: (float)($line['amount'] ?? 0));
+				$debitCents += Cents::fromAmount(amount: (float)($line['amount'] ?? 0));
 			}
 		}
 
@@ -747,7 +747,7 @@ class FixedAssetDisposalService implements FixedAssetDisposalServiceInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 
 	/**

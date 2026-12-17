@@ -57,7 +57,7 @@ final class AveragePosition {
 	 * @spec openspec/specs/inventory-valuation-fifo-avg/spec.md#req-inv-004-the-system-shall-compute-moving-average-valuation-on-each-inbound-receipt
 	 */
 	public function applyTo(array $valuation): array {
-		$totalCents = Cents::of(amount: $this->quantity * $this->unitCost);
+		$totalCents = Cents::fromAmount(amount: $this->quantity * $this->unitCost);
 		$valuation['quantity'] = round($this->quantity, 2);
 		$valuation['unitCost'] = $this->unitCost;
 		$valuation['totalValue'] = round(($totalCents / 100), 2);

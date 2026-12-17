@@ -199,7 +199,7 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 					continue;
 				}
 
-				$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::of(amount: ($line['amount'] ?? 0)));
+				$paid[$payeeRef] = (($paid[$payeeRef] ?? 0) + Cents::fromAmount(amount: ($line['amount'] ?? 0)));
 			}
 		}//end foreach
 
@@ -422,6 +422,6 @@ final class Ib47BatchService implements Ib47BatchServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

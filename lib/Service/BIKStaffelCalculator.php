@@ -621,7 +621,7 @@ class BIKStaffelCalculator implements BIKStaffelCalculatorInterface {
 	 * @return int Whole cents.
 	 */
 	private function toCents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromAmount(amount: $amount);
 	}//end toCents()
 
 	/**

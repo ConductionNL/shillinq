@@ -498,7 +498,7 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * @return int
 	 */
 	private function cents(mixed $value): int {
-		return Cents::of(amount: $value);
+		return Cents::fromAmount(amount: $value);
 
 	}//end cents()
 
@@ -520,7 +520,7 @@ class FidoQuarter implements FidoQuarterInterface {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 
 	}//end register()
 }//end class

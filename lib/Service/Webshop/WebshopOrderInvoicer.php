@@ -123,7 +123,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		$built = self::invoiceLines(order: $order, channel: $channel, route: $route);
 		$computed = $built['grossCents'];
-		$stated = Cents::of(amount: (float)($order['totals']['gross'] ?? ($computed / 100)));
+		$stated = Cents::fromAmount(amount: (float)($order['totals']['gross'] ?? ($computed / 100)));
 		if (abs($computed - $stated) > self::TOTAL_TOLERANCE_CENTS) {
 			$reason = sprintf('The order lines add up to %.2f but the order total is %.2f.', ($computed / 100), ($stated / 100));
 			return $this->refuse(order: ['refusalReason' => $reason] + $order, orderId: $orderId);
@@ -418,8 +418,8 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 
 		return [
 			'lines' => self::negatedLines(wanted: $wanted)['lines'],
-			'netCents' => Cents::of(amount: ($invoice['netAmount'] ?? 0)),
-			'vatCents' => Cents::of(amount: ($invoice['vatAmount'] ?? 0)),
+			'netCents' => Cents::fromAmount(amount: ($invoice['netAmount'] ?? 0)),
+			'vatCents' => Cents::fromAmount(amount: ($invoice['vatAmount'] ?? 0)),
 		];
 	}//end wholeCredit()
 
@@ -469,7 +469,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 		$vat   = 0;
 		foreach ($wanted as [$line, $quantity]) {
 			$invoiced = (float)($line['quantity'] ?? 1);
-			$netCents = Cents::of(amount: ($line['netAmount'] ?? 0));
+			$netCents = Cents::fromAmount(amount: ($line['netAmount'] ?? 0));
 			if ($invoiced > 0.0 && $quantity < $invoiced) {
 				$netCents = (int)round($netCents * $quantity / $invoiced);
 			}
@@ -756,7 +756,7 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 		$quantity = (float)$spec['quantity'];
 		$rate = (float)$spec['rate'];
 		$account = (string)$spec['account'];
-		$amountCents = Cents::of(amount: $quantity * (float)$spec['unitPrice']);
+		$amountCents = Cents::fromAmount(amount: $quantity * (float)$spec['unitPrice']);
 		$netCents = $amountCents;
 		if ($spec['includesVat'] === true) {
 			$netCents = (int)round($amountCents / (1 + ((float)$spec['netRate'] / 100)));
@@ -1121,6 +1121,6 @@ class WebshopOrderInvoicer implements WebshopOrderInvoicerInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

@@ -63,8 +63,8 @@ class ProgrammabegrotingExporter {
 				$byCode[$code] = ['revenueCents' => 0, 'expensesCents' => 0];
 			}
 
-			$byCode[$code]['revenueCents'] += Cents::of(amount: ($taskField['revenue'] ?? 0));
-			$byCode[$code]['expensesCents'] += Cents::of(amount: ($taskField['expenses'] ?? 0));
+			$byCode[$code]['revenueCents'] += Cents::fromAmount(amount: ($taskField['revenue'] ?? 0));
+			$byCode[$code]['expensesCents'] += Cents::fromAmount(amount: ($taskField['expenses'] ?? 0));
 		}
 
 		ksort($byCode);
@@ -101,16 +101,16 @@ class ProgrammabegrotingExporter {
 		$revenueCents = 0;
 		$expensesCents = 0;
 		foreach ($taskFields as $taskField) {
-			$revenueCents += Cents::of(amount: ($taskField['revenue'] ?? 0));
-			$expensesCents += Cents::of(amount: ($taskField['expenses'] ?? 0));
+			$revenueCents += Cents::fromAmount(amount: ($taskField['revenue'] ?? 0));
+			$expensesCents += Cents::fromAmount(amount: ($taskField['expenses'] ?? 0));
 		}
 
 		$investmentCents = 0;
 		foreach ($investeringen as $investment) {
-			$investmentCents += Cents::of(amount: ($investment['gross'] ?? 0));
+			$investmentCents += Cents::fromAmount(amount: ($investment['gross'] ?? 0));
 		}
 
-		$reserveCents = Cents::of(amount: $reserveMovements);
+		$reserveCents = Cents::fromAmount(amount: $reserveMovements);
 
 		// Nominal saldo, then add back capitalised investeringen and reserve
 		// mutations that are not EMU-relevant lasten.
