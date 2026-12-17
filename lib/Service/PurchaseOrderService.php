@@ -971,7 +971,7 @@ class PurchaseOrderService implements PurchaseOrderServiceInterface {
 		// Emitted ONCE per purchase order (not once per role) so the Activity
 		// feed carries a single entry per approval round, matching the
 		// `approval_approved` / `approval_rejected` rows that
-		// ApprovalChainActivityListener publishes when OpenRegister closes the
+		// ApprovalDecisionActivityListener publishes when OpenRegister closes the
 		// chain. The emitter
 		// is nullable for the same reason it is there: unit tests need not
 		// wire IActivityManager, and publishing is best-effort (the OR audit

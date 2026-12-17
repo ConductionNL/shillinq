@@ -36,7 +36,7 @@ use OCA\Shillinq\Dashboard\OpenReceivablesWidget;
 use OCA\Shillinq\Dashboard\ResultByMonthWidget;
 use OCA\Shillinq\Dashboard\RevenueThisMonthWidget;
 use OCA\Shillinq\Dashboard\TopCustomersWidget;
-use OCA\Shillinq\Listener\ApprovalChainActivityListener;
+use OCA\Shillinq\Listener\ApprovalDecisionActivityListener;
 use OCA\Shillinq\Listener\AssignmentHoursListener;
 use OCA\Shillinq\Listener\AssignmentRateListener;
 use OCA\Shillinq\Listener\BbvAllocationValidationListener;
@@ -151,8 +151,8 @@ final class AreaRegistrationsTest extends TestCase {
 				[ObjectCreatingEvent::class, PurchaseOrderDecisionLockListener::class],
 				[ObjectUpdatingEvent::class, PurchaseOrderDecisionLockListener::class],
 				[ObjectUpdatingEvent::class, SupplierInvoiceApBindingLockListener::class],
-				[TaskSequenceCompletedEvent::class, ApprovalChainActivityListener::class],
-				[TaskSequenceRejectedEvent::class, ApprovalChainActivityListener::class],
+				[TaskSequenceCompletedEvent::class, ApprovalDecisionActivityListener::class],
+				[TaskSequenceRejectedEvent::class, ApprovalDecisionActivityListener::class],
 			],
 			$this->listeners
 		);

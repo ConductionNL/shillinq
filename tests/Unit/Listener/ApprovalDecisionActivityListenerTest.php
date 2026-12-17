@@ -1,7 +1,7 @@
 <?php
 
 /**
- * Unit tests for ApprovalChainActivityListener.
+ * Unit tests for ApprovalDecisionActivityListener.
  *
  * @category Test
  * @package  OCA\Shillinq\Tests\Unit\Listener
@@ -22,7 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Listener;
 
 use OCA\OpenRegister\Event\TaskSequenceCompletedEvent;
 use OCA\OpenRegister\Event\TaskSequenceRejectedEvent;
-use OCA\Shillinq\Listener\ApprovalChainActivityListener;
+use OCA\Shillinq\Listener\ApprovalDecisionActivityListener;
 use OCA\Shillinq\Service\ApprovalActivityEmitter;
 use OCP\EventDispatcher\Event;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -35,7 +35,7 @@ use RuntimeException;
  *
  * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
  */
-class ApprovalChainActivityListenerTest extends TestCase {
+class ApprovalDecisionActivityListenerTest extends TestCase {
 
 	/**
 	 * @var ApprovalActivityEmitter&MockObject
@@ -59,10 +59,10 @@ class ApprovalChainActivityListenerTest extends TestCase {
 	/**
 	 * The listener under test.
 	 *
-	 * @return ApprovalChainActivityListener
+	 * @return ApprovalDecisionActivityListener
 	 */
-	private function listener(): ApprovalChainActivityListener {
-		return new ApprovalChainActivityListener($this->emitter, $this->logger);
+	private function listener(): ApprovalDecisionActivityListener {
+		return new ApprovalDecisionActivityListener($this->emitter, $this->logger);
 	}//end listener()
 
 	/**

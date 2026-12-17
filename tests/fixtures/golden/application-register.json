@@ -320,7 +320,7 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\TaskSequenceCompletedEvent'",
-            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalChainActivityListener'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalDecisionActivityListener'",
             "0"
         ]
     ],
@@ -328,7 +328,7 @@
         "registerEventListener",
         [
             "'OCA\\\\OpenRegister\\\\Event\\\\TaskSequenceRejectedEvent'",
-            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalChainActivityListener'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalDecisionActivityListener'",
             "0"
         ]
     ],

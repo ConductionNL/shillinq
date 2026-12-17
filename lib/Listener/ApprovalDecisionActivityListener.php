@@ -51,7 +51,7 @@ use Throwable;
  *
  * @spec openspec/specs/bookkeeping-rekenkamer-audit-pack/spec.md#req-rap-006-shillinq-shall-integrate-with-nextcloud-activity-app-for-decision-lifecycle-events
  */
-class ApprovalChainActivityListener implements IEventListener {
+class ApprovalDecisionActivityListener implements IEventListener {
 
 	/**
 	 * OpenRegister's event for an approved chain.
@@ -136,7 +136,7 @@ class ApprovalChainActivityListener implements IEventListener {
 			);
 		} catch (Throwable $e) {
 			$this->logger->warning(
-				'ApprovalChainActivityListener: the approval decision was not published to Activity; the decision itself stands',
+				'ApprovalDecisionActivityListener: the approval decision was not published to Activity; the decision itself stands',
 				['exception' => $e->getMessage()]
 			);
 		}//end try
