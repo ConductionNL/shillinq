@@ -826,8 +826,7 @@ class DunningRunService implements DunningRunServiceInterface {
 				'Shillinq: write-off VATLine queue failed (continuing): ' . $e->getMessage()
 			);
 		}
-
-	}//end queueVatTeruggaaf()
+	}//end queueVatRefund()
 
 	/**
 	 * Resolve the next BTW filing period for a write-off `posted` today.
@@ -1073,7 +1072,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		// container lookup with no side effect, and it throws when the binding
 		// is missing — after the seal that would leave the run permanently
 		// `locked` over a configuration error, with nothing dispatched.
-		$adapter = $this->resolveIncassoAdapter();
+		$adapter = $this->container->get(IncassoBureauAdapterInterface::class);
 
 		// 4. Claim the seal. A failure here costs a retry; a failure after the
 		// dispatch would cost a duplicate dossier.
@@ -1194,7 +1193,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		string $dunningRunId,
 		array $payload,
 	): DunningChannelSendResult {
-		$adapter = $this->resolvePostNlAdapter();
+		$adapter = $this->container->get(PostNLAdapterInterface::class);
 		$result = $adapter->sendRegisteredLetter(payload: $payload);
 
 		$run = $this->fetchById(schema: 'DunningRun', id: $dunningRunId);
@@ -1219,24 +1218,6 @@ class DunningRunService implements DunningRunServiceInterface {
 
 		return $result;
 	}//end sendRegisteredLetter()
-
-	/**
-	 * Resolve the bound IncassoBureauAdapterInterface via the DI container.
-	 *
-	 * @return IncassoBureauAdapterInterface
-	 */
-	private function resolveIncassoAdapter(): IncassoBureauAdapterInterface {
-		return $this->container->get(IncassoBureauAdapterInterface::class);
-	}//end resolveIncassoAdapter()
-
-	/**
-	 * Resolve the bound PostNLAdapterInterface via the DI container.
-	 *
-	 * @return PostNLAdapterInterface
-	 */
-	private function resolvePostNlAdapter(): PostNLAdapterInterface {
-		return $this->container->get(PostNLAdapterInterface::class);
-	}//end resolvePostNlAdapter()
 
 	/**
 	 * How many dunning runs an invoice already had (REQ-SCON-008).
