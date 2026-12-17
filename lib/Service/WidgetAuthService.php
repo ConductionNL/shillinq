@@ -538,6 +538,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param string $businessId Partner business id.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function honourableKeysByBusinessId(string $businessId): array {
 		if ($this->settings->isOpenRegisterAvailable() === false) {
@@ -599,6 +601,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param iterable<mixed> $records WidgetAccessKey records of one business.
 	 *
 	 * @return list<array<string,mixed>>
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function honourableKeys(iterable $records): array {
 		$keys = [];
@@ -620,6 +624,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * @param iterable<mixed> $records WidgetAccessKey records of one business.
 	 *
 	 * @return array<string,mixed>|null
+	 *
+	 * @spec openspec/changes/bookings-self-service-widget/tasks.md#task-5
 	 */
 	private function firstHonourableKey(iterable $records): array|null {
 		return ($this->honourableKeys(records: $records)[0] ?? null);
