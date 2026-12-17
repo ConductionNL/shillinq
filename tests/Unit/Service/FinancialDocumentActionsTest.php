@@ -219,6 +219,8 @@ final class FinancialDocumentActionsTest extends TestCase {
 		self::assertSame('i-1', $request['invoiceReference']);
 		self::assertSame(120.0, $request['amount']);
 		self::assertSame('pending', $request['state']);
+		// The PaymentRequest schema requires a gateway; without one OpenRegister refuses the save.
+		self::assertSame('mollie', $request['paymentGateway']);
 		self::assertSame('adm-1', $request['administrationId']);
 		self::assertSame(self::LINKS, $request['linkedObjects']);
 		self::assertSame('handler', $request['requestedBy']);

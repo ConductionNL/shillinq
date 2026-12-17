@@ -388,7 +388,7 @@ class WidgetApiControllerTest extends TestCase {
 			public function setSchema(string $s): static {
 				return $this;
 			}
-			public function findAll(array $c = []): array {
+			public function findAll(array $c = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$sid = (string)($c['filters']['serviceId'] ?? '');
 				if ($sid === '') {
 					return $this->rows;

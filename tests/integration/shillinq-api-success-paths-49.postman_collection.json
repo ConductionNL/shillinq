@@ -1,0 +1,1736 @@
+{
+  "info": {
+    "name": "shillinq-api-success-paths-49",
+    "description": "Financial documents on any object: issue an invoice, ask for payment (request carries invoice, amount, objects and gateway), credit an invoice (negative note with BG-3 reference objects), start a quote, raise a payout; 400/401/403/404/409 per route.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8080"
+    },
+    {
+      "key": "admin_user",
+      "value": "admin"
+    },
+    {
+      "key": "admin_password",
+      "value": "admin"
+    },
+    {
+      "key": "adm",
+      "value": ""
+    },
+    {
+      "key": "outsider_user",
+      "value": ""
+    },
+    {
+      "key": "member_password",
+      "value": ""
+    },
+    {
+      "key": "inv",
+      "value": ""
+    },
+    {
+      "key": "req",
+      "value": ""
+    },
+    {
+      "key": "crn",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "seed: outsider user and ids",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userid\":\"x\",\"password\":\"x\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "var s = Date.now().toString(36);",
+              "pm.collectionVariables.set('adm','fd'+s);",
+              "pm.collectionVariables.set('outsider_user','fdo'+s);",
+              "pm.collectionVariables.set('member_password','Fd-'+s+'-Pass!9x');",
+              "pm.request.body.raw = JSON.stringify({userid: pm.collectionVariables.get('outsider_user'), password: pm.collectionVariables.get('member_password')});"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('created', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: the administration",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"administrationCode\": \"{{adm}}\", \"name\": \"Newman FD B.V.\", \"legalForm\": \"bv\", \"kvkNumber\": \"12345678\", \"jurisdiction\": \"NL\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "seed: membership of the admin",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{adm}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('seeded', function () { pm.expect(pm.response.code).to.be.oneOf([200,201]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: a missing host object is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 10, \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('Name the register, the schema and the object to invoice.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: an amount of zero is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 0, \"description\": \"Leges\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('An invoice needs an amount above zero.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: a debtor without an email is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 121.5, \"description\": \"Leges\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.contain('needs a debtor'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: an administration the caller does not work in is 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 121.5, \"description\": \"Leges\", \"administrationId\": \"{{adm}}-other\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('You do not work in the administration this money belongs to.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: an outsider is refused (403)",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{outsider_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 121.5, \"description\": \"Leges\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: an anonymous call is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 121.5, \"description\": \"Leges\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: issues an invoice on the host object",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 121.5, \"description\": \"Leges\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}, \"objectType\": \"assignment\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('inv', pm.response.json().invoice.id);",
+              "pm.test(\"an id\", function () { pm.expect(pm.response.json().invoice.id).to.be.a('string').that.is.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "invoice: the stored invoice is issued, linked and carries the amount",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{inv}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"issued with the amount\", function () { var j = pm.response.json(); pm.expect(j.lifecycleState).to.eql('issued'); pm.expect(j.grossAmount).to.eql(121.5); pm.expect(j.currency).to.eql('EUR'); pm.expect(j.administrationId).to.eql(pm.collectionVariables.get('adm')); pm.expect(j.invoiceNumber).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"linked to the host object\", function () { var l = pm.response.json().linkedObjects; pm.expect(l.length).to.eql(1); pm.expect(l[0].register).to.eql('shillinq'); pm.expect(l[0].schema).to.eql('DBAOpdracht'); pm.expect(l[0].id).to.eql('obj-' + pm.collectionVariables.get('adm')); pm.expect(l[0].type).to.eql('assignment'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: an unknown invoice is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/00000000-0000-4000-8000-000000000000/payment-request",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('No invoice with that id is readable.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: an outsider cannot read the invoice (403 or 404)",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/payment-request",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{outsider_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"refused\", function () { pm.expect(pm.response.code).to.be.oneOf([403, 404]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: an anonymous call is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/payment-request",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: asks for payment of the issued invoice",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/payment-request",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('req', pm.response.json().request.id);",
+              "pm.test(\"the request carries the invoice, amount and objects\", function () { var r = pm.response.json().request; pm.expect(r.subjectKind).to.eql('invoice'); pm.expect(r.invoiceReference).to.eql(pm.collectionVariables.get('inv')); pm.expect(r.amount).to.eql(121.5); pm.expect(r.state).to.eql('pending'); pm.expect(r.requestedBy).to.eql(pm.collectionVariables.get('admin_user')); pm.expect(r.linkedObjects[0].id).to.eql('obj-' + pm.collectionVariables.get('adm')); });",
+              "pm.test(\"it names its gateway\", function () { pm.expect(pm.response.json().request.paymentGateway).to.eql('mollie'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: the request is stored pending with its gateway",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/PaymentRequest/{{req}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "pm.test(\"stored\", function () { var j = pm.response.json(); pm.expect(j.state).to.eql('pending'); pm.expect(j.paymentGateway).to.eql('mollie'); pm.expect(j.invoiceReference).to.eql(pm.collectionVariables.get('inv')); pm.expect(j.description).to.contain('Invoice '); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: a second request while one is open is 409",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/payment-request",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 409', function () { pm.response.to.have.status(409); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('This invoice already has an open payment request.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "credit: an unknown invoice is 404",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/00000000-0000-4000-8000-000000000000/credit",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 404', function () { pm.response.to.have.status(404); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "credit: an anonymous call is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/credit",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "credit: an outsider is refused (403 or 404)",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/credit",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{outsider_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{member_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"refused\", function () { pm.expect(pm.response.code).to.be.oneOf([403, 404]); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "credit: credits the whole invoice",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{inv}}/credit",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });",
+              "pm.collectionVariables.set('crn', pm.response.json().creditNote.id);",
+              "pm.test(\"an id\", function () { pm.expect(pm.response.json().creditNote.id).to.be.a('string').that.is.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "credit: the credit note is the negative of the invoice and refers back to it",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/ARInvoice/{{crn}}",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 200', function () { pm.response.to.have.status(200); });",
+              "var j = pm.response.json();",
+              "pm.test(\"a negative credit note, issued\", function () { pm.expect(j.invoiceType).to.eql('credit-note'); pm.expect(j.lifecycleState).to.eql('issued'); pm.expect(j.grossAmount).to.eql(-121.5); pm.expect(j.administrationId).to.eql(pm.collectionVariables.get('adm')); pm.expect(j.invoiceNumber).to.match(/^CRN-/); });",
+              "pm.test(\"refers to the invoice as an object (BG-3)\", function () { pm.expect(j.precedingInvoiceReferences.length).to.eql(1); pm.expect(j.precedingInvoiceReferences[0]).to.be.an('object'); pm.expect(j.precedingInvoiceReferences[0].reference).to.be.a('string').that.is.not.empty; });",
+              "pm.test(\"same host object\", function () { pm.expect(j.linkedObjects[0].id).to.eql('obj-' + pm.collectionVariables.get('adm')); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "credit: a credit note cannot be credited",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{crn}}/credit",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 409', function () { pm.response.to.have.status(409); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('Only an issued invoice can be credited.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payment request: a credit note cannot be paid",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/invoices/{{crn}}/payment-request",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 409', function () { pm.response.to.have.status(409); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('Only an issued invoice that is not paid can be paid.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quote: a missing host object is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/quotes",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 10, \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('Name the register, the schema and the object to quote for.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quote: an anonymous call is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/quotes",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 50, \"description\": \"Leges\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quote: an administration the caller does not work in is 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/quotes",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 50, \"description\": \"Leges\", \"administrationId\": \"{{adm}}-other\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "quote: starts a quote on the host object",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/quotes",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 50, \"description\": \"Offer\", \"administrationId\": \"{{adm}}\", \"debtor\": {\"name\": \"Piet Jansen\", \"email\": \"piet@example.nl\"}}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });",
+              "pm.test(\"an id\", function () { pm.expect(pm.response.json().quote.id).to.be.a('string').that.is.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payout: a missing host object is 400",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/payouts",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"amount\": 10}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 400', function () { pm.response.to.have.status(400); });",
+              "pm.test(\"says so\", function () { pm.expect(pm.response.json().error).to.eql('Name the register, the schema and the object the payout is for.'); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payout: an anonymous call is 401",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/payouts",
+        "auth": {
+          "type": "noauth"
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 30}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 401', function () { pm.response.to.have.status(401); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payout: an administration the caller does not work in is 403",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/payouts",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 30, \"payeeName\": \"Jan\", \"iban\": \"NL91ABNA0417164300\", \"administrationId\": \"{{adm}}-other\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 403', function () { pm.response.to.have.status(403); });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "payout: raises a payout to a payee",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/index.php/apps/shillinq/api/financial-documents/payouts",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"register\": \"shillinq\", \"schema\": \"DBAOpdracht\", \"objectId\": \"obj-{{adm}}\", \"amount\": 30, \"payeeName\": \"Jan de Vries\", \"iban\": \"NL91ABNA0417164300\", \"description\": \"Refund\", \"dueOn\": \"2027-02-01\", \"administrationId\": \"{{adm}}\"}"
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('answers 201', function () { pm.response.to.have.status(201); });",
+              "pm.test(\"requested with an id\", function () { var p = pm.response.json().payout; pm.expect(p.state).to.eql('requested'); pm.expect(p.payableId).to.be.a('string').that.is.not.empty; });"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "cleanup: delete the outsider",
+      "protocolProfileBehavior": {
+        "disableCookies": true
+      },
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "OCS-APIRequest",
+            "value": "true"
+          },
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{base_url}}/ocs/v2.php/cloud/users/{{outsider_user}}?format=json",
+        "auth": {
+          "type": "basic",
+          "basic": [
+            {
+              "key": "username",
+              "value": "{{admin_user}}"
+            },
+            {
+              "key": "password",
+              "value": "{{admin_password}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('removed', function () { pm.response.to.have.status(200); });"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

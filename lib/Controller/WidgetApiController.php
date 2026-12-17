@@ -178,10 +178,11 @@ class WidgetApiController extends Controller {
 		try {
 			$objectService = $this->container->get('OCA\\OpenRegister\\Service\\ObjectService');
 			$registerSlug  = $this->registerLocation->getRegisterSlug();
+			$filters       = ['status' => 'active', 'administrationId' => $this->keyAdministrationId];
 			return $objectService
 				->setRegister($registerSlug)
 				->setSchema('Service')
-				->findAll(['filters' => ['status' => 'active', 'administrationId' => $this->keyAdministrationId], 'limit' => 200]);
+				->findAll(['filters' => $filters, 'limit' => 200], _rbac: false, _multitenancy: false);
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq widget: services lookup failed', ['exception' => $e->getMessage()]);
 			return null;
