@@ -1595,7 +1595,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 				return false;
 			}
 
-			if (Cents::of(amount: $entry['balance']) < 0) {
+			if (Cents::fromEuros(amount: $entry['balance']) < 0) {
 				return false;
 			}
 		}
@@ -1621,7 +1621,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return Cents::of(amount: $o['countedAmount']) === Cents::of(amount: $o['bookBalance']);
+		return Cents::fromEuros(amount: $o['countedAmount']) === Cents::fromEuros(amount: $o['bookBalance']);
 	}//end cashCountReconciled()
 
 	/**
@@ -1636,7 +1636,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return Cents::of(amount: $o['runningBalance']) >= 0;
+		return Cents::fromEuros(amount: $o['runningBalance']) >= 0;
 	}//end cashBalanceNonNegative()
 
 	/**
@@ -1651,7 +1651,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		return Cents::of(amount: $o['zReportTotal']) === Cents::of(amount: (float)$o['recordedTakings']);
+		return Cents::fromEuros(amount: $o['zReportTotal']) === Cents::fromEuros(amount: (float)$o['recordedTakings']);
 	}//end zReportReconciled()
 
 	/*
@@ -1674,7 +1674,7 @@ final class AmlBankingChecks implements CheckProvider, SeedsObjects {
 			return false;
 		}
 
-		$matched = (Cents::of(amount: $o['reconciledBalance']) === Cents::of(amount: $o['closingBalance']));
+		$matched = (Cents::fromEuros(amount: $o['reconciledBalance']) === Cents::fromEuros(amount: $o['closingBalance']));
 		if ($matched === true) {
 			return true;
 		}

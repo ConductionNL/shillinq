@@ -711,10 +711,10 @@ class DunningRunService implements DunningRunServiceInterface {
 		?float $vatAmount,
 		string $period,
 	): string {
-		$principalCents = Cents::of(amount: $principal);
+		$principalCents = Cents::fromEuros(amount: $principal);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
-			$vatCents = Cents::of(amount: $vatAmount);
+			$vatCents = Cents::fromEuros(amount: $vatAmount);
 		}
 
 		$totalCents = ($principalCents + $vatCents);
@@ -1367,6 +1367,6 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * @return string The register slug.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 }//end class

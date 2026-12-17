@@ -102,6 +102,6 @@ final class GuardObjectLookup {
 	 * @return string The register slug.
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 }//end class

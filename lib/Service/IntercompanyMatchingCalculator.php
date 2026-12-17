@@ -49,7 +49,7 @@ class IntercompanyMatchingCalculator {
 	 * @spec openspec/changes/bookkeeping-intercompany-elimination/tasks.md#task-12
 	 */
 	public function toCents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**

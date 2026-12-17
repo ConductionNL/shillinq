@@ -152,7 +152,7 @@ final class Ib47StatementReportGenerator implements ReportGeneratorInterface {
 	 */
 	private function records(string $administrationId, int $taxYear): array {
 		$found = $this->objectService
-			->setRegister(RegisterSlug::of(config: $this->appConfig))
+			->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))
 			->setSchema('IB47Record')
 			->findAll(['filters' => ['administrationId' => $administrationId, 'taxYear' => $taxYear]]);
 

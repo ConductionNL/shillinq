@@ -43,7 +43,7 @@ final class RegisterSlugTest extends TestCase {
 			->with('shillinq', 'register', 'shillinq')
 			->willReturn('finance');
 
-		$this->assertSame('finance', RegisterSlug::of(config: $config));
+		$this->assertSame('finance', RegisterSlug::fromConfig(config: $config));
 	}//end testAConfiguredSlugIsReturned()
 
 	/**
@@ -55,6 +55,6 @@ final class RegisterSlugTest extends TestCase {
 		$config = $this->createMock(IAppConfig::class);
 		$config->method('getValueString')->willReturn('');
 
-		$this->assertSame('shillinq', RegisterSlug::of(config: $config));
+		$this->assertSame('shillinq', RegisterSlug::fromConfig(config: $config));
 	}//end testAnEmptySlugFallsBackToTheAppRegister()
 }//end class

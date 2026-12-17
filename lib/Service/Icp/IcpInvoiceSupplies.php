@@ -255,7 +255,7 @@ class IcpInvoiceSupplies {
 		}
 
 		if ($cents === null) {
-			$cents = Cents::of(amount: ($invoice['netAmount'] ?? 0));
+			$cents = Cents::fromEuros(amount: ($invoice['netAmount'] ?? 0));
 		}
 
 		if ((string)($invoice['invoiceTypeCode'] ?? '') === self::CREDIT_NOTE_CODE) {
@@ -281,7 +281,7 @@ class IcpInvoiceSupplies {
 				continue;
 			}
 
-			$cents = (($cents ?? 0) + Cents::of(amount: (float)($row[$amountKey] ?? 0)));
+			$cents = (($cents ?? 0) + Cents::fromEuros(amount: (float)($row[$amountKey] ?? 0)));
 		}
 
 		return $cents;

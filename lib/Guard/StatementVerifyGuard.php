@@ -110,7 +110,7 @@ class StatementVerifyGuard {
 	 * @return string The register slug.
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -325,7 +325,7 @@ class StatementVerifyGuard {
 	 * @return int The amount in cents.
 	 */
 	private function cents(float $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end cents()
 
 	/**

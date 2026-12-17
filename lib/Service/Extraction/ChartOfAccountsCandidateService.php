@@ -174,6 +174,6 @@ class ChartOfAccountsCandidateService implements ChartOfAccountsCandidateService
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 }//end class

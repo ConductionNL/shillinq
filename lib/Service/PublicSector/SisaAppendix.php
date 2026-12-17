@@ -175,7 +175,7 @@ class SisaAppendix implements SisaAppendixInterface {
 				$kind = 'income';
 			}
 
-			$totals[$kind] += Cents::of(amount: ($line['amount'] ?? 0));
+			$totals[$kind] += Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		}
 
 		$entered = $this->rows(schema: 'SisaIndicator', filters: ['grantId' => $grantId, 'fiscalYear' => $fiscalYear]);
@@ -313,7 +313,7 @@ class SisaAppendix implements SisaAppendixInterface {
 	 * @return list<array<string,mixed>>
 	 */
 	private function rows(string $schema, array $filters): array {
-		$found = $this->objectService->setRegister(RegisterSlug::of(config: $this->appConfig))->setSchema($schema)->findAll(['filters' => $filters]);
+		$found = $this->objectService->setRegister(RegisterSlug::fromConfig(config: $this->appConfig))->setSchema($schema)->findAll(['filters' => $filters]);
 		$rows = [];
 		foreach ($found as $row) {
 			if (is_array($row) === false) {

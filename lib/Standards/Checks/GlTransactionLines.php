@@ -92,7 +92,7 @@ final class GlTransactionLines {
 	 * @return int|null
 	 */
 	private static function signedCents(array $line): ?int {
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 
 		return match ((string)($line['side'] ?? '')) {
 			'debit' => $cents,

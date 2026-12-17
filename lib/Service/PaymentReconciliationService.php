@@ -1099,6 +1099,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * @return string The register slug (defaults to 'shillinq').
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 }//end class

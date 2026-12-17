@@ -717,7 +717,7 @@ class KnownCostBudgetWriter {
 	 * @return string The register slug, defaulting to `shillinq`.
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 
 	}//end register()
 }//end class

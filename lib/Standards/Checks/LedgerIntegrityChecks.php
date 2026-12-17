@@ -949,7 +949,7 @@ final class LedgerIntegrityChecks implements CheckProvider {
 		foreach ($lines as $line) {
 			$hasAccount = trim((string)($line['accountNumber'] ?? '')) !== '';
 			$sided = in_array(($line['side'] ?? ''), ['debit', 'credit'], true);
-			$nonZero = (Cents::of(amount: ($line['amount'] ?? 0))) !== 0;
+			$nonZero = (Cents::fromEuros(amount: ($line['amount'] ?? 0))) !== 0;
 			if ($hasAccount === false || $sided === false || $nonZero === false) {
 				return false;
 			}
