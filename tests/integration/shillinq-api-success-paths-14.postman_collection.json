@@ -1,0 +1,942 @@
+{
+	"info": {
+		"name": "shillinq-api-success-paths-14",
+		"description": "Success path with depth for POST /api/inventory/landed-cost: allocation over the receipt lines by value and by quantity (largest remainder), the balanced landed-cost journal, a receipt without lines, and the refusals (unknown basis, zero cost, no receipt, non-member, anonymous). Seeds a membership and two receipt lines and removes what it creates.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Setup",
+			"item": [
+				{
+					"name": "app password for {{admin_user}}",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+									"pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+									"pm.collectionVariables.set('administration_id', 'newman-success14-' + Date.now());",
+									"pm.collectionVariables.set('invoice_id', 'newman-success14-inv-' + Date.now());"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "membership of {{admin_user}} in the administration",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the membership is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('membership_id', b.id || (b['@self'] && b['@self'].id) || '');",
+									"pm.test('the membership has an id', function () { pm.expect(pm.collectionVariables.get('membership_id')).to.be.a('string').and.not.empty; });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "receipt line: NM14-A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/StockMove",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"movementNumber\": \"MV{{run}}A\", \"itemId\": \"NM14-A\", \"quantity\": 10, \"unitCost\": 30, \"movementType\": \"receipt\", \"movementReason\": \"normal\", \"draftedAt\": \"2026-12-02T00:00:00+00:00\", \"lifecycleState\": \"draft\", \"referenceDocumentUri\": \"{{receipt}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the receipt line is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('move_a', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						},
+						{
+							"listen": "prerequest",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"const run = String(Date.now());",
+									"pm.collectionVariables.set('run', run);",
+									"pm.collectionVariables.set('receipt', 'urn:receipt:newman14-' + run);"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "receipt line: NM14-B",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/StockMove",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administrationId\": \"{{administration_id}}\", \"movementNumber\": \"MV{{run}}B\", \"itemId\": \"NM14-B\", \"quantity\": 20, \"unitCost\": 5, \"movementType\": \"receipt\", \"movementReason\": \"normal\", \"draftedAt\": \"2026-12-02T00:00:00+00:00\", \"lifecycleState\": \"draft\", \"referenceDocumentUri\": \"{{receipt}}\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the receipt line is created', function () { pm.expect(pm.response.code).to.be.oneOf([200, 201]); });",
+									"const b = pm.response.json();",
+									"pm.collectionVariables.set('move_b', b.id || (b['@self'] && b['@self'].id) || '');"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Landed cost",
+			"item": [
+				{
+					"name": "landed cost: allocated by value over the receipt lines",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"receipt_reference\": \"{{receipt}}\", \"landed_cost_cents\": 10000, \"basis\": \"value\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the allocation answers', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"pm.test('the whole cost is allocated on the receipt', function () { pm.expect(b.allocated).to.eql(true); pm.expect(b.basis).to.eql('value'); pm.expect(b.receiptReference).to.eql(pm.collectionVariables.get('receipt')); pm.expect(b.totalAllocatedCents).to.eql(10000); });",
+									"pm.test('EUR 300 and EUR 100 of goods carry 75 and 25 percent', function () { const by = {}; b.lines.forEach(l => { by[l.itemId] = [l.allocatedCents, l.landedUnitCost]; }); pm.expect(by['NM14-A']).to.eql([7500, 37.5]); pm.expect(by['NM14-B']).to.eql([2500, 6.25]); });",
+									"pm.test('a balanced landed-cost journal is posted', function () { pm.expect(b.posting.posted).to.eql(true); pm.expect(b.posting.balanced).to.eql(true); pm.expect(b.posting.debitCents).to.eql(10000); pm.expect(b.posting.creditCents).to.eql(10000); pm.expect(b.posting.transaction.transactionNumber).to.eql('LAND-2026-' + pm.collectionVariables.get('receipt')); pm.collectionVariables.set('gl_value', b.posting.transaction.id); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: allocated by quantity, largest remainder",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"receipt_reference\": \"{{receipt}}\", \"landed_cost_cents\": 10000, \"basis\": \"quantity\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the allocation answers', function () { pm.response.to.have.status(200); });",
+									"const b = pm.response.json();",
+									"if (b.posting && b.posting.transaction) { pm.collectionVariables.set('gl_quantity', b.posting.transaction.id); }",
+									"pm.test('10 and 20 units carry a third and two thirds, summing to the cost', function () { const by = {}; b.lines.forEach(l => { by[l.itemId] = l.allocatedCents; }); pm.expect(b.basis).to.eql('quantity'); pm.expect(by['NM14-A']).to.eql(3333); pm.expect(by['NM14-B']).to.eql(6667); pm.expect(b.totalAllocatedCents).to.eql(10000); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: a receipt without lines is not allocated",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"receipt_reference\": \"urn:receipt:newman14-none\", \"landed_cost_cents\": 10000}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('the answer reports the outcome', function () { pm.response.to.have.status(200); });",
+									"pm.test('nothing is allocated and the reference is named', function () { const b = pm.response.json(); pm.expect(b.allocated).to.eql(false); pm.expect(b.message).to.include('urn:receipt:newman14-none'); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: an unknown basis is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"receipt_reference\": \"{{receipt}}\", \"landed_cost_cents\": 10000, \"basis\": \"weight\"}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('basis other than value/quantity answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: a zero cost is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"receipt_reference\": \"{{receipt}}\", \"landed_cost_cents\": 0}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a zero cost answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: the receipt is required",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"landed_cost_cents\": 10000}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('no receipt_reference answers 400', function () { pm.response.to.have.status(400); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: another administration is not found",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"newman-success14-nobody\", \"receipt_reference\": \"{{receipt}}\", \"landed_cost_cents\": 10000}"
+						},
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('a non-member administration answers 404', function () { pm.response.to.have.status(404); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "landed cost: anonymous is refused",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/shillinq/api/inventory/landed-cost",
+						"body": {
+							"mode": "raw",
+							"raw": "{\"administration_id\": \"{{administration_id}}\", \"receipt_reference\": \"{{receipt}}\", \"landed_cost_cents\": 10000}"
+						},
+						"auth": {
+							"type": "noauth"
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('an anonymous call answers 401', function () { pm.response.to.have.status(401); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		},
+		{
+			"name": "Teardown",
+			"item": [
+				{
+					"name": "delete value journal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GLTransaction/{{gl_value}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete quantity journal",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/GLTransaction/{{gl_quantity}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete receipt line A",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/StockMove/{{move_a}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete receipt line B",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/StockMove/{{move_b}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				},
+				{
+					"name": "delete membership",
+					"protocolProfileBehavior": {
+						"disableCookies": true
+					},
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "OCS-APIRequest",
+								"value": "true"
+							},
+							{
+								"key": "Accept",
+								"value": "application/json"
+							}
+						],
+						"url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{membership_id}}",
+						"auth": {
+							"type": "basic",
+							"basic": [
+								{
+									"key": "username",
+									"value": "{{admin_user}}"
+								},
+								{
+									"key": "password",
+									"value": "{{admin_token}}"
+								}
+							]
+						}
+					},
+					"event": [
+						{
+							"listen": "test",
+							"script": {
+								"type": "text/javascript",
+								"exec": [
+									"pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+								]
+							}
+						}
+					]
+				}
+			]
+		}
+	],
+	"variable": [
+		{
+			"key": "base_url",
+			"value": "http://localhost:8080"
+		},
+		{
+			"key": "admin_user",
+			"value": "admin"
+		},
+		{
+			"key": "admin_password",
+			"value": "admin"
+		},
+		{
+			"key": "admin_token",
+			"value": ""
+		},
+		{
+			"key": "administration_id",
+			"value": ""
+		},
+		{
+			"key": "invoice_id",
+			"value": ""
+		},
+		{
+			"key": "membership_id",
+			"value": ""
+		},
+		{
+			"key": "run",
+			"value": ""
+		},
+		{
+			"key": "receipt",
+			"value": ""
+		},
+		{
+			"key": "move_a",
+			"value": ""
+		},
+		{
+			"key": "move_b",
+			"value": ""
+		},
+		{
+			"key": "gl_value",
+			"value": ""
+		},
+		{
+			"key": "gl_quantity",
+			"value": ""
+		}
+	]
+}

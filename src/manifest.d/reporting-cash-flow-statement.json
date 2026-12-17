@@ -360,7 +360,7 @@
      }
     ],
     "search": true,
-    "defaultSort": "accountNumber",
+    "defaultSort": [{"field": "accountNumber", "order": "asc"}],
     "rowRoute": "ChartOfAccountsDetail"
    }
   }

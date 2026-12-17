@@ -109,11 +109,12 @@ class TaskFieldRealisation implements TaskFieldRealisationInterface {
 			}
 
 			$fields[$taskField] ??= ['expenses' => 0, 'income' => 0];
+			$column = 'income';
 			if ($cents >= 0) {
-				$fields[$taskField]['expenses'] += $cents;
-			} else {
-				$fields[$taskField]['income'] -= $cents;
+				$column = 'expenses';
 			}
+
+			$fields[$taskField][$column] += abs($cents);
 		}
 
 		return [$fields, $unmapped];

@@ -146,18 +146,7 @@ class PayoutMatchingService {
 			return ['line' => $line, 'administrationId' => ''];
 		}
 
-		$type = (string)($line['type'] ?? 'payment');
-		$paymentId = trim((string)($line['providerPaymentId'] ?? ''));
-		$found = null;
-		if ($type === 'payment') {
-			$found = $this->find(paymentId: $paymentId, administrationId: $administrationId);
-		} else {
-			// A refund or chargeback settles against the invoice its original payment paid.
-			$found = $this->invoiceOf(
-				paid: $this->find(paymentId: trim((string)($line['originalPaymentId'] ?? '')), administrationId: $administrationId)
-			);
-		}
-
+		$found = $this->target(line: $line, administrationId: $administrationId);
 		if ($found === null) {
 			$line['status'] = 'unmatched';
 			unset($line['matchedObjectId'], $line['matchedObjectType']);
@@ -169,6 +158,25 @@ class PayoutMatchingService {
 		$line['matchedObjectType'] = $found['kind'];
 		return ['line' => $line, 'administrationId' => $found['administrationId']];
 	}//end matchLine()
+
+	/**
+	 * What a line settles: a payment its own request, deposit or invoice; a refund or
+	 * chargeback the invoice its original payment paid.
+	 *
+	 * @param array<string, mixed> $line             The payout line.
+	 * @param string               $administrationId The payout's administration.
+	 *
+	 * @return array{id: string, kind: string, object: array<string, mixed>, administrationId: string}|null
+	 */
+	private function target(array $line, string $administrationId): ?array {
+		if ((string)($line['type'] ?? 'payment') === 'payment') {
+			return $this->find(paymentId: trim((string)($line['providerPaymentId'] ?? '')), administrationId: $administrationId);
+		}
+
+		return $this->invoiceOf(
+			paid: $this->find(paymentId: trim((string)($line['originalPaymentId'] ?? '')), administrationId: $administrationId)
+		);
+	}//end target()
 
 	/**
 	 * The request, deposit or invoice that carries a provider payment id.

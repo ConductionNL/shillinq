@@ -46,12 +46,20 @@
 						t(
 							'shillinq',
 							'Year {year}. Claims calculated: {claims}. Kept from a tax return: {kept}.',
-							{ year: result.year, claims: result.claims, kept: result.kept },
+							{
+								year: result.year,
+								claims: result.claims,
+								kept: result.kept,
+							},
 						)
 					}}
 				</p>
 				<table class="rid__totals" data-testid="recalculate-totals">
-					<caption>{{ t('shillinq', 'Total per scheme') }}</caption>
+					<caption>
+						{{
+							t('shillinq', 'Total per scheme')
+						}}
+					</caption>
 					<tbody>
 						<tr v-for="row in totals" :key="row.scheme">
 							<th scope="row">

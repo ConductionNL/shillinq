@@ -61,6 +61,7 @@ final class GuardRegistrar {
 		$this->bindSubsidieRepaymentGuard(context: $context);
 		$this->bindRateScheduleOverlapGuard(context: $context);
 		$this->bindOssPaymentReconciliation(context: $context);
+		$this->bindOssRegistrationGuard(context: $context);
 		$this->bindIntercompanyEliminationGuard(context: $context);
 		$this->bindBudgetScenarioModifierGuard(context: $context);
 		$this->bindXbrlInstanceValidationGuard(context: $context);
@@ -333,6 +334,38 @@ final class GuardRegistrar {
 			}
 		);
 	}//end bindOssPaymentReconciliation()
+
+	/**
+	 * Bind the `OssThresholdGuard::canEnableVoluntary` and `::canDeregister` lifecycle guard tags.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindOssRegistrationGuard(IRegistrationContext $context): void {
+		// The OssRegistration.optInVoluntary and .deregister transitions name
+		// these exact literal tags; unregistered, saving them answered HTTP 500.
+		// OssRegistrationGuard is the single-array form over OssThresholdGuard.
+		$messages = [
+			'canEnableVoluntary' => 'A voluntary OSS registration needs an OSS identifier and an effective date.',
+			'canDeregister'      => 'A voluntary OSS registration cannot be deregistered before its lock-in period has ended.',
+		];
+		foreach ($messages as $method => $denyMessage) {
+			$context->registerService(
+				'OCA\\Shillinq\\Guard\\OssThresholdGuard::'.$method,
+				static function ($c) use ($method, $denyMessage): RegisterRequiresGuardAdapter {
+					return new RegisterRequiresGuardAdapter(
+						guard: $c->get(OssRegistrationGuard::class),
+						method: $method,
+						denyMessage: $denyMessage,
+						logger: $c->get(LoggerInterface::class),
+					);
+				}
+			);
+		}
+	}//end bindOssRegistrationGuard()
 
 	/**
 	 * Bind the `OCA\Shillinq\Guard\IntercompanyEliminationGuard::requireReconciledPair` lifecycle guard tag.

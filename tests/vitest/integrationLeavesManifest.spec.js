@@ -26,23 +26,38 @@ describe('files widget on pages whose records hold a document (REQ-CPA-005)', ()
 		['BtwAangifteDetail', 'VatReturn', 'Filed return attachment'],
 	]
 
-	it.each(cases)('%s keeps its data and related body and adds the files leaf below it', (id, schema, title) => {
-		const { config } = page(manifest, id)
-		// The body is data, related and the files leaf, in that order; a page may
-		// place more below them (ExpenseClaimDetail: the accounts per receipt).
-		expect(config.widgets.slice(0, 3).map((w) => w.type)).toEqual(['data', 'related', 'integration'])
-		expect(config.widgets[0].content).toEqual({ register: 'shillinq', schema, columns: 3 })
-		const files = config.widgets[2]
-		expect(files).toMatchObject({ integrationId: 'files', title })
-		const placed = config.layout.map((item) => item.widgetId)
-		expect(placed).toEqual(config.widgets.map((w) => w.id))
-		const filesCell = config.layout[2]
-		expect(filesCell.gridY).toBeGreaterThanOrEqual(config.layout[1].gridY + config.layout[1].gridHeight)
-		expect(filesCell.gridWidth).toBe(12)
-	})
+	it.each(cases)(
+		'%s keeps its data and related body and adds the files leaf below it',
+		(id, schema, title) => {
+			const { config } = page(manifest, id)
+			// The body is data, related and the files leaf, in that order; a page may
+			// place more below them (ExpenseClaimDetail: the accounts per receipt).
+			expect(config.widgets.slice(0, 3).map((w) => w.type)).toEqual([
+				'data',
+				'related',
+				'integration',
+			])
+			expect(config.widgets[0].content).toEqual({
+				register: 'shillinq',
+				schema,
+				columns: 3,
+			})
+			const files = config.widgets[2]
+			expect(files).toMatchObject({ integrationId: 'files', title })
+			const placed = config.layout.map((item) => item.widgetId)
+			expect(placed).toEqual(config.widgets.map((w) => w.id))
+			const filesCell = config.layout[2]
+			expect(filesCell.gridY).toBeGreaterThanOrEqual(
+				config.layout[1].gridY + config.layout[1].gridHeight,
+			)
+			expect(filesCell.gridWidth).toBe(12)
+		},
+	)
 
 	it('ReceiptDetail is overlaid by the ReceiptCapture component, so a manifest widget would not render there', () => {
-		const overlay = read('src/manifest.d/receipt-extraction-consume.json').pages.find((p) => p.id === 'ReceiptDetail')
+		const overlay = read(
+			'src/manifest.d/receipt-extraction-consume.json',
+		).pages.find((p) => p.id === 'ReceiptDetail')
 		expect(overlay.type).toBe('custom')
 		expect(page(manifest, 'ReceiptDetail').config.widgets).toBeUndefined()
 	})
@@ -58,12 +73,16 @@ describe('talk tab on curated dossier pages (REQ-CPA-008)', () => {
 		expect(ids).toContain('talk')
 		expect(ids.indexOf('talk')).toBe(ids.indexOf('audit') - 1)
 		const talk = tabs.find((tab) => tab.id === 'talk')
-		expect(talk.widgets).toEqual([{ type: 'integration', integrationId: 'talk' }])
+		expect(talk.widgets).toEqual([
+			{ type: 'integration', integrationId: 'talk' },
+		])
 		expect(talk.order).toBeLessThan(tabs.find((tab) => tab.id === 'audit').order)
 	})
 
 	it('ARInvoiceDetail curates no tabs, so it gets talk from the registry and is not given a list', () => {
-		expect(page(manifest, 'ARInvoiceDetail').config.sidebarProps?.tabs).toBeUndefined()
+		expect(
+			page(manifest, 'ARInvoiceDetail').config.sidebarProps?.tabs,
+		).toBeUndefined()
 	})
 })
 
@@ -95,12 +114,21 @@ describe('a detail page without curated tabs is left as it was (diff-check)', ()
 	})
 
 	it('adds talk only to the two curated pages, nowhere else in the manifests', () => {
-		const sources = [manifest, ...fs.readdirSync(path.join(ROOT, 'src/manifest.d'))
-			.filter((file) => file.endsWith('.json'))
-			.map((file) => read(path.join('src/manifest.d', file)))]
+		const sources = [
+			manifest,
+			...fs
+				.readdirSync(path.join(ROOT, 'src/manifest.d'))
+				.filter((file) => file.endsWith('.json'))
+				.map((file) => read(path.join('src/manifest.d', file))),
+		]
 		const withTalk = sources
-			.flatMap((source) => (source.pages || []).filter((candidate) => (candidate.config?.sidebarProps?.tabs || [])
-				.some((tab) => tab.id === 'talk')))
+			.flatMap((source) =>
+				(source.pages || []).filter((candidate) =>
+					(candidate.config?.sidebarProps?.tabs || []).some(
+						(tab) => tab.id === 'talk',
+					),
+				),
+			)
 			.map((candidate) => candidate.id)
 		expect(withTalk.sort()).toEqual(['ContractDetail', 'ExpenseClaimDetail'])
 	})

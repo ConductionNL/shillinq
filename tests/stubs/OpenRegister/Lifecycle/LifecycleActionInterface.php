@@ -38,7 +38,7 @@ interface LifecycleActionInterface {
 	 * @param LifecycleActionContext $context The payload after and before the transition, the declared
 	 *                                        `actionParameters` block and the declared action name.
 	 *
-	 * @return array<string, mixed> The object payload, with any self-mutations applied.
+	 * @return array<array-key, mixed> The object payload, with any self-mutations applied.
 	 */
 	public function execute(LifecycleActionContext $context): array;
 }//end interface

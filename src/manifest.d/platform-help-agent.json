@@ -31,7 +31,7 @@
 					{ "key": "documentationUrl", "label": "Documentation page", "sortable": false },
 					{ "key": "language", "label": "Language", "sortable": true }
 				],
-				"defaultSort": "title",
+				"defaultSort": [{"field": "title", "order": "asc"}],
 				"detailRoute": "HelpArticleDetail",
 				"documentationUrl": "https://shillinq.conduction.nl"
 			}

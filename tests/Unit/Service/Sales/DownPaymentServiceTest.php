@@ -177,6 +177,52 @@ final class DownPaymentServiceTest extends TestCase {
 	}//end testThirtyPercentOfTheKitchenOrderIsOneLineAtTwentyOnePercent()
 
 	/**
+	 * A raised down payment states the specification and both parties the
+	 * issue guard checks (EN 16931 BT-24, BG-4, BG-7), read from the
+	 * administration (by code) and the customer, so it can be issued and then
+	 * deducted. Without them every raised down payment was refused at issue.
+	 *
+	 * @return void
+	 */
+	public function testTheDownPaymentStatesTheSpecificationAndBothParties(): void {
+		$this->store = new InMemoryObjectServiceStub(
+			[
+				'OrderPrimitive' => [
+					['id' => 'order-117', 'orderNumber' => 'Keuken Eiland 2026-117', 'administrationId' => 'adm-kvl', 'orderType' => 'sales', 'totalAmount' => 18150.0],
+				],
+				'OrderLine' => [
+					['id' => 'ol-1', 'orderId' => 'order-117', 'description' => 'Keuken', 'lineAmount' => 15000.0, 'vatRate' => 21],
+				],
+				'Administration' => [
+					[
+						'id' => 'adm-uuid-kvl', 'administrationCode' => 'adm-kvl', 'name' => 'Keukens Van Lier B.V.', 'kvkNumber' => '12345678',
+						'vatNumber' => 'NL123456789B01', 'jurisdiction' => 'NL',
+						'address' => ['street' => 'Stationsplein', 'houseNumber' => '1', 'postcode' => '3311 AA', 'city' => 'Zuiddrecht', 'country' => 'NL'],
+					],
+				],
+				'CustomerMaster' => [
+					[
+						'id' => '5b0c1a6e-2d4f-4c1e-9a7b-3f2e1d0c9b8a', 'customerId' => 'K-117', 'administrationId' => 'adm-kvl', 'legalName' => 'Familie de Vries',
+						'address' => ['street' => 'Lindelaan', 'houseNumber' => '14', 'postcode' => '3312 AB', 'city' => 'Zuiddrecht', 'country' => 'NL'],
+					],
+				],
+			],
+			$this->saved
+		);
+
+		$invoice = $this->service()->raise($this->request());
+
+		self::assertSame('urn:cen.eu:en16931:2017', $invoice['specificationId']);
+		self::assertSame('Keukens Van Lier B.V.', $invoice['sellerName']);
+		self::assertSame('NL123456789B01', $invoice['sellerVatId']);
+		self::assertSame('NL', $invoice['sellerCountryCode']);
+		self::assertSame('Familie de Vries', $invoice['buyerName']);
+		self::assertSame('NL', $invoice['buyerCountryCode']);
+		self::assertValidInvoice($invoice);
+
+	}//end testTheDownPaymentStatesTheSpecificationAndBothParties()
+
+	/**
 	 * A mixed-rate order the user enters splits the down payment in proportion.
 	 *
 	 * @return void

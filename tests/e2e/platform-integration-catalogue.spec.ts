@@ -30,10 +30,18 @@ import { expect, test } from '@playwright/test'
 const APP = '/apps/shillinq'
 
 /** The six bookkeeping categories the page opens on (REQ-PIC-001). */
-const CATEGORIES = ['Bank', 'Payments', 'E-invoicing', 'Tax filing', 'Commerce', 'Payroll']
+const CATEGORIES = [
+	'Bank',
+	'Payments',
+	'E-invoicing',
+	'Tax filing',
+	'Commerce',
+	'Payroll',
+]
 
 /** Integriq's objects endpoints. */
-const ITEMS_API = '/index.php/apps/openregister/api/objects/integriq/catalog_item?_limit=500'
+const ITEMS_API =
+	'/index.php/apps/openregister/api/objects/integriq/catalog_item?_limit=500'
 const CONNECTIONS_API =
 	'/index.php/apps/openregister/api/objects/integriq/app_connection?app=shillinq&_limit=200'
 
@@ -116,11 +124,18 @@ test.describe('Shillinq: Integrations', () => {
 	/**
 	 * @e2e integration-catalogue::an-instance-without-integriq
 	 */
-	test('without integriq, the page says integrations come from Integriq', async ({ page }) => {
+	test('without integriq, the page says integrations come from Integriq', async ({
+		page,
+	}) => {
 		const state = await openIntegrations(page)
-		test.skip(state === 'listed', 'integriq is installed on this instance; the listing tests cover it')
+		test.skip(
+			state === 'listed',
+			'integriq is installed on this instance; the listing tests cover it',
+		)
 
-		await expect(page.locator('[data-testid="cn-page-dependency-missing"]')).toContainText(/Integriq/)
+		await expect(
+			page.locator('[data-testid="cn-page-dependency-missing"]'),
+		).toContainText(/Integriq/)
 		await expect(page.locator('.cn-card-grid__grid')).toHaveCount(0)
 	})
 
@@ -135,13 +150,20 @@ test.describe('Shillinq: Integrations', () => {
 		test.skip(state === 'missing', 'integriq is not installed on this instance')
 
 		const items = await bookkeepingItems(request)
-		test.skip(items.length === 0, 'integriq has no catalogue item in a bookkeeping category yet')
+		test.skip(
+			items.length === 0,
+			'integriq has no catalogue item in a bookkeeping category yet',
+		)
 
 		// Mollie when the catalogue has it (the scenario's example), else the first item.
-		const item = items.find((row) => /mollie/i.test(String(row.name ?? ''))) ?? items[0]
+		const item =
+			items.find((row) => /mollie/i.test(String(row.name ?? ''))) ?? items[0]
 		const name = String(item.name)
 
-		const card = page.locator('.cn-object-card').filter({ hasText: name }).first()
+		const card = page
+			.locator('.cn-object-card')
+			.filter({ hasText: name })
+			.first()
 		await expect(card).toBeVisible({ timeout: 30_000 })
 		await expect(card).toContainText(String(item.category))
 		if (String(item.status ?? '') !== '') {
@@ -152,18 +174,32 @@ test.describe('Shillinq: Integrations', () => {
 		const others = ((await (await request.get(ITEMS_API)).json()).results ?? [])
 			.filter((row: any) => !CATEGORIES.includes(String(row.category ?? '')))
 			.map((row: any) => String(row.name ?? ''))
-			.filter((other: string) => other !== '' && !items.some((row) => String(row.name) === other))
+			.filter(
+				(other: string) =>
+					other !== '' && !items.some((row) => String(row.name) === other),
+			)
 		for (const other of others.slice(0, 5)) {
-			await expect(page.locator('.cn-object-card').filter({ hasText: other })).toHaveCount(0)
+			await expect(
+				page.locator('.cn-object-card').filter({ hasText: other }),
+			).toHaveCount(0)
 		}
 
 		// Open in Integriq lands on integriq's store, searched on the item's name.
 		await card.hover()
-		const action = card.getByRole('button', { name: /Open in Integriq|Openen in Integriq/ })
+		const action = card.getByRole('button', {
+			name: /Open in Integriq|Openen in Integriq/,
+		})
 		if (!(await action.isVisible().catch(() => false))) {
-			await card.getByRole('button', { name: /actions|acties/i }).first().click()
+			await card
+				.getByRole('button', { name: /actions|acties/i })
+				.first()
+				.click()
 		}
-		await page.getByRole('menuitem', { name: /Open in Integriq|Openen in Integriq/ }).or(action).first().click()
+		await page
+			.getByRole('menuitem', { name: /Open in Integriq|Openen in Integriq/ })
+			.or(action)
+			.first()
+			.click()
 		await expect(page).toHaveURL(/\/apps\/integriq\/store/, { timeout: 30_000 })
 		expect(new URL(page.url()).searchParams.get('_search')).toBe(name)
 	})
@@ -179,13 +215,23 @@ test.describe('Shillinq: Integrations', () => {
 		test.skip(state === 'missing', 'integriq is not installed on this instance')
 
 		const rows = await connectionRows(request)
-		test.skip(rows.length === 0, 'integriq has not synced shillinq\'s connections on this instance')
+		test.skip(
+			rows.length === 0,
+			"integriq has not synced shillinq's connections on this instance",
+		)
 
-		const digipoort = rows.find((row) => String(row.key) === 'digipoort-sbr') ?? rows[0]
-		const section = page.locator('.cn-index-page').getByText(/Not available yet|Nog niet beschikbaar/).first()
+		const digipoort =
+			rows.find((row) => String(row.key) === 'digipoort-sbr') ?? rows[0]
+		const section = page
+			.locator('.cn-index-page')
+			.getByText(/Not available yet|Nog niet beschikbaar/)
+			.first()
 		await expect(section).toBeVisible({ timeout: 30_000 })
 
-		const line = page.locator('tr').filter({ hasText: String(digipoort.title) }).first()
+		const line = page
+			.locator('tr')
+			.filter({ hasText: String(digipoort.title) })
+			.first()
 		await expect(line).toBeVisible()
 		if (String(digipoort.statusMessage ?? '') !== '') {
 			await expect(line).toContainText(String(digipoort.statusMessage))

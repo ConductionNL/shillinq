@@ -231,6 +231,24 @@ final class QuickDraftInvoiceServiceTest extends TestCase {
 	}//end testTheDueDateFollowsTheCustomersTerms()
 
 	/**
+	 * The CustomerMaster's own paymentTermDays sets the due date, ahead of a
+	 * free-form paymentTerms; a value outside 0 to 365 is not a term and the
+	 * free-form terms decide again.
+	 *
+	 * @return void
+	 */
+	public function testTheCustomersPaymentTermDaysSetTheDueDate(): void {
+		$week = $this->service(customer: ['paymentTermDays' => 7])->draft(administrationId: 'adm-1', request: self::request());
+		$this->assertSame('2026-10-28', $week['dueDate']);
+
+		$immediate = $this->service(customer: ['paymentTermDays' => 0])->draft(administrationId: 'adm-1', request: self::request());
+		$this->assertSame('2026-10-21', $immediate['dueDate']);
+
+		$outOfRange = $this->service(customer: ['paymentTermDays' => 400])->draft(administrationId: 'adm-1', request: self::request());
+		$this->assertSame('2026-11-04', $outOfRange['dueDate']);
+	}//end testTheCustomersPaymentTermDaysSetTheDueDate()
+
+	/**
 	 * A number already used in the administration is not reused.
 	 *
 	 * @return void

@@ -1,0 +1,3208 @@
+{
+ "info": {
+  "name": "shillinq-api-success-paths-20",
+  "description": "Success path with depth for the relation routes (GET /api/relations/suggestions, /both-sides, /{customerId}/both-sides, /payee/{payeeId}/both-sides; POST /api/relations/links, /suggestions/dismiss; DELETE /api/relations/links/{customerId}): suggestions on a normalised KvK number, linking with the confirmation stored, the one-to-one refusals (409), both-sides with its restricted sides for a viewer, the CSV export, dismiss, unlink, role refusals (403 for a viewer), scope (404) and auth (401). Seeds two administrations (owner in one, viewer in the other), customers and payees and removes what it creates.",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base_url",
+   "value": "http://localhost:8080"
+  },
+  {
+   "key": "admin_user",
+   "value": "admin"
+  },
+  {
+   "key": "admin_password",
+   "value": "admin"
+  },
+  {
+   "key": "admin_token",
+   "value": ""
+  },
+  {
+   "key": "administration_id",
+   "value": ""
+  },
+  {
+   "key": "viewer_id",
+   "value": ""
+  },
+  {
+   "key": "creditors_id",
+   "value": ""
+  },
+  {
+   "key": "adm_a_rec",
+   "value": ""
+  },
+  {
+   "key": "adm_b_rec",
+   "value": ""
+  },
+  {
+   "key": "adm_c_rec",
+   "value": ""
+  },
+  {
+   "key": "mem_a",
+   "value": ""
+  },
+  {
+   "key": "mem_b",
+   "value": ""
+  },
+  {
+   "key": "mem_c",
+   "value": ""
+  },
+  {
+   "key": "c4",
+   "value": ""
+  },
+  {
+   "key": "c1",
+   "value": ""
+  },
+  {
+   "key": "c2",
+   "value": ""
+  },
+  {
+   "key": "c3",
+   "value": ""
+  },
+  {
+   "key": "p1",
+   "value": ""
+  },
+  {
+   "key": "p2",
+   "value": ""
+  },
+  {
+   "key": "p3",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Setup",
+   "item": [
+    {
+     "name": "app password for {{admin_user}}",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/ocs/v2.php/core/getapppassword?format=json",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an app password is issued', function () { pm.response.to.have.status(200); });",
+         "pm.collectionVariables.set('admin_token', pm.response.json().ocs.data.apppassword);"
+        ]
+       }
+      },
+      {
+       "listen": "prerequest",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.request.auth.update([{key:'username',value:pm.collectionVariables.get('admin_user')},{key:'password',value:pm.collectionVariables.get('admin_password')}], 'basic');",
+         "pm.collectionVariables.set('administration_id', 'newman-rel20-' + Date.now());",
+         "pm.collectionVariables.set('viewer_id', 'newman-rel20v-' + Date.now());",
+         "pm.collectionVariables.set('creditors_id', 'newman-rel20c-' + Date.now());"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "administration A",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationCode\": \"{{administration_id}}\", \"name\": \"Newman Rel A B.V.\", \"legalForm\": \"bv\", \"kvkNumber\": \"12345678\", \"jurisdiction\": \"NL\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('adm_a_rec', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "administration B",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationCode\": \"{{viewer_id}}\", \"name\": \"Newman Rel B B.V.\", \"legalForm\": \"bv\", \"kvkNumber\": \"87654321\", \"jurisdiction\": \"NL\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('adm_b_rec', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership in A as owner",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{administration_id}}\", \"role\": \"eigenaar\", \"mayPostJournalEntries\": true}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('mem_a', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership in B as viewer",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{viewer_id}}\", \"role\": \"inkijker\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('mem_b', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "customer C1 with KvK 12 34 56 78",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"C-1\", \"legalName\": \"Acme BV\", \"email\": \"a@acme.example\", \"kvkNumber\": \"12 34 56 78\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('c1', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "customer C2 without numbers",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"C-2\", \"legalName\": \"Beta BV\", \"email\": \"b@beta.example\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('c2', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "payee P1 with KvK 12345678",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Payee",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"vendorNumber\": \"V-1\", \"name\": \"Acme Supplies\", \"kvkNumber\": \"12345678\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('p1', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "payee P2 with another KvK",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Payee",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"vendorNumber\": \"V-2\", \"name\": \"Other Supplies\", \"kvkNumber\": \"99999999\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('p2', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "administration C",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationCode\": \"{{creditors_id}}\", \"name\": \"Newman Rel C B.V.\", \"legalForm\": \"bv\", \"kvkNumber\": \"11223344\", \"jurisdiction\": \"NL\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('adm_c_rec', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "membership in C as creditors clerk",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"userId\": \"{{admin_user}}\", \"administrationId\": \"{{creditors_id}}\", \"role\": \"crediteurenadmin\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('mem_c', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "customer in C",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{creditors_id}}\", \"customerId\": \"C-4\", \"legalName\": \"Delta BV\", \"email\": \"d@delta.example\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('c4', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "customer in B",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{viewer_id}}\", \"customerId\": \"C-3\", \"legalName\": \"Gamma BV\", \"email\": \"g@gamma.example\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('c3', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "payee in B",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Payee",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{viewer_id}}\", \"vendorNumber\": \"V-3\", \"name\": \"Gamma Supplies\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('stored', function () { pm.response.to.have.status(201); });",
+         "pm.collectionVariables.set('p3', pm.response.json().id);"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Relations",
+   "item": [
+    {
+     "name": "suggestions: a customer and a payee with the same KvK number are suggested on kvk",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('suggestions answer 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('one kvk suggestion with the normalised number', function () { var s = pm.response.json().suggestions; pm.expect(s.length).to.eql(1); pm.expect(s[0].customerId).to.eql(pm.collectionVariables.get('c1')); pm.expect(s[0].payeeId).to.eql(pm.collectionVariables.get('p1')); pm.expect(s[0].matchedOn).to.eql('kvk'); pm.expect(s[0].number).to.eql('12345678'); pm.expect(s[0].customerName).to.eql('Acme BV'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link refused: matchedOn must be kvk, vat or manual",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p1}}\", \"matchedOn\": \"guess\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('bad matchedOn answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('A link is matched on kvk, vat or manual'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link refused: a made-up customer",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"does-not-exist\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up customer answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link refused: a made-up payee",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"does-not-exist\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up payee answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link: the customer is linked to the payee, confirmed by the caller",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p1}}\", \"matchedOn\": \"kvk\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('link answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('payee and confirmation stored', function () { var r = pm.response.json(); pm.expect(r.payeeId).to.eql(pm.collectionVariables.get('p1')); pm.expect(r.payeeLink.matchedOn).to.eql('kvk'); pm.expect(r.payeeLink.confirmedBy).to.eql('admin'); pm.expect(r.payeeLink.confirmedAt).to.be.a('string').and.not.empty; });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link refused: the customer is already linked to another supplier",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p2}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second supplier answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('This customer is already linked to another supplier'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link refused: the supplier is already linked to another customer",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c2}}\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('second customer answers 409', function () { pm.response.to.have.status(409); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('This supplier is already linked to another customer'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "suggestions: a linked pair is no longer suggested",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('suggestions answer 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('no suggestions', function () { pm.expect(pm.response.json().suggestions).to.eql([]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides: the linked customer shows its supplier, the link and zero totals",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/{{c1}}/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('both-sides answers 200', function () { pm.response.to.have.status(200); });",
+         "var r = pm.response.json();",
+         "pm.test('customer, payee and link', function () { pm.expect(r.customer).to.eql({id: pm.collectionVariables.get('c1'), name: 'Acme BV'}); pm.expect(r.payee).to.eql({id: pm.collectionVariables.get('p1'), name: 'Acme Supplies'}); pm.expect(r.link.matchedOn).to.eql('kvk'); });",
+         "pm.test('both sides readable and empty', function () { pm.expect(r.sent.restricted).to.eql(false); pm.expect(r.received.restricted).to.eql(false); pm.expect(r.sent.rows).to.eql([]); pm.expect(r.totals).to.eql({sales: 0, purchases: 0, openReceivable: 0, openPayable: 0, net: 0}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides: an unlinked customer has no payee and no link",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/{{c2}}/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('both-sides answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('no payee, no link', function () { var r = pm.response.json(); pm.expect(r.payee).to.eql({id: '', name: ''}); pm.expect(r.link).to.eql(null); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides: a made-up customer is 404",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/does-not-exist/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up customer answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides by payee: the linked payee resolves to its customer",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/payee/{{p1}}/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('payee both-sides answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('same customer', function () { pm.expect(pm.response.json().customer.id).to.eql(pm.collectionVariables.get('c1')); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides by payee: an unlinked payee answers linked false",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/payee/{{p2}}/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('payee both-sides answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('not linked', function () { pm.expect(pm.response.json()).to.eql({linked: false}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "report: the linked customer is a relation, with the period defaulted to this year",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('report answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('one relation, readable sides', function () { var r = pm.response.json(); pm.expect(r.relations.length).to.eql(1); pm.expect(r.relations[0].customerId).to.eql(pm.collectionVariables.get('c1')); pm.expect(r.relations[0].payeeId).to.eql(pm.collectionVariables.get('p1')); pm.expect(r.relations[0].name).to.eql('Acme BV'); pm.expect(r.restricted).to.eql({sent: false, received: false}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "report: csv export has the header and the relation row",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/both-sides?administrationId={{administration_id}}&format=csv",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('csv answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('csv', function () { pm.expect(pm.response.headers.get('Content-Type')).to.include('text/csv'); var lines = pm.response.text().trim().split('\\n'); pm.expect(lines[0]).to.eql('name,sales,purchases,openReceivable,openPayable,net'); pm.expect(lines[1]).to.eql('Acme BV,0.00,0.00,0.00,0.00,0.00'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "report refused: the last date before the first",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/both-sides?administrationId={{administration_id}}&from=2026-12-31&to=2026-01-01",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('reversed dates answer 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Dates must read YYYY-MM-DD, the first before the last'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "report refused: a date that is not YYYY-MM-DD",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/both-sides?administrationId={{administration_id}}&from=01-01-2026",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('bad date answers 400', function () { pm.response.to.have.status(400); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Dates must read YYYY-MM-DD, the first before the last'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "unlink: the customer loses its supplier",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links/{{c1}}?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('unlink answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('unlinked', function () { pm.expect(pm.response.json()).to.eql({unlinked: true}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "unlink refused: a made-up customer",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links/does-not-exist?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up customer answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "suggestions: after the unlink the pair is suggested again",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('suggestions answer 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('suggested again', function () { pm.expect(pm.response.json().suggestions.length).to.eql(1); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "dismiss: the suggestion is dismissed",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions/dismiss",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('dismiss answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('dismissed', function () { pm.expect(pm.response.json()).to.eql({dismissed: true}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "suggestions: a dismissed pair stays away",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions?administrationId={{administration_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('suggestions answer 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('no suggestions', function () { pm.expect(pm.response.json().suggestions).to.eql([]); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "dismiss refused: a made-up customer",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions/dismiss",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"does-not-exist\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('made-up customer answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link refused: a viewer may not link relations",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{viewer_id}}\", \"customerId\": \"{{c3}}\", \"payeeId\": \"{{p3}}\", \"matchedOn\": \"manual\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('viewer link answers 403', function () { pm.response.to.have.status(403); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Your role may not link relations'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "dismiss refused: a viewer may not dismiss",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions/dismiss",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{viewer_id}}\", \"customerId\": \"{{c3}}\", \"payeeId\": \"{{p3}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('viewer dismiss answers 403', function () { pm.response.to.have.status(403); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Your role may not link relations'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "unlink refused: a viewer may not unlink",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links/{{c3}}?administrationId={{viewer_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('viewer unlink answers 403', function () { pm.response.to.have.status(403); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Your role may not link relations'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides: a viewer reads both sides",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/{{c3}}/both-sides?administrationId={{viewer_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('both-sides answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('inkijker reads sent and received', function () { var r = pm.response.json(); pm.expect(r.sent.restricted).to.eql(false); pm.expect(r.received.restricted).to.eql(false); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "both sides: a creditors clerk reads only the received side",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/{{c4}}/both-sides?administrationId={{creditors_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('both-sides answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('sent restricted, received readable, no sales figure', function () { var r = pm.response.json(); pm.expect(r.sent.restricted).to.eql(true); pm.expect(r.sent.rows).to.eql([]); pm.expect(r.received.restricted).to.eql(false); pm.expect(r.totals.sales).to.eql(null); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "report: a creditors clerk's report marks the sent side restricted",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/both-sides?administrationId={{creditors_id}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('report answers 200', function () { pm.response.to.have.status(200); });",
+         "pm.test('restricted flags', function () { pm.expect(pm.response.json().restricted).to.eql({sent: true, received: false}); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "a stranger administration is not found (suggestions)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions?administrationId=newman-rel20-other",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('non-member answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "a stranger administration is not found (both sides)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/{{c1}}/both-sides?administrationId=newman-rel20-other",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('non-member answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "a stranger administration is not found (link)",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"newman-rel20-other\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('non-member answers 404', function () { pm.response.to.have.status(404); });",
+         "pm.test('error text', function () { pm.expect(pm.response.json().error).to.eql('Not found'); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "suggestions: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions?administrationId={{administration_id}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous suggestions answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "report: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous report answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "customer both sides: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/{{c1}}/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous customer both sides answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "payee both sides: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/payee/{{p1}}/both-sides?administrationId={{administration_id}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous payee both sides answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "link: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous link answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "dismiss: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/suggestions/dismiss",
+      "body": {
+       "mode": "raw",
+       "raw": "{\"administrationId\": \"{{administration_id}}\", \"customerId\": \"{{c1}}\", \"payeeId\": \"{{p1}}\"}"
+      },
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous dismiss answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "unlink: anonymous is refused",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/shillinq/api/relations/links/{{c1}}?administrationId={{administration_id}}",
+      "auth": {
+       "type": "noauth"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('an anonymous unlink answers 401', function () { pm.response.to.have.status(401); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "name": "Teardown",
+   "item": [
+    {
+     "name": "delete c1",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{c1}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete c2",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{c2}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete c3",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{c3}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete c4",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/CustomerMaster/{{c4}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete p1",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Payee/{{p1}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete p2",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Payee/{{p2}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete p3",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Payee/{{p3}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete mem_a",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{mem_a}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete mem_b",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{mem_b}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete adm_a_rec",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{adm_a_rec}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete adm_b_rec",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{adm_b_rec}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete mem_c",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/AdministrationMembership/{{mem_c}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "delete adm_c_rec",
+     "protocolProfileBehavior": {
+      "disableCookies": true
+     },
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "OCS-APIRequest",
+        "value": "true"
+       },
+       {
+        "key": "Accept",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base_url}}/index.php/apps/openregister/api/objects/shillinq/Administration/{{adm_c_rec}}",
+      "auth": {
+       "type": "basic",
+       "basic": [
+        {
+         "key": "username",
+         "value": "{{admin_user}}"
+        },
+        {
+         "key": "password",
+         "value": "{{admin_token}}"
+        }
+       ]
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "pm.test('cleanup answered', function () { pm.expect(pm.response.code).to.be.below(500); });"
+        ]
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

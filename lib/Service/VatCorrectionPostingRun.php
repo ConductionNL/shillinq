@@ -95,9 +95,10 @@ final class VatCorrectionPostingRun {
 	public function addToSide(string $side, int $amountCt): void {
 		if ($side === 'debit') {
 			$this->totalDebitCt += $amountCt;
-		} else {
-			$this->totalCreditCt += $amountCt;
+			return;
 		}
+
+		$this->totalCreditCt += $amountCt;
 
 	}//end addToSide()
 }//end class

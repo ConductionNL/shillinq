@@ -114,7 +114,9 @@ test.describe('platform-required-fields', () => {
 			`/index.php/apps/shillinq/settings/required-fields/${requirementId}`,
 		)
 		// The object-table widget draws no title of its own; read the widget itself.
-		await expect(page.getByRole('group', { name: 'required-field-form-fields' })).toBeVisible()
+		await expect(
+			page.getByRole('group', { name: 'required-field-form-fields' }),
+		).toBeVisible()
 		await expect(page.getByRole('row', { name: /Cost Center/ })).toContainText(
 			'In this administration',
 		)

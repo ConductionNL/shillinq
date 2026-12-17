@@ -59,7 +59,7 @@
 					{ "key": "materialityBase", "label": "Materiality Base", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "auditYear",
+				"defaultSort": [{"field": "auditYear", "order": "asc"}],
 				"detailRoute": "AuditProtocolDetail"
 			}
 		},
@@ -129,7 +129,7 @@
 					{ "key": "lawfulnessApprovalCeiling", "label": "Lawfulness Approval %", "sortable": true },
 					{ "key": "lawfulnessQualificationCeiling", "label": "Lawfulness Qual. %", "sortable": true }
 				],
-				"defaultSort": "topic",
+				"defaultSort": [{"field": "topic", "order": "asc"}],
 				"detailRoute": "ToleranceMatrixDetail"
 			}
 		},
@@ -227,7 +227,7 @@
 					{ "key": "amount", "label": "Amount", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "topic",
+				"defaultSort": [{"field": "topic", "order": "asc"}],
 				"detailRoute": "AuditFindingDetail"
 			}
 		},
@@ -362,7 +362,7 @@
 					{ "key": "proposedOpinion", "label": "Proposed Opinion", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "status",
+				"defaultSort": [{"field": "status", "order": "asc"}],
 				"detailRoute": "AuditVerklaringDetail"
 			}
 		},

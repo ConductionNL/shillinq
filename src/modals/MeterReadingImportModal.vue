@@ -42,9 +42,15 @@
 				</label>
 				<p v-if="rows.length" data-testid="meter-reading-count">
 					{{
-						n('shillinq', '{count} row to import.', '{count} rows to import.', rows.length, {
-							count: rows.length,
-						})
+						n(
+							'shillinq',
+							'{count} row to import.',
+							'{count} rows to import.',
+							rows.length,
+							{
+								count: rows.length,
+							},
+						)
 					}}
 				</p>
 			</template>

@@ -189,7 +189,10 @@
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'
 import { NcButton, NcInputField, NcSelect, NcTextField } from '@nextcloud/vue'
-import { administrationOptions, fetchAdministrationContext } from '../../utils/administrationContext.js'
+import {
+	administrationOptions,
+	fetchAdministrationContext,
+} from '../../utils/administrationContext.js'
 import { createdRecordId } from '../../utils/createdRecordId.js'
 
 const REGISTER_SLUG = 'shillinq'
@@ -463,8 +466,7 @@ export default {
 				administrationId: this.administrationId,
 				poLineId: line.id,
 				quantityReceived: state.quantityReceived,
-				quantityAccepted:
-					state.quantityAccepted || state.quantityReceived,
+				quantityAccepted: state.quantityAccepted || state.quantityReceived,
 
 				quantityRejected: state.quantityRejected || 0,
 				rejectionReason: state.rejectionReason,

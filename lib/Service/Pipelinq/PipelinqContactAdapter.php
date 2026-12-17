@@ -788,7 +788,7 @@ class PipelinqContactAdapter implements PipelinqContactAdapterInterface {
 			$this->metrics?->recordPermanentFailure(reason: 'auth');
 		}
 
-		throw $run->lastException;
+		throw ($run->lastException ?? new PipelinqTransportException(message: 'pipelinq request failed'));
 
 	}//end abandonRequest()
 

@@ -49,9 +49,17 @@ const API_HEADERS = { 'OCS-APIRequest': 'true', Accept: 'application/json' }
  */
 async function dismissDialogs(page: Page): Promise<void> {
 	const dialog = page.getByRole('dialog')
-	if (await dialog.first().isVisible().catch(() => false)) {
+	if (
+		await dialog
+			.first()
+			.isVisible()
+			.catch(() => false)
+	) {
 		await page.keyboard.press('Escape').catch(() => {})
-		await dialog.first().waitFor({ state: 'hidden', timeout: 4_000 }).catch(() => {})
+		await dialog
+			.first()
+			.waitFor({ state: 'hidden', timeout: 4_000 })
+			.catch(() => {})
 	}
 }
 
@@ -72,7 +80,9 @@ function inputOf(field: Locator): Locator {
  */
 function monthDate(months: number, day: number): string {
 	const now = new Date()
-	const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, day))
+	const date = new Date(
+		Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + months, day),
+	)
 	return date.toISOString().slice(0, 10)
 }
 
@@ -145,10 +155,18 @@ async function activePlan(
 			graceDays: 14,
 		},
 	})
-	expect(drawn.ok(), `draw up: HTTP ${drawn.status()} ${await drawn.text()}`).toBeTruthy()
+	expect(
+		drawn.ok(),
+		`draw up: HTTP ${drawn.status()} ${await drawn.text()}`,
+	).toBeTruthy()
 	const plan = (await drawn.json()).plan as { id: string; planNumber: string }
-	const activated = await request.post(`${PLANS_API}/${plan.id}/activate`, { headers: API_HEADERS })
-	expect(activated.ok(), `activate: HTTP ${activated.status()} ${await activated.text()}`).toBeTruthy()
+	const activated = await request.post(`${PLANS_API}/${plan.id}/activate`, {
+		headers: API_HEADERS,
+	})
+	expect(
+		activated.ok(),
+		`activate: HTTP ${activated.status()} ${await activated.text()}`,
+	).toBeTruthy()
 	return plan
 }
 
@@ -159,12 +177,19 @@ async function activePlan(
  * @param planId  The plan.
  * @param amount  The amount paid.
  */
-async function settle(request: APIRequestContext, planId: string, amount: number): Promise<void> {
+async function settle(
+	request: APIRequestContext,
+	planId: string,
+	amount: number,
+): Promise<void> {
 	const response = await request.post(`${PLANS_API}/${planId}/settle`, {
 		headers: API_HEADERS,
 		data: { amount, paidDate: monthDate(0, 1), reference: 'e2e' },
 	})
-	expect(response.ok(), `settle: HTTP ${response.status()} ${await response.text()}`).toBeTruthy()
+	expect(
+		response.ok(),
+		`settle: HTTP ${response.status()} ${await response.text()}`,
+	).toBeTruthy()
 }
 
 test.describe('payment plans in the browser', () => {
@@ -172,23 +197,34 @@ test.describe('payment plans in the browser', () => {
 
 	test.beforeEach(async ({ request }) => {
 		or = new OrFixtures(request)
-		const missing = await or.missingSchema(['PaymentPlan', 'PaymentPlanInstalment', 'CustomerMaster', 'ARInvoice'])
+		const missing = await or.missingSchema([
+			'PaymentPlan',
+			'PaymentPlanInstalment',
+			'CustomerMaster',
+			'ARInvoice',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 	})
 
 	test.afterEach(async ({ request }) => {
 		// Plans and instalments are made by the app, not by the fixtures: remove them by plan number.
 		for (const schema of ['PaymentPlanInstalment', 'PaymentPlan']) {
-			const listed = await request.get(
-				`/index.php/apps/openregister/api/objects/shillinq/${schema}?_search=${encodeURIComponent(UNIQUE_PREFIX)}&_limit=200`,
-				{ headers: API_HEADERS },
-			).catch(() => null)
+			const listed = await request
+				.get(
+					`/index.php/apps/openregister/api/objects/shillinq/${schema}?_search=${encodeURIComponent(UNIQUE_PREFIX)}&_limit=200`,
+					{ headers: API_HEADERS },
+				)
+				.catch(() => null)
 			if (listed === null || !listed.ok()) {
 				continue
 			}
 			const body = await listed.json()
 			for (const row of (body.results ?? []) as Record<string, unknown>[]) {
-				const id = String((row['@self'] as Record<string, unknown> | undefined)?.id ?? row.id ?? '')
+				const id = String(
+					(row['@self'] as Record<string, unknown> | undefined)?.id
+						?? row.id
+						?? '',
+				)
 				if (id !== '') {
 					await or.remove(schema, id).catch(() => {})
 				}
@@ -198,16 +234,31 @@ test.describe('payment plans in the browser', () => {
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::a-caf-agrees-six-monthly-instalments
-	test('a café agrees six monthly instalments on the customer page and activates the plan', async ({ page }) => {
+	test('a café agrees six monthly instalments on the customer page and activates the plan', async ({
+		page,
+	}) => {
 		const name = `Café De Zwaan ${UNIQUE_PREFIX}`
-		const { customerId, invoices } = await customerWithOverdueInvoices(or, name, [1815, 605])
+		const { customerId, invoices } = await customerWithOverdueInvoices(
+			or,
+			name,
+			[1815, 605],
+		)
 
 		await page.goto(`${APP}/bookkeeping/customers/${customerId}`)
 		await dismissDialogs(page)
-		const agree = page.getByRole('button', { name: 'Agree a payment plan' })
+		const agree = page
+			.getByRole('button', { name: 'Agree a payment plan' })
 			.or(page.getByRole('menuitem', { name: 'Agree a payment plan' }))
-		if (!(await agree.first().isVisible({ timeout: 30_000 }).catch(() => false))) {
-			await page.getByRole('button', { name: /^(More|Actions)/ }).first().click()
+		if (
+			!(await agree
+				.first()
+				.isVisible({ timeout: 30_000 })
+				.catch(() => false))
+		) {
+			await page
+				.getByRole('button', { name: /^(More|Actions)/ })
+				.first()
+				.click()
 		}
 		await agree.first().click()
 
@@ -220,10 +271,14 @@ test.describe('payment plans in the browser', () => {
 			await expect(inputOf(row)).toBeChecked()
 		}
 		await inputOf(dialog.getByTestId('agree-plan-count')).fill('6')
-		await inputOf(dialog.getByTestId('agree-plan-first-due')).fill(monthDate(1, 1))
+		await inputOf(dialog.getByTestId('agree-plan-first-due')).fill(
+			monthDate(1, 1),
+		)
 		await dialog.getByTestId('agree-plan-draw-up').click()
 
-		const schedule = dialog.getByTestId('agree-plan-schedule').getByRole('listitem')
+		const schedule = dialog
+			.getByTestId('agree-plan-schedule')
+			.getByRole('listitem')
 		await expect(schedule).toHaveCount(6, { timeout: 30_000 })
 		for (let index = 0; index < 5; index++) {
 			await expect(schedule.nth(index)).toContainText('EUR 403.33')
@@ -236,66 +291,133 @@ test.describe('payment plans in the browser', () => {
 
 		await dialog.getByTestId('agree-plan-activate').click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
-		await expect(page.getByText(`Payment plan ${planNumber} is active.`).first()).toBeVisible({ timeout: 15_000 })
+		await expect(
+			page.getByText(`Payment plan ${planNumber} is active.`).first(),
+		).toBeVisible({ timeout: 15_000 })
 
 		// The plan's own page: active, with the reference the customer's mail carries.
 		await page.goto(`${APP}/bookkeeping/payment-plans`)
 		await dismissDialogs(page)
 		await page.getByRole('searchbox').first().fill(UNIQUE_PREFIX)
-		await page.getByRole('link', { name: planNumber, exact: true }).first().click({ timeout: 30_000 })
-		await expect(page).toHaveURL(/\/bookkeeping\/payment-plans\/[0-9a-f-]{36}/, { timeout: 30_000 })
+		await page
+			.getByRole('link', { name: planNumber, exact: true })
+			.first()
+			.click({ timeout: 30_000 })
+		await expect(page).toHaveURL(/\/bookkeeping\/payment-plans\/[0-9a-f-]{36}/, {
+			timeout: 30_000,
+		})
 		const terms = page.locator('main')
-		await expect(terms.getByText(/^\s*active\s*$/).first()).toBeVisible({ timeout: 30_000 })
+		await expect(terms.getByText(/^\s*active\s*$/).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(terms.getByText('Payment reference').first()).toBeVisible()
-		await expect(terms.getByText(planNumber, { exact: true }).first()).toBeVisible()
-		await expect(page.getByRole('button', { name: 'Activate plan' })).toHaveCount(0)
+		await expect(
+			terms.getByText(planNumber, { exact: true }).first(),
+		).toBeVisible()
+		await expect(
+			page.getByRole('button', { name: 'Activate plan' }),
+		).toHaveCount(0)
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::the-last-instalment-clears-the-debt
-	test('recording the last instalment completes the plan and both invoices are paid', async ({ page, request }) => {
-		const { customerId, invoices } = await customerWithOverdueInvoices(or, `Café Het Anker ${UNIQUE_PREFIX}`, [1815, 605])
-		const plan = await activePlan(request, customerId, invoices.map((invoice) => invoice.id), monthDate(-5, 1))
+	test('recording the last instalment completes the plan and both invoices are paid', async ({
+		page,
+		request,
+	}) => {
+		const { customerId, invoices } = await customerWithOverdueInvoices(
+			or,
+			`Café Het Anker ${UNIQUE_PREFIX}`,
+			[1815, 605],
+		)
+		const plan = await activePlan(
+			request,
+			customerId,
+			invoices.map((invoice) => invoice.id),
+			monthDate(-5, 1),
+		)
 		// Five instalments of EUR 403.33 paid.
 		await settle(request, plan.id, 2016.65)
 
 		await page.goto(`${APP}/bookkeeping/payment-plans/${plan.id}`)
 		await dismissDialogs(page)
-		const record = page.getByRole('button', { name: 'Record a payment' })
+		const record = page
+			.getByRole('button', { name: 'Record a payment' })
 			.or(page.getByRole('menuitem', { name: 'Record a payment' }))
-		if (!(await record.first().isVisible({ timeout: 30_000 }).catch(() => false))) {
-			await page.getByRole('button', { name: /^(More|Actions)/ }).first().click()
+		if (
+			!(await record
+				.first()
+				.isVisible({ timeout: 30_000 })
+				.catch(() => false))
+		) {
+			await page
+				.getByRole('button', { name: /^(More|Actions)/ })
+				.first()
+				.click()
 		}
 		await record.first().click()
 
 		const dialog = page.getByTestId('payment-plan-action-modal')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await inputOf(dialog.getByTestId('payment-plan-amount')).fill('403.35')
-		await inputOf(dialog.getByTestId('payment-plan-paid-date')).fill(monthDate(0, 1))
+		await inputOf(dialog.getByTestId('payment-plan-paid-date')).fill(
+			monthDate(0, 1),
+		)
 		await dialog.getByTestId('payment-plan-action-submit').click()
 		await expect(dialog).toBeHidden({ timeout: 30_000 })
-		await expect(page.getByText('The payment is recorded.').first()).toBeVisible({ timeout: 15_000 })
+		await expect(page.getByText('The payment is recorded.').first()).toBeVisible(
+			{ timeout: 15_000 },
+		)
 
 		// The plan shows completed: no payment can be recorded any more.
 		await page.reload()
 		await dismissDialogs(page)
-		await expect(page.getByText(/^\s*completed\s*$/i).first()).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByRole('button', { name: 'Record a payment' })).toHaveCount(0)
+		await expect(page.getByText(/^\s*completed\s*$/i).first()).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(
+			page.getByRole('button', { name: 'Record a payment' }),
+		).toHaveCount(0)
 
 		// Both invoices show paid on their own page.
 		for (const invoice of invoices) {
 			await page.goto(`${APP}/bookkeeping/accounts-receivable/${invoice.id}`)
 			await dismissDialogs(page)
-			await expect(page.getByText(invoice.number).first()).toBeVisible({ timeout: 30_000 })
-			await expect(page.getByText(/^\s*paid\s*$/i).first()).toBeVisible({ timeout: 30_000 })
+			await expect(page.getByText(invoice.number).first()).toBeVisible({
+				timeout: 30_000,
+			})
+			await expect(page.getByText(/^\s*paid\s*$/i).first()).toBeVisible({
+				timeout: 30_000,
+			})
 		}
 	})
 
 	// @e2e bookkeeping-credit-control-dunning::the-credit-controller-reviews-this-months-instalments
-	test('the Due this month filter lists the plans with an instalment due this month, with amount and paid', async ({ page, request }) => {
-		const thisMonth = await customerWithOverdueInvoices(or, `Bakkerij Deze Maand ${UNIQUE_PREFIX}`, [1200])
-		const nextMonth = await customerWithOverdueInvoices(or, `Bakkerij Volgende Maand ${UNIQUE_PREFIX}`, [600])
-		const due = await activePlan(request, thisMonth.customerId, [thisMonth.invoices[0].id], monthDate(0, 1))
-		const later = await activePlan(request, nextMonth.customerId, [nextMonth.invoices[0].id], monthDate(1, 1))
+	test('the Due this month filter lists the plans with an instalment due this month, with amount and paid', async ({
+		page,
+		request,
+	}) => {
+		const thisMonth = await customerWithOverdueInvoices(
+			or,
+			`Bakkerij Deze Maand ${UNIQUE_PREFIX}`,
+			[1200],
+		)
+		const nextMonth = await customerWithOverdueInvoices(
+			or,
+			`Bakkerij Volgende Maand ${UNIQUE_PREFIX}`,
+			[600],
+		)
+		const due = await activePlan(
+			request,
+			thisMonth.customerId,
+			[thisMonth.invoices[0].id],
+			monthDate(0, 1),
+		)
+		const later = await activePlan(
+			request,
+			nextMonth.customerId,
+			[nextMonth.invoices[0].id],
+			monthDate(1, 1),
+		)
 		// This month's instalment of EUR 200.00 is paid.
 		await settle(request, due.id, 200)
 
@@ -304,26 +426,53 @@ test.describe('payment plans in the browser', () => {
 		const search = page.getByRole('searchbox').first()
 		await expect(search).toBeVisible({ timeout: 30_000 })
 		await search.fill(UNIQUE_PREFIX)
-		await expect(page.getByText(due.planNumber, { exact: true })).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(later.planNumber, { exact: true })).toBeVisible({ timeout: 30_000 })
+		await expect(page.getByText(due.planNumber, { exact: true })).toBeVisible({
+			timeout: 30_000,
+		})
+		await expect(page.getByText(later.planNumber, { exact: true })).toBeVisible({
+			timeout: 30_000,
+		})
 
-		await page.getByRole('button', { name: 'Due this month' }).or(page.getByRole('radio', { name: 'Due this month' }))
-			.or(page.getByText('Due this month', { exact: true })).first().click()
+		await page
+			.getByRole('button', { name: 'Due this month' })
+			.or(page.getByRole('radio', { name: 'Due this month' }))
+			.or(page.getByText('Due this month', { exact: true }))
+			.first()
+			.click()
 		const row = page.getByRole('row').filter({ hasText: due.planNumber })
 		await expect(row).toBeVisible({ timeout: 30_000 })
-		await expect(page.getByText(later.planNumber, { exact: true })).toHaveCount(0, { timeout: 30_000 })
+		await expect(page.getByText(later.planNumber, { exact: true })).toHaveCount(
+			0,
+			{ timeout: 30_000 },
+		)
 		// Its amount due this month and whether it has been paid.
 		await expect(row).toContainText('200')
 		// Paid this month is the tick of a boolean column.
 		const paidThisMonth = row.getByRole('cell').nth(9)
-		await expect(paidThisMonth.locator('.cn-cell-renderer--boolean .cn-cell-renderer__icon--success')).toBeVisible()
+		await expect(
+			paidThisMonth.locator(
+				'.cn-cell-renderer--boolean .cn-cell-renderer__icon--success',
+			),
+		).toBeVisible()
 	})
 	// @e2e bookkeeping-credit-control-dunning::the-first-instalment-arrives-by-bank
-	test('a bank line naming the plan pays the first instalment from the match dialog', async ({ page, request }) => {
+	test('a bank line naming the plan pays the first instalment from the match dialog', async ({
+		page,
+		request,
+	}) => {
 		const payer = `Café De Haven ${UNIQUE_PREFIX}`
-		const { customerId, invoices } = await customerWithOverdueInvoices(or, payer, [1815, 605])
+		const { customerId, invoices } = await customerWithOverdueInvoices(
+			or,
+			payer,
+			[1815, 605],
+		)
 		const firstDue = monthDate(0, 1)
-		const plan = await activePlan(request, customerId, invoices.map((invoice) => invoice.id), firstDue)
+		const plan = await activePlan(
+			request,
+			customerId,
+			invoices.map((invoice) => invoice.id),
+			firstDue,
+		)
 		await or.create('BankStatementLine', {
 			lineId: `BL-${UNIQUE_PREFIX}-1`,
 			statementId: randomUUID(),
@@ -351,10 +500,14 @@ test.describe('payment plans in the browser', () => {
 		const dialog = page.getByTestId('bank-line-match-modal')
 		await expect(dialog).toBeVisible({ timeout: 15_000 })
 		await dialog.getByTestId('bank-line-match-tab-plan').click()
-		const candidate = dialog.getByTestId(`bank-line-match-plan-${plan.planNumber}`)
+		const candidate = dialog.getByTestId(
+			`bank-line-match-plan-${plan.planNumber}`,
+		)
 		await expect(candidate).toBeAttached({ timeout: 30_000 })
 		// The plan the remittance names is offered first and preselected.
-		const offer = dialog.locator('li').filter({ has: page.getByTestId(`bank-line-match-plan-${plan.planNumber}`) })
+		const offer = dialog.locator('li').filter({
+			has: page.getByTestId(`bank-line-match-plan-${plan.planNumber}`),
+		})
 		await expect(offer).toContainText(plan.planNumber)
 		await expect(offer).toContainText('EUR 403.33')
 		await expect(offer).toContainText('Reference found')
@@ -368,13 +521,18 @@ test.describe('payment plans in the browser', () => {
 		if (await search.isVisible({ timeout: 30_000 }).catch(() => false)) {
 			await search.fill(UNIQUE_PREFIX)
 		}
-		await expect(page.getByRole('row').filter({ hasText: payer })).toHaveCount(0, { timeout: 30_000 })
+		await expect(page.getByRole('row').filter({ hasText: payer })).toHaveCount(
+			0,
+			{ timeout: 30_000 },
+		)
 
 		// The oldest invoice carries the instalment: EUR 403.33 paid, EUR 1,411.67 due.
 		await page.goto(`${APP}/bookkeeping/accounts-receivable/${invoices[0].id}`)
 		await dismissDialogs(page)
 		const main = page.locator('main')
-		await expect(main.getByText(invoices[0].number).first()).toBeVisible({ timeout: 30_000 })
+		await expect(main.getByText(invoices[0].number).first()).toBeVisible({
+			timeout: 30_000,
+		})
 		await expect(main).toContainText(/1[.,]?411[.,]67/, { timeout: 30_000 })
 		await expect(main).toContainText(/403[.,]33/)
 	})

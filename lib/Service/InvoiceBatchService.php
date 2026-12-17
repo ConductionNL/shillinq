@@ -693,19 +693,21 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	}//end outcome()
 
 	/**
-	 * The customer key an invoice names: its customer code, else its object id.
+	 * The customer key an invoice names: the CustomerMaster's object id.
+	 *
+	 * ARInvoice.customerId has the uuid format, so the per-administration customer code is refused by OpenRegister.
 	 *
 	 * @param array<string, mixed> $customer The CustomerMaster.
 	 *
 	 * @return string
 	 */
 	private static function customerKey(array $customer): string {
-		$code = trim((string)($customer['customerId'] ?? ''));
-		if ($code !== '') {
-			return $code;
+		$id = trim((string)($customer['id'] ?? ''));
+		if ($id !== '') {
+			return $id;
 		}
 
-		return (string)($customer['id'] ?? '');
+		return (string)($customer['customerId'] ?? '');
 	}//end customerKey()
 
 	/**

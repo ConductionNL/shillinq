@@ -41,7 +41,9 @@ import {
  * @return {object} The database, with `data` to inspect.
  */
 function memoryDb(keyPaths) {
-	const data = Object.fromEntries(Object.keys(keyPaths).map((name) => [name, new Map()]))
+	const data = Object.fromEntries(
+		Object.keys(keyPaths).map((name) => [name, new Map()]),
+	)
 	const db = {
 		data,
 		transaction(name) {
@@ -49,12 +51,13 @@ function memoryDb(keyPaths) {
 			let pending = 0
 			let finished = false
 			const t = {}
-			const settle = () => setTimeout(() => {
-				if (pending === 0 && !finished) {
-					finished = true
-					t.oncomplete && t.oncomplete()
-				}
-			}, 0)
+			const settle = () =>
+				setTimeout(() => {
+					if (pending === 0 && !finished) {
+						finished = true
+						t.oncomplete && t.oncomplete()
+					}
+				}, 0)
 			const request = (fn) => {
 				pending += 1
 				const req = {}
@@ -67,9 +70,16 @@ function memoryDb(keyPaths) {
 				return req
 			}
 			t.objectStore = () => ({
-				get: (key) => request(() => (map.has(key) ? structuredClone(map.get(key)) : undefined)),
-				getAll: () => request(() => [...map.values()].map((v) => structuredClone(v))),
-				put: (value) => request(() => map.set(value[keyPaths[name]], structuredClone(value))),
+				get: (key) =>
+					request(() =>
+						map.has(key) ? structuredClone(map.get(key)) : undefined,
+					),
+				getAll: () =>
+					request(() => [...map.values()].map((v) => structuredClone(v))),
+				put: (value) =>
+					request(() =>
+						map.set(value[keyPaths[name]], structuredClone(value)),
+					),
 				delete: (key) => request(() => map.delete(key)),
 				clear: () => request(() => map.clear()),
 			})
@@ -80,13 +90,13 @@ function memoryDb(keyPaths) {
 	return db
 }
 
-function db () {
-  return memoryDb({
-	[STORES.STOCK]: 'skuLocation',
-	[STORES.ITEM]: 'sku',
-	[STORES.LOCATION]: 'code',
-	[STORES.PENDING]: 'id',
-})
+function db() {
+	return memoryDb({
+		[STORES.STOCK]: 'skuLocation',
+		[STORES.ITEM]: 'sku',
+		[STORES.LOCATION]: 'code',
+		[STORES.PENDING]: 'id',
+	})
 }
 
 afterEach(() => {
@@ -128,28 +138,55 @@ describe('initDB', () => {
 describe('stock', () => {
 	it('upserts a row under its composite key, active by default', async () => {
 		const store = db()
-		await upsertStock(store, { sku: 'S', location: 'L', quantity: 3, lastModified: 't1' })
+		await upsertStock(store, {
+			sku: 'S',
+			location: 'L',
+			quantity: 3,
+			lastModified: 't1',
+		})
 
 		expect(await readAll(store, STORES.STOCK)).toEqual([
-			{ skuLocation: 'S|L', sku: 'S', location: 'L', quantity: 3, lastModified: 't1', status: 'active' },
+			{
+				skuLocation: 'S|L',
+				sku: 'S',
+				location: 'L',
+				quantity: 3,
+				lastModified: 't1',
+				status: 'active',
+			},
 		])
 		expect(await readStockQuantity(store, 'S', 'L')).toBe(3)
 		expect(await readStockQuantity(store, 'S', 'other')).toBe(0)
 	})
 
 	it('refuses a negative or non-numeric quantity', async () => {
-		await expect(upsertStock(db(), { sku: 'S', location: 'L', quantity: -1 })).rejects.toThrow('Quantity must be non-negative')
-		await expect(upsertStock(db(), { sku: 'S', location: 'L', quantity: NaN })).rejects.toThrow('Quantity must be non-negative')
+		await expect(
+			upsertStock(db(), { sku: 'S', location: 'L', quantity: -1 }),
+		).rejects.toThrow('Quantity must be non-negative')
+		await expect(
+			upsertStock(db(), { sku: 'S', location: 'L', quantity: NaN }),
+		).rejects.toThrow('Quantity must be non-negative')
 	})
 
 	it('applies a delta on top of the stored quantity and keeps the status', async () => {
 		const store = db()
-		await upsertStock(store, { sku: 'S', location: 'L', quantity: 5, lastModified: 't1', status: 'blocked' })
+		await upsertStock(store, {
+			sku: 'S',
+			location: 'L',
+			quantity: 5,
+			lastModified: 't1',
+			status: 'blocked',
+		})
 
 		expect(await applyDelta(store, 'S', 'L', -2, 't2')).toBe(3)
-		expect(store.data[STORES.STOCK].get('S|L')).toEqual(
-			{ skuLocation: 'S|L', sku: 'S', location: 'L', quantity: 3, lastModified: 't2', status: 'blocked' },
-		)
+		expect(store.data[STORES.STOCK].get('S|L')).toEqual({
+			skuLocation: 'S|L',
+			sku: 'S',
+			location: 'L',
+			quantity: 3,
+			lastModified: 't2',
+			status: 'blocked',
+		})
 	})
 
 	it('starts a new row from zero', async () => {
@@ -160,7 +197,9 @@ describe('stock', () => {
 
 	it('refuses a delta that would go below zero', async () => {
 		const store = db()
-		await expect(applyDelta(store, 'S', 'L', -1, 't1')).rejects.toThrow('Quantity must be non-negative')
+		await expect(applyDelta(store, 'S', 'L', -1, 't1')).rejects.toThrow(
+			'Quantity must be non-negative',
+		)
 		expect(store.data[STORES.STOCK].size).toBe(0)
 	})
 })
@@ -181,7 +220,11 @@ describe('pending operations', () => {
 
 		await markOpSynced(store, 'a', 't9')
 
-		expect(store.data[STORES.PENDING].get('a')).toEqual({ id: 'a', synced: true, ackedAt: 't9' })
+		expect(store.data[STORES.PENDING].get('a')).toEqual({
+			id: 'a',
+			synced: true,
+			ackedAt: 't9',
+		})
 	})
 
 	it('ignores marking an unknown operation', async () => {
@@ -201,14 +244,35 @@ describe('pending operations', () => {
 		vi.useFakeTimers({ toFake: ['Date'] })
 		vi.setSystemTime(new Date('2026-11-10T12:00:00Z'))
 		const store = db()
-		await insertPendingOp(store, { id: 'old', synced: true, timestamp: '2026-11-01T00:00:00Z' })
-		await insertPendingOp(store, { id: 'fresh', synced: true, timestamp: '2026-11-10T11:00:00Z' })
-		await insertPendingOp(store, { id: 'unsynced', synced: false, timestamp: '2026-11-01T00:00:00Z' })
+		await insertPendingOp(store, {
+			id: 'old',
+			synced: true,
+			timestamp: '2026-11-01T00:00:00Z',
+		})
+		await insertPendingOp(store, {
+			id: 'fresh',
+			synced: true,
+			timestamp: '2026-11-10T11:00:00Z',
+		})
+		await insertPendingOp(store, {
+			id: 'unsynced',
+			synced: false,
+			timestamp: '2026-11-01T00:00:00Z',
+		})
 		await insertPendingOp(store, { id: 'undated', synced: true })
-		await insertPendingOp(store, { id: 'garbled', synced: true, timestamp: 'yesterday' })
+		await insertPendingOp(store, {
+			id: 'garbled',
+			synced: true,
+			timestamp: 'yesterday',
+		})
 
 		expect(await purgeOldPendingOps(store, 24 * 3600 * 1000)).toBe(1)
-		expect([...store.data[STORES.PENDING].keys()]).toEqual(['fresh', 'unsynced', 'undated', 'garbled'])
+		expect([...store.data[STORES.PENDING].keys()]).toEqual([
+			'fresh',
+			'unsynced',
+			'undated',
+			'garbled',
+		])
 	})
 })
 
@@ -216,41 +280,89 @@ describe('catalogues', () => {
 	it('replaces the items', async () => {
 		const store = db()
 		await replaceItems(store, [{ sku: 'old' }])
-		await replaceItems(store, [{ sku: 'A', name: 'Bolt' }, { sku: 'B', name: 'Nut' }])
-		expect(await readAll(store, STORES.ITEM)).toEqual([{ sku: 'A', name: 'Bolt' }, { sku: 'B', name: 'Nut' }])
+		await replaceItems(store, [
+			{ sku: 'A', name: 'Bolt' },
+			{ sku: 'B', name: 'Nut' },
+		])
+		expect(await readAll(store, STORES.ITEM)).toEqual([
+			{ sku: 'A', name: 'Bolt' },
+			{ sku: 'B', name: 'Nut' },
+		])
 	})
 
 	it('replaces the locations', async () => {
 		const store = db()
 		await replaceLocations(store, [{ code: 'X' }])
 		await replaceLocations(store, [{ code: 'A1', name: 'Shelf' }])
-		expect(await readAll(store, STORES.LOCATION)).toEqual([{ code: 'A1', name: 'Shelf' }])
+		expect(await readAll(store, STORES.LOCATION)).toEqual([
+			{ code: 'A1', name: 'Shelf' },
+		])
 	})
 })
 
 describe('mergeServerDelta', () => {
 	it('applies a server row when there is no local one', async () => {
 		const store = db()
-		expect(await mergeServerDelta(store, { sku: 'S', location: 'L', quantity: '7', lastModified: '2026-11-01T00:00:00Z' })).toBe('applied-server')
-		expect(store.data[STORES.STOCK].get('S|L')).toEqual(
-			{ skuLocation: 'S|L', sku: 'S', location: 'L', quantity: 7, lastModified: '2026-11-01T00:00:00Z', status: 'active' },
-		)
+		expect(
+			await mergeServerDelta(store, {
+				sku: 'S',
+				location: 'L',
+				quantity: '7',
+				lastModified: '2026-11-01T00:00:00Z',
+			}),
+		).toBe('applied-server')
+		expect(store.data[STORES.STOCK].get('S|L')).toEqual({
+			skuLocation: 'S|L',
+			sku: 'S',
+			location: 'L',
+			quantity: 7,
+			lastModified: '2026-11-01T00:00:00Z',
+			status: 'active',
+		})
 	})
 
 	it('keeps a strictly later local row', async () => {
 		const store = db()
-		await upsertStock(store, { sku: 'S', location: 'L', quantity: 2, lastModified: '2026-11-02T00:00:00Z' })
+		await upsertStock(store, {
+			sku: 'S',
+			location: 'L',
+			quantity: 2,
+			lastModified: '2026-11-02T00:00:00Z',
+		})
 
-		expect(await mergeServerDelta(store, { sku: 'S', location: 'L', quantity: 9, lastModified: '2026-11-01T00:00:00Z' })).toBe('kept-local')
+		expect(
+			await mergeServerDelta(store, {
+				sku: 'S',
+				location: 'L',
+				quantity: 9,
+				lastModified: '2026-11-01T00:00:00Z',
+			}),
+		).toBe('kept-local')
 		expect(store.data[STORES.STOCK].get('S|L').quantity).toBe(2)
 	})
 
 	it('applies the server row on a tie, with a non-numeric quantity as zero', async () => {
 		const store = db()
-		await upsertStock(store, { sku: 'S', location: 'L', quantity: 2, lastModified: '2026-11-01T00:00:00Z' })
+		await upsertStock(store, {
+			sku: 'S',
+			location: 'L',
+			quantity: 2,
+			lastModified: '2026-11-01T00:00:00Z',
+		})
 
-		expect(await mergeServerDelta(store, { sku: 'S', location: 'L', quantity: 'n/a', lastModified: '2026-11-01T00:00:00Z', status: 'archived' })).toBe('applied-server')
-		expect(store.data[STORES.STOCK].get('S|L')).toMatchObject({ quantity: 0, status: 'archived' })
+		expect(
+			await mergeServerDelta(store, {
+				sku: 'S',
+				location: 'L',
+				quantity: 'n/a',
+				lastModified: '2026-11-01T00:00:00Z',
+				status: 'archived',
+			}),
+		).toBe('applied-server')
+		expect(store.data[STORES.STOCK].get('S|L')).toMatchObject({
+			quantity: 0,
+			status: 'archived',
+		})
 	})
 })
 

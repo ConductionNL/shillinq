@@ -46,15 +46,26 @@ function t(app, text) {
  */
 function form(overrides = {}) {
 	return {
-	administrationId: 'adm-kade',
-	batchId: 'BATCH-OKT26',
-	customers: [{ value: 'cust-korenaar', label: 'Bakkerij De Korenaar B.V.' }, { value: 'cust-voorbeeld', label: 'Gemeente Voorbeeld' }, 'cust-linde'],
-	lines: [{ description: ' Onderhoudscontract oktober 2026 ', quantity: '1', unitPrice: '250,00', vatRate: 21 }],
-	invoiceDate: '2026-10-01',
-	dueDate: '',
-	issue: true,
-	send: true,
-	...overrides,
+		administrationId: 'adm-kade',
+		batchId: 'BATCH-OKT26',
+		customers: [
+			{ value: 'cust-korenaar', label: 'Bakkerij De Korenaar B.V.' },
+			{ value: 'cust-voorbeeld', label: 'Gemeente Voorbeeld' },
+			'cust-linde',
+		],
+		lines: [
+			{
+				description: ' Onderhoudscontract oktober 2026 ',
+				quantity: '1',
+				unitPrice: '250,00',
+				vatRate: 21,
+			},
+		],
+		invoiceDate: '2026-10-01',
+		dueDate: '',
+		issue: true,
+		send: true,
+		...overrides,
 	}
 }
 
@@ -66,7 +77,14 @@ describe('buildBatchRequest', () => {
 			customerIds: ['cust-korenaar', 'cust-voorbeeld', 'cust-linde'],
 			charge: {
 				invoiceDate: '2026-10-01',
-				lines: [{ description: 'Onderhoudscontract oktober 2026', quantity: 1, unitPrice: 250, vatRate: 21 }],
+				lines: [
+					{
+						description: 'Onderhoudscontract oktober 2026',
+						quantity: 1,
+						unitPrice: 250,
+						vatRate: 21,
+					},
+				],
 			},
 			issue: true,
 			send: true,
@@ -74,7 +92,9 @@ describe('buildBatchRequest', () => {
 	})
 
 	it('carries a given due date and never sends what it does not issue', () => {
-		const body = buildBatchRequest(form({ dueDate: '2026-11-30', issue: false, send: true }))
+		const body = buildBatchRequest(
+			form({ dueDate: '2026-11-30', issue: false, send: true }),
+		)
 		expect(body.charge.dueDate).toBe('2026-11-30')
 		expect(body.issue).toBe(false)
 		expect(body.send).toBe(false)
@@ -83,12 +103,16 @@ describe('buildBatchRequest', () => {
 
 describe('pricedLines', () => {
 	it('drops a line without a description, a price or a quantity', () => {
-		expect(pricedLines([
-			emptyBatchLine(),
-			{ description: 'No price', unitPrice: '0' },
-			{ description: 'No quantity', quantity: '0', unitPrice: '5' },
-			{ description: 'Kept', unitPrice: 12.5, vatRate: 9 },
-		])).toEqual([{ description: 'Kept', quantity: 1, unitPrice: 12.5, vatRate: 9 }])
+		expect(
+			pricedLines([
+				emptyBatchLine(),
+				{ description: 'No price', unitPrice: '0' },
+				{ description: 'No quantity', quantity: '0', unitPrice: '5' },
+				{ description: 'Kept', unitPrice: 12.5, vatRate: 9 },
+			]),
+		).toEqual([
+			{ description: 'Kept', quantity: 1, unitPrice: 12.5, vatRate: 9 },
+		])
 	})
 })
 
@@ -98,15 +122,34 @@ describe('batchRequestProblem', () => {
 	})
 
 	it('names what is missing first', () => {
-		expect(batchRequestProblem(buildBatchRequest(form({ customers: [] })), t)).toBe('Select at least one customer.')
-		expect(batchRequestProblem(buildBatchRequest(form({ invoiceDate: '' })), t)).toBe('Enter a valid invoice date.')
-		expect(batchRequestProblem(buildBatchRequest(form({ dueDate: '2026-09-30' })), t)).toBe('The due date is a date on or after the invoice date.')
-		expect(batchRequestProblem(buildBatchRequest(form({ lines: [emptyBatchLine()] })), t)).toBe('Add at least one line with a description and a price.')
+		expect(
+			batchRequestProblem(buildBatchRequest(form({ customers: [] })), t),
+		).toBe('Select at least one customer.')
+		expect(
+			batchRequestProblem(buildBatchRequest(form({ invoiceDate: '' })), t),
+		).toBe('Enter a valid invoice date.')
+		expect(
+			batchRequestProblem(
+				buildBatchRequest(form({ dueDate: '2026-09-30' })),
+				t,
+			),
+		).toBe('The due date is a date on or after the invoice date.')
+		expect(
+			batchRequestProblem(
+				buildBatchRequest(form({ lines: [emptyBatchLine()] })),
+				t,
+			),
+		).toBe('Add at least one line with a description and a price.')
 	})
 
 	it('refuses more customers than one batch bills', () => {
-		const customers = Array.from({ length: MAX_BATCH_CUSTOMERS + 1 }, (_, i) => 'cust-' + i)
-		expect(batchRequestProblem(buildBatchRequest(form({ customers })), t)).toBe('A batch bills at most 200 customers.')
+		const customers = Array.from(
+			{ length: MAX_BATCH_CUSTOMERS + 1 },
+			(_, i) => 'cust-' + i,
+		)
+		expect(batchRequestProblem(buildBatchRequest(form({ customers })), t)).toBe(
+			'A batch bills at most 200 customers.',
+		)
 	})
 })
 
@@ -119,10 +162,23 @@ describe('newBatchId', () => {
 
 describe('batchOutcomeCounts', () => {
 	it('counts the outcomes per status', () => {
-		expect(batchOutcomeCounts({
-			outcomes: [{ status: 'created' }, { status: 'existing' }, { status: 'existing' }, { status: 'failed' }, { status: 'other' }],
-		})).toEqual({ created: 1, existing: 2, skipped: 0, failed: 1 })
-		expect(batchOutcomeCounts(null)).toEqual({ created: 0, existing: 0, skipped: 0, failed: 0 })
+		expect(
+			batchOutcomeCounts({
+				outcomes: [
+					{ status: 'created' },
+					{ status: 'existing' },
+					{ status: 'existing' },
+					{ status: 'failed' },
+					{ status: 'other' },
+				],
+			}),
+		).toEqual({ created: 1, existing: 2, skipped: 0, failed: 1 })
+		expect(batchOutcomeCounts(null)).toEqual({
+			created: 0,
+			existing: 0,
+			skipped: 0,
+			failed: 0,
+		})
 	})
 })
 
@@ -130,10 +186,18 @@ describe('createInvoiceBatch', () => {
 	beforeEach(() => vi.clearAllMocks())
 
 	it('posts the body to the batch endpoint and answers the batch', async () => {
-		http.post.mockResolvedValue({ data: { batchId: 'BATCH-OKT26', outcomes: [] } })
+		http.post.mockResolvedValue({
+			data: { batchId: 'BATCH-OKT26', outcomes: [] },
+		})
 		const body = buildBatchRequest(form())
 
-		await expect(createInvoiceBatch(body)).resolves.toEqual({ batchId: 'BATCH-OKT26', outcomes: [] })
-		expect(http.post).toHaveBeenCalledWith('/index.php/apps/shillinq/api/ar-invoices/batch', body)
+		await expect(createInvoiceBatch(body)).resolves.toEqual({
+			batchId: 'BATCH-OKT26',
+			outcomes: [],
+		})
+		expect(http.post).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/ar-invoices/batch',
+			body,
+		)
 	})
 })

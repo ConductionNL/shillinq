@@ -13,7 +13,10 @@ import BBVComplianceChart from '../../src/components/Dashboard/BBVComplianceChar
 import BBVKPICards from '../../src/components/Dashboard/BBVKPICards.vue'
 import BBVProgrammeTable from '../../src/components/Dashboard/BBVProgrammeTable.vue'
 
-vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text, translatePlural: (app, s) => s }))
+vi.mock('@nextcloud/l10n', () => ({
+	translate: (app, text) => text,
+	translatePlural: (app, s) => s,
+}))
 
 /**
  * A fake instance of a component with its methods bound and its computed
@@ -29,7 +32,10 @@ function instance(component, state) {
 		ctx[name] = fn.bind(ctx)
 	}
 	for (const [name, fn] of Object.entries(component.computed || {})) {
-		Object.defineProperty(ctx, name, { get: () => fn.call(ctx), configurable: true })
+		Object.defineProperty(ctx, name, {
+			get: () => fn.call(ctx),
+			configurable: true,
+		})
 	}
 	return ctx
 }
@@ -47,13 +53,23 @@ describe('BBVKPICards', () => {
 	it('counts every programme and each compliance bucket', () => {
 		const cards = instance(BBVKPICards, { programmes: PROGRAMMES })
 
-		expect([cards.totalCount, cards.onTrackCount, cards.atRiskCount, cards.nonCompliantCount]).toEqual([6, 2, 1, 1])
+		expect([
+			cards.totalCount,
+			cards.onTrackCount,
+			cards.atRiskCount,
+			cards.nonCompliantCount,
+		]).toEqual([6, 2, 1, 1])
 	})
 
 	it('counts nothing without programmes', () => {
 		const cards = instance(BBVKPICards, { programmes: [] })
 
-		expect([cards.totalCount, cards.onTrackCount, cards.atRiskCount, cards.nonCompliantCount]).toEqual([0, 0, 0, 0])
+		expect([
+			cards.totalCount,
+			cards.onTrackCount,
+			cards.atRiskCount,
+			cards.nonCompliantCount,
+		]).toEqual([0, 0, 0, 0])
 	})
 })
 
@@ -62,22 +78,53 @@ describe('BBVComplianceChart', () => {
 		const chart = instance(BBVComplianceChart, { programmes: PROGRAMMES })
 
 		expect(chart.series).toEqual([2, 1, 1, 1])
-		expect(chart.labels).toEqual(['On-track', 'At-risk', 'Non-compliant', 'Unconfigured'])
+		expect(chart.labels).toEqual([
+			'On-track',
+			'At-risk',
+			'Non-compliant',
+			'Unconfigured',
+		])
 		expect(chart.colors).toHaveLength(4)
 	})
 })
 
 describe('BBVProgrammeTable', () => {
 	const rows = [
-		{ administrationId: 'a1', fiscalYear: 2026, programmeCode: 'P2', totalBudget: 500, ytdSpend: 10, utilization: 80, complianceStatus: 'at-risk' },
-		{ administrationId: 'a1', fiscalYear: 2026, programmeCode: 'P1', totalBudget: 900, ytdSpend: 30, utilization: 95, complianceStatus: 'non-compliant' },
-		{ programmeCode: 'P3', totalBudget: null, ytdSpend: 20, utilization: 10, complianceStatus: 'on-track' },
+		{
+			administrationId: 'a1',
+			fiscalYear: 2026,
+			programmeCode: 'P2',
+			totalBudget: 500,
+			ytdSpend: 10,
+			utilization: 80,
+			complianceStatus: 'at-risk',
+		},
+		{
+			administrationId: 'a1',
+			fiscalYear: 2026,
+			programmeCode: 'P1',
+			totalBudget: 900,
+			ytdSpend: 30,
+			utilization: 95,
+			complianceStatus: 'non-compliant',
+		},
+		{
+			programmeCode: 'P3',
+			totalBudget: null,
+			ytdSpend: 20,
+			utilization: 10,
+			complianceStatus: 'on-track',
+		},
 	]
 
 	it('keys each row by administration, year and code', () => {
 		const table = instance(BBVProgrammeTable, { programmes: rows })
 
-		expect(table.rows.map((r) => r.rowKey)).toEqual(['a1|2026|P1', 'a1|2026|P2', '||P3'])
+		expect(table.rows.map((r) => r.rowKey)).toEqual([
+			'a1|2026|P1',
+			'a1|2026|P2',
+			'||P3',
+		])
 	})
 
 	it('sorts by code ascending by default and by the chosen column and direction', () => {
@@ -99,7 +146,11 @@ describe('BBVProgrammeTable', () => {
 
 	it('puts rows without a value for the column last', () => {
 		const table = instance(BBVProgrammeTable, {
-			programmes: [{ programmeCode: 'B', programmeName: null }, { programmeCode: 'A', programmeName: 'Water' }, { programmeCode: 'C' }],
+			programmes: [
+				{ programmeCode: 'B', programmeName: null },
+				{ programmeCode: 'A', programmeName: 'Water' },
+				{ programmeCode: 'C' },
+			],
 		})
 
 		table.onSort({ key: 'programmeName', order: 'asc' })
@@ -109,15 +160,24 @@ describe('BBVProgrammeTable', () => {
 	it('ranks statuses from non-compliant to unknown', () => {
 		const table = instance(BBVProgrammeTable, { programmes: [] })
 
-		expect(['non-compliant', 'at-risk', 'on-track', 'unconfigured', 'other'].map((s) => table.sortValue({ complianceStatus: s }, 'status')))
-			.toEqual([0, 1, 2, 3, 4])
+		expect(
+			['non-compliant', 'at-risk', 'on-track', 'unconfigured', 'other'].map(
+				(s) => table.sortValue({ complianceStatus: s }, 'status'),
+			),
+		).toEqual([0, 1, 2, 3, 4])
 		expect(table.sortValue({}, 'budget')).toBe(0)
 	})
 
 	it('formats cents as whole euros and a missing amount as a dash', () => {
 		const table = instance(BBVProgrammeTable, { programmes: [] })
 
-		expect(table.formatEuro(123456)).toBe(new Intl.NumberFormat('nl-NL', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0 }).format(1234.56))
+		expect(table.formatEuro(123456)).toBe(
+			new Intl.NumberFormat('nl-NL', {
+				style: 'currency',
+				currency: 'EUR',
+				maximumFractionDigits: 0,
+			}).format(1234.56),
+		)
 		expect(table.formatEuro(null)).toBe('—')
 		expect(table.formatEuro(undefined)).toBe('—')
 		expect(table.formatEuro('abc')).toBe('—')
@@ -134,18 +194,42 @@ describe('BBVProgrammeTable', () => {
 
 	it('gives each status its class, emoji, label and tooltip', () => {
 		const table = instance(BBVProgrammeTable, { programmes: [] })
-		const statuses = ['non-compliant', 'at-risk', 'on-track', 'unconfigured', undefined]
+		const statuses = [
+			'non-compliant',
+			'at-risk',
+			'on-track',
+			'unconfigured',
+			undefined,
+		]
 
 		expect(statuses.map((s) => table.utilizationClass(s))).toEqual([
-			'bbv-programme-table__util--danger', 'bbv-programme-table__util--warning', 'bbv-programme-table__util--ok',
-			'bbv-programme-table__util--muted', 'bbv-programme-table__util--muted',
+			'bbv-programme-table__util--danger',
+			'bbv-programme-table__util--warning',
+			'bbv-programme-table__util--ok',
+			'bbv-programme-table__util--muted',
+			'bbv-programme-table__util--muted',
 		])
 		expect(statuses.map((s) => table.badgeClass(s))).toEqual([
-			'bbv-programme-table__badge--danger', 'bbv-programme-table__badge--warning', 'bbv-programme-table__badge--ok',
-			'bbv-programme-table__badge--muted', 'bbv-programme-table__badge--muted',
+			'bbv-programme-table__badge--danger',
+			'bbv-programme-table__badge--warning',
+			'bbv-programme-table__badge--ok',
+			'bbv-programme-table__badge--muted',
+			'bbv-programme-table__badge--muted',
 		])
-		expect(statuses.map((s) => table.badgeEmoji(s))).toEqual(['🔴', '🟡', '🟢', '⚪', '⚪'])
-		expect(statuses.map((s) => table.badgeLabel(s))).toEqual(['Non-compliant', 'At-risk', 'On-track', 'Unconfigured', 'Unconfigured'])
+		expect(statuses.map((s) => table.badgeEmoji(s))).toEqual([
+			'🔴',
+			'🟡',
+			'🟢',
+			'⚪',
+			'⚪',
+		])
+		expect(statuses.map((s) => table.badgeLabel(s))).toEqual([
+			'Non-compliant',
+			'At-risk',
+			'On-track',
+			'Unconfigured',
+			'Unconfigured',
+		])
 		expect(statuses.map((s) => table.badgeTooltip(s))).toEqual([
 			'Spend already exceeds the on-track threshold',
 			'Projected to exceed budget. Review allocations',
@@ -162,14 +246,23 @@ describe('BBVProgrammeTable', () => {
 
 		table.openRow({ programmeCode: 'P1' })
 
-		expect(table.$emit).toHaveBeenCalledWith('row-click', { programmeCode: 'P1' })
-		expect(table.$router.push).toHaveBeenCalledWith({ name: 'BudgetMappingDetail', params: { id: 'P1' } })
+		expect(table.$emit).toHaveBeenCalledWith('row-click', {
+			programmeCode: 'P1',
+		})
+		expect(table.$router.push).toHaveBeenCalledWith({
+			name: 'BudgetMappingDetail',
+			params: { id: 'P1' },
+		})
 	})
 
 	it('still emits when the route is missing or the row has no code', () => {
 		const table = instance(BBVProgrammeTable, { programmes: [] })
 		table.$emit = vi.fn()
-		table.$router = { push: vi.fn(() => { throw new Error('no such route') }) }
+		table.$router = {
+			push: vi.fn(() => {
+				throw new Error('no such route')
+			}),
+		}
 
 		expect(() => table.openRow({ programmeCode: 'P1' })).not.toThrow()
 		table.openRow({})

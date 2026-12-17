@@ -68,7 +68,12 @@ const OBJECTS = `${OR_API}/objects/shillinq`
 // bcfCompensable (lib/Settings/shillinq_register.json). These fixtures only care
 // about the task field (and, for BCF, the compensable share), so the rest carry
 // neutral valid values; without them OpenRegister answers 400 before any step runs.
-const MAPPING_REQUIRED = { programmeCode: '00-Bestuur', autorisatieniveau: 'programme', iv3Bucket: 'expenses', bcfCompensable: false } as const
+const MAPPING_REQUIRED = {
+	programmeCode: '00-Bestuur',
+	autorisatieniveau: 'programme',
+	iv3Bucket: 'expenses',
+	bcfCompensable: false,
+} as const
 
 /** A seeded ledger line. */
 interface LedgerLine {
@@ -92,7 +97,7 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 	let api: APIRequestContext
 	let fx: OrFixtures
 	let token = ''
-	const written: Array<{ schema: string, id: string }> = []
+	const written: Array<{ schema: string; id: string }> = []
 
 	/**
 	 * The CSRF token the write routes need beside the session cookie.
@@ -115,9 +120,17 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 	 * @param data   The transition's inputs.
 	 * @return The response.
 	 */
-	async function transition(id: string, action: string, data: Record<string, unknown> = {}): Promise<APIResponse> {
+	async function transition(
+		id: string,
+		action: string,
+		data: Record<string, unknown> = {},
+	): Promise<APIResponse> {
 		return api.post(`${OR_API}/objects/${encodeURIComponent(id)}/transition`, {
-			headers: { requesttoken: await requestToken(), 'OCS-APIRequest': 'true', 'Content-Type': 'application/json' },
+			headers: {
+				requesttoken: await requestToken(),
+				'OCS-APIRequest': 'true',
+				'Content-Type': 'application/json',
+			},
 			data: { action, data },
 		})
 	}
@@ -131,7 +144,12 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 	 * @param lines            The lines.
 	 * @return The transaction's state as stored.
 	 */
-	async function posted(administrationId: string, number: string, day: string, lines: LedgerLine[]): Promise<string> {
+	async function posted(
+		administrationId: string,
+		number: string,
+		day: string,
+		lines: LedgerLine[],
+	): Promise<string> {
 		const periodId = `${administrationId}-${day.slice(0, 7)}`
 		const { id: transactionId } = await fx.create('GLTransaction', {
 			administrationId,
@@ -163,7 +181,12 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 	 * @param accountType      The account type.
 	 * @param rgsCode          The RGS code.
 	 */
-	async function account(administrationId: string, accountNumber: string, accountType: string, rgsCode: string): Promise<void> {
+	async function account(
+		administrationId: string,
+		accountNumber: string,
+		accountType: string,
+		rgsCode: string,
+	): Promise<void> {
 		await fx.create('Account', {
 			administrationId,
 			accountNumber,
@@ -176,7 +199,10 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -188,8 +214,16 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		await api?.dispose()
 	})
 
-	test('a controller reads the year per task field and sees the unmapped account @spec REQ-BBV-012', async ({ page }) => {
-		const missing = await fx.missingSchema(['Administration', 'AdministrationMembership', 'BbvAccountMapping', 'GLTransaction', 'GLLine'])
+	test('a controller reads the year per task field and sees the unmapped account @spec REQ-BBV-012', async ({
+		page,
+	}) => {
+		const missing = await fx.missingSchema([
+			'Administration',
+			'AdministrationMembership',
+			'BbvAccountMapping',
+			'GLTransaction',
+			'GLLine',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		// The dashboard reads the administration's active fiscal year: today's.
@@ -212,27 +246,56 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 			validFrom: '2024-01-01',
 			validUntil: null,
 		})
-		await fx.create('BbvAccountMapping', { administrationId, accountNumber: '6100', taskField: '0.1', ...MAPPING_REQUIRED })
+		await fx.create('BbvAccountMapping', {
+			administrationId,
+			accountNumber: '6100',
+			taskField: '0.1',
+			...MAPPING_REQUIRED,
+		})
 		const state = await posted(administrationId, 'BBV-1', `${year}-01-15`, [
 			{ accountNumber: '6100', side: 'debit', amount: 40_000 },
 			{ accountNumber: '6999', side: 'debit', amount: 5_000 },
 			{ accountNumber: '1100', side: 'credit', amount: 45_000 },
 		])
-		test.skip(state !== 'posted', 'the instance keeps a seeded GLTransaction out of `posted`; the realisation sums posted lines only')
+		test.skip(
+			state !== 'posted',
+			'the instance keeps a seeded GLTransaction out of `posted`; the realisation sums posted lines only',
+		)
 
-		const res = await api.get(`${APP}/api/bbv-dashboard`, { headers: { 'OCS-APIRequest': 'true' }, params: { administrationId } })
+		const res = await api.get(`${APP}/api/bbv-dashboard`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			params: { administrationId },
+		})
 		expect(res.status()).toBe(200)
 		const envelope = await res.json()
-		test.skip(envelope.scope?.administrationId !== administrationId, `the dashboard answered the empty envelope: the administrator's membership of ${administrationId} or its Administration record is not resolved`)
+		test.skip(
+			envelope.scope?.administrationId !== administrationId,
+			`the dashboard answered the empty envelope: the administrator's membership of ${administrationId} or its Administration record is not resolved`,
+		)
 		expect(Number(envelope.scope.fiscalYear)).toBe(year)
 
 		const realisation = envelope.taskFieldRealisation
-		expect(realisation, 'the envelope carries the realisation per task field').toBeTruthy()
-		const field = (realisation.taskFields as Array<{ taskField: string, expenses: number, income: number }>).find((row) => row.taskField === '0.1')
+		expect(
+			realisation,
+			'the envelope carries the realisation per task field',
+		).toBeTruthy()
+		const field = (
+			realisation.taskFields as Array<{
+				taskField: string
+				expenses: number
+				income: number
+			}>
+		).find((row) => row.taskField === '0.1')
 		expect(field, 'task field 0.1 is shown').toBeTruthy()
 		expect(money(field!.expenses)).toBe(40_000)
 		expect(money(field!.income)).toBe(0)
-		const unmapped = (realisation.unmapped as Array<{ accountNumber: string, amount: number, mappingPage: string }>).find((row) => row.accountNumber === '6999')
+		const unmapped = (
+			realisation.unmapped as Array<{
+				accountNumber: string
+				amount: number
+				mappingPage: string
+			}>
+		).find((row) => row.accountNumber === '6999')
 		expect(unmapped, 'the unmapped account is listed, not dropped').toBeTruthy()
 		expect(money(unmapped!.amount)).toBe(5_000)
 		expect(unmapped!.mappingPage).toBe('/overheid/bbv-mapping')
@@ -247,20 +310,44 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		const row = page.getByTestId('bbv-unmapped-6999')
 		await expect(row).toBeVisible({ timeout: 20_000 })
 		await expect(row).toContainText(/5[.,]000/)
-		await expect(row.getByRole('link')).toHaveAttribute('href', /\/apps\/shillinq\/overheid\/bbv-mapping$/)
+		await expect(row.getByRole('link')).toHaveAttribute(
+			'href',
+			/\/apps\/shillinq\/overheid\/bbv-mapping$/,
+		)
 	})
 
 	test('an allocation run splits EUR 100,000.01 over three participants and invoices them @spec REQ-GRC-007 @spec REQ-GRC-008', async () => {
-		const missing = await fx.missingSchema(['GRVerdeelsleutel', 'GRDeelnemer', 'GRAllocationRun', 'GLTransaction', 'GLLine', 'ARInvoice'])
+		const missing = await fx.missingSchema([
+			'GRVerdeelsleutel',
+			'GRDeelnemer',
+			'GRAllocationRun',
+			'GLTransaction',
+			'GLLine',
+			'ARInvoice',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
-		const others = await api.get(`${OBJECTS}/GRDeelnemer`, { headers: { 'OCS-APIRequest': 'true' }, params: { _limit: '500' } })
+		const others = await api.get(`${OBJECTS}/GRDeelnemer`, {
+			headers: { 'OCS-APIRequest': 'true' },
+			params: { _limit: '500' },
+		})
 		expect(others.ok()).toBeTruthy()
-		const active = ((await others.json()).results ?? []) as Array<Record<string, unknown>>
+		const active = ((await others.json()).results ?? []) as Array<
+			Record<string, unknown>
+		>
 		// The run splits over the active participants of its own administration only.
 		const administrationId = `${UNIQUE_PREFIX}-gr`
-		const foreign = active.filter((row) => row.administrationId === administrationId && row.actief !== false && (row.lifecycleState ?? 'active') === 'active' && Number(row.share ?? 0) > 0)
-		test.skip(foreign.length > 0, `the administration holds ${foreign.length} other active GR participant(s), so the 50/30/20 split cannot be asserted here`)
+		const foreign = active.filter(
+			(row) =>
+				row.administrationId === administrationId
+				&& row.actief !== false
+				&& (row.lifecycleState ?? 'active') === 'active'
+				&& Number(row.share ?? 0) > 0,
+		)
+		test.skip(
+			foreign.length > 0,
+			`the administration holds ${foreign.length} other active GR participant(s), so the 50/30/20 split cannot be asserted here`,
+		)
 
 		const { id: keyId } = await fx.create('GRVerdeelsleutel', {
 			keyName: `Shared services ${UNIQUE_PREFIX}`,
@@ -268,8 +355,17 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 			verdelingsType: 'vast-percentage',
 			lineNumber: 1,
 		})
-		const participants: Array<{ name: string, share: number, customerId: string, id: string }> = []
-		for (const [name, share] of [['Gemeente Noord', 0.5], ['Gemeente Midden', 0.3], ['Gemeente Zuid', 0.2]] as Array<[string, number]>) {
+		const participants: Array<{
+			name: string
+			share: number
+			customerId: string
+			id: string
+		}> = []
+		for (const [name, share] of [
+			['Gemeente Noord', 0.5],
+			['Gemeente Midden', 0.3],
+			['Gemeente Zuid', 0.2],
+		] as Array<[string, number]>) {
 			const customerId = randomUUID()
 			const { id } = await fx.create('GRDeelnemer', {
 				participantType: 'municipality',
@@ -280,13 +376,21 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 				lifecycleState: 'active',
 				customerId,
 			})
-			participants.push({ name: `${name} ${UNIQUE_PREFIX}`, share, customerId, id })
+			participants.push({
+				name: `${name} ${UNIQUE_PREFIX}`,
+				share,
+				customerId,
+				id,
+			})
 		}
 		const state = await posted(administrationId, 'GR-1', '2026-02-15', [
 			{ accountNumber: '4810', side: 'debit', amount: 100_000.01 },
 			{ accountNumber: '1100', side: 'credit', amount: 100_000.01 },
 		])
-		test.skip(state !== 'posted', 'the instance keeps a seeded GLTransaction out of `posted`; the run sums posted lines only')
+		test.skip(
+			state !== 'posted',
+			'the instance keeps a seeded GLTransaction out of `posted`; the run sums posted lines only',
+		)
 
 		const quarter = { periodFrom: '2026-01-01', periodTo: '2026-03-31' }
 		const { id: runId } = await fx.create('GRAllocationRun', {
@@ -300,23 +404,39 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 
 		// Propose: one line per participant, adding up to the cent.
 		const proposed = await transition(runId, 'propose')
-		expect(proposed.ok(), `propose: HTTP ${proposed.status()} ${await proposed.text()}`).toBeTruthy()
+		expect(
+			proposed.ok(),
+			`propose: HTTP ${proposed.status()} ${await proposed.text()}`,
+		).toBeTruthy()
 		const draft = await fx.get('GRAllocationRun', runId)
 		expect(draft.state).toBe('draft')
 		expect(money(Number(draft.total))).toBe(100_000.01)
 		const lines = draft.lines as RunLine[]
 		expect(lines).toHaveLength(3)
-		expect(lines.map((line) => line.participantId)).toEqual(participants.map((participant) => participant.id))
-		expect(lines.map((line) => money(line.amount))).toEqual([50_000.01, 30_000.0, 20_000.0])
-		expect(money(lines.reduce((sum, line) => sum + line.amount, 0)), 'the lines add up to the total').toBe(100_000.01)
+		expect(lines.map((line) => line.participantId)).toEqual(
+			participants.map((participant) => participant.id),
+		)
+		expect(lines.map((line) => money(line.amount))).toEqual([
+			50_000.01, 30_000.0, 20_000.0,
+		])
+		expect(
+			money(lines.reduce((sum, line) => sum + line.amount, 0)),
+			'the lines add up to the total',
+		).toBe(100_000.01)
 
 		// Confirm, then invoice: one draft invoice per participant naming the run.
 		const confirmed = await transition(runId, 'confirm')
-		expect(confirmed.ok(), `confirm: HTTP ${confirmed.status()} ${await confirmed.text()}`).toBeTruthy()
+		expect(
+			confirmed.ok(),
+			`confirm: HTTP ${confirmed.status()} ${await confirmed.text()}`,
+		).toBeTruthy()
 		expect((await fx.get('GRAllocationRun', runId)).state).toBe('confirmed')
 
 		const invoiced = await transition(runId, 'invoice')
-		expect(invoiced.ok(), `invoice: HTTP ${invoiced.status()} ${await invoiced.text()}`).toBeTruthy()
+		expect(
+			invoiced.ok(),
+			`invoice: HTTP ${invoiced.status()} ${await invoiced.text()}`,
+		).toBeTruthy()
 		const done = await fx.get('GRAllocationRun', runId)
 		expect(done.state).toBe('invoiced')
 		const invoicedLines = done.lines as RunLine[]
@@ -324,7 +444,10 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		for (const id of invoiceIds.filter((value) => value !== '')) {
 			written.push({ schema: 'ARInvoice', id })
 		}
-		expect(new Set(invoiceIds.filter((value) => value !== '')).size, 'three draft invoices, one per participant').toBe(3)
+		expect(
+			new Set(invoiceIds.filter((value) => value !== '')).size,
+			'three draft invoices, one per participant',
+		).toBe(3)
 		for (const [index, line] of invoicedLines.entries()) {
 			const invoice = await fx.get('ARInvoice', String(line.invoiceId))
 			expect(invoice.allocationRunId, 'the invoice names the run').toBe(runId)
@@ -334,31 +457,62 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		}
 
 		// A second run for the same key and quarter is refused with the confirmed run named.
-		const { id: secondId } = await fx.create('GRAllocationRun', { administrationId, keyId, ...quarter, state: 'draft' })
+		const { id: secondId } = await fx.create('GRAllocationRun', {
+			administrationId,
+			keyId,
+			...quarter,
+			state: 'draft',
+		})
 		const again = await transition(secondId, 'propose')
-		expect(again.ok(), 'proposing the same key and quarter again is refused').toBe(false)
+		expect(
+			again.ok(),
+			'proposing the same key and quarter again is refused',
+		).toBe(false)
 		// The run's name is `<key> <from> – <to>`; the dash may come back JSON-escaped, so match its parts.
 		const refusal = await again.text()
 		expect(refusal).toContain('already have a confirmed allocation run')
-		expect(refusal, 'the refusal names the confirmed run').toContain(String(done.keyName))
+		expect(refusal, 'the refusal names the confirmed run').toContain(
+			String(done.keyName),
+		)
 		expect(refusal).toContain(quarter.periodFrom)
 	})
 
 	test('a controller calculates the 2026 cost price of the sports hall rental @spec REQ-WMO-013', async () => {
-		const missing = await fx.missingSchema(['CommercialActivity', 'IntegralCostPrice', 'Account', 'BbvAccountMapping', 'GLTransaction', 'GLLine'])
+		const missing = await fx.missingSchema([
+			'CommercialActivity',
+			'IntegralCostPrice',
+			'Account',
+			'BbvAccountMapping',
+			'GLTransaction',
+			'GLLine',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const administrationId = `${UNIQUE_PREFIX}-wmo`
 		await account(administrationId, '4400', 'expenses', 'WBedHuiHuu')
 		await account(administrationId, '4900', 'expenses', 'WBedAlgAlk')
 		await account(administrationId, '1100', 'assets', 'BLimKasKas')
-		await fx.create('BbvAccountMapping', { administrationId, accountNumber: '4900', taskField: '0.4', ...MAPPING_REQUIRED })
+		await fx.create('BbvAccountMapping', {
+			administrationId,
+			accountNumber: '4900',
+			taskField: '0.4',
+			...MAPPING_REQUIRED,
+		})
 		const state = await posted(administrationId, 'WMO-1', '2026-05-31', [
-			{ accountNumber: '4400', side: 'debit', amount: 10_000, costCenterCode: 'SPORT', costCarrierCode: 'ZAALHUUR' },
+			{
+				accountNumber: '4400',
+				side: 'debit',
+				amount: 10_000,
+				costCenterCode: 'SPORT',
+				costCarrierCode: 'ZAALHUUR',
+			},
 			{ accountNumber: '4900', side: 'debit', amount: 50_000 },
 			{ accountNumber: '1100', side: 'credit', amount: 60_000 },
 		])
-		test.skip(state !== 'posted', 'the instance keeps a seeded GLTransaction out of `posted`; the cost price reads posted lines only')
+		test.skip(
+			state !== 'posted',
+			'the instance keeps a seeded GLTransaction out of `posted`; the cost price reads posted lines only',
+		)
 
 		const code = `${UNIQUE_PREFIX}-SPORT`
 		const { id: activityId } = await fx.create('CommercialActivity', {
@@ -386,8 +540,13 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 			appliedRate: 20,
 		})
 
-		const res = await transition(activityId, 'calculate', { costPriceYear: 2026 })
-		expect(res.ok(), `calculate: HTTP ${res.status()} ${await res.text()}`).toBeTruthy()
+		const res = await transition(activityId, 'calculate', {
+			costPriceYear: 2026,
+		})
+		expect(
+			res.ok(),
+			`calculate: HTTP ${res.status()} ${await res.text()}`,
+		).toBeTruthy()
 		const activity = await fx.get('CommercialActivity', activityId)
 		const priceId = String(activity.integralCostPriceId ?? '')
 		expect(priceId, 'the activity links its cost price').not.toBe('')
@@ -398,13 +557,30 @@ test.describe('public-sector-task-field-allocation: task fields, allocation run 
 		expect(price.period).toBe('2026-YTD')
 		expect(price.status).toBe('voorlopig')
 		const parts = price.componenten as Record<string, unknown>
-		expect(money(Number(parts.directMaterials)), 'the direct costs on the cost centre and cost object').toBe(10_000)
-		expect(money(Number((parts.indirecteOverhead as Record<string, number>).huisvesting)), '10 percent of the task field 0.4 pool').toBe(5_000)
-		expect(money(Number(parts.capitalCost)), 'EUR 100,000 at 5 percent').toBe(5_000)
-		expect(money(Number(parts.profitMarkup)), '10 percent over EUR 20,000').toBe(2_000)
+		expect(
+			money(Number(parts.directMaterials)),
+			'the direct costs on the cost centre and cost object',
+		).toBe(10_000)
+		expect(
+			money(
+				Number(
+					(parts.indirecteOverhead as Record<string, number>).huisvesting,
+				),
+			),
+			'10 percent of the task field 0.4 pool',
+		).toBe(5_000)
+		expect(money(Number(parts.capitalCost)), 'EUR 100,000 at 5 percent').toBe(
+			5_000,
+		)
+		expect(money(Number(parts.profitMarkup)), '10 percent over EUR 20,000').toBe(
+			2_000,
+		)
 		expect(money(Number(price.totalCost))).toBe(22_000)
 		expect(Number(price.costPricePerUnit)).toBe(22)
-		expect(price.compliant, 'a rate of EUR 20 does not cover a cost price of EUR 22').toBe(false)
+		expect(
+			price.compliant,
+			'a rate of EUR 20 does not cover a cost price of EUR 22',
+		).toBe(false)
 	})
 
 	test.fixme('the daily cross subsidy scan writes one open loss financing alert, also when it runs twice @spec REQ-WMO-014', async () => {

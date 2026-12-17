@@ -85,6 +85,11 @@ class VATDeclarationController extends Controller {
 	 * @return JSONResponse
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 *
+	 * @no-admin-idor-exempt The tenant guard is not in this body. The read goes
+	 * through AdministrationScopedListing::scopedRows(), which queries only the
+	 * administrations the caller belongs to (context->accessibleAdministrationIds()),
+	 * so a quoted return id of another tenant returns no rows.
 	 */
 	#[NoAdminRequired]
 	public function listByReturn(string $returnId): JSONResponse {

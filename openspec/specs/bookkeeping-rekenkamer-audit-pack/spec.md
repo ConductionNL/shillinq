@@ -435,6 +435,31 @@ data and rendering fails closed, as for the report templates.
 - **WHEN** the data for the `raadsleden-export` template is drawn up
 - **THEN** its keys SHALL be the ones the registry entry lists and the name SHALL appear nowhere in it
 
+### Requirement: The audit pack is a menu entry behind the gov-rekenkamer feature (REQ-REK-005)
+
+Shillinq SHALL offer the audit pack as Bookkeeping > Audit pack, declared in
+`src/manifest.d/bookkeeping-rekenkamer-audit-pack.json` with `visibleIf: {feature: gov-rekenkamer}`.
+The feature is declared default-off in `src/manifest.json` and in the register configuration, and
+`DashboardControllerFactory` hands the administrator's setting to the page as initial state, so the
+entry MUST NOT appear while the feature is off. The entry SHALL open a list of fiscal periods; a
+period's page SHALL show, for that period's `administrationId` and `periodId`, the reproducible
+sample of `GET /api/audit/sample` (REQ-REK-002) with its population and `seedHash`, and the
+council export of `GET /api/audit/council-export` (REQ-REK-003) as totals per account and as
+redacted transactions. The page's sample SHALL use the period's object id as seed and 25 as
+sample size, so every visit draws the same sample. The page is read-only and stores nothing of
+its own (REQ-RAP-010); access to the administration is checked by the two endpoints.
+
+#### Scenario: The audit pack stays hidden while the feature is off
+- **GIVEN** the `gov-rekenkamer` feature is off (its default)
+- **WHEN** a bookkeeper opens shillinq
+- **THEN** the Bookkeeping menu SHALL NOT offer "Audit pack"
+
+#### Scenario: An auditor opens a period's audit pack
+- **GIVEN** an administrator turned the `gov-rekenkamer` feature on and period 2026-03 has posted transactions
+- **WHEN** the auditor opens Bookkeeping > Audit pack and picks period 2026-03
+- **THEN** the page SHALL show the period's sample with its fingerprint and the council export's totals per account and redacted transactions
+- **AND** opening the page again SHALL show the same sample and fingerprint
+
 ## Verification
 
 `openspec validate` must exit clean on the change folder.

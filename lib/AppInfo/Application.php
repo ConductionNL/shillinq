@@ -427,6 +427,9 @@ class Application extends App implements IBootstrap {
 		// nothing else; the panels load their data only once mounted.
 		Util::addInitScript(self::APP_ID, self::APP_ID.'-integration-init');
 
-		(new ListenerRegistrar())->subscribe(dispatcher: $dispatcher);
+		(new ListenerRegistrar())->subscribe(
+			dispatcher: $dispatcher,
+			logger: $context->getServerContainer()->get(LoggerInterface::class)
+		);
 	}//end boot()
 }//end class

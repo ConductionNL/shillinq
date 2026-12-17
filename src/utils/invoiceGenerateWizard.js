@@ -119,12 +119,11 @@ export function buildGenerateRequest(source, chosen) {
 function optionalReferences(source) {
 	return Object.fromEntries(
 		OPTIONAL_REFERENCES.filter(
-			(key) => source[key]
-				&& (key !== 'rateCardId' || RATE_CARD_MODELS.includes(source.billingModel)),
-		).map((key) => [
-			key,
-			source[key],
-		]),
+			(key) =>
+				source[key]
+				&& (key !== 'rateCardId'
+					|| RATE_CARD_MODELS.includes(source.billingModel)),
+		).map((key) => [key, source[key]]),
 	)
 }
 

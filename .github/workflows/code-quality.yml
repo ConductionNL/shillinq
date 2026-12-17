@@ -43,6 +43,7 @@ on:
       - main
       - 'stable*'
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main, 'stable*']
   workflow_dispatch:
 
@@ -141,7 +142,7 @@ permissions:
 
 jobs:
   quality:
-    if: (github.event_name != 'pull_request')
+    if: (github.event_name != 'pull_request' || github.event.pull_request.draft == false) && (github.event_name != 'pull_request' || github.head_ref != 'development')
     # Permission CEILING for the called quality pipeline. GitHub statically
     # validates the called workflow's declared job permissions against this
     # grant, even for jobs that are disabled, so it must cover the maximum
@@ -156,8 +157,8 @@ jobs:
     uses: ConductionNL/.github/.github/workflows/quality.yml@main
     with:
       app-name: shillinq
-      php-version: "8.3"
-      php-test-versions: '["8.3", "8.4"]'
+      php-version: "8.4"
+      php-test-versions: '["8.4"]'
       # nextcloud-test-refs is deliberately not set: the shared quality.yml
       # derives the Nextcloud matrix from appinfo/info.xml (min-version 32 to
       # max-version 35), so the tested range follows the declared range.
@@ -180,7 +181,9 @@ jobs:
       # (tests/integration/README.md). They were measured on an instance seeded
       # by the same ci-seed.sh as Playwright; without it the register import
       # is not guaranteed (see the seed note further down). cwd: server root.
-      newman-seed-command: 'bash apps/shillinq/tests/e2e/ci-seed.sh'
+      # The Newman job builds no frontend, so the seed's bundle gate (which
+      # guards the Playwright job against a missing build) is off here.
+      newman-seed-command: 'CI_SEED_BUNDLE_GATE=off bash apps/shillinq/tests/e2e/ci-seed.sh'
       # Shillinq delegates ALL object CRUD to OpenRegister (@conduction/nextcloud-vue
       # store factories hit /apps/openregister/api/objects), so a Nextcloud without
       # OpenRegister answers every integration request with a 404. That is why the

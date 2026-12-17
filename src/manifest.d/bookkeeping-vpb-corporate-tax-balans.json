@@ -51,7 +51,7 @@
 				"filters": [
 					{ "key": "accountType", "label": "Type" }
 				],
-				"defaultSort": "accountNumber",
+				"defaultSort": [{"field": "accountNumber", "order": "asc"}],
 				"warnings": [
 					{
 						"id": "orphanedVpbPligt",
@@ -75,7 +75,7 @@
 					{ "key": "accountNumbers", "label": "Number of accounts", "sortable": false }
 				],
 				"search": true,
-				"defaultSort": "vpbLiableFrom",
+				"defaultSort": [{"field": "vpbLiableFrom", "order": "asc"}],
 				"detailRoute": "VpbBalansLinkDetail"
 			}
 		},

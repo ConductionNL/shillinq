@@ -14,18 +14,44 @@ import axios from '@nextcloud/axios'
 import { showError, showSuccess } from '@nextcloud/dialogs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import ReportingComplianceOverview from '../../src/components/reporting/ReportingComplianceOverview.vue'
-import { reportViewCategories, reportViews } from '../../src/components/reporting/reportViews.js'
+import {
+	reportViewCategories,
+	reportViews,
+} from '../../src/components/reporting/reportViews.js'
 
 vi.mock('@nextcloud/l10n', () => ({
-	translate: (app, text, vars = {}) => text.replace(/\{(\w+)\}/g, (match, key) => vars[key] ?? match),
+	translate: (app, text, vars = {}) =>
+		text.replace(/\{(\w+)\}/g, (match, key) => vars[key] ?? match),
 }))
 vi.mock('@nextcloud/dialogs', () => ({ showError: vi.fn(), showSuccess: vi.fn() }))
-vi.mock('../../src/modals/GenerateReportDialog.vue', () => ({ default: { name: 'GenerateReportDialog' } }))
+vi.mock('../../src/modals/GenerateReportDialog.vue', () => ({
+	default: { name: 'GenerateReportDialog' },
+}))
 
 const TYPES = [
-	{ id: 'jaarrekening', label: 'Jaarrekening', description: 'Balans en W&V', category: 'statements', kind: 'document', formats: ['pdf', 'xlsx'] },
-	{ id: 'btw', label: 'BTW-aangifte', description: 'Kwartaal', category: 'tax', kind: 'data', formats: [] },
-	{ id: 'eigen', label: 'Eigen rapport', description: 'x', category: 'custom', kind: 'data' },
+	{
+		id: 'jaarrekening',
+		label: 'Jaarrekening',
+		description: 'Balans en W&V',
+		category: 'statements',
+		kind: 'document',
+		formats: ['pdf', 'xlsx'],
+	},
+	{
+		id: 'btw',
+		label: 'BTW-aangifte',
+		description: 'Kwartaal',
+		category: 'tax',
+		kind: 'data',
+		formats: [],
+	},
+	{
+		id: 'eigen',
+		label: 'Eigen rapport',
+		description: 'x',
+		category: 'custom',
+		kind: 'data',
+	},
 ]
 
 /**
@@ -35,8 +61,14 @@ const TYPES = [
  * @return {object} The context.
  */
 function ctx(overrides = {}) {
-	const self = { ...ReportingComplianceOverview.data.call({}), ...ReportingComplianceOverview.methods, ...overrides }
-	for (const [name, getter] of Object.entries(ReportingComplianceOverview.computed)) {
+	const self = {
+		...ReportingComplianceOverview.data.call({}),
+		...ReportingComplianceOverview.methods,
+		...overrides,
+	}
+	for (const [name, getter] of Object.entries(
+		ReportingComplianceOverview.computed,
+	)) {
 		Object.defineProperty(self, name, { get: () => getter.call(self) })
 	}
 	return self
@@ -49,17 +81,33 @@ beforeEach(() => {
 
 describe('ReportingComplianceOverview catalogue', () => {
 	it('merges the report types with the report views and seeds each format picker', async () => {
-		const get = vi.spyOn(axios, 'get').mockResolvedValue({ data: { types: TYPES, categories: { statements: 'Jaarrekening', tax: 'Belasting' } } })
+		const get = vi.spyOn(axios, 'get').mockResolvedValue({
+			data: {
+				types: TYPES,
+				categories: { statements: 'Jaarrekening', tax: 'Belasting' },
+			},
+		})
 		const self = ctx()
 
 		await self.loadTypes()
 
-		expect(get).toHaveBeenCalledWith('/index.php/apps/shillinq/api/reporting/types')
+		expect(get).toHaveBeenCalledWith(
+			'/index.php/apps/shillinq/api/reporting/types',
+		)
 		expect(self.reports).toHaveLength(TYPES.length + reportViews.length)
 		expect(self.reports.slice(0, 3)).toEqual(TYPES)
 		const view = self.reports[TYPES.length]
-		expect(view).toEqual({ ...reportViews[0], kind: 'view', formats: [], description: 'Open this report.' })
-		expect(self.categories).toEqual({ statements: 'Jaarrekening', tax: 'Belasting', ...reportViewCategories })
+		expect(view).toEqual({
+			...reportViews[0],
+			kind: 'view',
+			formats: [],
+			description: 'Open this report.',
+		})
+		expect(self.categories).toEqual({
+			statements: 'Jaarrekening',
+			tax: 'Belasting',
+			...reportViewCategories,
+		})
 		expect(self.selectedFormat.jaarrekening).toBe('pdf')
 		expect(self.selectedFormat.btw).toBe('')
 		expect(self.selectedFormat.eigen).toBe('')
@@ -79,7 +127,9 @@ describe('ReportingComplianceOverview catalogue', () => {
 	})
 
 	it('shows the server error, or its own message', async () => {
-		vi.spyOn(axios, 'get').mockRejectedValueOnce({ response: { data: { error: 'Forbidden' } } })
+		vi.spyOn(axios, 'get').mockRejectedValueOnce({
+			response: { data: { error: 'Forbidden' } },
+		})
 		const self = ctx()
 		await self.loadTypes()
 		expect(self.error).toBe('Forbidden')
@@ -92,7 +142,11 @@ describe('ReportingComplianceOverview catalogue', () => {
 })
 
 describe('ReportingComplianceOverview filtering', () => {
-	const categories = { tax: 'Belasting', statements: 'Jaarrekening', unused: 'Nooit' }
+	const categories = {
+		tax: 'Belasting',
+		statements: 'Jaarrekening',
+		unused: 'Nooit',
+	}
 
 	it('offers only categories that hold a report, in catalogue order', () => {
 		expect(ctx({ reports: TYPES, categories }).categoryOptions).toEqual([
@@ -103,7 +157,13 @@ describe('ReportingComplianceOverview filtering', () => {
 
 	it('groups in catalogue order and puts unknown categories last', () => {
 		const groups = ctx({ reports: TYPES, categories }).filteredGroups
-		expect(groups.map((group) => [group.category, group.label, group.reports.map((r) => r.id)])).toEqual([
+		expect(
+			groups.map((group) => [
+				group.category,
+				group.label,
+				group.reports.map((r) => r.id),
+			]),
+		).toEqual([
 			['tax', 'Belasting', ['btw']],
 			['statements', 'Jaarrekening', ['jaarrekening']],
 			['custom', 'custom', ['eigen']],
@@ -111,10 +171,31 @@ describe('ReportingComplianceOverview filtering', () => {
 	})
 
 	it('narrows by category and by a search over label, description and id', () => {
-		expect(ctx({ reports: TYPES, categories, categoryFilter: 'tax' }).filteredGroups.map((g) => g.category)).toEqual(['tax'])
-		expect(ctx({ reports: TYPES, categories, search: '  W&V ' }).filteredGroups.flatMap((g) => g.reports.map((r) => r.id))).toEqual(['jaarrekening'])
-		expect(ctx({ reports: TYPES, categories, search: 'EIGEN' }).filteredGroups.flatMap((g) => g.reports.map((r) => r.id))).toEqual(['eigen'])
-		expect(ctx({ reports: TYPES, categories, search: 'nothing like it' }).filteredGroups).toEqual([])
+		expect(
+			ctx({
+				reports: TYPES,
+				categories,
+				categoryFilter: 'tax',
+			}).filteredGroups.map((g) => g.category),
+		).toEqual(['tax'])
+		expect(
+			ctx({
+				reports: TYPES,
+				categories,
+				search: '  W&V ',
+			}).filteredGroups.flatMap((g) => g.reports.map((r) => r.id)),
+		).toEqual(['jaarrekening'])
+		expect(
+			ctx({
+				reports: TYPES,
+				categories,
+				search: 'EIGEN',
+			}).filteredGroups.flatMap((g) => g.reports.map((r) => r.id)),
+		).toEqual(['eigen'])
+		expect(
+			ctx({ reports: TYPES, categories, search: 'nothing like it' })
+				.filteredGroups,
+		).toEqual([])
 	})
 })
 
@@ -144,7 +225,10 @@ describe('ReportingComplianceOverview administration context', () => {
 
 	it('falls back to no options when the context cannot be read', async () => {
 		vi.spyOn(axios, 'get').mockRejectedValue(new Error('down'))
-		const self = ctx({ administrationOptions: [{ value: 'stale' }], activeAdministrationId: 'adm-1' })
+		const self = ctx({
+			administrationOptions: [{ value: 'stale' }],
+			activeAdministrationId: 'adm-1',
+		})
 
 		await self.loadAdministrationContext()
 

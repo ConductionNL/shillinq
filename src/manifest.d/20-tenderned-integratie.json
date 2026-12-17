@@ -42,7 +42,7 @@
 					{ "key": "awardedSupplier", "label": "Awarded supplier", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "awardDate",
+				"defaultSort": [{"field": "awardDate", "order": "asc"}],
 				"detailRoute": "TenderNedProcurementDetail"
 			}
 		},

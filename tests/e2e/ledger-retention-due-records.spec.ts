@@ -66,14 +66,25 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 	 * @param administrationId The administration; '' for the caller's active one.
 	 * @return The HTTP status, the administration answered and the rows.
 	 */
-	async function dueList(administrationId: string): Promise<{ status: number, administrationId: string, rows: DueRow[] }> {
-		const query = administrationId === '' ? '' : `?administrationId=${encodeURIComponent(administrationId)}`
-		const res = await api.get(`${APP}/api/retention/due${query}`, { headers: { 'OCS-APIRequest': 'true' } })
+	async function dueList(
+		administrationId: string,
+	): Promise<{ status: number; administrationId: string; rows: DueRow[] }> {
+		const query =
+			administrationId === ''
+				? ''
+				: `?administrationId=${encodeURIComponent(administrationId)}`
+		const res = await api.get(`${APP}/api/retention/due${query}`, {
+			headers: { 'OCS-APIRequest': 'true' },
+		})
 		if (res.status() !== 200) {
 			return { status: res.status(), administrationId: '', rows: [] }
 		}
 		const body = await res.json()
-		return { status: 200, administrationId: String(body.administrationId ?? ''), rows: (body.results ?? []) as DueRow[] }
+		return {
+			status: 200,
+			administrationId: String(body.administrationId ?? ''),
+			rows: (body.results ?? []) as DueRow[],
+		}
 	}
 
 	/**
@@ -83,7 +94,10 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 	 * @param postingDate The posting date (YYYY-MM-DD), the record's reference date.
 	 * @return The transaction's id.
 	 */
-	async function transaction(suffix: string, postingDate: string): Promise<string> {
+	async function transaction(
+		suffix: string,
+		postingDate: string,
+	): Promise<string> {
 		const { id } = await fx.create('GLTransaction', {
 			transactionNumber: `${UNIQUE_PREFIX}-RET-${suffix}`,
 			postingDate,
@@ -97,7 +111,10 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 	}
 
 	test.beforeAll(async ({ baseURL }) => {
-		api = await pwRequest.newContext({ baseURL, storageState: 'tests/e2e/.auth/admin.json' })
+		api = await pwRequest.newContext({
+			baseURL,
+			storageState: 'tests/e2e/.auth/admin.json',
+		})
 		fx = new OrFixtures(api)
 	})
 
@@ -106,12 +123,21 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 		await api?.dispose()
 	})
 
-	test('a 2018 transaction is due for destruction, a 2022 one is not, and a legal hold takes it off the list @spec REQ-RET-015', async ({ page }) => {
-		const missing = await fx.missingSchema(['GLTransaction', 'RetentionRule', 'DocumentRetention'])
+	test('a 2018 transaction is due for destruction, a 2022 one is not, and a legal hold takes it off the list @spec REQ-RET-015', async ({
+		page,
+	}) => {
+		const missing = await fx.missingSchema([
+			'GLTransaction',
+			'RetentionRule',
+			'DocumentRetention',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 
 		const before = await dueList(ADMINISTRATION_ID)
-		test.skip(before.status === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		test.skip(
+			before.status === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 		expect(before.status).toBe(200)
 
 		// The administration's own 5.1.2 rule: 7 years, destroy.
@@ -138,13 +164,18 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 		expect(mine[0].ruleCode).toBe(RULE_CODE)
 		expect(mine[0].endDate).toBe('2025-03-15')
 		expect(mine[0].disposition).toBe('destroy')
-		expect(listed.rows.some((row) => row.recordId === recent), 'the 2022 transaction ends in 2029').toBe(false)
+		expect(
+			listed.rows.some((row) => row.recordId === recent),
+			'the 2022 transaction ends in 2029',
+		).toBe(false)
 
 		// The page shows it, when it reads the administration seeded into.
 		const active = await dueList('')
 		if (active.administrationId === ADMINISTRATION_ID) {
 			await page.goto(`${APP}/reporting/retention-due`)
-			await expect(page.getByRole('row').filter({ hasText: old }).first()).toBeVisible({ timeout: 20_000 })
+			await expect(
+				page.getByRole('row').filter({ hasText: old }).first(),
+			).toBeVisible({ timeout: 20_000 })
 		}
 
 		// Scenario 3: a legal hold on the 2018 transaction takes it off the list.
@@ -157,14 +188,24 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 		})
 		const held = await dueList(ADMINISTRATION_ID)
 		expect(held.status).toBe(200)
-		expect(held.rows.some((row) => row.recordId === old), 'a held record is not due').toBe(false)
+		expect(
+			held.rows.some((row) => row.recordId === old),
+			'a held record is not due',
+		).toBe(false)
 	})
 
 	test('an ARInvoice under a legal hold stays off the list @spec REQ-RET-015', async () => {
-		const missing = await fx.missingSchema(['ARInvoice', 'RetentionRule', 'DocumentRetention'])
+		const missing = await fx.missingSchema([
+			'ARInvoice',
+			'RetentionRule',
+			'DocumentRetention',
+		])
 		test.skip(missing !== null, `the shillinq register lacks ${missing}`)
 		const before = await dueList(ADMINISTRATION_ID)
-		test.skip(before.status === 404, `the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`)
+		test.skip(
+			before.status === 404,
+			`the administrator holds no membership of ${ADMINISTRATION_ID}; set E2E_ADMINISTRATION_ID`,
+		)
 
 		await fx.create('RetentionRule', {
 			selectionListCode: RULE_CODE,
@@ -204,6 +245,9 @@ test.describe('ledger-retention-due-records: the records due for destruction', (
 			administrationId: ADMINISTRATION_ID,
 		})
 		const held = await dueList(ADMINISTRATION_ID)
-		expect(held.rows.some((row) => row.recordId === invoice), 'a held invoice is not due').toBe(false)
+		expect(
+			held.rows.some((row) => row.recordId === invoice),
+			'a held invoice is not due',
+		).toBe(false)
 	})
 })

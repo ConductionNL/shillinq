@@ -33,7 +33,8 @@ function readJsonDir(dir) {
 	if (!fs.existsSync(dir)) {
 		return []
 	}
-	return fs.readdirSync(dir)
+	return fs
+		.readdirSync(dir)
 		.filter((name) => name.endsWith('.json'))
 		.sort()
 		.map((name) => JSON.parse(fs.readFileSync(path.join(dir, name), 'utf8')))
@@ -51,7 +52,9 @@ function buildScopedPages(root) {
 		const schemas = (fragment.components && fragment.components.schemas) || {}
 		for (const [name, schema] of Object.entries(schemas)) {
 			const names = properties.get(name) || new Set()
-			Object.keys((schema && schema.properties) || {}).forEach((key) => names.add(key))
+			Object.keys((schema && schema.properties) || {}).forEach((key) =>
+				names.add(key),
+			)
 			properties.set(name, names)
 		}
 	}
@@ -61,12 +64,16 @@ function buildScopedPages(root) {
 		.sort()
 	const scoped = new Set(schemas)
 
-	const manifests = [JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.json'), 'utf8'))]
-		.concat(readJsonDir(path.join(root, 'src/manifest.d')))
+	const manifests = [
+		JSON.parse(fs.readFileSync(path.join(root, 'src/manifest.json'), 'utf8')),
+	].concat(readJsonDir(path.join(root, 'src/manifest.d')))
 	const pages = new Set()
 	for (const manifest of manifests) {
 		for (const page of manifest.pages || []) {
-			const schema = page && page.type === 'index' && page.config ? page.config.schema : null
+			const schema =
+				page && page.type === 'index' && page.config
+					? page.config.schema
+					: null
 			if (typeof schema === 'string' && scoped.has(schema)) {
 				pages.add(page.id)
 			}
@@ -91,6 +98,11 @@ module.exports = { buildScopedPages, serialize, SCOPE_FIELD }
 if (require.main === module) {
 	const root = path.resolve(__dirname, '..')
 	const scopedPages = buildScopedPages(root)
-	fs.writeFileSync(path.join(root, 'src/administrationScopedPages.json'), serialize(scopedPages))
-	console.log(`[administration-scoped-pages] ${scopedPages.schemas.length} schemas, ${scopedPages.pages.length} index pages`)
+	fs.writeFileSync(
+		path.join(root, 'src/administrationScopedPages.json'),
+		serialize(scopedPages),
+	)
+	console.log(
+		`[administration-scoped-pages] ${scopedPages.schemas.length} schemas, ${scopedPages.pages.length} index pages`,
+	)
 }

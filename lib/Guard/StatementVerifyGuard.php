@@ -480,6 +480,7 @@ class StatementVerifyGuard {
 				->findAll(['filters' => $filters, 'limit' => self::PAGE_SIZE, 'offset' => (($page - 1) * self::PAGE_SIZE)]);
 			yield $batch;
 			$page++;
-		} while (count($batch) === self::PAGE_SIZE);
+			$fetched = count($batch);
+		} while ($fetched === self::PAGE_SIZE);
 	}//end pages()
 }//end class

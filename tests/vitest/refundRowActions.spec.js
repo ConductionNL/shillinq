@@ -18,14 +18,27 @@ const mocks = vi.hoisted(() => ({
 }))
 vi.mock('@nextcloud/router', () => ({ generateUrl: (url) => url }))
 vi.mock('@nextcloud/l10n', () => ({ translate: (app, text) => text }))
-vi.mock('@nextcloud/dialogs', () => ({ showError: mocks.showError, showSuccess: mocks.showSuccess }))
-vi.mock('@nextcloud/vue/functions/dialog', () => ({ spawnDialog: mocks.spawnDialog }))
-vi.mock('../../src/modals/RefundPaidModal.vue', () => ({ default: { name: 'RefundPaidModal' } }))
+vi.mock('@nextcloud/dialogs', () => ({
+	showError: mocks.showError,
+	showSuccess: mocks.showSuccess,
+}))
+vi.mock('@nextcloud/vue/functions/dialog', () => ({
+	spawnDialog: mocks.spawnDialog,
+}))
+vi.mock('../../src/modals/RefundPaidModal.vue', () => ({
+	default: { name: 'RefundPaidModal' },
+}))
 vi.mock('@nextcloud/axios', () => ({ default: { post: mocks.post } }))
 
-const { approveRefund, newestRefundState, openRefundPaid } = await import('../../src/utils/refundActions.js')
+const { approveRefund, newestRefundState, openRefundPaid } =
+	await import('../../src/utils/refundActions.js')
 
-const request = (...states) => ({ id: 'pr 1', refunds: states.map((state) => ({ state })) })
+function request(...states) {
+	return {
+		id: 'pr 1',
+		refunds: states.map((state) => ({ state })),
+	}
+}
 
 beforeEach(() => {
 	Object.values(mocks).forEach((mock) => mock.mockClear())
@@ -33,7 +46,7 @@ beforeEach(() => {
 })
 
 describe('newestRefundState', () => {
-	it('reads the last refund\'s state, or none', () => {
+	it("reads the last refund's state, or none", () => {
 		expect(newestRefundState(request('paid', 'requested'))).toBe('requested')
 		expect(newestRefundState(request())).toBe('')
 		expect(newestRefundState({ refunds: 'x' })).toBe('')
@@ -47,13 +60,19 @@ describe('approveRefund', () => {
 		mocks.post.mockResolvedValueOnce({})
 
 		expect(await approveRefund({ item: request('requested') })).toBe(true)
-		expect(mocks.post).toHaveBeenCalledWith('/apps/shillinq/api/payment-requests/pr%201/refund/approve')
-		expect(mocks.showSuccess).toHaveBeenCalledWith('Refund approved. Pay it by bank, then mark it paid.')
+		expect(mocks.post).toHaveBeenCalledWith(
+			'/apps/shillinq/api/payment-requests/pr%201/refund/approve',
+		)
+		expect(mocks.showSuccess).toHaveBeenCalledWith(
+			'Refund approved. Pay it by bank, then mark it paid.',
+		)
 	})
 
 	it('refuses a refund that is no longer requested, without asking the server', async () => {
 		expect(await approveRefund({ item: request('approved') })).toBe(false)
-		expect(mocks.showError).toHaveBeenCalledWith('This refund is already approved.')
+		expect(mocks.showError).toHaveBeenCalledWith(
+			'This refund is already approved.',
+		)
 		expect(mocks.post).not.toHaveBeenCalled()
 	})
 
@@ -64,14 +83,20 @@ describe('approveRefund', () => {
 		expect(mocks.showError).not.toHaveBeenCalled()
 	})
 
-	it('shows the server\'s refusal, else its own words', async () => {
-		mocks.post.mockRejectedValueOnce({ response: { data: { error: 'You may not administer payments.' } } })
+	it("shows the server's refusal, else its own words", async () => {
+		mocks.post.mockRejectedValueOnce({
+			response: { data: { error: 'You may not administer payments.' } },
+		})
 		expect(await approveRefund({ item: request('requested') })).toBe(false)
-		expect(mocks.showError).toHaveBeenLastCalledWith('You may not administer payments.')
+		expect(mocks.showError).toHaveBeenLastCalledWith(
+			'You may not administer payments.',
+		)
 
 		mocks.post.mockRejectedValueOnce(new Error('Network Error'))
 		expect(await approveRefund({ item: request('requested') })).toBe(false)
-		expect(mocks.showError).toHaveBeenLastCalledWith('The refund could not be approved.')
+		expect(mocks.showError).toHaveBeenLastCalledWith(
+			'The refund could not be approved.',
+		)
 		expect(mocks.showSuccess).not.toHaveBeenCalled()
 	})
 })
@@ -81,12 +106,17 @@ describe('openRefundPaid', () => {
 		const item = request('requested', 'approved')
 
 		expect(openRefundPaid({ item })).toBe('dialog')
-		expect(mocks.spawnDialog).toHaveBeenCalledWith({ name: 'RefundPaidModal' }, { paymentRequest: item })
+		expect(mocks.spawnDialog).toHaveBeenCalledWith(
+			{ name: 'RefundPaidModal' },
+			{ paymentRequest: item },
+		)
 	})
 
 	it('asks to approve first, and opens nothing', () => {
 		expect(openRefundPaid({ item: request('requested') })).toBeUndefined()
-		expect(mocks.showError).toHaveBeenCalledWith('Approve this refund before you mark it paid.')
+		expect(mocks.showError).toHaveBeenCalledWith(
+			'Approve this refund before you mark it paid.',
+		)
 		expect(mocks.spawnDialog).not.toHaveBeenCalled()
 	})
 

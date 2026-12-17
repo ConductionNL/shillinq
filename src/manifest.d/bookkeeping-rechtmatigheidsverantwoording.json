@@ -62,7 +62,7 @@
 					{ "key": "amount_involved", "label": "Amount", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "testDate",
+				"defaultSort": [{"field": "testDate", "order": "asc"}],
 				"detailRoute": "RechtmatigheidstoetsDetail"
 			}
 		},
@@ -200,7 +200,7 @@
 					{ "key": "programme", "label": "Programme", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "reportDate",
+				"defaultSort": [{"field": "reportDate", "order": "asc"}],
 				"detailRoute": "BevindingDetail"
 			}
 		},
@@ -341,7 +341,7 @@
 					{ "key": "determined_on", "label": "Adopted on", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "financialYear",
+				"defaultSort": [{"field": "financialYear", "order": "asc"}],
 				"detailRoute": "TolerantieDetail"
 			}
 		},
@@ -461,7 +461,7 @@
 					{ "key": "within_tolerance", "label": "Within tolerance", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "financialYear",
+				"defaultSort": [{"field": "financialYear", "order": "asc"}],
 				"detailRoute": "ParagraafDetail"
 			}
 		},
@@ -592,7 +592,7 @@
 					{ "key": "toetser", "label": "Assessor", "sortable": true },
 					{ "key": "amount_involved", "label": "Amount", "sortable": true }
 				],
-				"defaultSort": "testDate",
+				"defaultSort": [{"field": "testDate", "order": "asc"}],
 				"detailRoute": "RechtmatigheidstoetsDetail"
 			}
 		}

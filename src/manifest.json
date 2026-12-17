@@ -1503,7 +1503,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "productSku",
+                "defaultSort": [{"field": "productSku", "order": "asc"}],
                 "detailRoute": "BarcodeDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
             }
@@ -1614,8 +1614,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "expiryDate",
-                "defaultSortDirection": "asc",
+                "defaultSort": [{"field": "expiryDate", "order": "asc"}],
                 "detailRoute": "InventoryLotDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
             }
@@ -1755,8 +1754,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "alertDate",
-                "defaultSortDirection": "desc",
+                "defaultSort": [{"field": "alertDate", "order": "desc"}],
                 "detailRoute": "ExpiryAlertDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
             }
@@ -1872,7 +1870,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "productId",
+                "defaultSort": [{"field": "productId", "order": "asc"}],
                 "detailRoute": "InventoryValuationDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
             }
@@ -1922,8 +1920,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "productSku",
-                "defaultSortDirection": "asc",
+                "defaultSort": [{"field": "productSku", "order": "asc"}],
                 "detailRoute": "StockLevelDetail",
                 "filters": [
                     {
@@ -2084,8 +2081,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "locationName",
-                "defaultSortDirection": "asc",
+                "defaultSort": [{"field": "locationName", "order": "asc"}],
                 "detailRoute": "StockLevelDetail",
                 "filters": [
                     {
@@ -2141,7 +2137,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-quantityReserved",
+                "defaultSort": [{"field": "quantityReserved", "order": "desc"}],
                 "detailRoute": "StockLevelDetail",
                 "filters": [
                     {
@@ -2395,7 +2391,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "code",
+                "defaultSort": [{"field": "code", "order": "asc"}],
                 "detailRoute": "ProjectDetail",
                 "filters": [
                     {
@@ -2683,7 +2679,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "name",
+                "defaultSort": [{"field": "name", "order": "asc"}],
                 "detailRoute": "AllocationRuleDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/dimensions"
             }
@@ -2938,7 +2934,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "period",
+                "defaultSort": [{"field": "period", "order": "asc"}],
                 "detailRoute": "EmuRapportageDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -3099,7 +3095,7 @@
                         ]
                     }
                 ],
-                "defaultSort": "-reportingPeriodEnd",
+                "defaultSort": [{"field": "reportingPeriodEnd", "order": "desc"}],
                 "detailRoute": "SbrXbrlFilingDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -3253,7 +3249,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-currentCalendarYear",
+                "defaultSort": [{"field": "currentCalendarYear", "order": "desc"}],
                 "detailRoute": "KorStatusDetail",
                 "widget": "kor-status",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
@@ -3362,7 +3358,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "connectionNumber",
+                "defaultSort": [{"field": "connectionNumber", "order": "asc"}],
                 "detailRoute": "BankConnectionDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/bank-connections"
             }
@@ -3623,7 +3619,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "periodEnd",
+                "defaultSort": [{"field": "periodEnd", "order": "asc"}],
                 "detailRoute": "BankReconciliationDetail",
                 "description": "Bank statements imported via CAMT.053, MT940, or manual CSV upload. Operators reconcile lines against AR/AP invoices or route to suspense.",
                 "documentationUrl": "https://shillinq.conduction.nl/guides/import-bank-statements"
@@ -3879,7 +3875,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "settledAt",
+                "defaultSort": [{"field": "settledAt", "order": "asc"}],
                 "detailRoute": "ProviderPayoutDetail",
                 "description": "Provider payouts, their lines matched to what they paid, booked and reconciled with the bank line.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/provider-payouts"
@@ -3974,7 +3970,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "priority",
+                "defaultSort": [{"field": "priority", "order": "asc"}],
                 "detailRoute": "MatchingRuleDetail",
                 "description": "Operator-authored matching rules consumed by the ReconciliationMatch aggregation. Lower priority = earlier evaluation.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/matching-rules"
@@ -4083,7 +4079,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-aanslagJaar",
+                "defaultSort": [{"field": "aanslagJaar", "order": "desc"}],
                 "detailRoute": "WaterschapsbelastingenDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -4201,7 +4197,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-reportingYear",
+                "defaultSort": [{"field": "reportingYear", "order": "desc"}],
                 "detailRoute": "Iv3RapportagesDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -4719,7 +4715,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-entryDate",
+                "defaultSort": [{"field": "entryDate", "order": "desc"}],
                 "detailRoute": "JournalDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/journals"
             }
@@ -4970,7 +4966,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "accountNumber",
+                "defaultSort": [{"field": "accountNumber", "order": "asc"}],
                 "detailRoute": "ChartOfAccountsDetail",
                 "rowRoute": "ChartOfAccountsDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/chart-of-accounts",
@@ -5064,7 +5060,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "participantName",
+                "defaultSort": [{"field": "participantName", "order": "asc"}],
                 "detailRoute": "GRDeelnemerDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -5158,7 +5154,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "lineNumber",
+                "defaultSort": [{"field": "lineNumber", "order": "asc"}],
                 "detailRoute": "GRVerdeelsleutelDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -5255,7 +5251,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "accountNumber",
+                "defaultSort": [{"field": "accountNumber", "order": "asc"}],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
         },
@@ -5438,7 +5434,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "assetNumber",
+                "defaultSort": [{"field": "assetNumber", "order": "asc"}],
                 "detailRoute": "FixedAssetDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/fixed-assets"
             }
@@ -6273,7 +6269,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-reportDate",
+                "defaultSort": [{"field": "reportDate", "order": "desc"}],
                 "detailRoute": "BalanceSheetDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/balance-sheet"
             }
@@ -6380,7 +6376,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-reportDate",
+                "defaultSort": [{"field": "reportDate", "order": "desc"}],
                 "detailRoute": "TrialBalanceDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/trial-balance"
             }
@@ -6554,7 +6550,7 @@
                         "type": "string"
                     }
                 ],
-                "defaultSort": "accountNumber",
+                "defaultSort": [{"field": "accountNumber", "order": "asc"}],
                 "rowRoute": "LedgerLinesForAccount",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -6690,7 +6686,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-reportDate",
+                "defaultSort": [{"field": "reportDate", "order": "desc"}],
                 "detailRoute": "ConsolidatedReportDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -6837,7 +6833,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-transactionDate",
+                "defaultSort": [{"field": "transactionDate", "order": "desc"}],
                 "detailRoute": "IntercompanyTransactionDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -6956,7 +6952,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "consolidationGroupId",
+                "defaultSort": [{"field": "consolidationGroupId", "order": "asc"}],
                 "detailRoute": "EliminationRuleDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -7065,7 +7061,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-fiscalYear",
+                "defaultSort": [{"field": "fiscalYear", "order": "desc"}],
                 "detailRoute": "SisaRapportagesDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -7186,7 +7182,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-fiscalYear",
+                "defaultSort": [{"field": "fiscalYear", "order": "desc"}],
                 "detailRoute": "ComplianceAuditTrailDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -7298,7 +7294,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-issuedDate",
+                "defaultSort": [{"field": "issuedDate", "order": "desc"}],
                 "detailRoute": "ManagementLetterDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -7422,7 +7418,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-signingTimestamp",
+                "defaultSort": [{"field": "signingTimestamp", "order": "desc"}],
                 "detailRoute": "AuditDocumentDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -7552,7 +7548,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "selectielijstCode",
+                "defaultSort": [{"field": "selectielijstCode", "order": "asc"}],
                 "detailRoute": "BewaartermijnenDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -7719,7 +7715,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "taxCategory",
+                "defaultSort": [{"field": "taxCategory", "order": "asc"}],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
         },
@@ -7763,7 +7759,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-snapshotDate",
+                "defaultSort": [{"field": "snapshotDate", "order": "desc"}],
                 "detailRoute": "TaxEstimatesDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -7878,7 +7874,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-fiscalYear",
+                "defaultSort": [{"field": "fiscalYear", "order": "desc"}],
                 "detailRoute": "TaxConfigurationDetail",
                 "visibility": {
                     "roles": [
@@ -8005,7 +8001,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "legalName",
+                "defaultSort": [{"field": "legalName", "order": "asc"}],
                 "detailRoute": "CustomerDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/customers",
                 "look": "board",
@@ -8680,7 +8676,7 @@
                         "hidden": true
                     }
                 ],
-                "defaultSort": "dueDate",
+                "defaultSort": [{"field": "dueDate", "order": "asc"}],
                 "detailRoute": "ARInvoiceDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/guides/send-invoices",
                 "headerActions": [
@@ -9781,7 +9777,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "dispatchedAt",
+                "defaultSort": [{"field": "dispatchedAt", "order": "asc"}],
                 "detailRoute": "DunningTimelineDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/guides/create-invoices"
             }
@@ -9887,7 +9883,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "level",
+                "defaultSort": [{"field": "level", "order": "asc"}],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
         },
@@ -10203,7 +10199,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-fiscalYear",
+                "defaultSort": [{"field": "fiscalYear", "order": "desc"}],
                 "detailRoute": "InnovatieboxElectionDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -10262,7 +10258,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-aanvraagDate",
+                "defaultSort": [{"field": "aanvraagDate", "order": "desc"}],
                 "detailRoute": "RDSubsidieDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -10488,7 +10484,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-yearNumber",
+                "defaultSort": [{"field": "yearNumber", "order": "desc"}],
                 "detailRoute": "FiscalYearDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/year-end"
             }
@@ -10658,7 +10654,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-yearNumber",
+                "defaultSort": [{"field": "yearNumber", "order": "desc"}],
                 "detailRoute": "FiscalYearDetail",
                 "filters": {
                     "state": {
@@ -10721,7 +10717,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-entryDate",
+                "defaultSort": [{"field": "entryDate", "order": "desc"}],
                 "detailRoute": "ClosingEntryDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/year-end"
             }
@@ -10827,7 +10823,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "name",
+                "defaultSort": [{"field": "name", "order": "asc"}],
                 "detailRoute": "RateCardDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -10971,7 +10967,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "effectiveDate",
+                "defaultSort": [{"field": "effectiveDate", "order": "asc"}],
                 "detailRoute": "RateScheduleDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -11117,7 +11113,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "lookupDate",
+                "defaultSort": [{"field": "lookupDate", "order": "asc"}],
                 "detailRoute": "RateRecordDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -11243,7 +11239,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "receiptDate",
+                "defaultSort": [{"field": "receiptDate", "order": "asc"}],
                 "filters": [
                     {
                         "key": "category",
@@ -11478,7 +11474,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "claimNumber",
+                "defaultSort": [{"field": "claimNumber", "order": "asc"}],
                 "filters": [
                     {
                         "key": "employeeId",
@@ -11919,7 +11915,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "journeyDate",
+                "defaultSort": [{"field": "journeyDate", "order": "asc"}],
                 "filters": [
                     {
                         "key": "vehicleType",
@@ -12051,7 +12047,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "periodYear",
+                "defaultSort": [{"field": "periodYear", "order": "asc"}],
                 "detailRoute": "BtwAangifteDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -12268,8 +12264,7 @@
                         "type": "number"
                     }
                 ],
-                "defaultSort": "settlementPeriod",
-                "defaultSortDirection": "desc",
+                "defaultSort": [{"field": "settlementPeriod", "order": "desc"}],
                 "detailRoute": "VATReconciliation",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -12450,7 +12445,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "periodYear",
+                "defaultSort": [{"field": "periodYear", "order": "asc"}],
                 "detailRoute": "IcpOpgaafDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -12545,7 +12540,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "name",
+                "defaultSort": [{"field": "name", "order": "asc"}],
                 "detailRoute": "AansluitingDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/aansluitingen"
             }
@@ -12649,7 +12644,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "periodId",
+                "defaultSort": [{"field": "periodId", "order": "asc"}],
                 "detailRoute": "AansluitingResultDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/aansluitingen"
             }
@@ -12752,7 +12747,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "periodYear",
+                "defaultSort": [{"field": "periodYear", "order": "asc"}],
                 "detailRoute": "BtwCorrectieDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -12865,7 +12860,7 @@
                         "zzp"
                     ]
                 },
-                "defaultSort": "workDate",
+                "defaultSort": [{"field": "workDate", "order": "asc"}],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
         },
@@ -12905,7 +12900,7 @@
                         "zzp"
                     ]
                 },
-                "defaultSort": "year",
+                "defaultSort": [{"field": "year", "order": "asc"}],
                 "detailRoute": "ZzpAftrekDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -13007,7 +13002,7 @@
                         "zzp"
                     ]
                 },
-                "defaultSort": "year",
+                "defaultSort": [{"field": "year", "order": "asc"}],
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
         },
@@ -13049,7 +13044,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "accountNumber",
+                "defaultSort": [{"field": "accountNumber", "order": "asc"}],
                 "detailRoute": "BbvMappingDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -13169,7 +13164,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "periodYear",
+                "defaultSort": [{"field": "periodYear", "order": "asc"}],
                 "detailRoute": "BcfClaimDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
             }
@@ -13485,7 +13480,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "subsidyNumber",
+                "defaultSort": [{"field": "subsidyNumber", "order": "asc"}],
                 "detailRoute": "SubsidieDetail",
                 "rowRoute": "SubsidieDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
@@ -13531,7 +13526,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "lifecycleState",
+                "defaultSort": [{"field": "lifecycleState", "order": "asc"}],
                 "detailRoute": "ReorderRuleDetail",
                 "filters": [
                     {
@@ -13729,7 +13724,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-administrationId",
+                "defaultSort": [{"field": "administrationId", "order": "desc"}],
                 "detailRoute": "ReorderRuleDetail",
                 "filters": [
                     {
@@ -14314,7 +14309,7 @@
                         "label": "Buffer breached"
                     }
                 ],
-                "defaultSort": "createdAt",
+                "defaultSort": [{"field": "createdAt", "order": "asc"}],
                 "detailRoute": "CashflowScenarioDetail",
                 "filters": [
                     {
@@ -14416,7 +14411,7 @@
                         "label": "Valid To"
                     }
                 ],
-                "defaultSort": "validFrom",
+                "defaultSort": [{"field": "validFrom", "order": "asc"}],
                 "detailRoute": "CashflowRecurringDetail",
                 "filters": [
                     {
@@ -14465,7 +14460,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "name",
+                "defaultSort": [{"field": "name", "order": "asc"}],
                 "detailRoute": "DunningLadderDetail",
                 "description": "Configure the multi-stage dunning ladder per customer group.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/accounts-payable"
@@ -14678,7 +14673,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "customerId",
+                "defaultSort": [{"field": "customerId", "order": "asc"}],
                 "detailRoute": "DunningKlantOverrideDetail",
                 "description": "Per-customer exceptions on the base ladder (overheid extended terms, VIP skip stage 4/5).",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/accounts-payable"
@@ -14787,7 +14782,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "executedOn",
+                "defaultSort": [{"field": "executedOn", "order": "asc"}],
                 "detailRoute": "DunningRunDetail",
                 "description": "Per-invoice per-stage execution log with evidence trail. Immutable post-execute.",
                 "headerActions": [
@@ -14922,7 +14917,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "invoiceId",
+                "defaultSort": [{"field": "invoiceId", "order": "asc"}],
                 "detailRoute": "IncassoKostenDetail",
                 "description": "BIK staffel + wettelijke rente per invoice.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/accounts-payable"
@@ -15027,7 +15022,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "invoiceId",
+                "defaultSort": [{"field": "invoiceId", "order": "asc"}],
                 "detailRoute": "OninbareAfschrijvingDetail",
                 "description": "Write-offs + BTW-teruggaaf voorbereiding per art. 29 OB.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/accounts-payable"
@@ -15161,7 +15156,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-requisitionNumber",
+                "defaultSort": [{"field": "requisitionNumber", "order": "desc"}],
                 "detailRoute": "RequisitionDetail",
                 "description": "Purchase requests (aanvragen) raised by employees before a purchase order is created. Approval checks the same budget and mandate rules as commitments.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/requisitions"
@@ -15408,7 +15403,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "poNumber",
+                "defaultSort": [{"field": "poNumber", "order": "asc"}],
                 "detailRoute": "PurchaseOrderDetail",
                 "description": "Purchase orders driving the 3-way match. Member 02 of bookkeeping-purchase-order-3way owns the controller + create flow.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/overview"
@@ -15592,7 +15587,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "receivedAt",
+                "defaultSort": [{"field": "receivedAt", "order": "asc"}],
                 "detailRoute": "GoodsReceiptDetail",
                 "description": "Goods receipt notes recording what physically arrived against each purchase order.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/purchasing/overview"
@@ -15759,7 +15754,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "dueDate",
+                "defaultSort": [{"field": "dueDate", "order": "asc"}],
                 "detailRoute": "SupplierInvoiceDetail",
                 "_note_rowRoute_overlay": "See the Receipts index — `rowRoute` is the key CnPageRenderer reads; SupplierInvoiceDetail is `type:\"custom\"`, so without it these rows are dead on click.",
                 "description": "Read-only stub at slice-01. Member 05 owns UBL/Peppol/OCR ingestion.",
@@ -16143,7 +16138,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "createdAt",
+                "defaultSort": [{"field": "createdAt", "order": "asc"}],
                 "detailRoute": "ThreeWayMatchDetail",
                 "_note_rowRoute_overlay": "See the Receipts index — ThreeWayMatchDetail is `type:\"custom\"`, so without `rowRoute` these rows are dead on click.",
                 "description": "3-way match outcomes. Member 06 owns the matching engine.",
@@ -16291,7 +16286,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-created"
+                "defaultSort": [{"field": "created", "order": "desc"}]
             }
         },
         {
@@ -16333,7 +16328,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-created",
+                "defaultSort": [{"field": "created", "order": "desc"}],
                 "description": "Pre-filtered OR audit-log view showing only signing/approval lifecycle decisions for bookkeeping records. Source filter scopes results to lifecycle:*->signed transitions and updates on signedBy/approvedBy fields. Use this surface to answer 'who approved this document and when?' for accountantscontrole."
             }
         },
@@ -16376,7 +16371,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-created",
+                "defaultSort": [{"field": "created", "order": "desc"}],
                 "description": "Records marked for destruction, and records already destroyed. This is the legal proof of Archiefwet-compliant disposal: every row links to the audit-trail entry certifying the change, so an external auditor can verify it here."
             }
         },
@@ -16419,7 +16414,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-created",
+                "defaultSort": [{"field": "created", "order": "desc"}],
                 "description": "Pre-filtered OR audit-log view of all mutations (create / update / delete / lifecycle) across bookkeeping records. The OR audit-log component renders the before/after snapshot inline; this surface is the bookkeeper's first stop for 'what changed in this record?' inquiries."
             }
         },
@@ -16521,7 +16516,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-created",
+                "defaultSort": [{"field": "created", "order": "desc"}],
                 "description": "Approval / signing / decision activity for financial documents, sourced from the OpenRegister audit trail (the same store the Audit trail and Change history pages read). Scoped to the approval-and-decision object types (ApprovalRequest / ApprovalTask / SigningAuthority lifecycle plus the documents they gate). Replaces the earlier Nextcloud Activity-app integration, whose legacy /apps/activity/activity/list endpoint was removed in Activity 7.x (returned 404); the OCS Activity API cannot be consumed by the logs widget (it requires the OCS-APIRequest header and wraps rows in ocs.data)."
             }
         },
@@ -16575,7 +16570,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-periodId",
+                "defaultSort": [{"field": "periodId", "order": "desc"}],
                 "detailRoute": "TaxProvisionDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -16761,7 +16756,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "accountNumber",
+                "defaultSort": [{"field": "accountNumber", "order": "asc"}],
                 "detailRoute": "TemporaryDifferenceDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -16877,7 +16872,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-periodId",
+                "defaultSort": [{"field": "periodId", "order": "desc"}],
                 "detailRoute": "DeferredTaxMovementDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -16997,7 +16992,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-originatingYear",
+                "defaultSort": [{"field": "originatingYear", "order": "desc"}],
                 "detailRoute": "TaxLossCarryForwardDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -17115,7 +17110,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-periodId",
+                "defaultSort": [{"field": "periodId", "order": "desc"}],
                 "detailRoute": "TaxRateReconciliationDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/tax/btw-vat"
             }
@@ -17226,7 +17221,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "administrationId",
+                "defaultSort": [{"field": "administrationId", "order": "asc"}],
                 "detailRoute": "InventoryGLConfigDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/inventory/overview"
             }
@@ -17335,7 +17330,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "planName",
+                "defaultSort": [{"field": "planName", "order": "asc"}],
                 "detailRoute": "PensionPlanDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -17530,7 +17525,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-valuationDate",
+                "defaultSort": [{"field": "valuationDate", "order": "desc"}],
                 "detailRoute": "ActuarialValuationDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -17695,7 +17690,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "wbsoCode",
+                "defaultSort": [{"field": "wbsoCode", "order": "asc"}],
                 "detailRoute": "WBSOTagDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -17827,7 +17822,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "activityCode",
+                "defaultSort": [{"field": "activityCode", "order": "asc"}],
                 "detailRoute": "WBSOActivityCodeDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -17942,7 +17937,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-periodStart",
+                "defaultSort": [{"field": "periodStart", "order": "desc"}],
                 "detailRoute": "WBSOExportDetail",
                 "actions": [
                     {
@@ -18116,7 +18111,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-valuationDate",
+                "defaultSort": [{"field": "valuationDate", "order": "desc"}],
                 "detailRoute": "PensionDisclosureTableDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/people-projects/overview"
             }
@@ -18226,7 +18221,7 @@
                         "filterable": true
                     }
                 ],
-                "defaultSort": "-publicationDate",
+                "defaultSort": [{"field": "publicationDate", "order": "desc"}],
                 "detailRoute": "XBRLTaxonomyDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -18365,7 +18360,7 @@
                         "filterable": true
                     }
                 ],
-                "defaultSort": "filingDeadline",
+                "defaultSort": [{"field": "filingDeadline", "order": "asc"}],
                 "detailRoute": "SBRDocumentDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -18483,7 +18478,7 @@
                         "filterable": true
                     }
                 ],
-                "defaultSort": "sourceAccountId",
+                "defaultSort": [{"field": "sourceAccountId", "order": "asc"}],
                 "detailRoute": "XBRLMappingDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/reporting/xbrl-sbr"
             }
@@ -18612,7 +18607,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "statementDate",
+                "defaultSort": [{"field": "statementDate", "order": "asc"}],
                 "detailRoute": "ReconciliationDetail",
                 "description": "Bank reconciliation sessions. Each row is one account+period; click through to match, classify unresolved items, and produce a signed-off ReconciliationReport.",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/year-end"
@@ -18914,7 +18909,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "reconId",
+                "defaultSort": [{"field": "reconId", "order": "asc"}],
                 "actions": [
                     {
                         "id": "match-by-hand",
@@ -18987,7 +18982,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "valueDate",
+                "defaultSort": [{"field": "valueDate", "order": "asc"}],
                 "actions": [
                     {
                         "id": "match-by-hand",
@@ -19051,7 +19046,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "statementPeriodEnd",
+                "defaultSort": [{"field": "statementPeriodEnd", "order": "asc"}],
                 "detailRoute": "ReconciliationDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/bookkeeping/year-end"
             }
@@ -19170,7 +19165,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-startDatum",
+                "defaultSort": [{"field": "startDatum", "order": "desc"}],
                 "detailRoute": "DBAIntakeWizardDetail",
                 "createAction": "POST:/api/dba/intake",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
@@ -19312,7 +19307,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-peilDatum",
+                "defaultSort": [{"field": "peilDatum", "order": "desc"}],
                 "detailRoute": "DBAPortfolioDashboardDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -19412,7 +19407,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-archiveDate",
+                "defaultSort": [{"field": "archiveDate", "order": "desc"}],
                 "detailRoute": "DBAEvidenceBrowserDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -19538,7 +19533,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-goedkeuringDatum",
+                "defaultSort": [{"field": "goedkeuringDatum", "order": "desc"}],
                 "detailRoute": "DBAModelovereenkomstRegisterDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -19661,7 +19656,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-jaar",
+                "defaultSort": [{"field": "jaar", "order": "desc"}],
                 "detailRoute": "ENSIACycleDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -19891,7 +19886,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "questionCode",
+                "defaultSort": [{"field": "questionCode", "order": "asc"}],
                 "detailRoute": "ENSIAEvaluationDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -20021,7 +20016,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-streefDatum",
+                "defaultSort": [{"field": "streefDatum", "order": "desc"}],
                 "detailRoute": "ENSIAFindingDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/compliance/overview"
             }
@@ -20133,7 +20128,7 @@
                         "sortable": false
                     }
                 ],
-                "defaultSort": "-created",
+                "defaultSort": [{"field": "created", "order": "desc"}],
                 "description": "Read-only ENSIA audit-trail view for external IT auditors. Shows every create/update/delete/lifecycle event across ENSIAJaarcyclus + Evaluatievraag + Bevinding with before/after diff rendering. Post-peer-review edits carry a `reden` field enforced by ENSIAValidationGuard."
             }
         },
@@ -20272,7 +20267,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-aanvraagDate",
+                "defaultSort": [{"field": "aanvraagDate", "order": "desc"}],
                 "detailRoute": "SubsidieDetail",
                 "rowRoute": "SubsidieDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
@@ -20321,7 +20316,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-uitbetaaldBedrag",
+                "defaultSort": [{"field": "uitbetaaldBedrag", "order": "desc"}],
                 "detailRoute": "SubsidieDetail",
                 "rowRoute": "SubsidieDetail",
                 "documentationUrl": "https://shillinq.conduction.nl/user-guide/public-sector/overview"
@@ -20590,7 +20585,7 @@
                         "sortable": true
                     }
                 ],
-                "defaultSort": "-postingDate",
+                "defaultSort": [{"field": "postingDate", "order": "desc"}],
                 "detailRoute": "GeneralLedgerDetail",
                 "headerActions": [
                     {

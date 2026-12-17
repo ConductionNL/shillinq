@@ -9142,7 +9142,22 @@
         "Date by which the renewal or termination decision is due: endDate minus renewalTerms.noticePeriodDays (endDate itself without a notice period). Calculated on save; null for an indefinite contract.": "Datum waarop het besluit over verlenging of beëindiging uiterlijk genomen moet zijn: endDate min renewalTerms.noticePeriodDays (zonder opzegtermijn endDate zelf). Wordt berekend bij het opslaan; leeg bij een contract voor onbepaalde tijd.",
         "Renewal Decision Date": "Uiterste besluitdatum verlenging",
         "The portal subject of the resident or business whose application raised this leges request, copied from the object it is about. The citizen and business portals list and pay a request by it, as they list the case by the same value.": "Het portaalsubject van de inwoner of het bedrijf wiens aanvraag dit legesverzoek opleverde, overgenomen van het object waarover het gaat. Het inwoners- en ondernemersportaal tonen en betalen een verzoek op basis hiervan, zoals ze de zaak op dezelfde waarde tonen.",
-        "Portal subject": "Portaalsubject"
+        "Portal subject": "Portaalsubject",
+        "Audit pack": "Controledossier",
+        "Posted transactions": "Geboekte transacties",
+        "Sample fingerprint": "Vingerafdruk van de steekproef",
+        "Sample of posted transactions": "Steekproef uit de geboekte transacties",
+        "Council export: totals per account": "Export voor de raad: totalen per rekening",
+        "Council export: transactions without personal details": "Export voor de raad: transacties zonder persoonsgegevens",
+        "No posted transactions in this period.": "Geen geboekte transacties in deze periode.",
+        "Description (hashed)": "Omschrijving (gehasht)",
+        "Rekenkamer audit pack": "Auditpakket Rekenkamer",
+        "Paid at": "Betaald op",
+        "When the invoice was recorded as paid: stamped by the mark-paid and pay-overdue transitions, whichever path (bank match, payment provider, payment plan, webshop) moves it to paid. Not read only: the settling code saves the whole invoice, and OpenRegister refuses a read-only property in a write.": "Wanneer de factuur als betaald is vastgelegd: gezet door de overgangen naar betaald, via welke weg de factuur ook betaald wordt (bankmatch, betaalprovider, betalingsregeling, webshop). Niet alleen-lezen: de code die afrekent slaat de hele factuur op, en OpenRegister weigert een alleen-lezen eigenschap bij schrijven.",
+        "Source lead": "Bronlead",
+        "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is.": "De pipelinq-lead waar deze factuur uit voortkomt. Gevuld uit relatedOpportunityReference als die de UUID van een bestaande lead bevat; relatedOpportunityReference zelf blijft zoals hij is.",
+        "Source contract": "Broncontract",
+        "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.": "Het pipelinq-salesContract waar deze factuur uit voortkomt. Gevuld uit relatedOpportunityReference als die de UUID van een bestaand salesContract bevat."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

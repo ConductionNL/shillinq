@@ -361,7 +361,9 @@ export default {
 		 */
 		filteredObjects() {
 			const criteria = mappingCriteria(this)
-			return (this.objects || []).filter((row) => mappingMatches(row, criteria))
+			return (this.objects || []).filter((row) =>
+				mappingMatches(row, criteria),
+			)
 		},
 	},
 

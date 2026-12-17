@@ -83,7 +83,7 @@
 					{ "key": "isExempted", "label": "Exempted", "sortable": true },
 					{ "key": "state", "label": "State", "sortable": true }
 				],
-				"defaultSort": "code",
+				"defaultSort": [{"field": "code", "order": "asc"}],
 				"detailRoute": "CommercialActivityDetail"
 			}
 		},
@@ -304,7 +304,7 @@
 					{ "key": "appliedRate", "label": "Applied Tariff", "sortable": true },
 					{ "key": "compliant", "label": "Compliant", "sortable": true }
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "IntegralCostPriceDetail"
 			}
 		},
@@ -463,7 +463,7 @@
 					{ "key": "automaticApplied", "label": "Auto", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "postingDate",
+				"defaultSort": [{"field": "postingDate", "order": "asc"}],
 				"detailRoute": "ActivityCostAllocationDetail"
 			}
 		},
@@ -588,7 +588,7 @@
 					{ "key": "nextEvaluation", "label": "Next Evaluation", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "determinationDate",
+				"defaultSort": [{"field": "determinationDate", "order": "asc"}],
 				"detailRoute": "PublicInterestDecisionDetail"
 			}
 		},
@@ -742,7 +742,7 @@
 					{ "key": "sentInAcm", "label": "Submitted", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "period",
+				"defaultSort": [{"field": "period", "order": "asc"}],
 				"detailRoute": "AcmReportDetail"
 			}
 		},
@@ -891,7 +891,7 @@
 					{ "key": "assignedTo", "label": "Assigned To", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "generatedAt",
+				"defaultSort": [{"field": "generatedAt", "order": "asc"}],
 				"detailRoute": "CrossSubsidyAlertDetail"
 			}
 		},
@@ -1006,7 +1006,7 @@
 					{ "key": "userId", "label": "User", "sortable": true },
 					{ "key": "status", "label": "Status", "sortable": true }
 				],
-				"defaultSort": "timestamp",
+				"defaultSort": [{"field": "timestamp", "order": "asc"}],
 				"detailRoute": "WmoAuditLogDetail"
 			}
 		},
@@ -1107,7 +1107,7 @@
 					{ "key": "unit", "label": "Unit", "sortable": true },
 					{ "key": "competitorName", "label": "Competitor", "sortable": true }
 				],
-				"defaultSort": "referenceDate",
+				"defaultSort": [{"field": "referenceDate", "order": "asc"}],
 				"detailRoute": "MarketBenchmarkDetail"
 			}
 		},

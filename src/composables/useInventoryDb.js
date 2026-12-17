@@ -43,10 +43,25 @@ const NEGATIVE_QUANTITY = 'Quantity must be non-negative'
  * key path and their [index, unique] pairs (each index is keyed on its name).
  */
 const DB_STORES = [
-	{ name: STORE_STOCK, keyPath: 'skuLocation', indexes: [['sku', false], ['location', false], ['lastModified', false]] },
+	{
+		name: STORE_STOCK,
+		keyPath: 'skuLocation',
+		indexes: [
+			['sku', false],
+			['location', false],
+			['lastModified', false],
+		],
+	},
 	{ name: STORE_ITEM, keyPath: 'sku', indexes: [['name', false]] },
 	{ name: STORE_LOCATION, keyPath: 'code', indexes: [] },
-	{ name: STORE_PENDING, keyPath: 'id', indexes: [['synced', false], ['transactionId', true]] },
+	{
+		name: STORE_PENDING,
+		keyPath: 'id',
+		indexes: [
+			['synced', false],
+			['transactionId', true],
+		],
+	},
 ]
 
 /**

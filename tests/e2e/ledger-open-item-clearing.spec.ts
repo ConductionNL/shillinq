@@ -117,8 +117,13 @@ function cents(value: number): number {
  * @param accountId The Account uuid.
  * @return The overview, or null.
  */
-async function overview(request: APIRequestContext, accountId: string): Promise<Overview | null> {
-	const res = await request.get(`${API}/accounts/${accountId}`, { headers: HEADERS })
+async function overview(
+	request: APIRequestContext,
+	accountId: string,
+): Promise<Overview | null> {
+	const res = await request.get(`${API}/accounts/${accountId}`, {
+		headers: HEADERS,
+	})
 	if (res.status() === 404) {
 		return null
 	}
@@ -133,12 +138,21 @@ async function overview(request: APIRequestContext, accountId: string): Promise<
  * @param request The request context.
  * @return The account id and its overview, or null.
  */
-async function openItemAccount(request: APIRequestContext): Promise<{ id: string, account: Account, view: Overview } | null> {
-	const res = await request.get(`${OBJECTS}/Account?openItemManaged=true&_limit=50`, { headers: HEADERS })
+async function openItemAccount(
+	request: APIRequestContext,
+): Promise<{ id: string; account: Account; view: Overview } | null> {
+	const res = await request.get(
+		`${OBJECTS}/Account?openItemManaged=true&_limit=50`,
+		{ headers: HEADERS },
+	)
 	expect(res.status(), await res.text()).toBe(200)
 	const accounts = ((await res.json()).results ?? []) as Account[]
-	const ids = (account: Account) => String(account.id ?? account['@self']?.id ?? '')
-	accounts.sort((a, b) => Number(ids(b) === KRUISPOSTEN_ID) - Number(ids(a) === KRUISPOSTEN_ID))
+	const ids = (account: Account) =>
+		String(account.id ?? account['@self']?.id ?? '')
+	accounts.sort(
+		(a, b) =>
+			Number(ids(b) === KRUISPOSTEN_ID) - Number(ids(a) === KRUISPOSTEN_ID),
+	)
 	for (const account of accounts) {
 		const view = await overview(request, ids(account))
 		if (view !== null) {
@@ -156,8 +170,15 @@ async function openItemAccount(request: APIRequestContext): Promise<{ id: string
  * @param reason  The reason recorded on the group.
  * @return The status and the answer.
  */
-async function clear(request: APIRequestContext, lineIds: string[], reason: string): Promise<{ status: number, body: ClearingGroup & { message?: string } }> {
-	const res = await request.post(`${API}/clear`, { headers: HEADERS, data: { lineIds, reason } })
+async function clear(
+	request: APIRequestContext,
+	lineIds: string[],
+	reason: string,
+): Promise<{ status: number; body: ClearingGroup & { message?: string } }> {
+	const res = await request.post(`${API}/clear`, {
+		headers: HEADERS,
+		data: { lineIds, reason },
+	})
 	return { status: res.status(), body: await res.json() }
 }
 
@@ -169,7 +190,9 @@ async function clear(request: APIRequestContext, lineIds: string[], reason: stri
  * @return The released line ids.
  */
 async function undo(request: APIRequestContext, groupId: string): Promise<string[]> {
-	const res = await request.post(`${API}/groups/${groupId}/undo`, { headers: HEADERS })
+	const res = await request.post(`${API}/groups/${groupId}/undo`, {
+		headers: HEADERS,
+	})
 	expect(res.status(), await res.text()).toBe(200)
 	return ((await res.json()) as { releasedLineIds: string[] }).releasedLineIds
 }
@@ -185,14 +208,23 @@ async function dismissOverlays(page: Page): Promise<void> {
 test.describe('ledger-open-item-clearing: clearing lines on an open-item account', () => {
 	test.describe.configure({ mode: 'serial' })
 
-	test('the open items of an account list its uncleared posted lines @spec REQ-LOIC-001', async ({ page, request }) => {
+	test('the open items of an account list its uncleared posted lines @spec REQ-LOIC-001', async ({
+		page,
+		request,
+	}) => {
 		const found = await openItemAccount(request)
-		test.skip(found === null, 'no account kept by open item that the caller can read')
+		test.skip(
+			found === null,
+			'no account kept by open item that the caller can read',
+		)
 		const { id, account, view } = found!
 
 		expect(view.openItemManaged).toBe(true)
 		expect(view.accountNumber).toBe(account.accountNumber)
-		expect(BALANCE_TYPES, `${account.accountNumber} is a balance account`).toContain(account.accountType)
+		expect(
+			BALANCE_TYPES,
+			`${account.accountNumber} is a balance account`,
+		).toContain(account.accountType)
 		for (const line of view.uncleared) {
 			expect(line.date, `${line.id}: date`).toMatch(/^\d{4}-\d{2}-\d{2}/)
 			expect(typeof line.description).toBe('string')
@@ -201,23 +233,37 @@ test.describe('ledger-open-item-clearing: clearing lines on an open-item account
 		}
 		if (id === KRUISPOSTEN_ID && view.uncleared.length === 3) {
 			// The seed: the two 5,000 transfer lines and the open 250 deposit.
-			expect(view.uncleared.map((line) => cents(line.amount)).sort((a, b) => a - b)).toEqual([25_000, 500_000, 500_000])
+			expect(
+				view.uncleared
+					.map((line) => cents(line.amount))
+					.sort((a, b) => a - b),
+			).toEqual([25_000, 500_000, 500_000])
 		}
 
 		await page.goto(`${APP}/bookkeeping/open-items/${id}`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
-		await expect(page.getByText(/^(Uncleared lines|Openstaande regels)$/i).first()).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByText(/^(Uncleared lines|Openstaande regels)$/i).first(),
+		).toBeVisible({ timeout: 20_000 })
 		for (const line of view.uncleared.slice(0, 5)) {
 			if (line.description !== '') {
-				await expect(page.getByText(line.description).first(), line.description).toBeVisible({ timeout: 20_000 })
+				await expect(
+					page.getByText(line.description).first(),
+					line.description,
+				).toBeVisible({ timeout: 20_000 })
 			}
 		}
 	})
 
-	test('clearing a pair makes one zero group, and undoing it opens the lines again @spec REQ-LOIC-002', async ({ request }) => {
+	test('clearing a pair makes one zero group, and undoing it opens the lines again @spec REQ-LOIC-002', async ({
+		request,
+	}) => {
 		const found = await openItemAccount(request)
-		test.skip(found === null, 'no account kept by open item that the caller can read')
+		test.skip(
+			found === null,
+			'no account kept by open item that the caller can read',
+		)
 		const { id, view } = found!
 		const pair = view.suggestions[0]
 		test.skip(pair === undefined, 'the account has no suggested pair to clear')
@@ -230,16 +276,28 @@ test.describe('ledger-open-item-clearing: clearing lines on an open-item account
 			expect([...group.lineIds].sort()).toEqual([...pair.lineIds].sort())
 			expect(group.balanceCents).toBe(0)
 			expect(group.clearedBy, 'who cleared').not.toBe('')
-			expect(Number.isNaN(Date.parse(group.clearedAt)), 'when it was cleared').toBe(false)
+			expect(
+				Number.isNaN(Date.parse(group.clearedAt)),
+				'when it was cleared',
+			).toBe(false)
 
 			const after = (await overview(request, id))!
 			const open = after.uncleared.map((line) => line.id)
 			for (const lineId of pair.lineIds) {
-				expect(open, `${lineId} left the uncleared list`).not.toContain(lineId)
+				expect(open, `${lineId} left the uncleared list`).not.toContain(
+					lineId,
+				)
 			}
-			expect(after.openGroups.map((row) => row.id), 'a zero group is not listed as open').not.toContain(group.id)
+			expect(
+				after.openGroups.map((row) => row.id),
+				'a zero group is not listed as open',
+			).not.toContain(group.id)
 
-			const again = await clear(request, pair.lineIds, 'e2e: the same lines again')
+			const again = await clear(
+				request,
+				pair.lineIds,
+				'e2e: the same lines again',
+			)
 			expect(again.status, 'a line is in one group at most').toBe(422)
 		} finally {
 			const released = await undo(request, group.id)
@@ -248,33 +306,67 @@ test.describe('ledger-open-item-clearing: clearing lines on an open-item account
 
 		const restored = (await overview(request, id))!
 		for (const lineId of pair.lineIds) {
-			expect(restored.uncleared.map((line) => line.id), `${lineId} is open again`).toContain(lineId)
+			expect(
+				restored.uncleared.map((line) => line.id),
+				`${lineId} is open again`,
+			).toContain(lineId)
 		}
 	})
 
-	test('groups that do not net to zero are listed with their balance @spec REQ-LOIC-003', async ({ page, request }) => {
+	test('groups that do not net to zero are listed with their balance @spec REQ-LOIC-003', async ({
+		page,
+		request,
+	}) => {
 		const found = await openItemAccount(request)
-		test.skip(found === null, 'no account kept by open item that the caller can read')
+		test.skip(
+			found === null,
+			'no account kept by open item that the caller can read',
+		)
 		const { id, view } = found!
 
 		let made: ClearingGroup | null = null
 		if (view.openGroups.length === 0) {
 			const debit = view.uncleared.find((line) => line.side === 'debit')
-			const credit = view.uncleared.find((line) => line.side === 'credit' && debit !== undefined && cents(line.amount) !== cents(debit.amount))
-			test.skip(debit === undefined || credit === undefined, 'no open group and no unequal debit and credit to clear into one')
-			const cleared = await clear(request, [debit!.id, credit!.id], 'e2e: left short')
+			const credit = view.uncleared.find(
+				(line) =>
+					line.side === 'credit'
+					&& debit !== undefined
+					&& cents(line.amount) !== cents(debit.amount),
+			)
+			test.skip(
+				debit === undefined || credit === undefined,
+				'no open group and no unequal debit and credit to clear into one',
+			)
+			const cleared = await clear(
+				request,
+				[debit!.id, credit!.id],
+				'e2e: left short',
+			)
 			expect(cleared.status, JSON.stringify(cleared.body)).toBe(200)
 			made = cleared.body
-			expect(made.balanceCents).toBe(cents(debit!.amount) - cents(credit!.amount))
+			expect(made.balanceCents).toBe(
+				cents(debit!.amount) - cents(credit!.amount),
+			)
 		}
 
 		try {
 			const groups = (await overview(request, id))!.openGroups
-			expect(groups.length, 'at least one group does not net to zero').toBeGreaterThan(0)
+			expect(
+				groups.length,
+				'at least one group does not net to zero',
+			).toBeGreaterThan(0)
 			for (const group of groups) {
-				expect(group.balanceCents, `${group.id}: debits minus credits`).toBe(group.debitCents - group.creditCents)
-				expect(group.balanceCents !== 0 || group.state === 'reopened', `${group.id} is listed for a reason`).toBe(true)
-				expect(cents(Number(group.balance)), `${group.id}: balance in euros`).toBe(group.balanceCents)
+				expect(group.balanceCents, `${group.id}: debits minus credits`).toBe(
+					group.debitCents - group.creditCents,
+				)
+				expect(
+					group.balanceCents !== 0 || group.state === 'reopened',
+					`${group.id} is listed for a reason`,
+				).toBe(true)
+				expect(
+					cents(Number(group.balance)),
+					`${group.id}: balance in euros`,
+				).toBe(group.balanceCents)
 			}
 			if (made !== null) {
 				expect(groups.map((group) => group.id)).toContain(made.id)
@@ -283,7 +375,13 @@ test.describe('ledger-open-item-clearing: clearing lines on an open-item account
 			await page.goto(`${APP}/bookkeeping/open-items/${id}`)
 			await page.waitForLoadState('domcontentloaded')
 			await dismissOverlays(page)
-			await expect(page.getByText(/Groups that do not net to zero|Groepen die niet op nul uitkomen/i).first()).toBeVisible({ timeout: 20_000 })
+			await expect(
+				page
+					.getByText(
+						/Groups that do not net to zero|Groepen die niet op nul uitkomen/i,
+					)
+					.first(),
+			).toBeVisible({ timeout: 20_000 })
 		} finally {
 			if (made !== null) {
 				await undo(request, made.id)
@@ -291,9 +389,15 @@ test.describe('ledger-open-item-clearing: clearing lines on an open-item account
 		}
 	})
 
-	test('the page suggests exact pairs and clears nothing until Clear is pressed @spec REQ-LOIC-004', async ({ page, request }) => {
+	test('the page suggests exact pairs and clears nothing until Clear is pressed @spec REQ-LOIC-004', async ({
+		page,
+		request,
+	}) => {
 		const found = await openItemAccount(request)
-		test.skip(found === null, 'no account kept by open item that the caller can read')
+		test.skip(
+			found === null,
+			'no account kept by open item that the caller can read',
+		)
 		const { id, view } = found!
 
 		const byId = new Map(view.uncleared.map((line) => [line.id, line]))
@@ -301,28 +405,41 @@ test.describe('ledger-open-item-clearing: clearing lines on an open-item account
 			const debit = byId.get(pair.debitLineId)
 			const credit = byId.get(pair.creditLineId)
 			expect(debit, `${pair.reference}: the debit is uncleared`).toBeDefined()
-			expect(credit, `${pair.reference}: the credit is uncleared`).toBeDefined()
+			expect(
+				credit,
+				`${pair.reference}: the credit is uncleared`,
+			).toBeDefined()
 			expect(debit!.side).toBe('debit')
 			expect(credit!.side).toBe('credit')
 			expect(cents(debit!.amount)).toBe(cents(credit!.amount))
 			expect(cents(pair.amount)).toBe(cents(debit!.amount))
 			expect(pair.reference, 'the shared reference').not.toBe('')
-			expect([...pair.lineIds].sort()).toEqual([pair.debitLineId, pair.creditLineId].sort())
+			expect([...pair.lineIds].sort()).toEqual(
+				[pair.debitLineId, pair.creditLineId].sort(),
+			)
 		}
 		if (id === KRUISPOSTEN_ID && view.suggestions.length > 0) {
-			expect(view.suggestions.map((pair) => pair.reference)).toContain('Spaaropdracht 0903')
+			expect(view.suggestions.map((pair) => pair.reference)).toContain(
+				'Spaaropdracht 0903',
+			)
 		}
 
 		await page.goto(`${APP}/bookkeeping/open-items/${id}`)
 		await page.waitForLoadState('domcontentloaded')
 		await dismissOverlays(page)
-		await expect(page.getByText(/^(Suggested pairs|Voorgestelde paren)$/i).first()).toBeVisible({ timeout: 20_000 })
+		await expect(
+			page.getByText(/^(Suggested pairs|Voorgestelde paren)$/i).first(),
+		).toBeVisible({ timeout: 20_000 })
 		if (view.suggestions.length > 0) {
-			await expect(page.getByText(view.suggestions[0].reference).first()).toBeVisible({ timeout: 20_000 })
+			await expect(
+				page.getByText(view.suggestions[0].reference).first(),
+			).toBeVisible({ timeout: 20_000 })
 		}
 
 		const again = (await overview(request, id))!
-		expect(again.uncleared.map((line) => line.id).sort(), 'opening the suggestions cleared nothing')
-			.toEqual(view.uncleared.map((line) => line.id).sort())
+		expect(
+			again.uncleared.map((line) => line.id).sort(),
+			'opening the suggestions cleared nothing',
+		).toEqual(view.uncleared.map((line) => line.id).sort())
 	})
 })

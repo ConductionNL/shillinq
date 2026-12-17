@@ -319,8 +319,40 @@
     [
         "registerEventListener",
         [
+            "'OCA\\\\OpenRegister\\\\Event\\\\TaskSequenceCompletedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalChainActivityListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\TaskSequenceRejectedEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\ApprovalChainActivityListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
             "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
             "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceNumberLockListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectCreatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceSourceReferenceListener'",
+            "0"
+        ]
+    ],
+    [
+        "registerEventListener",
+        [
+            "'OCA\\\\OpenRegister\\\\Event\\\\ObjectUpdatingEvent'",
+            "'OCA\\\\Shillinq\\\\Listener\\\\InvoiceSourceReferenceListener'",
             "0"
         ]
     ],
@@ -3945,6 +3977,22 @@
         "registerService",
         [
             "'OCA\\\\Shillinq\\\\Service\\\\OssPaymentReconciliation::canMarkPaid'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canEnableVoluntary'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
+            "'OCA\\\\Shillinq\\\\Guard\\\\OssThresholdGuard::canDeregister'",
             "Closure",
             "true"
         ]

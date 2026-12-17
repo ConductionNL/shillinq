@@ -16,9 +16,19 @@ import RelationLinkDialog from '../../src/modals/RelationLinkDialog.vue'
 
 vi.mock('@nextcloud/axios', () => ({ default: { get: vi.fn() } }))
 vi.mock('@nextcloud/event-bus', () => ({ emit: vi.fn() }))
-vi.mock('@conduction/nextcloud-vue', async () => ({ CnDialog: (await import('@nextcloud/vue')).CnDialog }))
-vi.mock('@nextcloud/vue', () => ({ NcButton: {}, CnDialog: {}, NcNoteCard: {}, NcSelect: {} }))
-vi.mock('@nextcloud/router', () => ({ generateUrl: (url, params = {}) => '/index.php' + url.replace('{customerId}', params.customerId) }))
+vi.mock('@conduction/nextcloud-vue', async () => ({
+	CnDialog: (await import('@nextcloud/vue')).CnDialog,
+}))
+vi.mock('@nextcloud/vue', () => ({
+	NcButton: {},
+	CnDialog: {},
+	NcNoteCard: {},
+	NcSelect: {},
+}))
+vi.mock('@nextcloud/router', () => ({
+	generateUrl: (url, params = {}) =>
+		'/index.php' + url.replace('{customerId}', params.customerId),
+}))
 
 /**
  * A fake dialog for customer `c-1` with its methods bound.
@@ -50,11 +60,24 @@ describe('RelationLinkDialog load', () => {
 		axios.get.mockReset()
 	})
 
-	it('shows the link, this customer\'s suggestions and the payee options', async () => {
+	it("shows the link, this customer's suggestions and the payee options", async () => {
 		answer({
-			'both-sides': { link: { matchedOn: 'kvk', confirmedBy: 'anna' }, payee: { id: 'p-1', name: 'Zuid B.V.' } },
-			suggestions: { suggestions: [{ customerId: 'c-1', payeeId: 'p-2' }, { customerId: 'c-9', payeeId: 'p-3' }] },
-			Payee: { results: [{ id: 'p-1', name: 'Zuid B.V.' }, { '@self': { id: 'p-4' }, tradingName: 'Oost' }] },
+			'both-sides': {
+				link: { matchedOn: 'kvk', confirmedBy: 'anna' },
+				payee: { id: 'p-1', name: 'Zuid B.V.' },
+			},
+			suggestions: {
+				suggestions: [
+					{ customerId: 'c-1', payeeId: 'p-2' },
+					{ customerId: 'c-9', payeeId: 'p-3' },
+				],
+			},
+			Payee: {
+				results: [
+					{ id: 'p-1', name: 'Zuid B.V.' },
+					{ '@self': { id: 'p-4' }, tradingName: 'Oost' },
+				],
+			},
 		})
 		const vm = dialog()
 
@@ -69,13 +92,20 @@ describe('RelationLinkDialog load', () => {
 		expect([vm.linked, vm.suggestions, vm.payees, vm.error]).toEqual([
 			{ payeeName: 'Zuid B.V.', matchedOn: 'kvk', confirmedBy: 'anna' },
 			[{ customerId: 'c-1', payeeId: 'p-2' }],
-			[{ id: 'p-1', name: 'Zuid B.V.' }, { id: 'p-4', name: 'Oost' }],
+			[
+				{ id: 'p-1', name: 'Zuid B.V.' },
+				{ id: 'p-4', name: 'Oost' },
+			],
 			'',
 		])
 	})
 
 	it('has no link without a linked payee, and tolerates empty answers', async () => {
-		answer({ 'both-sides': { link: { matchedOn: 'kvk' }, payee: { name: 'X' } }, suggestions: null, Payee: {} })
+		answer({
+			'both-sides': { link: { matchedOn: 'kvk' }, payee: { name: 'X' } },
+			suggestions: null,
+			Payee: {},
+		})
 		const vm = dialog()
 
 		await vm.load()

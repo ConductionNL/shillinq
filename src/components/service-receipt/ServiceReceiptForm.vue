@@ -18,13 +18,19 @@
 		<p v-if="loading">
 			{{ t('shillinq', 'Loading…') }}
 		</p>
-		<p v-else-if="error" class="service-receipt-form__error" data-testid="service-receipt-form-error">
+		<p
+			v-else-if="error"
+			class="service-receipt-form__error"
+			data-testid="service-receipt-form-error">
 			{{ error }}
 		</p>
 
 		<form v-if="!loading && purchaseOrder" @submit.prevent="submit">
-			<p class="service-receipt-form__order" data-testid="service-receipt-form-order">
-				{{ t('shillinq', 'Purchase order') }}: {{ purchaseOrder.poNumber || purchaseOrder.id }}
+			<p
+				class="service-receipt-form__order"
+				data-testid="service-receipt-form-order">
+				{{ t('shillinq', 'Purchase order') }}:
+				{{ purchaseOrder.poNumber || purchaseOrder.id }}
 			</p>
 
 			<div class="service-receipt-form__period">
@@ -40,7 +46,9 @@
 					data-testid="service-receipt-form-period-end" />
 			</div>
 
-			<p v-if="entries.length === 0" data-testid="service-receipt-form-no-lines">
+			<p
+				v-if="entries.length === 0"
+				data-testid="service-receipt-form-no-lines">
 				{{ t('shillinq', 'This purchase order has no service lines.') }}
 			</p>
 
@@ -50,7 +58,8 @@
 				class="service-receipt-form__line"
 				:data-testid="`service-receipt-form-line-${entry.poLineId}`">
 				<legend>
-					{{ entry.description }} ({{ entry.quantityOrdered }} {{ entry.unitOfMeasure }})
+					{{ entry.description }} ({{ entry.quantityOrdered }}
+					{{ entry.unitOfMeasure }})
 				</legend>
 				<NcSelect
 					v-model="entry.mode"
@@ -65,16 +74,18 @@
 					:label="modeLabel(entry.mode)" />
 			</fieldset>
 
-			<NcTextField
-				v-model="notes"
-				:label="t('shillinq', 'Notes')" />
+			<NcTextField v-model="notes" :label="t('shillinq', 'Notes')" />
 
 			<NcButton
 				type="submit"
 				variant="primary"
 				:disabled="submitting || payloads.length === 0"
 				data-testid="service-receipt-form-submit">
-				{{ submitting ? t('shillinq', 'Confirming…') : t('shillinq', 'Confirm service') }}
+				{{
+					submitting
+						? t('shillinq', 'Confirming…')
+						: t('shillinq', 'Confirm service')
+				}}
 			</NcButton>
 		</form>
 	</div>
@@ -116,9 +127,18 @@ export default {
 		 */
 		modeOptions() {
 			return [
-				{ value: 'quantityConfirmed', label: this.t('shillinq', 'Quantity') },
-				{ value: 'percentageComplete', label: this.t('shillinq', 'Percentage complete') },
-				{ value: 'amountConfirmedCents', label: this.t('shillinq', 'Amount') },
+				{
+					value: 'quantityConfirmed',
+					label: this.t('shillinq', 'Quantity'),
+				},
+				{
+					value: 'percentageComplete',
+					label: this.t('shillinq', 'Percentage complete'),
+				},
+				{
+					value: 'amountConfirmedCents',
+					label: this.t('shillinq', 'Amount'),
+				},
 			]
 		},
 
@@ -129,9 +149,14 @@ export default {
 		 * @spec openspec/changes/archive/2026-11-24-purchasing-order-dispatch-and-receipt/tasks.md#task-4.2
 		 */
 		payloads() {
-			const period = { periodStart: this.periodStart, periodEnd: this.periodEnd }
+			const period = {
+				periodStart: this.periodStart,
+				periodEnd: this.periodEnd,
+			}
 			return this.entries
-				.map((entry) => linePayload(entry, period, this.purchaseOrder?.administrationId))
+				.map((entry) =>
+					linePayload(entry, period, this.purchaseOrder?.administrationId),
+				)
 				.filter((payload) => payload !== null)
 		},
 	},
@@ -154,13 +179,19 @@ export default {
 				if (!poId) {
 					throw new Error('no order')
 				}
-				const order = await axios.get(generateUrl(`${OBJECTS}/PurchaseOrder/${poId}`))
+				const order = await axios.get(
+					generateUrl(`${OBJECTS}/PurchaseOrder/${poId}`),
+				)
 				this.purchaseOrder = order.data || null
-				const lines = await axios.get(generateUrl(`${OBJECTS}/PurchaseOrderLine`), { params: { filter: { poId } } })
+				const lines = await axios.get(
+					generateUrl(`${OBJECTS}/PurchaseOrderLine`),
+					{ params: { filter: { poId } } },
+				)
 				const rows = lines.data?.results || lines.data || []
 				this.entries = rows.filter(isServiceLine).map((line) => ({
 					poLineId: line.id,
-					description: line.description || line.productOrServiceCode || line.id,
+					description:
+						line.description || line.productOrServiceCode || line.id,
 					quantityOrdered: line.quantityOrdered,
 					unitOfMeasure: line.unitOfMeasure,
 					mode: 'quantityConfirmed',
@@ -184,7 +215,11 @@ export default {
 		modeLabel(mode) {
 			const labels = {
 				quantityConfirmed: this.t('shillinq', 'Quantity delivered'),
-				percentageComplete: this.t('shillinq', 'Percentage complete (0–100)'),
+				percentageComplete: this.t(
+					'shillinq',
+					'Percentage complete (0–100)',
+				),
+
 				amountConfirmedCents: this.t('shillinq', 'Amount delivered (EUR)'),
 			}
 			return labels[mode] || ''
@@ -212,14 +247,27 @@ export default {
 					costCenter: this.purchaseOrder.costCenter || '',
 					projectCode: this.purchaseOrder.projectCode || '',
 				})
-				const receiptId = createdRecordId(created.data || {}, 'receiptNumber')
+				const receiptId = createdRecordId(
+					created.data || {},
+					'receiptNumber',
+				)
 				for (const payload of this.payloads) {
-					await axios.post(generateUrl(`${RECEIPTS}/${receiptId}/lines`), payload)
+					await axios.post(
+						generateUrl(`${RECEIPTS}/${receiptId}/lines`),
+						payload,
+					)
 				}
-				await axios.post(generateUrl(`${RECEIPTS}/${receiptId}/confirm`), { administrationId })
-				this.$router.push({ name: 'ServiceReceiptDetail', params: { id: receiptId } })
+				await axios.post(generateUrl(`${RECEIPTS}/${receiptId}/confirm`), {
+					administrationId,
+				})
+				this.$router.push({
+					name: 'ServiceReceiptDetail',
+					params: { id: receiptId },
+				})
 			} catch (e) {
-				this.error = e?.response?.data?.error || this.t('shillinq', 'Could not confirm the service receipt.')
+				this.error =
+					e?.response?.data?.error
+					|| this.t('shillinq', 'Could not confirm the service receipt.')
 			} finally {
 				this.submitting = false
 			}

@@ -33,6 +33,7 @@ import AlertOctagonOutline from 'vue-material-design-icons/AlertOctagonOutline.v
 import AlertOutline from 'vue-material-design-icons/AlertOutline.vue'
 import ArchiveArrowDownOutline from 'vue-material-design-icons/ArchiveArrowDownOutline.vue'
 import ArchiveArrowUpOutline from 'vue-material-design-icons/ArchiveArrowUpOutline.vue'
+import ArchiveClockOutline from 'vue-material-design-icons/ArchiveClockOutline.vue'
 import ArrowDecisionOutline from 'vue-material-design-icons/ArrowDecisionOutline.vue'
 import ArrowDownBoldOutline from 'vue-material-design-icons/ArrowDownBoldOutline.vue'
 import ArrowLeft from 'vue-material-design-icons/ArrowLeft.vue'
@@ -373,6 +374,7 @@ export default {
 	AlertOutline,
 	ArchiveArrowDownOutline,
 	ArchiveArrowUpOutline,
+	ArchiveClockOutline,
 	ArrowDecisionOutline,
 	ArrowDownBoldOutline,
 	ArrowLeft,
