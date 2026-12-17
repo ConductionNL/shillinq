@@ -28,6 +28,8 @@ namespace OCA\Shillinq\Service;
 
 /**
  * Collects the period facts of a vendor scorecard run.
+ *
+ * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
  */
 class VendorPeriodFacts {
 	/**
@@ -87,7 +89,7 @@ class VendorPeriodFacts {
 	 *
 	 * @return void
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function collect(VendorScorecardRun $run): void {
 		$run->poIds = $this->supplierPurchaseOrdersById(run: $run);
@@ -264,7 +266,7 @@ class VendorPeriodFacts {
 	 *
 	 * @return string Date in YYYY-MM-DD or the trimmed input when shorter.
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function dateOnly(string $iso): string {
 		$trimmed = trim($iso);
@@ -285,7 +287,7 @@ class VendorPeriodFacts {
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function filterByDate(array $rows, string $field, string $from, string $to): array {
 		$result = [];
@@ -310,7 +312,7 @@ class VendorPeriodFacts {
 	 *
 	 * @return string
 	 *
-	 * @spec openspec/changes/bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
+	 * @spec openspec/changes/archive/2026-06-14-bookkeeping-purchase-order-3way-10-vendor-performance/tasks.md
 	 */
 	public function idOf(array $row): string {
 		$id = (string)($row['id'] ?? ($row['@self']['id'] ?? ''));
