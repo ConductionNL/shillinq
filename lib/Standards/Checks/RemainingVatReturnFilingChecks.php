@@ -38,9 +38,9 @@ class RemainingVatReturnFilingChecks implements CheckProvider {
 	use ReadsVatFields;
 
 	/**
-	 * The VatReturnFiling predicates, keyed by rule id, in registry order.
+	 * The VatReturnFiling predicates, keyed by object type then rule id, in registry order.
 	 *
-	 * @return array<string, callable>
+	 * @return array<string, array<string, callable>>
 	 */
 	public static function checks(): array {
 		return [
