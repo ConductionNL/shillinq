@@ -71,7 +71,9 @@
         reads the taxonomy fields it needs from the record it is given: final,
         NO constructor, NO properties, NO collaborators, as (i).
         (i2) Standards\Checks\VatInvoiceReadings holds the VAT readers moved out of
-        VatChecks: final, NO constructor, NO properties, NO collaborators, as (i).
+        VatChecks, and VatLedgerLawReadings and BbvDocumentReadings those moved out of
+        VatBbvLedgerTailChecks: each final, NO constructor, NO properties, NO
+        collaborators, as (i).
         (k) Standards\Checks\VatReturnChecks is a rule registry of category (b)
         and holds pure functions of their arguments: it declares NO constructor,
         NO properties and NO collaborators. If an edit gives it state or an
@@ -145,6 +147,8 @@
                 OCA\Shillinq\Util\LinkedObjectReferences,
                 OCA\Shillinq\Standards\Checks\CheckFields,
                 OCA\Shillinq\Standards\Checks\VatInvoiceReadings,
+                OCA\Shillinq\Standards\Checks\VatLedgerLawReadings,
+                OCA\Shillinq\Standards\Checks\BbvDocumentReadings,
                 OCA\Shillinq\Standards\Checks\GlTransactionLines,
                 OCA\Shillinq\Standards\Checks\InvoiceParts,
                 OCA\Shillinq\Service\BudgetMonthFields,

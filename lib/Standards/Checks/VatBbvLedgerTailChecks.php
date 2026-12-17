@@ -91,7 +91,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		'entityType' => 'municipality',
 		'fiscalYear' => 2026,
 		'currency' => 'EUR',
-		'paragraphs' => self::BBV_PARAGRAPHS,
+		'paragraphs' => BbvDocumentReadings::BBV_PARAGRAPHS,
 		'taskFields' => [
 			['code' => '0.1', 'name' => 'Bestuur', 'estimatedRevenue' => 120000.00, 'estimatedExpense' => 480000.00],
 			['code' => '2.1', 'name' => 'Verkeer en vervoer', 'estimatedRevenue' => 50000.00, 'estimatedExpense' => 900000.00],
@@ -183,60 +183,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 		],
 	];
 
-	/**
-	 * The seven mandatory BBV paragraphs (art. 9 BBV): local levies, resilience
-	 * capacity (weerstandsvermogen), maintenance of capital goods (onderhoud
-	 * kapitaalgoederen), financing, operational management (bedrijfsvoering),
-	 * related parties (verbonden partijen) and land policy (grondbeleid).
-	 *
-	 * @var array<int, string>
-	 */
-	private const BBV_PARAGRAPHS = [
-		'lokaleheffingen',
-		'weerstandsvermogen',
-		'onderhoudkapitaalgoederen',
-		'financiering',
-		'bedrijfsvoering',
-		'verbondenpartijen',
-		'grondbeleid',
-	];
 
-	/**
-	 * EU VAT identifier country prefixes (incl. Greece's 'EL' and 'XI').
-	 *
-	 * @var array<int, string>
-	 */
-	private const VAT_PREFIXES = [
-		'AT',
-		'BE',
-		'BG',
-		'CY',
-		'CZ',
-		'DE',
-		'DK',
-		'EE',
-		'EL',
-		'ES',
-		'FI',
-		'FR',
-		'GR',
-		'HR',
-		'HU',
-		'IE',
-		'IT',
-		'LT',
-		'LU',
-		'LV',
-		'MT',
-		'NL',
-		'PL',
-		'PT',
-		'RO',
-		'SE',
-		'SI',
-		'SK',
-		'XI',
-	];
 
 	/**
 	 * Per-object-type, per-rule predicates for the VAT / BBV / ledger tail.
@@ -351,8 +298,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt141TriangulationSimplification(array $o): bool {
-		return (self::truthy($o, 'triangulation') === false
-			|| self::triangulationConditionsWith($o));
+		return (VatLedgerLawReadings::truthy($o, 'triangulation') === false
+			|| VatLedgerLawReadings::triangulationConditionsWith($o));
 
 	}//end vatdirArt141TriangulationSimplification()
 
@@ -366,8 +313,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt197ReverseChargeTriangulation(array $o): bool {
-		return (self::truthy($o, 'triangulation') === false
-			|| (self::triangulationConditionsWith($o) && self::hasReverseChargeMention($o)));
+		return (VatLedgerLawReadings::truthy($o, 'triangulation') === false
+			|| (VatLedgerLawReadings::triangulationConditionsWith($o) && VatLedgerLawReadings::hasReverseChargeMention($o)));
 
 	}//end vatdirArt197ReverseChargeTriangulation()
 
@@ -382,8 +329,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt282SmesExemption(array $o): bool {
-		return (self::truthy($o, 'smeExemptionApplied') === false
-			|| self::smeExemptionConsistent($o));
+		return (VatLedgerLawReadings::truthy($o, 'smeExemptionApplied') === false
+			|| VatLedgerLawReadings::smeExemptionConsistent($o));
 
 	}//end vatdirArt282SmesExemption()
 
@@ -398,8 +345,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt173ProRataDeduction(array $o): bool {
-		return (self::truthy($o, 'mixedUse') === false
-			|| self::proRataConsistent($o));
+		return (VatLedgerLawReadings::truthy($o, 'mixedUse') === false
+			|| VatLedgerLawReadings::proRataConsistent($o));
 
 	}//end vatdirArt173ProRataDeduction()
 
@@ -414,8 +361,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function vatdirArt184AdjustmentDeductions(array $o): bool {
-		return (self::truthy($o, 'deductionAdjusted') === false
-			|| self::adjustmentConsistent($o));
+		return (VatLedgerLawReadings::truthy($o, 'deductionAdjusted') === false
+			|| VatLedgerLawReadings::adjustmentConsistent($o));
 
 	}//end vatdirArt184AdjustmentDeductions()
 
@@ -430,8 +377,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function frFecFormat(array $o): bool {
-		return (self::hasFecExport($o) === false
-			|| self::fecExportFormatOk($o));
+		return (VatLedgerLawReadings::hasFecExport($o) === false
+			|| VatLedgerLawReadings::fecExportFormatOk($o));
 
 	}//end frFecFormat()
 
@@ -446,8 +393,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function frNf525SecuredArchive(array $o): bool {
-		return (self::hasNf525Closing($o) === false
-			|| self::nf525ClosingOk($o));
+		return (VatLedgerLawReadings::hasNf525Closing($o) === false
+			|| VatLedgerLawReadings::nf525ClosingOk($o));
 
 	}//end frNf525SecuredArchive()
 
@@ -462,8 +409,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ptCertifiedInvoicingSoftware(array $o): bool {
-		return (self::hasPtChain($o) === false
-			|| self::ptChainOk($o));
+		return (VatLedgerLawReadings::hasPtChain($o) === false
+			|| VatLedgerLawReadings::ptChainOk($o));
 
 	}//end ptCertifiedInvoicingSoftware()
 
@@ -477,9 +424,9 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvArt7BegrotingStructure(array $o): bool {
-		return self::isBudgetDoc($o) === false
-			|| (self::hasPart($o, 'beleidsbegroting')
-			&& self::hasPart($o, 'financielebegroting'));
+		return BbvDocumentReadings::isBudgetDoc($o) === false
+			|| (BbvDocumentReadings::hasPart($o, 'beleidsbegroting')
+			&& BbvDocumentReadings::hasPart($o, 'financielebegroting'));
 
 	}//end bbvArt7BegrotingStructure()
 
@@ -493,8 +440,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvArt8Programmaplan(array $o): bool {
-		return self::isBudgetDoc($o) === false
-			|| self::programmaplanComplete($o);
+		return BbvDocumentReadings::isBudgetDoc($o) === false
+			|| BbvDocumentReadings::programmaplanComplete($o);
 
 	}//end bbvArt8Programmaplan()
 
@@ -509,7 +456,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvArt9MandatoryParagraphs(array $o): bool {
-		return self::allParagraphsPresent($o);
+		return BbvDocumentReadings::allParagraphsPresent($o);
 
 	}//end bbvArt9MandatoryParagraphs()
 
@@ -523,8 +470,8 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvArt24Jaarstukken(array $o): bool {
-		return self::isAccountsDoc($o) === false
-			|| self::jaarstukkenComplete($o);
+		return BbvDocumentReadings::isAccountsDoc($o) === false
+			|| BbvDocumentReadings::jaarstukkenComplete($o);
 
 	}//end bbvArt24Jaarstukken()
 
@@ -538,7 +485,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvArt59Activeren(array $o): bool {
-		return self::fixedAssetsActivated($o);
+		return BbvDocumentReadings::fixedAssetsActivated($o);
 
 	}//end bbvArt59Activeren()
 
@@ -552,7 +499,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvArt62Verkrijgingsprijs(array $o): bool {
-		return self::fixedAssetsValuedAtCost($o);
+		return BbvDocumentReadings::fixedAssetsValuedAtCost($o);
 
 	}//end bbvArt62Verkrijgingsprijs()
 
@@ -567,7 +514,7 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function bbvTaakveldenOverview(array $o): bool {
-		return self::taskFieldsComplete($o);
+		return BbvDocumentReadings::taskFieldsComplete($o);
 
 	}//end bbvTaakveldenOverview()
 
@@ -603,570 +550,4 @@ final class VatBbvLedgerTailChecks implements CheckProvider, SeedsObjects {
 	}//end seedObjects()
 
 	// ===================== VAT-tail helpers =====================
-
-	/**
-	 * The art.-141 triangulation conditions are met: the three parties (seller,
-	 * intermediary, final customer) are in three DIFFERENT Member States, the goods
-	 * are delivered directly to the final customer, and the final customer's VAT id
-	 * (the reverse-charge debtor) is well-formed.
-	 *
-	 * @param array<string, mixed> $o The invoice.
-	 *
-	 * @return bool
-	 */
-	private static function triangulationConditionsWith(array $o): bool {
-		$a = self::country((string)($o['sellerCountryCode'] ?? ''));
-		$b = self::country((string)($o['intermediaryCountryCode'] ?? ''));
-		$c = self::country((string)($o['finalCustomerCountryCode'] ?? ''));
-		if ($a === '' || $b === '' || $c === '') {
-			return false;
-		}
-
-		if ($a === $b || $a === $c || $b === $c) {
-			return false;
-		}
-
-		return self::truthy($o, 'directDelivery') === true
-			&& self::vatIdShapeOk((string)($o['finalCustomerVatId'] ?? ''));
-
-	}//end triangulationConditionsMet()
-
-	/**
-	 * The invoice carries a reverse-charge mention (art. 226(11a) / 197): a
-	 * boolean flag, OR free-text that mentions reverse charge / btw verlegd.
-	 *
-	 * @param array<string, mixed> $o The invoice.
-	 *
-	 * @return bool
-	 */
-	private static function hasReverseChargeMention(array $o): bool {
-		if (self::truthy($o, 'reverseChargeMention') === true) {
-			return true;
-		}
-
-		$note = strtolower((string)($o['invoiceNote'] ?? ''));
-		return strpos($note, 'reverse charge') !== false
-			|| strpos($note, 'btw verlegd') !== false
-			|| strpos($note, 'verlegd') !== false;
-
-	}//end hasReverseChargeMention()
-
-	/**
-	 * The SME exemption is internally consistent: a stated annual turnover below the
-	 * stated national threshold, and — where the cross-border Union SME scheme is
-	 * used — a stated Union-wide turnover at most EUR 100 000.
-	 *
-	 * @param array<string, mixed> $o The invoice.
-	 *
-	 * @return bool
-	 */
-	private static function smeExemptionConsistent(array $o): bool {
-		if (self::numericPresent($o, 'annualTurnover') === false
-			|| self::numericPresent($o, 'smeThreshold') === false
-		) {
-			return false;
-		}
-
-		if ((float)$o['annualTurnover'] > (float)$o['smeThreshold']) {
-			return false;
-		}
-
-		if (self::truthy($o, 'crossBorderSme') === true) {
-			return self::numericPresent($o, 'unionTurnover') === true
-				&& (float)$o['unionTurnover'] <= 100000.0;
-		}
-
-		return true;
-	}//end smeExemptionConsistent()
-
-	/**
-	 * The pro-rata deduction is internally consistent: a deductible proportion in
-	 * [0,100] is recorded and the deductible VAT equals the input (tax) amount times
-	 * that proportion (to the cent).
-	 *
-	 * @param array<string, mixed> $o The purchase transaction.
-	 *
-	 * @return bool
-	 */
-	private static function proRataConsistent(array $o): bool {
-		if (self::numericPresent($o, 'proRataPercent') === false
-			|| self::numericPresent($o, 'taxAmount') === false
-			|| self::numericPresent($o, 'deductibleVatAmount') === false
-		) {
-			return false;
-		}
-
-		$pct = (float)$o['proRataPercent'];
-		if ($pct < 0.0 || $pct > 100.0) {
-			return false;
-		}
-
-		$expected = ((float)$o['taxAmount']) * $pct / 100.0;
-		return self::centsEqual($expected, (float)$o['deductibleVatAmount']);
-	}//end proRataConsistent()
-
-	/**
-	 * The deduction adjustment is internally consistent: an adjustment amount is
-	 * recorded as a number, and — for capital goods — a positive whole-year revision
-	 * period is recorded (NL: 5y movables, 10y immovable property).
-	 *
-	 * @param array<string, mixed> $o The purchase transaction.
-	 *
-	 * @return bool
-	 */
-	private static function adjustmentConsistent(array $o): bool {
-		if (self::numericPresent($o, 'adjustmentAmount') === false) {
-			return false;
-		}
-
-		if (self::truthy($o, 'capitalGood') === true) {
-			return self::numericPresent($o, 'adjustmentPeriodYears') === true
-				&& (float)$o['adjustmentPeriodYears'] > 0.0;
-		}
-
-		return true;
-	}//end adjustmentConsistent()
-
-	// ===================== ledger-tail helpers =====================
-
-	/**
-	 * A FR FEC export descriptor is attached.
-	 *
-	 * @param array<string, mixed> $o The GL transaction.
-	 *
-	 * @return bool
-	 */
-	private static function hasFecExport(array $o): bool {
-		return is_array(($o['fecExport'] ?? null)) === true;
-	}//end hasFecExport()
-
-	/**
-	 * The FEC export descriptor is well-formed: a flat text or XML file type, a tab
-	 * or pipe delimiter, a non-empty encoding, and a file name matching
-	 * SIREN(9 digits) + 'FEC' + closing date (YYYYMMDD) with the file extension.
-	 *
-	 * @param array<string, mixed> $o The GL transaction.
-	 *
-	 * @return bool
-	 */
-	private static function fecExportFormatOk(array $o): bool {
-		$fec = ($o['fecExport'] ?? []);
-		if (is_array($fec) === false) {
-			return false;
-		}
-
-		$fileType = strtolower(trim((string)($fec['fileType'] ?? '')));
-		$delimiter = strtolower(trim((string)($fec['delimiter'] ?? '')));
-		$encoding = trim((string)($fec['encoding'] ?? ''));
-		$fileName = trim((string)($fec['fileName'] ?? ''));
-
-		if (in_array($fileType, ['text', 'txt', 'xml'], true) === false) {
-			return false;
-		}
-
-		if (in_array($delimiter, ['tab', 'pipe'], true) === false) {
-			return false;
-		}
-
-		if ($encoding === '') {
-			return false;
-		}
-
-		// SIREN (9 digits) + 'FEC' + YYYYMMDD + extension.
-		return preg_match('/^[0-9]{9}FEC[0-9]{8}\.(txt|xml)$/i', $fileName) === 1;
-	}//end fecExportFormatOk()
-
-	/**
-	 * A NF525 periodic-closing record is attached.
-	 *
-	 * @param array<string, mixed> $o The GL transaction.
-	 *
-	 * @return bool
-	 */
-	private static function hasNf525Closing(array $o): bool {
-		return is_array(($o['nf525Closing'] ?? null)) === true;
-	}//end hasNf525Closing()
-
-	/**
-	 * The NF525 closing record is well-formed: a recognised closing period (daily /
-	 * monthly / annual), a numeric perpetual running total (grand total perpétuel),
-	 * a positive gapless sequence number and a non-empty integrity signature.
-	 *
-	 * @param array<string, mixed> $o The GL transaction.
-	 *
-	 * @return bool
-	 */
-	private static function nf525ClosingOk(array $o): bool {
-		$rec = ($o['nf525Closing'] ?? []);
-		if (is_array($rec) === false) {
-			return false;
-		}
-
-		$period = strtolower(trim((string)($rec['period'] ?? '')));
-		if (in_array($period, ['daily', 'monthly', 'annual'], true) === false) {
-			return false;
-		}
-
-		if (is_numeric($rec['perpetualTotal'] ?? null) === false) {
-			return false;
-		}
-
-		$seq = ($rec['sequenceNumber'] ?? null);
-		if (is_numeric($seq) === false || (float)$seq <= 0.0) {
-			return false;
-		}
-
-		return trim((string)($rec['signature'] ?? '')) !== '';
-	}//end nf525ClosingOk()
-
-	/**
-	 * A PT certified-invoicing chain link is attached.
-	 *
-	 * @param array<string, mixed> $o The GL transaction.
-	 *
-	 * @return bool
-	 */
-	private static function hasPtChain(array $o): bool {
-		return is_array(($o['ptChain'] ?? null)) === true;
-	}//end hasPtChain()
-
-	/**
-	 * The PT chain link is well-formed: a non-empty ATCUD, a document hash and the
-	 * previous document's hash, so the document forms an unbroken, tamper-evident
-	 * chain.
-	 *
-	 * @param array<string, mixed> $o The GL transaction.
-	 *
-	 * @return bool
-	 */
-	private static function ptChainOk(array $o): bool {
-		$chain = ($o['ptChain'] ?? []);
-		if (is_array($chain) === false) {
-			return false;
-		}
-
-		return trim((string)($chain['atcud'] ?? '')) !== ''
-			&& trim((string)($chain['hash'] ?? '')) !== ''
-			&& trim((string)($chain['previousHash'] ?? '')) !== '';
-
-	}//end ptChainOk()
-
-	// ===================== BBV helpers =====================
-
-	/**
-	 * The statement plays the budget (begroting) document role.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function isBudgetDoc(array $o): bool {
-		return strtolower(trim((string)($o['documentType'] ?? ''))) === 'begroting';
-	}//end isBudgetDoc()
-
-	/**
-	 * The statement plays the annual-accounts (jaarstukken) document role.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function isAccountsDoc(array $o): bool {
-		return strtolower(trim((string)($o['documentType'] ?? ''))) === 'jaarstukken';
-	}//end isAccountsDoc()
-
-	/**
-	 * The statement's `parts` list contains the normalised part code $code.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 * @param string $code The part code (normalised, lowercase).
-	 *
-	 * @return bool
-	 */
-	private static function hasPart(array $o, string $code): bool {
-		$parts = ($o['parts'] ?? null);
-		if (is_array($parts) === false) {
-			return false;
-		}
-
-		foreach ($parts as $p) {
-			if (self::normalise((string)$p) === self::normalise($code)) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end hasPart()
-
-	/**
-	 * The programmaplan is complete (art. 8): a non-empty list of programmes plus a
-	 * numeric algemene dekkingsmiddelen, overhead, VPB charge and onvoorzien amount.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function programmaplanComplete(array $o): bool {
-		$plan = ($o['programmePlan'] ?? null);
-		if (is_array($plan) === false) {
-			return false;
-		}
-
-		$programmes = ($plan['programmes'] ?? null);
-		if (is_array($programmes) === false || $programmes === []) {
-			return false;
-		}
-
-		foreach (['generalFundingSources', 'overhead', 'vpbCharge', 'unforeseen'] as $key) {
-			if (is_numeric($plan[$key] ?? null) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end programmaplanComplete()
-
-	/**
-	 * All seven mandatory BBV paragraphs (art. 9) are present in the statement's
-	 * `paragraphs` list (matched after normalisation).
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function allParagraphsPresent(array $o): bool {
-		$given = ($o['paragraphs'] ?? null);
-		if (is_array($given) === false) {
-			return false;
-		}
-
-		$have = [];
-		foreach ($given as $p) {
-			$have[self::normalise((string)$p)] = true;
-		}
-
-		foreach (self::BBV_PARAGRAPHS as $required) {
-			if (isset($have[$required]) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allParagraphsPresent()
-
-	/**
-	 * The jaarstukken are complete (art. 24): the jaarverslag part is present AND the
-	 * jaarrekening declares its four components (overzicht baten/lasten, balans,
-	 * rechtmatigheidsverantwoording, accountantsverklaring).
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function jaarstukkenComplete(array $o): bool {
-		if (self::hasPart($o, 'jaarverslag') === false || self::hasPart($o, 'annualAccounts') === false) {
-			return false;
-		}
-
-		$jr = ($o['annualAccounts'] ?? null);
-		if (is_array($jr) === false) {
-			return false;
-		}
-
-		foreach (['overviewRevenueExpenses', 'balance', 'lawfulnessAccountability', 'auditorsStatement'] as $key) {
-			if (self::truthyValue($jr[$key] ?? null) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end jaarstukkenComplete()
-
-	/**
-	 * Every declared fixed asset that meets the activation criteria is capitalised
-	 * (art. 59): each entry in `fixedAssets` carries an explicit capitalised flag set
-	 * true. Requires at least one declared fixed asset.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function fixedAssetsActivated(array $o): bool {
-		$assets = ($o['fixedAssets'] ?? null);
-		if (is_array($assets) === false || $assets === []) {
-			return false;
-		}
-
-		foreach ($assets as $a) {
-			if (is_array($a) === false || self::truthyValue($a['capitalised'] ?? null) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end fixedAssetsActivated()
-
-	/**
-	 * Every declared fixed asset is valued at acquisition/production cost (art. 62):
-	 * each entry records a non-negative numeric acquisition cost and a valuation
-	 * basis of acquisition or production cost. Requires at least one fixed asset.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function fixedAssetsValuedAtCost(array $o): bool {
-		$assets = ($o['fixedAssets'] ?? null);
-		if (is_array($assets) === false || $assets === []) {
-			return false;
-		}
-
-		foreach ($assets as $a) {
-			if (is_array($a) === false) {
-				return false;
-			}
-
-			if (is_numeric($a['acquisitionCost'] ?? null) === false || (float)$a['acquisitionCost'] < 0.0) {
-				return false;
-			}
-
-			$basis = self::normalise((string)($a['valuationBasis'] ?? ''));
-			if (in_array($basis, ['acquisitioncost', 'productioncost', 'verkrijgingsprijs', 'vervaardigingsprijs'], true) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end fixedAssetsValuedAtCost()
-
-	/**
-	 * The taakvelden overview is complete: a non-empty list of taakveld lines, each
-	 * carrying a non-empty code and numeric estimated revenue and expense.
-	 *
-	 * @param array<string, mixed> $o The statement.
-	 *
-	 * @return bool
-	 */
-	private static function taskFieldsComplete(array $o): bool {
-		$lines = ($o['taskFields'] ?? null);
-		if (is_array($lines) === false || $lines === []) {
-			return false;
-		}
-
-		foreach ($lines as $l) {
-			if (is_array($l) === false) {
-				return false;
-			}
-
-			if (trim((string)($l['code'] ?? '')) === '') {
-				return false;
-			}
-
-			if (is_numeric($l['estimatedRevenue'] ?? null) === false
-				|| is_numeric($l['estimatedExpense'] ?? null) === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end taakveldenComplete()
-
-	// ===================== generic helpers =====================
-
-	/**
-	 * A truthy boolean flag under $key (true / 'true' / 1 / '1' / 'yes').
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function truthy(array $o, string $key): bool {
-		return self::truthyValue($o[$key] ?? null);
-	}//end truthy()
-
-	/**
-	 * A value is truthy (true / 'true' / 1 / '1' / 'yes').
-	 *
-	 * @param mixed $v The value.
-	 *
-	 * @return bool
-	 */
-	private static function truthyValue($v): bool {
-		if (is_bool($v) === true) {
-			return $v;
-		}
-
-		return in_array(strtolower(trim((string)$v)), ['1', 'true', 'yes'], true);
-	}//end truthyValue()
-
-	/**
-	 * A numeric value is present under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function numericPresent(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true && is_numeric($o[$key]) === true;
-	}//end numericPresent()
-
-	/**
-	 * Two monetary values are equal at cent precision (< 0.5 cent apart).
-	 *
-	 * @param float $a First value.
-	 * @param float $b Second value.
-	 *
-	 * @return bool
-	 */
-	private static function centsEqual(float $a, float $b): bool {
-		return abs(round($a, 2) - round($b, 2)) < 0.005;
-	}//end centsEqual()
-
-	/**
-	 * Normalise a code/label to a comparable form: lowercase, alphanumerics only
-	 * (drops spaces, hyphens, accents-as-punctuation).
-	 *
-	 * @param string $value The raw value.
-	 *
-	 * @return string
-	 */
-	private static function normalise(string $value): string {
-		return strtolower(preg_replace('/[^A-Za-z0-9]/', '', $value) ?? '');
-	}//end normalise()
-
-	/**
-	 * Normalise an ISO 3166-1 alpha-2 country code (uppercase, first two letters).
-	 *
-	 * @param string $value The raw country value.
-	 *
-	 * @return string
-	 */
-	private static function country(string $value): string {
-		return strtoupper(substr(preg_replace('/[^A-Za-z]/', '', $value) ?? '', 0, 2));
-	}//end country()
-
-	/**
-	 * A VAT identifier is well-formed (VIES shape): an EU country prefix followed by
-	 * at least two alphanumeric characters of the national body.
-	 *
-	 * @param string $vatId The VAT identifier.
-	 *
-	 * @return bool
-	 */
-	private static function vatIdShapeOk(string $vatId): bool {
-		$clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $vatId) ?? '');
-		if (strlen($clean) < 4) {
-			return false;
-		}
-
-		if (in_array(substr($clean, 0, 2), self::VAT_PREFIXES, true) === false) {
-			return false;
-		}
-
-		$body = substr($clean, 2);
-		return strlen($body) >= 2 && ctype_alnum($body) === true;
-	}//end vatIdShapeOk()
 }//end class
