@@ -156,7 +156,7 @@ class FxRateImportJob extends TimedJob {
 		}
 
 		$register = $this->getRegisterSlug();
-		$counts = $this->importAll(objectService: $objectService, register: $register, asOf: $asOf);
+		$counts = $this->importAll(target: ['objectService' => $objectService, 'register' => $register], asOf: $asOf);
 
 		$this->logger->info(
 			sprintf(
@@ -172,18 +172,18 @@ class FxRateImportJob extends TimedJob {
 	/**
 	 * Import the rate of every configured pair.
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $register      Register slug.
-	 * @param string $asOf          ISO date.
+	 * @param array{objectService: object, register: string} $target OR ObjectService and register slug.
+	 * @param string $asOf   ISO date.
 	 *
 	 * @return array{imported:int,skipped:int,errors:int} The tallies.
 	 */
-	private function importAll(object $objectService, string $register, string $asOf): array {
+	private function importAll(array $target, string $asOf): array {
 		$pairs = $this->configuredPairs();
 
 		$counts = ['imported' => 0, 'skipped' => 0, 'errors' => 0];
 		foreach ($pairs as $pair) {
-			$counts[$this->importPair(objectService: $objectService, register: $register, pair: $pair, asOf: $asOf)]++;
+			$key = ['transactionCurrency' => $pair['transaction'], 'baseCurrency' => $pair['base'], 'asOf' => $asOf];
+			$counts[$this->importPair(target: $target, key: $key)]++;
 		}
 
 		return $counts;
@@ -228,18 +228,13 @@ class FxRateImportJob extends TimedJob {
 	/**
 	 * Fetch and upsert the rate of one configured pair.
 	 *
-	 * @param object               $objectService OR ObjectService.
-	 * @param string               $register      Register slug.
-	 * @param array<string,string> $pair          The pair: 'transaction' and 'base' currency.
-	 * @param string               $asOf          ISO date.
+	 * @param array{objectService: object, register: string} $target OR ObjectService and register slug.
+	 * @param array{transactionCurrency: string, baseCurrency: string, asOf: string} $key    The pair's quote and base currency, and the ISO date.
 	 *
 	 * @return string The tally it counts under: 'imported', 'skipped' or 'errors'.
 	 */
-	private function importPair(object $objectService, string $register, array $pair, string $asOf): string {
-		$tx = $pair['transaction'];
-		$base = $pair['base'];
-
-		$result = $this->fetchSpot(tx: $tx, base: $base, asOf: $asOf);
+	private function importPair(array $target, array $key): string {
+		$result = $this->fetchSpot(key: $key);
 		if ($result === null) {
 			return 'errors';
 		}
@@ -248,15 +243,7 @@ class FxRateImportJob extends TimedJob {
 			return 'skipped';
 		}
 
-		if ($this->upsertRate(
-			objectService: $objectService,
-			register: $register,
-			transactionCurrency: $tx,
-			baseCurrency: $base,
-			asOf: $asOf,
-			result: $result,
-		) === true
-		) {
+		if ($this->upsertRate(target: $target, fetched: $key + ['result' => $result]) === true) {
 			return 'imported';
 		}
 
@@ -266,13 +253,12 @@ class FxRateImportJob extends TimedJob {
 	/**
 	 * Fetch one spot rate, or null (logged) when the adapter throws.
 	 *
-	 * @param string $tx   Quote currency code.
-	 * @param string $base Base currency code.
-	 * @param string $asOf ISO date.
+	 * @param array{transactionCurrency: string, baseCurrency: string, asOf: string} $key Quote and base currency code, and the ISO date.
 	 *
 	 * @return TreasuryRateResult|null
 	 */
-	private function fetchSpot(string $tx, string $base, string $asOf): TreasuryRateResult|null {
+	private function fetchSpot(array $key): TreasuryRateResult|null {
+		['transactionCurrency' => $tx, 'baseCurrency' => $base, 'asOf' => $asOf] = $key;
 		try {
 			$result = $this->adapter->fetchFxSpot(baseCurrency: $base, quoteCurrency: $tx, asOf: $asOf);
 		} catch (\Throwable $e) {
@@ -319,23 +305,15 @@ class FxRateImportJob extends TimedJob {
 	 * Upsert one FxRate record. Idempotent on (transactionCurrency,
 	 * baseCurrency, date, source) — duplicate ingest is a no-op.
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $register Register slug.
-	 * @param string $transactionCurrency Quote currency code.
-	 * @param string $baseCurrency Base currency code.
-	 * @param string $asOf ISO date.
-	 * @param TreasuryRateResult $result Adapter result carrying the decimal rate.
+	 * @param array{objectService: object, register: string} $target  OR ObjectService and register slug.
+	 * @param array{transactionCurrency: string, baseCurrency: string, asOf: string, result: TreasuryRateResult} $fetched Quote and base currency, the ISO date, and the adapter result carrying the decimal rate.
 	 *
 	 * @return bool TRUE when a new rate was written; FALSE on duplicate / invalid.
 	 */
-	private function upsertRate(
-		object $objectService,
-		string $register,
-		string $transactionCurrency,
-		string $baseCurrency,
-		string $asOf,
-		TreasuryRateResult $result,
-	): bool {
+	private function upsertRate(array $target, array $fetched): bool {
+		['objectService' => $objectService, 'register' => $register] = $target;
+		['transactionCurrency' => $transactionCurrency, 'baseCurrency' => $baseCurrency, 'asOf' => $asOf, 'result' => $result] = $fetched;
+		$key = ['transactionCurrency' => $transactionCurrency, 'baseCurrency' => $baseCurrency, 'asOf' => $asOf];
 		$rate = (float)$result->value;
 		if ($rate <= 0) {
 			$this->logger->warning(
@@ -345,13 +323,7 @@ class FxRateImportJob extends TimedJob {
 			return false;
 		}
 
-		$existing = $this->findExisting(
-			objectService: $objectService,
-			register: $register,
-			transactionCurrency: $transactionCurrency,
-			baseCurrency: $baseCurrency,
-			asOf: $asOf,
-		);
+		$existing = $this->findExisting(target: $target, key: $key);
 		if ($existing !== null) {
 			$this->logger->debug(
 				'Shillinq FxRateImportJob: FxRate already present, idempotent skip',
@@ -360,12 +332,7 @@ class FxRateImportJob extends TimedJob {
 			return false;
 		}
 
-		$record = $this->buildRecord(
-			transactionCurrency: $transactionCurrency,
-			baseCurrency: $baseCurrency,
-			asOf: $asOf,
-			rate: $rate,
-		);
+		$record = $this->buildRecord(key: $key, rate: $rate);
 
 		try {
 			$objectService->setRegister($register);
@@ -388,31 +355,22 @@ class FxRateImportJob extends TimedJob {
 	/**
 	 * Look up an existing FxRate for the composite key.
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $register Register slug.
-	 * @param string $transactionCurrency Quote currency code.
-	 * @param string $baseCurrency Base currency code.
-	 * @param string $asOf ISO date.
+	 * @param array{objectService: object, register: string} $target OR ObjectService and register slug.
+	 * @param array{transactionCurrency: string, baseCurrency: string, asOf: string} $key    Quote and base currency code, and the ISO date.
 	 *
 	 * @return ?array<string,mixed> The existing record array, or NULL when none.
 	 */
-	private function findExisting(
-		object $objectService,
-		string $register,
-		string $transactionCurrency,
-		string $baseCurrency,
-		string $asOf,
-	): ?array {
+	private function findExisting(array $target, array $key): ?array {
 		try {
-			$matches = $objectService
-				->setRegister($register)
+			$matches = $target['objectService']
+				->setRegister($target['register'])
 				->setSchema('FxRate')
 				->findAll(
 					[
 						'filters' => [
-							'transactionCurrency' => $transactionCurrency,
-							'baseCurrency' => $baseCurrency,
-							'date' => $asOf,
+							'transactionCurrency' => $key['transactionCurrency'],
+							'baseCurrency' => $key['baseCurrency'],
+							'date' => $key['asOf'],
 							'source' => self::SOURCE_ECB,
 						],
 						'limit' => 1,
@@ -456,19 +414,12 @@ class FxRateImportJob extends TimedJob {
 	/**
 	 * Build a FxRate record matching the register schema.
 	 *
-	 * @param string $transactionCurrency Quote currency code.
-	 * @param string $baseCurrency Base currency code.
-	 * @param string $asOf ISO date.
+	 * @param array{transactionCurrency: string, baseCurrency: string, asOf: string} $key  Quote and base currency code, and the ISO date.
 	 * @param float $rate Positive decimal rate (transaction → base).
 	 *
 	 * @return array<string,mixed> The serialisable record.
 	 */
-	private function buildRecord(
-		string $transactionCurrency,
-		string $baseCurrency,
-		string $asOf,
-		float $rate,
-	): array {
+	private function buildRecord(array $key, float $rate): array {
 		if ($rate > 0) {
 			$inverseRate = (1 / $rate);
 		} else {
@@ -476,9 +427,9 @@ class FxRateImportJob extends TimedJob {
 		}
 
 		return [
-			'transactionCurrency' => $transactionCurrency,
-			'baseCurrency' => $baseCurrency,
-			'date' => $asOf,
+			'transactionCurrency' => $key['transactionCurrency'],
+			'baseCurrency' => $key['baseCurrency'],
+			'date' => $key['asOf'],
 			'source' => self::SOURCE_ECB,
 			'rate' => $rate,
 			'inverseRate' => $inverseRate,
