@@ -1229,7 +1229,7 @@ class PortalContributionProviderTest extends TestCase {
 	 * @spec openspec/changes/portal-pay-row-action-keys/specs/portal-payment-initiation/spec.md (REQ-SPPI-009)
 	 */
 	public function testThePayActionNamesItsRowKeyAndItsPayableRows(): void {
-		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PortalPaymentSessionService::class, 'PAYABLE_STATES'))->getValue();
+		$payable = (new \ReflectionClassConstant(\OCA\Shillinq\Service\Payment\PaymentRecords::class, 'PAYABLE_STATES'))->getValue();
 		$invoiceProperties = $this->effectiveRegister()['components']['schemas']['ARInvoice']['properties'];
 
 		foreach ([self::CUSTOMER_SUBJECT, ['audience' => 'parent']] as $subject) {
