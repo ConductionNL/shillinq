@@ -419,9 +419,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 				$arr = $this->rowPayload(row: $row);
 				$target = $this->costLineTarget(
 					arr: $arr,
-					byKey: $byKey,
-					claimIndex: $claimIndex,
-					projectArrays: $projectArrays
+					index: ['byKey' => $byKey, 'claimIndex' => $claimIndex, 'projectArrays' => $projectArrays]
 				);
 				if ($target === null) {
 					continue;
@@ -447,26 +445,24 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * Resolve where an expense row folds to: its project key and source id,
 	 * or null when the row has no id, no owning project, or is already folded.
 	 *
-	 * @param array<string,mixed> $arr The source row.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
-	 * @param array<string,string> $claimIndex Claim id/number → projectId index.
-	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → record.
+	 * @param array<string,mixed> $arr   The source row.
+	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, claim id/number → projectId, and projectKey → record.
 	 *
 	 * @return array{0: string, 1: string}|null The project key and source id, or null to skip the row.
 	 */
-	private function costLineTarget(array $arr, array $byKey, array $claimIndex, array $projectArrays): array|null {
+	private function costLineTarget(array $arr, array $index): array|null {
 		$sourceId = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 		if ($sourceId === '') {
 			return null;
 		}
 
-		$projectKey = $this->resolveProjectKey(arr: $arr, byKey: $byKey, claimIndex: $claimIndex);
+		$projectKey = $this->resolveProjectKey(arr: $arr, index: $index);
 		if ($projectKey === null) {
 			// No owning project — leave the source row in place.
 			return null;
 		}
 
-		if ($this->costLineExists(record: $projectArrays[$projectKey], sourceId: $sourceId) === true) {
+		if ($this->costLineExists(record: $index['projectArrays'][$projectKey], sourceId: $sourceId) === true) {
 			return null;
 		}
 
@@ -503,7 +499,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 		foreach ($rows as $row) {
 			try {
 				$arr = $this->rowPayload(row: $row);
-				$target = $this->hoursLineTarget(arr: $arr, byKey: $byKey, projectArrays: $projectArrays);
+				$target = $this->hoursLineTarget(arr: $arr, index: ['byKey' => $byKey, 'projectArrays' => $projectArrays]);
 				if ($target === null) {
 					continue;
 				}
@@ -527,13 +523,12 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * Resolve where an UrenRegistratie row folds to: its project key and source
 	 * id, or null when the row has no id, no known project, or is already folded.
 	 *
-	 * @param array<string,mixed> $arr The source row.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
-	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → record.
+	 * @param array<string,mixed> $arr   The source row.
+	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, and projectKey → record.
 	 *
 	 * @return array{0: string, 1: string}|null The project key and source id, or null to skip the row.
 	 */
-	private function hoursLineTarget(array $arr, array $byKey, array $projectArrays): array|null {
+	private function hoursLineTarget(array $arr, array $index): array|null {
 		$sourceId = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 		if ($sourceId === '') {
 			return null;
@@ -544,12 +539,12 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 			return null;
 		}
 
-		$projectKey = $byKey[$projectId] ?? null;
+		$projectKey = $index['byKey'][$projectId] ?? null;
 		if ($projectKey === null) {
 			return null;
 		}
 
-		if ($this->hoursLineExists(record: $projectArrays[$projectKey], sourceId: $sourceId) === true) {
+		if ($this->hoursLineExists(record: $index['projectArrays'][$projectKey], sourceId: $sourceId) === true) {
 			return null;
 		}
 
@@ -561,31 +556,30 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * `projectId` on the row wins; otherwise the claim (claimId →
 	 * ExpenseClaimEntry.projectId) is consulted.
 	 *
-	 * @param array<string,mixed> $arr The source row.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
-	 * @param array<string,string> $claimIndex Claim id/number → projectId index.
+	 * @param array<string,mixed> $arr   The source row.
+	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, and claim id/number → projectId.
 	 *
 	 * @return string|null The resolved project key, or null when unmatched.
 	 */
-	private function resolveProjectKey(array $arr, array $byKey, array $claimIndex): ?string {
+	private function resolveProjectKey(array $arr, array $index): ?string {
 		$directProjectId = (string)($arr['projectId'] ?? '');
-		if ($directProjectId !== '' && isset($byKey[$directProjectId]) === true) {
-			return $byKey[$directProjectId];
+		if ($directProjectId !== '' && isset($index['byKey'][$directProjectId]) === true) {
+			return $index['byKey'][$directProjectId];
 		}
 
-		return $this->claimProjectKey(arr: $arr, byKey: $byKey, claimIndex: $claimIndex);
+		return $this->claimProjectKey(arr: $arr, index: $index);
 	}//end resolveProjectKey()
 
 	/**
 	 * Resolve the owning project key through the row's claim.
 	 *
-	 * @param array<string,mixed> $arr The source row.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
-	 * @param array<string,string> $claimIndex Claim id/number → projectId index.
+	 * @param array<string,mixed> $arr   The source row.
+	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, and claim id/number → projectId.
 	 *
 	 * @return string|null The resolved project key, or null when unmatched.
 	 */
-	private function claimProjectKey(array $arr, array $byKey, array $claimIndex): string|null {
+	private function claimProjectKey(array $arr, array $index): string|null {
+		['byKey' => $byKey, 'claimIndex' => $claimIndex] = $index;
 		$claimId = (string)($arr['claimId'] ?? '');
 		if ($claimId !== '' && isset($claimIndex[$claimId]) === true) {
 			$claimProjectId = $claimIndex[$claimId];
