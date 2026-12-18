@@ -633,6 +633,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$vatAmount = ($params['vatAmount'] ?? null);
 		$period = (string)($params['vatTaxReturnPeriod'] ?? $this->nextVATPeriod());
 		$callerBoekId = (string)($params['entryId'] ?? '');
+		$writeOff = ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'principal' => $principal, 'period' => $period];
 
 		// Materialise the GL posting first so we can carry its id onto the OninbaarAfschrijving record.
 		$entryId = $callerBoekId;
@@ -642,13 +643,7 @@ class DunningRunService implements DunningRunServiceInterface {
 				$vatCast = (float)$vatAmount;
 			}
 
-			$entryId = $this->materialiseWriteOffGl(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				principal: $principal,
-				vatAmount: $vatCast,
-				period: $period
-			);
+			$entryId = $this->materialiseWriteOffGl(writeOff: ['vatAmount' => $vatCast] + $writeOff);
 		}
 
 		$entryIdValue = null;
@@ -673,12 +668,8 @@ class DunningRunService implements DunningRunServiceInterface {
 		// Queue the BTW art. 29 OB correction for the next aangifte.
 		if ($vatAmount !== null && (float)$vatAmount > 0.0) {
 			$this->queueVatRefund(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				vatAmount: (float)$vatAmount,
-				period: $period,
-				entryId: $entryId,
-				oninbaarId: (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))
+				writeOff: ['vatAmount' => (float)$vatAmount] + $writeOff,
+				links: ['entryId' => $entryId, 'oninbaarId' => (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))]
 			);
 		}
 
@@ -694,24 +685,17 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * by `InvoiceGenerationService` so write-off + invoice posting net to zero
 	 * on the AR control account when reconciled.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK (carried as sourceReference).
-	 * @param float $principal Principal written off (EUR).
-	 * @param float|null $vatAmount Output VAT recoverable per art. 29 OB.
-	 * @param string $period Target VAT period (e.g. `2026-Q2`).
+	 * @param array<string,mixed> $writeOff Administration scope, invoice FK (carried as sourceReference), principal written off (EUR), output VAT
+	 *                                      recoverable per art. 29 OB, and the target VAT period (e.g. `2026-Q2`).
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
 	 */
-	private function materialiseWriteOffGl(
-		string $administrationId,
-		string $invoiceId,
-		float $principal,
-		?float $vatAmount,
-		string $period,
-	): string {
+	private function materialiseWriteOffGl(array $writeOff): string {
+		['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'vatAmount' => $vatAmount, 'period' => $period] = $writeOff;
+		$principal = $writeOff['principal'];
 		$principalCents = Cents::fromEuros(amount: $principal);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
@@ -776,25 +760,17 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * a typed correction line keyed to the target period so the return-prep
 	 * engine surfaces it on the next cycle.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK.
-	 * @param float $vatAmount VAT amount to refund (EUR).
-	 * @param string $period Target aangifte period.
-	 * @param string $entryId Linked GLTransaction id (optional).
-	 * @param string $oninbaarId Linked OninbaarAfschrijving id.
+	 * @param array<string,mixed> $writeOff Administration scope, invoice FK, VAT amount to refund (EUR) and the target aangifte period.
+	 * @param array{entryId: string, oninbaarId: string} $links The linked GLTransaction id (optional) and OninbaarAfschrijving id.
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
-	private function queueVatRefund(
-		string $administrationId,
-		string $invoiceId,
-		float $vatAmount,
-		string $period,
-		string $entryId,
-		string $oninbaarId,
-	): void {
+	private function queueVatRefund(array $writeOff, array $links): void {
+		['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'period' => $period] = $writeOff;
+		$vatAmount = (float)$writeOff['vatAmount'];
+		['entryId' => $entryId, 'oninbaarId' => $oninbaarId] = $links;
 		$glTxRef = null;
 		if ($entryId !== '') {
 			$glTxRef = $entryId;
@@ -890,8 +866,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		// DunningRun.DELIVERED heuristic only when the AR Invoice schema is
 		// absent (pre-bookkeeping-quote-order-invoice deployments).
 		if ($this->customerPaidInvoiceWithin(
-			administrationId: $administrationId,
-			customerId: $customerId,
+			customer: ['administrationId' => $administrationId, 'customerReference' => $customerId],
 			cutoff: $cutoff
 		) === true
 		) {
@@ -933,24 +908,19 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * within the lookback window. Used by `detectAdminError()` as the primary
 	 * "good customer" signal (REQ-CCD-011 / task-23).
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $customerId Customer FK.
+	 * @param array{administrationId: string, customerReference: string} $customer Administration scope and customer FK.
 	 * @param DateTimeImmutable $cutoff Earliest acceptable paid-on date.
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-23
 	 */
-	private function customerPaidInvoiceWithin(
-		string $administrationId,
-		string $customerId,
-		DateTimeImmutable $cutoff,
-	): bool {
+	private function customerPaidInvoiceWithin(array $customer, DateTimeImmutable $cutoff): bool {
 		$candidates = $this->records->findAll(
 			schema: 'Invoice',
 			filters: [
-				'administrationId' => $administrationId,
-				'customerReference' => $customerId,
+				'administrationId' => $customer['administrationId'],
+				'customerReference' => $customer['customerReference'],
 				'status' => 'paid',
 			]
 		);
