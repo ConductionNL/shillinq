@@ -454,7 +454,9 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * Build, validate and save one request on the host object, once the caller is cleared.
 	 *
 	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
-	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields, who asked (a user id, or `app:<appId>`), and whether to read and write without the session's rights (an app caller, maybe no user).
+	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields, who asked (a user id, or
+	 *                                                                                       `app:<appId>`), and whether to read and write without
+	 *                                                                                       the session's rights (an app caller, maybe no user).
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
@@ -532,7 +534,8 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * The new, pending request built from the payload, stamped with its portal scope.
 	 *
 	 * @param array<string, mixed> $subject The request's subject.
-	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields and who asked (a user id, or `app:<appId>`).
+	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields and who asked (a user id, or
+	 *                                                                                       `app:<appId>`).
 	 *
 	 * @return array<string, mixed>
 	 */
@@ -607,7 +610,9 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * Issue a requested invoice, apply open credit and save the validated request.
 	 *
 	 * @param array<string, mixed> $request The validated request.
-	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields, who asked (a user id, or `app:<appId>`), and whether to write without the session's rights.
+	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields, who asked (a user id, or
+	 *                                                                                       `app:<appId>`), and whether to write without the
+	 *                                                                                       session's rights.
 	 *
 	 * @return array<string, mixed> The created request.
 	 *

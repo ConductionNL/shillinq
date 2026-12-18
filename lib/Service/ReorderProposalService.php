@@ -170,7 +170,8 @@ class ReorderProposalService {
 	 * Compare one rule with its stock and write what follows.
 	 *
 	 * @param array<string,mixed> $rule    The active rule.
-	 * @param array{stock: array<string,mixed>|null, openProposal?: array<string,mixed>|null, now: DateTimeImmutable} $context Its stock record in the same administration and its open proposal (each if any), and the moment of the run.
+	 * @param array<string,mixed> $context Its stock record in the same administration and its open proposal (each if any), and the moment of the
+	 *                                     run.
 	 *
 	 * @return string proposed, resolved, unchanged or skipped.
 	 */
@@ -212,7 +213,7 @@ class ReorderProposalService {
 	 * proposal that alerts on the low stock.
 	 *
 	 * @param array<string,mixed> $rule    The rule.
-	 * @param array{stock: array<string,mixed>|null, openProposal?: array<string,mixed>|null, now: DateTimeImmutable} $context Its stock record (present here) and the moment of the run.
+	 * @param array<string,mixed> $context Its stock record (present here) and the moment of the run.
 	 *
 	 * @return void
 	 */
@@ -281,7 +282,8 @@ class ReorderProposalService {
 	 * completed it. The number comes from the same sequence as every other
 	 * order of the administration.
 	 *
-	 * @param array{administrationId: string, supplierId: string, productId: string, quantity: float, unitPrice: float, createdAt: string, notes: string} $order The rule's administration, the preferred supplier, the product to reorder, the reorder quantity, the stock's unit cost in euro, the moment of the run, and why the order was proposed.
+	 * @param array<string,mixed> $order The rule's administration, the preferred supplier, the product to reorder, the reorder quantity, the
+	 *                                   stock's unit cost in euro, the moment of the run, and why the order was proposed.
 	 *
 	 * @return array<string,mixed> The PurchaseOrder record.
 	 */

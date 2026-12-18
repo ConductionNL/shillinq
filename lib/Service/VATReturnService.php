@@ -431,7 +431,8 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * `computeCurrentDeclarations()` (read-only), so the derivation exists
 	 * exactly once.
 	 *
-	 * @param array{administrationId: string, startDate: string, endDate: string} $window Administration scope, period start and end (inclusive, ISO-8601).
+	 * @param array{administrationId: string, startDate: string, endDate: string} $window Administration scope, period start and end (inclusive,
+	 *                                                                                    ISO-8601).
 	 *
 	 * @return array{declarationsByKey:array<string,array<string,mixed>>,totalVATCollectedCt:int,totalVATPaidCt:int,totalTaxableCt:int,lineNumber:int}
 	 */
@@ -738,7 +739,8 @@ class VATReturnService implements VATReturnServiceInterface {
 	/**
 	 * Resolve [startDate, endDate] for a period + year + number.
 	 *
-	 * @param array{period: string, periodYear: int, periodNumber: int} $spec The period (quarter | month | year), the fiscal year and the period within the year.
+	 * @param array{period: string, periodYear: int, periodNumber: int} $spec The period (quarter | month | year), the fiscal year and the period
+	 *                                                                        within the year.
 	 *
 	 * @return array{0:string,1:string} [startDate, endDate] in ISO-8601.
 	 */
@@ -775,7 +777,8 @@ class VATReturnService implements VATReturnServiceInterface {
 	/**
 	 * Build a returnNumber identifier.
 	 *
-	 * @param array{period: string, periodYear: int, periodNumber: int} $spec   The period (quarter | month | year), the fiscal year and the period within the year.
+	 * @param array{period: string, periodYear: int, periodNumber: int} $spec The period (quarter | month | year), the fiscal year and the period
+	 *                                                                        within the year.
 	 * @param string $regime standard | kor | reverse-charge.
 	 *
 	 * @return string A NL-style identifier (e.g. NL-2026-Q1, NL-2026-M03-KOR).

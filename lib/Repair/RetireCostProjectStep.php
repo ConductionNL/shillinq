@@ -203,7 +203,8 @@ class RetireCostProjectStep implements IRepairStep {
 	 * Iterate over all CostProject objects and convert each to a
 	 * project-flavoured AnalyticalDimension. Returns migration counts.
 	 *
-	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 *
 	 * @return array{migrated: int, skipped: int, failed: int}
 	 *
@@ -237,7 +238,8 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Migrate one CostProject row, failing soft on any per-record error.
 	 *
-	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param array<string,mixed> $arr The CostProject row.
 	 *
 	 * @return string One of 'migrated', 'skipped', 'failed'.
@@ -269,7 +271,8 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Convert one CostProject row (with an id) into an AnalyticalDimension.
 	 *
-	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param array<string,mixed> $arr The CostProject row.
 	 *
 	 * @return string One of 'migrated', 'skipped', 'failed'.
@@ -318,7 +321,8 @@ class RetireCostProjectStep implements IRepairStep {
 	 * Check whether a CostProject has already been migrated by looking for
 	 * an AnalyticalDimension carrying `migratedFrom = <costProjectId>`.
 	 *
-	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param string $costProjectId The source CostProject id.
 	 *
 	 * @return bool True if already migrated (skip); false if not yet migrated.
@@ -351,7 +355,8 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * Returns null if no free slot is found within MAX_COLLISION_ATTEMPTS.
 	 *
-	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param string $projectNumber The source CostProject.projectNumber.
 	 *
 	 * @return string|null Free code, or null if all attempts exhausted.
@@ -388,7 +393,8 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Check whether an AnalyticalDimension with the given code already exists.
 	 *
-	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param string $code The candidate code to test.
 	 *
 	 * @return bool True if the code is taken; false if free.

@@ -446,7 +446,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * or null when the row has no id, no owning project, or is already folded.
 	 *
 	 * @param array<string,mixed> $arr   The source row.
-	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, claim id/number → projectId, and projectKey → record.
+	 * @param array<string,mixed> $index Identifier → projectKey, claim id/number → projectId, and projectKey → record.
 	 *
 	 * @return array{0: string, 1: string}|null The project key and source id, or null to skip the row.
 	 */
@@ -524,7 +524,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * id, or null when the row has no id, no known project, or is already folded.
 	 *
 	 * @param array<string,mixed> $arr   The source row.
-	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, and projectKey → record.
+	 * @param array<string,mixed> $index Identifier → projectKey, and projectKey → record.
 	 *
 	 * @return array{0: string, 1: string}|null The project key and source id, or null to skip the row.
 	 */
@@ -557,7 +557,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * ExpenseClaimEntry.projectId) is consulted.
 	 *
 	 * @param array<string,mixed> $arr   The source row.
-	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, and claim id/number → projectId.
+	 * @param array<string,mixed> $index Identifier → projectKey, and claim id/number → projectId.
 	 *
 	 * @return string|null The resolved project key, or null when unmatched.
 	 */
@@ -574,7 +574,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * Resolve the owning project key through the row's claim.
 	 *
 	 * @param array<string,mixed> $arr   The source row.
-	 * @param array{byKey: array<string,string>, claimIndex?: array<string,string>, projectArrays?: array<string,array<string,mixed>>} $index Identifier → projectKey, and claim id/number → projectId.
+	 * @param array<string,mixed> $index Identifier → projectKey, and claim id/number → projectId.
 	 *
 	 * @return string|null The resolved project key, or null when unmatched.
 	 */

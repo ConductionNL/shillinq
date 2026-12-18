@@ -601,7 +601,8 @@ class InitializeSettings implements IRepairStep {
 	 * (dimensionType=project) by retire-cost-project per REQ-RCP-003.
 	 * Deduplication key: projectNumber + administrationId on AnalyticalDimension.
 	 *
-	 * @param array{output: IOutput, objectService: object, registerSlug: string, administrationId: string} $target The progress output, the OR ObjectService, the shillinq register slug and the configured administration id.
+	 * @param array<string,mixed> $target The progress output, the OR ObjectService, the shillinq register slug and the configured administration
+	 *                                    id.
 	 *
 	 * @return void
 	 *
@@ -610,7 +611,10 @@ class InitializeSettings implements IRepairStep {
 	 */
 	private function seedConsultancyProjectTemplates(array $target): void {
 		$output = $target['output'];
-		$projects = $this->readSeedRows(output: $target['output'], seed: ['file' => 'project-templates.json', 'label' => 'project template', 'key' => 'projects']);
+		$projects = $this->readSeedRows(
+			output: $target['output'],
+			seed: ['file' => 'project-templates.json', 'label' => 'project template', 'key' => 'projects']
+		);
 		if ($projects === null) {
 			return;
 		}
@@ -638,7 +642,8 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Seed one project-flavoured AnalyticalDimension unless its projectNumber already exists.
 	 *
-	 * @param array{output: IOutput, objectService: object, registerSlug: string} $target  The progress output, the OR ObjectService and the shillinq register slug.
+	 * @param array{output: IOutput, objectService: object, registerSlug: string} $target The progress output, the OR ObjectService and the shillinq
+	 *                                                                                    register slug.
 	 * @param array<string,mixed>                                                 $project The seed row, stamped with the configured administrationId.
 	 *
 	 * @return string One of `seeded`, `skipped` or `ignored` (no projectNumber, or a reported failure).
@@ -686,7 +691,8 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Import CostCenter seed records from cost-center-templates.json idempotently.
 	 *
-	 * @param array{output: IOutput, objectService: object, registerSlug: string, administrationId: string} $target The progress output, the OR ObjectService, the shillinq register slug and the configured administration id.
+	 * @param array<string,mixed> $target The progress output, the OR ObjectService, the shillinq register slug and the configured administration
+	 *                                    id.
 	 *
 	 * @return void
 	 *
@@ -694,7 +700,10 @@ class InitializeSettings implements IRepairStep {
 	 */
 	private function seedConsultancyCostCenterTemplates(array $target): void {
 		$output = $target['output'];
-		$costCenters = $this->readSeedRows(output: $target['output'], seed: ['file' => 'cost-center-templates.json', 'label' => 'CostCenter', 'key' => 'costCenters']);
+		$costCenters = $this->readSeedRows(
+			output: $target['output'],
+			seed: ['file' => 'cost-center-templates.json', 'label' => 'CostCenter', 'key' => 'costCenters']
+		);
 		if ($costCenters === null) {
 			return;
 		}
@@ -721,8 +730,10 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Seed one cost-center AnalyticalDimension unless its code already exists.
 	 *
-	 * @param array{output: IOutput, objectService: object, registerSlug: string} $target     The progress output, the OR ObjectService and the shillinq register slug.
-	 * @param array<string,mixed>                                                 $costCenter The seed row, stamped with the configured administrationId.
+	 * @param array{output: IOutput, objectService: object, registerSlug: string} $target The progress output, the OR ObjectService and the shillinq
+	 *                                                                                    register slug.
+	 * @param array<string,mixed>                                                 $costCenter The seed row, stamped with the configured
+	 *                                                                                        administrationId.
 	 *
 	 * @return string One of `seeded`, `skipped` or `ignored` (no code, or a reported failure).
 	 *
@@ -812,7 +823,8 @@ class InitializeSettings implements IRepairStep {
 	/**
 	 * Find the one record of a schema that matches the given filters.
 	 *
-	 * @param array{objectService: mixed, registerSlug: string, schema: string} $where   OpenRegister's ObjectService, the register and the schema to search.
+	 * @param array{objectService: mixed, registerSlug: string, schema: string} $where OpenRegister's ObjectService, the register and the schema to
+	 *                                                                                 search.
 	 * @param array<string,mixed>                                               $filters The deduplication filters.
 	 *
 	 * @return mixed The findAll result, at most one row.
@@ -1078,7 +1090,8 @@ class InitializeSettings implements IRepairStep {
 	 * Report one administration's BBV mapping seed result and return its counts.
 	 *
 	 * @param IOutput                                                     $output The output interface for progress reporting.
-	 * @param array{administrationId: string, result: array<string,mixed>} $seeded The administration that was seeded, and the seedBbvAccountMappings() result.
+	 * @param array{administrationId: string, result: array<string,mixed>} $seeded The administration that was seeded, and the
+	 *                                                                             seedBbvAccountMappings() result.
 	 *
 	 * @return array{seeded: int, skipped: int} The counts on success, zero on failure.
 	 *
@@ -1525,7 +1538,8 @@ class InitializeSettings implements IRepairStep {
 	 * Report a seed result: the counts on success, the message otherwise.
 	 *
 	 * @param IOutput                                                       $output The output interface for progress reporting.
-	 * @param array{result: array<string,mixed>, seeded: string, issue: string} $seed   The seed result with success flag and counts, and what was seeded in the success line and in the issue line.
+	 * @param array{result: array<string,mixed>, seeded: string, issue: string} $seed The seed result with success flag and counts, and what was
+	 *                                                                                seeded in the success line and in the issue line.
 	 *
 	 * @return void
 	 */
@@ -1616,7 +1630,9 @@ class InitializeSettings implements IRepairStep {
 	 * Seed master-data rows of one schema under the configured administration; failures are reported, never thrown.
 	 *
 	 * @param IOutput                                                $output  The output interface for progress reporting.
-	 * @param array{schema: string, keyField: string, rows: array<mixed>} $records The schema to seed (also its name in messages), the row field that with administrationId is the deduplication key, and the seed rows.
+	 * @param array{schema: string, keyField: string, rows: array<mixed>} $records The schema to seed (also its name in messages), the row field
+	 *                                                                             that with administrationId is the deduplication key, and the seed
+	 *                                                                             rows.
 	 *
 	 * @return void
 	 *
@@ -1639,7 +1655,9 @@ class InitializeSettings implements IRepairStep {
 	 * Save every row not yet seeded under the configured administration, then report the counts.
 	 *
 	 * @param IOutput                                                $output  The output interface for progress reporting.
-	 * @param array{schema: string, keyField: string, rows: array<mixed>} $records The schema to seed (also its name in messages), the row field that with administrationId is the deduplication key, and the seed rows.
+	 * @param array{schema: string, keyField: string, rows: array<mixed>} $records The schema to seed (also its name in messages), the row field
+	 *                                                                             that with administrationId is the deduplication key, and the seed
+	 *                                                                             rows.
 	 *
 	 * @return void
 	 *
@@ -1668,7 +1686,10 @@ class InitializeSettings implements IRepairStep {
 			}
 
 			$filters = [$keyField => $keyValue, 'administrationId' => $administrationId];
-			$existing = $this->findOneRecord(where: ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'schema' => $schema], filters: $filters);
+			$existing = $this->findOneRecord(
+				where: ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'schema' => $schema],
+				filters: $filters
+			);
 
 			if (empty($existing) === false) {
 				$skipped++;
@@ -1993,7 +2014,8 @@ class InitializeSettings implements IRepairStep {
 	 * Create one SBR mapping through the MappingMapper unless its slug already exists.
 	 *
 	 * @param IOutput                                                       $output The output interface for progress reporting.
-	 * @param array{mapper: mixed, file: string, mapping: array<string,mixed>} $seed   OpenRegister's MappingMapper, the seed file path (for messages) and the seed file's `mapping` block.
+	 * @param array{mapper: mixed, file: string, mapping: array<string,mixed>} $seed OpenRegister's MappingMapper, the seed file path (for messages)
+	 *                                                                               and the seed file's `mapping` block.
 	 *
 	 * @return string One of `seeded`, `skipped` or `failed`.
 	 *

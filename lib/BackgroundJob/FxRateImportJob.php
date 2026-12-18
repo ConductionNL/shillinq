@@ -306,7 +306,7 @@ class FxRateImportJob extends TimedJob {
 	 * baseCurrency, date, source) — duplicate ingest is a no-op.
 	 *
 	 * @param array{objectService: object, register: string} $target  OR ObjectService and register slug.
-	 * @param array{transactionCurrency: string, baseCurrency: string, asOf: string, result: TreasuryRateResult} $fetched Quote and base currency, the ISO date, and the adapter result carrying the decimal rate.
+	 * @param array<string,mixed> $fetched Quote and base currency, the ISO date, and the adapter result carrying the decimal rate.
 	 *
 	 * @return bool TRUE when a new rate was written; FALSE on duplicate / invalid.
 	 */

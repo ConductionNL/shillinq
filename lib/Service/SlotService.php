@@ -230,7 +230,7 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * The slots inside the windows of the applying rules, outside the breaks and inside the notice limits.
 	 *
-	 * @param array{serviceId: string, resourceId: string, date: string, duration: int, allowOverlap: bool} $request The slot request, with the Resource's allowOverlap.
+	 * @param array<string,mixed> $request The slot request, with the Resource's allowOverlap.
 	 * @param array<int,array<string,mixed>> $rules The resource's AvailabilityRule rows.
 	 *
 	 * @return array<int,array<string,string>> The slots, by start time.
@@ -401,7 +401,7 @@ class SlotService implements SlotServiceInterface {
 	 * slots whose end-time still falls inside the window and ahead of `now`.
 	 *
 	 * @param array{date: string, open: string, close: string} $hours   Calendar date YYYY-MM-DD UTC with the HH:MM opening and closing bounds.
-	 * @param array{duration: int, existing: array<int,array{startTime:string,endTime:string}>, allowOverlap: bool} $booking Service duration in minutes, existing booked windows, and whether to skip the conflict check.
+	 * @param array<string,mixed> $booking Service duration in minutes, existing booked windows, and whether to skip the conflict check.
 	 *
 	 * @return array<int,array{startTime:string,endTime:string}>
 	 */
@@ -478,7 +478,7 @@ class SlotService implements SlotServiceInterface {
 	 * The slot as a one-element list when it is free (or overlap is allowed), else an empty list.
 	 *
 	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $span    Candidate slot start and end.
-	 * @param array{duration: int, existing: array<int,array{startTime:string,endTime:string}>, allowOverlap: bool} $booking Existing booked windows, and whether to skip the conflict check.
+	 * @param array<string,mixed> $booking Existing booked windows, and whether to skip the conflict check.
 	 *
 	 * @return list<array{startTime:string,endTime:string}>
 	 */

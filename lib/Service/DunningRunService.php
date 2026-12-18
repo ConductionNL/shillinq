@@ -698,7 +698,8 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * by `InvoiceGenerationService` so write-off + invoice posting net to zero
 	 * on the AR control account when reconciled.
 	 *
-	 * @param array{administrationId: string, invoiceId: string, principal: float, vatAmount: float|null, period: string} $writeOff Administration scope, invoice FK (carried as sourceReference), principal written off (EUR), output VAT recoverable per art. 29 OB, and the target VAT period (e.g. `2026-Q2`).
+	 * @param array<string,mixed> $writeOff Administration scope, invoice FK (carried as sourceReference), principal written off (EUR), output VAT
+	 *                                      recoverable per art. 29 OB, and the target VAT period (e.g. `2026-Q2`).
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
 	 *
@@ -772,7 +773,7 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * a typed correction line keyed to the target period so the return-prep
 	 * engine surfaces it on the next cycle.
 	 *
-	 * @param array{administrationId: string, invoiceId: string, principal: float, vatAmount: float|null, period: string} $writeOff Administration scope, invoice FK, VAT amount to refund (EUR) and the target aangifte period.
+	 * @param array<string,mixed> $writeOff Administration scope, invoice FK, VAT amount to refund (EUR) and the target aangifte period.
 	 * @param array{entryId: string, oninbaarId: string} $links The linked GLTransaction id (optional) and OninbaarAfschrijving id.
 	 *
 	 * @return void
