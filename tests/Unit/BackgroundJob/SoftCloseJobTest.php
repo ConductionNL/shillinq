@@ -83,6 +83,7 @@ final class SoftCloseJobTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->objectService->method('runAsSystem')->willReturnCallback(static fn (callable $work): mixed => $work());
 		$this->objectService->method('setRegister')->willReturnSelf();
 		$this->objectService->method('setSchema')->willReturnSelf();
 		$this->executor = $this->createMock(SoftCloseExecutor::class);

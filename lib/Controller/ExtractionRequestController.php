@@ -70,7 +70,6 @@ use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -117,7 +116,6 @@ class ExtractionRequestController extends Controller {
 	 * @param ExtractionPrefillServiceInterface $prefillService Correction-recording service.
 	 * @param ExtractionCorrectionGuard $correctionGuard Who may confirm a draft and whether the correction may go ahead.
 	 * @param IUserSession $session User session.
-	 * @param ContainerInterface $container DI container (correction guard, other app services).
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param LoggerInterface $logger Logger.
 	 * @param ExtractionDraftCommitter|null $committer Saves a draft and feeds its booking back; built here when absent.
@@ -132,7 +130,6 @@ class ExtractionRequestController extends Controller {
 		private readonly ExtractionPrefillServiceInterface $prefillService,
 		private readonly ExtractionCorrectionGuard $correctionGuard,
 		private readonly IUserSession $session,
-		private readonly ContainerInterface $container,
 		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
 		?ExtractionDraftCommitter $committer = null,

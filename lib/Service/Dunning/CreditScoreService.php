@@ -311,8 +311,7 @@ class CreditScoreService {
 	}//end latestForCustomer()
 
 	/**
-	 * Every stored CreditScore for the lookup, or [] when the store answers
-	 * with something other than a list.
+	 * Every stored CreditScore for the lookup.
 	 *
 	 * @param CreditScoreQuery $query The lookup.
 	 *
@@ -325,9 +324,6 @@ class CreditScoreService {
 			->findAll(
 				['filters' => ['administrationId' => $query->administrationId, 'customerId' => $query->customerId, 'provider' => $query->provider]]
 			);
-		if (is_array($rows) === false) {
-			return [];
-		}
 
 		return $rows;
 

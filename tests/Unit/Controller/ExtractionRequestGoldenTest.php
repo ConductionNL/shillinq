@@ -216,7 +216,6 @@ final class ExtractionRequestGoldenTest extends TestCase {
 			new ExtractionPrefillService(),
 			new ExtractionCorrectionGuard($this->createMock(SupplierInvoiceChecks::class), $context, $session, $container),
 			$session,
-			$container,
 			$this->objectServiceBackedBy($container),
 			$logger,
 		);

@@ -186,7 +186,6 @@ final class ExtractionRequestControllerTest extends TestCase {
 			prefillService: new ExtractionPrefillService(),
 			correctionGuard: new ExtractionCorrectionGuard(invoiceChecks: $this->invoiceChecks, administrationContext: $this->administrationContext, session: $this->session, container: ($container ?? $this->container)),
 			session: $this->session,
-			container: ($container ?? $this->container),
 			objectService: $this->objectServiceBackedBy($container ?? $this->container),
 			logger: $this->createMock(LoggerInterface::class),
 		);
@@ -351,7 +350,6 @@ final class ExtractionRequestControllerTest extends TestCase {
 			prefillService: new ExtractionPrefillService(),
 			correctionGuard: new ExtractionCorrectionGuard(invoiceChecks: $this->invoiceChecks, administrationContext: $this->administrationContext, session: $session, container: ($container ?? $this->container)),
 			session: $session,
-			container: ($container ?? $this->container),
 			objectService: $this->objectServiceBackedBy($container ?? $this->container),
 			logger: $this->createMock(LoggerInterface::class),
 		);

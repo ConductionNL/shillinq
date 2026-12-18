@@ -29,7 +29,6 @@ namespace OCA\Shillinq\BackgroundJob;
 
 use DateTimeImmutable;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
-use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
 use OCA\Shillinq\Kernel\Contracts\SoftCloseExecutorInterface;
 use OCA\Shillinq\Service\SoftCloseSwingCheck;
 use OCA\Shillinq\Support\RegisterSlug;
@@ -48,7 +47,6 @@ use Throwable;
  * @spec openspec/changes/bookkeeping-soft-close-flux/tasks.md#task-22
  */
 class SoftCloseJob extends TimedJob {
-	use RunsJobAsSystem;
 	/**
 	 * Daily interval in seconds.
 	 *
@@ -90,9 +88,11 @@ class SoftCloseJob extends TimedJob {
 	 * @spec openspec/changes/enforced-schema-authorization/specs/schema-authorization/spec.md
 	 */
 	protected function run($argument): void {
-		$this->asSystem(work: function () use ($argument): void {
-			$this->runAsJob(argument: $argument);
-		});
+		$this->objectService->runAsSystem(
+			function () use ($argument): void {
+				$this->runAsJob(argument: $argument);
+			}
+		);
 	}//end run()
 
 	/**
