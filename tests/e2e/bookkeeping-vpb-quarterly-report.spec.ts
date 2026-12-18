@@ -94,6 +94,9 @@ test.describe('shillinq — bookkeeping-vpb-corporate-tax quarterly statement SP
 			timeout: 30_000,
 		})
 		await expect(
+			page.getByTestId('admin-section-vpb').getByText('Deadline reminders'),
+		).toBeVisible()
+		await expect(
 			page.getByLabel('Reminder days before a deadline'),
 		).toBeVisible()
 		// Only the open tab is mounted: the General and Exchange rates sections are not.
