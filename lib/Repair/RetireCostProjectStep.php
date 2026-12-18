@@ -211,18 +211,17 @@ class RetireCostProjectStep implements IRepairStep {
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
 	private function migrateCostProjects(array $run): array {
-		['objectService' => $objectService, 'registerSlug' => $registerSlug, 'output' => $output] = $run;
 		$counts = ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 
 		try {
-			$costProjects = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: 'CostProject');
+			$costProjects = $this->readAllRows(objectService: $run['objectService'], registerSlug: $run['registerSlug'], schema: 'CostProject');
 		} catch (\Throwable $e) {
-			$output->info('Shillinq: RetireCostProjectStep — no CostProject schema or no records found (' . $e->getMessage() . '); skipping.');
+			$run['output']->info('Shillinq: RetireCostProjectStep — no CostProject schema or no records found (' . $e->getMessage() . '); skipping.');
 			return ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 		}
 
 		if ($costProjects === []) {
-			$output->info('Shillinq: RetireCostProjectStep — no CostProject records found; nothing to migrate.');
+			$run['output']->info('Shillinq: RetireCostProjectStep — no CostProject records found; nothing to migrate.');
 			return ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 		}
 
@@ -245,11 +244,10 @@ class RetireCostProjectStep implements IRepairStep {
 	 * @return string One of 'migrated', 'skipped', 'failed'.
 	 */
 	private function migrateCostProjectRow(array $run, array $arr): string {
-		$output = $run['output'];
 		$id = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 
 		if ($id === '') {
-			$output->warning('Shillinq: RetireCostProjectStep — CostProject record has no id; skipping.');
+			$run['output']->warning('Shillinq: RetireCostProjectStep — CostProject record has no id; skipping.');
 			return 'failed';
 		}
 
@@ -257,7 +255,7 @@ class RetireCostProjectStep implements IRepairStep {
 			return $this->migrateCostProjectRecord(run: $run, arr: $arr);
 		} catch (\Throwable $e) {
 			// Per-record failure is soft — log and continue.
-			$output->warning(
+			$run['output']->warning(
 				'Shillinq: RetireCostProjectStep — failed to migrate CostProject id=' . $id . ': ' . $e->getMessage()
 			);
 			$this->logger->warning(
@@ -432,7 +430,6 @@ class RetireCostProjectStep implements IRepairStep {
 	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
 	 */
 	private function buildDimensionRecord(array $source, string $code): array {
-		$costProjectId = (string)($source['id'] ?? ($source['uuid'] ?? ''));
 		$record = [
 			'dimensionType' => 'project',
 			'code' => $code,
@@ -444,7 +441,7 @@ class RetireCostProjectStep implements IRepairStep {
 			'dataType' => 'string',
 			'administrationId' => (string)($source['administrationId'] ?? ''),
 			'lifecycleState' => $this->mapLifecycleState(costProjectState: (string)($source['lifecycleState'] ?? 'active')),
-			'migratedFrom' => $costProjectId,
+			'migratedFrom' => (string)($source['id'] ?? ($source['uuid'] ?? '')),
 			'externalProjectRef' => null,
 		];
 

@@ -651,7 +651,6 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-110)
 	 */
 	private function seedProjectTemplate(array $target, array $project): string {
-		$output = $target['output'];
 		$projectNumber = ($project['projectNumber'] ?? null);
 		if ($projectNumber === null) {
 			return 'ignored';
@@ -663,7 +662,7 @@ class InitializeSettings implements IRepairStep {
 			$filters = ['projectNumber' => $projectNumber, 'administrationId' => $project['administrationId'], 'dimensionType' => 'project'];
 			$existing = $this->findOneRecord(where: $this->analyticalDimensionIn(target: $target), filters: $filters);
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: project template lookup failed for ' . $projectNumber . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: project template lookup failed for ' . $projectNumber . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 
@@ -683,7 +682,7 @@ class InitializeSettings implements IRepairStep {
 			);
 			return 'seeded';
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: project template save failed for ' . $projectNumber . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: project template save failed for ' . $projectNumber . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 	}//end seedProjectTemplate()
@@ -740,7 +739,6 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-111)
 	 */
 	private function seedCostCenterTemplate(array $target, array $costCenter): string {
-		$output = $target['output'];
 		$code = ($costCenter['code'] ?? null);
 		if ($code === null) {
 			return 'ignored';
@@ -750,7 +748,7 @@ class InitializeSettings implements IRepairStep {
 			$filters = ['code' => $code, 'administrationId' => $costCenter['administrationId'], 'dimensionType' => 'cost-center'];
 			$existing = $this->findOneRecord(where: $this->analyticalDimensionIn(target: $target), filters: $filters);
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: CostCenter lookup failed for ' . $code . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: CostCenter lookup failed for ' . $code . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 
@@ -769,7 +767,7 @@ class InitializeSettings implements IRepairStep {
 			);
 			return 'seeded';
 		} catch (\Throwable $e) {
-			$output->warning('Shillinq: CostCenter save failed for ' . $code . ': ' . $e->getMessage());
+			$target['output']->warning('Shillinq: CostCenter save failed for ' . $code . ': ' . $e->getMessage());
 			return 'ignored';
 		}
 	}//end seedCostCenterTemplate()
@@ -785,22 +783,21 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/bookkeeping-consultancy-project-accounting/spec.md (REQ-CPA-111)
 	 */
 	private function readSeedRows(IOutput $output, array $seed): mixed {
-		$label = $seed['label'];
 		$seedPath = __DIR__ . '/../Settings/seeds/' . $seed['file'];
 		if (file_exists($seedPath) === false) {
-			$output->warning('Shillinq: ' . $label . ' seed file not found, skipping');
+			$output->warning('Shillinq: ' . $seed['label'] . ' seed file not found, skipping');
 			return null;
 		}
 
 		$content = file_get_contents($seedPath);
 		if ($content === false) {
-			$output->warning('Shillinq: failed to read ' . $label . ' seed file, skipping');
+			$output->warning('Shillinq: failed to read ' . $seed['label'] . ' seed file, skipping');
 			return null;
 		}
 
 		$data = json_decode($content, true);
 		if (json_last_error() !== JSON_ERROR_NONE) {
-			$output->warning('Shillinq: failed to parse ' . $label . ' seed file: ' . json_last_error_msg());
+			$output->warning('Shillinq: failed to parse ' . $seed['label'] . ' seed file: ' . json_last_error_msg());
 			return null;
 		}
 
@@ -1098,19 +1095,18 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/specs/bookkeeping-bbv-compliance/spec.md (REQ-BBV-006)
 	 */
 	private function reportBbvSeedResult(IOutput $output, array $seeded): array {
-		['administrationId' => $administrationId, 'result' => $result] = $seeded;
-		if (($result['success'] ?? false) === true) {
+		if (($seeded['result']['success'] ?? false) === true) {
 			$output->info(
-				'BBV mappings seeded for ' . $administrationId . ': '
-				. ($result['seeded'] ?? 0) . ' created, '
-				. ($result['skipped'] ?? 0) . ' skipped.'
+				'BBV mappings seeded for ' . $seeded['administrationId'] . ': '
+				. ($seeded['result']['seeded'] ?? 0) . ' created, '
+				. ($seeded['result']['skipped'] ?? 0) . ' skipped.'
 			);
-			return ['seeded' => (int)($result['seeded'] ?? 0), 'skipped' => (int)($result['skipped'] ?? 0)];
+			return ['seeded' => (int)($seeded['result']['seeded'] ?? 0), 'skipped' => (int)($seeded['result']['skipped'] ?? 0)];
 		}
 
 		$output->warning(
-			'BBV mapping seed failed for ' . $administrationId . ': '
-			. ($result['message'] ?? 'unknown error')
+			'BBV mapping seed failed for ' . $seeded['administrationId'] . ': '
+			. ($seeded['result']['message'] ?? 'unknown error')
 		);
 
 		return ['seeded' => 0, 'skipped' => 0];
@@ -1668,7 +1664,7 @@ class InitializeSettings implements IRepairStep {
 	private function writeAdministrationRecords(IOutput $output, array $records): void {
 		['schema' => $schema, 'keyField' => $keyField, 'rows' => $rows] = $records;
 		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$registerSlug = $this->settingsService->getRegisterSlug();
+		$where = ['objectService' => $objectService, 'registerSlug' => $this->settingsService->getRegisterSlug(), 'schema' => $schema];
 		$settings = $this->settingsService->getSettings();
 		$administrationId = ($settings['administration_id'] ?? '');
 		$seeded = 0;
@@ -1685,11 +1681,7 @@ class InitializeSettings implements IRepairStep {
 				continue;
 			}
 
-			$filters = [$keyField => $keyValue, 'administrationId' => $administrationId];
-			$existing = $this->findOneRecord(
-				where: ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'schema' => $schema],
-				filters: $filters
-			);
+			$existing = $this->findOneRecord(where: $where, filters: [$keyField => $keyValue, 'administrationId' => $administrationId]);
 
 			if (empty($existing) === false) {
 				$skipped++;
@@ -1699,7 +1691,7 @@ class InitializeSettings implements IRepairStep {
 			$row['administrationId'] = $administrationId;
 			$objectService->saveObject(
 				object: $row,
-				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: $schema)),
+				options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $where['registerSlug'], schema: $schema)),
 				_rbac: false
 			);
 			$seeded++;
@@ -2022,40 +2014,39 @@ class InitializeSettings implements IRepairStep {
 	 * @spec openspec/changes/add-shillinq-sbr-xbrl-reporting/tasks.md#task-8
 	 */
 	private function importSbrMapping(IOutput $output, array $seed): string {
-		['mapper' => $mappingMapper, 'file' => $file, 'mapping' => $mapping] = $seed;
-		$slug = ($mapping['slug'] ?? null);
+		$slug = ($seed['mapping']['slug'] ?? null);
 		if ($slug === null || $slug === '') {
-			$output->warning('Shillinq: SBR mapping seed ' . basename($file) . ' has no slug, skipping');
+			$output->warning('Shillinq: SBR mapping seed ' . basename($seed['file']) . ' has no slug, skipping');
 			return 'failed';
 		}
 
 		try {
 			// Dedupe on the slug/reference — operator-edited mappings persist.
-			$existing = $mappingMapper->findByRef($slug);
+			$existing = $seed['mapper']->findByRef($slug);
 			if (empty($existing) === false) {
 				return 'skipped';
 			}
 
-			$mappingMapper->createFromArray(
+			$seed['mapper']->createFromArray(
 				[
 					'reference' => $slug,
-					'name' => ($mapping['name'] ?? $slug),
+					'name' => ($seed['mapping']['name'] ?? $slug),
 					'description' => 'SBR/XBRL line→concept mapping seeded by '
 						. 'add-shillinq-sbr-xbrl-reporting for entry point '
-						. ($mapping['entryPoint'] ?? 'unknown') . ' taxonomy '
-						. ($mapping['taxonomyVersion'] ?? 'unknown') . '.',
-					'mapping' => ($mapping['records'] ?? []),
+						. ($seed['mapping']['entryPoint'] ?? 'unknown') . ' taxonomy '
+						. ($seed['mapping']['taxonomyVersion'] ?? 'unknown') . '.',
+					'mapping' => ($seed['mapping']['records'] ?? []),
 				]
 			);
 			return 'seeded';
 		} catch (\Throwable $e) {
 			$output->warning(
-				'Shillinq: SBR mapping seed ' . basename($file) . ' import failed: ' . $e->getMessage()
+				'Shillinq: SBR mapping seed ' . basename($seed['file']) . ' import failed: ' . $e->getMessage()
 			);
 			$this->logger->warning(
 				'Shillinq: SBR mapping seed import failed',
 				[
-					'file' => basename($file),
+					'file' => basename($seed['file']),
 					'exception' => $e->getMessage(),
 				]
 			);

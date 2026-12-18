@@ -118,15 +118,14 @@ class SlotService implements SlotServiceInterface {
 	 * @spec openspec/specs/bookings-self-service-widget/spec.md#req-wsw-002
 	 */
 	public function getAvailableSlots(string $serviceId, string $resourceId, string $date): array {
-		$request  = ['serviceId' => $serviceId, 'resourceId' => $resourceId, 'date' => $date];
-		$cacheKey = $this->buildCacheKey(request: $request);
+		$cacheKey = $this->buildCacheKey(request: ['serviceId' => $serviceId, 'resourceId' => $resourceId, 'date' => $date]);
 		$cache    = $this->getCache();
 		$cached   = $this->cachedSlots(cache: $cache, key: $cacheKey);
 		if ($cached !== null) {
 			return $cached;
 		}
 
-		$slots = $this->computeSlots(request: $request);
+		$slots = $this->computeSlots(request: ['serviceId' => $serviceId, 'resourceId' => $resourceId, 'date' => $date]);
 		if ($slots === null) {
 			return ['slots' => [], 'etag' => $this->makeEtag(data: []), 'cached' => false];
 		}
@@ -214,11 +213,7 @@ class SlotService implements SlotServiceInterface {
 		}
 
 		return $this->enumerateSlots(
-			hours: [
-				'date' => $request['date'],
-				'open' => $this->resourceTime(resource: $resource, field: 'openingTime'),
-				'close' => $this->resourceTime(resource: $resource, field: 'closingTime'),
-			],
+			hours: $this->resourceHours(date: $request['date'], resource: $resource),
 			booking: [
 				'duration' => $request['duration'],
 				'existing' => $this->loadAppointmentsForResourceOnDate(resourceId: $request['resourceId'], date: $request['date']),
@@ -226,6 +221,22 @@ class SlotService implements SlotServiceInterface {
 			],
 		);
 	}//end slotsOfResource()
+
+	/**
+	 * The resource's own opening hours on the requested date.
+	 *
+	 * @param string              $date     Calendar date YYYY-MM-DD UTC.
+	 * @param array<string,mixed> $resource The Resource row.
+	 *
+	 * @return array{date: string, open: string, close: string} The date with its HH:MM opening and closing bounds.
+	 */
+	private function resourceHours(string $date, array $resource): array {
+		return [
+			'date' => $date,
+			'open' => $this->resourceTime(resource: $resource, field: 'openingTime'),
+			'close' => $this->resourceTime(resource: $resource, field: 'closingTime'),
+		];
+	}//end resourceHours()
 
 	/**
 	 * The slots inside the windows of the applying rules, outside the breaks and inside the notice limits.
@@ -449,18 +460,17 @@ class SlotService implements SlotServiceInterface {
 	 */
 	private function slotWindow(array $hours): array|null {
 		$tz = new DateTimeZone('UTC');
-		['date' => $date, 'open' => $openingTime, 'close' => $closingTime] = $hours;
 
 		try {
-			$windowStart = new DateTimeImmutable($date . 'T' . $openingTime . ':00', $tz);
-			$windowEnd = new DateTimeImmutable($date . 'T' . $closingTime . ':00', $tz);
+			$windowStart = new DateTimeImmutable($hours['date'] . 'T' . $hours['open'] . ':00', $tz);
+			$windowEnd = new DateTimeImmutable($hours['date'] . 'T' . $hours['close'] . ':00', $tz);
 		} catch (\Throwable $e) {
 			$this->logger->error(
 				'Shillinq slot service: invalid date/time window',
 				[
-					'date' => $date,
-					'openingTime' => $openingTime,
-					'closingTime' => $closingTime,
+					'date' => $hours['date'],
+					'openingTime' => $hours['open'],
+					'closingTime' => $hours['close'],
 					'exception' => $e->getMessage(),
 				]
 			);

@@ -33,22 +33,58 @@ namespace OCA\Shillinq\Service;
  */
 final class ScannerBatchScope {
 	/**
+	 * Lazy-resolved OR ObjectService.
+	 *
+	 * @var object
+	 */
+	public readonly object $objectService;
+
+	/**
+	 * Shillinq register slug.
+	 *
+	 * @var string
+	 */
+	public readonly string $registerSlug;
+
+	/**
+	 * Tenant scope.
+	 *
+	 * @var string
+	 */
+	public readonly string $administrationId;
+
+	/**
+	 * Authenticated user id.
+	 *
+	 * @var string
+	 */
+	public readonly string $userId;
+
+	/**
+	 * Roles the user holds.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $roles;
+
+	/**
+	 * ISO 8601 server timestamp.
+	 *
+	 * @var string
+	 */
+	public readonly string $serverTimestamp;
+
+	/**
 	 * Build the scope of one batch.
 	 *
-	 * @param object       $objectService    Lazy-resolved OR ObjectService.
-	 * @param string       $registerSlug     Shillinq register slug.
-	 * @param string       $administrationId Tenant scope.
-	 * @param string       $userId           Authenticated user id.
-	 * @param list<string> $roles            Roles the user holds.
-	 * @param string       $serverTimestamp  ISO 8601 server timestamp.
+	 * @param array<string,mixed> $scope The batch scope.
 	 */
-	public function __construct(
-		public readonly object $objectService,
-		public readonly string $registerSlug,
-		public readonly string $administrationId,
-		public readonly string $userId,
-		public readonly array $roles,
-		public readonly string $serverTimestamp,
-	) {
+	public function __construct(array $scope) {
+		$this->objectService    = $scope['objectService'];
+		$this->registerSlug     = $scope['registerSlug'];
+		$this->administrationId = $scope['administrationId'];
+		$this->userId           = $scope['userId'];
+		$this->roles            = $scope['roles'];
+		$this->serverTimestamp  = $scope['serverTimestamp'];
 	}//end __construct()
 }//end class

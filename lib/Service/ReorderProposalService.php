@@ -130,14 +130,13 @@ class ReorderProposalService {
 	 * @return array<int,string> One outcome per rule: proposed, resolved, unchanged, skipped or failed.
 	 */
 	private function proposeForAdministration(array $pass, array $rules): array {
-		['administrationId' => $administrationId, 'now' => $now] = $pass;
 		$stock = [];
-		foreach ($this->page(schema: 'InventoryStock', filters: ['administrationId' => $administrationId]) as $record) {
+		foreach ($this->page(schema: 'InventoryStock', filters: ['administrationId' => $pass['administrationId']]) as $record) {
 			$stock[(string)$record['id']] = $record;
 		}
 
 		$open = [];
-		$openFilters = ['administrationId' => $administrationId, 'statusCode' => self::STATUS_OPEN];
+		$openFilters = ['administrationId' => $pass['administrationId'], 'statusCode' => self::STATUS_OPEN];
 		foreach ($this->page(schema: 'ReorderProposal', filters: $openFilters) as $proposal) {
 			$open[(string)($proposal['reorderRuleId'] ?? '')] = $proposal;
 		}
@@ -148,11 +147,7 @@ class ReorderProposalService {
 			try {
 				$outcomes[] = $this->proposeForRule(
 					rule: $rule,
-					context: [
-						'stock' => ($stock[(string)($rule['inventoryStockId'] ?? '')] ?? null),
-						'openProposal' => ($open[$ruleId] ?? null),
-						'now' => $now,
-					]
+					context: $pass + ['stock' => ($stock[(string)($rule['inventoryStockId'] ?? '')] ?? null), 'openProposal' => ($open[$ruleId] ?? null)]
 				);
 			} catch (Throwable $e) {
 				$this->logger->warning(
@@ -176,31 +171,30 @@ class ReorderProposalService {
 	 * @return string proposed, resolved, unchanged or skipped.
 	 */
 	private function proposeForRule(array $rule, array $context): string {
-		['stock' => $stock, 'openProposal' => $openProposal, 'now' => $now] = $context;
-		if ($stock === null) {
+		if ($context['stock'] === null) {
 			return 'skipped';
 		}
 
-		$onHand       = (float)($stock['quantityOnHand'] ?? 0);
+		$onHand       = (float)($context['stock']['quantityOnHand'] ?? 0);
 		$reorderPoint = (float)($rule['reorderPoint'] ?? 0);
 
 		if ($onHand > $reorderPoint) {
-			if ($openProposal === null) {
+			if ($context['openProposal'] === null) {
 				return 'unchanged';
 			}
 
-			$openProposal['statusCode'] = self::STATUS_RESOLVED;
-			$openProposal['resolvedAt'] = $now->format(DATE_ATOM);
-			$this->save(schema: 'ReorderProposal', object: $openProposal);
+			$context['openProposal']['statusCode'] = self::STATUS_RESOLVED;
+			$context['openProposal']['resolvedAt'] = $context['now']->format(DATE_ATOM);
+			$this->save(schema: 'ReorderProposal', object: $context['openProposal']);
 			return 'resolved';
 		}
 
-		if ($openProposal !== null) {
+		if ($context['openProposal'] !== null) {
 			return 'unchanged';
 		}
 
 		$reorderQuantity = (float)($rule['reorderQuantity'] ?? 0);
-		if ($reorderQuantity <= 0.0 || $this->isSnoozed(rule: $rule, now: $now) === true) {
+		if ($reorderQuantity <= 0.0 || $this->isSnoozed(rule: $rule, now: $context['now']) === true) {
 			return 'skipped';
 		}
 
@@ -218,46 +212,41 @@ class ReorderProposalService {
 	 * @return void
 	 */
 	private function raiseProposal(array $rule, array $context): void {
-		['stock' => $stock, 'now' => $now] = $context;
 		$administrationId = (string)$rule['administrationId'];
 		$supplierId       = trim((string)($rule['supplierId'] ?? ''));
-		$onHand           = (float)($stock['quantityOnHand'] ?? 0);
+		$onHand           = (float)($context['stock']['quantityOnHand'] ?? 0);
 		$reorderPoint     = (float)($rule['reorderPoint'] ?? 0);
 		$reorderQuantity  = (float)$rule['reorderQuantity'];
-		$productId        = (string)($stock['productId'] ?? '');
-		$locationCode     = (string)($stock['locationCode'] ?? '');
+		$productId        = (string)($context['stock']['productId'] ?? '');
+		$locationCode     = (string)($context['stock']['locationCode'] ?? '');
 
 		$purchaseOrderId  = null;
 		$proposedSupplier = null;
 		if ($supplierId !== '') {
 			$proposedSupplier = $supplierId;
-			$purchaseOrderId  = $this->save(
-				schema: 'PurchaseOrder',
-				object: $this->draftPurchaseOrder(
-					order: [
-						'administrationId' => $administrationId,
-						'supplierId' => $supplierId,
-						'productId' => $productId,
-						'quantity' => $reorderQuantity,
-						'unitPrice' => (float)($stock['unitCost'] ?? 0),
-						'createdAt' => $now->format(DATE_ATOM),
-						'notes' => sprintf(
-							'Proposed by reorder rule %s: %s on hand at %s, reorder point %s.',
-							(string)$rule['id'],
-							$this->number(value: $onHand),
-							$locationCode,
-							$this->number(value: $reorderPoint)
-						),
-					]
-				)
-			);
+			$order = [
+				'administrationId' => $administrationId,
+				'supplierId' => $supplierId,
+				'productId' => $productId,
+				'quantity' => $reorderQuantity,
+				'unitPrice' => (float)($context['stock']['unitCost'] ?? 0),
+				'createdAt' => $context['now']->format(DATE_ATOM),
+				'notes' => sprintf(
+					'Proposed by reorder rule %s: %s on hand at %s, reorder point %s.',
+					(string)$rule['id'],
+					$this->number(value: $onHand),
+					$locationCode,
+					$this->number(value: $reorderPoint)
+				),
+			];
+			$purchaseOrderId = $this->save(schema: 'PurchaseOrder', object: $this->draftPurchaseOrder(order: $order));
 		}
 
 		$this->save(
 			schema: 'ReorderProposal',
 			object: [
 				'reorderRuleId' => (string)$rule['id'],
-				'inventoryStockId' => (string)$stock['id'],
+				'inventoryStockId' => (string)$context['stock']['id'],
 				'productId' => $productId,
 				'locationCode' => $locationCode,
 				'quantityOnHand' => $onHand,
@@ -265,7 +254,7 @@ class ReorderProposalService {
 				'reorderQuantity' => $reorderQuantity,
 				'supplierId' => $proposedSupplier,
 				'purchaseOrderId' => $purchaseOrderId,
-				'raisedAt' => $now->format(DATE_ATOM),
+				'raisedAt' => $context['now']->format(DATE_ATOM),
 				'statusCode' => self::STATUS_OPEN,
 				'administrationId' => $administrationId,
 			]

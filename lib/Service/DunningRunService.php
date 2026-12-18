@@ -633,6 +633,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		$vatAmount = ($params['vatAmount'] ?? null);
 		$period = (string)($params['vatTaxReturnPeriod'] ?? $this->nextVATPeriod());
 		$callerBoekId = (string)($params['entryId'] ?? '');
+		$writeOff = ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'principal' => $principal, 'period' => $period];
 
 		// Materialise the GL posting first so we can carry its id onto the OninbaarAfschrijving record.
 		$entryId = $callerBoekId;
@@ -642,15 +643,7 @@ class DunningRunService implements DunningRunServiceInterface {
 				$vatCast = (float)$vatAmount;
 			}
 
-			$entryId = $this->materialiseWriteOffGl(
-				writeOff: [
-					'administrationId' => $administrationId,
-					'invoiceId' => $invoiceId,
-					'principal' => $principal,
-					'vatAmount' => $vatCast,
-					'period' => $period,
-				]
-			);
+			$entryId = $this->materialiseWriteOffGl(writeOff: ['vatAmount' => $vatCast] + $writeOff);
 		}
 
 		$entryIdValue = null;
@@ -675,13 +668,7 @@ class DunningRunService implements DunningRunServiceInterface {
 		// Queue the BTW art. 29 OB correction for the next aangifte.
 		if ($vatAmount !== null && (float)$vatAmount > 0.0) {
 			$this->queueVatRefund(
-				writeOff: [
-					'administrationId' => $administrationId,
-					'invoiceId' => $invoiceId,
-					'principal' => $principal,
-					'vatAmount' => (float)$vatAmount,
-					'period' => $period,
-				],
+				writeOff: ['vatAmount' => (float)$vatAmount] + $writeOff,
 				links: ['entryId' => $entryId, 'oninbaarId' => (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))]
 			);
 		}

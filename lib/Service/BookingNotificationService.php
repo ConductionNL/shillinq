@@ -128,19 +128,18 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
 	 */
 	private function notifyRecipient(array $event, array $recipient): void {
-		['eventType' => $eventType, 'booking' => $booking, 'trigger' => $trigger] = $event;
-		$address = $this->resolveRecipientAddress(role: $recipient['role'], booking: $booking);
+		$address = $this->resolveRecipientAddress(role: $recipient['role'], booking: $event['booking']);
 		if ($address === '') {
 			return;
 		}
 
-		$bookingId = (string)($booking['id'] ?? '');
+		$bookingId = (string)($event['booking']['id'] ?? '');
 
-		if ($this->isOptedOut(recipient: $address, triggerType: $eventType) === true) {
+		if ($this->isOptedOut(recipient: $address, triggerType: $event['eventType']) === true) {
 			$this->recordAuditTrail(
 				notification: [
-					'triggerName' => ($trigger['name'] ?? $eventType),
-					'triggerType' => $eventType,
+					'triggerName' => ($event['trigger']['name'] ?? $event['eventType']),
+					'triggerType' => $event['eventType'],
 					'bookingId' => $bookingId,
 					'recipient' => $address,
 					'channel' => ($recipient['channels'][0] ?? 'email'),
@@ -156,13 +155,13 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 			return;
 		}
 
-		$template = $this->loadTemplate(triggerId: ($trigger['templateId'] ?? ''), eventType: $eventType);
+		$template = $this->loadTemplate(triggerId: ($event['trigger']['templateId'] ?? ''), eventType: $event['eventType']);
 
 		$this->dispatchNotification(
-			trigger: $trigger,
+			trigger: $event['trigger'],
 			recipient: array_merge($recipient, ['address' => $address]),
 			template: $template,
-			booking: $booking
+			booking: $event['booking']
 		);
 	}//end notifyRecipient()
 
@@ -177,13 +176,12 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-2
 	 */
 	private function isThrottled(array $event, string $address): bool {
-		['eventType' => $eventType, 'booking' => $booking, 'trigger' => $trigger] = $event;
-		$bookingId = (string)($booking['id'] ?? '');
-		$organizerId = (string)($booking['organizerUserId'] ?? $booking['organizer'] ?? '');
+		$bookingId = (string)($event['booking']['id'] ?? '');
+		$organizerId = (string)($event['booking']['organizerUserId'] ?? $event['booking']['organizer'] ?? '');
 
-		$rateLimitPerBooking = (int)($trigger['rateLimitPerBookingPerHour'] ?? self::DEFAULT_RATE_LIMIT_BOOKING_HOURLY);
-		$rateLimitPerOrganizer = (int)($trigger['rateLimitPerOrganizerPerDay'] ?? self::DEFAULT_RATE_LIMIT_ORGANIZER_DAILY);
-		$dedupWindowMinutes = (int)($trigger['deduplicationWindowMinutes'] ?? self::DEFAULT_DEDUP_WINDOW_MINUTES);
+		$rateLimitPerBooking = (int)($event['trigger']['rateLimitPerBookingPerHour'] ?? self::DEFAULT_RATE_LIMIT_BOOKING_HOURLY);
+		$rateLimitPerOrganizer = (int)($event['trigger']['rateLimitPerOrganizerPerDay'] ?? self::DEFAULT_RATE_LIMIT_ORGANIZER_DAILY);
+		$dedupWindowMinutes = (int)($event['trigger']['deduplicationWindowMinutes'] ?? self::DEFAULT_DEDUP_WINDOW_MINUTES);
 
 		if ($this->isRateLimited(
 			bookingId: $bookingId,
@@ -194,7 +192,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		) {
 			$this->logger->warning(
 				'Shillinq: notification rate-limited',
-				['bookingId' => $bookingId, 'triggerType' => $eventType]
+				['bookingId' => $bookingId, 'triggerType' => $event['eventType']]
 			);
 			return true;
 		}
@@ -202,7 +200,7 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 		if ($this->isDuplicate(
 			bookingId: $bookingId,
 			recipient: $address,
-			triggerType: $eventType,
+			triggerType: $event['eventType'],
 			windowMinutes: $dedupWindowMinutes
 		) === true
 		) {
@@ -274,21 +272,19 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * @spec openspec/changes/archive/2026-11-24-bookings-messages-and-embedding/tasks.md#task-1.2
 	 */
 	private function deliver(array $message, NotificationDispatch $dispatch): bool {
-		$channel = $message['channel'];
-		$rendered = $message;
-		if ($channel === 'email' && $this->mailer !== null) {
+		if ($message['channel'] === 'email' && $this->mailer !== null) {
 			return $this->mailer->send(
 				address: $dispatch->address(),
-				subject: (string)($rendered['subject'] ?? ''),
-				body: (string)($rendered['body'] ?? '')
+				subject: (string)($message['subject'] ?? ''),
+				body: (string)($message['body'] ?? '')
 			);
 		}
 
 		return $this->sendViaOpenconnector(
-			channel: $channel,
+			channel: $message['channel'],
 			recipient: $dispatch->address(),
-			subject: (string)($rendered['subject'] ?? ''),
-			body: (string)($rendered['body'] ?? ''),
+			subject: (string)($message['subject'] ?? ''),
+			body: (string)($message['body'] ?? ''),
 			templateId: (string)($dispatch->template['id'] ?? '')
 		);
 	}//end deliver()

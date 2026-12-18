@@ -540,23 +540,22 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @return array<string, mixed>
 	 */
 	private function newRequest(array $subject, array $ask): array {
-		['payload' => $payload, 'requestedBy' => $requestedBy] = $ask;
 		$request = [
 			'subjectKind' => 'object',
 			'subject' => $subject,
 			'linkedObjects' => [$subject],
-			'requestType' => (string)($payload['requestType'] ?? ''),
-			'amount' => $payload['amount'] ?? null,
-			'currency' => (string)($payload['currency'] ?? 'EUR'),
-			'description' => (string)($payload['description'] ?? ''),
+			'requestType' => (string)($ask['payload']['requestType'] ?? ''),
+			'amount' => $ask['payload']['amount'] ?? null,
+			'currency' => (string)($ask['payload']['currency'] ?? 'EUR'),
+			'description' => (string)($ask['payload']['description'] ?? ''),
 			'state' => 'pending',
-			'paymentGateway' => (string)($payload['paymentGateway'] ?? 'mollie'),
-			'requestedBy' => $requestedBy,
+			'paymentGateway' => (string)($ask['payload']['paymentGateway'] ?? 'mollie'),
+			'requestedBy' => $ask['requestedBy'],
 		];
 
 		// The customer portal lists a request without an invoice by its
 		// debtor's customer (REQ-SPPI-008).
-		return $this->portalScope->stamp(request: $this->withOptionalFields(request: $request, payload: $payload));
+		return $this->portalScope->stamp(request: $this->withOptionalFields(request: $request, payload: $ask['payload']));
 	}//end newRequest()
 
 	/**

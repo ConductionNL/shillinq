@@ -95,13 +95,13 @@ final class ServiceFunctionFaultTailTest extends TestCase {
 	public function testUnresolvablePeriodEndsAreRefused(): void {
 		$bounds = new ReflectionMethod(VATReturnService::class, 'resolvePeriodBounds');
 		$service = $this->vatService();
-		$this->assertSame(['2026-02-01', '2026-02-28'], $bounds->invoke($service, ['period' => 'month', 'periodYear' => 2026, 'periodNumber' => 2]), 'resolves for real');
+		$this->assertSame(['2026-02-01', '2026-02-28'], $bounds->invoke($service, ['period' => 'month', 'year' => 2026, 'number' => 2]), 'resolves for real');
 		ServiceFunctionShadow::set(ServiceFunctionShadow::SERVICE, 'strtotime', static fn (string $datetime, ?int $base = null): int|false => false);
 
 		$messages = [];
 		foreach ([['month', 2], ['quarter', 3]] as [$period, $number]) {
 			try {
-				$bounds->invoke($service, ['period' => $period, 'periodYear' => 2026, 'periodNumber' => $number]);
+				$bounds->invoke($service, ['period' => $period, 'year' => 2026, 'number' => $number]);
 			} catch (RuntimeException $e) {
 				$messages[] = $e->getMessage();
 			}

@@ -318,11 +318,10 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			$this->counterSales()->cancelOnFailure(registerSlug: $registerSlug, request: $record);
 		}
 
-		// Settle the linked invoice when a PaymentRequest is captured; any other record is simply applied.
-		$result = self::RESULT_APPLIED;
-		if ($outcome === self::OUTCOME_CAPTURED && $schema === self::SCHEMA_PAYMENT_REQUEST) {
-			[$record, $result] = $this->settleCapturedRequest(registerSlug: $registerSlug, record: $record);
-		}
+		[$record, $result] = $this->settleWhenCapturedRequest(
+			record: $record,
+			matched: ['registerSlug' => $registerSlug, 'outcome' => $outcome, 'schema' => $schema]
+		);
 
 		$this->objectService->saveObject(
 			object: $record,
@@ -354,6 +353,26 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		return null;
 	}//end eventEarlyResult()
+
+	/**
+	 * Settle the linked invoice when a PaymentRequest is captured; any other
+	 * record is simply applied.
+	 *
+	 * @param array<string, mixed>                                      $record The record with the outcome applied.
+	 * @param array{registerSlug: string, outcome: string, schema: string} $matched The register slug, the event outcome and the matched schema.
+	 *
+	 * @return array{0: array<string, mixed>, 1: string} The record and the result constant.
+	 *
+	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
+	 */
+	private function settleWhenCapturedRequest(array $record, array $matched): array {
+		$result = self::RESULT_APPLIED;
+		if ($matched['outcome'] === self::OUTCOME_CAPTURED && $matched['schema'] === self::SCHEMA_PAYMENT_REQUEST) {
+			[$record, $result] = $this->settleCapturedRequest(registerSlug: $matched['registerSlug'], record: $record);
+		}
+
+		return [$record, $result];
+	}//end settleWhenCapturedRequest()
 
 	/**
 	 * Find the payment record carrying this paymentIntentId, PaymentRequest
@@ -750,7 +769,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		$journal = $this->buildReceiptJournal(request: $request);
 
-		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal + ['requestType' => $requestType]);
+		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: $requestType);
 	}//end bookObjectReceipt()
 
 	/**
@@ -763,15 +782,12 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
 	private function buildReceiptJournal(array $request): array {
-		$requestType = (string)($request['requestType'] ?? '');
-		$account = (string)$request['revenueAccount'];
-		$amount = (float)($request['amount'] ?? 0);
 		$subject = [];
 		if (is_array($request['subject'] ?? null) === true) {
 			$subject = (array)$request['subject'];
 		}
 
-		$memo = $this->describeSubject(subject: $subject, requestType: $requestType);
+		$memo = $this->describeSubject(subject: $subject, requestType: (string)($request['requestType'] ?? ''));
 		$capturedAt = (string)($request['capturedAt'] ?? gmdate('Y-m-d\TH:i:s\Z'));
 		$postingDate = substr($capturedAt, 0, 10);
 		$clearing = $this->revenueAccounts()->resolve(requestType: 'clearing');
@@ -788,13 +804,13 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 				[
 					'accountNumber' => ($clearing ?? 'clearing'),
 					'side' => 'debit',
-					'amount' => $amount,
+					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
 				],
 				[
-					'accountNumber' => $account,
+					'accountNumber' => (string)$request['revenueAccount'],
 					'side' => 'credit',
-					'amount' => $amount,
+					'amount' => (float)($request['amount'] ?? 0),
 					'description' => $memo,
 				],
 			],
@@ -806,16 +822,15 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	/**
 	 * Save the receipt JournalEntry and post it through `postDirect`.
 	 *
-	 * @param string               $registerSlug The register slug.
-	 * @param array<string, mixed> $journal      The draft JournalEntry, plus the request type under `requestType` (for the error log, never saved).
+	 * @param string $registerSlug The register slug.
+	 * @param array<string, mixed> $journal The draft JournalEntry.
+	 * @param string $requestType The request type (for the error log).
 	 *
 	 * @return string|null Null on success, or the refusal reason.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function postReceiptJournal(string $registerSlug, array $journal): string|null {
-		$requestType = (string)($journal['requestType'] ?? '');
-		unset($journal['requestType']);
+	private function postReceiptJournal(string $registerSlug, array $journal, string $requestType): string|null {
 		try {
 			$saved = $this->objectService->saveObject(
 				object: $journal,
@@ -975,7 +990,6 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * @return array{scanned: int, reconciled: int} The counters for this schema.
 	 */
 	private function pollSchema(string $schema, callable $statusProvider): array {
-		$registerSlug = $this->getRegisterSlug();
 		$pageSize = 200;
 		$page = 1;
 		$scanned = 0;
@@ -983,7 +997,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		do {
 			$batch = $this->objectService
-				->setRegister($registerSlug)
+				->setRegister($this->getRegisterSlug())
 				->setSchema($schema)
 				->findAll(
 					config: [
