@@ -143,10 +143,7 @@ final class VatBreakdown {
 			return true;
 		}
 
-		$sum = 0.0;
-		foreach ($breakdown as $b) {
-			$sum += (float)($b['taxableAmount'] ?? 0);
-		}
+		$sum = self::sumOf(breakdown: $breakdown, field: 'taxableAmount');
 
 		$target = (float)($o['netAmount'] ?? 0);
 		if (array_key_exists('lineNetTotal', $o) === true) {
@@ -312,11 +309,20 @@ final class VatBreakdown {
 			return true;
 		}
 
-		$sum = 0.0;
-		foreach ($breakdown as $b) {
-			$sum += (float)($b['taxAmount'] ?? 0);
-		}
+		$sum = self::sumOf(breakdown: $breakdown, field: 'taxAmount');
 
 		return TailCheckValues::centsEqual($sum, (float)($o['vatAmount'] ?? 0));
 	}//end vatRoundsToBreakdown()
+
+	/**
+	 * The sum of one numeric field over the breakdown rows (absent counts as 0).
+	 *
+	 * @param array<int, array<string, mixed>> $breakdown The breakdown rows.
+	 * @param string $field The amount field.
+	 *
+	 * @return float
+	 */
+	private static function sumOf(array $breakdown, string $field): float {
+		return array_sum(array_map(static fn (array $b): float => (float)($b[$field] ?? 0), $breakdown));
+	}//end sumOf()
 }//end class

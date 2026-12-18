@@ -152,11 +152,7 @@ final class GasbConditions {
 			return false;
 		}
 
-		$liabilityKey = 'leaseLiability';
-		if ($key === 'sbitas') {
-			$liabilityKey = 'subscriptionLiability';
-		}
-
+		$liabilityKey = self::liabilityKey(key: $key);
 		foreach ($rows as $row) {
 			if (PublicSectorRows::liabilityAtPresentValue($row, $liabilityKey) === false
 				|| PublicSectorRows::num($row, 'rightOfUseAsset') <= 0.0
@@ -186,12 +182,7 @@ final class GasbConditions {
 			return false;
 		}
 
-		$liabilityKey = 'leaseLiability';
-		if ($key === 'sbitas') {
-			$liabilityKey = 'subscriptionLiability';
-		}
-
-
+		$liabilityKey = self::liabilityKey(key: $key);
 		foreach ($rows as $row) {
 			if (PublicSectorRows::isShortTerm($row) === false) {
 				continue;
@@ -228,4 +219,19 @@ final class GasbConditions {
 			&& trim((string)($bc['significantVarianceNote'] ?? '')) !== '';
 
 	}//end budgetaryComparisonRsi()
+
+	/**
+	 * The liability field of a lease or SBITA list.
+	 *
+	 * @param string $key The list field name ('leases' or 'sbitas').
+	 *
+	 * @return string
+	 */
+	private static function liabilityKey(string $key): string {
+		if ($key === 'sbitas') {
+			return 'subscriptionLiability';
+		}
+
+		return 'leaseLiability';
+	}//end liabilityKey()
 }//end class
