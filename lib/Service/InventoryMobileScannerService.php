@@ -237,9 +237,7 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 
 		$scope = new ScannerBatchScope(
 			objectService: $objectService,
-			registerSlug: $registerSlug,
-			caller: ['administrationId' => $administrationId, 'userId' => $userId, 'roles' => $roles],
-			serverTimestamp: $serverTimestamp,
+			batch: compact('registerSlug', 'administrationId', 'userId', 'roles', 'serverTimestamp'),
 		);
 		foreach ($operations as $op) {
 			$results[] = $this->processOperation(op: $op, scope: $scope);
