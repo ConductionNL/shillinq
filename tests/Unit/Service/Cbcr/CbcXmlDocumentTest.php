@@ -28,6 +28,7 @@ use DOMDocument;
 use DOMXPath;
 use OCA\Shillinq\Service\Cbcr\CbcXmlDocument;
 use OCA\Shillinq\Service\Cbcr\CbcXsdSet;
+use OCA\Shillinq\Service\Cbcr\EntityResidence;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\UsesClass;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,7 @@ use PHPUnit\Framework\TestCase;
  * The Voorbeeld group's 2026 report rendered as a CbC v2.0 file.
  */
 #[CoversClass(CbcXmlDocument::class)]
+#[UsesClass(EntityResidence::class)]
 #[UsesClass(CbcXsdSet::class)]
 final class CbcXmlDocumentTest extends TestCase {
 

@@ -111,12 +111,12 @@ final class StatementFields {
 	 * @param array<string, mixed> $o The object.
 	 * @param string $group The breakdown nested-object field.
 	 * @param array<int, string> $keys The sub-keys to sum.
-	 * @param string $totalGroup The nested object holding the total.
-	 * @param string $totalKey The total sub-key.
+	 * @param array{0: string, 1: string} $total The nested object holding the total, then its sub-key.
 	 *
 	 * @return bool
 	 */
-	public static function sumReconciles(array $o, string $group, array $keys, string $totalGroup, string $totalKey): bool {
+	public static function sumReconciles(array $o, string $group, array $keys, array $total): bool {
+		[$totalGroup, $totalKey] = $total;
 		$sub = ($o[$group] ?? null);
 		if (is_array($sub) === false) {
 			return false;

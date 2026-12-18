@@ -195,14 +195,12 @@ trait CbcrLineArithmetic {
 	 * @return string
 	 */
 	private static function jurisdictionOf(array $entity): string {
-		foreach (['taxResidency', 'jurisdiction'] as $field) {
-			$code = strtoupper(trim((string)($entity[$field] ?? '')));
-			if (preg_match('/^[A-Z]{2}$/', $code) === 1) {
-				return $code;
-			}
+		$code = EntityResidence::codeOf(entity: $entity);
+		if ($code === '') {
+			return self::STATELESS;
 		}
 
-		return self::STATELESS;
+		return $code;
 	}//end jurisdictionOf()
 
 	/**

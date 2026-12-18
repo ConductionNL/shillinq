@@ -98,10 +98,11 @@ final class StandardsGuardTailTest extends TestCase {
 	public function testAMalformedBreakdownDoesNotReconcile(): void {
 		$keys = ['intangible', 'tangible'];
 		$total = ['balanceSheet' => ['fixedAssets' => 10]];
+		$at = ['balanceSheet', 'fixedAssets'];
 
-		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => 'n/a'] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
-		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 'six']] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
-		self::assertTrue(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 6]] + $total, 'fixedAssetClasses', $keys, 'balanceSheet', 'fixedAssets'));
+		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => 'n/a'] + $total, 'fixedAssetClasses', $keys, $at));
+		self::assertFalse(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 'six']] + $total, 'fixedAssetClasses', $keys, $at));
+		self::assertTrue(self::check(StatementFields::class, 'sumReconciles', ['fixedAssetClasses' => ['intangible' => 4, 'tangible' => 6]] + $total, 'fixedAssetClasses', $keys, $at));
 
 	}//end testAMalformedBreakdownDoesNotReconcile()
 

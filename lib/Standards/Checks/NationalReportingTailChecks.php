@@ -281,7 +281,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function bwArt365FixedAssetsClasses(array $o): bool {
 		return StatementFields::numericKeys($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'])
-			&& StatementFields::sumReconciles($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'], 'balanceSheet', 'fixedAssets');
+			&& StatementFields::sumReconciles($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'], ['balanceSheet', 'fixedAssets']);
 
 	}//end bwArt365FixedAssetsClasses()
 
@@ -338,7 +338,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function bwArt369CurrentAssets(array $o): bool {
 		return StatementFields::numericKeys($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'])
-			&& StatementFields::sumReconciles($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'], 'balanceSheet', 'currentAssets');
+			&& StatementFields::sumReconciles($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'], ['balanceSheet', 'currentAssets']);
 
 	}//end bwArt369CurrentAssets()
 
@@ -353,7 +353,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function bwArt373EquityComponents(array $o): bool {
 		return StatementFields::numericKeys($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'])
-			&& StatementFields::sumReconciles($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'], 'balanceSheet', 'equity');
+			&& StatementFields::sumReconciles($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'], ['balanceSheet', 'equity']);
 
 	}//end bwArt373EquityComponents()
 

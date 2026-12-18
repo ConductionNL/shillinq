@@ -114,14 +114,13 @@ class PipelinqPublishOutcomes {
 	public function rejectInvalidToken(TimelineEventDto $event): TimelinePublishOutcome {
 		$this->logger->error(
 			'Invalid pipelinq API token; check config',
-			[
-				'app' => AppIdentity::APP_ID,
-				'configKey' => PipelinqContactAdapter::CONFIG_KEY_BEARER,
-				'type' => $event->type(),
-				'externalId' => $event->externalId(),
-				'contactId' => $event->contactId(),
-				'status' => 401,
-			]
+			array_merge(
+				$this->timelineLogContext($event),
+				[
+					'configKey' => PipelinqContactAdapter::CONFIG_KEY_BEARER,
+					'status' => 401,
+				]
+			)
 		);
 		return TimelinePublishOutcome::AuthRejected;
 
