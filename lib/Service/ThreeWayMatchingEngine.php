@@ -1081,6 +1081,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 * @param float $value Quantity value.
 	 *
 	 * @return int Thousandths.
+	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
 	 */
 	protected function thousandths(float $value): int {
 		return (int)round(($value * 1000.0), 0, PHP_ROUND_HALF_UP);
@@ -1094,6 +1095,7 @@ class ThreeWayMatchingEngine implements ThreeWayMatchingEngineInterface {
 	 * @param string $actual Actual ISO date(-time).
 	 *
 	 * @return int
+	 * @spec openspec/specs/bookkeeping-three-way-matching-engine/spec.md
 	 */
 	protected function dateDeltaDays(string $expected, string $actual): int {
 		try {

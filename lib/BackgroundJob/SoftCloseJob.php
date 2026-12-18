@@ -177,10 +177,6 @@ class SoftCloseJob extends TimedJob {
 	private function findActiveAdministrations(): array {
 		try {
 			$found = $this->activeAdministrationRows();
-			if (is_array($found) === false) {
-				return [];
-			}
-
 			return array_values(array_map(static fn ($r): array => (array)$r, $found));
 		} catch (Throwable $e) {
 			$this->logger->error('SoftCloseJob: failed to enumerate administrations', ['exception' => $e->getMessage()]);
@@ -191,9 +187,9 @@ class SoftCloseJob extends TimedJob {
 	/**
 	 * The active Administration rows, as findAll() answers them.
 	 *
-	 * @return mixed
+	 * @return array<int|string,mixed>
 	 */
-	private function activeAdministrationRows(): mixed {
+	private function activeAdministrationRows(): array {
 		return $this->objectService
 			->setRegister($this->register())
 			->setSchema('Administration')

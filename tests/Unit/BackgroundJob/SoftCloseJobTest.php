@@ -22,16 +22,15 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\AppInfo\Application;
 use OCA\Shillinq\BackgroundJob\SoftCloseJob;
 use OCA\Shillinq\Service\SoftCloseExecutor;
-use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCA\Shillinq\Service\SoftCloseSwingCheck;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
@@ -41,14 +40,12 @@ use ReflectionMethod;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class SoftCloseJobTest extends TestCase {
-	use BacksObjectService;
-
 	/**
-	 * Mock DI container.
+	 * Mock OpenRegister object service.
 	 *
-	 * @var ContainerInterface&MockObject
+	 * @var ObjectServiceInterface&MockObject
 	 */
-	private ContainerInterface&MockObject $container;
+	private ObjectServiceInterface&MockObject $objectService;
 
 	/**
 	 * Mock soft-close executor.
@@ -85,7 +82,9 @@ final class SoftCloseJobTest extends TestCase {
 	 */
 	protected function setUp(): void {
 		parent::setUp();
-		$this->container = $this->createMock(ContainerInterface::class);
+		$this->objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->objectService->method('setRegister')->willReturnSelf();
+		$this->objectService->method('setSchema')->willReturnSelf();
 		$this->executor = $this->createMock(SoftCloseExecutor::class);
 		$this->appConfig = $this->createMock(IAppConfig::class);
 		$this->logger = $this->createMock(LoggerInterface::class);
@@ -101,7 +100,7 @@ final class SoftCloseJobTest extends TestCase {
 		return new SoftCloseJob(
 			$this->createMock(ITimeFactory::class),
 			$this->executor,
-			$this->objectServiceBackedBy($this->container),
+			$this->objectService,
 			$this->appConfig,
 			$this->logger,
 			$this->swingCheck,
@@ -131,19 +130,7 @@ final class SoftCloseJobTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 		$this->executor->expects(self::never())->method('execute');
 
-		$objectService = new class {
-			public function setRegister(string $r): self {
-				return $this;
-			}
-			public function setSchema(string $s): self {
-				return $this;
-			}
-			public function findAll(array $opts): array {
-				return [[]];
-			}
-		};
-
-		$this->container->method('get')->willReturn($objectService);
+		$this->objectService->method('findAll')->willReturn([[]]);
 
 		$this->invokeRun($this->makeJob());
 		$this->addToAssertionCount(1);
@@ -159,19 +146,7 @@ final class SoftCloseJobTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 		$this->executor->method('execute')->willReturn(['status' => 'closed', 'postingCount' => 12]);
 
-		$objectService = new class {
-			public function setRegister(string $r): self {
-				return $this;
-			}
-			public function setSchema(string $s): self {
-				return $this;
-			}
-			public function findAll(array $opts): array {
-				return [['id' => 'adm-1']];
-			}
-		};
-
-		$this->container->method('get')->willReturn($objectService);
+		$this->objectService->method('findAll')->willReturn([['id' => 'adm-1']]);
 
 		$this->logger->expects(self::once())
 			->method('info')
@@ -192,19 +167,7 @@ final class SoftCloseJobTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 		$this->executor->method('execute')->willThrowException(new \RuntimeException('period locked'));
 
-		$objectService = new class {
-			public function setRegister(string $r): self {
-				return $this;
-			}
-			public function setSchema(string $s): self {
-				return $this;
-			}
-			public function findAll(array $opts): array {
-				return [['id' => 'adm-1']];
-			}
-		};
-
-		$this->container->method('get')->willReturn($objectService);
+		$this->objectService->method('findAll')->willReturn([['id' => 'adm-1']]);
 
 		$this->logger->expects(self::once())
 			->method('error')
@@ -214,14 +177,14 @@ final class SoftCloseJobTest extends TestCase {
 	}//end testRunLogsFailedSoftCloseAndContinues()
 
 	/**
-	 * A container resolution failure inside findActiveAdministrations() is
+	 * An object-service failure inside findActiveAdministrations() is
 	 * caught, logged, and yields an empty sweep rather than crashing.
 	 *
 	 * @return void
 	 */
 	public function testFindActiveAdministrationsReturnsEmptyOnException(): void {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
-		$this->container->method('get')->willThrowException(new \RuntimeException('no OR'));
+		$this->objectService->method('findAll')->willThrowException(new \RuntimeException('no OR'));
 		$this->executor->expects(self::never())->method('execute');
 
 		$this->logger->expects(self::once())
@@ -250,32 +213,13 @@ final class SoftCloseJobTest extends TestCase {
 	}//end testRegisterFallsBackWhenConfigEmpty()
 
 	/**
-	 * The object service double that lists one active administration.
-	 *
-	 * @return object
-	 */
-	private function oneAdministration(): object {
-		return new class {
-			public function setRegister(string $r): self {
-				return $this;
-			}
-			public function setSchema(string $s): self {
-				return $this;
-			}
-			public function findAll(array $opts): array {
-				return [['id' => 'adm-1']];
-			}
-		};
-	}//end oneAdministration()
-
-	/**
 	 * A completed soft close is followed by the swing check for the same administration and period (REQ-CLS-011).
 	 *
 	 * @return void
 	 */
 	public function testACompletedSoftCloseRunsTheSwingCheck(): void {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
-		$this->container->method('get')->willReturn($this->oneAdministration());
+		$this->objectService->method('findAll')->willReturn([['id' => 'adm-1']]);
 		$this->executor->method('execute')->willReturn(['status' => 'completed', 'postingCount' => 3]);
 
 		$period = (new \DateTimeImmutable())->format('Y-m');
@@ -304,7 +248,7 @@ final class SoftCloseJobTest extends TestCase {
 	 */
 	public function testAFailedSoftCloseRunsNoSwingCheck(): void {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
-		$this->container->method('get')->willReturn($this->oneAdministration());
+		$this->objectService->method('findAll')->willReturn([['id' => 'adm-1']]);
 		$this->executor->method('execute')->willReturnOnConsecutiveCalls(['status' => 'failed', 'postingCount' => 0]);
 		$this->swingCheck->expects(self::never())->method('run');
 
@@ -322,7 +266,7 @@ final class SoftCloseJobTest extends TestCase {
 	 */
 	public function testAFailingSwingCheckIsLogged(): void {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
-		$this->container->method('get')->willReturn($this->oneAdministration());
+		$this->objectService->method('findAll')->willReturn([['id' => 'adm-1']]);
 		$this->executor->method('execute')->willReturn(['status' => 'completed', 'postingCount' => 0]);
 		$this->swingCheck->method('run')->willThrowException(new \RuntimeException('trial balance down'));
 
@@ -348,22 +292,11 @@ final class SoftCloseJobTest extends TestCase {
 		$this->executor->expects(self::never())->method('execute');
 		$this->logger->expects(self::once())->method('error')->with(
 			'SoftCloseJob: top-level failure',
-			self::callback(static fn (array $context): bool => str_contains((string)$context['exception'], 'could not be converted to string'))
+			self::callback(callback: static fn (array $context): bool => str_contains((string)$context['exception'], 'could not be converted to string'))
 		);
 
-		$objectService = new class {
-			public function setRegister(string $r): self {
-				return $this;
-			}
-			public function setSchema(string $s): self {
-				return $this;
-			}
-			public function findAll(array $opts): array {
-				return [['id' => new \stdClass()], ['id' => 'adm-1']];
-			}
-		};
-		$this->container->method('get')->willReturn($objectService);
+		$this->objectService->method('findAll')->willReturn([['id' => new \stdClass()], ['id' => 'adm-1']]);
 
-		$this->invokeRun($this->makeJob());
+		$this->invokeRun(job: $this->makeJob());
 	}//end testAnUnreadableAdministrationRowIsLoggedAsTopLevelFailure()
 }//end class

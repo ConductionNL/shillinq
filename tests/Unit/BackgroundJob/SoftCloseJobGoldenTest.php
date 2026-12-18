@@ -23,14 +23,13 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\BackgroundJob\SoftCloseJob;
-use OCA\Shillinq\Service\SoftCloseExecutor;
 use OCA\Shillinq\Service\SoftCloseSwingCheck;
-use OCA\Shillinq\Tests\Support\BacksObjectService;
+use OCA\Shillinq\Service\SoftCloseExecutor;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use ReflectionMethod;
 
@@ -40,7 +39,6 @@ use ReflectionMethod;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class SoftCloseJobGoldenTest extends TestCase {
-	use BacksObjectService;
 
 	/**
 	 * Recorded calls in order.
@@ -52,64 +50,35 @@ class SoftCloseJobGoldenTest extends TestCase {
 	/**
 	 * Run the job once.
 	 *
-	 * @param mixed                     $administrations findAll()'s answer, or a Throwable it throws.
+	 * @param array|\Throwable           $administrations findAll()'s answer, or a Throwable it throws.
 	 * @param array<string,\Throwable>  $failures        Executor failures per administration id.
 	 *
 	 * @return void
 	 */
-	private function runJob(mixed $administrations, array $failures=[]): void {
-		$store     = new class($this, $administrations) {
-			/**
-			 * Construct.
-			 *
-			 * @param SoftCloseJobGoldenTest $test            Recorder.
-			 * @param mixed                  $administrations Answer.
-			 */
-			public function __construct(private SoftCloseJobGoldenTest $test, private mixed $administrations) {
-			}//end __construct()
-
-			/**
-			 * Record.
-			 *
-			 * @param string $register Slug.
-			 *
-			 * @return static
-			 */
-			public function setRegister(string $register): static {
-				$this->test->calls[] = ['setRegister', $register];
-				return $this;
-			}//end setRegister()
-
-			/**
-			 * Record.
-			 *
-			 * @param string $schema Slug.
-			 *
-			 * @return static
-			 */
-			public function setSchema(string $schema): static {
-				$this->test->calls[] = ['setSchema', $schema];
-				return $this;
-			}//end setSchema()
-
-			/**
-			 * Record and answer.
-			 *
-			 * @param array<string,mixed> $params Query.
-			 *
-			 * @return mixed
-			 */
-			public function findAll(array $params=[]): mixed {
-				$this->test->calls[] = ['findAll', $params];
-				if ($this->administrations instanceof \Throwable) {
-					throw $this->administrations;
+	private function runJob(array|\Throwable $administrations, array $failures=[]): void {
+		$store = $this->createMock(ObjectServiceInterface::class);
+		$store->method('setRegister')->willReturnCallback(
+			function (string|int $register) use ($store): ObjectServiceInterface {
+				$this->calls[] = ['setRegister', $register];
+				return $store;
+			}
+		);
+		$store->method('setSchema')->willReturnCallback(
+			function (string|int $schema) use ($store): ObjectServiceInterface {
+				$this->calls[] = ['setSchema', $schema];
+				return $store;
+			}
+		);
+		$store->method('findAll')->willReturnCallback(
+			function (array $params=[]) use ($administrations): array {
+				$this->calls[] = ['findAll', $params];
+				if ($administrations instanceof \Throwable) {
+					throw $administrations;
 				}
 
-				return $this->administrations;
-			}//end findAll()
-		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+				return $administrations;
+			}
+		);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
 		$executor = $this->createMock(SoftCloseExecutor::class);
@@ -135,7 +104,7 @@ class SoftCloseJobGoldenTest extends TestCase {
 		// The statuses above are not 'completed', so the swing check never runs here.
 		$swingCheck = $this->createMock(SoftCloseSwingCheck::class);
 		$swingCheck->expects($this->never())->method('run');
-		$job    = new SoftCloseJob($this->createMock(ITimeFactory::class), $executor, $this->objectServiceBackedBy($container), $appConfig, $logger, $swingCheck);
+		$job    = new SoftCloseJob($this->createMock(ITimeFactory::class), $executor, $store, $appConfig, $logger, $swingCheck);
 		$method = new ReflectionMethod(SoftCloseJob::class, 'runAsJob');
 		$method->setAccessible(true);
 		$method->invoke($job, null);
@@ -177,15 +146,11 @@ class SoftCloseJobGoldenTest extends TestCase {
 	}//end testClosesEachAdministration()
 
 	/**
-	 * A non-array answer closes nothing; a failing lookup logs the enumeration error and closes nothing.
+	 * A failing lookup logs the enumeration error and closes nothing.
 	 *
 	 * @return void
 	 */
 	public function testNothingToClose(): void {
-		$this->runJob(administrations: 'nope');
-		$actual = array_values(array_filter($this->calls, fn (array $c): bool => in_array($c[0], ['execute', 'info', 'error'], true)));
-		self::assertSame(expected: [], actual: $actual);
-		$this->calls = [];
 		$this->runJob(administrations: new \RuntimeException('db'));
 		self::assertSame(expected: ['error', 'SoftCloseJob: failed to enumerate administrations', ['exception' => 'db']], actual: end($this->calls));
 	}//end testNothingToClose()
