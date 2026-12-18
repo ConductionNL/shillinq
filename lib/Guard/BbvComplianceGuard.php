@@ -31,10 +31,11 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Guard;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
+use OCA\Shillinq\Support\DateComparison;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -65,14 +66,14 @@ class BbvComplianceGuard {
 	/**
 	 * Construct the guard with lazy DI of OR's ObjectService.
 	 *
-	 * @param ContainerInterface $container DI container — OR's ObjectService is
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 *                                      fetched lazily so the class stays usable
 	 *                                      before sibling registers exist.
 	 * @param IAppConfig $appConfig App config for register-slug resolution.
 	 * @param LoggerInterface $logger Nextcloud logger for fail-closed diagnostics.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -87,7 +88,7 @@ class BbvComplianceGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -249,27 +250,8 @@ class BbvComplianceGuard {
 			return false;
 		}
 
-		return self::precedes(postingRaw: $postingRaw, installRaw: $installRaw);
+		return (new DateComparison())->precedes(earlierRaw: $postingRaw, laterRaw: $installRaw);
 	}//end isHistoricPosting()
-
-	/**
-	 * Whether the posting date lies before the installation date; false when either does not parse.
-	 *
-	 * @param string $postingRaw The line's postingDate.
-	 * @param string $installRaw The configured installation date.
-	 *
-	 * @return bool
-	 */
-	private static function precedes(string $postingRaw, string $installRaw): bool {
-		try {
-			$installDate = new DateTimeImmutable(datetime: $installRaw);
-			$postingDate = new DateTimeImmutable(datetime: $postingRaw);
-		} catch (\Throwable $e) {
-			return false;
-		}
-
-		return $postingDate < $installDate;
-	}//end precedes()
 
 	/**
 	 * REQ-BBV-004: reserve mutaties run uitsluitend via taakveld 0.10.
@@ -455,7 +437,7 @@ class BbvComplianceGuard {
 	 * @throws \Throwable When the service is missing or the lookup fails.
 	 */
 	private function findRows(string $schema, array $query): mixed {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
+		$objectService = $this->objectService;
 
 		return $objectService
 			->setRegister($this->getRegisterSlug())

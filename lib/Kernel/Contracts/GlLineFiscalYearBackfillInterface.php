@@ -37,7 +37,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface GlLineFiscalYearBackfillMigratorInterface {
+interface GlLineFiscalYearBackfillInterface {
 
 	/**
 	 * Schema slug of the line rows this migrator writes.

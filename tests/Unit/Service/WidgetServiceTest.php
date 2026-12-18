@@ -701,7 +701,7 @@ class WidgetServiceTest extends TestCase {
 			 * @param bool                $_rbac  Whether OpenRegister RBAC applies.
 			 * @return array<mixed>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				$this->rbacFlags[] = $_rbac;
 				if ($this->schema === 'Service') {
 					return $this->services;
@@ -818,7 +818,7 @@ class WidgetServiceTest extends TestCase {
 			 *
 			 * @return array<int,mixed>
 			 */
-			public function findAll(array $config = [], bool $_rbac = true): array {
+			public function findAll(array $config = [], bool $_rbac = true, bool $_multitenancy = true): array {
 				throw new \RuntimeException('db down');
 			}//end findAll()
 		};

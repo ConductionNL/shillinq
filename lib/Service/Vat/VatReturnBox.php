@@ -104,7 +104,7 @@ class VatReturnBox {
 			$ownSide = 'debit';
 		}
 
-		$cents = Cents::of(amount: ($line['amount'] ?? 0));
+		$cents = Cents::fromEuros(amount: ($line['amount'] ?? 0));
 		if ((string)($line['side'] ?? '') !== $ownSide) {
 			return -$cents;
 		}

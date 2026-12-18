@@ -297,7 +297,7 @@ class ReorderProposalService {
 		string $createdAt,
 		string $notes,
 	): array {
-		$unitCents  = Cents::of(amount: $unitPrice);
+		$unitCents  = Cents::fromEuros(amount: $unitPrice);
 		$totalCents = (int)round(($unitCents * $quantity), 0, PHP_ROUND_HALF_UP);
 
 		return [

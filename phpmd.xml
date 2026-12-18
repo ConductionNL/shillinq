@@ -108,6 +108,10 @@
         nothing to mock at those call sites. A caller that starts using an
         instance method of one of these classes statically-or-not must come off
         this list.
+        (s) Support\InvoiceUploadText (the "Import bill" upload's format, CSV
+        rows and cents) is a pure function of its arguments on the same testable
+        claim as (f): final, NO constructor, NO properties, NO collaborators.
+        Remove the entry if that stops being true.
     -->
     <rule ref="rulesets/cleancode.xml/StaticAccess">
         <properties>
@@ -122,6 +126,7 @@
                 OCA\Shillinq\Support\FleetAppId,
                 OCA\Shillinq\Service\Sbr\XbrlInstanceWriter,
                 OCA\Shillinq\Support\DateWindow,
+                OCA\Shillinq\Support\InvoiceUploadText,
                 OCA\Shillinq\Support\RegisterSlug,
                 OCA\OpenRegister\Lifecycle\GuardResult,
                 OCA\OpenRegister\Search\Service\Aggregation\AggregationQuery,

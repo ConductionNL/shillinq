@@ -27,7 +27,7 @@ namespace OCA\Shillinq\Listener\Registration;
 
 use OCA\OpenRegister\Event\ObjectCreatingEvent;
 use OCA\OpenRegister\Event\ObjectUpdatingEvent;
-use OCA\Shillinq\Listener\ApprovalChainActivityListener;
+use OCA\Shillinq\Listener\ApprovalDecisionActivityListener;
 use OCA\Shillinq\Listener\PurchaseOrderDecisionLockListener;
 use OCA\Shillinq\Listener\SupplierInvoiceApBindingLockListener;
 use OCP\AppFramework\Bootstrap\IRegistrationContext;
@@ -57,8 +57,8 @@ final class PurchasingControlsRegistration {
 
 		// A closed approval chain becomes an approved or rejected Activity entry (REQ-RAP-006).
 		// The events are named as strings: their classes only exist once OpenRegister does.
-		foreach ([ApprovalChainActivityListener::COMPLETED_EVENT, ApprovalChainActivityListener::REJECTED_EVENT] as $event) {
-			$context->registerEventListener(event: $event, listener: ApprovalChainActivityListener::class);
+		foreach ([ApprovalDecisionActivityListener::COMPLETED_EVENT, ApprovalDecisionActivityListener::REJECTED_EVENT] as $event) {
+			$context->registerEventListener(event: $event, listener: ApprovalDecisionActivityListener::class);
 		}
 	}//end register()
 }//end class

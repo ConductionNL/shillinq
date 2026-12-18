@@ -69,7 +69,7 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 	private function authoring(array $actions, bool $member = true, ?string $payoutRefusal = null, array $apps = []): FinancialDocumentAuthoring {
 		$this->store = new InMemoryObjectServiceStub(data: [
 			'ARInvoice' => [
-				['id' => 'i-1', 'invoiceNumber' => 'F-1', 'invoiceType' => 'standard', 'lifecycleState' => 'issued', 'customerId' => 'cm-1', 'administrationId' => 'adm-1', 'currency' => 'EUR', 'grossAmount' => 121.0, 'netAmount' => 100.0, 'vatAmount' => 21.0, 'linkedObjects' => [self::LINK],
+				['id' => 'i-1', 'invoiceNumber' => 'F-1', 'invoiceType' => 'standard', 'lifecycleState' => 'issued', 'invoiceDate' => '2027-01-05', 'customerId' => 'cm-1', 'administrationId' => 'adm-1', 'currency' => 'EUR', 'grossAmount' => 121.0, 'netAmount' => 100.0, 'vatAmount' => 21.0, 'linkedObjects' => [self::LINK],
 					'invoiceLines' => [['lineId' => '1', 'quantity' => 1, 'itemName' => 'Leges', 'netPrice' => 100.0, 'netAmount' => 100.0, 'vatCategory' => 'S', 'vatRate' => 21.0]]],
 				['id' => 'i-2', 'invoiceNumber' => 'F-2', 'invoiceType' => 'standard', 'lifecycleState' => 'draft', 'administrationId' => 'adm-1', 'grossAmount' => 10.0],
 				['id' => 'c-1', 'invoiceNumber' => 'C-1', 'invoiceType' => 'credit-note', 'lifecycleState' => 'issued', 'administrationId' => 'adm-1', 'grossAmount' => -10.0],
@@ -183,7 +183,8 @@ final class FinancialDocumentAuthoringTest extends TestCase {
 		self::assertSame(-121.0, $saved[0]['grossAmount']);
 		self::assertSame(-100.0, $saved[0]['netAmount']);
 		self::assertSame(-21.0, $saved[0]['vatAmount']);
-		self::assertSame(['F-1'], $saved[0]['precedingInvoiceReferences']);
+		// OpenRegister validates each reference as an object (BG-3), a bare string is refused.
+		self::assertSame([['reference' => 'F-1', 'issueDate' => '2027-01-05']], $saved[0]['precedingInvoiceReferences']);
 		self::assertSame('cm-1', $saved[0]['customerId']);
 		self::assertSame([self::LINK], $saved[0]['linkedObjects']);
 		self::assertSame(-100.0, $saved[0]['invoiceLines'][0]['netAmount']);

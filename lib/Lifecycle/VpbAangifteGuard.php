@@ -339,6 +339,6 @@ class VpbAangifteGuard {
 	 * @return string The register slug.
 	 */
 	private function resolveRegister(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end resolveRegister()
 }//end class

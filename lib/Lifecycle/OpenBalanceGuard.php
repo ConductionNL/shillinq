@@ -69,7 +69,7 @@ class OpenBalanceGuard {
 	 * @return string
 	 */
 	private function getRegisterSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end getRegisterSlug()
 
 	/**
@@ -144,7 +144,7 @@ class OpenBalanceGuard {
 				continue;
 			}
 
-			$cents += Cents::of(amount: ($invoice['grossAmount'] ?? 0));
+			$cents += Cents::fromEuros(amount: ($invoice['grossAmount'] ?? 0));
 		}
 
 		return $cents;
@@ -337,8 +337,8 @@ class OpenBalanceGuard {
 			$outstandingCents = 0;
 		}
 
-		$candidateCents = Cents::of(amount: ($invoice['grossAmount'] ?? 0));
-		$limitCents = Cents::of(amount: $limit);
+		$candidateCents = Cents::fromEuros(amount: ($invoice['grossAmount'] ?? 0));
+		$limitCents = Cents::fromEuros(amount: $limit);
 
 		return (($outstandingCents + $candidateCents) <= $limitCents);
 	}//end withinCreditLimit()

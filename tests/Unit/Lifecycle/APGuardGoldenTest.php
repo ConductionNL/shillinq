@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\APGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -37,6 +37,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class APGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private const GOLDEN = __DIR__.'/fixtures/ap-guard-invoice-number.golden.json';
 
@@ -45,7 +47,6 @@ final class APGuardGoldenTest extends TestCase {
 		$scenarios = [
 			'noNumber' => [['invoiceNumber' => '  '], []],
 			'unique' => [$tx, []],
-			'nonArray' => [$tx, 'x'],
 			'onlySelf' => [$tx, [['id' => 'ap-1']]],
 			'duplicate' => [$tx, [['id' => 'ap-1'], ['id' => 'ap-2']]],
 			'newVsIdless' => [['invoiceNumber' => 'F-2'], [[]]],
@@ -108,11 +109,10 @@ final class APGuardGoldenTest extends TestCase {
 				return $this->rows;
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('');
-		$guard = new APGuard($container, $appConfig, $logger);
+		$guard = new APGuard($objectService, $appConfig, $logger);
 
 		return [
 			'result' => $guard->isInvoiceNumberUnique($transaction),

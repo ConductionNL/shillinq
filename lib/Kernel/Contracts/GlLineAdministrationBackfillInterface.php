@@ -37,7 +37,7 @@ use RuntimeException;
  *
  * @spec exclude Structural contract, no functional requirement.
  */
-interface GlLineAdministrationBackfillMigratorInterface {
+interface GlLineAdministrationBackfillInterface {
 
 	/**
 	 * The schema whose rows are backfilled.

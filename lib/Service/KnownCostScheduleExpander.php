@@ -455,7 +455,7 @@ class KnownCostScheduleExpander implements KnownCostScheduleExpanderInterface {
 	 * @return integer The amount in integer cents.
 	 */
 	private function toCents(float $euros): int {
-		return Cents::of(amount: $euros);
+		return Cents::fromEuros(amount: $euros);
 
 	}//end toCents()
 

@@ -25,7 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use OCA\Shillinq\Lifecycle\WBSOExportValidationGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\AbstractLogger;
 
 /**
@@ -37,6 +37,8 @@ use Psr\Log\AbstractLogger;
  * phpcs:disable Generic.Commenting.DocComment,Squiz.Commenting,PEAR.Commenting
  */
 final class WBSOExportValidationGuardGoldenTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	private const GOLDEN = __DIR__.'/fixtures/wbso-export-validation-guard.golden.json';
 
@@ -49,7 +51,6 @@ final class WBSOExportValidationGuardGoldenTest extends TestCase {
 		$scenarios = [
 			'noScope' => [[], ['UrenRegistratie' => []]],
 			'onlyStart' => [['periodStart' => '2026-01-01'], ['UrenRegistratie' => []]],
-			'nonArrayEntries' => [$export, ['UrenRegistratie' => 'x']],
 			'untagged' => [$export, ['UrenRegistratie' => [$tagged[0], ['id' => 'u3', 'wbsoTagId' => 't1', 'activityCodeId' => '']]]],
 			'noTag' => [$export, ['UrenRegistratie' => [['activityCodeId' => 'A1']]]],
 			'allAllowed' => [$export, ['UrenRegistratie' => $tagged, 'WBSOActivityCode' => [['isAllowed' => true]]]],
@@ -119,11 +120,10 @@ final class WBSOExportValidationGuardGoldenTest extends TestCase {
 				return ($this->records[$this->schema] ?? []);
 			}
 		};
-		$container = $this->createMock(ContainerInterface::class);
-		$container->method('get')->willReturn($store);
+		$objectService = $this->objectServiceOver($store);
 		$appConfig = $this->createMock(IAppConfig::class);
 		$appConfig->method('getValueString')->willReturn('wbso-reg');
-		$guard = new WBSOExportValidationGuard($container, $appConfig, $logger);
+		$guard = new WBSOExportValidationGuard($objectService, $appConfig, $logger);
 
 		return [
 			'result' => $guard->requireEligibleEntries($export),

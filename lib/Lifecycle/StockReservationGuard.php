@@ -595,7 +595,7 @@ class StockReservationGuard {
 			return ($value * 100);
 		}
 
-		return Cents::of(amount: $value);
+		return Cents::fromEuros(amount: $value);
 	}//end cents()
 
 	/**
@@ -615,7 +615,7 @@ class StockReservationGuard {
 	 * @return string
 	 */
 	private function register(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end register()
 
 	/**

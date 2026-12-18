@@ -73,6 +73,6 @@ final class ShillinqRegister {
 	 * @spec openspec/specs/budget-projection-engine/spec.md#req-bpe-009
 	 */
 	public function slug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end slug()
 }//end class

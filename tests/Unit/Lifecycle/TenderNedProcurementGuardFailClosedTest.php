@@ -26,7 +26,8 @@ use OCA\Shillinq\Lifecycle\TenderNedProcurementGuard;
 use OCP\IAppConfig;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
-use Psr\Container\ContainerInterface;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
+use OCA\Shillinq\Tests\Support\DelegatesObjectService;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -36,6 +37,8 @@ use Psr\Log\LoggerInterface;
  */
 #[CoversClass(TenderNedProcurementGuard::class)]
 final class TenderNedProcurementGuardFailClosedTest extends TestCase {
+	use DelegatesObjectService;
+
 
 	/**
 	 * A guard whose logger fails on the given level and records the error it is handed.
@@ -54,11 +57,11 @@ final class TenderNedProcurementGuardFailClosedTest extends TestCase {
 			}
 		);
 
-		$container = $this->createMock(ContainerInterface::class);
-		$container->expects($this->never())->method('get');
+		$objectService = $this->createMock(ObjectServiceInterface::class);
+		$this->forbidObjectServiceCalls($objectService);
 
 		return new TenderNedProcurementGuard(
-			container: $container,
+			objectService: $objectService,
 			appConfig: $this->createMock(IAppConfig::class),
 			logger: $logger,
 		);

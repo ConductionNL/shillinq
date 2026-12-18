@@ -61,6 +61,10 @@ interface BIKStaffelCalculatorInterface {
 	 * @return array<string,mixed> Body ready to persist via ObjectService::saveObject.
 	 *
 	 * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md
+	 *
+	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Mirrors BIKStaffelCalculator::compose(),
+	 *     which carries the same flag as pre-existing debt (issue #506). Making it
+	 *     required would put a required parameter after the optional rate overrides.
 	 */
 	public function compose(
 		string $invoiceId,

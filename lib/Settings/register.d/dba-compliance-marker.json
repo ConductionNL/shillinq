@@ -339,23 +339,41 @@
             }
           },
           "transitions": {
-            "DRAFT": [
-              "INTAKE_REQUIRED",
-              "ENDED"
-            ],
-            "INTAKE_REQUIRED": [
-              "INTAKE_COMPLETED",
-              "DRAFT",
-              "ENDED"
-            ],
-            "INTAKE_COMPLETED": [
-              "ACTIVE",
-              "ENDED"
-            ],
-            "ACTIVE": [
-              "ENDED"
-            ],
-            "ENDED": []
+            "requireIntake": {
+              "from": "DRAFT",
+              "to": "INTAKE_REQUIRED",
+              "label": "Require intake",
+              "description": "The first invoice is queued, so the DBA intake must be completed first."
+            },
+            "completeIntake": {
+              "from": "INTAKE_REQUIRED",
+              "to": "INTAKE_COMPLETED",
+              "label": "Complete intake",
+              "description": "The DBA intake is saved with its risk score."
+            },
+            "reopenDraft": {
+              "from": "INTAKE_REQUIRED",
+              "to": "DRAFT",
+              "label": "Back to draft",
+              "description": "The assignment is withdrawn from intake and edited again."
+            },
+            "activate": {
+              "from": "INTAKE_COMPLETED",
+              "to": "ACTIVE",
+              "label": "Activate",
+              "description": "The assignment starts and periodic monitoring begins."
+            },
+            "end": {
+              "from": [
+                "DRAFT",
+                "INTAKE_REQUIRED",
+                "INTAKE_COMPLETED",
+                "ACTIVE"
+              ],
+              "to": "ENDED",
+              "label": "End assignment",
+              "description": "The assignment is closed; the evidence trail closes and the retention clock starts."
+            }
           },
           "preconditions": {
             "save": "OCA\\Shillinq\\Guard\\DBAOpdrachtGuard::validateOnSave"

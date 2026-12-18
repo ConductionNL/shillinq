@@ -26,7 +26,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Tests\Unit\Repair;
 
-use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillMigratorInterface;
+use OCA\Shillinq\Kernel\Contracts\GlLineFiscalYearBackfillInterface;
 use OCA\Shillinq\Repair\BackfillGlLineFiscalYear;
 use OCA\Shillinq\Service\Migration\GlLineFiscalYearBackfillMigrator;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -173,11 +173,11 @@ final class BackfillGlLineFiscalYearOutcomesTest extends TestCase {
 	 * Run the step over a store.
 	 *
 	 * @param object                                         $store    The store.
-	 * @param GlLineFiscalYearBackfillMigratorInterface|null $migrator The migrator; the real one by default.
+	 * @param GlLineFiscalYearBackfillInterface|null $migrator The migrator; the real one by default.
 	 *
 	 * @return void
 	 */
-	private function runStep(object $store, ?GlLineFiscalYearBackfillMigratorInterface $migrator = null): void {
+	private function runStep(object $store, ?GlLineFiscalYearBackfillInterface $migrator = null): void {
 		$location = $this->createMock(RegisterLocation::class);
 		$location->method('getRegisterSlug')->willReturn('finance');
 
@@ -216,7 +216,7 @@ final class BackfillGlLineFiscalYearOutcomesTest extends TestCase {
 	 * @return void
 	 */
 	public function testAThrowingMigratorAbortsTheBackfill(): void {
-		$migrator = $this->createMock(GlLineFiscalYearBackfillMigratorInterface::class);
+		$migrator = $this->createMock(GlLineFiscalYearBackfillInterface::class);
 		$migrator->method('backfillBatch')->willThrowException(new RuntimeException('bad index'));
 		$migrator->expects($this->never())->method('countMissingFiscalYearId');
 		$store = $this->store(['GLLine' => [['id' => 'l1', 'transactionId' => 'tx-1']]]);

@@ -173,7 +173,7 @@ class BookingReminderJob extends TimedJob {
 	 * @return string
 	 */
 	private function registerSlug(): string {
-		return RegisterSlug::of(config: $this->appConfig);
+		return RegisterSlug::fromConfig(config: $this->appConfig);
 	}//end registerSlug()
 
 	/**

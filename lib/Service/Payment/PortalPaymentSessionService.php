@@ -804,29 +804,11 @@ class PortalPaymentSessionService implements PortalPaymentSessionServiceInterfac
 			->setRegister(self::REGISTER)
 			->setSchema(self::SCHEMA_AR_INVOICE)
 			->findAll(
-				config: $this->invoiceSlugQuery(targetId: $lookup->targetId, customerMasterId: $customerMasterId),
+				config: $lookup->invoiceSlugQuery(customerMasterId: $customerMasterId),
 				_rbac: false,
 				_multitenancy: false,
 			);
 	}//end invoiceSlugRows()
-
-	/**
-	 * The slug query of an owner's invoice.
-	 *
-	 * @param string $targetId The opaque slug.
-	 * @param string $customerMasterId The verified owner.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private function invoiceSlugQuery(string $targetId, string $customerMasterId): array {
-		return [
-			'filters' => [
-				'slug' => $targetId,
-				'customerId' => $customerMasterId,
-			],
-			'limit' => 1,
-		];
-	}//end invoiceSlugQuery()
 
 	/**
 	 * Whether the invoice is owned by the verified customer and in a payable state.

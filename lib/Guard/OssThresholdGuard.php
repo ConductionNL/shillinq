@@ -78,7 +78,7 @@ class OssThresholdGuard {
 	 * @return int Amount in whole cents.
 	 */
 	private function toCents(mixed $amount): int {
-		return Cents::of(amount: $amount);
+		return Cents::fromEuros(amount: $amount);
 	}//end toCents()
 
 	/**
