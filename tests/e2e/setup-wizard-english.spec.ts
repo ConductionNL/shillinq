@@ -79,7 +79,7 @@ const SETUP_CONFIG_KEYS = [
  *
  * The shared CI workflow's own seed step (`ci-seed.sh`) runs with cwd set to
  * the Nextcloud server root and reaches this app at `apps/shillinq/...`
- * (`.github/workflows/code-quality.yml`'s `playwright-seed-command` comment)
+ * (`.github/workflow-sync.yml`'s `playwright-seed-command` comment)
  * — i.e. this repo is checked out at `<server-root>/apps/shillinq`.
  * `playwright test` itself runs from THIS repo's own root
  * (`playwright-test-path: tests/e2e`), so the server root is two levels up
