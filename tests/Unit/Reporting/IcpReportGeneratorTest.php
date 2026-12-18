@@ -61,6 +61,7 @@ use RuntimeException;
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStore::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreLog::class)]
 #[UsesClass(\OCA\Shillinq\Reporting\TaggedFileStoreMessages::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Reporting\GeneratedReportFileStore::class)]
 final class IcpReportGeneratorTest extends TestCase {
 
 	use IcpObjectStore;

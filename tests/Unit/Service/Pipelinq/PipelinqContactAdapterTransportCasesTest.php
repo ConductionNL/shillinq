@@ -53,6 +53,8 @@ use Psr\Log\LoggerInterface;
 #[UsesClass(PipelinqRequestRun::class)]
 #[UsesClass(PipelinqTransportException::class)]
 #[UsesClass(RetryPolicy::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\Pipelinq\PipelinqContactCache::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\Pipelinq\PipelinqPublishOutcomes::class)]
 final class PipelinqContactAdapterTransportCasesTest extends TestCase {
 
 	/**

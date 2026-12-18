@@ -153,6 +153,7 @@ final class RecordingIntakeObjectService {
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses \OCA\Shillinq\Service\TimeIntakePayloadParser
  */
 final class TimeIntakeServiceIngestGoldenTest extends TestCase {
 

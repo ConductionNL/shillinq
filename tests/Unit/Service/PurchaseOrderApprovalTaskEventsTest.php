@@ -28,6 +28,7 @@ use RuntimeException;
  *
  * @covers \OCA\Shillinq\Service\PurchaseOrderApprovalTaskEvents
  * @covers \OCA\Shillinq\Service\AuditExportService
+ * @uses \OCA\Shillinq\Service\AuditLedger
  *
  * @spec openspec/changes/archive/2026-11-30-purchasing-approval-delegation/tasks.md#task-3.1
  *

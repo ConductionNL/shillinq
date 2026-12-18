@@ -81,6 +81,10 @@ use Psr\Log\LoggerInterface;
  * @uses \OCA\Shillinq\Standards\RuleCatalogue
  * @uses \OCA\Shillinq\Standards\Violation
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  */
 class RuleComplianceGuardIssueControlsTest extends TestCase {
 	/**
