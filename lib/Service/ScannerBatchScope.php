@@ -33,42 +33,35 @@ namespace OCA\Shillinq\Service;
  */
 final class ScannerBatchScope {
 	/**
-	 * Lazy-resolved OR ObjectService.
-	 *
-	 * @var object
-	 */
-	public readonly object $objectService;
-
-	/**
-	 * Shillinq register slug.
+	 * The Shillinq register slug.
 	 *
 	 * @var string
 	 */
 	public readonly string $registerSlug;
 
 	/**
-	 * Tenant scope.
+	 * The tenant the batch is scoped to.
 	 *
 	 * @var string
 	 */
 	public readonly string $administrationId;
 
 	/**
-	 * Authenticated user id.
+	 * The authenticated user id.
 	 *
 	 * @var string
 	 */
 	public readonly string $userId;
 
 	/**
-	 * Roles the user holds.
+	 * The roles the user holds.
 	 *
 	 * @var list<string>
 	 */
 	public readonly array $roles;
 
 	/**
-	 * ISO 8601 server timestamp.
+	 * The ISO 8601 server timestamp the batch is acknowledged with.
 	 *
 	 * @var string
 	 */
@@ -77,14 +70,19 @@ final class ScannerBatchScope {
 	/**
 	 * Build the scope of one batch.
 	 *
-	 * @param array<string,mixed> $scope The batch scope.
+	 * @param object                $objectService Lazy-resolved OR ObjectService.
+	 * @param array<string, mixed> $batch         Register slug, tenant, user, roles and timestamp.
+	 *
+	 * @spec openspec/specs/inventory-mobile-scanner/spec.md
 	 */
-	public function __construct(array $scope) {
-		$this->objectService    = $scope['objectService'];
-		$this->registerSlug     = $scope['registerSlug'];
-		$this->administrationId = $scope['administrationId'];
-		$this->userId           = $scope['userId'];
-		$this->roles            = $scope['roles'];
-		$this->serverTimestamp  = $scope['serverTimestamp'];
+	public function __construct(
+		public readonly object $objectService,
+		array $batch,
+	) {
+		$this->registerSlug = (string)$batch['registerSlug'];
+		$this->administrationId = (string)$batch['administrationId'];
+		$this->userId = (string)$batch['userId'];
+		$this->roles = array_values((array)$batch['roles']);
+		$this->serverTimestamp = (string)$batch['serverTimestamp'];
 	}//end __construct()
 }//end class

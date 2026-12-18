@@ -207,6 +207,8 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * @param string $administrationId Tenant scope.
 	 *
 	 * @return array{results: list<array<string,mixed>>, serverTimestamp: string}
+	 *
+	 * @spec openspec/specs/inventory-mobile-scanner/spec.md
 	 */
 	public function uploadOperations(
 		array $operations,
@@ -215,6 +217,7 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		string $administrationId,
 	): array {
 		$serverTimestamp = $this->nowIso();
+		$results = [];
 
 		$reason = $this->uploadPreconditionFailure(userId: $userId, administrationId: $administrationId);
 		if ($reason !== null) {
@@ -233,16 +236,12 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		}
 
 		$scope = new ScannerBatchScope(
-			scope: [
-				'objectService' => $objectService,
-				'registerSlug' => $registerSlug,
-				'administrationId' => $administrationId,
-				'userId' => $userId,
-				'roles' => $roles,
-				'serverTimestamp' => $serverTimestamp,
-			]
+			objectService: $objectService,
+			batch: compact('registerSlug', 'administrationId', 'userId', 'roles', 'serverTimestamp'),
 		);
-		$results = array_values(array_map(fn ($op): array => $this->processOperation(op: $op, scope: $scope), $operations));
+		foreach ($operations as $op) {
+			$results[] = $this->processOperation(op: $op, scope: $scope);
+		}
 
 		return ['results' => $results, 'serverTimestamp' => $serverTimestamp];
 	}//end uploadOperations()
