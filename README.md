@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/ConductionNL/shillinq/releases"><img src="https://img.shields.io/github/v/release/ConductionNL/shillinq" alt="Latest release"></a>
   <a href="https://github.com/ConductionNL/shillinq/blob/main/LICENSE"><img src="https://img.shields.io/badge/license-EUPL--1.2-blue" alt="License"></a>
-  <a href="https://github.com/ConductionNL/shillinq/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/shillinq/code-quality.yml?label=quality" alt="Code quality"></a>
+  <a href="https://github.com/ConductionNL/shillinq/actions"><img src="https://img.shields.io/github/actions/workflow/status/ConductionNL/shillinq/ci.yml?label=quality" alt="CI"></a>
 </p>
 
 ---
