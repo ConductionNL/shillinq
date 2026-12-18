@@ -47,7 +47,9 @@ test.describe('switching a required field off', () => {
 
 	test.afterAll(async ({ request }) => {
 		for (const id of invoiceIds) {
-			await request.delete(`${BASE}/SupplierInvoice/${id}`, { headers: HEADERS })
+			await request.delete(`${BASE}/SupplierInvoice/${id}`, {
+				headers: HEADERS,
+			})
 		}
 		await request.delete(`${BASE}/FieldRequirement/${requirementId}`, {
 			headers: HEADERS,

@@ -113,7 +113,11 @@ test.describe('Payment blocks on the invoice and supplier pages', () => {
 			totalAmount: 605,
 			state: 'received',
 			lines: [
-				{ description: 'Cleaning January', accountNumber: '4000', amount: 500 },
+				{
+					description: 'Cleaning January',
+					accountNumber: '4000',
+					amount: 500,
+				},
 			],
 		})
 	}
@@ -281,7 +285,11 @@ test.describe('Payment blocks on the invoice and supplier pages', () => {
 				state: 'received',
 				administrationId,
 				lines: [
-					{ description: 'Cleaning September', accountNumber: '4000', amount: 100 },
+					{
+						description: 'Cleaning September',
+						accountNumber: '4000',
+						amount: 100,
+					},
 				],
 			},
 		})

@@ -55,7 +55,7 @@ test.describe('Business share of an account', () => {
 			},
 		})
 		expect(res.status(), await res.text()).toBeLessThan(300)
-		const body = (await res.json()) as { id?: string, '@self'?: { id?: string } }
+		const body = (await res.json()) as { id?: string; '@self'?: { id?: string } }
 		accountId = String(body.id ?? body['@self']?.id)
 	})
 
@@ -87,9 +87,15 @@ test.describe('Business share of an account', () => {
 
 		await page.goto(`${APP}/chart-of-accounts/${accountId}`)
 		const main = page.locator('main')
-		await expect(main).toContainText('Deductible percentage', { timeout: 30_000 })
-		await expect(main.locator('[id$="-deductiblePercentage-value"]')).toContainText('70')
-		await expect(main.locator('[id$="-privateShareAccountNumber-value"]')).toContainText('1810')
+		await expect(main).toContainText('Deductible percentage', {
+			timeout: 30_000,
+		})
+		await expect(
+			main.locator('[id$="-deductiblePercentage-value"]'),
+		).toContainText('70')
+		await expect(
+			main.locator('[id$="-privateShareAccountNumber-value"]'),
+		).toContainText('1810')
 
 		const res = await api.get(`${OBJECTS}/Account/${accountId}`)
 		const account = (await res.json()) as {
