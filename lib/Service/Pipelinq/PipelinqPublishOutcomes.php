@@ -115,7 +115,7 @@ class PipelinqPublishOutcomes {
 		$this->logger->error(
 			'Invalid pipelinq API token; check config',
 			array_merge(
-				$this->timelineLogContext($event),
+				$this->timelineLogContext(event: $event),
 				[
 					'configKey' => PipelinqContactAdapter::CONFIG_KEY_BEARER,
 					'status' => 401,
