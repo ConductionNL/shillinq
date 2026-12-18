@@ -36,6 +36,7 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Support\Cents
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\Dunning\DunningRecords::class)]
 final class Rw124OpenPlanProbeTest extends TestCase {
 	use PaymentPlanFixture;
 

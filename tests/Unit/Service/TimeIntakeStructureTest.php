@@ -27,6 +27,7 @@ use ReflectionMethod;
  *
  * @covers \OCA\Shillinq\Service\TimeIntakeService
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
 final class TimeIntakeStructureTest extends TestCase {
 
 	/**

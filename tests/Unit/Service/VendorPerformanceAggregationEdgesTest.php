@@ -53,6 +53,7 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
 #[UsesClass(\OCA\Shillinq\Service\ScorecardPeriod::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 #[UsesClass(\OCA\Shillinq\Util\ObjectRows::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\VendorPeriodFacts::class)]
 final class VendorPerformanceAggregationEdgesTest extends TestCase {
 
 	/**

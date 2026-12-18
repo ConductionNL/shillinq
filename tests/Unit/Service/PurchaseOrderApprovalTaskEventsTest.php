@@ -33,6 +33,7 @@ use RuntimeException;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\AuditLedger::class)]
 final class PurchaseOrderApprovalTaskEventsTest extends TestCase {
 
 	/**
