@@ -215,7 +215,6 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		string $administrationId,
 	): array {
 		$serverTimestamp = $this->nowIso();
-		$results = [];
 
 		$reason = $this->uploadPreconditionFailure(userId: $userId, administrationId: $administrationId);
 		if ($reason !== null) {
@@ -243,9 +242,7 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 				'serverTimestamp' => $serverTimestamp,
 			]
 		);
-		foreach ($operations as $op) {
-			$results[] = $this->processOperation(op: $op, scope: $scope);
-		}
+		$results = array_values(array_map(fn ($op): array => $this->processOperation(op: $op, scope: $scope), $operations));
 
 		return ['results' => $results, 'serverTimestamp' => $serverTimestamp];
 	}//end uploadOperations()
