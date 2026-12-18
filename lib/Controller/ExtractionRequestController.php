@@ -90,13 +90,6 @@ use Throwable;
  */
 class ExtractionRequestController extends Controller {
 	/**
-	 * The OpenRegister register slug for shillinq objects.
-	 *
-	 * @var string
-	 */
-	private const REGISTER_SLUG = 'shillinq';
-
-	/**
 	 * Schemas this endpoint may operate on (REQ-RXC-001 docType targets).
 	 *
 	 * @var array<string>
