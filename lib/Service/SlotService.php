@@ -118,14 +118,15 @@ class SlotService implements SlotServiceInterface {
 	 * @spec openspec/specs/bookings-self-service-widget/spec.md#req-wsw-002
 	 */
 	public function getAvailableSlots(string $serviceId, string $resourceId, string $date): array {
-		$cacheKey = $this->buildCacheKey(serviceId: $serviceId, resourceId: $resourceId, date: $date);
+		$request  = ['serviceId' => $serviceId, 'resourceId' => $resourceId, 'date' => $date];
+		$cacheKey = $this->buildCacheKey(request: $request);
 		$cache    = $this->getCache();
 		$cached   = $this->cachedSlots(cache: $cache, key: $cacheKey);
 		if ($cached !== null) {
 			return $cached;
 		}
 
-		$slots = $this->computeSlots(request: ['serviceId' => $serviceId, 'resourceId' => $resourceId, 'date' => $date]);
+		$slots = $this->computeSlots(request: $request);
 		if ($slots === null) {
 			return ['slots' => [], 'etag' => $this->makeEtag(data: []), 'cached' => false];
 		}
@@ -173,10 +174,10 @@ class SlotService implements SlotServiceInterface {
 	 * @return array<int,array<string,string>>|null The slots.
 	 */
 	private function computeSlots(array $request): ?array {
-		$service  = $this->findByLogicalKey(schema: 'Service', field: 'serviceId', value: $request['serviceId']);
+		$service  = $this->findByLogicalKey(schema: 'Service', key: ['serviceId' => $request['serviceId']]);
 		$resource = null;
 		if ($service !== null) {
-			$resource = $this->findByLogicalKey(schema: 'Resource', field: 'resourceId', value: $request['resourceId']);
+			$resource = $this->findByLogicalKey(schema: 'Resource', key: ['resourceId' => $request['resourceId']]);
 		}
 
 		$duration = (int)($service['duration'] ?? 0);
@@ -209,31 +210,34 @@ class SlotService implements SlotServiceInterface {
 		}
 
 		if ($this->windows->hasActiveRule(rules: $rules) === true) {
-			return $this->ruledSlots(request: $request, resource: $resource, rules: $rules);
+			return $this->ruledSlots(request: $request + ['allowOverlap' => (bool)($resource['allowOverlap'] ?? false)], rules: $rules);
 		}
 
 		return $this->enumerateSlots(
-			date: $request['date'],
-			openingTime: $this->resourceTime(resource: $resource, field: 'openingTime'),
-			closingTime: $this->resourceTime(resource: $resource, field: 'closingTime'),
-			durationMinutes: $request['duration'],
-			existingAppointments: $this->loadAppointmentsForResourceOnDate(resourceId: $request['resourceId'], date: $request['date']),
-			allowOverlap: (bool)($resource['allowOverlap'] ?? false),
+			hours: [
+				'date' => $request['date'],
+				'open' => $this->resourceTime(resource: $resource, field: 'openingTime'),
+				'close' => $this->resourceTime(resource: $resource, field: 'closingTime'),
+			],
+			booking: [
+				'duration' => $request['duration'],
+				'existing' => $this->loadAppointmentsForResourceOnDate(resourceId: $request['resourceId'], date: $request['date']),
+				'allowOverlap' => (bool)($resource['allowOverlap'] ?? false),
+			],
 		);
 	}//end slotsOfResource()
 
 	/**
 	 * The slots inside the windows of the applying rules, outside the breaks and inside the notice limits.
 	 *
-	 * @param array{serviceId: string, resourceId: string, date: string, duration: int} $request The slot request.
-	 * @param array<string,mixed> $resource The Resource row.
+	 * @param array{serviceId: string, resourceId: string, date: string, duration: int, allowOverlap: bool} $request The slot request, with the Resource's allowOverlap.
 	 * @param array<int,array<string,mixed>> $rules The resource's AvailabilityRule rows.
 	 *
 	 * @return array<int,array<string,string>> The slots, by start time.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-bookings-slots-follow-availability/tasks.md#task-1.2
 	 */
-	private function ruledSlots(array $request, array $resource, array $rules): array {
+	private function ruledSlots(array $request, array $rules): array {
 		$linked = $this->rowsLinkedTo(rules: $rules);
 		if ($linked === null) {
 			return [];
@@ -247,12 +251,8 @@ class SlotService implements SlotServiceInterface {
 		$slots = [];
 		foreach ($this->windows->windowsOn(rules: $rules, date: $request['date']) as [$open, $close]) {
 			$candidates = $this->enumerateSlots(
-				date: $request['date'],
-				openingTime: $open,
-				closingTime: $close,
-				durationMinutes: $request['duration'],
-				existingAppointments: $appointments,
-				allowOverlap: (bool)($resource['allowOverlap'] ?? false),
+				hours: ['date' => $request['date'], 'open' => $open, 'close' => $close],
+				booking: ['duration' => $request['duration'], 'existing' => $appointments, 'allowOverlap' => $request['allowOverlap']],
 			);
 			foreach ($candidates as $slot) {
 				$start = new DateTimeImmutable($slot['startTime']);
@@ -365,7 +365,7 @@ class SlotService implements SlotServiceInterface {
 			return;
 		}
 
-		$cache->remove($this->buildCacheKey(serviceId: $serviceId, resourceId: $resourceId, date: $date));
+		$cache->remove($this->buildCacheKey(request: ['serviceId' => $serviceId, 'resourceId' => $resourceId, 'date' => $date]));
 
 	}//end invalidate()
 
@@ -390,12 +390,8 @@ class SlotService implements SlotServiceInterface {
 		bool $allowOverlap = false,
 	): array {
 		return $this->enumerateSlots(
-			date: $date,
-			openingTime: $openingTime,
-			closingTime: $closingTime,
-			durationMinutes: $durationMinutes,
-			existingAppointments: $existingAppointments,
-			allowOverlap: $allowOverlap,
+			hours: ['date' => $date, 'open' => $openingTime, 'close' => $closingTime],
+			booking: ['duration' => $durationMinutes, 'existing' => $existingAppointments, 'allowOverlap' => $allowOverlap],
 		);
 
 	}//end enumerateSlotsPublic()
@@ -404,26 +400,16 @@ class SlotService implements SlotServiceInterface {
 	 * Walk the operational-hours window in fixed steps and emit non-conflicting
 	 * slots whose end-time still falls inside the window and ahead of `now`.
 	 *
-	 * @param string $date Calendar date YYYY-MM-DD UTC.
-	 * @param string $openingTime HH:MM lower bound.
-	 * @param string $closingTime HH:MM upper bound.
-	 * @param int $durationMinutes Service duration.
-	 * @param array<int,array{startTime:string,endTime:string}> $existingAppointments Existing booked windows.
-	 * @param bool $allowOverlap Skip conflict check when true.
+	 * @param array{date: string, open: string, close: string} $hours   Calendar date YYYY-MM-DD UTC with the HH:MM opening and closing bounds.
+	 * @param array{duration: int, existing: array<int,array{startTime:string,endTime:string}>, allowOverlap: bool} $booking Service duration in minutes, existing booked windows, and whether to skip the conflict check.
 	 *
 	 * @return array<int,array{startTime:string,endTime:string}>
 	 */
-	private function enumerateSlots(
-		string $date,
-		string $openingTime,
-		string $closingTime,
-		int $durationMinutes,
-		array $existingAppointments,
-		bool $allowOverlap,
-	): array {
+	private function enumerateSlots(array $hours, array $booking): array {
 		$tz = new DateTimeZone('UTC');
+		$durationMinutes = $booking['duration'];
 
-		$window = $this->slotWindow(date: $date, openingTime: $openingTime, closingTime: $closingTime);
+		$window = $this->slotWindow(hours: $hours);
 		if ($window === null) {
 			return [];
 		}
@@ -444,7 +430,7 @@ class SlotService implements SlotServiceInterface {
 			if ($isPast === false) {
 				$slots = array_merge(
 					$slots,
-					$this->freeSlot(slotStart: $current, slotEnd: $slotEnd, existing: $existingAppointments, allowOverlap: $allowOverlap)
+					$this->freeSlot(span: [$current, $slotEnd], booking: $booking)
 				);
 			}
 
@@ -457,14 +443,13 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * Parse the operational-hours window; null when it is invalid (logged) or empty.
 	 *
-	 * @param string $date Calendar date YYYY-MM-DD UTC.
-	 * @param string $openingTime HH:MM lower bound.
-	 * @param string $closingTime HH:MM upper bound.
+	 * @param array{date: string, open: string, close: string} $hours Calendar date YYYY-MM-DD UTC with the HH:MM opening and closing bounds.
 	 *
 	 * @return array{0: DateTimeImmutable, 1: DateTimeImmutable}|null The window start and end, or null.
 	 */
-	private function slotWindow(string $date, string $openingTime, string $closingTime): array|null {
+	private function slotWindow(array $hours): array|null {
 		$tz = new DateTimeZone('UTC');
+		['date' => $date, 'open' => $openingTime, 'close' => $closingTime] = $hours;
 
 		try {
 			$windowStart = new DateTimeImmutable($date . 'T' . $openingTime . ':00', $tz);
@@ -492,21 +477,16 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * The slot as a one-element list when it is free (or overlap is allowed), else an empty list.
 	 *
-	 * @param DateTimeImmutable $slotStart Candidate slot start.
-	 * @param DateTimeImmutable $slotEnd Candidate slot end.
-	 * @param array<int,array{startTime:string,endTime:string}> $existing Existing booked windows.
-	 * @param bool $allowOverlap Skip conflict check when true.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $span    Candidate slot start and end.
+	 * @param array{duration: int, existing: array<int,array{startTime:string,endTime:string}>, allowOverlap: bool} $booking Existing booked windows, and whether to skip the conflict check.
 	 *
 	 * @return list<array{startTime:string,endTime:string}>
 	 */
-	private function freeSlot(DateTimeImmutable $slotStart, DateTimeImmutable $slotEnd, array $existing, bool $allowOverlap): array {
+	private function freeSlot(array $span, array $booking): array {
+		[$slotStart, $slotEnd] = $span;
 		$conflict = false;
-		if ($allowOverlap === false) {
-			$conflict = $this->overlapsAny(
-				slotStart: $slotStart,
-				slotEnd: $slotEnd,
-				existing: $existing,
-			);
+		if ($booking['allowOverlap'] === false) {
+			$conflict = $this->overlapsAny(span: $span, existing: $booking['existing']);
 		}
 
 		if ($conflict === true) {
@@ -524,13 +504,13 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * Detect whether [slotStart, slotEnd) overlaps any element of $existing.
 	 *
-	 * @param DateTimeImmutable $slotStart Candidate slot start.
-	 * @param DateTimeImmutable $slotEnd Candidate slot end.
+	 * @param array{0: DateTimeImmutable, 1: DateTimeImmutable} $span     Candidate slot start and end.
 	 * @param array<int,array{startTime:string,endTime:string}> $existing Existing booked windows.
 	 *
 	 * @return bool
 	 */
-	private function overlapsAny(DateTimeImmutable $slotStart, DateTimeImmutable $slotEnd, array $existing): bool {
+	private function overlapsAny(array $span, array $existing): bool {
+		[$slotStart, $slotEnd] = $span;
 		$tz = new DateTimeZone('UTC');
 		foreach ($existing as $appointment) {
 			$bounds = $this->appointmentBounds(appointment: $appointment, tz: $tz);
@@ -683,13 +663,12 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * Find a record by a logical id field (serviceId / resourceId) rather than @self.id.
 	 *
-	 * @param string $schema OR schema slug.
-	 * @param string $field Logical key field name.
-	 * @param string $value Logical key value.
+	 * @param string               $schema OR schema slug.
+	 * @param array<string,string> $key    The logical key field name and its value.
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function findByLogicalKey(string $schema, string $field, string $value): ?array {
+	private function findByLogicalKey(string $schema, array $key): ?array {
 		if ($this->registerLocation->isOpenRegisterAvailable() === false) {
 			return null;
 		}
@@ -702,7 +681,7 @@ class SlotService implements SlotServiceInterface {
 				->setSchema($schema)
 				->findAll(
 					config: [
-						'filters' => [$field => $value],
+						'filters' => $key,
 						'limit' => 1,
 					],
 					_rbac: false, _multitenancy: false,
@@ -726,14 +705,12 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * Compose the cache key for a slot computation.
 	 *
-	 * @param string $serviceId Service id.
-	 * @param string $resourceId Resource id.
-	 * @param string $date Calendar date.
+	 * @param array{serviceId: string, resourceId: string, date: string} $request The service id, resource id and calendar date.
 	 *
 	 * @return string
 	 */
-	private function buildCacheKey(string $serviceId, string $resourceId, string $date): string {
-		return 'shillinq-widget-slots:' . $serviceId . ':' . $resourceId . ':' . $date;
+	private function buildCacheKey(array $request): string {
+		return 'shillinq-widget-slots:' . $request['serviceId'] . ':' . $request['resourceId'] . ':' . $request['date'];
 	}//end buildCacheKey()
 
 	/**
