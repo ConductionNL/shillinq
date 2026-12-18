@@ -249,16 +249,12 @@ final class NationalReportingConditions {
 	 * @return bool
 	 */
 	public static function fecFieldStructureValid(array $o): bool {
-		$entries = ($o['fecStructuredEntries'] ?? null);
-		if (is_array($entries) === false || $entries === []) {
+		$entries = PublicSectorRows::rows(o: $o, key: 'fecStructuredEntries');
+		if ($entries === null) {
 			return false;
 		}
 
 		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				return false;
-			}
-
 			foreach (['journalCode', 'entryNum', 'ecritureDate', 'compteNum', 'pieceRef'] as $field) {
 				if (CheckFields::present($entry, $field) === false) {
 					return false;

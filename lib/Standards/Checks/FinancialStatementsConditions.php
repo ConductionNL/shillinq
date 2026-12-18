@@ -260,16 +260,12 @@ final class FinancialStatementsConditions {
 	 * @return bool
 	 */
 	public static function fecBalanced(array $o): bool {
-		$entries = ($o['fecEntries'] ?? null);
-		if (is_array($entries) === false || $entries === []) {
+		$entries = PublicSectorRows::rows(o: $o, key: 'fecEntries');
+		if ($entries === null) {
 			return false;
 		}
 
 		foreach ($entries as $entry) {
-			if (is_array($entry) === false) {
-				return false;
-			}
-
 			$debit = (float)($entry['debit'] ?? 0);
 			$credit = (float)($entry['credit'] ?? 0);
 			if (abs(round($debit, 2) - round($credit, 2)) >= 0.005) {

@@ -21,6 +21,7 @@ use PHPUnit\Framework\TestCase;
  * @uses \OCA\Shillinq\Standards\Checks\CheckFields
  * @uses \OCA\Shillinq\Standards\Checks\NationalReportingConditions
  * @uses \OCA\Shillinq\Standards\Checks\StatementFields
+ * @uses \OCA\Shillinq\Standards\Checks\PublicSectorRows
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
