@@ -147,7 +147,7 @@ final class GasbConditions {
 	 * @return bool
 	 */
 	public static function gasbLessRecognition(array $o, string $key): bool {
-		$rows = PublicSectorRows::rows($o, $key);
+		$rows = PublicSectorRows::longTermRows($o, $key);
 		if ($rows === null) {
 			return false;
 		}
@@ -157,22 +157,9 @@ final class GasbConditions {
 			$liabilityKey = 'subscriptionLiability';
 		}
 
-
 		foreach ($rows as $row) {
-			if (PublicSectorRows::isShortTerm($row) === true) {
-				continue;
-			}
-
-			$expected = PublicSectorRows::presentValueAnnuity(
-				PublicSectorRows::num($row, 'annualPayment'),
-				PublicSectorRows::num($row, 'discountRate'),
-				(int)PublicSectorRows::num($row, 'termYears')
-			);
-			if ($expected === null || abs(PublicSectorRows::num($row, $liabilityKey) - $expected) > 1.0) {
-				return false;
-			}
-
-			if (PublicSectorRows::num($row, 'rightOfUseAsset') <= 0.0
+			if (PublicSectorRows::liabilityAtPresentValue($row, $liabilityKey) === false
+				|| PublicSectorRows::num($row, 'rightOfUseAsset') <= 0.0
 				|| CheckFields::isTrue($row, 'intangibleRouAsset') === false
 			) {
 				return false;

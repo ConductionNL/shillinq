@@ -348,16 +348,12 @@ final class IpsasConditions {
 	 * @return bool
 	 */
 	public static function leasesHaveRouAndLiability(array $o): bool {
-		$rows = PublicSectorRows::rows($o, 'leases');
+		$rows = PublicSectorRows::longTermRows($o, 'leases');
 		if ($rows === null) {
 			return false;
 		}
 
 		foreach ($rows as $row) {
-			if (PublicSectorRows::isShortTerm($row) === true) {
-				continue;
-			}
-
 			if (PublicSectorRows::num($row, 'rightOfUseAsset') <= 0.0 || PublicSectorRows::num($row, 'leaseLiability') <= 0.0) {
 				return false;
 			}
@@ -376,22 +372,13 @@ final class IpsasConditions {
 	 * @return bool
 	 */
 	public static function leaseLiabilitiesAtPresentValue(array $o): bool {
-		$rows = PublicSectorRows::rows($o, 'leases');
+		$rows = PublicSectorRows::longTermRows($o, 'leases');
 		if ($rows === null) {
 			return false;
 		}
 
 		foreach ($rows as $row) {
-			if (PublicSectorRows::isShortTerm($row) === true) {
-				continue;
-			}
-
-			$expected = PublicSectorRows::presentValueAnnuity(
-				PublicSectorRows::num($row, 'annualPayment'),
-				PublicSectorRows::num($row, 'discountRate'),
-				(int)PublicSectorRows::num($row, 'termYears')
-			);
-			if ($expected === null || abs(PublicSectorRows::num($row, 'leaseLiability') - $expected) > 1.0) {
+			if (PublicSectorRows::liabilityAtPresentValue($row, 'leaseLiability') === false) {
 				return false;
 			}
 		}

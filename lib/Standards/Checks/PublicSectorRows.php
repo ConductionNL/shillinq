@@ -172,4 +172,40 @@ final class PublicSectorRows {
 
 		return $payment * ((1.0 - (1.0 / ((1.0 + $rate) ** $periods))) / $rate);
 	}//end presentValueAnnuity()
+
+	/**
+	 * The rows of the list under $key that are not short-term, or null when the list is
+	 * missing, empty or holds a non-array row (see rows()).
+	 *
+	 * @param array<string, mixed> $o The object.
+	 * @param string $key The list field name.
+	 *
+	 * @return array<int, array<string, mixed>>|null
+	 */
+	public static function longTermRows(array $o, string $key): ?array {
+		$rows = self::rows(o: $o, key: $key);
+		if ($rows === null) {
+			return null;
+		}
+
+		return array_values(array_filter($rows, static fn (array $row): bool => self::isShortTerm(row: $row) === false));
+	}//end longTermRows()
+
+	/**
+	 * The row's liability under $liabilityKey equals the present value of its level annual
+	 * payments discounted at its rate over its term, within one currency unit.
+	 *
+	 * @param array<string, mixed> $row The lease / SBITA row.
+	 * @param string $liabilityKey The liability field.
+	 *
+	 * @return bool
+	 */
+	public static function liabilityAtPresentValue(array $row, string $liabilityKey): bool {
+		$expected = self::presentValueAnnuity(
+			payment: self::num(row: $row, key: 'annualPayment'),
+			rate: self::num(row: $row, key: 'discountRate'),
+			periods: (int)self::num(row: $row, key: 'termYears')
+		);
+		return $expected !== null && abs(self::num(row: $row, key: $liabilityKey) - $expected) <= 1.0;
+	}//end liabilityAtPresentValue()
 }//end class
