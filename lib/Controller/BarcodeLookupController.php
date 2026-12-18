@@ -34,6 +34,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\AppFramework\Controller;
@@ -45,7 +46,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -73,7 +73,7 @@ class BarcodeLookupController extends Controller {
 	 * Construct the controller.
 	 *
 	 * @param IRequest $request The request object.
-	 * @param ContainerInterface $container DI container for lazy ObjectService resolution.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug + API key.
 	 * @param IUserSession $userSession Session for the fail-secure fallback.
 	 * @param LoggerInterface $logger Logger for diagnostics (never logs secrets).
@@ -82,7 +82,7 @@ class BarcodeLookupController extends Controller {
 	 */
 	public function __construct(
 		IRequest $request,
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly IUserSession $userSession,
 		private readonly LoggerInterface $logger,
@@ -335,7 +335,7 @@ class BarcodeLookupController extends Controller {
 	 * @return mixed What findAll answered.
 	 */
 	private function objectsIn(string $schema, array $params): mixed {
-		return $this->container->get('OCA\OpenRegister\Service\ObjectService')
+		return $this->objectService
 			->setRegister(register: $this->getRegisterSlug())
 			->setSchema(schema: $schema)
 			->findAll($params);

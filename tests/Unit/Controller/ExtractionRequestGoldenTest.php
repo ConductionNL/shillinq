@@ -31,6 +31,7 @@ use OCA\Shillinq\Service\Extraction\ExtractionCorrectionGuard;
 use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
 use OCA\Shillinq\Service\Extraction\GlAccountSuggestionClient;
 use OCA\Shillinq\Service\Purchasing\SupplierInvoiceChecks;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IRequest;
 use OCP\IUser;
@@ -45,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * ExtractionRequestController before its actions are split into named steps.
  */
 final class ExtractionRequestGoldenTest extends TestCase {
+	use BacksObjectService;
+
 	/**
 	 * Drafts by schema and id.
 	 *
@@ -214,6 +217,7 @@ final class ExtractionRequestGoldenTest extends TestCase {
 			new ExtractionCorrectionGuard($this->createMock(SupplierInvoiceChecks::class), $context, $session, $container),
 			$session,
 			$container,
+			$this->objectServiceBackedBy($container),
 			$logger,
 		);
 	}//end controller()

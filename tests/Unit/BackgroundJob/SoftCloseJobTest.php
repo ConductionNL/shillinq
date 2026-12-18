@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\BackgroundJob;
 use OCA\Shillinq\AppInfo\Application;
 use OCA\Shillinq\BackgroundJob\SoftCloseJob;
 use OCA\Shillinq\Service\SoftCloseExecutor;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCA\Shillinq\Service\SoftCloseSwingCheck;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
@@ -40,6 +41,8 @@ use ReflectionMethod;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class SoftCloseJobTest extends TestCase {
+	use BacksObjectService;
+
 	/**
 	 * Mock DI container.
 	 *
@@ -98,7 +101,7 @@ final class SoftCloseJobTest extends TestCase {
 		return new SoftCloseJob(
 			$this->createMock(ITimeFactory::class),
 			$this->executor,
-			$this->container,
+			$this->objectServiceBackedBy($this->container),
 			$this->appConfig,
 			$this->logger,
 			$this->swingCheck,

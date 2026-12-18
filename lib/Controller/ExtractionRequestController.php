@@ -55,6 +55,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\ChartOfAccountsCandidateServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\DocudeskExtractionClientInterface;
@@ -116,7 +117,8 @@ class ExtractionRequestController extends Controller {
 	 * @param ExtractionPrefillServiceInterface $prefillService Correction-recording service.
 	 * @param ExtractionCorrectionGuard $correctionGuard Who may confirm a draft and whether the correction may go ahead.
 	 * @param IUserSession $session User session.
-	 * @param ContainerInterface $container DI container (OR ObjectService).
+	 * @param ContainerInterface $container DI container (correction guard, other app services).
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param LoggerInterface $logger Logger.
 	 * @param ExtractionDraftCommitter|null $committer Saves a draft and feeds its booking back; built here when absent.
 	 *
@@ -131,11 +133,12 @@ class ExtractionRequestController extends Controller {
 		private readonly ExtractionCorrectionGuard $correctionGuard,
 		private readonly IUserSession $session,
 		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly LoggerInterface $logger,
 		?ExtractionDraftCommitter $committer = null,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
-		$this->committer = $committer ?? new ExtractionDraftCommitter(container: $container, suggestionClient: $suggestionClient);
+		$this->committer = $committer ?? new ExtractionDraftCommitter(objectService: $objectService, suggestionClient: $suggestionClient);
 
 	}//end __construct()
 

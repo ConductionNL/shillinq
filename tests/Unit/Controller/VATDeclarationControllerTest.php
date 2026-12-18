@@ -30,6 +30,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\VATDeclarationController;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use OCP\IUser;
@@ -45,6 +46,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class VATDeclarationControllerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock request.
@@ -120,7 +123,7 @@ final class VATDeclarationControllerTest extends TestCase {
 
 		$this->controller = new VATDeclarationController(
 			request: $this->request,
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			session: $this->session,
 			context: $this->context,
 			logger: $this->logger,

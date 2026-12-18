@@ -27,6 +27,7 @@ use OCA\Shillinq\Lifecycle\MandateEnforcer;
 use OCA\Shillinq\Service\Commitment\CommitmentMaterialisationService;
 use OCA\Shillinq\Kernel\Exception\InsufficientCommitmentBudgetException;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\EventDispatcher\IEventDispatcher;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -40,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class CommitmentMaterialisationServiceTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
@@ -105,8 +108,8 @@ class CommitmentMaterialisationServiceTest extends TestCase {
 		$this->objectServiceStub = $this->buildObjectServiceStub(recordsBySchema: $recordsBySchema);
 		$this->container->method('get')->willReturn($this->objectServiceStub);
 
-		$mandate = new MandateEnforcer(container: $this->container, appConfig: $this->appConfig, logger: $this->logger);
-		$budget = new BudgetBlocker(container: $this->container, appConfig: $this->appConfig, logger: $this->logger, mandate: $mandate);
+		$mandate = new MandateEnforcer(objectService: $this->objectServiceBackedBy($this->container), appConfig: $this->appConfig, logger: $this->logger);
+		$budget = new BudgetBlocker(objectService: $this->objectServiceBackedBy($this->container), appConfig: $this->appConfig, logger: $this->logger, mandate: $mandate);
 
 		return new CommitmentMaterialisationService(
 			appConfig: $this->appConfig,

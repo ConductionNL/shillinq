@@ -28,6 +28,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\BackgroundJob;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\BackgroundJob\Support\RunsJobAsSystem;
 use OCA\Shillinq\Kernel\Contracts\SoftCloseExecutorInterface;
 use OCA\Shillinq\Service\SoftCloseSwingCheck;
@@ -36,7 +37,6 @@ use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\BackgroundJob\IJob;
 use OCP\BackgroundJob\TimedJob;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use Throwable;
 
@@ -61,7 +61,7 @@ class SoftCloseJob extends TimedJob {
 	 *
 	 * @param ITimeFactory $time NC clock.
 	 * @param SoftCloseExecutorInterface $executor Soft-close orchestration service.
-	 * @param ContainerInterface $container DI container for ObjectService lookup.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config for register slug.
 	 * @param LoggerInterface $logger Logger.
 	 * @param SoftCloseSwingCheck $swingCheck The swing check run after a completed soft close (REQ-CLS-011).
@@ -69,7 +69,7 @@ class SoftCloseJob extends TimedJob {
 	public function __construct(
 		ITimeFactory $time,
 		private readonly SoftCloseExecutorInterface $executor,
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly SoftCloseSwingCheck $swingCheck,
@@ -194,9 +194,7 @@ class SoftCloseJob extends TimedJob {
 	 * @return mixed
 	 */
 	private function activeAdministrationRows(): mixed {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-
-		return $objectService
+		return $this->objectService
 			->setRegister($this->register())
 			->setSchema('Administration')
 			->findAll(['filters' => ['lifecycleState' => 'active']]);
