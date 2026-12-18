@@ -455,11 +455,12 @@ class InitializeSettingsSeedersTest extends TestCase {
 			}
 		);
 
-		self::assertSame('ignored', $this->invoke('seedProjectTemplate', $this->output, $throwing, 'shillinq', ['name' => 'x']));
-		self::assertSame('ignored', $this->invoke('seedCostCenterTemplate', $this->output, $throwing, 'shillinq', ['name' => 'x']));
+		$target = ['output' => $this->output, 'objectService' => $throwing, 'registerSlug' => 'shillinq'];
+		self::assertSame('ignored', $this->invoke('seedProjectTemplate', $target, ['name' => 'x']));
+		self::assertSame('ignored', $this->invoke('seedCostCenterTemplate', $target, ['name' => 'x']));
 		self::assertSame(
 			'ignored',
-			$this->invoke('seedProjectTemplate', $this->output, $throwing, 'shillinq', ['projectNumber' => 'P-1', 'administrationId' => 'a'])
+			$this->invoke('seedProjectTemplate', $target, ['projectNumber' => 'P-1', 'administrationId' => 'a'])
 		);
 		self::assertSame(['Shillinq: project template lookup failed for P-1: down'], $this->warnings);
 		self::assertSame([], $throwing->saved);
@@ -886,7 +887,7 @@ class InitializeSettingsSeedersTest extends TestCase {
 		$objectService = $this->fakeObjectService(findAll: static fn (): array => []);
 		$this->container->method('get')->willReturn($objectService);
 
-		$this->invoke('writeAdministrationRecords', $this->output, 'PassThroughMarkupRule', 'ruleId', [['ruleId' => 'R']]);
+		$this->invoke('writeAdministrationRecords', $this->output, ['schema' => 'PassThroughMarkupRule', 'keyField' => 'ruleId', 'rows' => [['ruleId' => 'R']]]);
 
 		self::assertSame(['Shillinq: PassThroughMarkupRule seed skipped (no default administration configured)'], $this->infos);
 		self::assertSame([], $objectService->saved);
@@ -903,7 +904,11 @@ class InitializeSettingsSeedersTest extends TestCase {
 		$objectService = $this->fakeObjectService(findAll: static fn (): array => []);
 		$this->container->method('get')->willReturn($objectService);
 
-		$this->invoke('writeAdministrationRecords', $this->output, 'PassThroughMarkupRule', 'ruleId', [['name' => 'n'], ['ruleId' => 'R']]);
+		$this->invoke(
+			'writeAdministrationRecords',
+			$this->output,
+			['schema' => 'PassThroughMarkupRule', 'keyField' => 'ruleId', 'rows' => [['name' => 'n'], ['ruleId' => 'R']]]
+		);
 
 		self::assertSame(['Shillinq: PassThroughMarkupRule seeded: 1 created, 0 skipped (already exist).'], $this->infos);
 		self::assertSame('R', $objectService->saved[0][1]['ruleId']);
@@ -996,7 +1001,7 @@ class InitializeSettingsSeedersTest extends TestCase {
 			}
 		};
 
-		self::assertSame('failed', $this->invoke('importSbrMapping', $this->output, $mapper, '/x/seed.json', ['slug' => '']));
+		self::assertSame('failed', $this->invoke('importSbrMapping', $this->output, ['mapper' => $mapper, 'file' => '/x/seed.json', 'mapping' => ['slug' => '']]));
 		self::assertSame(['Shillinq: SBR mapping seed seed.json has no slug, skipping'], $this->warnings);
 
 	}//end testImportSbrMappingRejectsMissingSlug()
