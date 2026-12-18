@@ -33,22 +33,44 @@ namespace OCA\Shillinq\Service;
  */
 final class ScannerBatchScope {
 	/**
+	 * The tenant the batch is scoped to.
+	 *
+	 * @var string
+	 */
+	public readonly string $administrationId;
+
+	/**
+	 * The authenticated user id.
+	 *
+	 * @var string
+	 */
+	public readonly string $userId;
+
+	/**
+	 * The roles the user holds.
+	 *
+	 * @var list<string>
+	 */
+	public readonly array $roles;
+
+	/**
 	 * Build the scope of one batch.
 	 *
-	 * @param object       $objectService    Lazy-resolved OR ObjectService.
-	 * @param string       $registerSlug     Shillinq register slug.
-	 * @param string       $administrationId Tenant scope.
-	 * @param string       $userId           Authenticated user id.
-	 * @param list<string> $roles            Roles the user holds.
-	 * @param string       $serverTimestamp  ISO 8601 server timestamp.
+	 * @param object                                                               $objectService   Lazy-resolved OR ObjectService.
+	 * @param string                                                               $registerSlug    Shillinq register slug.
+	 * @param array{administrationId: string, userId: string, roles: list<string>} $caller          Tenant, user and roles.
+	 * @param string                                                               $serverTimestamp ISO 8601 server timestamp.
+	 *
+	 * @spec openspec/specs/inventory-mobile-scanner/spec.md
 	 */
 	public function __construct(
 		public readonly object $objectService,
 		public readonly string $registerSlug,
-		public readonly string $administrationId,
-		public readonly string $userId,
-		public readonly array $roles,
+		array $caller,
 		public readonly string $serverTimestamp,
 	) {
+		$this->administrationId = $caller['administrationId'];
+		$this->userId = $caller['userId'];
+		$this->roles = $caller['roles'];
 	}//end __construct()
 }//end class

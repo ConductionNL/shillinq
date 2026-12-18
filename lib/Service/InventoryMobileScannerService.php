@@ -207,6 +207,8 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * @param string $administrationId Tenant scope.
 	 *
 	 * @return array{results: list<array<string,mixed>>, serverTimestamp: string}
+	 *
+	 * @spec openspec/specs/inventory-mobile-scanner/spec.md
 	 */
 	public function uploadOperations(
 		array $operations,
@@ -236,9 +238,7 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		$scope = new ScannerBatchScope(
 			objectService: $objectService,
 			registerSlug: $registerSlug,
-			administrationId: $administrationId,
-			userId: $userId,
-			roles: $roles,
+			caller: ['administrationId' => $administrationId, 'userId' => $userId, 'roles' => $roles],
 			serverTimestamp: $serverTimestamp,
 		);
 		foreach ($operations as $op) {
