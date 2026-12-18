@@ -28,6 +28,7 @@ use PHPUnit\Framework\TestCase;
  * themselves be a record, and every one of their four components present.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatBbvLedgerTailChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
  */
 final class VatBbvLedgerTailChecksJaarstukkenTailTest extends TestCase {
 

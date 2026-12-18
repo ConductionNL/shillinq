@@ -26,6 +26,7 @@ use ReflectionMethod;
  * The body parser before it is split into named steps.
  *
  * @covers \OCA\Shillinq\Service\TimeIntakeService
+ * @uses \OCA\Shillinq\Service\TimeIntakePayloadParser
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
 final class TimeIntakeStructureTest extends TestCase {

@@ -45,6 +45,11 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Standards\Support\SustainabilityRules1;
+use OCA\Shillinq\Standards\Support\SustainabilityRules2;
+use OCA\Shillinq\Standards\Support\SustainabilityRules3;
+use OCA\Shillinq\Standards\Support\SustainabilitySeedRows;
+
 /**
  * Executable CSRD/ESRS + IFRS-S2 sustainability checks against EsrsStatement.
  *
@@ -56,6 +61,10 @@ namespace OCA\Shillinq\Standards\Checks;
  * follow-up.
  */
 final class SustainabilityChecks implements CheckProvider, SeedsObjects {
+	use SustainabilitySeedRows;
+	use SustainabilityRules1;
+	use SustainabilityRules2;
+	use SustainabilityRules3;
 	/**
 	 * The sample undertaking's net revenue, chosen so the per-revenue intensities
 	 * are clean 2-decimal values: OpenRegister stores `number` at ~2 decimals, which
@@ -392,606 +401,6 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	}//end ifrsS2OpportunityAndTargetChecks()
 
 	/**
-	 * IRO-2: the statement lists which disclosure requirements it covers
-	 * and tags the reported datapoints — datapointsTagged true and a
-	 * non-empty list of covered DR codes.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrs2Iro2DrCoverage(array $o): bool {
-		return self::isTrue($o, 'datapointsTagged')
-			&& self::nonEmptyStringList($o, 'disclosureRequirementsCovered');
-
-	}//end esrs2Iro2DrCoverage()
-
-	/**
-	 * MDR-T: for each material matter a measurable, outcome-oriented target
-	 * with a baseline, the period it relates to and progress — every
-	 * targets[] row is structurally complete.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrs2MdrTTargets(array $o): bool {
-		return self::targetsWellFormed($o);
-
-	}//end esrs2MdrTTargets()
-
-	/**
-	 * E1-4: GHG reduction targets in absolute value with base year, target
-	 * year and a science-based flag — at least one E1 target carrying all of
-	 * baseYear, targetYear and a boolean scienceBased.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE14GhgTargets(array $o): bool {
-		return self::hasGhgReductionTarget($o);
-
-	}//end esrsE14GhgTargets()
-
-	/**
-	 * E1-5: total energy consumption in MWh disaggregated into fossil,
-	 * nuclear and renewable, and the renewable share = renewable / total.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE15EnergyConsumptionMix(array $o): bool {
-		return self::energyMixConsistent($o);
-
-	}//end esrsE15EnergyConsumptionMix()
-
-	/**
-	 * E1-5: energy intensity = total energy consumption per net revenue
-	 * (MWh per EUR), equal to energyConsumption / netRevenue.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE15EnergyIntensity(array $o): bool {
-		return self::energyIntensityConsistent($o);
-
-	}//end esrsE15EnergyIntensity()
-
-	/**
-	 * E1-6: gross Scope 1 in tCO2e (>= 0) and the % covered by an emission
-	 * trading scheme within 0-100.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE16GhgScope1(array $o): bool {
-		return self::nonNegNumber($o, 'ghgScope1')
-			&& self::percentInRange($o, 'ghgScope1EtsCoveredPct');
-
-	}//end esrsE16GhgScope1()
-
-	/**
-	 * E1-6: gross Scope 2 in tCO2e reported both location-based and
-	 * market-based (both present, both >= 0).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE16GhgScope2(array $o): bool {
-		return self::nonNegNumber($o, 'ghgScope2LocationBased')
-			&& self::nonNegNumber($o, 'ghgScope2MarketBased');
-
-	}//end esrsE16GhgScope2()
-
-	/**
-	 * E1-6: gross Scope 3 in tCO2e broken down by significant GHG-Protocol
-	 * value-chain categories — total >= 0 and the per-category breakdown
-	 * sums (within tolerance) to it.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE16GhgScope3(array $o): bool {
-		return self::nonNegNumber($o, 'ghgScope3')
-			&& self::scope3CategoriesSum($o);
-
-	}//end esrsE16GhgScope3()
-
-	/**
-	 * E1-6: total GHG = Scope 1 + Scope 2 (location-based) + Scope 3, and the
-	 * intensity per net revenue = total / netRevenue.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE16GhgTotal(array $o): bool {
-		return self::ghgTotalIsSum($o)
-			&& self::ghgIntensityConsistent($o);
-
-	}//end esrsE16GhgTotal()
-
-	/**
-	 * E1-7: GHG removals/storage and carbon credits cancelled, in tCO2e
-	 * (both present and >= 0).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE17RemovalsCredits(array $o): bool {
-		return self::nonNegNumber($o, 'ghgRemovals')
-			&& self::nonNegNumber($o, 'carbonCreditsCancelled');
-
-	}//end esrsE17RemovalsCredits()
-
-	/**
-	 * E1-8: whether internal carbon pricing is applied; if so a positive
-	 * price per tCO2e is disclosed (conditional consistency).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE18InternalCarbonPricing(array $o): bool {
-		return self::internalCarbonPriceConsistent($o, 'internalCarbonPricingApplied', 'internalCarbonPrice');
-
-	}//end esrsE18InternalCarbonPricing()
-
-	/**
-	 * E2-3: measurable pollution-prevention targets — at least one E2 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE23PollutionTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'E2');
-
-	}//end esrsE23PollutionTargets()
-
-	/**
-	 * E2-4: amounts of pollutants emitted to air, water and soil in units of
-	 * mass — all three present and >= 0.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE24PollutionAirWaterSoil(array $o): bool {
-		return self::nonNegNumber($o, 'pollutantsToAir')
-			&& self::nonNegNumber($o, 'pollutantsToWater')
-			&& self::nonNegNumber($o, 'pollutantsToSoil');
-
-	}//end esrsE24PollutionAirWaterSoil()
-
-	/**
-	 * E2-5: quantities of substances of concern and of very high concern —
-	 * both present and >= 0.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE25SubstancesOfConcern(array $o): bool {
-		return self::nonNegNumber($o, 'substancesOfConcern')
-			&& self::nonNegNumber($o, 'substancesOfVeryHighConcern');
-
-	}//end esrsE25SubstancesOfConcern()
-
-	/**
-	 * E3-3: measurable water targets — at least one E3 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE33WaterTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'E3');
-
-	}//end esrsE33WaterTargets()
-
-	/**
-	 * E3-4: total water consumption in m3, the share in water-risk areas
-	 * (0-100 %), and water intensity = consumption / net revenue.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE34WaterConsumption(array $o): bool {
-		return self::nonNegNumber($o, 'waterConsumption')
-			&& self::percentInRange($o, 'waterConsumptionAtRiskPct')
-			&& self::intensityConsistent($o, 'waterConsumption', 'waterIntensity');
-
-	}//end esrsE34WaterConsumption()
-
-	/**
-	 * E4-4: measurable biodiversity targets — at least one E4 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE44BiodiversityTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'E4');
-
-	}//end esrsE44BiodiversityTargets()
-
-	/**
-	 * E4-5: biodiversity impact metrics — land-use change (ha) and the count
-	 * of sites near biodiversity-sensitive areas — both present and >= 0.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE45BiodiversityImpactMetrics(array $o): bool {
-		return self::nonNegNumber($o, 'landUseChangeHectares')
-			&& self::nonNegNumber($o, 'sitesNearBiodiversitySensitiveAreas');
-
-	}//end esrsE45BiodiversityImpactMetrics()
-
-	/**
-	 * E5-3: measurable circular-economy targets — at least one E5 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE53CircularTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'E5');
-
-	}//end esrsE53CircularTargets()
-
-	/**
-	 * E5-4: resource inflows — total weight of materials used and the share
-	 * of biological + secondary (recycled) materials (each share 0-100 %,
-	 * and the two shares do not jointly exceed 100 %).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE54ResourceInflows(array $o): bool {
-		return self::resourceInflowsConsistent($o);
-
-	}//end esrsE54ResourceInflows()
-
-	/**
-	 * E5-5: resource outflows — total waste in tonnes split into the share
-	 * diverted from disposal and the share directed to disposal, which sum
-	 * to 100 %.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsE55ResourceOutflowsWaste(array $o): bool {
-		return self::wasteSplitConsistent($o);
-
-	}//end esrsE55ResourceOutflowsWaste()
-
-	/**
-	 * S1-6: total employees by head count broken down by gender — the gender
-	 * breakdown sums to the headcount.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS16EmployeeHeadcount(array $o): bool {
-		return self::headcountGenderConsistent($o);
-
-	}//end esrsS16EmployeeHeadcount()
-
-	/**
-	 * S1-7: total non-employees in own workforce — present and >= 0.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS17NonEmployees(array $o): bool {
-		return self::nonNegNumber($o, 'nonEmployees');
-
-	}//end esrsS17NonEmployees()
-
-	/**
-	 * S1-8: % of employees covered by collective bargaining (0-100 %).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS18CollectiveBargaining(array $o): bool {
-		return self::percentInRange($o, 'collectiveBargainingCoveragePct');
-
-	}//end esrsS18CollectiveBargaining()
-
-	/**
-	 * S1-9: gender distribution at top management (a share that sums with its
-	 * complement to the management head count is not modelled flat; here the
-	 * female-share at top management is a 0-100 % datapoint) and the
-	 * distribution of employees by age band summing to the headcount.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS19DiversityMetrics(array $o): bool {
-		return self::percentInRange($o, 'topManagementFemalePct')
-			&& self::ageBandsConsistent($o);
-
-	}//end esrsS19DiversityMetrics()
-
-	/**
-	 * S1-14: health-and-safety — % of workforce covered by the H&S system
-	 * (0-100 %) and the recordable-accidents count and fatalities count
-	 * (both >= 0, fatalities <= accidents).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS114HealthSafety(array $o): bool {
-		return self::healthSafetyConsistent($o);
-
-	}//end esrsS114HealthSafety()
-
-	/**
-	 * S1-16: gender pay gap (a %, may be negative) and the CEO-to-median
-	 * total-remuneration ratio (>= 0).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS116PayGap(array $o): bool {
-		return self::isNumber($o, 'genderPayGapPct')
-			&& self::nonNegNumber($o, 'ceoPayRatio');
-
-	}//end esrsS116PayGap()
-
-	/**
-	 * S1-17: number of discrimination incidents and the related fines amount
-	 * (both present and >= 0).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS117IncidentsDiscrimination(array $o): bool {
-		return self::nonNegNumber($o, 'discriminationIncidents')
-			&& self::nonNegNumber($o, 'discriminationFines');
-
-	}//end esrsS117IncidentsDiscrimination()
-
-	/**
-	 * S2-5: time-bound, outcome-oriented value-chain-worker targets — at
-	 * least one S2 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS25VcWorkersTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'S2');
-
-	}//end esrsS25VcWorkersTargets()
-
-	/**
-	 * S3-5: affected-community targets — at least one S3 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS35CommunitiesTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'S3');
-
-	}//end esrsS35CommunitiesTargets()
-
-	/**
-	 * S4-5: consumer/end-user targets — at least one S4 target.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsS45ConsumersTargets(array $o): bool {
-		return self::hasTargetForMatter($o, 'S4');
-
-	}//end esrsS45ConsumersTargets()
-
-	/**
-	 * G1-4: confirmed corruption/bribery incidents, convictions and fines —
-	 * all present and >= 0, convictions <= incidents.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsG14CorruptionIncidents(array $o): bool {
-		return self::corruptionConsistent($o);
-
-	}//end esrsG14CorruptionIncidents()
-
-	/**
-	 * G1-6: payment practices — average days to pay, the standard payment
-	 * term (days) and the count of late-payment legal proceedings — all >= 0.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function esrsG16PaymentPractices(array $o): bool {
-		return self::nonNegNumber($o, 'averageDaysToPay')
-			&& self::nonNegNumber($o, 'standardPaymentTermDays')
-			&& self::nonNegNumber($o, 'latePaymentProceedings');
-
-	}//end esrsG16PaymentPractices()
-
-	/**
-	 * gross Scope 1 in tCO2e (>= 0) — IFRS S2 reuses the same GHG datapoint.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2GhgScope1(array $o): bool {
-		return self::nonNegNumber($o, 'ghgScope1');
-
-	}//end ifrsS2GhgScope1()
-
-	/**
-	 * gross Scope 2 location-based in tCO2e (>= 0).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2GhgScope2(array $o): bool {
-		return self::nonNegNumber($o, 'ghgScope2LocationBased');
-
-	}//end ifrsS2GhgScope2()
-
-	/**
-	 * gross Scope 3 in tCO2e (>= 0) including the GHG-Protocol categories
-	 * included — a non-empty category breakdown.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2GhgScope3(array $o): bool {
-		return self::nonNegNumber($o, 'ghgScope3')
-			&& self::hasScope3Categories($o);
-
-	}//end ifrsS2GhgScope3()
-
-	/**
-	 * financed emissions disclosed only by financial-sector entities — when
-	 * financialSectorEntity is true a financedEmissions figure (>= 0) is
-	 * present; otherwise the rule is vacuously satisfied.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2FinancedEmissions(array $o): bool {
-		return self::conditionalNonNeg($o, 'financialSectorEntity', 'financedEmissions');
-
-	}//end ifrsS2FinancedEmissions()
-
-	/**
-	 * assets/activities vulnerable to transition risk — an amount (>= 0) and
-	 * a percentage (0-100 %).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2TransitionRiskExposure(array $o): bool {
-		return self::amountPercentConsistent($o, 'transitionRiskAmount', 'transitionRiskPct');
-
-	}//end ifrsS2TransitionRiskExposure()
-
-	/**
-	 * assets/activities vulnerable to physical risk — amount + percentage.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2PhysicalRiskExposure(array $o): bool {
-		return self::amountPercentConsistent($o, 'physicalRiskAmount', 'physicalRiskPct');
-
-	}//end ifrsS2PhysicalRiskExposure()
-
-	/**
-	 * assets/activities aligned with climate opportunities — amount + %.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2OpportunitiesExposure(array $o): bool {
-		return self::amountPercentConsistent($o, 'climateOpportunityAmount', 'climateOpportunityPct');
-
-	}//end ifrsS2OpportunitiesExposure()
-
-	/**
-	 * capital deployed towards climate risks/opportunities — present, >= 0.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2CapitalDeployment(array $o): bool {
-		return self::nonNegNumber($o, 'climateCapitalDeployed');
-
-	}//end ifrsS2CapitalDeployment()
-
-	/**
-	 * an entity applying a carbon price discloses a positive price/tCO2e
-	 * (conditional consistency, same shape as ESRS E1-8).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2InternalCarbonPrice(array $o): bool {
-		return self::internalCarbonPriceConsistent($o, 'internalCarbonPricingApplied', 'internalCarbonPrice');
-
-	}//end ifrsS2InternalCarbonPrice()
-
-	/**
-	 * % of executive remuneration linked to climate considerations (0-100 %).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2RemunerationLink(array $o): bool {
-		return self::percentInRange($o, 'remunerationLinkedToClimatePct');
-
-	}//end ifrsS2RemunerationLink()
-
-	/**
-	 * industry-based metrics — a non-empty list of disclosed SASB/industry
-	 * metric codes.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2IndustryMetrics(array $o): bool {
-		return self::nonEmptyStringList($o, 'industryMetrics');
-
-	}//end ifrsS2IndustryMetrics()
-
-	/**
-	 * each climate-related target carries a metric, base period and whether
-	 * it is absolute or intensity-based — every climate (E1) target is
-	 * well-typed.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function ifrsS2ClimateTargets(array $o): bool {
-		return self::climateTargetsTyped($o);
-
-	}//end ifrsS2ClimateTargets()
-
-	/**
 	 * No field backfill on existing rows — EsrsStatement is a new type seeded wholesale
 	 * by seedObjects().
 	 *
@@ -1018,80 +427,6 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 		];
 
 	}//end seedObjects()
-
-	/**
-	 * The one compliant sample statement, assembled section by section in the
-	 * order its fields are stored.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function seedStatement(): array {
-		return [
-			...self::SEED_REPORTING_CONTEXT,
-			...self::seedClimateFigures(),
-			...self::seedEnergyFigures(),
-			...self::SEED_POLLUTION,
-			...self::seedWaterFigures(),
-			...self::SEED_NATURE_AND_RESOURCES,
-			...self::SEED_WORKFORCE,
-			...self::SEED_CONDUCT_AND_CLIMATE_RISK,
-			'targets' => self::SEED_TARGETS,
-		];
-
-	}//end seedStatement()
-
-	/**
-	 * The seeded ESRS E1 climate figures: the GHG scopes, their total and
-	 * per-revenue intensity, then the removal and pricing figures.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function seedClimateFigures(): array {
-		$ghg = self::SEED_GHG;
-		$ghgTotal = ($ghg['ghgScope1'] + $ghg['ghgScope2LocationBased'] + $ghg['ghgScope3']);
-
-		return [
-			...$ghg,
-			'ghgTotal' => $ghgTotal,
-			'ghgIntensity' => round(($ghgTotal / self::SEED_NET_REVENUE), 8),
-			...self::SEED_CLIMATE_INSTRUMENTS,
-		];
-
-	}//end seedClimateFigures()
-
-	/**
-	 * The seeded energy figures with the renewable share and per-revenue intensity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function seedEnergyFigures(): array {
-		$energy = self::SEED_ENERGY;
-
-		return [
-			...$energy,
-			'renewableEnergySharePct' => round((($energy['energyRenewable'] / $energy['energyConsumption']) * 100.0), 6),
-			'energyIntensity' => round(($energy['energyConsumption'] / self::SEED_NET_REVENUE), 10),
-		];
-
-	}//end seedEnergyFigures()
-
-	/**
-	 * The seeded ESRS E3 water figures with the per-revenue intensity.
-	 *
-	 * @return array<string, mixed>
-	 */
-	private static function seedWaterFigures(): array {
-		$waterConsumption = 25000.0;
-
-		return [
-			'waterConsumption' => $waterConsumption,
-			'waterConsumptionAtRiskPct' => 15.0,
-			'waterIntensity' => round(($waterConsumption / self::SEED_NET_REVENUE), 10),
-		];
-
-	}//end seedWaterFigures()
-
-	// ===================== private helpers =====================
 
 	/**
 	 * The value under $key is a number (int/float/numeric string).
@@ -1197,7 +532,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function nonEmptyStringList(array $o, string $key): bool {
+	protected static function nonEmptyStringList(array $o, string $key): bool {
 		$list = ($o[$key] ?? null);
 		if (is_array($list) === false || $list === []) {
 			return false;
@@ -1283,7 +618,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function hasTargetForMatter(array $o, string $matter): bool {
+	protected static function hasTargetForMatter(array $o, string $matter): bool {
 		if (self::targetsWellFormed($o) === false) {
 			return false;
 		}
@@ -1307,7 +642,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function hasGhgReductionTarget(array $o): bool {
+	protected static function hasGhgReductionTarget(array $o): bool {
 		if (self::targetsWellFormed($o) === false) {
 			return false;
 		}
@@ -1336,7 +671,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function climateTargetsTyped(array $o): bool {
+	protected static function climateTargetsTyped(array $o): bool {
 		if (self::targetsWellFormed($o) === false) {
 			return false;
 		}
@@ -1369,7 +704,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function energyMixConsistent(array $o): bool {
+	protected static function energyMixConsistent(array $o): bool {
 		foreach (['energyConsumption', 'energyFossil', 'energyNuclear', 'energyRenewable', 'renewableEnergySharePct'] as $k) {
 			if (self::nonNegNumber($o, $k) === false) {
 				return false;
@@ -1399,7 +734,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function energyIntensityConsistent(array $o): bool {
+	protected static function energyIntensityConsistent(array $o): bool {
 		if (self::isTrue($o, 'highClimateImpactSector') === false) {
 			return true;
 		}
@@ -1442,7 +777,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function scope3CategoriesSum(array $o): bool {
+	protected static function scope3CategoriesSum(array $o): bool {
 		$cats = ($o['scope3Categories'] ?? null);
 		if (is_array($cats) === false || $cats === []) {
 			return false;
@@ -1476,7 +811,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function hasScope3Categories(array $o): bool {
+	protected static function hasScope3Categories(array $o): bool {
 		$cats = ($o['scope3Categories'] ?? null);
 		if (is_array($cats) === false || $cats === []) {
 			return false;
@@ -1510,7 +845,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function ghgTotalIsSum(array $o): bool {
+	protected static function ghgTotalIsSum(array $o): bool {
 		foreach (['ghgScope1', 'ghgScope2LocationBased', 'ghgScope3', 'ghgTotal'] as $k) {
 			if (self::nonNegNumber($o, $k) === false) {
 				return false;
@@ -1528,7 +863,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function ghgIntensityConsistent(array $o): bool {
+	protected static function ghgIntensityConsistent(array $o): bool {
 		return self::intensityConsistent($o, 'ghgTotal', 'ghgIntensity');
 	}//end ghgIntensityConsistent()
 
@@ -1543,7 +878,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function internalCarbonPriceConsistent(array $o, string $flagKey, string $priceKey): bool {
+	protected static function internalCarbonPriceConsistent(array $o, string $flagKey, string $priceKey): bool {
 		if (self::isBool($o, $flagKey) === false) {
 			return false;
 		}
@@ -1564,7 +899,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function resourceInflowsConsistent(array $o): bool {
+	protected static function resourceInflowsConsistent(array $o): bool {
 		if (self::nonNegNumber($o, 'materialsTotalWeight') === false
 			|| self::percentInRange($o, 'biologicalMaterialsSharePct') === false
 			|| self::percentInRange($o, 'secondaryMaterialsSharePct') === false
@@ -1583,7 +918,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function wasteSplitConsistent(array $o): bool {
+	protected static function wasteSplitConsistent(array $o): bool {
 		if (self::nonNegNumber($o, 'wasteTotalTonnes') === false
 			|| self::percentInRange($o, 'wasteDivertedFromDisposalPct') === false
 			|| self::percentInRange($o, 'wasteDirectedToDisposalPct') === false
@@ -1606,7 +941,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function headcountGenderConsistent(array $o): bool {
+	protected static function headcountGenderConsistent(array $o): bool {
 		foreach (['employeeHeadcount', 'employeeHeadcountMale', 'employeeHeadcountFemale', 'employeeHeadcountOther'] as $k) {
 			if (self::nonNegNumber($o, $k) === false) {
 				return false;
@@ -1625,7 +960,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function ageBandsConsistent(array $o): bool {
+	protected static function ageBandsConsistent(array $o): bool {
 		$bands = ($o['employeeAgeBands'] ?? null);
 		if (is_array($bands) === false || $bands === [] || self::nonNegNumber($o, 'employeeHeadcount') === false) {
 			return false;
@@ -1656,7 +991,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function healthSafetyConsistent(array $o): bool {
+	protected static function healthSafetyConsistent(array $o): bool {
 		if (self::percentInRange($o, 'healthSafetyCoveragePct') === false
 			|| self::nonNegNumber($o, 'recordableAccidents') === false
 			|| self::nonNegNumber($o, 'workRelatedFatalities') === false
@@ -1675,7 +1010,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function corruptionConsistent(array $o): bool {
+	protected static function corruptionConsistent(array $o): bool {
 		foreach (['corruptionIncidents', 'corruptionConvictions', 'corruptionFines'] as $k) {
 			if (self::nonNegNumber($o, $k) === false) {
 				return false;
@@ -1695,7 +1030,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function amountPercentConsistent(array $o, string $amountKey, string $pctKey): bool {
+	protected static function amountPercentConsistent(array $o, string $amountKey, string $pctKey): bool {
 		return self::nonNegNumber($o, $amountKey) === true && self::percentInRange($o, $pctKey) === true;
 	}//end amountPercentConsistent()
 
@@ -1710,7 +1045,7 @@ final class SustainabilityChecks implements CheckProvider, SeedsObjects {
 	 *
 	 * @return bool
 	 */
-	private static function conditionalNonNeg(array $o, string $flagKey, string $valueKey): bool {
+	protected static function conditionalNonNeg(array $o, string $flagKey, string $valueKey): bool {
 		if (self::isBool($o, $flagKey) === false) {
 			return false;
 		}

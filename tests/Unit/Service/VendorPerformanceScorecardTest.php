@@ -35,6 +35,8 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses \OCA\Shillinq\Service\ScorecardPeriod
+ * @uses \OCA\Shillinq\Service\VendorPeriodFacts
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\ScorecardPeriod::class)]
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\VendorPeriodFacts::class)]

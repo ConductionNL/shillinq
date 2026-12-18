@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\Shillinq\Service\RetainerResolver;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -40,6 +41,8 @@ use Psr\Log\LoggerInterface;
  * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
  */
 final class RetainerResolverTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * The caller's own administration.
@@ -145,7 +148,7 @@ final class RetainerResolverTest extends TestCase {
 
 		$this->container->method('get')->willReturn($fake);
 
-		return new RetainerResolver($this->container, $this->appConfig, $this->logger);
+		return new RetainerResolver($this->objectServiceBackedBy($this->container), $this->appConfig, $this->logger);
 	}//end svcWithRows()
 
 	/**
@@ -287,7 +290,7 @@ final class RetainerResolverTest extends TestCase {
 		// The "no active schedule" warning still fires after the empty list.
 		$this->logger->expects(self::once())->method('warning');
 
-		$svc = new RetainerResolver($this->container, $this->appConfig, $this->logger);
+		$svc = new RetainerResolver($this->objectServiceBackedBy($this->container), $this->appConfig, $this->logger);
 		$result = $svc->resolveRetainerAmount('sched-1', '2026-03-15', self::ADMIN_A);
 
 		self::assertSame(0, $result['monthlyAmountCents']);

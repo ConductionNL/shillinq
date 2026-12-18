@@ -19,6 +19,11 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Standards\Checks\IfrsUsGaapChecks
  * @uses \OCA\Shillinq\Standards\Checks\CheckFields
+ * @uses \OCA\Shillinq\Standards\Checks\IfrsInstrumentLeaseConditions
+ * @uses \OCA\Shillinq\Standards\Checks\IfrsUsGaapConditions
+ * @uses \OCA\Shillinq\Standards\Checks\StatementFields
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\UsGaapRules
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

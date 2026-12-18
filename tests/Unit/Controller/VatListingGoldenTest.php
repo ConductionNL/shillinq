@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 use OCA\Shillinq\Controller\VATDeclarationController;
 use OCA\Shillinq\Controller\VATLineController;
 use OCA\Shillinq\Service\AdministrationContextService;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Http\JSONResponse;
 use OCP\IRequest;
 use OCP\IUser;
@@ -39,6 +40,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class VatListingGoldenTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -153,7 +156,7 @@ class VatListingGoldenTest extends TestCase {
 	 */
 	private function declarations(string $returnId, array $setup=[]): JSONResponse {
 		[$request, $container, $session, $context, $logger] = $this->collaborators(setup: $setup);
-		return (new VATDeclarationController($request, $container, $session, $context, $logger))->listByReturn($returnId);
+		return (new VATDeclarationController($request, $this->objectServiceBackedBy($container), $session, $context, $logger))->listByReturn($returnId);
 	}//end declarations()
 
 	/**
@@ -167,7 +170,7 @@ class VatListingGoldenTest extends TestCase {
 	 */
 	private function lines(string $action, string $id, array $setup=[]): JSONResponse {
 		[$request, $container, $session, $context, $logger] = $this->collaborators(setup: $setup);
-		return (new VATLineController($request, $container, $session, $context, $logger))->$action($id);
+		return (new VATLineController($request, $this->objectServiceBackedBy($container), $session, $context, $logger))->$action($id);
 	}//end lines()
 
 	/**
@@ -197,10 +200,11 @@ class VatListingGoldenTest extends TestCase {
 		self::assertSame(expected: [200, ['data' => [['d' => 1], ['d' => 2], ['d' => 3]], 'total' => 3]], actual: $actual);
 		self::assertSame(
 			expected: [
-				['get', 'OCA\OpenRegister\Service\ObjectService'],
 				['accessibleAdministrationIds'],
+				['get', 'OCA\OpenRegister\Service\ObjectService'],
 				['setRegister', 'shillinq'],
 				['findAll', 'VATDeclaration', ['filters' => ['returnId' => 'r1', 'administrationId' => 'a1']]],
+				['get', 'OCA\OpenRegister\Service\ObjectService'],
 				['setRegister', 'shillinq'],
 				['findAll', 'VATDeclaration', ['filters' => ['returnId' => 'r1', 'administrationId' => 'a2']]],
 			],

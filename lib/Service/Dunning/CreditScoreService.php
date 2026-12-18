@@ -33,10 +33,10 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Service\Dunning;
 
 use DateTimeImmutable;
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -58,13 +58,13 @@ class CreditScoreService {
 	/**
 	 * Construct the credit-score service with its dependencies.
 	 *
-	 * @param ContainerInterface $container DI for OR ObjectService.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config.
 	 * @param LoggerInterface $logger Logger.
 	 * @param CreditScoreFetchAdapterInterface $fetch Outbound credit-score fetch port (task-19).
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 		private readonly CreditScoreFetchAdapterInterface $fetch,
@@ -178,11 +178,11 @@ class CreditScoreService {
 	 */
 	private function saveScore(array $score): ?array {
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$saved = $objectService
+			$saved = $this->objectService
 				->setRegister($this->register())
 				->setSchema('CreditScore')
-				->saveObject($score);
+				->saveObject($score)
+				->jsonSerialize();
 			if (is_array($saved) === true) {
 				return $saved;
 			}
@@ -311,24 +311,19 @@ class CreditScoreService {
 	}//end latestForCustomer()
 
 	/**
-	 * Every stored CreditScore for the lookup, or [] when the store answers
-	 * with something other than a list.
+	 * Every stored CreditScore for the lookup.
 	 *
 	 * @param CreditScoreQuery $query The lookup.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
 	private function findScores(CreditScoreQuery $query): array {
-		$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$rows = $objectService
+		$rows = $this->objectService
 			->setRegister($this->register())
 			->setSchema('CreditScore')
 			->findAll(
 				['filters' => ['administrationId' => $query->administrationId, 'customerId' => $query->customerId, 'provider' => $query->provider]]
 			);
-		if (is_array($rows) === false) {
-			return [];
-		}
 
 		return $rows;
 

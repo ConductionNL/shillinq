@@ -23,6 +23,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\Shillinq\Controller\BarcodeLookupController;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use OCP\IRequest;
 use OCP\IUser;
@@ -38,6 +39,8 @@ use RuntimeException;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class BarcodeLookupControllerGoldenTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Recorded calls in order.
@@ -102,7 +105,7 @@ class BarcodeLookupControllerGoldenTest extends TestCase {
 			}
 		);
 
-		return new BarcodeLookupController($request, $container, $config, $session, $logger);
+		return new BarcodeLookupController($request, $this->objectServiceBackedBy($container), $config, $session, $logger);
 	}//end controller()
 
 	/**
@@ -242,13 +245,13 @@ class BarcodeLookupControllerGoldenTest extends TestCase {
 		$expected = [
 			['config', 'shillinq', 'barcode_lookup_api_key', ''],
 			['getHeader', 'Authorization'],
-			['container', 'OCA\OpenRegister\Service\ObjectService'],
 			$register,
+			['container', 'OCA\OpenRegister\Service\ObjectService'],
 			['setRegister', 'shillinq'],
 			['setSchema', 'Barcode'],
 			['findAll', ['filters' => ['barcode' => '871', 'uomCode' => 'CA']]],
-			['container', 'OCA\OpenRegister\Service\ObjectService'],
 			$register,
+			['container', 'OCA\OpenRegister\Service\ObjectService'],
 			['setRegister', 'shillinq'],
 			['setSchema', 'Product'],
 			['findAll', ['filters' => ['sku' => 'S1'], 'limit' => 1]],
@@ -281,6 +284,7 @@ class BarcodeLookupControllerGoldenTest extends TestCase {
 		$expected = [
 			['config', 'shillinq', 'barcode_lookup_api_key', ''],
 			['getHeader', 'Authorization'],
+			['config', 'shillinq', 'register', 'shillinq'],
 			['container', 'OCA\OpenRegister\Service\ObjectService'],
 			$log,
 		];

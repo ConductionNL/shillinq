@@ -51,6 +51,7 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Kernel\AppIdentity;
 use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\VATReturnServiceInterface;
@@ -66,7 +67,6 @@ use OCP\AppFramework\Http\JSONResponse;
 use OCP\IL10N;
 use OCP\IRequest;
 use OCP\IUserSession;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 use OCA\Shillinq\Service\Jurisdiction\JurisdictionRefusedException;
 
@@ -89,7 +89,7 @@ class VATReturnController extends Controller {
 	 *
 	 * @param IRequest $request The request object.
 	 * @param VATReturnServiceInterface $service The VAT return service.
-	 * @param ContainerInterface $container DI container for OR's ObjectService.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IUserSession $session User session (for actor identity).
 	 * @param AdministrationContextServiceInterface $context RBAC guard — resolves the user's administration memberships.
 	 * @param LoggerInterface $logger Logger.
@@ -100,7 +100,7 @@ class VATReturnController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private readonly VATReturnServiceInterface $service,
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IUserSession $session,
 		private readonly AdministrationContextServiceInterface $context,
 		private readonly LoggerInterface $logger,
@@ -174,12 +174,11 @@ class VATReturnController extends Controller {
 	 */
 	private function returnsIn(array $scope, array $filters): array|null {
 		try {
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
 			$all = [];
 			foreach ($scope as $administrationId) {
 				$all = array_merge(
 					$all,
-					$objectService
+					$this->objectService
 						->setRegister(register: 'shillinq')
 						->setSchema(schema: 'BtwAangifte')
 						->findAll(['filters' => ($filters + ['administrationId' => $administrationId])])
@@ -243,12 +242,11 @@ class VATReturnController extends Controller {
 				return new JSONResponse(['error' => 'VAT return not found'], Http::STATUS_NOT_FOUND);
 			}
 
-			$objectService = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-			$declarations = $objectService
+			$declarations = $this->objectService
 				->setRegister(register: 'shillinq')
 				->setSchema(schema: 'VATDeclaration')
 				->findAll(['filters' => ['returnId' => $returnId]]);
-			$lines = $objectService
+			$lines = $this->objectService
 				->setRegister(register: 'shillinq')
 				->setSchema(schema: 'VATLine')
 				->findAll(['filters' => ['returnId' => $returnId]]);
@@ -391,10 +389,9 @@ class VATReturnController extends Controller {
 		}
 
 		$vatReturn['notes'] = $notes;
-		$objectService      = $this->container->get('OCA\OpenRegister\Service\ObjectService');
-		$saved = $objectService->setRegister(register: 'shillinq')->setSchema(schema: 'BtwAangifte')->saveObject($vatReturn);
+		$saved = $this->objectService->setRegister(register: 'shillinq')->setSchema(schema: 'BtwAangifte')->saveObject($vatReturn);
 
-		return new JSONResponse(['data' => $saved], Http::STATUS_OK);
+		return new JSONResponse(['data' => $saved->jsonSerialize()], Http::STATUS_OK);
 	}//end updateAccessibleDraft()
 
 	/**

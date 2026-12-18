@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Tests\Unit\Standards\Checks;
 
 use OCA\Shillinq\Standards\Checks\RemainingVatChecks;
+use OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
@@ -18,6 +19,8 @@ use PHPUnit\Framework\TestCase;
  * remaining VAT Directive checks.
  *
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
+ * @covers \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
@@ -88,7 +91,7 @@ final class RemainingVatChecksTest extends TestCase {
 	 */
 	#[DataProvider('cases')]
 	public function testVerdict(string $type, string $ruleId, array $object, bool $expected): void {
-		$check = RemainingVatChecks::checks()[$type][$ruleId];
+		$check = (RemainingVatChecks::checks() + RemainingVatReturnFilingChecks::checks())[$type][$ruleId];
 		$this->assertSame($expected, $check($object, ['jurisdiction' => 'NL']));
 
 	}//end testVerdict()
@@ -99,7 +102,7 @@ final class RemainingVatChecksTest extends TestCase {
 	 * @return void
 	 */
 	public function testRegistryOrder(): void {
-		$checks = RemainingVatChecks::checks();
+		$checks = RemainingVatChecks::checks() + RemainingVatReturnFilingChecks::checks();
 		$this->assertSame(['ARInvoice', 'APTransaction', 'VatReturnFiling'], array_keys($checks));
 		$this->assertSame('vatdir-art31-pos-goods-no-transport', array_key_first($checks['ARInvoice']));
 		$this->assertSame('vatdir-art90-bad-debt-relief', array_key_last($checks['ARInvoice']));

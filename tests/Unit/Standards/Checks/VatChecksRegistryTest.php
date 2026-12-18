@@ -18,6 +18,8 @@ use PHPUnit\Framework\TestCase;
  * E threw), and the seed data itself.
  *
  * @covers \OCA\Shillinq\Standards\Checks\VatChecks
+ * @uses \OCA\Shillinq\Standards\Checks\TailCheckValues
+ * @uses \OCA\Shillinq\Standards\Checks\VatBreakdown
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */

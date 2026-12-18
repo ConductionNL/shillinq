@@ -23,6 +23,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 use JsonSerializable;
 use OCA\Shillinq\Lifecycle\RecordQuery;
 use OCA\Shillinq\Lifecycle\RegisterRecordFinder;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCA\Shillinq\Support\RegisterSlug;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\IAppConfig;
@@ -42,6 +43,8 @@ use Psr\Container\ContainerInterface;
 #[UsesClass(RegisterSlug::class)]
 #[UsesClass(ObjectRows::class)]
 class RegisterRecordFinderTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Build a finder whose ObjectService answers the given rows.
@@ -72,7 +75,7 @@ class RegisterRecordFinderTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->willReturn($service);
 
-		return new RegisterRecordFinder(container: $container, appConfig: $this->createMock(IAppConfig::class));
+		return new RegisterRecordFinder(objectService: $this->objectServiceBackedBy($container), appConfig: $this->createMock(IAppConfig::class));
 	}//end finderAnswering()
 
 	/**

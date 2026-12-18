@@ -27,6 +27,7 @@ use OCA\Shillinq\Lifecycle\MandateEnforcer;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\RequisitionService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -41,6 +42,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 final class RequisitionServiceTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock IAppConfig.
@@ -230,8 +233,8 @@ final class RequisitionServiceTest extends TestCase {
 			}
 		);
 
-		$mandate = new MandateEnforcer(container: $container, appConfig: $this->appConfig, logger: $this->logger);
-		$budget = new BudgetBlocker(container: $container, appConfig: $this->appConfig, logger: $this->logger, mandate: $mandate);
+		$mandate = new MandateEnforcer(objectService: $this->objectServiceBackedBy($container), appConfig: $this->appConfig, logger: $this->logger);
+		$budget = new BudgetBlocker(objectService: $this->objectServiceBackedBy($container), appConfig: $this->appConfig, logger: $this->logger, mandate: $mandate);
 
 		return new RequisitionService(
 			appConfig: $this->appConfig,
