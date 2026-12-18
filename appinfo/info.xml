@@ -57,7 +57,7 @@ Vrij en open source onder de EUPL-1.2-licentie.
            has already declared it does not support. 32 is the first server line
            that matches the PHP floor already declared here.
 
-        2. The CI matrix does not test 31. .github/workflows/code-quality.yml sets
+        2. The CI matrix does not test 31. .github/workflow-sync.yml sets
            nextcloud-test-refs: '["stable32", "stable33"]'. Declaring 31 advertised
            an App Store range that NO job in this repo has ever exercised.
 
