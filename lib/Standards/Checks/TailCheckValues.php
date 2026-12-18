@@ -28,48 +28,14 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Standards\Support\VatIdShape;
+
 /**
  * Reads and compares one value for the VAT / BBV / ledger tail checks.
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
 final class TailCheckValues {
-	/**
-	 * EU VAT identifier country prefixes (incl. Greece's 'EL' and 'XI').
-	 *
-	 * @var array<int, string>
-	 */
-	private const VAT_PREFIXES = [
-		'AT',
-		'BE',
-		'BG',
-		'CY',
-		'CZ',
-		'DE',
-		'DK',
-		'EE',
-		'EL',
-		'ES',
-		'FI',
-		'FR',
-		'GR',
-		'HR',
-		'HU',
-		'IE',
-		'IT',
-		'LT',
-		'LU',
-		'LV',
-		'MT',
-		'NL',
-		'PL',
-		'PT',
-		'RO',
-		'SE',
-		'SI',
-		'SK',
-		'XI',
-	];
 
 	/**
 	 * A truthy boolean flag under $key (true / 'true' / 1 / '1' / 'yes').
@@ -154,16 +120,6 @@ final class TailCheckValues {
 	 * @return bool
 	 */
 	public static function vatIdShapeOk(string $vatId): bool {
-		$clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $vatId) ?? '');
-		if (strlen($clean) < 4) {
-			return false;
-		}
-
-		if (in_array(substr($clean, 0, 2), self::VAT_PREFIXES, true) === false) {
-			return false;
-		}
-
-		$body = substr($clean, 2);
-		return strlen($body) >= 2 && ctype_alnum($body) === true;
+		return VatIdShape::isWellFormed($vatId);
 	}//end vatIdShapeOk()
 }//end class

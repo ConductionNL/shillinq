@@ -31,43 +31,6 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Standards\Support;
 
 trait ReadsVatFields {
-	/**
-	 * ISO 3166-1 alpha-2 country prefixes accepted in an EU VAT identifier, plus the
-	 * 'EL' alias Greece uses for VAT (instead of 'GR') and 'XI' (Northern Ireland).
-	 *
-	 * @var array<int, string>
-	 */
-	private const VAT_PREFIXES = [
-		'AT',
-		'BE',
-		'BG',
-		'CY',
-		'CZ',
-		'DE',
-		'DK',
-		'EE',
-		'EL',
-		'ES',
-		'FI',
-		'FR',
-		'HR',
-		'HU',
-		'IE',
-		'IT',
-		'LT',
-		'LU',
-		'LV',
-		'MT',
-		'NL',
-		'PL',
-		'PT',
-		'RO',
-		'SE',
-		'SI',
-		'SK',
-		'GR',
-		'XI',
-	];
 
 	/**
 	 * A numeric (int/float/numeric-string) value is present under $key.
@@ -143,17 +106,6 @@ trait ReadsVatFields {
 	 * @return bool
 	 */
 	private static function vatIdShapeOk(string $vatId): bool {
-		$clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $vatId) ?? '');
-		if (strlen($clean) < 4) {
-			return false;
-		}
-
-		$prefix = substr($clean, 0, 2);
-		if (in_array($prefix, self::VAT_PREFIXES, true) === false) {
-			return false;
-		}
-
-		$body = substr($clean, 2);
-		return strlen($body) >= 2 && ctype_alnum($body) === true;
+		return VatIdShape::isWellFormed($vatId);
 	}//end vatIdShapeOk()
 }//end trait

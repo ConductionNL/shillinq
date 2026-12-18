@@ -38,6 +38,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
+use OCA\Shillinq\Standards\Support\VatIdShape;
+
 /**
  * Executable EU VAT Directive checks against ARInvoice / APTransaction content.
  *
@@ -46,43 +48,6 @@ namespace OCA\Shillinq\Standards\Checks;
  *     catalogue defines; inherent complexity. Deferred to a follow-up.
  */
 class VatChecks implements CheckProvider {
-	/**
-	 * ISO 3166-1 alpha-2 country prefixes accepted in an EU VAT identifier, plus the
-	 * 'EL' alias Greece uses for VAT (instead of 'GR'). Used to validate VAT-id shape.
-	 *
-	 * @var array<int, string>
-	 */
-	private const VAT_PREFIXES = [
-		'AT',
-		'BE',
-		'BG',
-		'CY',
-		'CZ',
-		'DE',
-		'DK',
-		'EE',
-		'EL',
-		'ES',
-		'FI',
-		'FR',
-		'HR',
-		'HU',
-		'IE',
-		'IT',
-		'LT',
-		'LU',
-		'LV',
-		'MT',
-		'NL',
-		'PL',
-		'PT',
-		'RO',
-		'SE',
-		'SI',
-		'SK',
-		'GR',
-		'XI',
-	];
 
 	/**
 	 * Per-object-type, per-rule predicates for the `vat` domain.
@@ -496,18 +461,7 @@ class VatChecks implements CheckProvider {
 	 * @return bool
 	 */
 	private static function vatIdShapeOk(string $vatId): bool {
-		$clean = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', $vatId) ?? '');
-		if (strlen($clean) < 4) {
-			return false;
-		}
-
-		$prefix = substr($clean, 0, 2);
-		if (in_array($prefix, self::VAT_PREFIXES, true) === false) {
-			return false;
-		}
-
-		$body = substr($clean, 2);
-		return strlen($body) >= 2 && ctype_alnum($body) === true;
+		return VatIdShape::isWellFormed($vatId);
 	}//end vatIdShapeOk()
 
 	/**

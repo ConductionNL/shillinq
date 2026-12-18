@@ -20,6 +20,7 @@ use PHPUnit\Framework\TestCase;
  *
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatChecks
  * @covers \OCA\Shillinq\Standards\Checks\RemainingVatReturnFilingChecks
+ * @uses \OCA\Shillinq\Standards\Support\VatIdShape
  *
  * @spec openspec/specs/bookkeeping-rule-engine/spec.md
  */
