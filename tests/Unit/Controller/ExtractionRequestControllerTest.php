@@ -27,6 +27,7 @@ use OCA\Shillinq\Controller\ExtractionRequestController;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\Extraction\ChartOfAccountsCandidateService;
 use OCA\Shillinq\Service\Extraction\DocudeskExtractionClient;
+use OCA\Shillinq\Service\Extraction\ExtractionCorrectionGuard;
 use OCA\Shillinq\Service\Extraction\ExtractionPrefillService;
 use OCA\Shillinq\Service\Purchasing\SupplierInvoiceChecks;
 use OCA\Shillinq\Service\Extraction\GlAccountSuggestionClient;
@@ -180,8 +181,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 			suggestionClient: $this->suggestionClient,
 			candidateService: $this->candidateService,
 			prefillService: new ExtractionPrefillService(),
-			invoiceChecks: $this->invoiceChecks,
-			administrationContext: $this->administrationContext,
+			correctionGuard: new ExtractionCorrectionGuard(invoiceChecks: $this->invoiceChecks, administrationContext: $this->administrationContext, session: $this->session, container: ($container ?? $this->container)),
 			session: $this->session,
 			container: ($container ?? $this->container),
 			logger: $this->createMock(LoggerInterface::class),
@@ -345,8 +345,7 @@ final class ExtractionRequestControllerTest extends TestCase {
 			suggestionClient: $this->suggestionClient,
 			candidateService: $this->candidateService,
 			prefillService: new ExtractionPrefillService(),
-			invoiceChecks: $this->invoiceChecks,
-			administrationContext: $this->administrationContext,
+			correctionGuard: new ExtractionCorrectionGuard(invoiceChecks: $this->invoiceChecks, administrationContext: $this->administrationContext, session: $session, container: ($container ?? $this->container)),
 			session: $session,
 			container: ($container ?? $this->container),
 			logger: $this->createMock(LoggerInterface::class),
