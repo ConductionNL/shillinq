@@ -74,6 +74,7 @@ class PaymentRecords {
 	 * @param string $targetId The target id.
 	 *
 	 * @return array<string, mixed>
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function withTargetId(array $record, string $targetId): array {
 		if ((string)($record['id'] ?? '') === '') {
@@ -90,6 +91,7 @@ class PaymentRecords {
 	 * @param string $customerMasterId The verified owner.
 	 *
 	 * @return bool
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function isPayableRequestOf(array $request, string $customerMasterId): bool {
 		$owner = (string)($request['customerId'] ?? ($request['debtor']['customerMasterId'] ?? ''));
@@ -111,6 +113,7 @@ class PaymentRecords {
 	 * @return float
 	 *
 	 * @throws RuntimeException When the request carries no chargeable amount.
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function chargeableAmount(array $request): float {
 		$amount = ($request['amount'] ?? null);
@@ -127,6 +130,7 @@ class PaymentRecords {
 	 * @param array<string, mixed> $request The PaymentRequest.
 	 *
 	 * @return string
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function requestDescription(array $request): string {
 		$description = trim((string)($request['description'] ?? ''));
@@ -143,6 +147,7 @@ class PaymentRecords {
 	 * @param array<string, mixed> $request The PaymentRequest, with its id.
 	 *
 	 * @return array<string, string>
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function requestMetadata(array $request): array {
 		return [
@@ -163,6 +168,7 @@ class PaymentRecords {
 	 * @param string $customerMasterId The verified owner.
 	 *
 	 * @return bool
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function isPayableInvoiceOf(array $invoice, string $customerMasterId): bool {
 		if ((string)($invoice['customerId'] ?? '') !== $customerMasterId) {
@@ -182,6 +188,7 @@ class PaymentRecords {
 	 * @return array<string, mixed>
 	 *
 	 * @throws RuntimeException When the invoice carries no chargeable amount.
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function newPaymentRequest(array $invoice, string $gateway): array {
 		$amount = $this->chargeableInvoiceAmount(invoice: $invoice);
@@ -209,6 +216,7 @@ class PaymentRecords {
 	 * @return mixed The numeric amount above zero.
 	 *
 	 * @throws RuntimeException When the invoice carries no chargeable amount.
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function chargeableInvoiceAmount(array $invoice): mixed {
 		$amount = ($invoice['totalAmount'] ?? ($invoice['grossAmount'] ?? null));
@@ -230,6 +238,7 @@ class PaymentRecords {
 	 * @param array<string, mixed> $invoice        The owned, payable ARInvoice row.
 	 *
 	 * @return array<string, mixed>
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function withContribution(array $paymentRequest, array $invoice): array {
 		$contribution = ($invoice['contribution'] ?? null);
@@ -286,6 +295,7 @@ class PaymentRecords {
 	 * @param PaymentTargetLookup $lookup The target lookup.
 	 *
 	 * @return array<string, mixed>|null
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function invoiceById(PaymentTargetLookup $lookup): ?array {
 		try {
@@ -308,6 +318,7 @@ class PaymentRecords {
 	 * @param string $customerMasterId The verified owner.
 	 *
 	 * @return array<string, mixed>|null
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function invoiceBySlug(PaymentTargetLookup $lookup, string $customerMasterId): ?array {
 		$rows = $this->invoiceSlugRows(lookup: $lookup, customerMasterId: $customerMasterId);
@@ -325,6 +336,7 @@ class PaymentRecords {
 	 * @param string $customerMasterId The verified owner.
 	 *
 	 * @return mixed The ObjectService result.
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function invoiceSlugRows(PaymentTargetLookup $lookup, string $customerMasterId): mixed {
 		return $lookup->objectService
@@ -343,6 +355,7 @@ class PaymentRecords {
 	 * @param PaymentTargetLookup $lookup The target lookup.
 	 *
 	 * @return array<string, mixed>|null Null when missing.
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function loadPaymentRequest(PaymentTargetLookup $lookup): ?array {
 		$request = ObjectIdentifier::recordWithId(candidate: $this->findPaymentRequest(lookup: $lookup));
@@ -360,6 +373,7 @@ class PaymentRecords {
 	 * @param PaymentTargetLookup $lookup The target lookup.
 	 *
 	 * @return mixed The found object, or null when the read fails.
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function findPaymentRequest(PaymentTargetLookup $lookup): mixed {
 		try {
@@ -414,6 +428,7 @@ class PaymentRecords {
 	 * @param string $invoiceKey    The ARInvoice id.
 	 *
 	 * @return array<string, mixed>|null
+	 * @spec openspec/specs/portal-payment-initiation/spec.md (REQ-SPPI-003, REQ-SPPI-004)
 	 */
 	public function pendingPaymentRequest(object $objectService, string $invoiceKey): array|null {
 		$pending = $objectService
