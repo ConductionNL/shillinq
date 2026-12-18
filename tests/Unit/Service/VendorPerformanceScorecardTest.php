@@ -36,6 +36,8 @@ require_once __DIR__ . '/InMemoryObjectService.php';
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\ScorecardPeriod::class)]
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\VendorPeriodFacts::class)]
 final class VendorPerformanceScorecardTest extends TestCase {
 
 	/**

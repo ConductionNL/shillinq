@@ -154,6 +154,7 @@ final class RecordingIntakeObjectService {
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses \OCA\Shillinq\Util\ObjectRows
  */
+#[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\TimeIntakePayloadParser::class)]
 final class TimeIntakeServiceIngestGoldenTest extends TestCase {
 
 	private const GOLDEN = __DIR__ . '/fixtures/time-intake-ingest.golden.json';
