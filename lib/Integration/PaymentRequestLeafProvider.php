@@ -231,7 +231,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * this leaf returns every request on the object and filters nothing yet.
 	 */
 	public function list(ObjectRef $ref, array $filters = []): array {
-		return $this->listed(register: (string) $ref->register, schema: (string) $ref->schema, objectId: $ref->id, asSystem: false);
+		return $this->listed(host: ['register' => (string) $ref->register, 'schema' => (string) $ref->schema, 'objectId' => $ref->id], asSystem: false);
 	}//end list()
 
 	/**
@@ -262,15 +262,13 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 			throw new RuntimeException('403 This app is not granted the payment.request action (paymentActionApps).');
 		}
 
-		return $this->listed(register: $register, schema: $schema, objectId: $objectId, asSystem: true);
+		return $this->listed(host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId], asSystem: true);
 	}//end listAsApp()
 
 	/**
 	 * The list envelope of the requests on one host object.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
 	 * @param bool $asSystem Read without the caller's rights and organisation (an app caller).
 	 *
 	 * @return array<string, mixed> The `{items, total, nextCursor, fee, onlinePayment}` envelope.
@@ -281,8 +279,8 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * @SuppressWarnings(PHPMD.BooleanArgumentFlag) Whose rights a read runs under
 	 * is data the caller decides, not a mode that changes what the method does.
 	 */
-	private function listed(string $register, string $schema, string $objectId, bool $asSystem): array {
-		$requests = $this->requestsOn(register: $register, schema: $schema, objectId: $objectId, asSystem: $asSystem);
+	private function listed(array $host, bool $asSystem): array {
+		$requests = $this->requestsOn(host: $host, asSystem: $asSystem);
 
 		$projected = [];
 		foreach ($requests as $request) {
@@ -326,7 +324,7 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 			'items' => $projected,
 			'total' => count($projected),
 			'nextCursor' => null,
-			'fee' => $this->feeFor(register: $register, schema: $schema, objectId: $objectId),
+			'fee' => $this->feeFor(host: $host),
 			'onlinePayment' => $this->onlinePayment(),
 		];
 	}//end listed()
@@ -354,17 +352,15 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * Never throws: a fee that cannot be resolved must not take the request list
 	 * down with it, because the list is the part a handler actually needs.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
 	 *
 	 * @return array<string, mixed>|null The schedule, or null.
 	 *
 	 * @spec openspec/specs/object-payment-requests/spec.md (REQ-SOPR-008)
 	 */
-	private function feeFor(string $register, string $schema, string $objectId): ?array {
+	private function feeFor(array $host): ?array {
 		return (new HostObjectFee(objectService: $this->objectService, feeSchedules: $this->feeSchedules))
-			->forObject(register: $register, schema: $schema, objectId: $objectId);
+			->forObject(register: $host['register'], schema: $host['schema'], objectId: $host['objectId']);
 	}//end feeFor()
 
 	/**
@@ -411,12 +407,8 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 		}
 
 		return $this->append(
-			register: $register,
-			schema: $schema,
-			objectId: $objectId,
-			payload: $payload,
-			requestedBy: $this->authorizer->callerId(),
-			asSystem: false,
+			host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId],
+			ask: ['payload' => $payload, 'requestedBy' => $this->authorizer->callerId(), 'asSystem' => false],
 		);
 	}//end create()
 
@@ -453,46 +445,32 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 		}
 
 		return $this->append(
-			register: $register,
-			schema: $schema,
-			objectId: $objectId,
-			payload: $payload,
-			requestedBy: 'app:'.$appId,
-			asSystem: true,
+			host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId],
+			ask: ['payload' => $payload, 'requestedBy' => 'app:'.$appId, 'asSystem' => true],
 		);
 	}//end createAsApp()
 
 	/**
 	 * Build, validate and save one request on the host object, once the caller is cleared.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
-	 * @param array<string, mixed> $payload The request fields.
-	 * @param string $requestedBy Who asked: a user id, or `app:<appId>`.
-	 * @param bool $asSystem Read and write without the session's rights (an app caller, maybe no user).
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
+	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields, who asked (a user id, or `app:<appId>`), and whether to read and write without the session's rights (an app caller, maybe no user).
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-003)
 	 */
-	private function append(
-		string $register,
-		string $schema,
-		string $objectId,
-		array $payload,
-		string $requestedBy,
-		bool $asSystem,
-	): array {
-		$payload = $this->withScheduledLeges(register: $register, schema: $schema, objectId: $objectId, payload: $payload);
-		$subject = $this->subjectOf(register: $register, schema: $schema, objectId: $objectId, payload: $payload);
-		$request = $this->newRequest(subject: $subject, payload: $payload, requestedBy: $requestedBy);
+	private function append(array $host, array $ask): array {
+		$ask['payload'] = $this->withScheduledLeges(host: $host, payload: $ask['payload']);
+		$payload = $ask['payload'];
+		$subject = $this->subjectOf(host: $host, payload: $payload);
+		$request = $this->newRequest(subject: $subject, ask: $ask);
 
-		$existing = $this->requestsOn(register: $register, schema: $schema, objectId: $objectId, asSystem: $asSystem);
+		$existing = $this->requestsOn(host: $host, asSystem: $ask['asSystem']);
 		$holders  = $this->finder()->withReference(reference: trim((string)($payload['paymentReference'] ?? '')), asSystem: true);
 		$this->validator->validate(request: $request, existing: $existing, referenceHolders: $holders);
 
-		return $this->finaliseRequest(request: $request, payload: $payload, requestedBy: $requestedBy, asSystem: $asSystem);
+		return $this->finaliseRequest(request: $request, ask: $ask);
 	}//end append()
 
 	/**
@@ -508,23 +486,21 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * case type's fee is the portal default (FINISH-ORDER decision 29 Nov 20:27Z).
 	 * A request without `intakeChannel`, or of another type, is left as sent.
 	 *
-	 * @param string               $register The host object's register.
-	 * @param string               $schema   The host object's schema.
-	 * @param string               $objectId The host object's id.
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
 	 * @param array<string, mixed> $payload  The request fields.
 	 *
 	 * @return array<string, mixed> The fields, priced from the schedule where one applies.
 	 *
 	 * @spec openspec/changes/archive/2026-11-30-fees-payments-and-the-contract-register/tasks.md#task-7.2
 	 */
-	private function withScheduledLeges(string $register, string $schema, string $objectId, array $payload): array {
+	private function withScheduledLeges(array $host, array $payload): array {
 		$channel = trim((string)($payload['intakeChannel'] ?? ''));
 		if ($channel === '' || (string)($payload['requestType'] ?? '') !== 'leges') {
 			return $payload;
 		}
 
 		$schedule = (new HostObjectFee(objectService: $this->objectService, feeSchedules: $this->feeSchedules))
-			->forObject(register: $register, schema: $schema, objectId: $objectId, intakeChannel: $channel);
+			->forObject(register: $host['register'], schema: $host['schema'], objectId: $host['objectId'], intakeChannel: $channel);
 		if ($schedule === null || isset($schedule['amount']) === false || (float)$schedule['amount'] <= 0.0) {
 			return $payload;
 		}
@@ -538,32 +514,30 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	/**
 	 * The request's subject: the host object.
 	 *
-	 * @param string               $register The host object's register.
-	 * @param string               $schema   The host object's schema.
-	 * @param string               $objectId The host object's id.
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
 	 * @param array<string, mixed> $payload  The request fields.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function subjectOf(string $register, string $schema, string $objectId, array $payload): array {
+	private function subjectOf(array $host, array $payload): array {
 		return [
 			'type' => (string)($payload['subjectType'] ?? 'object'),
-			'register' => $register,
-			'schema' => $schema,
-			'id' => $objectId,
+			'register' => $host['register'],
+			'schema' => $host['schema'],
+			'id' => $host['objectId'],
 		];
 	}//end subjectOf()
 
 	/**
 	 * The new, pending request built from the payload, stamped with its portal scope.
 	 *
-	 * @param array<string, mixed> $subject     The request's subject.
-	 * @param array<string, mixed> $payload     The request fields.
-	 * @param string               $requestedBy Who asked: a user id, or `app:<appId>`.
+	 * @param array<string, mixed> $subject The request's subject.
+	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields and who asked (a user id, or `app:<appId>`).
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function newRequest(array $subject, array $payload, string $requestedBy): array {
+	private function newRequest(array $subject, array $ask): array {
+		['payload' => $payload, 'requestedBy' => $requestedBy] = $ask;
 		$request = [
 			'subjectKind' => 'object',
 			'subject' => $subject,
@@ -632,16 +606,15 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	/**
 	 * Issue a requested invoice, apply open credit and save the validated request.
 	 *
-	 * @param array<string, mixed> $request     The validated request.
-	 * @param array<string, mixed> $payload     The request fields.
-	 * @param string               $requestedBy Who asked: a user id, or `app:<appId>`.
-	 * @param bool                 $asSystem    Write without the session's rights.
+	 * @param array<string, mixed> $request The validated request.
+	 * @param array{payload: array<string, mixed>, requestedBy: string, asSystem: bool} $ask The request fields, who asked (a user id, or `app:<appId>`), and whether to write without the session's rights.
 	 *
 	 * @return array<string, mixed> The created request.
 	 *
 	 * @spec openspec/changes/archive/2026-11-29-payer-returns-to-the-raising-app/tasks.md#task-2
 	 */
-	private function finaliseRequest(array $request, array $payload, string $requestedBy, bool $asSystem): array {
+	private function finaliseRequest(array $request, array $ask): array {
+		['payload' => $payload, 'requestedBy' => $requestedBy, 'asSystem' => $asSystem] = $ask;
 		$request = $this->withRequestedInvoice(request: $request, administrationId: trim((string)($payload['administrationId'] ?? '')));
 
 		// The debtor's open credit pays the new request first (REQ-ORC-004).
@@ -809,17 +782,15 @@ final class PaymentRequestLeafProvider implements RefIntegrationProvider, Paymen
 	 * page. One page of 200 used to be read and filtered here, so with school
 	 * contributions in the store a case's own request could fall off the page.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array{register: string, schema: string, objectId: string} $host The host object's register, schema and id.
 	 * @param bool $asSystem Read without the session's rights (an app caller, REQ-SOPR-010).
 	 *
 	 * @return array<int, array<string, mixed>> The raw requests.
 	 *
 	 * @spec openspec/changes/extracurricular-fee-to-shillinq/specs/school-contributions/spec.md (REQ-SCON-004)
 	 */
-	private function requestsOn(string $register, string $schema, string $objectId, bool $asSystem): array {
-		return $this->finder()->onSubject(register: $register, schema: $schema, objectId: $objectId, asSystem: $asSystem);
+	private function requestsOn(array $host, bool $asSystem): array {
+		return $this->finder()->onSubject(register: $host['register'], schema: $host['schema'], objectId: $host['objectId'], asSystem: $asSystem);
 	}//end requestsOn()
 
 	/**
