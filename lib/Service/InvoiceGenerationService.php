@@ -144,10 +144,6 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 * @spec openspec/changes/sales-invoice-sending/specs/bookkeeping-accounts-receivable-core/spec.md#requirement-a-customer-carries-a-payment-term-and-a-delivery-method-req-sis-005
 	 */
 	private function customerTermDays(InvoiceGenerationRequest $request): int {
-		if ($request->customerId === '') {
-			return 30;
-		}
-
 		$customer = $this->findScoped(schema: 'CustomerMaster', key: ['id' => $request->customerId, 'administrationId' => $request->administrationId]);
 		$days = filter_var(($customer['paymentTermDays'] ?? null), FILTER_VALIDATE_INT, ['options' => ['min_range' => 0, 'max_range' => 365]]);
 		if ($days === false) {

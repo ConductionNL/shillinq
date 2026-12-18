@@ -369,6 +369,8 @@ class SlotService implements SlotServiceInterface {
 	 * @param string $date Calendar date in UTC as YYYY-MM-DD.
 	 *
 	 * @return void
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md#req-wsw-002
 	 */
 	public function invalidate(string $serviceId, string $resourceId, string $date): void {
 		$cache = $this->getCache();
@@ -391,6 +393,8 @@ class SlotService implements SlotServiceInterface {
 	 * @param bool $allowOverlap When true, the conflict check is skipped.
 	 *
 	 * @return array<int,array{startTime:string,endTime:string,resourceId?:string}>
+	 *
+	 * @spec openspec/specs/bookings-self-service-widget/spec.md#req-wsw-002
 	 */
 	public function enumerateSlotsPublic(
 		string $date,
