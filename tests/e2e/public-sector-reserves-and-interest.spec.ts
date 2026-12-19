@@ -128,7 +128,9 @@ test.describe('bookkeeping-programmabegroting', () => {
 		// The realised year is not marked planned.
 		const realised = page.getByRole('row').filter({ hasText: '2026' })
 		await expect(realised).toContainText(/550[.,]000/)
-		await expect(realised.locator('.cn-cell-renderer__icon--success')).toHaveCount(0)
+		await expect(
+			realised.locator('.cn-cell-renderer__icon--success'),
+		).toHaveCount(0)
 	})
 
 	/**

@@ -63,14 +63,20 @@ test.describe('multi-currency: the FX rates page says where rates come from', ()
 
 		await page.goto(APP + '/bookkeeping/multi-currency/fx-rates')
 
-		await expect(page.getByText(/Newest rate: USD to EUR on 2036-09-25/).first()).toBeVisible()
+		await expect(
+			page.getByText(/Newest rate: USD to EUR on 2036-09-25/).first(),
+		).toBeVisible()
 	})
 
 	// The count line "{shown} of {total} rates · {feedStatus}" is configured in the
 	// manifest, but the index page renders only "1 of 1", so the page never says
 	// "Rates are entered by hand" (the endpoint answers it). App or library gap.
-	test.fixme('the page states that rates are entered by hand', async ({ page }) => {
+	test.fixme('the page states that rates are entered by hand', async ({
+		page,
+	}) => {
 		await page.goto(APP + '/bookkeeping/multi-currency/fx-rates')
-		await expect(page.getByText('Rates are entered by hand').first()).toBeVisible()
+		await expect(
+			page.getByText('Rates are entered by hand').first(),
+		).toBeVisible()
 	})
 })

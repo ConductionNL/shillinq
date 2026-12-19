@@ -92,7 +92,10 @@ test.describe('cashflow 13wk: recurring cost tagged to a contract', () => {
 		// The save is refused: the dialog stays open and no row appears.
 		await page.waitForTimeout(3000)
 		await expect(dialog).toBeVisible()
-		await dialog.getByRole('button', { name: /cancel|close/i }).first().click()
+		await dialog
+			.getByRole('button', { name: /cancel|close/i })
+			.first()
+			.click()
 		await expect(page.getByRole('row').filter({ hasText: label })).toHaveCount(0)
 	})
 })
