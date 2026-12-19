@@ -182,6 +182,41 @@ final class BackgroundJobRegistrationContractTest extends TestCase {
 	}//end testNoDeclaredBackgroundJobUsesTheDeprecatedCronOrJobNamespace()
 
 	/**
+	 * Spec background-job-consolidation, "Every moved class carries the new
+	 * namespace": the classes moved out of lib/Cron/ and lib/Job/ (among them
+	 * MandateDormancyExpiryJob, PipelinqTimelineRetryJob and
+	 * LotExpiryAlertJob), like every other file in lib/BackgroundJob/,
+	 * declare `namespace OCA\Shillinq\BackgroundJob;`, and the old
+	 * directories are gone.
+	 *
+	 * @return void
+	 */
+	public function testEveryClassInTheJobDirectoryCarriesTheBackgroundJobNamespace(): void {
+		$this->assertDirectoryDoesNotExist($this->root . '/lib/Cron');
+		$this->assertDirectoryDoesNotExist($this->root . '/lib/Job');
+
+		$files = glob($this->root . '/lib/BackgroundJob/*.php');
+		$this->assertIsArray($files);
+		$names = array_map(static fn (string $file): string => basename($file, '.php'), $files);
+		foreach (['MandateDormancyExpiryJob', 'PipelinqTimelineRetryJob', 'LotExpiryAlertJob'] as $moved) {
+			$this->assertContains($moved, $names);
+		}
+
+		$wrong = [];
+		foreach ($files as $file) {
+			$source = (string)file_get_contents($file);
+			if (preg_match('/^namespace\s+([^;]+);/m', $source, $match) !== 1
+				|| $match[1] !== 'OCA\\Shillinq\\BackgroundJob'
+			) {
+				$wrong[] = basename($file);
+			}
+		}
+
+		$this->assertSame([], $wrong, 'These files in lib/BackgroundJob/ do not declare namespace OCA\Shillinq\BackgroundJob.');
+
+	}//end testEveryClassInTheJobDirectoryCarriesTheBackgroundJobNamespace()
+
+	/**
 	 * Parse every `<job>` FQCN out of appinfo/info.xml's `<background-jobs>`
 	 * block.
 	 *
