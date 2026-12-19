@@ -427,6 +427,8 @@ category is `excluded`. Where OpenRegister cannot span the year, the single-meth
 - **WHEN** their 2026 `ZzpDeduction` is read
 - **THEN** `ytdQualifyingHours` SHALL be 1,200.
 
+@e2e exclude covered by tests/Unit/Guard/UrencriteriumGuardTest.php::testExcludedHoursDoNotQualify (phpunit)
+
 ### Requirement: REQ-ZZP-004 — ZzpDeduction register
 
 The `ZzpDeduction` schema SHALL hold the deduction eligibility of one freelancer per tax year:
