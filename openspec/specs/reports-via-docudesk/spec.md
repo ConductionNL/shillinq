@@ -139,6 +139,7 @@ between templates that produce official financial/statutory documents.
   `shillinq-balans`, and `DocumentService::generateDocument()` is never called
 
 #### Scenario: Multiple matching templates fails closed rather than guessing
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testMultipleMatchingTemplatesFailsClosed (phpunit)
 
 - **GIVEN** two docudesk templates both with `namespace: shillinq, category:
   shillinq-balans`

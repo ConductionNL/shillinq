@@ -379,6 +379,7 @@ resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 - THEN the rate is EUR 95 from the client tier
 
 #### Scenario: A rate change mid-month prices each hour by its own date
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testAMidMonthChangePricesEachHourByItsDate (phpunit)
 
 - GIVEN Alice's user rate is EUR 130 until 15 October 2026 and EUR 135 from 16 October
 - WHEN her hours of 15 and 16 October are resolved

@@ -53,6 +53,7 @@ below 5, no trimming is applied. `design.md` §2 is the normative
 derivation.
 
 #### Scenario: A zero-to-zero step is included as a flat rate
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testZeroToZeroStepIncluded (phpunit)
 
 - **GIVEN** a metric series `[1000, 1000, 0, 0, 1000]` (cents) — steps
   `1000→1000` (0%, included), `1000→0` (-100%, included per the next

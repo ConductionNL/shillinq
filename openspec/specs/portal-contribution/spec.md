@@ -362,6 +362,7 @@ withdrawal period ends and MUST NOT open any other appointment.
 - THEN the page shows her appointment and the button Withdraw from contract here, followed by a confirmation step
 
 #### Scenario: A tampered link opens nothing
+@e2e exclude covered by tests/Unit/Service/Booking/WithdrawalLinkServiceTest.php::testATamperedLinkOpensNothing (phpunit)
 
 - GIVEN a withdrawal link whose appointment id was changed
 - WHEN it is opened

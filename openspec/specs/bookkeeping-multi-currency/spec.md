@@ -233,6 +233,7 @@ the exact return shape `SoftCloseExecutor::delegateFxRevaluation()`
 (`lib/Service/SoftCloseExecutor.php`) already reads via `$result['postingCount']`.
 
 #### Scenario: Open USD position revalues at period-end and posts a gain
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testOpenPositionRevaluesAndPostsGain (phpunit)
 
 - **GIVEN** administratie `adm-holding-nl` (`functionalCurrency: "EUR"`) has
   an `FXPosition` `{foreignCurrency:"USD", position:100000, spotRate:0.90,
