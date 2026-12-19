@@ -102,6 +102,8 @@ server-side outstanding amount.
 - WHEN the receiver mints the payment session
 - THEN the `PaymentRequest.amount` and the PSP payload amount are A (the server invoice amount), and the body `amount` is ignored entirely
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testChargedAmountIsAlwaysServerInvoiceAmount (phpunit)
+
 ### Requirement: The signature-verified webhook settles idempotently and writes a subject confirmation (REQ-SPPI-005)
 
 On a captured payment the existing signature-verified, idempotent webhook path (`PaymentRequestWebhookController` and `PaymentReconciliationService`, `REQ-APL-004`) MUST settle the payment and write the subject a confirmation. It MUST transition the `PaymentRequest` to a captured/paid state, settle the linked `ARInvoice` (`state` becomes `paid`), and — added by this change — write a subject-safe
@@ -187,6 +189,8 @@ invoice and is `pending`; every other target SHALL get the same 403.
 - GIVEN a request for another customer, a request with an `invoiceReference`, and a captured request
 - WHEN the subject activates pay on each
 - THEN each answer is forbidden and no provider session is opened
+
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testOnlyTheSubjectsOwnPendingRequestWithoutAnInvoiceIsPayable (phpunit)
 
 #### Scenario: The request carries its customer from the moment it is raised
 
