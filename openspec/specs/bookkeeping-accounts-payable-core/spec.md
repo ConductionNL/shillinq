@@ -130,6 +130,8 @@ Schema.org annotation: `schema:Invoice`.
   in the same administration
 - **THEN** the save MUST fail with a "duplicate invoice number" uniqueness error.
 
+@e2e exclude covered by tests/Unit/Lifecycle/APGuardTest.php::testReceiveDeniedOnDuplicateInvoiceNumber (phpunit)
+
 ### REQ-AP-004: `APTransaction` SHALL declare a declarative draft → issued → paid lifecycle with dunning-driven overdue branch
 
 `APTransaction` MUST declare an `x-openregister-lifecycle` block with:
@@ -401,12 +403,16 @@ intermediary/correspondent banks) are out of scope — a future capability; the
 - **WHEN** `{vendorNumber:"V-010", name:"Jan de Vries", payeeType:"freelancer", paymentTermDays:14, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAFreelancerPayeeValidates (phpunit)
+
 #### Scenario: bankAccount object and folded financial fields validate
 
 - **GIVEN** a `Payee` with `bankAccount:{iban:"NL00BANK0123456789", bic:"<BANKNL2A>", accountHolderName:"Jan de Vries"}`, top-level `creditLimit:5000` and `apBalance:1250`
 - **WHEN** the record is saved
 - **THEN** validation MUST pass and the `bankAccount` object plus both top-level financial fields persist
 - **AND** no separate top-level `iban`, `bic`, or `swift` field is required or present.
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAPayeeBankAccountObjectAndFoldedFinancialFieldsValidate (phpunit)
 
 ### Requirement: REQ-AP-013: A `PaymentRun` schema SHALL declare a batch of approved Payee payments with a declarative lifecycle
 

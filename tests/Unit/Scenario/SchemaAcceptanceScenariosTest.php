@@ -20,6 +20,7 @@
  * @spec openspec/specs/recurring-revenue-recognition/spec.md
  * @spec openspec/specs/bookkeeping-ifrs15-revenue/spec.md
  * @spec openspec/specs/bookings-create-appointment/spec.md
+ * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -177,5 +178,59 @@ class SchemaAcceptanceScenariosTest extends TestCase
 
         $this->assertNotSame(expected: [], actual: $errors);
         $this->assertStringContainsString(needle: 'status', haystack: (string) json_encode($errors));
+    }
+
+    /**
+     * A payee carrying only its required fields plus the type.
+     *
+     * @return array<string,mixed>
+     */
+    private function payee(): array
+    {
+        return [
+            'vendorNumber'     => 'V-010',
+            'name'             => 'Jan de Vries',
+            'payeeType'        => 'freelancer',
+            'paymentTermDays'  => 14,
+            'administrationId' => 'adm-1',
+            'lifecycleState'   => 'active',
+        ];
+    }
+
+    /**
+     * Scenario: payee validates a freelancer.
+     *
+     * @return void
+     */
+    public function testAFreelancerPayeeValidates(): void
+    {
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Payee', object: $this->payee()));
+
+        $unknownType = ['payeeType' => 'pirate'] + $this->payee();
+        $this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'Payee', object: $unknownType));
+    }
+
+    /**
+     * Scenario: bankAccount object and folded financial fields validate.
+     *
+     * @return void
+     */
+    public function testAPayeeBankAccountObjectAndFoldedFinancialFieldsValidate(): void
+    {
+        $payee = $this->payee() + [
+            'bankAccount' => ['iban' => 'NL00BANK0123456789', 'bic' => 'BANKNL2A', 'accountHolderName' => 'Jan de Vries'],
+            'creditLimit' => 5000,
+            'apBalance'   => 1250,
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Payee', object: $payee));
+
+        $schema = RegisterSchema::schema(slug: 'Payee');
+        foreach (['iban', 'bic', 'swift'] as $flat) {
+            $this->assertArrayNotHasKey(key: $flat, array: $schema['properties'], message: 'no top-level ' . $flat);
+            $this->assertNotContains(needle: $flat, haystack: $schema['required']);
+        }
+
+        $payee['creditLimit'] = 'lots';
+        $this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'Payee', object: $payee));
     }
 }
