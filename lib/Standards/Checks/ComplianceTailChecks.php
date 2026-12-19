@@ -398,7 +398,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftHeaderGroup(array $o): bool {
-		return self::headerGroupComplete($o);
+		return SaftFileGroups::headerGroupComplete($o);
 
 	}//end saftHeaderGroup()
 
@@ -411,7 +411,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftGlAccountsGroup(array $o): bool {
-		return self::glAccountsGroupComplete($o);
+		return SaftFileGroups::glAccountsGroupComplete($o);
 
 	}//end saftGlAccountsGroup()
 
@@ -424,7 +424,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftCustomersSuppliersGroup(array $o): bool {
-		return self::partiesGroupComplete($o);
+		return SaftFileGroups::partiesGroupComplete($o);
 
 	}//end saftCustomersSuppliersGroup()
 
@@ -436,7 +436,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftTaxtableGroup(array $o): bool {
-		return self::taxTableGroupComplete($o);
+		return SaftFileGroups::taxTableGroupComplete($o);
 
 	}//end saftTaxtableGroup()
 
@@ -449,7 +449,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftGlEntriesGroup(array $o): bool {
-		return self::glEntriesGroupComplete($o);
+		return SaftFileGroups::glEntriesGroupComplete($o);
 
 	}//end saftGlEntriesGroup()
 
@@ -462,7 +462,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftSourceDocumentsGroup(array $o): bool {
-		return self::sourceDocumentsGroupComplete($o);
+		return SaftFileGroups::sourceDocumentsGroupComplete($o);
 
 	}//end saftSourceDocumentsGroup()
 
@@ -475,7 +475,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function saftXmlSchemaValidity(array $o): bool {
-		return self::xsdValid($o);
+		return SaftFileGroups::xsdValid($o);
 
 	}//end saftXmlSchemaValidity()
 
@@ -749,12 +749,12 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function marginTaxableAmountOk(array $o): bool {
-		if (self::truthy($o, 'marginScheme') === false) {
+		if (TailCheckValues::truthy($o, 'marginScheme') === false) {
 			return true;
 		}
 
-		if (self::numericPresent($o, 'marginPurchasePrice') === false
-			|| self::numericPresent($o, 'marginSellingPrice') === false
+		if (TailCheckValues::numericPresent($o, 'marginPurchasePrice') === false
+			|| TailCheckValues::numericPresent($o, 'marginSellingPrice') === false
 		) {
 			return false;
 		}
@@ -765,7 +765,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 		}
 
 		// The stated margin taxable amount, when present, reconciles to selling - purchase.
-		if (self::numericPresent($o, 'marginTaxableAmount') === true) {
+		if (TailCheckValues::numericPresent($o, 'marginTaxableAmount') === true) {
 			return self::centsEqual((float)$o['marginTaxableAmount'], $margin);
 		}
 
@@ -783,12 +783,12 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function marginNoSeparateVat(array $o): bool {
-		if (self::truthy($o, 'marginScheme') === false) {
+		if (TailCheckValues::truthy($o, 'marginScheme') === false) {
 			return true;
 		}
 
 		// No separately-stated header VAT amount.
-		if (self::numericPresent($o, 'taxAmount') === true && (float)$o['taxAmount'] > 0.0) {
+		if (TailCheckValues::numericPresent($o, 'taxAmount') === true && (float)$o['taxAmount'] > 0.0) {
 			return false;
 		}
 
@@ -811,292 +811,7 @@ class ComplianceTailChecks implements CheckProvider, SeedsObjects {
 
 	// ===================== SAF-T structure helpers =====================
 
-	/**
-	 * The Header group is present with company identification, the fiscal/selection
-	 * period, currency, taxonomy/schema version and producing-software details
-	 * (SAF-T Header group).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function headerGroupComplete(array $o): bool {
-		$h = ($o['header'] ?? null);
-		if (is_array($h) === false) {
-			return false;
-		}
-
-		foreach (['companyName', 'companyId', 'currencyCode', 'startDate', 'endDate', 'taxonomyVersion', 'softwareId'] as $key) {
-			if (self::present($h, $key) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end headerGroupComplete()
-
-	/**
-	 * The GeneralLedgerAccounts master-file group lists at least one account, each
-	 * with an id, description, type and opening/closing balances (SAF-T
-	 * MasterFiles/GeneralLedgerAccounts).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function glAccountsGroupComplete(array $o): bool {
-		$accounts = InvoiceParts::items($o, 'generalLedgerAccounts');
-		if ($accounts === []) {
-			return false;
-		}
-
-		foreach ($accounts as $account) {
-			if (self::present($account, 'accountId') === false
-				|| self::present($account, 'description') === false
-				|| self::present($account, 'accountType') === false
-				|| self::numericPresent($account, 'openingBalance') === false
-				|| self::numericPresent($account, 'closingBalance') === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end glAccountsGroupComplete()
-
-	/**
-	 * The Customers and Suppliers master-file groups are present, each listing at
-	 * least one party with identification, a VAT registration number, an address and
-	 * balances (SAF-T MasterFiles/Customers,Suppliers).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function partiesGroupComplete(array $o): bool {
-		return self::partyListComplete($o, 'customers', 'customerId')
-			&& self::partyListComplete($o, 'suppliers', 'supplierId');
-
-	}//end partiesGroupComplete()
-
-	/**
-	 * A party master-file list under $key has at least one party, each with the id
-	 * field $idKey, a VAT number, an address and opening/closing balances.
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 * @param string $key The party collection property.
-	 * @param string $idKey The party id field name.
-	 *
-	 * @return bool
-	 */
-	private static function partyListComplete(array $o, string $key, string $idKey): bool {
-		$parties = InvoiceParts::items($o, $key);
-		if ($parties === []) {
-			return false;
-		}
-
-		foreach ($parties as $party) {
-			if (self::present($party, $idKey) === false
-				|| self::present($party, 'name') === false
-				|| self::present($party, 'vatNumber') === false
-				|| self::present($party, 'address') === false
-				|| self::numericPresent($party, 'openingBalance') === false
-				|| self::numericPresent($party, 'closingBalance') === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end partyListComplete()
-
-	/**
-	 * The TaxTable master-file group defines at least one tax (VAT) code with a code,
-	 * a numeric rate and a description (SAF-T MasterFiles/TaxTable).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function taxTableGroupComplete(array $o): bool {
-		$taxes = InvoiceParts::items($o, 'taxTable');
-		if ($taxes === []) {
-			return false;
-		}
-
-		foreach ($taxes as $tax) {
-			if (self::present($tax, 'taxCode') === false
-				|| self::numericPresent($tax, 'taxPercentage') === false
-				|| self::present($tax, 'description') === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end taxTableGroupComplete()
-
-	/**
-	 * The GeneralLedgerEntries group has at least one journal/transaction, each
-	 * carrying transaction lines with an account, posting date, debit/credit amount
-	 * and a document reference (SAF-T GeneralLedgerEntries).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function glEntriesGroupComplete(array $o): bool {
-		$transactions = InvoiceParts::items($o, 'glEntries');
-		if ($transactions === []) {
-			return false;
-		}
-
-		foreach ($transactions as $transaction) {
-			if (self::isCompleteGlTransaction($transaction) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end glEntriesGroupComplete()
-
-	/**
-	 * One SAF-T journal transaction carries a journal and transaction id and at
-	 * least one transaction line, each of them complete.
-	 *
-	 * @param array<string, mixed> $transaction The journal transaction.
-	 *
-	 * @return bool
-	 */
-	private static function isCompleteGlTransaction(array $transaction): bool {
-		if (self::present($transaction, 'journalId') === false
-			|| self::present($transaction, 'transactionId') === false
-		) {
-			return false;
-		}
-
-		$lines = InvoiceParts::items($transaction, 'lines');
-		if ($lines === []) {
-			return false;
-		}
-
-		return self::allCompleteGlLines($lines);
-	}//end isCompleteGlTransaction()
-
-	/**
-	 * Every SAF-T transaction line in $lines is complete.
-	 *
-	 * @param array<int, array<string, mixed>> $lines The transaction lines.
-	 *
-	 * @return bool
-	 */
-	private static function allCompleteGlLines(array $lines): bool {
-		foreach ($lines as $line) {
-			if (self::isCompleteGlLine($line) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end allCompleteGlLines()
-
-	/**
-	 * One SAF-T transaction line carries an account, posting date, debit and
-	 * credit amount and a document reference.
-	 *
-	 * @param array<string, mixed> $line The transaction line.
-	 *
-	 * @return bool
-	 */
-	private static function isCompleteGlLine(array $line): bool {
-		return self::present($line, 'accountId') === true
-			&& self::present($line, 'postingDate') === true
-			&& self::numericPresent($line, 'debitAmount') === true
-			&& self::numericPresent($line, 'creditAmount') === true
-			&& self::present($line, 'documentReference') === true;
-	}//end isCompleteGlLine()
-
-	/**
-	 * The SourceDocuments group has at least one source document, each carrying a
-	 * document type, a document reference and a link to a ledger transaction (SAF-T
-	 * SourceDocuments).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function sourceDocumentsGroupComplete(array $o): bool {
-		$documents = InvoiceParts::items($o, 'sourceDocuments');
-		if ($documents === []) {
-			return false;
-		}
-
-		foreach ($documents as $document) {
-			if (self::present($document, 'documentType') === false
-				|| self::present($document, 'documentReference') === false
-				|| self::present($document, 'glTransactionId') === false
-			) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end sourceDocumentsGroupComplete()
-
-	/**
-	 * The export asserts it is a valid XML document conforming to the applicable
-	 * national SAF-T XSD schema version (SAF-T xml-schema-validity).
-	 *
-	 * @param array<string, mixed> $o The SaftFile.
-	 *
-	 * @return bool
-	 */
-	private static function xsdValid(array $o): bool {
-		return self::truthy($o, 'xsdValid');
-	}//end xsdValid()
-
 	// ===================== shared accessors / utilities =====================
-
-	/**
-	 * A non-empty scalar value is present under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function present(array $o, string $key): bool {
-		return isset($o[$key]) === true && trim((string)$o[$key]) !== '';
-	}//end present()
-
-	/**
-	 * A present, numeric value under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function numericPresent(array $o, string $key): bool {
-		return isset($o[$key]) === true && $o[$key] !== '' && is_numeric($o[$key]) === true;
-	}//end numericPresent()
-
-	/**
-	 * The field is a truthy boolean flag (true / 'true' / 1 / '1' / 'yes').
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function truthy(array $o, string $key): bool {
-		$v = ($o[$key] ?? null);
-		if (is_bool($v) === true) {
-			return $v;
-		}
-
-		return in_array(strtolower(trim((string)$v)), ['1', 'true', 'yes'], true);
-	}//end truthy()
 
 	/**
 	 * Two amounts are equal at cent precision.

@@ -25,14 +25,13 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Controller;
 
-use DateTimeImmutable;
-use DateTimeZone;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectFindTarget;
 use OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions;
 use OCA\Shillinq\Kernel\AppIdentity;
-use OCA\Shillinq\Kernel\Contracts\AdministrationContextServiceInterface;
 use OCA\Shillinq\Kernel\Contracts\RegisterLocationInterface;
+use OCA\Shillinq\Service\BookingAccessGuard;
+use OCA\Shillinq\Service\NotificationDeliveryCounts;
 use OCA\Shillinq\Util\ObjectIdentifier;
 use OCA\Shillinq\Util\ObjectRows;
 use OCP\AppFramework\Controller;
@@ -41,10 +40,7 @@ use OCP\AppFramework\Http\Attribute\AuthorizedAdminSetting;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
 use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
 use OCP\AppFramework\Http\JSONResponse;
-use OCP\AppFramework\OCS\OCSForbiddenException;
-use OCP\IGroupManager;
 use OCP\IRequest;
-use OCP\IUserSession;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -62,10 +58,8 @@ class BookingNotificationController extends Controller {
 	 *
 	 * @param IRequest $request The request object.
 	 * @param RegisterLocationInterface $settingsService Where the register lives (slug + OpenRegister availability).
-	 * @param IGroupManager $groupManager The group manager.
-	 * @param IUserSession $userSession The user session.
+	 * @param BookingAccessGuard $accessGuard Who may touch the triggers of a booking.
 	 * @param LoggerInterface $logger The logger.
-	 * @param AdministrationContextServiceInterface $administrationContext The administration membership seam.
 	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 *
 	 * @return void
@@ -73,10 +67,8 @@ class BookingNotificationController extends Controller {
 	public function __construct(
 		IRequest $request,
 		private RegisterLocationInterface $settingsService,
-		private IGroupManager $groupManager,
-		private IUserSession $userSession,
+		private BookingAccessGuard $accessGuard,
 		private LoggerInterface $logger,
-		private AdministrationContextServiceInterface $administrationContext,
 		private readonly ObjectServiceInterface $objectService,
 	) {
 		parent::__construct(appName: AppIdentity::APP_ID, request: $request);
@@ -97,7 +89,7 @@ class BookingNotificationController extends Controller {
 	#[NoAdminRequired]
 	#[NoCSRFRequired]
 	public function getBookingTriggers(string $id): JSONResponse {
-		$refusal = $this->bookingRefusal(bookingId: $id);
+		$refusal = $this->accessGuard->bookingRefusal(bookingId: $id);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -134,7 +126,7 @@ class BookingNotificationController extends Controller {
 	 */
 	#[NoAdminRequired]
 	public function updateBookingTriggers(string $id): JSONResponse {
-		$refusal = $this->bookingRefusal(bookingId: $id);
+		$refusal = $this->accessGuard->bookingRefusal(bookingId: $id);
 		if ($refusal !== null) {
 			return $refusal;
 		}
@@ -266,39 +258,9 @@ class BookingNotificationController extends Controller {
 		try {
 			$registerSlug = $this->settingsService->getRegisterSlug();
 
-			$todayStart = (new DateTimeImmutable('today', new DateTimeZone('UTC')))->format('c');
-			$weekStart = (new DateTimeImmutable('-7 days', new DateTimeZone('UTC')))->format('c');
-			$monthStart = (new DateTimeImmutable('-30 days', new DateTimeZone('UTC')))->format('c');
+			$counts = (new NotificationDeliveryCounts(objectService: $this->objectService))->read(registerSlug: $registerSlug);
 
-			$todayDeliveries = $this->objectService
-				->setRegister($registerSlug)
-				->setSchema('NotificationDelivery')
-				->findAll(['filters' => ['sentAt[gte]' => $todayStart], 'limit' => 1000]);
-			$weekDeliveries = $this->objectService
-				->setRegister($registerSlug)
-				->setSchema('NotificationDelivery')
-				->findAll(['filters' => ['sentAt[gte]' => $weekStart], 'limit' => 5000]);
-			$monthDeliveries = $this->objectService
-				->setRegister($registerSlug)
-				->setSchema('NotificationDelivery')
-				->findAll(['filters' => ['sentAt[gte]' => $monthStart], 'limit' => 10000]);
-
-			$recentFailures = array_filter(
-				$todayDeliveries,
-				static fn (array $d): bool => ($d['status'] ?? '') === 'failed'
-			);
-
-			return new JSONResponse(
-				[
-					'counts' => [
-						'today' => count($todayDeliveries),
-						'week' => count($weekDeliveries),
-						'month' => count($monthDeliveries),
-						'failed' => count($recentFailures),
-					],
-					'recentFailures' => array_values($recentFailures),
-				]
-			);
+			return new JSONResponse($counts);
 		} catch (\Throwable $e) {
 			$this->logger->error('Shillinq: getNotificationMonitor failed', ['exception' => $e->getMessage()]);
 			return new JSONResponse(['message' => 'Failed to load monitor data.'], 500);
@@ -346,133 +308,4 @@ class BookingNotificationController extends Controller {
 
 	}//end disableAllTriggers()
 
-	/**
-	 * The 403 for a caller who may not touch this booking, or null.
-	 *
-	 * This is a plain Controller, so an OCSForbiddenException that escapes it
-	 * is not mapped to 403 by the OCS middleware: it reached the client as 500.
-	 *
-	 * @param string $bookingId The booking id.
-	 *
-	 * @return JSONResponse|null The refusal, or null when the caller may proceed.
-	 *
-	 * @spec openspec/specs/bookings-notification-triggers/spec.md
-	 */
-	private function bookingRefusal(string $bookingId): ?JSONResponse {
-		try {
-			$this->authorizeBookingAccess(bookingId: $bookingId);
-		} catch (OCSForbiddenException $e) {
-			return new JSONResponse(['message' => $e->getMessage()], Http::STATUS_FORBIDDEN);
-		}
-
-		return null;
-	}//end bookingRefusal()
-
-	/**
-	 * Authorise a user to access notification triggers for a booking.
-	 *
-	 * Throws OCSForbiddenException when the current user is neither a member of
-	 * the booking's administration nor an admin, per Rule 3 (per-object
-	 * authorization / OWASP A01).
-	 *
-	 * The Booking schema carries NO user-id field — its properties are
-	 * calendar / resource / title / startTime / endTime / attendee / status /
-	 * externalId / administrationId / bookingId, and `attendee` is a display
-	 * name, not a uid. The per-object authority for a Booking is therefore its
-	 * `administrationId`, checked through AdministrationContextService, which
-	 * is this app's canonical membership seam.
-	 *
-	 * @param string $bookingId UUID of the booking.
-	 *
-	 * @return void
-	 *
-	 * @throws OCSForbiddenException When not authorised.
-	 *
-	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-11
-	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
-	 *
-	 * RE-VERIFIED for security-endpoint-guards (Open Question / Risk 3):
-	 * re-read against HEAD before any change. This guard is genuine and
-	 * enforcing — admin bypass, then `AdministrationContextService::canAccess()`
-	 * against the booking's own `administrationId`, throwing on both a
-	 * missing booking and a non-member caller. Its docblock's own history
-	 * note documents a PRIOR bug (`findObject()` — a method that does not
-	 * exist on OpenRegister's ObjectService — silently turning every
-	 * non-admin call into a 403 via the catch-all `\Throwable` arm) that
-	 * was already fixed before this change started; that fix is what the
-	 * audit's "confirmed" note was most likely trailing. No code change
-	 * was needed here — verdict: ALREADY-GUARDED. The `#[NoAdminRequired]`
-	 * (`getBookingTriggers`/`updateBookingTriggers`, both per-object,
-	 * guarded by this method) vs `#[AuthorizedAdminSetting]`
-	 * (`getNotificationMonitor`/`disableAllTriggers`, both instance-wide
-	 * admin CRUD across every administration's data) split on this
-	 * controller was also re-checked and is correct for what each method
-	 * actually does — not a finding.
-	 */
-	private function authorizeBookingAccess(string $bookingId): void {
-		$user = $this->userSession->getUser();
-		if ($user === null) {
-			throw new OCSForbiddenException('Not authenticated.');
-		}
-
-		$uid = $user->getUID();
-
-		// phpcs:disable CustomSn.Functions.NamedParameters
-		if ($this->groupManager->isAdmin($uid) === true) {
-			// phpcs:enable CustomSn.Functions.NamedParameters
-			return;
-		}
-
-		try {
-			$this->assertBookingInAccessibleAdministration(bookingId: $bookingId);
-		} catch (OCSForbiddenException $e) {
-			throw $e;
-		} catch (\Throwable $e) {
-			$this->logger->warning(
-				'Shillinq: booking authorization lookup failed',
-				['bookingId' => $bookingId, 'exception' => $e->getMessage()]
-			);
-			throw new OCSForbiddenException('Authorization failed.');
-		}//end try
-
-	}//end authorizeBookingAccess()
-
-	/**
-	 * Refuse a booking that is not found or that is outside the caller's administrations.
-	 *
-	 * @param string $bookingId The booking id.
-	 *
-	 * @return void
-	 *
-	 * @throws OCSForbiddenException When the booking is not found or not accessible.
-	 *
-	 * @spec openspec/specs/bookings-notification-triggers/spec.md
-	 */
-	private function assertBookingInAccessibleAdministration(string $bookingId): void {
-		$registerSlug = $this->settingsService->getRegisterSlug();
-
-		// ADR-022: the real ObjectService API is find()/findAll().
-		// findObject() does not exist — calling it raised an Error that the
-		// \Throwable arm of authorizeBookingAccess() turned into a blanket 403, so this guard
-		// denied EVERY non-admin instead of checking anything.
-		$booking = ObjectIdentifier::findScopedOrNull(
-			scoped: $this->objectService->setRegister($registerSlug)->setSchema('Booking'),
-			id: $bookingId
-		);
-
-		if ($booking === null) {
-			throw new OCSForbiddenException('Booking not found.');
-		}
-
-		$row = $booking->jsonSerialize();
-
-		// An absent or empty administrationId must DENY, never skip the
-		// check — that is the defect fixed in #474, where `?? ''` plus a
-		// `!== ''` guard meant canAccess() was never reached.
-		$administrationId = (string)($row['administrationId'] ?? '');
-		if ($this->administrationContext->canAccess($administrationId) === false) {
-			throw new OCSForbiddenException('Not authorized to access this booking.');
-		}
-
-	}//end assertBookingInAccessibleAdministration()
 }//end class

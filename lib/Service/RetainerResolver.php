@@ -27,8 +27,8 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Service;
 
+use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCP\IAppConfig;
-use Psr\Container\ContainerInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -44,12 +44,12 @@ class RetainerResolver {
 	/**
 	 * Construct the retainer resolver.
 	 *
-	 * @param ContainerInterface $container DI container.
+	 * @param ObjectServiceInterface $objectService OpenRegister's object service, injected per ADR-083.
 	 * @param IAppConfig $appConfig App config.
 	 * @param LoggerInterface $logger Logger.
 	 */
 	public function __construct(
-		private readonly ContainerInterface $container,
+		private readonly ObjectServiceInterface $objectService,
 		private readonly IAppConfig $appConfig,
 		private readonly LoggerInterface $logger,
 	) {
@@ -164,7 +164,7 @@ class RetainerResolver {
 	 */
 	private function findAll(string $schema, array $filters): array {
 		try {
-			return (new RegisterRecordFinder(container: $this->container, appConfig: $this->appConfig))->find(schema: $schema, filters: $filters);
+			return (new RegisterRecordFinder(objectService: $this->objectService, appConfig: $this->appConfig))->find(schema: $schema, filters: $filters);
 		} catch (\Throwable $e) {
 			$this->logger->error('RetainerResolver findAll failed: ' . $e->getMessage());
 			return [];

@@ -22,6 +22,7 @@ namespace OCA\Shillinq\Tests\Unit\Service\Extraction;
 
 use OCA\Shillinq\Kernel\Contracts\GlAccountSuggestionClientInterface;
 use OCA\Shillinq\Service\Extraction\ExtractionDraftCommitter;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerInterface;
@@ -35,6 +36,8 @@ use RuntimeException;
  */
 #[CoversClass(ExtractionDraftCommitter::class)]
 class ExtractionDraftCommitterTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * The calls the fake ObjectService saw.
@@ -163,6 +166,6 @@ class ExtractionDraftCommitterTest extends TestCase {
 		$container = $this->createMock(ContainerInterface::class);
 		$container->method('get')->with('OCA\OpenRegister\Service\ObjectService')->willReturn($objects);
 
-		return new ExtractionDraftCommitter(container: $container, suggestionClient: $client);
+		return new ExtractionDraftCommitter(objectService: $this->objectServiceBackedBy($container), suggestionClient: $client);
 	}//end committer()
 }//end class

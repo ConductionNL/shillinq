@@ -179,9 +179,7 @@ class RetireCostProjectStep implements IRepairStep {
 			$output->info('Shillinq: RetireCostProjectStep — scanning CostProject objects …');
 
 			$result = $this->migrateCostProjects(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				output: $output
+				run: ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'output' => $output]
 			);
 
 			$output->info(
@@ -205,32 +203,31 @@ class RetireCostProjectStep implements IRepairStep {
 	 * Iterate over all CostProject objects and convert each to a
 	 * project-flavoured AnalyticalDimension. Returns migration counts.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param IOutput $output The repair output.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 *
 	 * @return array{migrated: int, skipped: int, failed: int}
 	 *
 	 * @SuppressWarnings(PHPMD.CyclomaticComplexity)
 	 */
-	private function migrateCostProjects(object $objectService, string $registerSlug, IOutput $output): array {
+	private function migrateCostProjects(array $run): array {
 		$counts = ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 
 		try {
-			$costProjects = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: 'CostProject');
+			$costProjects = $this->readAllRows(objectService: $run['objectService'], registerSlug: $run['registerSlug'], schema: 'CostProject');
 		} catch (\Throwable $e) {
-			$output->info('Shillinq: RetireCostProjectStep — no CostProject schema or no records found (' . $e->getMessage() . '); skipping.');
+			$run['output']->info('Shillinq: RetireCostProjectStep — no CostProject schema or no records found (' . $e->getMessage() . '); skipping.');
 			return ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 		}
 
 		if ($costProjects === []) {
-			$output->info('Shillinq: RetireCostProjectStep — no CostProject records found; nothing to migrate.');
+			$run['output']->info('Shillinq: RetireCostProjectStep — no CostProject records found; nothing to migrate.');
 			return ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 		}
 
 		foreach ($costProjects as $costProject) {
 			$arr = $this->rowPayload(row: $costProject);
-			$outcome = $this->migrateCostProjectRow(objectService: $objectService, registerSlug: $registerSlug, arr: $arr, output: $output);
+			$outcome = $this->migrateCostProjectRow(run: $run, arr: $arr);
 			$counts[$outcome]++;
 		}
 
@@ -240,26 +237,25 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Migrate one CostProject row, failing soft on any per-record error.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param array<string,mixed> $arr The CostProject row.
-	 * @param IOutput $output The repair output.
 	 *
 	 * @return string One of 'migrated', 'skipped', 'failed'.
 	 */
-	private function migrateCostProjectRow(object $objectService, string $registerSlug, array $arr, IOutput $output): string {
+	private function migrateCostProjectRow(array $run, array $arr): string {
 		$id = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 
 		if ($id === '') {
-			$output->warning('Shillinq: RetireCostProjectStep — CostProject record has no id; skipping.');
+			$run['output']->warning('Shillinq: RetireCostProjectStep — CostProject record has no id; skipping.');
 			return 'failed';
 		}
 
 		try {
-			return $this->migrateCostProjectRecord(objectService: $objectService, registerSlug: $registerSlug, arr: $arr, output: $output);
+			return $this->migrateCostProjectRecord(run: $run, arr: $arr);
 		} catch (\Throwable $e) {
 			// Per-record failure is soft — log and continue.
-			$output->warning(
+			$run['output']->warning(
 				'Shillinq: RetireCostProjectStep — failed to migrate CostProject id=' . $id . ': ' . $e->getMessage()
 			);
 			$this->logger->warning(
@@ -273,23 +269,18 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Convert one CostProject row (with an id) into an AnalyticalDimension.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param array<string,mixed> $arr The CostProject row.
-	 * @param IOutput $output The repair output.
 	 *
 	 * @return string One of 'migrated', 'skipped', 'failed'.
 	 */
-	private function migrateCostProjectRecord(object $objectService, string $registerSlug, array $arr, IOutput $output): string {
+	private function migrateCostProjectRecord(array $run, array $arr): string {
+		$output = $run['output'];
 		$id = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 
 		// Idempotency check: skip if already migrated.
-		if ($this->isAlreadyMigrated(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			costProjectId: $id
-		) === true
-		) {
+		if ($this->isAlreadyMigrated(run: $run, costProjectId: $id) === true) {
 			return 'skipped';
 		}
 
@@ -302,12 +293,7 @@ class RetireCostProjectStep implements IRepairStep {
 		}
 
 		// Mint a namespaced code; disambiguate on collision.
-		$code = $this->mintCode(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			projectNumber: $projectNumber,
-			output: $output
-		);
+		$code = $this->mintCode(run: $run, projectNumber: $projectNumber);
 
 		if ($code === null) {
 			$output->warning(
@@ -317,15 +303,11 @@ class RetireCostProjectStep implements IRepairStep {
 			return 'failed';
 		}
 
-		$dimension = $this->buildDimensionRecord(
-			source: $arr,
-			code: $code,
-			costProjectId: $id
-		);
+		$dimension = $this->buildDimensionRecord(source: $arr, code: $code);
 
-		$objectService->saveObject(
+		$run['objectService']->saveObject(
 			object: $dimension,
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'AnalyticalDimension')),
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $run['registerSlug'], schema: 'AnalyticalDimension')),
 			_rbac: false,
 			_multitenancy: false
 		);
@@ -337,16 +319,16 @@ class RetireCostProjectStep implements IRepairStep {
 	 * Check whether a CostProject has already been migrated by looking for
 	 * an AnalyticalDimension carrying `migratedFrom = <costProjectId>`.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param string $costProjectId The source CostProject id.
 	 *
 	 * @return bool True if already migrated (skip); false if not yet migrated.
 	 */
-	private function isAlreadyMigrated(object $objectService, string $registerSlug, string $costProjectId): bool {
+	private function isAlreadyMigrated(array $run, string $costProjectId): bool {
 		try {
-			$existing = $objectService
-				->setRegister($registerSlug)
+			$existing = $run['objectService']
+				->setRegister($run['registerSlug'])
 				->setSchema('AnalyticalDimension')
 				->findAll(
 					[
@@ -371,14 +353,13 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * Returns null if no free slot is found within MAX_COLLISION_ATTEMPTS.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param string $projectNumber The source CostProject.projectNumber.
-	 * @param IOutput $output The repair output (collision reporting).
 	 *
 	 * @return string|null Free code, or null if all attempts exhausted.
 	 */
-	private function mintCode(object $objectService, string $registerSlug, string $projectNumber, IOutput $output): ?string {
+	private function mintCode(array $run, string $projectNumber): ?string {
 		// AnalyticalDimension.code must match ^[a-z][a-z0-9-]*$, so the minted code
 		// must be lower-case and hyphen-normalised — a raw "CP-<projectNumber>"
 		// (upper-case prefix / mixed-case number) never validates. The 'cp-' prefix
@@ -391,9 +372,9 @@ class RetireCostProjectStep implements IRepairStep {
 		$candidate = $baseCode;
 
 		for ($attempt = 2; $attempt <= self::MAX_COLLISION_ATTEMPTS + 1; $attempt++) {
-			if ($this->codeExists(objectService: $objectService, registerSlug: $registerSlug, code: $candidate) === false) {
+			if ($this->codeExists(run: $run, code: $candidate) === false) {
 				if ($candidate !== $baseCode) {
-					$output->info(
+					$run['output']->info(
 						'Shillinq: RetireCostProjectStep — code collision on "' . $baseCode . '" resolved to "' . $candidate . '".'
 					);
 				}
@@ -410,16 +391,16 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Check whether an AnalyticalDimension with the given code already exists.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
+	 * @param array{objectService: object, registerSlug: string, output: IOutput} $run The OR ObjectService, the shillinq register slug and the
+	 *                                                                                 repair output.
 	 * @param string $code The candidate code to test.
 	 *
 	 * @return bool True if the code is taken; false if free.
 	 */
-	private function codeExists(object $objectService, string $registerSlug, string $code): bool {
+	private function codeExists(array $run, string $code): bool {
 		try {
-			$existing = $objectService
-				->setRegister($registerSlug)
+			$existing = $run['objectService']
+				->setRegister($run['registerSlug'])
 				->setSchema('AnalyticalDimension')
 				->findAll(
 					[
@@ -441,15 +422,14 @@ class RetireCostProjectStep implements IRepairStep {
 	 * Build an AnalyticalDimension record from a CostProject source array,
 	 * applying the field mapping table from REQ-RCP-005.
 	 *
-	 * @param array<string,mixed> $source The CostProject object as an array.
+	 * @param array<string,mixed> $source The CostProject object as an array; its id is the idempotency marker.
 	 * @param string $code The minted AnalyticalDimension code.
-	 * @param string $costProjectId The source CostProject id (idempotency marker).
 	 *
 	 * @return array<string,mixed> The AnalyticalDimension record to save.
 	 *
 	 * @spec openspec/changes/retire-cost-project/specs/retire-cost-project/spec.md (REQ-RCP-005)
 	 */
-	private function buildDimensionRecord(array $source, string $code, string $costProjectId): array {
+	private function buildDimensionRecord(array $source, string $code): array {
 		$record = [
 			'dimensionType' => 'project',
 			'code' => $code,
@@ -461,7 +441,7 @@ class RetireCostProjectStep implements IRepairStep {
 			'dataType' => 'string',
 			'administrationId' => (string)($source['administrationId'] ?? ''),
 			'lifecycleState' => $this->mapLifecycleState(costProjectState: (string)($source['lifecycleState'] ?? 'active')),
-			'migratedFrom' => $costProjectId,
+			'migratedFrom' => (string)($source['id'] ?? ($source['uuid'] ?? '')),
 			'externalProjectRef' => null,
 		];
 

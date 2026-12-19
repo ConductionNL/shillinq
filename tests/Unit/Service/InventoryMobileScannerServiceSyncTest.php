@@ -25,6 +25,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\InventoryMobileScannerService;
 use OCA\Shillinq\Service\RegisterLocation;
+use OCA\Shillinq\Service\ScannerBatchScope;
 use OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub;
 use OCP\App\IAppManager;
 use OCP\AppFramework\Utility\ITimeFactory;
@@ -44,6 +45,7 @@ use RuntimeException;
  */
 #[CoversClass(InventoryMobileScannerService::class)]
 #[UsesClass(RegisterLocation::class)]
+#[UsesClass(ScannerBatchScope::class)]
 #[UsesClass(\OCA\Shillinq\Support\RegisterSlug::class)]
 final class InventoryMobileScannerServiceSyncTest extends TestCase {
 

@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Controller;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Controller\BookingNotificationController;
+use OCA\Shillinq\Service\BookingAccessGuard;
 use OCA\Shillinq\Service\AdministrationContextService;
 use OCA\Shillinq\Service\RegisterLocation;
 use OCP\IGroupManager;
@@ -46,6 +47,8 @@ use OCA\Shillinq\Tests\Support\LegacyObjectArgs;
  *
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  * @uses \OCA\Shillinq\Util\ObjectRows
+ * @uses \OCA\Shillinq\Service\BookingAccessGuard
+ * @uses \OCA\Shillinq\Service\NotificationDeliveryCounts
  */
 final class BookingNotificationControllerGapsTest extends TestCase {
 
@@ -118,10 +121,15 @@ final class BookingNotificationControllerGapsTest extends TestCase {
 		return new BookingNotificationController(
 			request: $this->request,
 			settingsService: $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
-			groupManager: $this->groupManager,
-			userSession: $this->userSession,
+			accessGuard: new BookingAccessGuard(
+				settingsService: $this->createConfiguredMock(RegisterLocation::class, ['getRegisterSlug' => 'shillinq']),
+				groupManager: $this->groupManager,
+				userSession: $this->userSession,
+				logger: $this->logger,
+				administrationContext: $this->administrationContext,
+				objectService: $this->objectService,
+			),
 			logger: $this->logger,
-			administrationContext: $this->administrationContext,
 			objectService: $this->objectService,
 		);
 	}//end controller()

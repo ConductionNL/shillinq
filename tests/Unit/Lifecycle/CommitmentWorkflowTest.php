@@ -38,6 +38,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\BudgetBlocker;
 use OCA\Shillinq\Lifecycle\MandateEnforcer;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -50,6 +51,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class CommitmentWorkflowTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
@@ -101,13 +104,13 @@ class CommitmentWorkflowTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$this->mandate = new MandateEnforcer(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
 
 		$this->budget = new BudgetBlocker(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			mandate: $this->mandate,

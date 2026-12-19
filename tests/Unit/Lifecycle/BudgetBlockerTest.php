@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Lifecycle;
 
 use OCA\Shillinq\Lifecycle\BudgetBlocker;
 use OCA\Shillinq\Lifecycle\MandateEnforcer;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
@@ -36,6 +37,8 @@ use Psr\Log\LoggerInterface;
  * phpcs:disable CustomSniffs.Functions.NamedParameters
  */
 class BudgetBlockerTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Mock ContainerInterface.
@@ -80,13 +83,13 @@ class BudgetBlockerTest extends TestCase {
 		$this->appConfig->method('getValueString')->willReturn('shillinq');
 
 		$mandate = new MandateEnforcer(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 		);
 
 		$this->guard = new BudgetBlocker(
-			container: $this->container,
+			objectService: $this->objectServiceBackedBy($this->container),
 			appConfig: $this->appConfig,
 			logger: $this->logger,
 			mandate: $mandate,
@@ -452,7 +455,7 @@ class BudgetBlockerTest extends TestCase {
 			'BudgetBlocker: canCommit failed — denying commitment (fail-closed)',
 			['commitment' => 'PO-9', 'exception' => 'mandate store down']
 		);
-		$guard = new BudgetBlocker(container: $this->container, appConfig: $this->appConfig, logger: $logger, mandate: $mandate);
+		$guard = new BudgetBlocker(objectService: $this->objectServiceBackedBy($this->container), appConfig: $this->appConfig, logger: $logger, mandate: $mandate);
 
 		$this->assertFalse($guard->canCommit('PO-9', $this->commitment(1)));
 

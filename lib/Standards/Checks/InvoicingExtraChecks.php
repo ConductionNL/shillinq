@@ -42,6 +42,9 @@ declare(strict_types=1);
 namespace OCA\Shillinq\Standards\Checks;
 
 use OCA\Shillinq\Support\Cents;
+use OCA\Shillinq\Standards\Support\InvoicingExtraRules1;
+use OCA\Shillinq\Standards\Support\InvoicingExtraRules2;
+use OCA\Shillinq\Standards\Support\InvoicingExtraRules3;
 
 /**
  * Remaining EN 16931 / VAT-Directive invoicing checks over the ARInvoice header,
@@ -54,6 +57,9 @@ use OCA\Shillinq\Support\Cents;
  * complexity. Deferred to a follow-up.
  */
 final class InvoicingExtraChecks implements CheckProvider {
+	use InvoicingExtraRules1;
+	use InvoicingExtraRules2;
+	use InvoicingExtraRules3;
 
 	/**
 	 * UNTDID 1001 invoice / credit-note type codes (BT-3) — the subset EN 16931
@@ -317,651 +323,6 @@ final class InvoicingExtraChecks implements CheckProvider {
 	}//end notSubjectAndIntraCommunityChecks()
 
 	/**
-	 * Rule en16931-br-11 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br11(array $o): bool {
-		return self::present($o, 'buyerCountryCode');
-
-	}//end en16931Br11()
-
-	/**
-	 * Rule en16931-br-cl-14 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl14(array $o): bool {
-		return self::countryCodesValid($o);
-
-	}//end en16931BrCl14()
-
-	/**
-	 * Rule en16931-br-cl-04 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl04(array $o): bool {
-		return self::isIsoCurrency((string)($o['currency'] ?? ''));
-
-	}//end en16931BrCl04()
-
-	/**
-	 * Tax currency code (BT-6) ISO 4217 when present (BR-CL-05).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl05(array $o): bool {
-		return self::optionalIsoCurrency($o, 'taxCurrencyCode');
-
-	}//end en16931BrCl05()
-
-	/**
-	 * Rule en16931-br-cl-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl01(array $o): bool {
-		return in_array(
-			(string)($o['invoiceTypeCode'] ?? ''),
-			self::INVOICE_TYPE_CODES,
-			true
-			);
-
-	}//end en16931BrCl01()
-
-	/**
-	 * Rule en16931-br-cl-17 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl17(array $o): bool {
-		return self::vatCategoriesValid($o);
-
-	}//end en16931BrCl17()
-
-	/**
-	 * Rule en16931-br-cl-23 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl23(array $o): bool {
-		return self::allLinesPresent($o, 'unitCode');
-
-	}//end en16931BrCl23()
-
-	/**
-	 * Rule en16931-br-27 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br27(array $o): bool {
-		return self::allLinesNonNegative($o, 'netPrice');
-
-	}//end en16931Br27()
-
-	/**
-	 * Rule en16931-br-28 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br28(array $o): bool {
-		return self::allLinesNonNegative($o, 'grossPrice');
-
-	}//end en16931Br28()
-
-	/**
-	 * Rule en16931-br-29 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br29(array $o): bool {
-		return self::periodOrdered(
-			(string)($o['invoicingPeriodStart'] ?? ''),
-			(string)($o['invoicingPeriodEnd'] ?? '')
-			);
-
-	}//end en16931Br29()
-
-	/**
-	 * Rule en16931-br-30 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br30(array $o): bool {
-		return self::allLinePeriodsOrdered($o);
-
-	}//end en16931Br30()
-
-	/**
-	 * Rule en16931-br-co-21 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCo21(array $o): bool {
-		return self::allItemsHaveReason($o, 'allowances');
-
-	}//end en16931BrCo21()
-
-	/**
-	 * Rule en16931-br-co-22 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCo22(array $o): bool {
-		return self::allItemsHaveReason($o, 'charges');
-
-	}//end en16931BrCo22()
-
-	/**
-	 * Rule en16931-br-co-23 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCo23(array $o): bool {
-		return self::allLineItemsHaveReason($o, 'lineAllowances');
-
-	}//end en16931BrCo23()
-
-	/**
-	 * Rule en16931-br-co-24 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCo24(array $o): bool {
-		return self::allLineItemsHaveReason($o, 'lineCharges');
-
-	}//end en16931BrCo24()
-
-	/**
-	 * BR-15/DEC-18 are conditional on the field being present, so the minimal
-	 * seeded corpus (no amountDue) is vacuously satisfied while a populated
-	 * invoice is checked for real.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br15(array $o): bool {
-		return (self::present($o, 'amountDue') === false
-			|| self::numericPresent($o, 'amountDue'));
-
-	}//end en16931Br15()
-
-	/**
-	 * Rule en16931-br-dec-18 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrDec18(array $o): bool {
-		return self::maxDecimals($o['amountDue'] ?? null, 2);
-
-	}//end en16931BrDec18()
-
-	/**
-	 * Rule en16931-br-dec-16 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrDec16(array $o): bool {
-		return self::maxDecimals($o['paidAmount'] ?? null, 2);
-
-	}//end en16931BrDec16()
-
-	/**
-	 * Rule en16931-br-dec-17 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrDec17(array $o): bool {
-		return self::maxDecimals($o['roundingAmount'] ?? null, 2);
-
-	}//end en16931BrDec17()
-
-	/**
-	 * Rule en16931-br-dec-15 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrDec15(array $o): bool {
-		return self::maxDecimals($o['taxAmountAccountingCurrency'] ?? null, 2);
-
-	}//end en16931BrDec15()
-
-	/**
-	 * BR-CO-16: amount due = total with VAT - paid + rounding (checked only when stated).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCo16(array $o): bool {
-		return (self::present($o, 'amountDue') === false
-			|| self::centsEqual(
-			(float)$o['amountDue'],
-			(((float)($o['grossAmount'] ?? 0)) - ((float)($o['paidAmount'] ?? 0)) + ((float)($o['roundingAmount'] ?? 0)))
-			));
-
-	}//end en16931BrCo16()
-
-	/**
-	 * BR-53: if a VAT accounting currency code is present, the VAT amount in that currency must be stated.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br53(array $o): bool {
-		return (self::present($o, 'taxCurrencyCode') === false
-			|| self::numericPresent($o, 'taxAmountAccountingCurrency'));
-
-	}//end en16931Br53()
-
-	/**
-	 * A payment means type code is required once any payment-instruction field is given.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br49(array $o): bool {
-		return (self::hasPaymentInstruction($o) === false
-			|| self::present($o, 'paymentMeansTypeCode'));
-
-	}//end en16931Br49()
-
-	/**
-	 * Rule en16931-br-cl-16 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrCl16(array $o): bool {
-		return (self::present($o, 'paymentMeansTypeCode') === false
-			|| in_array((string)$o['paymentMeansTypeCode'], self::PAYMENT_MEANS_CODES, true));
-
-	}//end en16931BrCl16()
-
-	/**
-	 * Rule en16931-br-50 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br50(array $o): bool {
-		return self::creditTransferAccountPresent($o);
-
-	}//end en16931Br50()
-
-	/**
-	 * Rule en16931-br-61 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br61(array $o): bool {
-		return self::creditTransferAccountPresent($o);
-
-	}//end en16931Br61()
-
-	/**
-	 * Rule en16931-br-62 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br62(array $o): bool {
-		return self::endpointSchemePresent($o, 'sellerElectronicAddress', 'sellerElectronicAddressScheme');
-
-	}//end en16931Br62()
-
-	/**
-	 * Rule en16931-br-63 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br63(array $o): bool {
-		return self::endpointSchemePresent($o, 'buyerElectronicAddress', 'buyerElectronicAddressScheme');
-
-	}//end en16931Br63()
-
-	/**
-	 * Rule en16931-br-52 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br52(array $o): bool {
-		return self::allItemsPresent($o, 'supportingDocuments', 'reference');
-
-	}//end en16931Br52()
-
-	/**
-	 * Rule en16931-br-55 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br55(array $o): bool {
-		return self::allItemsPresent($o, 'precedingInvoiceReferences', 'reference');
-
-	}//end en16931Br55()
-
-	/**
-	 * Rule en16931-br-54 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br54(array $o): bool {
-		return self::allLineItemAttributesNamed($o);
-
-	}//end en16931Br54()
-
-	/**
-	 * When a tax representative is present (name/address/VAT id any one set),
-	 * the representative's name, address, country code and VAT id are required.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br18(array $o): bool {
-		return (self::hasTaxRepresentative($o) === false
-			|| self::present($o, 'sellerTaxRepName'));
-
-	}//end en16931Br18()
-
-	/**
-	 * Rule en16931-br-19 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br19(array $o): bool {
-		return (self::hasTaxRepresentative($o) === false
-			|| self::present($o, 'sellerTaxRepAddress'));
-
-	}//end en16931Br19()
-
-	/**
-	 * Rule en16931-br-20 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br20(array $o): bool {
-		return (self::hasTaxRepresentative($o) === false
-			|| self::present($o, 'sellerTaxRepCountryCode'));
-
-	}//end en16931Br20()
-
-	/**
-	 * Rule en16931-br-56 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br56(array $o): bool {
-		return (self::hasTaxRepresentative($o) === false
-			|| self::present($o, 'sellerTaxRepVatId'));
-
-	}//end en16931Br56()
-
-	/**
-	 * Rule en16931-br-17 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br17(array $o): bool {
-		return (self::hasPayee($o) === false
-			|| self::present($o, 'payeeName'));
-
-	}//end en16931Br17()
-
-	/**
-	 * Rule en16931-br-57 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931Br57(array $o): bool {
-		return (self::present($o, 'deliverToAddress') === false
-			|| self::present($o, 'deliverToCountryCode'));
-
-	}//end en16931Br57()
-
-	/**
-	 * requires a matching VAT breakdown group of that category (BR-{S,Z,E,AE,IC,G,O}-01). ---
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrS01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'S');
-
-	}//end en16931BrS01()
-
-	/**
-	 * Rule en16931-br-z-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrZ01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'Z');
-
-	}//end en16931BrZ01()
-
-	/**
-	 * Rule en16931-br-e-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrE01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'E');
-
-	}//end en16931BrE01()
-
-	/**
-	 * Rule en16931-br-ae-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrAe01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'AE');
-
-	}//end en16931BrAe01()
-
-	/**
-	 * Rule en16931-br-ic-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrIc01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'K');
-
-	}//end en16931BrIc01()
-
-	/**
-	 * Rule en16931-br-g-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrG01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'G');
-
-	}//end en16931BrG01()
-
-	/**
-	 * Rule en16931-br-o-01 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrO01(array $o): bool {
-		return self::breakdownCoversCategory($o, 'O');
-
-	}//end en16931BrO01()
-
-	/**
-	 * A not-subject breakdown forbids any other breakdown group and forbids any
-	 * line / allowance / charge of a different VAT category.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrO11(array $o): bool {
-		return (InvoiceParts::breakdownHasCategory($o, 'O') === false
-			|| self::breakdownOnlyCategory($o, 'O'));
-
-	}//end en16931BrO11()
-
-	/**
-	 * Rule en16931-br-o-12 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrO12(array $o): bool {
-		return (InvoiceParts::breakdownHasCategory($o, 'O') === false
-			|| self::allLinesAreCategory($o, 'O'));
-
-	}//end en16931BrO12()
-
-	/**
-	 * Rule en16931-br-o-13 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrO13(array $o): bool {
-		return (InvoiceParts::breakdownHasCategory($o, 'O') === false
-			|| self::allCollectionItemsCategory($o, 'allowances', 'O'));
-
-	}//end en16931BrO13()
-
-	/**
-	 * Rule en16931-br-o-14 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrO14(array $o): bool {
-		return (InvoiceParts::breakdownHasCategory($o, 'O') === false
-			|| self::allCollectionItemsCategory($o, 'charges', 'O'));
-
-	}//end en16931BrO14()
-
-	/**
-	 * Rule en16931-br-ic-11 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrIc11(array $o): bool {
-		return (InvoiceParts::breakdownHasCategory($o, 'K') === false
-			|| self::present($o, 'actualDeliveryDate') || self::present($o, 'invoicingPeriodStart')
-			|| self::present($o, 'invoicingPeriodEnd'));
-
-	}//end en16931BrIc11()
-
-	/**
-	 * Rule en16931-br-ic-12 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function en16931BrIc12(array $o): bool {
-		return (InvoiceParts::breakdownHasCategory($o, 'K') === false
-			|| self::present($o, 'deliverToCountryCode'));
-
-	}//end en16931BrIc12()
-
-	/**
-	 * Rule vatdir-art226-4 holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function vatdirArt2264(array $o): bool {
-		return (self::present($o, 'buyerVatId') === false
-			|| preg_match('/^[A-Z]{2}/', trim((string)$o['buyerVatId'])) === 1);
-
-	}//end vatdirArt2264()
-
-	/**
 	 * Scalar test-data defaults so the mandatory rules in this provider are
 	 * satisfied on the minimal seeded ARInvoice corpus. Only scalar values are
 	 * declared (the seeder backfills scalars); the conditional collection-based
@@ -1000,7 +361,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function numericPresent(array $o, string $key): bool {
+	protected static function numericPresent(array $o, string $key): bool {
 		return isset($o[$key]) === true && $o[$key] !== '' && is_numeric($o[$key]) === true;
 	}//end numericPresent()
 
@@ -1023,7 +384,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function optionalIsoCurrency(array $o, string $key): bool {
+	protected static function optionalIsoCurrency(array $o, string $key): bool {
 		if (self::present($o, $key) === false) {
 			return true;
 		}
@@ -1039,7 +400,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function maxDecimals(mixed $value, int $max): bool {
+	protected static function maxDecimals(mixed $value, int $max): bool {
 		if (is_numeric($value) === false) {
 			return true;
 		}
@@ -1056,7 +417,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function centsEqual(float $a, float $b): bool {
+	protected static function centsEqual(float $a, float $b): bool {
 		return Cents::fromEuros(amount: $a) === Cents::fromEuros(amount: $b);
 	}//end centsEqual()
 
@@ -1068,7 +429,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allLinesPresent(array $o, string $key): bool {
+	protected static function allLinesPresent(array $o, string $key): bool {
 		$lines = InvoiceParts::lines($o);
 		if ($lines === []) {
 			return false;
@@ -1091,7 +452,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allLinesNonNegative(array $o, string $key): bool {
+	protected static function allLinesNonNegative(array $o, string $key): bool {
 		foreach (InvoiceParts::lines($o) as $line) {
 			$value = ($line[$key] ?? null);
 			if ($value === null || $value === '') {
@@ -1114,7 +475,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function countryCodesValid(array $o): bool {
+	protected static function countryCodesValid(array $o): bool {
 		$keys = [
 			'sellerCountryCode',
 			'buyerCountryCode',
@@ -1139,7 +500,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function vatCategoriesValid(array $o): bool {
+	protected static function vatCategoriesValid(array $o): bool {
 		$lines = InvoiceParts::lines($o);
 		if ($lines === []) {
 			return false;
@@ -1190,7 +551,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allLinePeriodsOrdered(array $o): bool {
+	protected static function allLinePeriodsOrdered(array $o): bool {
 		foreach (InvoiceParts::lines($o) as $line) {
 			if (self::periodOrdered(
 				(string)($line['periodStart'] ?? ''),
@@ -1214,7 +575,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allItemsPresent(array $o, string $key, string $field): bool {
+	protected static function allItemsPresent(array $o, string $key, string $field): bool {
 		foreach (InvoiceParts::items($o, $key) as $item) {
 			if (trim((string)($item[$field] ?? '')) === '') {
 				return false;
@@ -1232,7 +593,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allItemsHaveReason(array $o, string $key): bool {
+	protected static function allItemsHaveReason(array $o, string $key): bool {
 		foreach (InvoiceParts::items($o, $key) as $item) {
 			$hasReason = (trim((string)($item['reasonText'] ?? '')) !== ''
 				|| trim((string)($item['reasonCode'] ?? '')) !== '');
@@ -1252,7 +613,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allLineItemsHaveReason(array $o, string $key): bool {
+	protected static function allLineItemsHaveReason(array $o, string $key): bool {
 		foreach (InvoiceParts::lines($o) as $line) {
 			foreach (InvoiceParts::items($line, $key) as $item) {
 				$hasReason = (trim((string)($item['reasonText'] ?? '')) !== ''
@@ -1274,7 +635,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allLineItemAttributesNamed(array $o): bool {
+	protected static function allLineItemAttributesNamed(array $o): bool {
 		foreach (InvoiceParts::lines($o) as $line) {
 			foreach (InvoiceParts::items($line, 'itemAttributes') as $attribute) {
 				$hasName = trim((string)($attribute['name'] ?? '')) !== '';
@@ -1295,7 +656,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function hasPaymentInstruction(array $o): bool {
+	protected static function hasPaymentInstruction(array $o): bool {
 		return (self::present($o, 'paymentMeansTypeCode')
 			|| self::present($o, 'paymentAccountId')
 			|| self::present($o, 'paymentAccountName'));
@@ -1311,7 +672,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function creditTransferAccountPresent(array $o): bool {
+	protected static function creditTransferAccountPresent(array $o): bool {
 		$code = (string)($o['paymentMeansTypeCode'] ?? '');
 		if (in_array($code, self::CREDIT_TRANSFER_CODES, true) === false) {
 			return true;
@@ -1330,7 +691,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function endpointSchemePresent(array $o, string $addressKey, string $schemeKey): bool {
+	protected static function endpointSchemePresent(array $o, string $addressKey, string $schemeKey): bool {
 		if (self::present($o, $addressKey) === false) {
 			return true;
 		}
@@ -1346,7 +707,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function hasTaxRepresentative(array $o): bool {
+	protected static function hasTaxRepresentative(array $o): bool {
 		return (self::present($o, 'sellerTaxRepName')
 			|| self::present($o, 'sellerTaxRepAddress')
 			|| self::present($o, 'sellerTaxRepVatId')
@@ -1362,7 +723,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function hasPayee(array $o): bool {
+	protected static function hasPayee(array $o): bool {
 		if (self::present($o, 'payeeName') === false && self::present($o, 'payeeIdentifier') === false) {
 			return false;
 		}
@@ -1381,7 +742,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function breakdownOnlyCategory(array $o, string $cat): bool {
+	protected static function breakdownOnlyCategory(array $o, string $cat): bool {
 		foreach (InvoiceParts::vatBreakdown($o) as $group) {
 			if ((string)($group['category'] ?? '') !== $cat) {
 				return false;
@@ -1402,7 +763,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function breakdownCoversCategory(array $o, string $cat): bool {
+	protected static function breakdownCoversCategory(array $o, string $cat): bool {
 		$used = false;
 		foreach (InvoiceParts::lines($o) as $line) {
 			if ((string)($line['vatCategory'] ?? '') === $cat) {
@@ -1437,7 +798,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allLinesAreCategory(array $o, string $cat): bool {
+	protected static function allLinesAreCategory(array $o, string $cat): bool {
 		foreach (InvoiceParts::lines($o) as $line) {
 			if ((string)($line['vatCategory'] ?? '') !== $cat) {
 				return false;
@@ -1457,7 +818,7 @@ final class InvoicingExtraChecks implements CheckProvider {
 	 *
 	 * @return bool
 	 */
-	private static function allCollectionItemsCategory(array $o, string $key, string $cat): bool {
+	protected static function allCollectionItemsCategory(array $o, string $key, string $cat): bool {
 		foreach (InvoiceParts::items($o, $key) as $item) {
 			if ((string)($item['vatCategory'] ?? '') !== $cat) {
 				return false;

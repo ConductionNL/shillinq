@@ -33,6 +33,7 @@ use OCA\Shillinq\Service\Usage\BilledReadings;
 use OCA\Shillinq\Service\UsageRatingCalculator;
 use OCA\Shillinq\Service\VATCalculationService;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
+use OCA\Shillinq\Tests\Support\BacksObjectService;
 use OCP\AppFramework\Utility\ITimeFactory;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -55,6 +56,8 @@ use RuntimeException;
  */
 // phpcs:disable CustomSniffs.Functions.NamedParameters
 final class InvoiceGenerationPostingEdgeTest extends TestCase {
+	use BacksObjectService;
+
 
 	/**
 	 * Deduplication mock.
@@ -152,8 +155,8 @@ final class InvoiceGenerationPostingEdgeTest extends TestCase {
 		return new InvoiceGenerationService(
 			$appConfig,
 			$this->logger,
-			new RateCardResolver($container, $appConfig, $this->logger),
-			new RetainerResolver($container, $appConfig, $this->logger),
+			new RateCardResolver($this->objectServiceBackedBy($container), $appConfig, $this->logger),
+			new RetainerResolver($this->objectServiceBackedBy($container), $appConfig, $this->logger),
 			new BillingModelEngine(),
 			$this->deduper,
 			$this->createMock(VATCalculationService::class),

@@ -60,8 +60,6 @@ declare(strict_types=1);
 
 namespace OCA\Shillinq\Standards\Checks;
 
-use DateTimeImmutable;
-
 /**
  * Executable IFRS / IAS / US-GAAP presentation-and-structure checks against FinancialStatement.
  *
@@ -289,7 +287,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 
 			// ===== IAS 7 / ASC 230 — Statement of Cash Flows. =====
 			'ias7-10-classify-three-activities' => self::ias710ClassifyThreeActivities(...),
-			'asc230-three-categories' => self::asc230ThreeCategories(...),
+			'asc230-three-categories' => UsGaapRules::asc230ThreeCategories(...),
 
 			// ===== IFRS 18 — Presentation and Disclosure. =====
 			'ifrs18-47-classify-into-categories' => self::ifrs1847ClassifyIntoCategories(...),
@@ -327,7 +325,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 			// ===== IAS 12 / ASC 740 — Income Taxes. =====
 			'ias12-12-current-tax-liability' => self::ias1212CurrentTaxLiability(...),
 			'ias12-53-no-discounting' => self::ias1253NoDiscounting(...),
-			'asc740-dta-dtl-noncurrent' => self::asc740DtaDtlNoncurrent(...),
+			'asc740-dta-dtl-noncurrent' => UsGaapRules::asc740DtaDtlNoncurrent(...),
 
 			// ===== IAS 19 — Employee Benefits. =====
 			'ias19-11-short-term-benefits-undiscounted' => self::ias1911ShortTermBenefitsUndiscounted(...),
@@ -348,11 +346,11 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 
 			// ===== IFRS 3 / ASC 805 — Business Combinations. =====
 			'ifrs3-45-measurement-period-one-year' => self::ifrs345MeasurementPeriodOneYear(...),
-			'asc805-measurement-period-one-year' => self::asc805MeasurementPeriodOneYear(...),
+			'asc805-measurement-period-one-year' => UsGaapRules::asc805MeasurementPeriodOneYear(...),
 
 			// ===== IAS 28 / ASC 323 — Associates / Equity Method. =====
 			'ias28-significant-influence-20pct' => self::ias28SignificantInfluence20pct(...),
-			'asc323-equity-method-significant-influence' => self::asc323EquityMethodSignificantInfluence(...),
+			'asc323-equity-method-significant-influence' => UsGaapRules::asc323EquityMethodSignificantInfluence(...),
 
 			// ===== IFRS 15 — Revenue from Contracts with Customers. =====
 			'ifrs15-63-financing-practical-expedient' => self::ifrs1563FinancingPracticalExpedient(...),
@@ -361,7 +359,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 			// ===== IFRS 16 / ASC 842 — Leases. =====
 			'ifrs16-22-recognise-rou-and-liability' => self::ifrs1622RecogniseRouAndLiability(...),
 			'ifrs16-37-liability-constant-rate-interest' => self::ifrs1637LiabilityConstantRateInterest(...),
-			'asc842-short-term-exemption' => self::asc842ShortTermExemption(...),
+			'asc842-short-term-exemption' => UsGaapRules::asc842ShortTermExemption(...),
 		];
 
 	}//end ifrsInstrumentAndUsGaapLeaseChecks()
@@ -374,13 +372,13 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	private static function usGaapPresentationChecks(): array {
 		return [
 			// ===== ASC 210 — Balance Sheet. =====
-			'asc210-classified-balance-sheet' => self::asc210ClassifiedBalanceSheet(...),
+			'asc210-classified-balance-sheet' => UsGaapRules::asc210ClassifiedBalanceSheet(...),
 
 			// ===== ASC 220 — Comprehensive Income. =====
-			'asc220-comprehensive-income' => self::asc220ComprehensiveIncome(...),
+			'asc220-comprehensive-income' => UsGaapRules::asc220ComprehensiveIncome(...),
 
 			// ===== ASC 848 — Reference Rate Reform. =====
-			'asc848-sunset-date-2024' => self::asc848SunsetDate2024(...),
+			'asc848-sunset-date-2024' => UsGaapRules::asc848SunsetDate2024(...),
 		];
 
 	}//end usGaapPresentationChecks()
@@ -394,7 +392,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias110CompleteSet(array $o): bool {
-		return self::componentsContainAll($o, 'ifrsComponents', self::IFRS_COMPLETE_SET);
+		return IfrsUsGaapConditions::componentsContainAll($o, 'ifrsComponents', self::IFRS_COMPLETE_SET);
 
 	}//end ias110CompleteSet()
 
@@ -420,7 +418,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias136AnnualFrequency(array $o): bool {
-		return self::periodSpansAnnual($o)
+		return IfrsUsGaapConditions::periodSpansAnnual($o)
 			&& CheckFields::isTrue($o, 'priorYearComparatives');
 
 	}//end ias136AnnualFrequency()
@@ -446,21 +444,9 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias710ClassifyThreeActivities(array $o): bool {
-		return self::cashFlowThreeCategories($o);
+		return IfrsUsGaapConditions::cashFlowThreeCategories($o);
 
 	}//end ias710ClassifyThreeActivities()
-
-	/**
-	 * Rule asc230-three-categories holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc230ThreeCategories(array $o): bool {
-		return self::cashFlowThreeCategories($o);
-
-	}//end asc230ThreeCategories()
 
 	/**
 	 * 18.47: income and expenses are classified into the operating,
@@ -472,7 +458,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs1847ClassifyIntoCategories(array $o): bool {
-		return self::componentsContainAll($o, 'pnlCategories', self::IFRS18_CATEGORIES);
+		return IfrsUsGaapConditions::componentsContainAll($o, 'pnlCategories', self::IFRS18_CATEGORIES);
 
 	}//end ifrs1847ClassifyIntoCategories()
 
@@ -484,7 +470,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs1869OperatingProfitSubtotal(array $o): bool {
-		return self::numericPresent($o, 'operatingProfitSubtotal');
+		return TailCheckValues::numericPresent($o, 'operatingProfitSubtotal');
 
 	}//end ifrs1869OperatingProfitSubtotal()
 
@@ -496,7 +482,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias225FifoOrWeightedAverage(array $o): bool {
-		return self::inEnum($o, 'inventoryCostFormula', ['fifo', 'weightedaverage', 'weighted-average', 'weighted_average']);
+		return StatementFields::inEnum($o, 'inventoryCostFormula', ['fifo', 'weightedaverage', 'weighted-average', 'weighted_average']);
 
 	}//end ias225FifoOrWeightedAverage()
 
@@ -572,7 +558,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias2121InitialSpotRate(array $o): bool {
-		return self::fxInitialSpotConsistent($o);
+		return IfrsUsGaapConditions::fxInitialSpotConsistent($o);
 
 	}//end ias2121InitialSpotRate()
 
@@ -585,7 +571,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias2123aMonetaryClosingRate(array $o): bool {
-		return self::fxItemRate($o, 'monetary', 'closing');
+		return IfrsUsGaapConditions::fxItemRate($o, 'monetary', 'closing');
 
 	}//end ias2123aMonetaryClosingRate()
 
@@ -598,7 +584,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias2123bNonmonetaryHistoricalRate(array $o): bool {
-		return self::fxItemRate($o, 'nonMonetaryHistorical', 'historical');
+		return IfrsUsGaapConditions::fxItemRate($o, 'nonMonetaryHistorical', 'historical');
 
 	}//end ias2123bNonmonetaryHistoricalRate()
 
@@ -611,7 +597,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias1212CurrentTaxLiability(array $o): bool {
-		return self::currentTaxClassified($o);
+		return IfrsUsGaapConditions::currentTaxClassified($o);
 
 	}//end ias1212CurrentTaxLiability()
 
@@ -626,19 +612,6 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 		return CheckFields::isFalse($o, 'deferredTaxDiscounted');
 
 	}//end ias1253NoDiscounting()
-
-	/**
-	 * ASC 740: deferred tax is classified non-current on a classified balance
-	 * sheet, netted per tax-paying jurisdiction.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc740DtaDtlNoncurrent(array $o): bool {
-		return self::equalsField($o, 'deferredTaxClassification', 'noncurrent');
-
-	}//end asc740DtaDtlNoncurrent()
 
 	/**
 	 * 19.11: short-term employee benefits are recognised undiscounted.
@@ -661,7 +634,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs95511Sicr30dpdRebuttable(array $o): bool {
-		return self::sicrStaging($o);
+		return IfrsInstrumentLeaseConditions::sicrStaging($o);
 
 	}//end ifrs95511Sicr30dpdRebuttable()
 
@@ -674,7 +647,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs9Default90dpdRebuttable(array $o): bool {
-		return self::defaultStaging($o);
+		return IfrsInstrumentLeaseConditions::defaultStaging($o);
 
 	}//end ifrs9Default90dpdRebuttable()
 
@@ -687,21 +660,9 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs345MeasurementPeriodOneYear(array $o): bool {
-		return self::measurementPeriodWithinYear($o);
+		return IfrsInstrumentLeaseConditions::measurementPeriodWithinYear($o);
 
 	}//end ifrs345MeasurementPeriodOneYear()
-
-	/**
-	 * Rule asc805-measurement-period-one-year holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc805MeasurementPeriodOneYear(array $o): bool {
-		return self::measurementPeriodWithinYear($o);
-
-	}//end asc805MeasurementPeriodOneYear()
 
 	/**
 	 * 28 / ASC 323: significant influence is presumed at >= 20 % voting power,
@@ -712,21 +673,9 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ias28SignificantInfluence20pct(array $o): bool {
-		return self::significantInfluenceConsistent($o);
+		return IfrsInstrumentLeaseConditions::significantInfluenceConsistent($o);
 
 	}//end ias28SignificantInfluence20pct()
-
-	/**
-	 * Rule asc323-equity-method-significant-influence holds.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc323EquityMethodSignificantInfluence(array $o): bool {
-		return self::significantInfluenceConsistent($o);
-
-	}//end asc323EquityMethodSignificantInfluence()
 
 	/**
 	 * 15.63: the no-financing-component practical expedient may be used when
@@ -737,7 +686,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs1563FinancingPracticalExpedient(array $o): bool {
-		return self::expedientWithinDays($o, 'financingExpedientApplied', 'transferToPaymentDays', 366);
+		return IfrsInstrumentLeaseConditions::expedientWithinDays($o, 'financingExpedientApplied', 'transferToPaymentDays', 366);
 
 	}//end ifrs1563FinancingPracticalExpedient()
 
@@ -750,7 +699,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs1594CostObtainingPracticalExpedient(array $o): bool {
-		return self::expedientWithinMonths($o, 'costObtainingExpedientApplied', 'costAmortisationMonths', 12);
+		return IfrsInstrumentLeaseConditions::expedientWithinMonths($o, 'costObtainingExpedientApplied', 'costAmortisationMonths', 12);
 
 	}//end ifrs1594CostObtainingPracticalExpedient()
 
@@ -763,7 +712,7 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs1622RecogniseRouAndLiability(array $o): bool {
-		return self::rouAndLiabilityRecognised($o);
+		return IfrsInstrumentLeaseConditions::rouAndLiabilityRecognised($o);
 
 	}//end ifrs1622RecogniseRouAndLiability()
 
@@ -776,61 +725,9 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	 * @return bool
 	 */
 	private static function ifrs1637LiabilityConstantRateInterest(array $o): bool {
-		return self::leaseInterestConstantRate($o);
+		return IfrsInstrumentLeaseConditions::leaseInterestConstantRate($o);
 
 	}//end ifrs1637LiabilityConstantRateInterest()
-
-	/**
-	 * ASC 842: short-term-lease exemption (term <= 12 months, no reasonably
-	 * certain purchase option) — internally consistent election.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc842ShortTermExemption(array $o): bool {
-		return self::shortTermLeaseConsistent($o);
-
-	}//end asc842ShortTermExemption()
-
-	/**
-	 * ASC 210: a classified balance sheet separates current from non-current
-	 * assets and liabilities.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc210ClassifiedBalanceSheet(array $o): bool {
-		return self::classifiedBalanceSheet($o);
-
-	}//end asc210ClassifiedBalanceSheet()
-
-	/**
-	 * ASC 220: comprehensive income = net income + OCI, presented in a single
-	 * or two-statement format.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc220ComprehensiveIncome(array $o): bool {
-		return self::comprehensiveIncomeConsistent($o);
-
-	}//end asc220ComprehensiveIncome()
-
-	/**
-	 * ASC 848: relief applies only to contracts modified on or before the
-	 * 31 December 2024 sunset date.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc848SunsetDate2024(array $o): bool {
-		return self::asc848BeforeSunset($o);
-
-	}//end asc848SunsetDate2024()
 
 	/**
 	 * Backfill the IFRS/US-GAAP structural fields onto the EXISTING FinancialStatement
@@ -860,496 +757,4 @@ final class IfrsUsGaapChecks implements CheckProvider, SeedsObjects {
 	}//end seedObjects()
 
 	// ===================== private helpers =====================
-
-	/**
-	 * The string value under $key equals $value (case-insensitive, trimmed).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 * @param string $value The expected value.
-	 *
-	 * @return bool
-	 */
-	private static function equalsField(array $o, string $key, string $value): bool {
-		return CheckFields::present($o, $key) === true
-			&& strcasecmp(trim((string)$o[$key]), $value) === 0;
-
-	}//end equalsField()
-
-	/**
-	 * The value under $key is one of $allowed (case-insensitive).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 * @param array<int, string> $allowed Allowed values.
-	 *
-	 * @return bool
-	 */
-	private static function inEnum(array $o, string $key, array $allowed): bool {
-		if (CheckFields::present($o, $key) === false) {
-			return false;
-		}
-
-		$val = strtolower(trim((string)$o[$key]));
-		foreach ($allowed as $a) {
-			if (strtolower($a) === $val) {
-				return true;
-			}
-		}
-
-		return false;
-	}//end inEnum()
-
-	/**
-	 * A present, numeric value lives under $key.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function numericPresent(array $o, string $key): bool {
-		return array_key_exists($key, $o) === true && is_numeric($o[$key]) === true;
-	}//end numericPresent()
-
-	/**
-	 * The list under $key contains every required code (case-insensitive).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $key The list field name.
-	 * @param array<int, string> $required The codes that must all be present.
-	 *
-	 * @return bool
-	 */
-	private static function componentsContainAll(array $o, string $key, array $required): bool {
-		$list = ($o[$key] ?? null);
-		if (is_array($list) === false || $list === []) {
-			return false;
-		}
-
-		$have = [];
-		foreach ($list as $c) {
-			$have[strtolower(trim((string)$c))] = true;
-		}
-
-		foreach ($required as $code) {
-			if (array_key_exists(strtolower($code), $have) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end componentsContainAll()
-
-	/**
-	 * The reporting period spans about a financial year (>= 350 days end-to-start),
-	 * supporting the at-least-annual frequency requirement.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function periodSpansAnnual(array $o): bool {
-		$start = CheckFields::date($o, 'reportingPeriodStart');
-		$end = CheckFields::date($o, 'reportingPeriodEnd');
-		if ($start === null || $end === null || $end <= $start) {
-			return false;
-		}
-
-		$days = (int)(($end->getTimestamp() - $start->getTimestamp()) / 86400);
-		return $days >= 350;
-	}//end periodSpansAnnual()
-
-	/**
-	 * The cash-flow statement carries numeric operating, investing and financing
-	 * activity totals (IAS 7.10 / ASC 230).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function cashFlowThreeCategories(array $o): bool {
-		$cf = ($o['cashFlowStatement'] ?? null);
-		if (is_array($cf) === false) {
-			return false;
-		}
-
-		foreach (['operating', 'investing', 'financing'] as $key) {
-			if (array_key_exists($key, $cf) === false || is_numeric($cf[$key]) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end cashFlowThreeCategories()
-
-	/**
-	 * The foreign-currency initial measurement is internally consistent: the recorded
-	 * amount equals the foreign amount times the spot rate (IAS 21.21), at cent
-	 * precision.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function fxInitialSpotConsistent(array $o): bool {
-		$fx = ($o['fxInitialMeasurement'] ?? null);
-		if (is_array($fx) === false) {
-			return false;
-		}
-
-		foreach (['foreignAmount', 'spotRate', 'recordedAmount'] as $key) {
-			if (is_numeric($fx[$key] ?? null) === false) {
-				return false;
-			}
-		}
-
-		$expected = ((float)$fx['foreignAmount'] * (float)$fx['spotRate']);
-		return abs(round($expected, 2) - round((float)$fx['recordedAmount'], 2)) < 0.01;
-	}//end fxInitialSpotConsistent()
-
-	/**
-	 * The rate-type field for a foreign-currency item class equals the required rate
-	 * (monetary -> closing; non-monetary historical-cost -> historical), per IAS 21.23.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $itemKind Item kind (`monetary` | `nonMonetaryHistorical`).
-	 * @param string $rate Required rate type (`closing` | `historical`).
-	 *
-	 * @return bool
-	 */
-	private static function fxItemRate(array $o, string $itemKind, string $rate): bool {
-		$field = ($itemKind === 'monetary') ? 'monetaryItemRateType' : 'nonMonetaryHistoricalRateType';
-		return self::equalsField($o, $field, $rate);
-	}//end fxItemRate()
-
-	/**
-	 * The current-tax position is classified consistently with its sign: an unpaid
-	 * current tax (> 0) is a liability; an overpayment (< 0) is an asset (IAS 12.12).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function currentTaxClassified(array $o): bool {
-		$pos = ($o['currentTaxPosition'] ?? null);
-		if (is_array($pos) === false
-			|| is_numeric($pos['unpaidCurrentTax'] ?? null) === false
-			|| trim((string)($pos['classification'] ?? '')) === ''
-		) {
-			return false;
-		}
-
-		$amount = (float)$pos['unpaidCurrentTax'];
-		$class = strtolower(trim((string)$pos['classification']));
-		if ($amount > 0.0) {
-			return $class === 'liability';
-		}
-
-		if ($amount < 0.0) {
-			return $class === 'asset';
-		}
-
-		return $class === 'liability' || $class === 'asset';
-	}//end currentTaxClassified()
-
-	/**
-	 * Credit-risk staging is consistent with the 30-DPD SICR presumption: an asset
-	 * more than 30 days past due (and not rebutted) is in stage 2 or worse (IFRS 9
-	 * 5.5.11). Requires the exposure structure.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function sicrStaging(array $o): bool {
-		$exp = ($o['creditRiskExposure'] ?? null);
-		if (is_array($exp) === false
-			|| is_numeric($exp['daysPastDue'] ?? null) === false
-			|| is_numeric($exp['sicrStage'] ?? null) === false
-		) {
-			return false;
-		}
-
-		$dpd = (float)$exp['daysPastDue'];
-		$rebutted = in_array(($exp['sicrRebutted'] ?? null), [true, 1, '1', 'true'], true);
-		if ($dpd > 30.0 && $rebutted === false) {
-			return (int)$exp['sicrStage'] >= 2;
-		}
-
-		return true;
-	}//end sicrStaging()
-
-	/**
-	 * Default flagging is consistent with the 90-DPD presumption: an asset 90+ days
-	 * past due (and not rebutted) is flagged in default (IFRS 9 B5.5.37). Requires the
-	 * exposure structure.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function defaultStaging(array $o): bool {
-		$exp = ($o['creditRiskExposure'] ?? null);
-		if (is_array($exp) === false
-			|| is_numeric($exp['daysPastDue'] ?? null) === false
-			|| self::isBoolValue($exp, 'inDefault') === false
-		) {
-			return false;
-		}
-
-		$dpd = (float)$exp['daysPastDue'];
-		$rebutted = in_array(($exp['defaultRebutted'] ?? null), [true, 1, '1', 'true'], true);
-		if ($dpd >= 90.0 && $rebutted === false) {
-			return in_array(($exp['inDefault'] ?? null), [true, 1, '1', 'true'], true);
-		}
-
-		return true;
-	}//end defaultStaging()
-
-	/**
-	 * The measurement period ends within one year of the acquisition date (IFRS 3.45 /
-	 * ASC 805). Requires both dates.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function measurementPeriodWithinYear(array $o): bool {
-		$acq = CheckFields::date($o, 'acquisitionDate');
-		$end = CheckFields::date($o, 'measurementPeriodEnd');
-		if ($acq === null || $end === null) {
-			return false;
-		}
-
-		$deadline = (clone $acq)->modify('+1 year');
-		return $end >= $acq && $end <= $deadline;
-	}//end measurementPeriodWithinYear()
-
-	/**
-	 * Significant-influence accounting is internally consistent: a holding of 20 % or
-	 * more voting power applies the equity method; below 20 % it does not (IAS 28 /
-	 * ASC 323). Requires the voting-power metric and the flag.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function significantInfluenceConsistent(array $o): bool {
-		if (self::numericPresent($o, 'investeeVotingPowerPct') === false
-			|| CheckFields::isBool($o, 'equityMethodApplied') === false
-		) {
-			return false;
-		}
-
-		$pct = CheckFields::numericVal($o, 'investeeVotingPowerPct');
-		$applied = CheckFields::isTrue($o, 'equityMethodApplied');
-		if ($pct >= 20.0) {
-			return $applied === true;
-		}
-
-		return $applied === false;
-	}//end significantInfluenceConsistent()
-
-	/**
-	 * A one-year practical expedient is only applied when the relevant day count is at
-	 * most $maxDays (IFRS 15.63). Vacuously true when the expedient is not applied.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $appliedKey The boolean expedient-applied flag.
-	 * @param string $daysKey The day-count field.
-	 * @param int $maxDays The inclusive upper bound in days.
-	 *
-	 * @return bool
-	 */
-	private static function expedientWithinDays(array $o, string $appliedKey, string $daysKey, int $maxDays): bool {
-		if (CheckFields::isTrue($o, $appliedKey) === false) {
-			return CheckFields::isBool($o, $appliedKey);
-		}
-
-		return self::numericPresent($o, $daysKey) && CheckFields::numericVal($o, $daysKey) <= (float)$maxDays;
-	}//end expedientWithinDays()
-
-	/**
-	 * A one-year practical expedient is only applied when the amortisation period is at
-	 * most $maxMonths months (IFRS 15.94). Vacuously true when not applied.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 * @param string $appliedKey The boolean expedient-applied flag.
-	 * @param string $monthsKey The months field.
-	 * @param int $maxMonths The inclusive upper bound in months.
-	 *
-	 * @return bool
-	 */
-	private static function expedientWithinMonths(array $o, string $appliedKey, string $monthsKey, int $maxMonths): bool {
-		if (CheckFields::isTrue($o, $appliedKey) === false) {
-			return CheckFields::isBool($o, $appliedKey);
-		}
-
-		return self::numericPresent($o, $monthsKey) && CheckFields::numericVal($o, $monthsKey) <= (float)$maxMonths;
-	}//end expedientWithinMonths()
-
-	/**
-	 * A right-of-use asset and a lease liability are both recognised (and equal at
-	 * commencement) per IFRS 16.22. Requires the lease structure.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function rouAndLiabilityRecognised(array $o): bool {
-		$lease = ($o['leaseRecognition'] ?? null);
-		if (is_array($lease) === false
-			|| is_numeric($lease['rouAsset'] ?? null) === false
-			|| is_numeric($lease['leaseLiability'] ?? null) === false
-		) {
-			return false;
-		}
-
-		return (float)$lease['rouAsset'] > 0.0
-			&& abs((float)$lease['rouAsset'] - (float)$lease['leaseLiability']) < 0.01;
-
-	}//end rouAndLiabilityRecognised()
-
-	/**
-	 * The first-period lease interest equals the opening liability times the discount
-	 * rate, evidencing a constant periodic rate (IFRS 16.37), at cent precision.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function leaseInterestConstantRate(array $o): bool {
-		$lease = ($o['leaseRecognition'] ?? null);
-		if (is_array($lease) === false) {
-			return false;
-		}
-
-		foreach (['openingLiability', 'discountRate', 'firstPeriodInterest'] as $key) {
-			if (is_numeric($lease[$key] ?? null) === false) {
-				return false;
-			}
-		}
-
-		$expected = ((float)$lease['openingLiability'] * (float)$lease['discountRate']);
-		return abs(round($expected, 2) - round((float)$lease['firstPeriodInterest'], 2)) < 0.01;
-	}//end leaseInterestConstantRate()
-
-	/**
-	 * A short-term-lease exemption election is internally consistent: it is only
-	 * elected when the term is at most 12 months and no purchase option is reasonably
-	 * certain (ASC 842). Requires the short-term-lease structure.
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function shortTermLeaseConsistent(array $o): bool {
-		$stl = ($o['shortTermLease'] ?? null);
-		if (is_array($stl) === false
-			|| is_numeric($stl['termMonths'] ?? null) === false
-			|| self::isBoolValue($stl, 'purchaseOptionLikely') === false
-			|| self::isBoolValue($stl, 'exemptionElected') === false
-		) {
-			return false;
-		}
-
-		$elected = in_array(($stl['exemptionElected'] ?? null), [true, 1, '1', 'true'], true);
-		if ($elected === true) {
-			return (float)$stl['termMonths'] <= 12.0
-				&& in_array(($stl['purchaseOptionLikely'] ?? null), [false, 0, '0', 'false'], true);
-		}
-
-		return true;
-	}//end shortTermLeaseConsistent()
-
-	/**
-	 * The classified balance sheet separates current from non-current assets and
-	 * liabilities, all numeric (ASC 210).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function classifiedBalanceSheet(array $o): bool {
-		$cbs = ($o['classifiedBalanceSheet'] ?? null);
-		if (is_array($cbs) === false) {
-			return false;
-		}
-
-		foreach (['currentAssets', 'noncurrentAssets', 'currentLiabilities', 'noncurrentLiabilities'] as $key) {
-			if (is_numeric($cbs[$key] ?? null) === false) {
-				return false;
-			}
-		}
-
-		return true;
-	}//end classifiedBalanceSheet()
-
-	/**
-	 * Comprehensive income is internally consistent: net income plus OCI equals total
-	 * comprehensive income (at cent precision) and the presentation format is single or
-	 * two-statement (ASC 220).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function comprehensiveIncomeConsistent(array $o): bool {
-		$ci = ($o['comprehensiveIncome'] ?? null);
-		if (is_array($ci) === false) {
-			return false;
-		}
-
-		foreach (['netIncome', 'otherComprehensiveIncome', 'totalComprehensiveIncome'] as $key) {
-			if (is_numeric($ci[$key] ?? null) === false) {
-				return false;
-			}
-		}
-
-		$sum = ((float)$ci['netIncome'] + (float)$ci['otherComprehensiveIncome']);
-		if (abs(round($sum, 2) - round((float)$ci['totalComprehensiveIncome'], 2)) >= 0.01) {
-			return false;
-		}
-
-		$format = strtolower(trim((string)($ci['presentationFormat'] ?? '')));
-		return in_array($format, ['single', 'two-statement', 'two_statement', 'twostatement'], true);
-	}//end comprehensiveIncomeConsistent()
-
-	/**
-	 * The ASC 848 relief is only relied upon for a modification dated on or before the
-	 * 31 December 2024 sunset date. Vacuously true when no ASC 848 modification date is
-	 * modelled (the relief is not invoked).
-	 *
-	 * @param array<string, mixed> $o The object.
-	 *
-	 * @return bool
-	 */
-	private static function asc848BeforeSunset(array $o): bool {
-		if (CheckFields::present($o, 'asc848ModificationDate') === false) {
-			return true;
-		}
-
-		$date = CheckFields::date($o, 'asc848ModificationDate');
-		if ($date === null) {
-			return false;
-		}
-
-		$sunset = new DateTimeImmutable('2024-12-31');
-		return $date <= $sunset;
-	}//end asc848BeforeSunset()
-
-	/**
-	 * A nested map field under $key holds a boolean (or boolean-like) value.
-	 *
-	 * @param array<string, mixed> $map The nested map.
-	 * @param string $key The field name.
-	 *
-	 * @return bool
-	 */
-	private static function isBoolValue(array $map, string $key): bool {
-		return array_key_exists($key, $map) === true
-			&& (is_bool($map[$key]) === true || in_array($map[$key], [0, 1, '0', '1', 'true', 'false'], true) === true);
-
-	}//end isBoolValue()
 }//end class

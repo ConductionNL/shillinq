@@ -35,6 +35,7 @@ use OCA\OpenRegister\Contract\ObjectFindOptions as PublishedObjectFindOptions;
  * @uses   \OCA\Shillinq\Service\SettingsService
  * @uses \OCA\Shillinq\Support\RegisterSlug
  * @uses   \OCA\Shillinq\Support\Cents
+ * @uses \OCA\Shillinq\Service\Dunning\DunningRecords
  */
 #[\PHPUnit\Framework\Attributes\UsesClass(\OCA\Shillinq\Service\Dunning\DunningRecords::class)]
 final class Rw124OpenPlanProbeTest extends TestCase {
