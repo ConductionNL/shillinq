@@ -333,6 +333,8 @@ MUST NOT carry a line twice.
 - WHEN the controller runs it again for 2026
 - THEN the preview shows no open lines and nothing is written
 
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testOpenCommitmentsCarryOverOnce (phpunit)
+
 ### Requirement: The spending mandate is namespaced (REQ-VPA-035)
 
 The mandate schema slug SHALL be `SpendingMandate` and SHALL NOT be `Mandate`
