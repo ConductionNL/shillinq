@@ -366,6 +366,7 @@ resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 - AND a RateRecord records tier user and the schedule of Alice's rate
 
 #### Scenario: The role rate applies when the person has no personal rate
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testTheRoleRateApplies (phpunit)
 
 - GIVEN Bram is assigned to the same project with billing role senior and has no user-tier schedule
 - WHEN Bram's 4.5 hours are resolved

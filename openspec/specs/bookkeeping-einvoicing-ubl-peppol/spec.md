@@ -140,6 +140,7 @@ resolvable via the openconnector lookup contract
   outbound event is emitted
 
 #### Scenario: Unknown Peppol participant falls back to PDF + email
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceServiceTest.php::testUnknownParticipantFallsBackWithoutEmitting (phpunit)
 
 - GIVEN a debtor whose Peppol participant lookup returns `{exists: false}`
 - WHEN the operator triggers Send e-invoice

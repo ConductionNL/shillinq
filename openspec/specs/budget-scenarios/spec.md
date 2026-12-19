@@ -144,6 +144,7 @@ evaluated by constructing an in-memory, hypothetical copy of the targeted
 @e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
 
 #### Scenario: A scenario with zero modifiers evaluates to exactly the base
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testZeroModifiersEqualsBase (phpunit)
 
 - **GIVEN** a `BudgetScenario` with no `BudgetScenarioModifier` rows
 - **WHEN** it is evaluated
