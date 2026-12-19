@@ -62,6 +62,7 @@ final class GuardRegistrar {
 		$this->bindRateScheduleOverlapGuard(context: $context);
 		$this->bindOssPaymentReconciliation(context: $context);
 		$this->bindOssRegistrationGuard(context: $context);
+		$this->bindOssReturnGuard(context: $context);
 		$this->bindIntercompanyEliminationGuard(context: $context);
 		$this->bindBudgetScenarioModifierGuard(context: $context);
 		$this->bindXbrlInstanceValidationGuard(context: $context);
@@ -366,6 +367,31 @@ final class GuardRegistrar {
 			);
 		}
 	}//end bindOssRegistrationGuard()
+
+	/**
+	 * Bind the `OCA\Shillinq\Service\OssReturnFormatter::canFinalize` lifecycle guard tag.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindOssReturnGuard(IRegistrationContext $context): void {
+		// The OssReturn.submit transition names this exact literal tag; unregistered,
+		// submitting a return answered HTTP 500. OssReturnGuard is the single-array adapter.
+		$context->registerService(
+			'OCA\\Shillinq\\Service\\OssReturnFormatter::canFinalize',
+			static function ($c): RegisterRequiresGuardAdapter {
+				return new RegisterRequiresGuardAdapter(
+					guard: $c->get(OssReturnGuard::class),
+					method: 'canFinalize',
+					denyMessage: 'oss.registration.invalid: an OSS return can only be submitted with a valid, active OSS registration.',
+					logger: $c->get(LoggerInterface::class),
+				);
+			}
+		);
+	}//end bindOssReturnGuard()
 
 	/**
 	 * Bind the `OCA\Shillinq\Guard\IntercompanyEliminationGuard::requireReconciledPair` lifecycle guard tag.
