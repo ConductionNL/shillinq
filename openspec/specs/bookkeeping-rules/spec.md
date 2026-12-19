@@ -17,6 +17,8 @@ turning rules into validations and specs.
 - **WHEN** business logic calls `RuleCatalogue::version()` and `RuleCatalogue::count()`
 - **THEN** it returns a version stamp and the merged rule total across all domain files
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testTheCountIsTheMergedTotalOfEveryDomainFile, ::testVersionedAndSubstantive (phpunit)
+
 ### Requirement: REQ-BKR-002 — Rule contract and uniqueness
 
 Every rule SHALL carry `id`, `domain`, `jurisdiction`, `framework`, `source`,

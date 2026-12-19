@@ -265,6 +265,8 @@ The payment leaf SHALL offer `listAsApp(appId, register, schema, objectId)` for 
 - **WHEN** dossiq calls `listAsApp('dossiq', 'dossiq', 'Zaak', 'zaak-7')` with no user
 - **THEN** the answer lists that request with its state, and no request of another case
 
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAGrantedAppListsTheRequestsOnItsObjectAsTheSystem (phpunit)
+
 #### Scenario: An app without the grant reads nothing
 
 - **GIVEN** larpinq is not granted `payment.request`

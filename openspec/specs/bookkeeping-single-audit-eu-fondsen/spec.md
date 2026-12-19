@@ -156,6 +156,8 @@ beneficiary type or a fund without thresholds the flag alone decides.
 - WHEN it is submitted
 - THEN the submit is refused until an `aanbestedingsdossier` document is linked
 
+@e2e exclude covered by tests/Unit/Lifecycle/EuExpenditureGuardTest.php::testThresholdMakesExpenditureProcurementBound (phpunit)
+
 ### Requirement: Auditors read EU records through a read-only audit portal (REQ-EUF-006)
 
 The Audit portal page (`/eu-fondsen/audit-portaal`, under the EU funds menu) SHALL list
