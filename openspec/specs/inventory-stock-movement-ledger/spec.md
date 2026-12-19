@@ -119,6 +119,8 @@ The system SHALL satisfy this requirement: Stock move lifecycle SHALL be `draft 
   quantity=50, referencing the original in `notes`, with `movementReason="cancellation"`. Original SM-001 remains
   in `posted` state, linked to SM-001-CANCEL in `relations` (per OR built-in field).
 
+@e2e exclude covered by tests/Unit/Lifecycle/StockMoveOffsetCreatorTest.php::testTheOffsetMirrorsTheOriginal (phpunit)
+
 ### REQ-SM-004: Reserved quantity prevents over-allocation; draft move reserves from source
 
 The system SHALL satisfy this requirement: Reserved quantity prevents over-allocation; draft move reserves from source.

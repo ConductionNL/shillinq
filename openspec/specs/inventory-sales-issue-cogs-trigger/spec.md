@@ -139,6 +139,8 @@ warning.
 - **WHEN** the operator attempts to confirm the `Delivery`
 - **THEN** the `confirm` transition MUST be denied.
 
+@e2e exclude covered by tests/Unit/Lifecycle/QuoteOrderInvoiceGuardStockTest.php::testConfirmDeniedWhenStockInsufficientAndNegativeNotAllowed (phpunit)
+
 #### Scenario: Confirmation proceeds when negative stock is explicitly allowed
 
 - **GIVEN** an `InventoryGLConfig` with `allowNegativeStockOnDispatch: true`
