@@ -116,6 +116,8 @@ unmapped or unconfirmed row the batch uses MUST block the `mapping` →
 - WHEN it is validated
 - THEN the batch reports the unmapped account and does not reach validated
 
+@e2e exclude covered by tests/Unit/Service/Import/ImportPipelineServiceTest.php::testUnmappedAccountBlocksValidation (phpunit)
+
 ### Requirement: REQ-AIM-005 — Posting SHALL create exactly one balanced opening journal per batch through the existing journal-entry surface
 
 Posting MUST write the batch's opening balance as one `JournalEntry`,
@@ -129,6 +131,8 @@ is in scope but the auditfile has none, posting MUST warn
 - GIVEN a dry-run-complete batch with an opening balance
 - WHEN it is posted
 - THEN exactly one posted opening `JournalEntry` exists and the batch references it
+
+@e2e exclude covered by tests/Unit/Service/Import/ImportBatchStepsTest.php::testPostingPostsTheOpeningEntryAndWritesTheCustomer (phpunit)
 
 ### Requirement: REQ-AIM-010 — Import progress SHALL be notified via the x-openregister-notifications dialect, the wizard SHALL ship as ADR-037 manifest pages, and all strings SHALL use ENGLISH source keys
 
