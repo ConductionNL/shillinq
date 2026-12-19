@@ -106,6 +106,8 @@ A result is `withinTolerance` when `abs(differenceCents) <= toleranceCents`.
 - **THEN** `differenceCents` MUST be `0` and the result MUST be
   `withinTolerance`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingCalculatorTest.php::testDifferenceCentsSignFlipRelationship (phpunit)
+
 ### Requirement: REQ-AANS-004: `compute()` SHALL persist an `AansluitingResult` and auto-resolve within-tolerance differences
 
 The system SHALL satisfy this requirement: `compute()` SHALL persist an
