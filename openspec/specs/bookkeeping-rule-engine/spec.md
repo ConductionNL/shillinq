@@ -16,6 +16,8 @@ with a registered executable check SHALL be evaluated.
 - **WHEN** `RuleEngine::evaluate("ARInvoice", invoice)` runs on an invoice missing its number and whose total-with-VAT ≠ net + VAT
 - **THEN** it returns violations including `en16931-br-02` and `en16931-br-co-15`, whereas a complete, arithmetically-consistent invoice returns no violations
 
+@e2e exclude covered by tests/Unit/Standards/RuleEngineTest.php::testBadInvoiceYieldsMandatoryViolations, ::testCompliantInvoiceHasNoViolations (phpunit)
+
 ### Requirement: REQ-RE-002 — Applicability scoped by jurisdiction
 
 The engine SHALL only evaluate a rule when it applies to the context jurisdiction:

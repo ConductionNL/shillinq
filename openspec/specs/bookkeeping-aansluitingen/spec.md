@@ -224,6 +224,8 @@ timestamp) via `x-openregister-audit-trail`.
 - **THEN** the call MUST throw; `AansluitingResolutionGuard::canResolve()`
   MUST return false for a non-`explained` status.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testResolveRejectsNonExplainedResult and tests/Unit/Lifecycle/AansluitingResolutionGuardTest.php::testDeniesResolveWhenNotExplained (phpunit)
+
 #### Scenario: Reopen clears the resolution stamp
 
 - **GIVEN** a `resolved` `AansluitingResult`
