@@ -85,6 +85,7 @@ new PurchaseOrder's id back onto the Requisition as
 Requisition's id as `requisitionId` (link intact both ways).
 
 #### Scenario: An unapproved requisition cannot convert
+@e2e exclude covered by tests/Unit/Service/RequisitionConversionServiceTest.php::testUnapprovedRequisitionCannotConvert (phpunit)
 - **GIVEN** a Requisition with `statusCode` in `draft`, `submitted`, `rejected`, or `converted`
 - **WHEN** `convertToPurchaseOrder()` runs
 - **THEN** it throws "Requisition must be approved before it can be converted to a purchase order"

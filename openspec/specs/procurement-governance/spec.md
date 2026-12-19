@@ -61,6 +61,7 @@ absent or expired, `PurchaseOrderService::createPurchaseOrder()` MUST throw and
 persist no PurchaseOrder. When the policy is disabled the gate MUST be inert.
 
 #### Scenario: First PO to an unqualified supplier is blocked
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderGovernanceGuardTest.php::testFirstPoToUnqualifiedSupplierIsBlocked (phpunit)
 - **GIVEN** `require_supplier_qualification_for_po` enabled and a supplier with a `draft` qualification whose ISO certificate is expired
 - **WHEN** `createPurchaseOrder()` is called for that supplier
 - **THEN** a RuntimeException is thrown and no PurchaseOrder is persisted

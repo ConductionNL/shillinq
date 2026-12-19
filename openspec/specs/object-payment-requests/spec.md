@@ -23,6 +23,7 @@ when `subjectKind = object`; `invoiceReference` SHALL be required when
 - THEN OpenRegister accepts it and the existing invoice calculation does not run
 
 #### Scenario: A second pending request of the same type is refused
+@e2e exclude covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testSecondPendingRequestOfTheSameTypeIsRefused (phpunit)
 
 - GIVEN a `pending` `leges` request on a case
 - WHEN a second `leges` request is created on that case

@@ -419,6 +419,7 @@ When no hours source is connected the card MUST say so instead of showing zero.
 - THEN the card lists four rows and totals 12.5 rated unbilled hours worth EUR 1,510 and 1 hour without a rate
 
 #### Scenario: Billed hours show their invoice
+@e2e exclude covered by tests/Unit/Service/Billing/ProjectBillableHoursTest.php::testBilledHoursShowTheirInvoice (phpunit)
 
 - GIVEN Alice's hours sit on posted invoice 2026-T-0031
 - WHEN the project manager opens the card
