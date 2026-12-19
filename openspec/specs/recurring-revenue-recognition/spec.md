@@ -212,6 +212,8 @@ This requirement is realized by the chained `order-revenue-recognition-engine` c
   (3 months overlap)
 - **THEN** the recognized recurring revenue contribution of this line MUST be 3000 (1000 × 3)
 
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testAnnualAndQuarterlyLinesBothNormaliseToOneThousandPerMonth (phpunit)
+
 #### Scenario: One-off implementation fee is excluded from recurring revenue
 
 - **GIVEN** an order with one `RECURRING MAANDELIJKS` line (`amount` = 1500) and one `ONE_OFF
@@ -220,11 +222,15 @@ This requirement is realized by the chained `order-revenue-recognition-engine` c
 - **THEN** the recurring figure MUST be 1500 (the monthly line only); the 5000 implementation
   fee MUST appear only in the separate one-off figure, recognized in January
 
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testOneOffPointInTimeInAndOutOfPeriod (phpunit)
+
 #### Scenario: A line whose term does not overlap the period contributes zero
 
 - **GIVEN** a `RECURRING MAANDELIJKS` line with term `[2026-06-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** this line's contribution MUST be 0 (no term/period overlap)
+
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testNonOverlappingTermContributesZero (phpunit)
 
 ### Requirement: The recognition computation SHALL be an ADR-031 exception, isolated behind a service in the chained code change
 
@@ -288,12 +294,16 @@ to the caller.
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** this line's contribution MUST be 3000 (monthlyRate 1000 × 3 whole months)
 
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testAnnualAndQuarterlyLinesBothNormaliseToOneThousandPerMonth (phpunit)
+
 #### Scenario: Mid-month start still counts the whole month (whole-month rounding)
 
 - **GIVEN** a `RECURRING MAANDELIJKS` line with monthlyRate 1000 and term `[2026-01-15, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** the contribution MUST be 3000 (January, February, March all count in full — the mid-month
   start does NOT reduce the month count, per the whole-month decision)
+
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testMidMonthStartCountsWholeMonth (phpunit)
 
 #### Scenario: Frequency normalization to a monthly rate
 
@@ -302,17 +312,23 @@ to the caller.
 - **WHEN** their monthly rates are computed
 - **THEN** each MUST normalize to monthlyRate 1000 (3000 × 1/3, 12000 × 1/12)
 
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testAnnualAndQuarterlyLinesBothNormaliseToOneThousandPerMonth (phpunit)
+
 #### Scenario: A line whose term does not overlap the period contributes zero (revenueRecognitionService SHALL compute recognized recurring revenue for a runtime)
 
 - **GIVEN** a `RECURRING MAANDELIJKS` line with term `[2026-06-01, 2026-12-31]`
 - **WHEN** recognized recurring revenue is computed for `[2026-01-01, 2026-03-31]`
 - **THEN** this line's contribution MUST be 0 (no term/period overlap)
 
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testNonOverlappingTermContributesZero (phpunit)
+
 #### Scenario: No lines yields zero, not an error
 
 - **GIVEN** a `SalesOrder` for the administration with no `SalesOrderLine`s (or no orders at all)
 - **WHEN** recognized recurring revenue is computed for any period
 - **THEN** the recognized recurring figure MUST be 0 and no exception is thrown
+
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testEmptyYieldsZero (phpunit)
 
 ### Requirement: One-off lines SHALL be recognized separately and excluded from the recurring figure
 
@@ -332,11 +348,15 @@ returned as a distinct value but SHALL be reported separately from recurring rev
 - **THEN** the recurring figure MUST be 1500 (the monthly line only) AND the one-off figure MUST be
   5000, reported separately — the 5000 MUST NOT be added to the recurring figure
 
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testOneOffPointInTimeInAndOutOfPeriod (phpunit)
+
 #### Scenario: One-off point-in-time fee outside the period contributes zero
 
 - **GIVEN** a `ONE_OFF POINT_IN_TIME` line with `amount` 5000 and `recognitionDate` 2026-01-15
 - **WHEN** recognition is computed for `[2026-02-01, 2026-02-28]`
 - **THEN** the one-off figure for that period MUST be 0 and the recurring figure MUST be unaffected
+
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testOneOffPointInTimeInAndOutOfPeriod (phpunit)
 
 ### Requirement: An ARR secondary view SHALL be derived alongside the recognized figure
 
@@ -349,6 +369,8 @@ secondary view and SHALL be distinct from the period `recognized` figure.
 - **GIVEN** two in-term `RECURRING` lines with monthly rates 1000 and 1500 at the period end
 - **WHEN** `arr` is derived
 - **THEN** `arr` MUST be 30000 (12 × 2500) and MUST be reported separately from `recognized`
+
+@e2e exclude covered by tests/Unit/Recognition/RevenueRecognitionServiceTest.php::testFullMonthRecurringSeedSample (phpunit)
 
 ### Requirement: The recognized figure SHALL be exposed via an authenticated, RBAC-guarded read endpoint
 
