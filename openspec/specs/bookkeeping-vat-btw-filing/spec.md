@@ -468,6 +468,8 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
 - **AND** a `draft` `GLTransaction` MUST exist with balanced `GLLine`s
   summing to €1.450,00.
 
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioAboveGrensCorrectionOfOneThousandFourHundredFifty (phpunit)
+
 #### Scenario: Below-grens correction is flagged as next-return-eligible
 
 - **GIVEN** a `detected` `VatCorrection` whose recomputed delta nets to
@@ -477,6 +479,8 @@ whether and when to file, per REQ-VBTW-009's existing non-auto-decide rule.
 - **AND** the `VatCorrection` MUST still be fully compiled (deltas, GL
   posting) so the operator can choose to file anyway or fold it into the
   next return.
+
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testScenarioBelowGrensCorrectionOfThreeHundredTwenty (phpunit)
 
 #### Scenario: The audit trail preserves the original filed figures
 
