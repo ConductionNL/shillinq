@@ -49,7 +49,7 @@ async function fakeSource(
 		json(route, { activeAdministrationId: ADMINISTRATION, administrations: [] }),
 	)
 	await page.route(
-		'**/apps/openregister/api/objects/shillinq/FiscalPeriod**',
+		/\/apps\/openregister\/api\/objects\/shillinq\/FiscalPeriod/,
 		(route) => json(route, { results: [PERIOD], total: 1 }),
 	)
 	await page.route(
