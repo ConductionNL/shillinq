@@ -87,6 +87,7 @@ IFRS 16.51(e) requires disclosure of the weighted-average IBR. The system MUST c
 **Formula**: (Sum of (lease-liability-opening × ibr-percent) per lease) / (Sum of lease-liability-opening per asset-class)
 
 #### Scenario: Weighted-average IBR calculation
+@e2e exclude covered by tests/Unit/Service/LeaseDisclosureServiceTest.php::testWeightedAverageIbrAcrossTwoLeases (phpunit)
 
 - **GIVEN** two vehicle leases:
   - Lease 1: opening-liability = 30,000, IBR = 4.0%
