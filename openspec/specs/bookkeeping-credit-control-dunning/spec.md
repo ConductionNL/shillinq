@@ -515,6 +515,7 @@ template, `DunningRunService::executeStage()` SHALL record the template id
 `dunning.template.stage_N` app config override. A named template SHALL win.
 
 #### Scenario: A stage without a template gets the registry default
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testAStageWithoutATemplateGetsTheRegistryDefault (phpunit)
 
 - GIVEN a stage 2 run with no template id anywhere
 - WHEN the stage is executed

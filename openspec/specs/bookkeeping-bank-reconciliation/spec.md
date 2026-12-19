@@ -625,6 +625,7 @@ payouts on the tab.
 
 
 #### Scenario: A payout without its provider is refused
+@e2e exclude covered by tests/Unit/Service/ProviderPayoutSchemaTest.php::testAPayoutWithoutProviderOrAmountIsRefused (phpunit)
 
 - GIVEN a bookkeeper records a payout
 - WHEN the payout names no provider or no amount paid out
