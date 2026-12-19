@@ -45,6 +45,8 @@ be skipped without error.
   "issue"`, `itemId: "sku-widget-a"`, `quantity: 5`,
   `lifecycleState: "posted"`.
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryCreatesPostedIssueMoveForStockTrackedLine (phpunit)
+
 #### Scenario: Confirming a delivery with a non-stock-tracked (service) line issues nothing for that line
 
 - **GIVEN** a `Delivery` line whose `productReference` has no matching
@@ -52,6 +54,8 @@ be skipped without error.
 - **WHEN** the `Delivery` is confirmed
 - **THEN** no `StockMove` MUST be created for that line, and the
   `Delivery` confirmation MUST still succeed.
+
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliverySkipsNonStockTrackedLine (phpunit)
 
 ### Requirement: REQ-002: A sale dispatch MUST feed the existing valuation and COGS pipeline unchanged
 
