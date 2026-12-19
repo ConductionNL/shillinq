@@ -36,6 +36,13 @@ use Psr\Log\LoggerInterface;
  */
 final class SupplierQualificationServiceTest extends TestCase {
 	/**
+	 * The in-memory store behind the last built service.
+	 *
+	 * @var InMemoryObjectServiceStub|null
+	 */
+	private ?InMemoryObjectServiceStub $store = null;
+
+	/**
 	 * Build the service over an in-memory ObjectService stub.
 	 *
 	 * @param array<string,array<int,array<string,mixed>>> $data Schema => rows.
@@ -54,11 +61,13 @@ final class SupplierQualificationServiceTest extends TestCase {
 		$administrationContext->method('canAccess')->willReturn(true);
 		$administrationContext->method('currentUserId')->willReturn('procurement-1');
 
+		$this->store = new InMemoryObjectServiceStub($data);
+
 		return new SupplierQualificationService(
 			appConfig: $appConfig,
 			administrationContext: $administrationContext,
 			logger: $this->createMock(LoggerInterface::class),
-			objectService: new InMemoryObjectServiceStub($data),
+			objectService: $this->store,
 		);
 	}//end buildService()
 
@@ -82,12 +91,17 @@ final class SupplierQualificationServiceTest extends TestCase {
 			]
 		);
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('tax ID already exists');
-		$service->registerSupplier(
-			administrationId: 'adm-1',
-			payload: ['supplierId' => 'SUP-2', 'supplierName' => 'Other B.V.', 'taxId' => 'NL001234567B01', 'iban' => 'NL02RABO0123456789'],
-		);
+		try {
+			$service->registerSupplier(
+				administrationId: 'adm-1',
+				payload: ['supplierId' => 'SUP-2', 'supplierName' => 'Other B.V.', 'taxId' => 'NL001234567B01', 'iban' => 'NL02RABO0123456789'],
+			);
+			self::fail('A duplicate tax ID must be rejected.');
+		} catch (\RuntimeException $exception) {
+			self::assertStringContainsString('tax ID already exists', $exception->getMessage());
+		}
+
+		self::assertSame([], $this->store->saved, 'No second record may be persisted.');
 	}//end testDuplicateTaxIdIsRejected()
 
 	/**
