@@ -2,7 +2,7 @@
  * SPDX-FileCopyrightText: 2026 Conduction B.V.
  * SPDX-License-Identifier: EUPL-1.2
  *
- * Spec coverage: openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * Spec coverage: openspec/specs/administration-import-migration/spec.md
  * (REQ-AIM-013, task 3.2: the reconciliation screen, board shillinq/ShReconciliation).
  *
  * A fake source: the browser's calls for the administration context, the
@@ -61,7 +61,7 @@ async function fakeSource(
 
 test.describe('accounting-source reconciliation screen', () => {
 	test('a reconciled period', async ({ page }) => {
-		// @e2e accounting-source-import/administration-import-migration::a-reconciled-period
+		// @e2e administration-import-migration::a-reconciled-period
 		await fakeSource(page, {
 			periodId: PERIOD.periodId,
 			reconciled: true,
@@ -102,7 +102,7 @@ test.describe('accounting-source reconciliation screen', () => {
 	})
 
 	test('a drift is shown', async ({ page }) => {
-		// @e2e accounting-source-import/administration-import-migration::a-drift-is-shown
+		// @e2e administration-import-migration::a-drift-is-shown
 		await fakeSource(page, {
 			periodId: PERIOD.periodId,
 			reconciled: false,

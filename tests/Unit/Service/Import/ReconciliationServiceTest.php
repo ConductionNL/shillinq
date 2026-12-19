@@ -12,7 +12,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md#requirement-req-aim-013--a-reconciliation-report-shall-compare-trial-balances-per-period
+ * @spec openspec/specs/administration-import-migration/spec.md#requirement-req-aim-013--a-reconciliation-report-shall-compare-trial-balances-per-period
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

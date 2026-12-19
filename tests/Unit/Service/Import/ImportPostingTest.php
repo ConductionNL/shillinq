@@ -15,7 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md#requirement-req-aim-012--re-pulls-shall-be-idempotent-on-the-source-reference
+ * @spec openspec/specs/administration-import-migration/spec.md#requirement-req-aim-012--re-pulls-shall-be-idempotent-on-the-source-reference
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

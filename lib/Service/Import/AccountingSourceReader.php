@@ -19,7 +19,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -37,7 +37,7 @@ use Throwable;
 /**
  * Pulls an accounting source page by page into the parser's structure.
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 class AccountingSourceReader {
 
@@ -69,7 +69,7 @@ class AccountingSourceReader {
 	 * @param LoggerInterface  $logger          Records a command that could not be sent.
 	 * @param string           $commandEvent    The command class; integriq's unless a test names another.
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function __construct(
 		private readonly IEventDispatcher $eventDispatcher,
@@ -85,7 +85,7 @@ class AccountingSourceReader {
 	 *
 	 * @return array<string,mixed> company, ledgerAccounts, relations, openingBalances, journals, findings, balances, nextCursor.
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function read(array $batch): array {
 		$parsed = [
@@ -144,7 +144,7 @@ class AccountingSourceReader {
 	 *
 	 * @return array{balances:array<string,mixed>,findings:list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function readBalances(string $connection, string $periodFrom, string $periodTo): array {
 		if (class_exists($this->commandEvent) === false) {

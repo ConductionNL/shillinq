@@ -25,4 +25,4 @@
 
 - [x] 4.1 Strings in every shipped locale. Verify: the l10n checks.
   - 19 Dec 2026: the change's strings are in `en` and `nl`, shillinq's required locales (`test:l10n-parity` requires nl; the other locales are largely untranslated on main and fall back to English). `test:l10n`, `test:l10n-parity`, `check:l10n-js`, `check:backend-l10n` and `test:l10n-dutch-tokens` pass; the schema-l10n baseline is lowered by one.
-- [ ] 4.2 Archive. Verify: `openspec validate accounting-source-import --strict`.
+- [x] 4.2 Archive. Verify: `openspec validate accounting-source-import --strict`.

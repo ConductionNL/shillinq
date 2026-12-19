@@ -5,7 +5,7 @@ SPDX-License-Identifier: EUPL-1.2
 The trial balance of one period, the accounting source next to shillinq,
 during the parallel run. Board: shillinq/ShReconciliation.
 
-@spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+@spec openspec/specs/administration-import-migration/spec.md
 -->
 <template>
 	<div class="as-reconciliation" data-testid="accounting-source-reconciliation">

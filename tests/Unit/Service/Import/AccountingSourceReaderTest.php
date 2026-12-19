@@ -15,7 +15,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md#requirement-req-aim-011--an-import-batch-shall-take-its-staged-structure-from-an-integriq-accounting-source
+ * @spec openspec/specs/administration-import-migration/spec.md#requirement-req-aim-011--an-import-batch-shall-take-its-staged-structure-from-an-integriq-accounting-source
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2

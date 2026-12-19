@@ -20,7 +20,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -36,7 +36,7 @@ use OCA\Shillinq\Util\ObjectIdentifier;
 /**
  * Stamps records with their source reference and tells new, booked and changed apart.
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 class SourceRefLedger {
 
@@ -79,7 +79,7 @@ class SourceRefLedger {
 	 *
 	 * @return string|null
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function reference(array $batch, string $kind, string $id, string $given = ''): ?string {
 		if (($batch['sourceKind'] ?? 'file') !== 'accounting-source') {
@@ -110,7 +110,7 @@ class SourceRefLedger {
 	 *
 	 * @return array<string,mixed>
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function stamp(array $record, string $reference, mixed $content): array {
 		$record[self::REF]  = $reference;
@@ -133,7 +133,7 @@ class SourceRefLedger {
 	 *
 	 * @return array{status:string,id:string|null}
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function classify(ObjectServiceInterface $scoped, array $record): array {
 		$reference = (string)($record[self::REF] ?? '');

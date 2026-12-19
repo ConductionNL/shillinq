@@ -5,7 +5,7 @@
  * The reconciliation screen as it renders (server side, so no DOM is needed)
  * for a period that does and one that does not reconcile.
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 
 import { describe, expect, it, vi } from 'vitest'

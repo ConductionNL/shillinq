@@ -4,7 +4,7 @@
  *
  * Reads and summarises the reconciliation of an accounting source against the trial balance.
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 import axios from '@nextcloud/axios'
 import { generateUrl } from '@nextcloud/router'

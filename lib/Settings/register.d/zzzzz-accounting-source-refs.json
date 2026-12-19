@@ -5,7 +5,7 @@
     "change": "accounting-source-import",
     "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
     "description": "Gives CustomerMaster and JournalEntry the reference and content hash of the accounting-source record they were pulled from, so a re-pull of the same period books nothing twice and reports a record that changed at the source (REQ-AIM-012). Moves CustomerMaster to 0.9.0 (after zzzz-customer-refund-account-holder, 0.8.0) and JournalEntry to 0.5.0.",
-    "spec": "openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md"
+    "spec": "openspec/specs/administration-import-migration/spec.md"
   },
   "components": {
     "schemas": {

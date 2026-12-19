@@ -4,7 +4,7 @@
  *
  * The reconciliation screen's reads and counts.
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 
 import axios from '@nextcloud/axios'

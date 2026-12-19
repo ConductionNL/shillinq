@@ -1020,7 +1020,7 @@ class ImportPipelineService {
 	 *
 	 * @return array<string,mixed> The parser's structure.
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	private function parsedSource(array $batch, array &$findings): array {
 		if (($batch['sourceKind'] ?? 'file') === 'accounting-source') {

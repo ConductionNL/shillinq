@@ -25,7 +25,7 @@
  *
  * @link https://conduction.nl
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -40,7 +40,7 @@ use OCA\Shillinq\Kernel\Contracts\TrialBalanceServiceInterface;
 /**
  * Compares an accounting source's balances with shillinq's for one period.
  *
- * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 class ReconciliationService {
 
@@ -64,7 +64,7 @@ class ReconciliationService {
 	 *
 	 * @param TrialBalanceServiceInterface $trialBalance shillinq's trial balance.
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function __construct(
 		private readonly TrialBalanceServiceInterface $trialBalance,
@@ -80,7 +80,7 @@ class ReconciliationService {
 	 *
 	 * @return array{periodId:string,reconciled:bool,rows:list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function reconcile(string $administrationId, string $periodId, array $sourceBalances): array {
 		$own = [];
@@ -113,7 +113,7 @@ class ReconciliationService {
 	 *
 	 * @return array{reconciled:bool,rows:list<array<string,mixed>>}
 	 *
-	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function compare(array $source, array $own): array {
 		$codes = array_unique(array_merge(array_map('strval', array_keys($source)), array_map('strval', array_keys($own))));
