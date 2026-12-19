@@ -435,6 +435,7 @@ reason. Any other inbound invoice SHALL go to the supplier invoice intake.
 - THEN the Accounts Receivable page lists a draft invoice of EUR 6,540 for De Kuil marked as issued by the customer, with number SB-2026-00042
 
 #### Scenario: A self-billed invoice without an agreement is refused
+@e2e exclude covered by tests/Unit/Service/EInvoice/SelfBilledInvoiceIntakeTest.php::testWithoutAnAgreementTheInvoiceIsRefusedOnce (phpunit)
 
 - GIVEN a customer without a self-billing agreement
 - WHEN a self-billed invoice from that customer arrives

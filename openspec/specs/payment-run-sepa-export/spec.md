@@ -173,6 +173,7 @@ annotation: `schema:PaymentService`.
 - **THEN** the entry matches that payment line via the amount + creditor IBAN fallback.
 
 #### Scenario: Partial match leaves the run exported
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testPartialMatchStaysExported (phpunit)
 
 - **GIVEN** an exported `PaymentRun` with two lines
 - **WHEN** a CAMT.053 statement is imported that matches only one line
