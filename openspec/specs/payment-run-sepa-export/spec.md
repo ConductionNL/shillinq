@@ -97,6 +97,8 @@ the request).
 - **THEN** the XML and CSV files exist under `/Shillinq/PaymentRuns/adm-consultancy/`
 - **AND** each file carries system tags identifying the payment-run number and administration.
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportStepsTest.php::testArtefactsAreStoredUnderTheRunsAdministrationFolder, ::testTagsPerFile (phpunit)
+
 ### Requirement: REQ-SEPA-005: Export SHALL write back the file reference and drive the lifecycle
 
 On a successful export, the system SHALL set `PaymentRun.exportedFileRef` to
@@ -112,6 +114,8 @@ OpenRegister's lifecycle engine, not a bespoke PHP state machine.
 - **THEN** `exportedFileRef` points at the stored XML file
 - **AND** `exportedAt` is set
 - **AND** the `PaymentRun` lifecycle state becomes `exported`.
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testApprovedRunExportsAndTransitions (phpunit)
 
 #### Scenario: A refused save is not reported as exported
 

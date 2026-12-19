@@ -36,6 +36,8 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
   another `draft`/`approved`/`exported` `PaymentRun`
 - **THEN** the export is DENIED server-side and no bank file is written
 
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyBatchedInvoiceIsRejected (guard on the export transition) and tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testARefusedSaveIsReportedAndTheBankFileRemoved (phpunit)
+
 #### Scenario: An already-paid invoice is blocked at export
 @e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyPaidInvoiceIsRejected (phpunit)
 
