@@ -132,6 +132,8 @@ other than `customer`, `supplier`, `accountant`) MUST still fail closed
 - **WHEN** `getContribution()` is called with an audience that is not `customer`, `supplier`, or `accountant`
 - **THEN** it returns `null` (no manifest, no leakage)
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testGetContributionReturnsNullForNonMatchingSubjects (phpunit)
+
 ### Requirement: Customer subjects can see their own AR invoices (REQ-SPC-020)
 
 For `$subject['audience'] === 'customer'`, `getContribution()` MUST append to
@@ -317,6 +319,8 @@ column and action label MUST be Dutch, and no two pages of one audience MAY shar
 - **WHEN** they open "Mijn bijdragen"
 - **THEN** the action MUST read "Ik betaal niet", the name the reminder gives
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testOnlyTheParentManifestCarriesTheDeclineAction (phpunit)
+
 ### Requirement: A portal assertion is verified with portaliq's dedicated secret only (REQ-PVS-001)
 
 The app SHALL verify a portal assertion only with portaliq's dedicated `jwt_signing_secret`, read decrypted through `IAppConfig`. It SHALL NOT fall back to the Nextcloud instance `secret` or any other key. When portaliq's secret is empty or shorter than 16 characters, every assertion SHALL be refused.
@@ -395,6 +399,8 @@ Shillinq's portal contribution SHALL declare the audience `employer`. For a subj
 - GIVEN a subject with audience `employer`
 - WHEN its manifest is built
 - THEN it holds no quotes, orders or contracts, no voluntary notice and no decline action
+
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testTheEmployerManifestListsTheInvoicesAndThePayAction (phpunit)
 
 #### Scenario: Another company does not pay
 
