@@ -184,6 +184,8 @@ The system SHALL satisfy this requirement: Message variable substitution.
 "Hallo Jan Jansen, boeking BK001 op 21 mei om 14:30". SMS is sent with
 substituted message.
 
+@e2e exclude covered by tests/Unit/Service/Sms/SmsReminderDispatcherTest.php::testTheSpecTemplateIsRenderedAndHandedToTheProvider (phpunit)
+
 ### Requirement: REQ-SMS-010: Long variable truncation for SMS character limit
 
 The system SHALL satisfy this requirement: Long variable truncation for SMS character limit.
