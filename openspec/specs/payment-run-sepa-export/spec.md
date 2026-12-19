@@ -22,12 +22,16 @@ pattern. Schema.org annotation: `schema:PaymentService`.
 - **THEN** the system SHALL reject the request without generating a file
 - **AND** the `PaymentRun` lifecycle state SHALL remain `draft`.
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testDraftRunIsRejected (phpunit)
+
 #### Scenario: One credit-transfer transaction per payment line
 
 - **GIVEN** an approved `PaymentRun` with two `paymentLines[]`
 - **WHEN** the SEPA pain.001 export runs
 - **THEN** the generated XML contains exactly two `CdtTrfTxInf` elements
 - **AND** each carries an `EndToEndId`, an `InstdAmt` with `Ccy="EUR"`, a `Cdtr`, and a `CdtrAcct/Id/IBAN`.
+
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testCanonicalStructureAndTotals (phpunit)
 
 ### Requirement: REQ-SEPA-002: The pain.001 document SHALL declare the canonical ISO 20022 structure
 
@@ -50,11 +54,15 @@ IBAN `NL00BANK0123456789`, BIC `<BANKNL2A>`, `MsgId` `MSGID-PLACEHOLDER`).
 - **THEN** `GrpHdr/NbOfTxs` = 2 and `GrpHdr/CtrlSum` = 1497.50
 - **AND** `PmtInf/PmtMtd` = `TRF` and `PmtInf/ReqdExctnDt` = the run `executionDate`.
 
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testCanonicalStructureAndTotals (phpunit)
+
 #### Scenario: Remittance info carries the AP reference
 
 - **GIVEN** a payment line with `remittanceInfo` "ENECO-2026-04-0001"
 - **WHEN** the file is generated
 - **THEN** the corresponding `CdtTrfTxInf/RmtInf/Ustrd` carries "ENECO-2026-04-0001".
+
+@e2e exclude covered by tests/Unit/PaymentRun/SepaPain001GeneratorTest.php::testCanonicalStructureAndTotals (phpunit)
 
 ### Requirement: REQ-SEPA-003: A CSV fallback SHALL be generated alongside the XML
 
@@ -69,6 +77,8 @@ via `fputcsv` (no new dependency).
 - **WHEN** the export runs
 - **THEN** a CSV file with a header row plus two data rows is produced
 - **AND** each row's `amount` and `creditorIban` match the corresponding payment line.
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunCsvGeneratorTest.php::testHeaderAndOneRowPerLine (phpunit)
 
 ### Requirement: REQ-SEPA-004: Generated files SHALL be stored + tagged in Nextcloud Files via OR
 
