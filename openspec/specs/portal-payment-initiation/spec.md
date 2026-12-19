@@ -218,6 +218,8 @@ because its row id is a payment request, not an invoice.
 - THEN `pay` carries `rowField: invoiceId` and `rowWhen` on `lifecycleState` with issued, partially-paid and overdue, equal to the receiver's payable states
 - AND `salesInvoices` carries `noticeField: invoiceNote`, and `paymentRequests` names no row action
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testThePayActionNamesItsRowKeyAndItsPayableRows (phpunit)
+
 ### Requirement: An operator sets where the checkout returns (REQ-SPPI-010)
 
 The settings API SHALL read and write `portal_payment_redirect_url`, and the
