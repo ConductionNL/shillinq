@@ -76,6 +76,8 @@ entries directly.
   cycle-count-driven issue move), and a balanced `GLTransaction` MUST be
   posted.
 
+@e2e exclude covered by tests/Unit/Listener/StockMoveTransitionedListenerTest.php::testIssueWithAverageSnapshotPostsCogs and tests/Unit/Service/CogsPosterServiceTest.php::testBalancedTransactionWhenAccountsConfigured (phpunit)
+
 ### Requirement: REQ-003: Warehouse resolution MUST use an explicit field with a documented fallback
 
 `Delivery` MUST carry an optional `sourceLocationId` field (header level).
