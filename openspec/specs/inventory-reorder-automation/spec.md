@@ -83,6 +83,8 @@ Schema.org annotation: `schema:Thing`.
 - **WHEN** `{inventoryStockId:"stock-1", minimumLevel:10, maximumLevel:100, reorderPoint:25, reorderQuantity:50, lifecycleState:"active", administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass; `leadTimeDays` defaults to supplier.leadTimeDays; `autoPurchaseOrder` defaults to false.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testReorderRuleAcceptsAMinimalRule (phpunit)
+
 #### Scenario: Reorder point must be >= minimum level
 
 - **GIVEN** a rule with minimumLevel=10

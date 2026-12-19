@@ -160,4 +160,49 @@ class InventorySchemaScenariosTest extends TestCase
         $this->assertNotSame(expected: [], actual: $errors);
         $this->assertTrue(condition: $this->names(errors: $errors, field: 'countedQuantity'));
     }
+    /**
+     * Scenario: schema validator accepts a minimal full count.
+     *
+     * @return void
+     */
+    public function testCycleCountAcceptsAMinimalFullCount(): void
+    {
+        $count = [
+            'countId'          => 'CC-2026-05-00001',
+            'countDate'        => '2026-05-20',
+            'initiatedBy'      => 'user-1',
+            'countType'        => 'full',
+            'state'            => 'draft',
+            'administrationId' => 'adm-1',
+        ];
+
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'InventoryCycleCount', object: $count));
+
+        $schema = RegisterSchema::schema(slug: 'InventoryCycleCount');
+        $this->assertNotContains(needle: 'expectedValue', haystack: $schema['required'], message: 'the expected value is not required');
+        $this->assertNotContains(needle: 'countedValue', haystack: $schema['required'], message: 'the counted value is not required');
+    }
+
+    /**
+     * Scenario: schema validator accepts a minimal reorder rule.
+     *
+     * @return void
+     */
+    public function testReorderRuleAcceptsAMinimalRule(): void
+    {
+        $rule = [
+            'inventoryStockId' => 'stock-1',
+            'minimumLevel'     => 10,
+            'maximumLevel'     => 100,
+            'reorderPoint'     => 25,
+            'reorderQuantity'  => 50,
+            'lifecycleState'   => 'active',
+            'administrationId' => 'adm-1',
+        ];
+
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'InventoryReorderRule', object: $rule));
+
+        $properties = RegisterSchema::schema(slug: 'InventoryReorderRule')['properties'];
+        $this->assertFalse(condition: $properties['autoPurchaseOrder']['default'], message: 'autoPurchaseOrder defaults to false');
+    }
 }
