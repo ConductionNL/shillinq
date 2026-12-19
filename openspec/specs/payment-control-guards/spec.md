@@ -69,6 +69,8 @@ period-close assistant so the ageing is visible before a close is attempted.
 - **THEN** each `unmatched`/`routed-to-suspense` line belonging to that administration's statements
   is returned with its days-outstanding, sorted oldest-first, with a count, oldest age and total
 
+@e2e exclude covered by tests/Unit/Service/SuspenseAgeingServiceTest.php::testAgesScopesAndSorts (phpunit)
+
 ### Requirement: REQ-PCG-003 — A period SHALL NOT close while the suspense worklist is non-empty
 
 The period `close` transition (`closing → closed`) SHALL be blocked while the administration's

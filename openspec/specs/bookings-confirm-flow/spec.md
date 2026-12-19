@@ -172,6 +172,8 @@ Appointments in `pending_confirmation` status with confirmationDeadline in the p
 - **WHEN** the background job runs
 - **THEN** the appointment MUST remain `confirmed` (no change)
 
+@e2e exclude covered by tests/Unit/Service/AppointmentConfirmationServiceTest.php::testCancelExpiredLeavesConfirmedAppointments (phpunit)
+
 ### Requirement: REQ-BCF-006: Confirmation token resend MUST generate a new token with fresh expiration
 
 When a customer requests a new confirmation email (e.g., "resend confirmation link"), the system MUST:

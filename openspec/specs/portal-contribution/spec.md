@@ -125,6 +125,8 @@ other than `customer`, `supplier`, `accountant`) MUST still fail closed
 - **WHEN** the accountant manifest is returned
 - **THEN** its `actions` array is empty and its `notifications` array is empty
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testAccountantManifestIsReadOnlyAndAdministrationScoped (phpunit)
+
 #### Scenario: Unknown audience still fails closed
 
 - **WHEN** `getContribution()` is called with an audience that is not `customer`, `supplier`, or `accountant`
