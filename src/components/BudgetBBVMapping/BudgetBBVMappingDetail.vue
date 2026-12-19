@@ -657,21 +657,19 @@ export default {
 		 * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
 		 */
 		buildPayload() {
-			const payload = {
-				glAccountNumber: this.form.glAccountNumber,
-				programmeCode: this.form.programmeCode,
-				allocationPercentage: Number(this.form.allocationPercentage),
+			const { form } = this
+			return {
+				glAccountNumber: form.glAccountNumber,
+				programmeCode: form.programmeCode,
+				allocationPercentage: Number(form.allocationPercentage),
 				fiscalYear: this.fiscalYearOfMapping,
-				effectiveFrom: this.form.effectiveFrom,
-				status: this.form.status || 'active',
+				effectiveFrom: form.effectiveFrom,
+				status: form.status || 'active',
+				...(form.effectiveTo ? { effectiveTo: form.effectiveTo } : {}),
+				...(form.administrationId
+					? { administrationId: form.administrationId }
+					: {}),
 			}
-			if (this.form.effectiveTo) {
-				payload.effectiveTo = this.form.effectiveTo
-			}
-			if (this.form.administrationId) {
-				payload.administrationId = this.form.administrationId
-			}
-			return payload
 		},
 
 		async onSave() {
