@@ -205,6 +205,8 @@ timestamp) via `x-openregister-audit-trail`.
 - **WHEN** an operator calls `explain()` with a blank `reasonText`
 - **THEN** the call MUST throw and `status` MUST remain `open`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testExplainRejectsBlankReasonText (phpunit)
+
 #### Scenario: Resolve is denied without an explanation
 
 - **GIVEN** an `AansluitingResult` in status `open` (never explained)

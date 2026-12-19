@@ -190,6 +190,8 @@ every other invoice SHALL be dunned as before.
 - WHEN an operator asks for the incasso transfer
 - THEN the service refuses and no dossier is sent
 
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testAVoluntaryContributionIsNeverHandedToACollectionAgency (phpunit)
+
 ### Requirement: Shillinq signals the moment a request is settled (REQ-SCON-009)
 
 The first time `PaymentSettlementService::report()` reports a request `paid` or
@@ -364,3 +366,5 @@ The raise call SHALL accept an optional `vatRate`, a percentage from 0 to 100. W
 - GIVEN a raise call with `vatRate` 101
 - WHEN the raise runs
 - THEN nothing is written and the call is refused naming the vatRate
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testAMalformedRateIsRefused (phpunit)

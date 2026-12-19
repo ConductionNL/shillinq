@@ -396,6 +396,8 @@ out.
 - WHEN they choose End without picking a reason
 - THEN the end is refused with the message that a cancellation reason is required
 
+@e2e exclude covered by tests/Unit/Lifecycle/CancellationReasonGuardTest.php::testAStaffEndWithoutACodeIsRefused (phpunit)
+
 ### Requirement: The cancellation reasons are reported (REQ-SCX-002)
 
 The Reports page SHALL offer a cancellation reasons report that shows, per

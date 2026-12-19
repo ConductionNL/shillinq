@@ -447,6 +447,8 @@ never from `recognisedRate`.
 - WHEN the project manager sets billing role senior on it
 - THEN the assignment shows EUR 120 in the Hours per assignment list
 
+@e2e exclude covered by tests/Unit/Listener/AssignmentRateListenerTest.php::testSettingARoleUpdatesTheShownRate (phpunit)
+
 ### Requirement: The Generate invoice page prices each hour by its own rate (REQ-BRPH-005)
 
 The Generate invoice page SHALL use each hour's resolved rate for time and

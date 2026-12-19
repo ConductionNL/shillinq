@@ -128,3 +128,5 @@ registered so the transition is enforced instead of failing with HTTP 500.
   return total
 - **WHEN** the payment record is created
 - **THEN** the payment MUST end in `reconciled` with no differences.
+
+@e2e exclude covered by tests/Unit/Listener/OssPaymentReconciliationListenerTest.php::testMatchingDistributionReconcilesThePayment (phpunit)

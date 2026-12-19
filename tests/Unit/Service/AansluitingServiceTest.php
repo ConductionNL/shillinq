@@ -622,10 +622,19 @@ final class AansluitingServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testExplainRejectsBlankReasonText(): void {
-		$service = $this->buildService(stub: $this->fakeObjectService([]));
+		$open = ['id' => 'aanslres-1', 'reconciliationId' => 'aansl-1', 'periodId' => '2026-Q2', 'status' => 'open'];
+		$stub = $this->fakeObjectService(['AansluitingResult' => [$open]]);
+		$service = $this->buildService(stub: $stub);
 
-		$this->expectException(RuntimeException::class);
-		$service->explain(resultId: 'aanslres-1', reasonCode: 'timing', reasonText: '   ', actor: 'bookkeeper-1');
+		try {
+			$service->explain(resultId: 'aanslres-1', reasonCode: 'timing', reasonText: '   ', actor: 'bookkeeper-1');
+			self::fail('A blank reason explained the result.');
+		} catch (RuntimeException $e) {
+			self::assertStringContainsString('explanationReasonText is required', $e->getMessage());
+		}
+
+		// Scenario "Explain requires a non-blank reason": the result stays open, untouched.
+		self::assertSame($open, $stub->setSchema('AansluitingResult')->find('aanslres-1'));
 
 	}//end testExplainRejectsBlankReasonText()
 

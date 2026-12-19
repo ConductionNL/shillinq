@@ -72,6 +72,8 @@ sufficiency — a `Requisition` never auto-skips to `approved`.
 - **WHEN** `rejectRequisition()` runs with a blank/whitespace-only reason
 - **THEN** it throws "rejectionReason is required" and the Requisition is not mutated
 
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testRejectRequisitionRequiresReason (phpunit)
+
 
 ### Requirement: REQ-REQ-003: Converting an approved Requisition to a PurchaseOrder MUST be fail-closed and MUST reuse PurchaseOrderService unmodified
 

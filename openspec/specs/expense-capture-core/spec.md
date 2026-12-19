@@ -533,6 +533,8 @@ claim within every limit SHALL go on without that step.
 - **WHEN** an employee submits a claim with a EUR 210 hotel night
 - **THEN** the claim waits for approval and the line shows the EUR 150 limit
 
+@e2e exclude covered by tests/Unit/Lifecycle/Action/HoldClaimOverCategoryLimitActionTest.php::testAHotelNightOverTheLimitHoldsTheClaim (phpunit)
+
 #### Scenario: A claim within the limits goes on
 
 - **GIVEN** the same policy
