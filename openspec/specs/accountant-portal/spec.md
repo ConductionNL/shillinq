@@ -85,6 +85,8 @@ administration MUST NOT be able to discover or reach client B's data.
   message — not `403 Forbidden`, and the response never confirms whether
   `BEHEER-001` exists.
 
+@e2e exclude covered by tests/Unit/Controller/AccountantPortalControllerTest.php::testHandoverPackMaskedForNonMember (phpunit)
+
 #### Scenario: An anonymous request is rejected before any data lookup
 
 - **GIVEN** no authenticated session

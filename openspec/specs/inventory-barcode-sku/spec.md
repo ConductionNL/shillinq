@@ -260,6 +260,8 @@ value matches.
 - **WHEN** a POS terminal calls the lookup endpoint with this barcode value
 - **THEN** the response MUST be HTTP 404 Not Found.
 
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testInactiveBarcodeReturns404 (phpunit)
+
 #### Scenario: Reactivating a barcode makes it available for lookup
 
 - **GIVEN** an inactive barcode is updated to `isActive: true`

@@ -123,6 +123,8 @@ registered so the transition is enforced instead of failing with HTTP 500.
 - **THEN** the payment MUST end in `discrepancy` carrying a per-country
   difference of −40.00 for FR.
 
+@e2e exclude covered by tests/Unit/Listener/OssPaymentReconciliationListenerTest.php::testDivergingDistributionFlagsADiscrepancy (phpunit)
+
 #### Scenario: A matching distribution reconciles the payment
 
 - **GIVEN** the same return and a confirmed distribution of DE 1802.00 /

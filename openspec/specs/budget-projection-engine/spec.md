@@ -125,6 +125,8 @@ and half-year granularity simultaneously).
   month) real metric values, producing at most 2–3 pairwise steps — never
   a 12-value window with the missing 8–9 months represented as `0`
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionReaderTest.php::testWindowShortensToEarliestPostedTransaction (phpunit)
+
 `BudgetProjectionReaderTest::testWindowShortensToEarliestPostedTransaction`
 
 #### Scenario: Monthly bucketing uses `postingDate`, not `periodId`
@@ -178,6 +180,8 @@ fiscal year, matching `BudgetLine`'s 12 monthly slots).
 - **GIVEN** `V₀ = 10000` cents and `ḡ = 0.02`
 - **WHEN** the projected value for offset `k=3` is computed
 - **THEN** it equals `round(10000 × 1.02³) = round(10612.08) = 10612` cents
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testExtrapolationCompoundsSingleRate (phpunit)
 
 `BudgetProjectionCalculatorTest::testExtrapolationCompoundsSingleRate`
 
