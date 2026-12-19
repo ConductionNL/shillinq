@@ -123,6 +123,8 @@ delivery logic of its own.
 - **WHEN** `nextRunDate` is computed for March
 - **THEN** it MUST be 2027-03-31 (clamping is per-month, not destructive)
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateClampsAndDoesNotStick (phpunit)
+
 ### Requirement: REQ-RIN-004 — Generation SHALL be idempotent per profile and billing period, with bounded, explicit catch-up after downtime
 
 Generation MUST be idempotent on the (profile, billing period) key, and
@@ -143,6 +145,8 @@ catch-up after downtime MUST be bounded and explicit.
 - **WHEN** the scheduled workflow fires again for the same period (replay, overlapping run)
 - **THEN** no second invoice for `billingPeriod = 2026-07` MUST exist
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testRegenerationIsIdempotent (phpunit)
+
 #### Scenario: Auto-issue catch-up is bounded
 @e2e exclude bounded catch-up is scheduled backend behaviour verified at unit/integration level
 
@@ -155,6 +159,8 @@ catch-up after downtime MUST be bounded and explicit.
 - **GIVEN** a generated draft for `2026-07` that the operator cancelled because of a wrong price
 - **WHEN** the operator corrects the profile and triggers generation for that period
 - **THEN** a new invoice for `2026-07` MUST be generated (the cancelled one does not block the key)
+
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testCancelledInvoiceUnblocksRegeneration (phpunit)
 
 ### Requirement: REQ-RIN-005 — Profiles SHALL follow a declarative lifecycle — draft → active → paused → ended — where resume never silently back-generates
 
@@ -329,6 +335,8 @@ and every line key SHALL be a declared ARInvoice property.
 - GIVEN a cancelled invoice for the profile and period
 - WHEN the period is generated again
 - THEN the new invoice's number ends in `-02`
+
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testCancelledInvoiceUnblocksRegeneration (phpunit)
 
 ### Requirement: REQ-RIN-011: Invoices generated before ARInvoice 0.16.0 SHALL get their provenance back where it can be derived
 
