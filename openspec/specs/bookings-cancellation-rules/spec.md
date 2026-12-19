@@ -399,6 +399,8 @@ with `noShowFeeAmount`, `noShowFeeStatus` (`none|pending|captured|failed|waived`
 
 ---
 
+@e2e exclude covered by tests/Unit/Service/NoShowFeeCaptureServiceTest.php::testNoFeeDefinedDoesNotCharge (phpunit)
+
 ### Requirement: Shillinq decides whether a booking can still be withdrawn (REQ-SCX-005)
 
 An appointment SHALL be withdrawable when a consumer booked it through the
