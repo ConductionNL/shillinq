@@ -183,6 +183,8 @@ declares the manifest that feeds it.
 - AND every collection declares a non-empty `scopeClaim`
 - AND `salesInvoices` scopes by the CustomerMaster object UUID (`customerId` / `customerMasterId`), never the per-administration customer code
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerInvoiceIdorBoundary (phpunit)
+
 ### Requirement: The Wave-2 AR surface is read-only and dunning is summary-only (REQ-SPC-022)
 
 The Wave-2 additions MUST NOT introduce any write, create, or endpoint action:

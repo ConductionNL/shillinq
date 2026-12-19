@@ -116,6 +116,8 @@ first 200, with `beneficiary`, `invoiceReference`, `voluntary`, `settledAt` and
 - WHEN the request is written
 - THEN `subject` reads `{app: portaliq, type: activity-offer, register: portaliq, schema: activityOffer, id}` and the invoice's `contribution.chargeable` reads the same
 
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testTheRequestReferencesTheChargeableAndTheChild (phpunit)
+
 ### Requirement: The debtor resolves to a customer the portal can scope (REQ-SCON-005)
 
 For each recipient the raise SHALL resolve one `CustomerMaster`: the given

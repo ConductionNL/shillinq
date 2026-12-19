@@ -153,6 +153,8 @@ The mapping from tariff to box is the tariff's `section` in the
 - WHEN the controller creates a correction that points at the filed Q1 return
 - THEN the correction reads the ledger as it stands now and shows a delta of EUR 500 base and EUR 105 VAT in box 1a against the stored snapshot
 
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
+
 ### Requirement: REQ-VBTW-005 — The `VatReturn` lifecycle SHALL be declarative per ADR-031
 
 The schema MUST declare an `x-openregister-lifecycle` block with the
