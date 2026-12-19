@@ -427,6 +427,8 @@ Regeling schatkistbankieren decentrale overheden.
 - **THEN** it SHALL list `small_municipality` at 0.75 and `large_municipality` at 0.5 percent of
   the begroting, with their legal citation.
 
+@e2e exclude covered by tests/Unit/Scenario/SeedFileScenariosTest.php::testTreasurySeedNamesBothMunicipalitySizesWithTheirCitation (phpunit)
+
 ### Requirement: REQ-SBK-008 — Threshold-crossing notification
 
 `SchatkistPosition` SHALL declare an `x-openregister-notifications` entry `onAboveThreshold` that

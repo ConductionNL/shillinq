@@ -459,6 +459,8 @@ MKB-winstvrijstelling as 12.7% of the profit after those deductions (art. 3.79a)
 - **THEN** `taxYear` SHALL be 2026 with zelfstandigenaftrek 3,750, startersaftrek 2,123 and the
   MKB-winstvrijstelling percentage 0.127, each with its citation.
 
+@e2e exclude covered by tests/Unit/Scenario/SeedFileScenariosTest.php::testZzpSeedHoldsTheTaxYear2026Amounts (phpunit)
+
 ### Requirement: REQ-ZZP-006 — Deduction calculation
 
 `ZzpDeduction.totalAllowableDeduction` SHALL equal `selfEmployedDeduction + (starterDeduction when
