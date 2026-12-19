@@ -655,6 +655,7 @@ export default {
 				glAccountNumber: this.form.glAccountNumber,
 				programmeCode: this.form.programmeCode,
 				allocationPercentage: Number(this.form.allocationPercentage),
+				fiscalYear: this.fiscalYearOfMapping,
 				effectiveFrom: this.form.effectiveFrom,
 				status: this.form.status || 'active',
 			}
