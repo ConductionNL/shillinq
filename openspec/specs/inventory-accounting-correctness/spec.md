@@ -64,6 +64,8 @@ quantity`. The service SHALL post ONE BALANCED `GLTransaction` — debit the inv
 - **WHEN** lines of 300,00 and 240,00 receive a 54,00 landed cost on the value basis
 - **THEN** shares are 30,00 / 24,00, landed unit costs are 11,00 / 13,20, and a single balanced GLTransaction posts debit 1300 / credit 1305 of 54,00 (debitCents === creditCents)
 
+@e2e exclude covered by tests/Unit/Service/LandedCostAllocationServiceTest.php::testValueBasisAllocationAndBalancedPosting (phpunit)
+
 #### Scenario: largest-remainder keeps allocation exact
 @e2e exclude covered by tests/Unit/Service/LandedCostAllocationServiceTest.php::testLargestRemainderKeepsAllocationExact (phpunit)
 

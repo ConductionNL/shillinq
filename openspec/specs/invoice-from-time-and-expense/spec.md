@@ -395,6 +395,8 @@ mention "Verschotten, buiten de btw-grondslag".
 - WHEN the invoice is drafted
 - THEN the line shows EUR 3.70 without VAT and the mention that it is outside the VAT base
 
+@e2e exclude covered by tests/Unit/Service/BillingModelEngineRechargeTest.php::testDisbursementIsBilledWithoutVatAndCarriesTheMention (phpunit)
+
 ## Cross-References
 
 - **ADR-000**: Data model; references Invoice, InvoiceLine, TimeEntry, Expense, RateCard, RetainerSchedule, Obligation

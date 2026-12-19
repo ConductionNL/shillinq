@@ -27,6 +27,8 @@ rules everywhere. Rules SHALL be skipped for jurisdictions they do not bind.
 - **WHEN** the same non-compliant invoice is evaluated with `jurisdiction: "US"`
 - **THEN** EU-scoped EN 16931 rules (e.g. `en16931-br-02`) are not returned, while they are returned for `jurisdiction: "NL"`
 
+@e2e exclude covered by tests/Unit/Standards/RuleEngineTest.php::testEuRulesDoNotApplyToUs (phpunit)
+
 ### Requirement: REQ-RE-003 — Lifecycle enforcement on issue/post
 
 The system SHALL enforce the rules at lifecycle transitions through a

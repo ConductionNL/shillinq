@@ -282,6 +282,8 @@ scenario that is not in the requested administration MUST answer 404.
 - **WHEN** the grid is requested without `scenarioId`
 - **THEN** the budget column shows the default budget and no scenario label is shown
 
+@e2e exclude covered by tests/Unit/Controller/BudgetGridControllerTest.php::testIndexWithoutScenarioNamesNone (phpunit)
+
 @e2e budget-scenarios::grid-scenario-selector
 
 ### Requirement: REQ-BSC-010 — Non-goals

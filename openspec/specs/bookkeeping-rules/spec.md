@@ -30,6 +30,8 @@ by the loader rather than break it.
 - **WHEN** the full corpus is loaded
 - **THEN** every rule has the required fields, a valid severity, and no id appears twice
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testEveryRuleWellFormedAndIdsUnique (phpunit)
+
 ### Requirement: REQ-BKR-003 — Domain and jurisdiction coverage
 
 The corpus SHALL cover the operative bookkeeping domains — invoicing, vat,

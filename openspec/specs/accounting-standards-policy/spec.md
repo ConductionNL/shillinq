@@ -99,6 +99,8 @@ operates in — SHALL be derived from existing data, introducing no per-tenant s
 - **WHEN** `applicableTo("US")` is called
 - **THEN** only US entries are returned (EU-wide obligations do not leak in)
 
+@e2e exclude covered by tests/Unit/Standards/ComplianceCatalogueTest.php::testApplicableToNonEuExcludesEuWide (phpunit)
+
 ### Requirement: REQ-ASP-005 — Operative rule corpus (RuleCatalogue, static code)
 
 The system SHALL provide a versioned static **rule corpus** — the operative
