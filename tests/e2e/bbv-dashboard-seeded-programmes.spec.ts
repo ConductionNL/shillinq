@@ -10,109 +10,45 @@
  */
 
 import type { APIRequestContext } from '@playwright/test'
+import type { Row } from './fixtures/bbv-seed.ts'
 
 import { expect, test } from '@playwright/test'
-
-const OR = '/index.php/apps/openregister/api/objects/shillinq'
-const AUTH = {
-	Authorization: 'Basic ' + Buffer.from('admin:admin').toString('base64'),
-	'OCS-APIRequest': 'true',
-	'Content-Type': 'application/json',
-}
+import {
+	activeAdministration,
+	remove,
+	seedAccount,
+	seedMapping,
+	seedProgramme,
+} from './fixtures/bbv-seed.ts'
 
 interface Seeded {
-	administrationId: string
 	account: string
 	codes: string[]
-	ids: string[]
-	year: number
+	rows: Row[]
 }
 
-async function post(
-	request: APIRequest,
-	schema: string,
-	data: object,
-): Promise<string> {
-	const r = await request.post(`${OR}/${schema}`, { headers: AUTH, data })
-	expect(r.status(), await r.text()).toBeLessThan(300)
-	return (await r.json()).id
-}
-
-type APIRequest = APIRequestContext
-
-/** Three programmes, one account and five mappings (a programme can carry two). */
-async function seed(request: APIRequest): Promise<Seeded> {
+/** Three programmes, one account and five mappings (two programmes carry two). */
+async function seed(request: APIRequestContext): Promise<Seeded> {
 	const stamp = String(Date.now()).slice(-6)
 	const year = new Date().getFullYear()
-	const context = await (
-		await request.get('/index.php/apps/shillinq/api/administrations/context', {
-			headers: AUTH,
-		})
-	).json()
-	const administrationId: string = context.activeAdministrationId
+	const administrationId = await activeAdministration(request)
 	const account = '47' + stamp.slice(-4)
-	const ids: string[] = []
-	ids.push(
-		await post(request, 'Account', {
-			administrationId,
-			accountNumber: account,
-			name: 'Glance ' + stamp,
-			accountType: 'expenses',
-			currency: 'EUR',
-		}),
-	)
 	const codes = [1, 2, 3].map((n) => `8${n}.${stamp.slice(-4)}`)
+	const rows = [await seedAccount(request, administrationId, account)]
 	for (const code of codes) {
-		ids.push(
-			await post(request, 'BBVProgramme', {
-				administrationId,
-				programmeCode: code,
-				programmeName: 'Glance ' + code,
-				fiscalYear: year,
-				status: 'active',
-			}),
+		rows.push(await seedProgramme(request, administrationId, code, year))
+	}
+	for (const code of [codes[0], codes[0], codes[1], codes[1], codes[2]]) {
+		rows.push(
+			await seedMapping(
+				request,
+				{ administrationId, account, code, year },
+				10,
+			),
 		)
 	}
-	const plan: Array<[string, number]> = [
-		[codes[0], 10],
-		[codes[0], 10],
-		[codes[1], 10],
-		[codes[1], 10],
-		[codes[2], 10],
-	]
-	for (const [code, pct] of plan) {
-		ids.push(
-			await post(request, 'BudgetBBVMapping', {
-				administrationId,
-				glAccountNumber: account,
-				programmeCode: code,
-				fiscalYear: year,
-				allocationPercentage: pct,
-				effectiveFrom: `${year}-01-01`,
-				status: 'active',
-			}),
-		)
-	}
-	return { administrationId, account, codes, ids, year }
+	return { account, codes, rows }
 }
-
-async function cleanup(
-	request: APIRequest,
-	seeded: Seeded,
-	schemas: string[],
-): Promise<void> {
-	for (const [i, id] of seeded.ids.entries()) {
-		await request.delete(`${OR}/${schemas[i]}/${id}`, { headers: AUTH })
-	}
-}
-
-const SCHEMAS = [
-	'Account',
-	'BBVProgramme',
-	'BBVProgramme',
-	'BBVProgramme',
-	...Array(5).fill('BudgetBBVMapping'),
-]
 
 test.describe('BBV with seeded programmes', () => {
 	/**
@@ -135,7 +71,7 @@ test.describe('BBV with seeded programmes', () => {
 				})
 			}
 			await expect(page.getByTestId('bbv-programme-table')).toContainText(
-				'Glance ' + seeded.codes[0],
+				'BBV ' + seeded.codes[0],
 			)
 
 			await page.getByTestId(`bbv-open-${seeded.codes[0]}`).click()
@@ -146,7 +82,7 @@ test.describe('BBV with seeded programmes', () => {
 				timeout: 15_000,
 			})
 		} finally {
-			await cleanup(page.request, seeded, SCHEMAS)
+			await remove(page.request, seeded.rows)
 		}
 	})
 
@@ -177,7 +113,7 @@ test.describe('BBV with seeded programmes', () => {
 				page.getByRole('row').filter({ hasText: seeded.account }),
 			).toHaveCount(5, { timeout: 15_000 })
 		} finally {
-			await cleanup(page.request, seeded, SCHEMAS)
+			await remove(page.request, seeded.rows)
 		}
 	})
 })

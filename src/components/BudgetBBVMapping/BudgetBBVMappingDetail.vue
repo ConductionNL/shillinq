@@ -650,6 +650,12 @@ export default {
 			return true
 		},
 
+		/**
+		 * The body saved to OpenRegister, fiscal year included (a required property).
+		 *
+		 * @return {object} The mapping payload.
+		 * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
+		 */
 		buildPayload() {
 			const payload = {
 				glAccountNumber: this.form.glAccountNumber,
