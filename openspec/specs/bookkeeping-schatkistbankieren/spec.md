@@ -78,11 +78,15 @@ Schema.org annotation: `schema:BankAccount` (per shillinq config.yaml `rules.spe
 - **WHEN** `{accountNumber:"TR-NL-001", iban:"NL91ABNA0417164300", accountName:"Schatkistrekening 2026", complianceClassification:"master-list", masterListStatus:"active", administrationId:"adm-1", lifecycleState:"draft"}` is saved
 - **THEN** validation MUST pass; IBAN format MUST be validated against Dutch IBAN regex.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testMinimalTreasuryAccountIsAccepted (phpunit)
+
 #### Scenario: Schema rejects invalid IBAN
 
 - **GIVEN** the schema
 - **WHEN** `{iban:"NL91ABNA04171643"}` (incomplete) is saved
 - **THEN** validation MUST fail with an "invalid IBAN format" error.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testIncompleteIbanIsRefused (phpunit)
 
 ### REQ-SCHATKIST-003: The `BankingRule` schema SHALL declare configurable compliance criteria
 
