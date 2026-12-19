@@ -92,7 +92,7 @@ before the widget mounts:
 }
 ```
 
-See [`src/styles/widget.css`](../../src/styles/widget.css) for the full token list.
+See [`widget/src/widget.css`](../../widget/src/widget.css) for the full token list.
 
 ## Error states
 

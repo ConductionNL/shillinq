@@ -27,7 +27,7 @@
 import { createApp, h } from 'vue'
 import SelfServiceWidget from './SelfServiceWidget.vue'
 
-import '../../styles/widget.css'
+import './widget.css'
 
 const DEFAULTS = {
 	lang: 'en',

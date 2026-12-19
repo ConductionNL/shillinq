@@ -23,15 +23,14 @@ vi.mock('vue', async (importOriginal) => {
 		},
 	}
 })
-vi.mock('../../src/styles/widget.css', () => ({}))
-vi.mock('../../src/components/widget/SelfServiceWidget.vue', () => ({
+vi.mock('../../widget/src/widget.css', () => ({}))
+vi.mock('../../widget/src/SelfServiceWidget.vue', () => ({
 	default: { name: 'SelfServiceWidget' },
 }))
 
-const { default: BookingWidget } =
-	await import('../../src/components/widget/WidgetEmbed.js')
+const { default: BookingWidget } = await import('../../widget/src/WidgetEmbed.js')
 const { default: SelfServiceWidget } =
-	await import('../../src/components/widget/SelfServiceWidget.vue')
+	await import('../../widget/src/SelfServiceWidget.vue')
 
 const valid = {
 	businessId: 'salon-001',
