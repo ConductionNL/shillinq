@@ -175,6 +175,13 @@ import {
 	visibleRows,
 } from '../../utils/accountingSourceReconciliation.js'
 
+/** The row sides, for the template. */
+const SIDES = {
+	BOTH: SIDE_BOTH,
+	SOURCE_ONLY: SIDE_SOURCE_ONLY,
+	SHILLINQ_ONLY: SIDE_SHILLINQ_ONLY,
+}
+
 export default {
 	name: 'AccountingSourceReconciliation',
 
@@ -196,34 +203,46 @@ export default {
 			loading: false,
 			error: '',
 			differencesOnly: false,
-			sides: {
-				BOTH: SIDE_BOTH,
-				SOURCE_ONLY: SIDE_SOURCE_ONLY,
-				SHILLINQ_ONLY: SIDE_SHILLINQ_ONLY,
-			},
+			sides: SIDES,
 		}
 	},
 
 	computed: {
-		/** The counts for the cards. */
+		/**
+		 * The counts for the cards.
+		 *
+		 * @spec openspec/specs/administration-import-migration/spec.md
+		 */
 		counts() {
 			return summarise(this.result?.rows || [])
 		},
 
-		/** The rows the table shows. */
+		/**
+		 * The rows the table shows.
+		 *
+		 * @spec openspec/specs/administration-import-migration/spec.md
+		 */
 		rows() {
 			return visibleRows(this.result?.rows || [], this.differencesOnly)
 		},
 	},
 
 	watch: {
-		/** A chosen period is compared at once. */
+		/**
+		 * A chosen period is compared at once.
+		 *
+		 * @spec openspec/specs/administration-import-migration/spec.md
+		 */
 		period() {
 			this.compare()
 		},
 	},
 
-	/** Load the administration and its periods; the newest one is compared. */
+	/**
+	 * Load the administration and its periods; the newest one is compared.
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
 	async mounted() {
 		try {
 			const context = await fetchAdministrationContext()
@@ -244,7 +263,11 @@ export default {
 		n,
 		formatAmount,
 
-		/** Compare the chosen period. */
+		/**
+		 * Compare the chosen period.
+		 *
+		 * @spec openspec/specs/administration-import-migration/spec.md
+		 */
 		async compare() {
 			if (!this.period) {
 				return
@@ -274,6 +297,8 @@ export default {
 		 *
 		 * @param {object} row The row.
 		 * @return {string} The label.
+		 *
+		 * @spec openspec/specs/administration-import-migration/spec.md
 		 */
 		statusLabel(row) {
 			if (row.side === SIDE_SOURCE_ONLY) {

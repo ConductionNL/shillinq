@@ -88,49 +88,65 @@ class AccountingSourceReader {
 	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function read(array $batch): array {
-		$parsed = [
-			'company' => [],
-			'ledgerAccounts' => [],
-			'relations' => [],
-			'openingBalances' => [],
-			'journals' => [],
-			'findings' => [],
-			'balances' => [],
-			'nextCursor' => (int)($batch['sourceCursor'] ?? 0),
-		];
-
+		$parsed = array_merge(AuditfileParser::EMPTY_STRUCTURE, ['balances' => [], 'nextCursor' => (int)($batch['sourceCursor'] ?? 0)]);
 		if (class_exists($this->commandEvent) === false) {
-			$parsed['findings'][] = self::error(
-				code: 'accounting-source-absent',
-				message: 'Integriq is not installed or does not offer the accounting-source pull.'
-			);
+			$parsed['findings'][] = self::absent();
 			return $parsed;
 		}
 
-		$mutations = [];
-		for ($page = 0; $page < self::MAX_PAGES; $page++) {
-			$answer = $this->pull(batch: $batch, cursor: $parsed['nextCursor']);
-			if (isset($answer['refusal']) === true) {
-				$parsed['findings'][] = self::error(code: 'accounting-source-refused', message: $answer['refusal']);
-				return $parsed;
-			}
-
-			$parsed['ledgerAccounts'] = (array)($answer['ledgerAccounts'] ?? []);
-			$parsed['relations']      = (array)($answer['relations'] ?? []);
-			$parsed['balances']       = (array)($answer['balances'] ?? []);
-			$parsed['findings']       = array_merge($parsed['findings'], (array)($answer['findings'] ?? []));
-			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
-			$parsed['nextCursor'] = (int)($answer['nextCursor'] ?? $parsed['nextCursor']);
-			if (($answer['complete'] ?? true) === true) {
-				break;
-			}
+		$mutations = $this->readPages(batch: $batch, parsed: $parsed);
+		if ($mutations !== null) {
+			$parsed['journals'] = [['journalId' => self::JOURNAL_ID, 'transactions' => self::inPeriod(mutations: $mutations, batch: $batch)]];
 		}
-
-		$parsed['journals'] = [['journalId' => self::JOURNAL_ID, 'transactions' => self::inPeriod(mutations: $mutations, batch: $batch)]];
 
 		return $parsed;
 
 	}//end read()
+
+	/**
+	 * Pull the pages into the structure; the mutations, or null when the source refused.
+	 *
+	 * @param array<string,mixed> $batch  The batch.
+	 * @param array<string,mixed> $parsed The structure, filled page by page.
+	 *
+	 * @return array<int,array<string,mixed>>|null
+	 */
+	private function readPages(array $batch, array &$parsed): ?array {
+		$mutations = [];
+		$complete  = false;
+		for ($page = 0; $complete === false && $page < self::MAX_PAGES; $page++) {
+			$answer = $this->pull(batch: $batch, cursor: $parsed['nextCursor']);
+			if (isset($answer['refusal']) === true) {
+				$parsed['findings'][] = self::error(code: 'accounting-source-refused', message: $answer['refusal']);
+				return null;
+			}
+
+			$mutations = array_merge($mutations, (array)($answer['mutations'] ?? []));
+			$parsed    = self::withPage(parsed: $parsed, answer: $answer);
+			$complete  = (($answer['complete'] ?? true) === true);
+		}
+
+		return $mutations;
+
+	}//end readPages()
+
+	/**
+	 * The structure with one page's answer taken in.
+	 *
+	 * @param array<string,mixed> $parsed The structure so far.
+	 * @param array<string,mixed> $answer The page.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function withPage(array $parsed, array $answer): array {
+		$parsed['ledgerAccounts'] = (array)($answer['ledgerAccounts'] ?? []);
+		$parsed['relations']      = (array)($answer['relations'] ?? []);
+		$parsed['balances']       = (array)($answer['balances'] ?? []);
+		$parsed['findings']       = array_merge($parsed['findings'], (array)($answer['findings'] ?? []));
+		$parsed['nextCursor']     = (int)($answer['nextCursor'] ?? $parsed['nextCursor']);
+		return $parsed;
+
+	}//end withPage()
 
 	/**
 	 * The source's balances for one period, without reading its mutations.
@@ -138,24 +154,20 @@ class AccountingSourceReader {
 	 * Integriq answers the period's balances with every page. Asking for the
 	 * page after the highest possible id gets them with an empty mutation page.
 	 *
-	 * @param string $connection The connection key, for example `eboekhouden`.
-	 * @param string $periodFrom First day, YYYY-MM-DD.
-	 * @param string $periodTo   Last day, YYYY-MM-DD.
+	 * @param array{sourceConnection:string,periodFrom:string,periodTo:string} $period The connection key (for
+	 *                                                                             example `eboekhouden`) and the
+	 *                                                                             first and last day, YYYY-MM-DD.
 	 *
 	 * @return array{balances:array<string,mixed>,findings:list<array<string,mixed>>}
 	 *
 	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
-	public function readBalances(string $connection, string $periodFrom, string $periodTo): array {
+	public function readBalances(array $period): array {
 		if (class_exists($this->commandEvent) === false) {
-			return [
-				'balances' => [],
-				'findings' => [self::error(code: 'accounting-source-absent', message: 'Integriq is not installed or does not offer the accounting-source pull.')],
-			];
+			return ['balances' => [], 'findings' => [self::absent()]];
 		}
 
-		$batch  = ['sourceConnection' => $connection, 'periodFrom' => $periodFrom, 'periodTo' => $periodTo];
-		$answer = $this->pull(batch: $batch, cursor: PHP_INT_MAX);
+		$answer = $this->pull(batch: $period, cursor: PHP_INT_MAX);
 		if (isset($answer['refusal']) === true) {
 			return ['balances' => [], 'findings' => [self::error(code: 'accounting-source-refused', message: $answer['refusal'])]];
 		}
@@ -174,20 +186,46 @@ class AccountingSourceReader {
 	 */
 	private function pull(array $batch, int $cursor): array {
 		try {
-			$event = new ($this->commandEvent)(
-				AppIdentity::APP_ID,
-				(string)($batch['sourceConnection'] ?? ''),
-				$cursor,
-				substr((string)($batch['periodFrom'] ?? ''), 0, 10),
-				substr((string)($batch['periodTo'] ?? ''), 0, 10),
-				(string)($batch['id'] ?? '')
-			);
-			$this->eventDispatcher->dispatchTyped($event);
+			$event = $this->dispatch(batch: $batch, cursor: $cursor);
 		} catch (Throwable $e) {
 			$this->logger->warning('Shillinq: the accounting-source pull could not be sent', ['error' => $e->getMessage()]);
 			return ['refusal' => sprintf('The pull could not be sent: %s', $e->getMessage())];
 		}
 
+		return self::answerOf(event: $event);
+
+	}//end pull()
+
+	/**
+	 * Send the pull command for one page.
+	 *
+	 * @param array<string,mixed> $batch  The batch.
+	 * @param int                 $cursor The cursor to pull after.
+	 *
+	 * @return object The dispatched command.
+	 */
+	private function dispatch(array $batch, int $cursor): object {
+		$event = new ($this->commandEvent)(
+			AppIdentity::APP_ID,
+			(string)($batch['sourceConnection'] ?? ''),
+			$cursor,
+			substr((string)($batch['periodFrom'] ?? ''), 0, 10),
+			substr((string)($batch['periodTo'] ?? ''), 0, 10),
+			(string)($batch['id'] ?? '')
+		);
+		$this->eventDispatcher->dispatchTyped($event);
+		return $event;
+
+	}//end dispatch()
+
+	/**
+	 * The answered page, or the refusal as text.
+	 *
+	 * @param object $event The dispatched command.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function answerOf(object $event): array {
 		if ($event->isHandled() === false) {
 			return ['refusal' => 'Integriq did not answer the pull.'];
 		}
@@ -199,7 +237,8 @@ class AccountingSourceReader {
 
 		return (array)$event->getResult();
 
-	}//end pull()
+	}//end answerOf()
+
 
 	/**
 	 * The mutations dated inside the batch's period; all of them when it names none.
@@ -224,6 +263,16 @@ class AccountingSourceReader {
 		);
 
 	}//end inPeriod()
+
+	/**
+	 * The finding for an absent integriq.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private static function absent(): array {
+		return self::error(code: 'accounting-source-absent', message: 'Integriq is not installed or does not offer the accounting-source pull.');
+
+	}//end absent()
 
 	/**
 	 * An error finding.

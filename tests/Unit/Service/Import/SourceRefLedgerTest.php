@@ -47,13 +47,13 @@ final class SourceRefLedgerTest extends TestCase {
 		$ledger = new SourceRefLedger();
 		$pull   = ['sourceKind' => 'accounting-source', 'sourceConnection' => 'eboekhouden'];
 
-		$this->assertSame('eboekhouden:relation:7', $ledger->reference($pull, 'relation', ' 7 '));
-		$this->assertNull($ledger->reference(['sourceConnection' => 'eboekhouden'], 'relation', '7'), 'a file import');
-		$this->assertNull($ledger->reference(['sourceKind' => 'accounting-source'], 'relation', '7'), 'no connection');
-		$this->assertNull($ledger->reference($pull, 'relation', ''), 'no source id');
-		$stamped = $ledger->reference($pull, 'relation', 'C-7', 'eboekhouden:adm:relation:7');
+		$this->assertSame('eboekhouden:relation:7', $ledger->reference($pull, ['kind' => 'relation', 'id' => ' 7 ']));
+		$this->assertNull($ledger->reference(['sourceConnection' => 'eboekhouden'], ['kind' => 'relation', 'id' => '7']), 'a file import');
+		$this->assertNull($ledger->reference(['sourceKind' => 'accounting-source'], ['kind' => 'relation', 'id' => '7']), 'no connection');
+		$this->assertNull($ledger->reference($pull, ['kind' => 'relation', 'id' => '']), 'no source id');
+		$stamped = $ledger->reference($pull, ['kind' => 'relation', 'id' => 'C-7', 'given' => 'eboekhouden:adm:relation:7']);
 		$this->assertSame('eboekhouden:adm:relation:7', $stamped, 'the source stamped it');
-		$this->assertNull($ledger->reference(['sourceConnection' => 'x'], 'relation', '7', 'x:adm:relation:7'), 'a file import, even with a reference');
+		$this->assertNull($ledger->reference(['sourceConnection' => 'x'], ['kind' => 'relation', 'id' => '7', 'given' => 'x:adm:relation:7']), 'a file import, even with a reference');
 
 	}//end testOnlyAPullWithAConnectionAndAnIdGetsAReference()
 
@@ -65,13 +65,13 @@ final class SourceRefLedgerTest extends TestCase {
 	public function testTheHashIgnoresKeyOrder(): void {
 		$ledger = new SourceRefLedger();
 
-		$one = $ledger->stamp([], 'x:relation:1', ['name' => 'A', 'lines' => [['b' => 2, 'a' => 1]]]);
-		$two = $ledger->stamp([], 'x:relation:1', ['lines' => [['a' => 1, 'b' => 2]], 'name' => 'A']);
-		$moved = $ledger->stamp([], 'x:relation:1', ['lines' => [['a' => 2, 'b' => 1]], 'name' => 'A']);
+		$one = $ledger->stamp([], ['reference' => 'x:relation:1', 'content' => ['name' => 'A', 'lines' => [['b' => 2, 'a' => 1]]]]);
+		$two = $ledger->stamp([], ['reference' => 'x:relation:1', 'content' => ['lines' => [['a' => 1, 'b' => 2]], 'name' => 'A']]);
+		$moved = $ledger->stamp([], ['reference' => 'x:relation:1', 'content' => ['lines' => [['a' => 2, 'b' => 1]], 'name' => 'A']]);
 
 		$this->assertSame($one['sourceHash'], $two['sourceHash']);
 		$this->assertNotSame($one['sourceHash'], $moved['sourceHash']);
-		$this->assertSame('abc', $ledger->stamp([], 'x:relation:1', ['name' => 'A', 'hash' => 'abc'])['sourceHash'], 'the source hashed it');
+		$this->assertSame('abc', $ledger->stamp([], ['reference' => 'x:relation:1', 'content' => ['name' => 'A', 'hash' => 'abc']])['sourceHash'], 'the source hashed it');
 
 	}//end testTheHashIgnoresKeyOrder()
 
@@ -82,7 +82,7 @@ final class SourceRefLedgerTest extends TestCase {
 	 */
 	public function testAReferenceIsNewBookedOrChanged(): void {
 		$ledger = new SourceRefLedger();
-		$record = $ledger->stamp(['administrationId' => 'adm-1'], 'x:relation:1', ['name' => 'A']);
+		$record = $ledger->stamp(['administrationId' => 'adm-1'], ['reference' => 'x:relation:1', 'content' => ['name' => 'A']]);
 		$store  = new InMemoryObjectServiceStub(
 			[
 				'CustomerMaster' => [

@@ -62,7 +62,7 @@ final class ReconciliationServiceTest extends TestCase {
 	public function testAReconciledPeriod(): void {
 		$service = $this->service(['1100' => [0.0, 50.0], '4000' => [50.0, 0.0], '8000' => [0.0, 121.0], '0500' => [0.0, 0.0]]);
 
-		$report = $service->reconcile('adm-1', '2026-11', ['1100' => -50.0, '4000' => 50, '8000' => '-121.00']);
+		$report = $service->reconcile(['administrationId' => 'adm-1', 'periodId' => '2026-11'], ['1100' => -50.0, '4000' => 50, '8000' => '-121.00']);
 
 		$this->assertSame('2026-11', $report['periodId']);
 		$this->assertTrue($report['reconciled']);
@@ -79,7 +79,7 @@ final class ReconciliationServiceTest extends TestCase {
 	public function testADriftAndOneSidedCodesAreShown(): void {
 		$service = $this->service(['8000' => [0.0, 990.0], '9999' => [12.5, 0.0]]);
 
-		$report = $service->reconcile('adm-1', '2026-11', ['8000' => -1000.0, '1300' => 7.1]);
+		$report = $service->reconcile(['administrationId' => 'adm-1', 'periodId' => '2026-11'], ['8000' => -1000.0, '1300' => 7.1]);
 
 		$this->assertFalse($report['reconciled']);
 		$this->assertSame(

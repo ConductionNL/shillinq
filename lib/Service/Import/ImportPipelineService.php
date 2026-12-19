@@ -1024,18 +1024,7 @@ class ImportPipelineService {
 	 */
 	private function parsedSource(array $batch, array &$findings): array {
 		if (($batch['sourceKind'] ?? 'file') === 'accounting-source') {
-			if ($this->accountingSource === null) {
-				$parsed = $this->emptyParse();
-				$parsed['findings'][] = $this->finding(
-					severity: self::SEVERITY_ERROR,
-					code: 'accounting-source-absent',
-					message: 'No accounting-source reader is available in this context.',
-					context: []
-				);
-				return $parsed;
-			}
-
-			return $this->accountingSource->read(batch: $batch);
+			return $this->pulledSource(batch: $batch);
 		}
 
 		$xml = $this->readSourceXaf(batch: $batch, findings: $findings);
@@ -1046,6 +1035,31 @@ class ImportPipelineService {
 		return $this->parser->parse($xml);
 
 	}//end parsedSource()
+
+	/**
+	 * The structure pulled from integriq's accounting source; an error finding when no reader is available.
+	 *
+	 * @param array<string,mixed> $batch Batch data.
+	 *
+	 * @return array<string,mixed>
+	 *
+	 * @spec openspec/specs/administration-import-migration/spec.md
+	 */
+	private function pulledSource(array $batch): array {
+		if ($this->accountingSource !== null) {
+			return $this->accountingSource->read(batch: $batch);
+		}
+
+		$parsed = $this->emptyParse();
+		$parsed['findings'][] = $this->finding(
+			severity: self::SEVERITY_ERROR,
+			code: 'accounting-source-absent',
+			message: 'No accounting-source reader is available in this context.',
+			context: []
+		);
+		return $parsed;
+
+	}//end pulledSource()
 
 	/**
 	 * Read the batch's XAF source contents (degrades gracefully).

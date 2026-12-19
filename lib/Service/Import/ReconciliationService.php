@@ -74,23 +74,20 @@ class ReconciliationService {
 	/**
 	 * The reconciliation of one period of an administration against the source's balances.
 	 *
-	 * @param string             $administrationId The administration.
-	 * @param string             $periodId         The fiscal period.
-	 * @param array<string,mixed> $sourceBalances  Ledger code => balance, as the source reports it.
+	 * @param array{administrationId:string,periodId:string} $period         The administration and its fiscal period.
+	 * @param array<string,mixed>                             $sourceBalances Ledger code => balance, as the source reports it.
 	 *
 	 * @return array{periodId:string,reconciled:bool,rows:list<array<string,mixed>>}
 	 *
 	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
-	public function reconcile(string $administrationId, string $periodId, array $sourceBalances): array {
+	public function reconcile(array $period, array $sourceBalances): array {
 		$own = [];
-		foreach ($this->trialBalance->compute($administrationId, $periodId)['data'] as $row) {
+		foreach ($this->trialBalance->compute($period['administrationId'], $period['periodId'])['data'] as $row) {
 			$code = (string)($row['accountNumber'] ?? '');
-			if ($code === '') {
-				continue;
+			if ($code !== '') {
+				$own[$code] = (self::cents(amount: ($row['debitMovement'] ?? 0)) - self::cents(amount: ($row['creditMovement'] ?? 0)));
 			}
-
-			$own[$code] = (self::cents(amount: ($row['debitMovement'] ?? 0)) - self::cents(amount: ($row['creditMovement'] ?? 0)));
 		}
 
 		$source = [];
@@ -98,7 +95,7 @@ class ReconciliationService {
 			$source[(string)$code] = self::cents(amount: $amount);
 		}
 
-		return array_merge(['periodId' => $periodId], $this->compare(source: $source, own: $own));
+		return array_merge(['periodId' => $period['periodId']], $this->compare(source: $source, own: $own));
 
 	}//end reconcile()
 
@@ -116,22 +113,14 @@ class ReconciliationService {
 	 * @spec openspec/specs/administration-import-migration/spec.md
 	 */
 	public function compare(array $source, array $own): array {
-		$codes = array_unique(array_merge(array_map('strval', array_keys($source)), array_map('strval', array_keys($own))));
-		sort($codes, SORT_STRING);
-
 		$rows       = [];
 		$reconciled = true;
-		foreach ($codes as $code) {
-			$row = self::row(code: $code, source: ($source[$code] ?? null), own: ($own[$code] ?? null));
-			if ($row === null) {
-				continue;
+		foreach (self::codes(source: $source, own: $own) as $code) {
+			$row = self::row(code: $code, pair: [($source[$code] ?? null), ($own[$code] ?? null)]);
+			if ($row !== null) {
+				$reconciled = ($reconciled === true && $row['difference'] === 0.0 && $row['side'] === self::SIDE_BOTH);
+				$rows[]     = $row;
 			}
-
-			if ($row['difference'] !== 0.0 || $row['side'] !== self::SIDE_BOTH) {
-				$reconciled = false;
-			}
-
-			$rows[] = $row;
 		}
 
 		return ['reconciled' => $reconciled, 'rows' => $rows];
@@ -139,35 +128,65 @@ class ReconciliationService {
 	}//end compare()
 
 	/**
+	 * Every ledger code on either side, sorted.
+	 *
+	 * @param array<string,int> $source The source's balances in cents.
+	 * @param array<string,int> $own    shillinq's balances in cents.
+	 *
+	 * @return list<string>
+	 */
+	private static function codes(array $source, array $own): array {
+		$codes = array_unique(array_merge(array_map('strval', array_keys($source)), array_map('strval', array_keys($own))));
+		sort($codes, SORT_STRING);
+		return $codes;
+
+	}//end codes()
+
+	/**
 	 * One report row, or null for a code that is zero on the only side that has it.
 	 *
-	 * @param string   $code   The ledger code.
-	 * @param int|null $source The source's cents, or null when the source lacks the code.
-	 * @param int|null $own    shillinq's cents, or null when shillinq lacks the code.
+	 * @param string                     $code The ledger code.
+	 * @param array{0:int|null,1:int|null} $pair The source's and shillinq's cents; null where a side lacks the code.
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private static function row(string $code, ?int $source, ?int $own): ?array {
-		$side = self::SIDE_BOTH;
-		if ($source === null) {
-			$side = self::SIDE_SHILLINQ_ONLY;
-		} else if ($own === null) {
-			$side = self::SIDE_SOURCE_ONLY;
-		}
-
+	private static function row(string $code, array $pair): ?array {
+		[$source, $own] = $pair;
+		$side           = self::side(source: $source, own: $own);
 		if ($side !== self::SIDE_BOTH && (int)($source ?? $own) === 0) {
 			return null;
 		}
 
 		return [
-			'code' => $code,
-			'side' => $side,
-			'sourceBalance' => round((($source ?? 0) / 100), 2),
+			'code'            => $code,
+			'side'            => $side,
+			'sourceBalance'   => round((($source ?? 0) / 100), 2),
 			'shillinqBalance' => round((($own ?? 0) / 100), 2),
-			'difference' => round(((($source ?? 0) - ($own ?? 0)) / 100), 2),
+			'difference'      => round(((($source ?? 0) - ($own ?? 0)) / 100), 2),
 		];
 
 	}//end row()
+
+	/**
+	 * Which side has the code.
+	 *
+	 * @param int|null $source The source's cents, or null.
+	 * @param int|null $own    shillinq's cents, or null.
+	 *
+	 * @return string
+	 */
+	private static function side(?int $source, ?int $own): string {
+		if ($source === null) {
+			return self::SIDE_SHILLINQ_ONLY;
+		}
+
+		if ($own === null) {
+			return self::SIDE_SOURCE_ONLY;
+		}
+
+		return self::SIDE_BOTH;
+
+	}//end side()
 
 	/**
 	 * An amount in whole cents.

@@ -14,11 +14,16 @@ export const SIDE_BOTH = 'both'
 export const SIDE_SOURCE_ONLY = 'source-only'
 export const SIDE_SHILLINQ_ONLY = 'shillinq-only'
 
+/** The counts of an empty comparison. */
+const NO_COUNTS = { matching: 0, differences: 0, oneSide: 0, total: 0 }
+
 /**
  * The administration's fiscal periods, newest first.
  *
  * @param {string} administrationId The administration.
  * @return {Promise<Array<object>>} The periods.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 export async function loadPeriods(administrationId) {
 	const response = await axios.get(
@@ -37,6 +42,8 @@ export async function loadPeriods(administrationId) {
  * @param {string} administrationId The administration.
  * @param {object} period The fiscal period: periodId, startDate, endDate.
  * @return {Promise<object>} periodId, reconciled, rows, findings.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 export async function loadReconciliation(administrationId, period) {
 	const url = generateUrl(
@@ -57,29 +64,33 @@ export async function loadReconciliation(administrationId, period) {
  *
  * @param {Array<object>} rows The rows.
  * @return {{compared: number, matching: number, differences: number, oneSide: number, total: number}} The counts; total is the summed difference.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 export function summarise(rows) {
-	const counts = {
-		compared: rows.length,
-		matching: 0,
-		differences: 0,
-		oneSide: 0,
-		total: 0,
-	}
+	const counts = { ...NO_COUNTS, compared: rows.length }
 	for (const row of rows) {
-		if (row.side !== SIDE_BOTH) {
-			counts.oneSide++
-		} else if (Number(row.difference) === 0) {
-			counts.matching++
-		} else {
-			counts.differences++
-		}
-		if (row.side === SIDE_BOTH) {
-			counts.total += Math.abs(Number(row.difference) || 0)
-		}
+		counts[rowKind(row)]++
+		counts.total +=
+			row.side === SIDE_BOTH ? Math.abs(Number(row.difference) || 0) : 0
 	}
 	counts.total = Math.round(counts.total * 100) / 100
 	return counts
+}
+
+/**
+ * The count a row adds to: one side only, matching or a difference.
+ *
+ * @param {object} row The row.
+ * @return {string} oneSide, matching or differences.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
+ */
+function rowKind(row) {
+	if (row.side !== SIDE_BOTH) {
+		return 'oneSide'
+	}
+	return Number(row.difference) === 0 ? 'matching' : 'differences'
 }
 
 /**
@@ -87,6 +98,8 @@ export function summarise(rows) {
  *
  * @param {object} row The row.
  * @return {boolean} True for a difference or a code on one side only.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 export function isOff(row) {
 	return row.side !== SIDE_BOTH || Number(row.difference) !== 0
@@ -98,6 +111,8 @@ export function isOff(row) {
  * @param {Array<object>} rows The rows.
  * @param {boolean} differencesOnly Hide the rows that match.
  * @return {Array<object>} The rows.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 export function visibleRows(rows, differencesOnly) {
 	return differencesOnly ? rows.filter(isOff) : rows
@@ -108,6 +123,8 @@ export function visibleRows(rows, differencesOnly) {
  *
  * @param {number|null} amount The amount.
  * @return {string} The formatted amount.
+ *
+ * @spec openspec/specs/administration-import-migration/spec.md
  */
 export function formatAmount(amount) {
 	return new Intl.NumberFormat('nl-NL', {
