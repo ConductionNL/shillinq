@@ -80,6 +80,8 @@ the transition when no counter-side entry can be resolved (fail-closed).
 - **THEN** both entries MUST carry `varianceAmount` 50.00
 - **AND** an `eliminate` transition on either side MUST be denied.
 
+@e2e exclude covered by tests/Unit/Listener/IntercompanyLinkListenerTest.php::testDivergingCounterSideIsFlaggedWithItsVariance and tests/Unit/Guard/IntercompanyEliminationGuardTest.php::testDivergingPairIsDeniedFromEitherSide (phpunit)
+
 ### Requirement: REQ-GLTAX-003: The GR/IR period-end saldo MUST be operator-reachable
 
 The system MUST expose the GR/IR clearing-account period reconciliation

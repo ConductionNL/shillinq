@@ -188,6 +188,8 @@ toggles. Notifications are scheduled bulk work (ADR-031 imperative exception).
 - WHEN the reminder job runs
 - THEN no reminder Notification MUST be raised for that invoice
 
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testDisabledCategorySuppressesReminder (phpunit)
+
 ## Notes
 
 - Owns no register schema — all deadlines are derived from existing sources.
