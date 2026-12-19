@@ -4,11 +4,13 @@
 
 - [x] 1.1 `sourceKind`, `connection` and period fields on ImportBatch. Verify: schema PHPUnit and the register golden test.
   - 19 Dec 2026: `sourceKind` (`file` | `accounting-source`, default `file`), `sourceConnection`, `periodFrom`, `periodTo` in `lib/Settings/register.d/administration-import-migration.json`; titles and descriptions in `l10n/source/en.json` and `nl.json` (schema-l10n ratchet unchanged at its baseline).
-- [ ] 1.2 Read the staged structure from integriq's accounting source in `ImportPipelineService`. Verify: PHPUnit for REQ-AIM-011 with a fake source. Waits on integriq `accounting-source-eboekhouden` task 2.1.
+- [x] 1.2 Read the staged structure from integriq's accounting source in `ImportPipelineService`. Verify: PHPUnit for REQ-AIM-011 with a fake source. Waits on integriq `accounting-source-eboekhouden` task 2.1.
+  - 19 Dec 2026: `AccountingSourceReader` dispatches integriq's `AccountingSourcePullRequestedEvent` (named by string, integriq `accounting-source-eboekhouden` task 2.5, REQ-ACS-006), reads page by page up to the source's `complete`, and returns the parser's structure (the mutations staged as one `accounting-source` journal, filtered to the batch period). `ImportPipelineService::stageBatch` uses it for `sourceKind: accounting-source`; a refused or absent command stages empty with an error finding. The `eboekhouden` connection is declared in `lib/Settings/connections.json` (linked through integriq's `eboekhouden` template). Tests: `AccountingSourceReaderTest`, `ConnectionsDeclarationTest`.
 
 ## 2. Idempotency
 
-- [ ] 2.1 `sourceRef` plus content hash on posted records; skip and report in `ImportPosting`. Verify: PHPUnit for both REQ-AIM-012 scenarios.
+- [x] 2.1 `sourceRef` plus content hash on posted records; skip and report in `ImportPosting`. Verify: PHPUnit for both REQ-AIM-012 scenarios.
+  - 19 Dec 2026: `SourceRefLedger` builds `<connection>:<kind>:<id>` references (only for `sourceKind: accounting-source`, so a file import is unchanged), stamps `sourceRef` and a key-order-independent SHA-256 `sourceHash` of the source record, and classifies a reference as new, booked or changed within the administration. `ImportPosting` skips a booked customer or opening entry (`postingRefs.alreadyBooked`, finding `already-booked`) and reports a changed one without overwriting it (`postingRefs.changedAtSource`, finding `changed-at-source`). Properties in `lib/Settings/register.d/zzzzz-accounting-source-refs.json` (CustomerMaster 0.9.0, JournalEntry 0.5.0), en/nl strings. Tests: `ImportPostingTest` (re-run, edited source, stamping, file import) and `SourceRefLedgerTest`.
 
 ## 3. Reconciliation
 

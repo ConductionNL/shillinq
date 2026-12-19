@@ -542,6 +542,7 @@
         "Source": "Bron",
         "Source Account": "Bronrekening",
         "Source Account Pattern": "Bronrekeningpatroon",
+        "Source reference": "Bronreferentie",
         "Spend by category": "Uitgaven per categorie",
         "Spend by cost centre": "Uitgaven per kostenplaats",
         "Spend by period": "Uitgaven per periode",
@@ -1942,7 +1943,8 @@
         "Source lead": "Bronlead",
         "Source contract": "Broncontract",
         "Source Kind": "Soort bron",
-        "Source Connection": "Bronverbinding"
+        "Source Connection": "Bronverbinding",
+        "Source content hash": "Hash van de broninhoud"
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

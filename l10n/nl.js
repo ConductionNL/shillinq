@@ -9103,7 +9103,15 @@ OC.L10N.register(
         "Source Connection": "Bronverbinding",
         "Slug of the integriq connection the accounting source is read through, such as eboekhouden. Only for an accounting source.": "Slug van de integriq-verbinding waarlangs de boekhoudbron wordt gelezen, bijvoorbeeld eboekhouden. Alleen voor een boekhoudbron.",
         "First day of the period pulled from the accounting source.": "Eerste dag van de periode die uit de boekhoudbron wordt opgehaald.",
-        "Last day, inclusive, of the period pulled from the accounting source.": "Laatste dag (inbegrepen) van de periode die uit de boekhoudbron wordt opgehaald."
+        "Last day, inclusive, of the period pulled from the accounting source.": "Laatste dag (inbegrepen) van de periode die uit de boekhoudbron wordt opgehaald.",
+        "The reference of the record in the accounting source this customer was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.": "De referentie van het record in de boekhoudbron waaruit deze klant is opgehaald, als <verbinding>:<soort>:<id>. Leeg voor een record dat niet uit een boekhoudbron komt. Bij opnieuw ophalen wordt een referentie die al geboekt is overgeslagen.",
+        "Source content hash": "Hash van de broninhoud",
+        "The SHA-256 hash of the source record's content when this customer was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the customer.": "De SHA-256-hash van de inhoud van het bronrecord op het moment dat deze klant werd geboekt. Komt bij opnieuw ophalen een andere hash terug, dan wordt het record gemeld als gewijzigd in de bron en wordt deze klant niet overschreven.",
+        "The reference of the record in the accounting source this journal entry was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.": "De referentie van het record in de boekhoudbron waaruit deze boeking is opgehaald, als <verbinding>:<soort>:<id>. Leeg voor een record dat niet uit een boekhoudbron komt. Bij opnieuw ophalen wordt een referentie die al geboekt is overgeslagen.",
+        "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.": "De SHA-256-hash van de inhoud van het bronrecord op het moment dat deze boeking werd geboekt. Komt bij opnieuw ophalen een andere hash terug, dan wordt het record gemeld als gewijzigd in de bron en wordt deze boeking niet overschreven.",
+        "e-Boekhouden.nl": "e-Boekhouden.nl",
+        "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.": "Boekhoudbron die alleen wordt gelezen, voor een parallelle periode: grootboekrekeningen, relaties en mutaties uit e-Boekhouden.nl, opgehaald in een importbatch.",
+        "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.": "Nog niet ingesteld. Koppel de e-Boekhouden.nl-bron in Integriq om de boekhouding in een importbatch op te halen."
     },
     "nplurals=2; plural=(n != 1);"
 )

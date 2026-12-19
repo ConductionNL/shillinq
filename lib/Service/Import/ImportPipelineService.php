@@ -93,6 +93,7 @@ class ImportPipelineService {
 	 * @param AuditfileParser $parser Deterministic XAF parser.
 	 * @param ImportBatchGuardInterface $guard Fail-closed lifecycle guard.
 	 * @param ImportPosting $posting Writes and unwinds the opening entry and customers.
+	 * @param AccountingSourceReader|null $accountingSource Reads an accounting-source batch through integriq; null stages it empty with an error.
 	 */
 	public function __construct(
 		private readonly ContainerInterface $container,
@@ -100,6 +101,7 @@ class ImportPipelineService {
 		private readonly AuditfileParser $parser,
 		private readonly ImportBatchGuardInterface $guard,
 		private readonly ImportPosting $posting,
+		private readonly ?AccountingSourceReader $accountingSource=null,
 	) {
 	}//end __construct()
 
@@ -197,12 +199,7 @@ class ImportPipelineService {
 		$profile = $this->profileFor(sourceSystem: (string)($batch['sourceSystem'] ?? 'xaf-generic'));
 		$findings = [];
 
-		$xml = $this->readSourceXaf(batch: $batch, findings: $findings);
-		if ($xml === null) {
-			$parsed = $this->emptyParse();
-		} else {
-			$parsed = $this->parser->parse($xml);
-		}
+		$parsed = $this->parsedSource(batch: $batch, findings: $findings);
 
 		$parsed = $profile->applyDialectQuirks($parsed);
 		$findings = array_merge($findings, ($parsed['findings'] ?? []));
@@ -1014,6 +1011,41 @@ class ImportPipelineService {
 		}
 
 	}//end profileFor()
+
+	/**
+	 * The parsed structure of the batch: from integriq's accounting source, or from the auditfile.
+	 *
+	 * @param array<string,mixed> $batch    Batch data.
+	 * @param array<int,mixed>    $findings Findings accumulator (by reference).
+	 *
+	 * @return array<string,mixed> The parser's structure.
+	 *
+	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 */
+	private function parsedSource(array $batch, array &$findings): array {
+		if (($batch['sourceKind'] ?? 'file') === 'accounting-source') {
+			if ($this->accountingSource === null) {
+				$parsed = $this->emptyParse();
+				$parsed['findings'][] = $this->finding(
+					severity: self::SEVERITY_ERROR,
+					code: 'accounting-source-absent',
+					message: 'No accounting-source reader is available in this context.',
+					context: []
+				);
+				return $parsed;
+			}
+
+			return $this->accountingSource->read(batch: $batch);
+		}
+
+		$xml = $this->readSourceXaf(batch: $batch, findings: $findings);
+		if ($xml === null) {
+			return $this->emptyParse();
+		}
+
+		return $this->parser->parse($xml);
+
+	}//end parsedSource()
 
 	/**
 	 * Read the batch's XAF source contents (degrades gracefully).

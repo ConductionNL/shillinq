@@ -6994,7 +6994,15 @@
         "Period From": "Period From",
         "First day of the period pulled from the accounting source.": "First day of the period pulled from the accounting source.",
         "Period To": "Period To",
-        "Last day, inclusive, of the period pulled from the accounting source.": "Last day, inclusive, of the period pulled from the accounting source."
+        "Last day, inclusive, of the period pulled from the accounting source.": "Last day, inclusive, of the period pulled from the accounting source.",
+        "The reference of the record in the accounting source this customer was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.": "The reference of the record in the accounting source this customer was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.",
+        "Source content hash": "Source content hash",
+        "The SHA-256 hash of the source record's content when this customer was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the customer.": "The SHA-256 hash of the source record's content when this customer was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the customer.",
+        "The reference of the record in the accounting source this journal entry was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.": "The reference of the record in the accounting source this journal entry was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.",
+        "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.": "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.",
+        "e-Boekhouden.nl": "e-Boekhouden.nl",
+        "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.": "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.",
+        "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.": "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
