@@ -138,6 +138,8 @@ bill, with `portalLinked: false`.
 - WHEN the raise runs
 - THEN one `CustomerMaster` is created with that name and email, the invoice's `customerId` is its id, and the claim event is dispatched for the account
 
+@e2e exclude covered by tests/Unit/Service/ContributionDebtorResolverTest.php::testCreatesACustomerAndLinksThePortalAccount and tests/Unit/Service/ContributionRaiseServiceTest.php::testRaisesOneInvoiceAndOneRequestPerRecipient (phpunit)
+
 #### Scenario: A guardian billed before is found again
 
 - GIVEN a customer with that email already exists in the administration
@@ -161,6 +163,8 @@ from `lifecycleState` (falling back to `state`) and SHALL write
 - GIVEN an issued contribution invoice and its pending object request with `invoiceReference`
 - WHEN the signed webhook reports the payment captured
 - THEN the invoice's `lifecycleState` is `paid`, the request is `captured`, and no `GLTransaction` is posted by the object branch
+
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testAnInvoiceBackedObjectRequestSettlesItsInvoiceAndBooksNoReceipt (phpunit)
 
 ### Requirement: A voluntary contribution says so on the invoice (REQ-SCON-007)
 
@@ -216,6 +220,8 @@ SHALL NOT call the owning app.
 - GIVEN a pending contribution request without `settledAt`
 - WHEN the webhook reports it captured, and then reports it captured again
 - THEN the first save carries `settledAt` and `settledVia = provider`, and the replay saves nothing
+
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testACaptureStampsTheSettledEdgeOnce (phpunit)
 
 #### Scenario: Cash at the school desk settles it too
 

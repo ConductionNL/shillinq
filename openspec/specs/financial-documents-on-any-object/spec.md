@@ -44,6 +44,8 @@ request with a `subject` and no `linkedObjects` a one-item list holding that sub
 - WHEN shillinq stores the InboundPayable
 - THEN the payable carries the case in `linkedObjects`
 
+@e2e exclude covered by tests/Unit/Service/InboundPayableServiceTest.php::testAPayoutNamesTheObjectsItIsFor (phpunit)
+
 #### Scenario: Existing payment requests get their subject as a list
 
 - GIVEN a payment request with `subject` case `c-1` and no `linkedObjects`

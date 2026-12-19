@@ -394,6 +394,8 @@ Shillinq's portal contribution SHALL declare the audience `employer`. For a subj
 - THEN the customer created carries `kvkNumber` `12345678`
 - AND a later booking of the same company, made by another contact person, is billed to that same customer
 
+@e2e exclude covered by tests/Unit/Service/ContributionDebtorResolverTest.php::testANewCompanyCarriesItsKvkNumber, ::testACompanyIsFoundByItsKvkNumberBeforeItsEmail (phpunit)
+
 #### Scenario: Nothing else of the customer's surface
 
 - GIVEN a subject with audience `employer`
