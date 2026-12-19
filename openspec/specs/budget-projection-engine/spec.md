@@ -212,6 +212,8 @@ earliest data (REQ-BPE-003). No month is ever both.
 
 `BudgetProjectionCalculatorTest::testSeamIsPerAccountNotGlobal`
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testSeamIsPerAccountNotGlobal (phpunit)
+
 #### Scenario: An actual is never overridden by a projected value
 
 - **GIVEN** an account with an actual value posted for a month that also
@@ -247,6 +249,8 @@ member is `"unprojectable"` for that month.
   historical series
 
 `BudgetProjectionCalculatorTest::testGroupSumsMemberProjections`
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testGroupSumsMemberProjections (phpunit)
 
 #### Scenario: A partially unprojectable group still returns a value, tagged
 

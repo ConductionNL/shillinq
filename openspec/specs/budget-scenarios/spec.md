@@ -90,6 +90,8 @@ change MUST NOT declare a second dated-cost primitive.
 
 `BudgetScenarioEvaluatorTest::testLedgerAmountDeltaAppliesToSingleMonth`
 
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testLedgerAmountDeltaAppliesToSingleMonth (phpunit)
+
 ### Requirement: REQ-BSC-004 — Two modifiers in the same scenario MUST NOT target the same `CashflowRecurring` row with overlapping effective windows
 
 `BudgetScenarioModifierGuard` MUST reject saving a second
