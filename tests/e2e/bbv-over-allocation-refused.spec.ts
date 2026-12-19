@@ -25,11 +25,9 @@ const MAPPINGS = '/index.php/apps/openregister/api/objects/shillinq/BudgetBBVMap
 /** Pick the account and programme in the form, then save a mapping of `pct` percent. */
 async function saveThroughForm(
 	page: Page,
-	account: string,
-	code: string,
-	pct: string,
-	year: number,
+	mapping: { account: string; code: string; pct: string; year: number },
 ): Promise<void> {
+	const { account, code, pct, year } = mapping
 	await page.goto('/apps/shillinq/budget-mappings/new')
 	await expect(page.getByTestId('budget-bbv-mapping-detail')).toBeVisible({
 		timeout: 15_000,
@@ -83,7 +81,7 @@ test.describe('BBV mapping over-allocation', () => {
 		}
 
 		try {
-			await saveThroughForm(page, account, code, '5', year)
+			await saveThroughForm(page, { account, code, pct: '5', year })
 			await expect(
 				page.getByTestId('bbv-mapping-detail-save-error'),
 			).toContainText(/more than 100%/, { timeout: 15_000 })
