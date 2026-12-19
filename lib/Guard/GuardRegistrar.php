@@ -60,9 +60,7 @@ final class GuardRegistrar {
 		$this->bindBcfSubmissionGuard(context: $context);
 		$this->bindSubsidieRepaymentGuard(context: $context);
 		$this->bindRateScheduleOverlapGuard(context: $context);
-		$this->bindOssPaymentReconciliation(context: $context);
-		$this->bindOssRegistrationGuard(context: $context);
-		$this->bindOssReturnGuard(context: $context);
+		$this->bindOssGuards(context: $context);
 		$this->bindIntercompanyEliminationGuard(context: $context);
 		$this->bindBudgetScenarioModifierGuard(context: $context);
 		$this->bindXbrlInstanceValidationGuard(context: $context);
@@ -299,6 +297,21 @@ final class GuardRegistrar {
 			}
 		);
 	}//end bindRateScheduleOverlapGuard()
+
+	/**
+	 * Bind the lifecycle guard tags of the OSS return, payment and registration.
+	 *
+	 * @param IRegistrationContext $context The registration context
+	 *
+	 * @return void
+	 *
+	 * @spec exclude Structural composition root, no functional requirement.
+	 */
+	private function bindOssGuards(IRegistrationContext $context): void {
+		$this->bindOssPaymentReconciliation(context: $context);
+		$this->bindOssRegistrationGuard(context: $context);
+		$this->bindOssReturnGuard(context: $context);
+	}//end bindOssGuards()
 
 	/**
 	 * Bind the `OCA\Shillinq\Service\OssPaymentReconciliation::canMarkPaid` lifecycle guard tag.
