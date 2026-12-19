@@ -36,6 +36,7 @@ object-save path so a direct save that changes `lifecycleState` is gated identic
   is not permitted, and the batch remains in `draft`
 
 #### Scenario: A different authorised user can release the batch
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testDifferentUserMayApprove (phpunit)
 
 - **WHEN** a controller who did not prepare or modify the batch approves a `draft` `PaymentRun`
 - **THEN** the transition is ALLOWED and the batch moves to `approved`
