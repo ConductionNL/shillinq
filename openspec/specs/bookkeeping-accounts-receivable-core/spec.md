@@ -646,6 +646,8 @@ refunded lines, referencing the original invoice, and SHALL move the order to
 - WHEN the shop reports the order refunded
 - THEN the Accounts Receivable page lists a credit note of EUR 22.85 referencing the invoice of order 100231
 
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testARefundedOrderIsCreditedInFull (phpunit)
+
 ### Requirement: An order that cannot be invoiced is refused visibly (REQ-SWO-006)
 
 An order for an unknown channel, without lines, or whose line totals differ

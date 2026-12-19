@@ -327,6 +327,8 @@ MUST NOT carry a line twice.
 - THEN V-2026-0120 has a 2027 line of EUR 18,000 and its 2026 line is closed
 - AND the preview listed V-2026-0120 as a shortfall of EUR 8,000 on the 2027 budget
 
+@e2e exclude covered by tests/Unit/Commitment/CommitmentYearEndTest.php::testOpenCommitmentsCarryOverOnce (phpunit)
+
 #### Scenario: A second run changes nothing
 
 - GIVEN the 2026 carry-over has run

@@ -106,6 +106,8 @@ removed once the run is executed or cancelled.
 - WHEN the calendar service runs
 - THEN a VEVENT identifying that payment run MUST be published on 2026-02-28
 
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testPaymentRunPublishedAndRemovedOnceExecuted (phpunit)
+
 ### Requirement: REQ-CDC-004 — AR invoice due dates SHALL be publishable per-user and default off
 
 The system SHALL publish a VEVENT per open `ARInvoice` due date **only when the
@@ -127,6 +129,8 @@ the `ARInvoice` `dueDate` and MUST remove the VEVENT once the invoice reaches
 - WHEN the calendar service runs
 - THEN a VEVENT for that invoice's due date MUST be published, and it MUST be
   removed when the invoice becomes `paid`
+
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testEnablingArCategoryPublishesAndPaidRemoves (phpunit)
 
 ### Requirement: REQ-CDC-005 — Contract renewal / opzegtermijn alerts SHALL be published by extending ObligationTaskBridge, not duplicating it
 
