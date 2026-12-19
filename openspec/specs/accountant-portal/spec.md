@@ -67,6 +67,8 @@ null/zero for that signal alone, without failing the rest of the card.
 `AccountantDashboardServiceTest`; not meaningfully browser-testable without
 seeding period/return fixtures per test run.
 
+@e2e exclude covered by tests/Unit/Service/AccountantDashboardServiceTest.php::testNoRecordsDegradesGracefully (phpunit)
+
 ### Requirement: REQ-ACP-003 A user with no membership for an administration MUST receive a masked 404 on every accountant-portal endpoint
 
 The system SHALL treat a request scoped to an administration the

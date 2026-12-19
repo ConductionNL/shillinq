@@ -97,6 +97,8 @@ A result is `withinTolerance` when `abs(differenceCents) <= toleranceCents`.
 - **WHEN** the difference is computed
 - **THEN** `differenceCents` MUST be `-25000`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingCalculatorTest.php::testDifferenceCentsEqualRelationship (phpunit)
+
 #### Scenario: Sign-flip relationship nets a balanced position to zero
 
 - **GIVEN** sourceATotal €-9,200.00 (a liability control account) and
@@ -229,6 +231,8 @@ timestamp) via `x-openregister-audit-trail`.
 - **THEN** `status` MUST become `open`, `resolvedBy`/`resolvedAt` MUST be
   cleared, and the reason MUST be audit-trailed.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testReopenTransitionsResolvedToOpen (phpunit)
+
 ### Requirement: REQ-AANS-007: The `btw-ledger-aangifte` resolver SHALL cross-reference an existing `VatCorrection` rather than duplicating it
 
 The system SHALL satisfy this requirement: the `btw-ledger-aangifte`
@@ -263,6 +267,8 @@ existing suppletie-detection write path.
 - **THEN** the resulting `AansluitingResult.relatedVatCorrectionId` MUST
   equal that `VatCorrection`'s id; no second `VatCorrection` MUST be
   created.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeBtwLedgerAangifteLinksExistingVatCorrection (phpunit)
 
 ### Requirement: REQ-AANS-008: Aansluitingen SHALL be reachable through the shillinq manifest navigation
 

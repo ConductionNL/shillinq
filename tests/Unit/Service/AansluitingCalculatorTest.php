@@ -68,6 +68,7 @@ final class AansluitingCalculatorTest extends TestCase {
 	public function testDifferenceCentsEqualRelationship(): void {
 		$diff = $this->calculator->differenceCents(sourceATotal: 4600.0, sourceBTotal: 4450.0, relationship: 'equal');
 		self::assertSame(15000, $diff);
+		self::assertSame(-25000, $this->calculator->differenceCents(sourceATotal: 4200.0, sourceBTotal: 4450.0, relationship: 'equal'));
 	}//end testDifferenceCentsEqualRelationship()
 
 	/**

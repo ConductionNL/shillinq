@@ -432,6 +432,7 @@ final class AansluitingServiceTest extends TestCase {
 		$result = $service->compute(reconciliationId: 'aansl-btw-1', periodId: '2026-Q2');
 
 		self::assertSame('vatcorr-1', $result['relatedVatCorrectionId']);
+		self::assertCount(1, $stub->setSchema('VatCorrection')->findAll(), 'no second VatCorrection is created');
 
 	}//end testComputeBtwLedgerAangifteLinksExistingVatCorrection()
 
@@ -703,6 +704,9 @@ final class AansluitingServiceTest extends TestCase {
 		self::assertSame('open', $result['status']);
 		self::assertNull($result['resolvedBy']);
 		self::assertNull($result['resolvedAt']);
+		// The reason is written on the saved result, which OpenRegister's audit trail records.
+		self::assertSame('Reopened by bookkeeper-1: Nieuwe factuur ontdekt.', $result['notes']);
+		self::assertSame('open', $stub->setSchema('AansluitingResult')->find('aanslres-1')['status']);
 
 	}//end testReopenTransitionsResolvedToOpen()
 
