@@ -41,11 +41,13 @@ not lot-controlled and dispatches unchanged.
 - **AND** the result reports the line as blocked, naming the quarantined lot
 
 #### Scenario: A lot marked expired is not dispatched
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryBlocksLotMarkedExpired (phpunit)
 - **GIVEN** the only `InventoryLot` for a line's product has `lotStatus: expired`
 - **WHEN** the confirmed Delivery is processed
 - **THEN** no `issue` `StockMove` is created for that line, and the line is reported blocked with reason "expired"
 
 #### Scenario: An active lot past its expiry date is not dispatched (expiry first-class)
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryBlocksActiveLotPastExpiryDate (phpunit)
 - **GIVEN** the only `InventoryLot` for a line's product has `lotStatus: active` and an `expiryDate` before today
 - **WHEN** the confirmed Delivery is processed
 - **THEN** no `issue` `StockMove` is created for that line, and the reason names the past expiry date
@@ -68,6 +70,7 @@ can cover its quantity — the line is issued from sellable stock. Sellable lots
 MUST be considered in FEFO (earliest-expiry-first, null-expiry-last) order.
 
 #### Scenario: A clean sellable lot dispatches a posted issue move
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryDispatchesFromSellableLot (phpunit)
 - **GIVEN** the only `InventoryLot` for a line's product has `lotStatus: active`, an `expiryDate` in the future, and quantity ≥ the line quantity
 - **WHEN** the confirmed Delivery is processed
 - **THEN** exactly one `issue` `StockMove` is created and driven to `posted`, feeding the existing valuation + COGS pipeline unchanged
