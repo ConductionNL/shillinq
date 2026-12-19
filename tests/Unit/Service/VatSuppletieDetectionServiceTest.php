@@ -1087,4 +1087,111 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		$detectionService->prepare(vatCorrectionId: 'corr-9');
 
 	}//end testATransactionSavedWithoutIdAbortsThePosting()
+
+	/**
+	 * Scenario "Above-grens correction is flagged threshold-exceeded with an 8-week
+	 * deadline": a delta of EUR 1,450 is flagged, gets a deadline exactly 8 weeks
+	 * after preparedAt, and a draft GL posting whose lines sum to EUR 1,450 a side.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function testScenarioAboveGrensCorrectionOfOneThousandFourHundredFifty(): void {
+		$stub = $this->fakeObjectService(
+			[
+				'VatCorrection' => [$this->draftCorrection(id: 'corr-a', filedVat: 3150.0, currentVat: 4600.0)],
+				'VATLine'       => [['id' => 'line-a', 'returnId' => 'vat-a', 'type' => 'collected', 'taxRate' => 21.0, 'glAccountNumber' => '4000']],
+			]
+		);
+		[, $detectionService] = $this->buildServices($stub);
+
+		$prepared = $detectionService->prepare(vatCorrectionId: 'corr-a');
+
+		self::assertSame(1450.0, $prepared['correctionAmount']);
+		self::assertTrue($prepared['thresholdExceeded']);
+		$preparedAt = new \DateTimeImmutable((string)$prepared['preparedAt']);
+		self::assertSame($preparedAt->add(new \DateInterval('P56D'))->format('Y-m-d'), $prepared['filingDeadline']);
+
+		$transactions = $stub->dump('GLTransaction');
+		self::assertCount(1, $transactions);
+		self::assertSame('draft', $transactions[0]['state']);
+		$debit  = 0.0;
+		$credit = 0.0;
+		foreach ($stub->dump('GLLine') as $line) {
+			if ($line['side'] === 'debit') {
+				$debit += (float)$line['amount'];
+			} else {
+				$credit += (float)$line['amount'];
+			}
+		}
+
+		self::assertEqualsWithDelta(1450.0, $debit, 0.001);
+		self::assertEqualsWithDelta(1450.0, $credit, 0.001);
+	}//end testScenarioAboveGrensCorrectionOfOneThousandFourHundredFifty()
+
+	/**
+	 * Scenario "Below-grens correction is flagged as next-return-eligible": a delta
+	 * of EUR 320 is not threshold-exceeded, has no deadline, and is still compiled
+	 * in full (rubriek deltas and a draft GL posting).
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
+	 */
+	public function testScenarioBelowGrensCorrectionOfThreeHundredTwenty(): void {
+		$stub = $this->fakeObjectService(
+			[
+				'VatCorrection' => [$this->draftCorrection(id: 'corr-b', filedVat: 3150.0, currentVat: 3470.0)],
+				'VATLine'       => [['id' => 'line-b', 'returnId' => 'vat-a', 'type' => 'collected', 'taxRate' => 21.0, 'glAccountNumber' => '4000']],
+			]
+		);
+		[, $detectionService] = $this->buildServices($stub);
+
+		$prepared = $detectionService->prepare(vatCorrectionId: 'corr-b');
+
+		self::assertSame(320.0, $prepared['correctionAmount']);
+		self::assertFalse($prepared['thresholdExceeded']);
+		self::assertNull($prepared['filingDeadline']);
+		self::assertCount(1, $prepared['categoryDeltas']);
+		self::assertSame(320.0, $prepared['categoryDeltas'][0]['deltaVATAmount']);
+		self::assertNotNull($prepared['glCorrectionTransactionId']);
+		self::assertSame('draft', $stub->dump('GLTransaction')[0]['state']);
+	}//end testScenarioBelowGrensCorrectionOfThreeHundredTwenty()
+
+	/**
+	 * A detected (draft, unprepared) correction of one 21% bucket.
+	 *
+	 * @param string $id         Correction id.
+	 * @param float  $filedVat   VAT of the filed snapshot.
+	 * @param float  $currentVat VAT of the recomputed snapshot.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function draftCorrection(string $id, float $filedVat, float $currentVat): array {
+		return [
+			'id'                  => $id,
+			'administrationId'    => 'adm-1',
+			'originalVatReturnId' => 'vat-a',
+			'originalReturnId'    => 'vat-a',
+			'state'               => 'draft',
+			'preparedAt'          => null,
+			'filedSnapshot'  => [
+				[
+					'type'               => 'collected',
+					'taxRate'            => 21.0,
+					'totalVATAmount'     => $filedVat,
+					'totalTaxableAmount' => round(($filedVat / 0.21), 2),
+				],
+			],
+			'currentSnapshot'  => [
+				[
+					'type'               => 'collected',
+					'taxRate'            => 21.0,
+					'totalVATAmount'     => $currentVat,
+					'totalTaxableAmount' => round(($currentVat / 0.21), 2),
+				],
+			],
+		];
+	}//end draftCorrection()
 }//end class
