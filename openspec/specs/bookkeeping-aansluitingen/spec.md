@@ -123,6 +123,7 @@ operator's explanation is never silently overwritten; the caller must
 `reopen()` it first.
 
 #### Scenario: Within-tolerance compute auto-resolves
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlArWithinTolerance (phpunit)
 
 - **GIVEN** an `Aansluiting` whose sourceA and sourceB totals differ by
   €0.50 and `toleranceCents: 100`
