@@ -101,12 +101,36 @@ test.describe('bookkeeping-programmabegroting', () => {
 		)
 		await page.goto('/index.php/apps/shillinq/overheid/reserves/overview')
 
-		await expect(page.getByText(/1[.,]150[.,]000/).first()).toBeVisible({
-			timeout: 15_000,
-		})
+		await expect(
+			page.getByRole('row').filter({ hasText: '2030' }),
+		).toContainText(/1[.,]150[.,]000/, { timeout: 15_000 })
 		await expect(
 			page.getByRole('columnheader', { name: 'Planned' }),
 		).toBeVisible()
+
+		// Each planned year closes EUR 150,000 above the year before.
+		const closings: Record<string, RegExp> = {
+			'2027': /700[.,]000/,
+			'2028': /850[.,]000/,
+			'2029': /1[.,]000[.,]000/,
+			'2030': /1[.,]150[.,]000/,
+		}
+		for (const [year, closing] of Object.entries(closings)) {
+			const planned = page.getByRole('row').filter({ hasText: year })
+			await expect(planned).toContainText(/150[.,]000/)
+			await expect(planned).toContainText(closing)
+			// The Planned column marks the year with a tick, not a dash.
+			await expect(
+				planned.locator('.cn-cell-renderer__icon--success'),
+			).toHaveCount(1)
+		}
+
+		// The realised year is not marked planned.
+		const realised = page.getByRole('row').filter({ hasText: '2026' })
+		await expect(realised).toContainText(/550[.,]000/)
+		await expect(
+			realised.locator('.cn-cell-renderer__icon--success'),
+		).toHaveCount(0)
 	})
 
 	/**
