@@ -47,6 +47,8 @@ register consumes OR's audit-trail-immutable and RBAC abstractions.
   `expense_claim`, or `expense_*`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoExpenseMapperOrTableExists (phpunit)
+
 #### Scenario: GL entry materialises with cost-centre allocation
 
 - **GIVEN** T2 is live and an `ExpenseClaimEntry` `EXP-2026-0001` is
@@ -245,6 +247,8 @@ The `approvalState` field tracks the OR workflow's state.
 - **WHEN** scanned for `lib/Db/` Mapper classes naming
   `expense_approval_*`, `approval_*`, `approver_*`
 - **THEN** no such classes or declarations SHALL exist.
+
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoApprovalMapperOrTableExists (phpunit)
 
 ### REQ-EC-007: `ExpenseClaimEntry` SHALL declare a declarative draft → submitted → approved → posted → reimbursed lifecycle
 
@@ -532,6 +536,8 @@ claim within every limit SHALL go on without that step.
 - **GIVEN** a policy limit of EUR 150 per night for category hotel
 - **WHEN** an employee submits a claim with a EUR 210 hotel night
 - **THEN** the claim waits for approval and the line shows the EUR 150 limit
+
+@e2e exclude covered by tests/Unit/Lifecycle/Action/HoldClaimOverCategoryLimitActionTest.php::testAHotelNightOverTheLimitHoldsTheClaim (phpunit)
 
 #### Scenario: A claim within the limits goes on
 

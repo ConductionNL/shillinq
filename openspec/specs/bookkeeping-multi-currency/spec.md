@@ -247,6 +247,7 @@ the exact return shape `SoftCloseExecutor::delegateFxRevaluation()`
 - **AND** the returned `postingCount` MUST be `1`
 
 #### Scenario: New position with no prior mark establishes baseline, posts nothing
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testNewPositionWithNoPriorMarkEstablishesBaselineOnly (phpunit)
 
 - **GIVEN** an `FXPosition` with `spotRate: null`, `position: 50000`,
   `foreignCurrency: "GBP"`
@@ -257,6 +258,7 @@ the exact return shape `SoftCloseExecutor::delegateFxRevaluation()`
 - **AND** this position MUST NOT contribute to the returned `postingCount`
 
 #### Scenario: Immaterial movement updates the mark but does not post
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testImmaterialMovementRefreshesMarkWithoutPosting (phpunit)
 
 - **GIVEN** an `FXPosition` whose recomputed `delta` is `0.004` (functional
   currency, below one-cent materiality)
@@ -283,6 +285,7 @@ this order:
    cause `reval()` to throw or halt processing of the remaining positions.
 
 #### Scenario: Dormant rate adapter falls back to the manually-maintained spotRate
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testDormantAdapterFallsBackToManualSpotRate (phpunit)
 
 - **GIVEN** the default `LogTreasuryRateAdapter` is bound (dormant,
   `isDormant(): true`) and an `FXPosition` has `spotRate: 0.86` set by a
@@ -292,6 +295,7 @@ this order:
   `FxRevaluationPosting.rateSource` MUST be `"manual-fallback"`
 
 #### Scenario: No live rate and no manual spotRate skips the position without failing the run
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testUnresolvablePositionIsSkippedWithoutFailingOtherPositions (phpunit)
 
 - **GIVEN** the rate adapter is dormant and an `FXPosition` has `spotRate:
   null`

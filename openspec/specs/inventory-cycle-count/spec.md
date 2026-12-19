@@ -79,6 +79,8 @@ Schema.org annotation: `schema:InventoryCount` (custom extension).
 - **THEN** validation MUST pass; `expectedValue` and `countedValue` MUST be null until count 
   submitted.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testCycleCountAcceptsAMinimalFullCount (phpunit)
+
 #### Scenario: Partial count requires a location or category filter
 @e2e exclude a server-side rule (computation, validation, authorisation or storage) with no screen of its own
 
@@ -130,6 +132,8 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
 - **GIVEN** the schema
 - **WHEN** attempting to enter `countedQuantity: -5`
 - **THEN** validation MUST fail with a "negative quantity not allowed" error.
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testCycleCountLineRefusesANegativeCountedQuantity (phpunit)
 
 ### Requirement: REQ-ICC-004: Variance threshold flagging SHALL categorize lines requiring investigation
 

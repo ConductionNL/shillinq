@@ -85,6 +85,8 @@ Schema.org annotation: `schema:Organization`.
 - **WHEN** `{vendorNumber:"V-001", name:"Leverancier BV", paymentTermDays:30, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testMinimalVendorIsAccepted (phpunit)
+
 #### Scenario: Vendor IBAN is validated for Dutch format
 
 - **GIVEN** a vendor with `bankAccount: "NL91ABNA0417164300"`

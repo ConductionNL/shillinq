@@ -83,6 +83,8 @@ occurrence cannot double-book the same window.
 - **THEN** every occurrence is skipped (reason `unavailable`) and no appointment is
   generated
 
+@e2e exclude covered by tests/Unit/Service/RecurringSeriesServiceTest.php::testPlanSeriesSkipsOutOfHoursOccurrence (phpunit)
+
 ### Requirement: The booking form offers a repeat option that creates the series (REQ-BRS-004)
 
 The booking form SHALL offer a repeat option with a frequency and an end, and saving it SHALL create the appointment series.

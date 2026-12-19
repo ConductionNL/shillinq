@@ -141,6 +141,8 @@ evaluated by constructing an in-memory, hypothetical copy of the targeted
   the evaluator's return value carries the hypothetical `scenario` figure
   separately from the unchanged `base` figure
 
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testEvaluationLeavesInputsByteIdentical and ::testRecurringAmountChangeAppliesFromEffectiveDateForward (phpunit)
+
 @e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
 
 #### Scenario: A scenario with zero modifiers evaluates to exactly the base
@@ -279,6 +281,8 @@ scenario that is not in the requested administration MUST answer 404.
 
 - **WHEN** the grid is requested without `scenarioId`
 - **THEN** the budget column shows the default budget and no scenario label is shown
+
+@e2e exclude covered by tests/Unit/Controller/BudgetGridControllerTest.php::testIndexWithoutScenarioNamesNone (phpunit)
 
 @e2e budget-scenarios::grid-scenario-selector
 

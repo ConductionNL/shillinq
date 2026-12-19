@@ -396,6 +396,8 @@ final class PeriodCloseServiceTest extends TestCase {
 			$service->reopenPeriod('2026-01', 'adm-1', '   ', 'alice@org.nl');
 		} catch (PeriodCloseException $e) {
 			self::assertSame(PeriodCloseService::ERR_VALIDATION, $e->getStatus());
+			self::assertStringContainsString('reason is required to reopen', $e->getMessage());
+			self::assertNull($this->objectService->saved, 'A refused reopen saves nothing');
 			throw $e;
 		}
 
@@ -473,6 +475,35 @@ final class PeriodCloseServiceTest extends TestCase {
 		self::assertSame('closing', $result['state']);
 
 	}//end testAdminSatisfiesRoleGate()
+
+
+	/**
+	 * Scenarios "Audit-locked period is irreversible" and "Reopen of
+	 * audit-locked period fails" (REQ-PC-003): even an administrator can
+	 * neither reopen nor close an audit-locked period, and nothing is saved.
+	 *
+	 * @return void
+	 */
+	public function testAnAuditLockedPeriodCannotBeReopenedOrClosed(): void {
+		$service = $this->buildService($this->period('audit-locked', ['AP' => 'done', 'AR' => 'done']));
+		$this->groupManager->method('isAdmin')->willReturn(true);
+
+		$attempts = [
+			'reopen' => fn () => $service->reopenPeriod('2026-01', 'adm-1', 'Correct a misclassified invoice', 'admin'),
+			'close' => fn () => $service->closePeriod('2026-01', 'adm-1', 'admin'),
+		];
+		foreach ($attempts as $name => $attempt) {
+			try {
+				$attempt();
+				self::fail('An audit-locked period was moved by ' . $name);
+			} catch (PeriodCloseException $e) {
+				self::assertSame(PeriodCloseService::ERR_INVALID_STATE, $e->getStatus(), $name);
+			}
+		}
+
+		self::assertNull($this->objectService->saved, 'Nothing is saved for an audit-locked period');
+
+	}//end testAnAuditLockedPeriodCannotBeReopenedOrClosed()
 
 	// phpcs:enable CustomSniffs.Functions.NamedParameters
 }//end class

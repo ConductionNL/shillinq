@@ -41,6 +41,8 @@ lookup endpoint for POS/scanning use cases.
   table declarations naming `barcodes` or `product_barcodes`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-SKU-002: The system SHALL support declarative SKU generation via templates
 
 SKU generation rules MUST be stored as JSON templates in
@@ -71,6 +73,8 @@ transformations (ADR-031 exception path applies).
 - **GIVEN** `lib/Settings/sku-templates.json` exists and is valid JSON
 - **WHEN** the file is parsed
 - **THEN** each template object SHALL contain `templateId`, `pattern`, and `rules` fields
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testSkuTemplateFileIsValidJsonWithTheRequiredFields (phpunit)
 
 ### REQ-SKU-003: The `Barcode` schema SHALL declare a fixed minimum field set
 
@@ -104,11 +108,15 @@ per `adr-000-data-model.md`'s top-of-file note.
 - **WHEN** an object with `barcodeType: "UNKNOWN"` is validated
 - **THEN** validation MUST fail with an enum-violation error.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testBarcodeRefusesAnUnknownBarcodeType (phpunit)
+
 #### Scenario: Schema validator rejects negative or zero quantity
 
 - **GIVEN** the schema
 - **WHEN** an object with `quantity: 0` is validated
 - **THEN** validation MUST fail with a minimum-value error (quantity MUST be >= 1).
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testBarcodeRefusesAQuantityBelowOne (phpunit)
 
 ### REQ-SKU-004: The `Barcode` schema SHALL declare cross-schema relations via `x-openregister-relations`
 
@@ -259,6 +267,8 @@ value matches.
 - **GIVEN** a barcode is marked `isActive: false`
 - **WHEN** a POS terminal calls the lookup endpoint with this barcode value
 - **THEN** the response MUST be HTTP 404 Not Found.
+
+@e2e exclude covered by tests/Unit/Controller/BarcodeLookupControllerTest.php::testInactiveBarcodeReturns404 (phpunit)
 
 #### Scenario: Reactivating a barcode makes it available for lookup
 

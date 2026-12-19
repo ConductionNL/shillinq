@@ -77,6 +77,8 @@ decision 2).
 - WHEN that user calls `create`
 - THEN the provider answers 403 and no request exists
 
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testCallerWithoutTheActionIsRefusedAndNothingIsWritten (phpunit)
+
 ### Requirement: A panel shows and acts on the requests (REQ-SOPR-004)
 
 Shillinq SHALL register a leaf `shillinq-payment-requests-panel` of kind
@@ -160,6 +162,8 @@ as REQ-SOPR-003 has it: no payload key SHALL make it act for an app.
 - GIVEN larpinq carries the grant
 - WHEN an anonymous caller posts to the leaf's create route with `callerApp: larpinq` in the body
 - THEN the leaf answers 403 and no request exists
+
+@e2e exclude covered by tests/Unit/Integration/PaymentRequestLeafProviderTest.php::testAPayloadCannotClaimAnApp (phpunit)
 
 ### Requirement: A fee rule has a name and a calculation
 

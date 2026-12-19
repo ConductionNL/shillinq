@@ -164,6 +164,8 @@ dashboard. A widget without an active administration SHALL say so.
 - WHEN they open launchpad's widget picker and add "Openstaande debiteuren" from shillinq
 - THEN the widget shows the open and overdue receivables of their active administration
 
+@e2e exclude covered by tests/Unit/Dashboard/FinancialWidgetsTest.php::testOpenReceivablesShowsTheOpenAndOverdueInvoices (phpunit)
+
 ### Requirement: A user pivots posted ledger lines (REQ-RCA-002)
 
 A pivot page SHALL sum the signed amounts of posted lines that count in

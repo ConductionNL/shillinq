@@ -115,6 +115,8 @@ delivery logic of its own.
 - **WHEN** `nextRunDate` is computed
 - **THEN** it MUST be 2027-02-28
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateClampsAndDoesNotStick (phpunit)
+
 #### Scenario: Clamped month does not stick
 
 - **GIVEN** the same profile after the February 2027 invoice generated on the 28th
@@ -395,6 +397,8 @@ out.
 - GIVEN the same bookkeeper
 - WHEN they choose End without picking a reason
 - THEN the end is refused with the message that a cancellation reason is required
+
+@e2e exclude covered by tests/Unit/Lifecycle/CancellationReasonGuardTest.php::testAStaffEndWithoutACodeIsRefused (phpunit)
 
 ### Requirement: The cancellation reasons are reported (REQ-SCX-002)
 

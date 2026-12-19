@@ -125,6 +125,8 @@ other than `customer`, `supplier`, `accountant`) MUST still fail closed
 - **WHEN** the accountant manifest is returned
 - **THEN** its `actions` array is empty and its `notifications` array is empty
 
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testAccountantManifestIsReadOnlyAndAdministrationScoped (phpunit)
+
 #### Scenario: Unknown audience still fails closed
 
 - **WHEN** `getContribution()` is called with an audience that is not `customer`, `supplier`, or `accountant`
@@ -182,6 +184,8 @@ declares the manifest that feeds it.
 - THEN no collection declares `scopeField: 'administrationId'`
 - AND every collection declares a non-empty `scopeClaim`
 - AND `salesInvoices` scopes by the CustomerMaster object UUID (`customerId` / `customerMasterId`), never the per-administration customer code
+
+@e2e exclude covered by tests/Unit/Portal/PortalContributionProviderTest.php::testCustomerInvoiceIdorBoundary (phpunit)
 
 ### Requirement: The Wave-2 AR surface is read-only and dunning is summary-only (REQ-SPC-022)
 

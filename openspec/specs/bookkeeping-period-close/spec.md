@@ -40,6 +40,8 @@ match, no data migration.
 - **THEN** no such classes or declarations SHALL exist; periods
   live in the `FiscalPeriod` register per ADR-022.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: T1's GLLine.periodId resolves against the new register
 
 - **GIVEN** T2 is live and `FiscalPeriod` has records `2026-Q1`,
@@ -235,6 +237,8 @@ in state `audit-locked` MUST NOT be reopenable.
 - **THEN** the transition MUST fail with a "reopen reason
   required" validation error.
 
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testReopenRequiresCloseReason (phpunit)
+
 #### Scenario: Reopen by non-elevated role fails
 
 - **GIVEN** a `closed` period
@@ -258,6 +262,8 @@ in state `audit-locked` MUST NOT be reopenable.
 - **WHEN** an administrator attempts to reopen
 - **THEN** the transition MUST be rejected per REQ-PC-003 — the
   audit lock is irreversible.
+
+@e2e exclude covered by tests/Unit/Service/PeriodCloseServiceTest.php::testAnAuditLockedPeriodCannotBeReopenedOrClosed (phpunit)
 
 ### REQ-PC-007: Period close SHALL be reachable through the shillinq manifest navigation
 

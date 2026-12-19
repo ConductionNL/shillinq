@@ -140,6 +140,8 @@ operator's explanation is never silently overwritten; the caller must
 - **THEN** the existing record MUST be returned unchanged; no new totals
   MUST be written.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSkipsRecomputeOfExplainedResult (phpunit)
+
 ### Requirement: REQ-AANS-005: The `subledger-gl-control` resolver SHALL compare a GL control account's cumulative balance to its open subledger total
 
 The system SHALL satisfy this requirement: the `subledger-gl-control`
@@ -170,6 +172,8 @@ detectOpenSubLedger()` never makes — that method only counts draft/unposted
   €18,500.00 (the paid invoice excluded), `differenceCents` MUST be `0`,
   and `status` MUST be `resolved`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlArWithinTolerance (phpunit)
+
 #### Scenario: AP drift reports an itemized drill-down row
 
 - **GIVEN** GL account 1600 (Crediteuren) carries a cumulative credit
@@ -179,6 +183,8 @@ detectOpenSubLedger()` never makes — that method only counts draft/unposted
 - **THEN** `differenceCents` MUST be `15000` (€150.00), `status` MUST be
   `open`, and `lineDeltas` MUST include a row keyed by the open
   `APTransaction`'s id with `sourceBAmount: 9350.0`.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlApSignFlipReportsOpenDrift (phpunit)
 
 ### Requirement: REQ-AANS-006: `AansluitingResult` SHALL support an audit-trailed `open -> explained -> resolved` lifecycle
 
@@ -204,6 +210,8 @@ timestamp) via `x-openregister-audit-trail`.
 - **GIVEN** an open `AansluitingResult`
 - **WHEN** an operator calls `explain()` with a blank `reasonText`
 - **THEN** the call MUST throw and `status` MUST remain `open`.
+
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testExplainRejectsBlankReasonText (phpunit)
 
 #### Scenario: Resolve is denied without an explanation
 

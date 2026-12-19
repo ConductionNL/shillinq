@@ -85,6 +85,8 @@ oracle), and MUST NOT call the PSP. A body-supplied `customerId` / `amount` /
 - AND the PSP is never called and no `PaymentRequest` is written
 - AND an `invoiceId` value that is a full URL or contains a path is rejected before any lookup
 
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testForeignInvoiceIsForbiddenAndPspNeverCalled and ::testNonPayableInvoiceIsForbidden and ::testNonExistentInvoiceIsForbidden and ::testUrlShapedTargetIsRejectedBeforeAnyLookup (phpunit)
+
 ### Requirement: The charged amount is the server-side invoice amount (REQ-SPPI-004)
 
 The amount and currency sent to the PSP MUST be read from the server-resolved

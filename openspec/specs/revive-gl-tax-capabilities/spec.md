@@ -80,6 +80,8 @@ the transition when no counter-side entry can be resolved (fail-closed).
 - **THEN** both entries MUST carry `varianceAmount` 50.00
 - **AND** an `eliminate` transition on either side MUST be denied.
 
+@e2e exclude covered by tests/Unit/Listener/IntercompanyLinkListenerTest.php::testDivergingCounterSideIsFlaggedWithItsVariance and tests/Unit/Guard/IntercompanyEliminationGuardTest.php::testDivergingPairIsDeniedFromEitherSide (phpunit)
+
 ### Requirement: REQ-GLTAX-003: The GR/IR period-end saldo MUST be operator-reachable
 
 The system MUST expose the GR/IR clearing-account period reconciliation
@@ -121,6 +123,8 @@ registered so the transition is enforced instead of failing with HTTP 500.
 - **THEN** the payment MUST end in `discrepancy` carrying a per-country
   difference of −40.00 for FR.
 
+@e2e exclude covered by tests/Unit/Listener/OssPaymentReconciliationListenerTest.php::testDivergingDistributionFlagsADiscrepancy (phpunit)
+
 #### Scenario: A matching distribution reconciles the payment
 
 - **GIVEN** the same return and a confirmed distribution of DE 1802.00 /
@@ -128,3 +132,5 @@ registered so the transition is enforced instead of failing with HTTP 500.
   return total
 - **WHEN** the payment record is created
 - **THEN** the payment MUST end in `reconciled` with no differences.
+
+@e2e exclude covered by tests/Unit/Listener/OssPaymentReconciliationListenerTest.php::testMatchingDistributionReconcilesThePayment (phpunit)

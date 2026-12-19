@@ -78,6 +78,7 @@ a `SupplierQualification` with the same `taxId` **or** the same `iban` already
 exists in the administration.
 
 #### Scenario: Duplicate tax-id is rejected
+@e2e exclude covered by tests/Unit/Service/SupplierQualificationServiceTest.php::testDuplicateTaxIdIsRejected (phpunit)
 - **GIVEN** an existing qualification with `taxId` `NL001234567B01`
 - **WHEN** `registerSupplier()` is called with the same `taxId`
 - **THEN** a RuntimeException is thrown and no second record is persisted

@@ -101,6 +101,8 @@ Variables not present in the booking MUST be rendered as empty string, not error
 - **WHEN** the template is rendered for a booking where location is null
 - **THEN** the subject MUST render as "Locatie: " (empty, not error)
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testRenderTemplateMissingVariableRendersEmpty (phpunit)
+
 ### REQ-BNT-003: Notifications SHALL target recipients based on configurable rules
 
 The system SHALL satisfy this requirement: Notifications SHALL target recipients based on configurable rules.
@@ -141,6 +143,8 @@ evaluated against the booking object. If condition is false, the rule is skipped
 - **GIVEN** a trigger with rule (role: admin_group, condition: "booking.price > 100")
 - **WHEN** a booking with price €50 is created
 - **THEN** the admin_group rule MUST be skipped (condition false)
+
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testEvaluateRecipientRulesSkipsWhenConditionFalse (phpunit)
 
 ### REQ-BNT-004: Notifications SHALL be routed through openconnector channel adapters
 

@@ -47,6 +47,8 @@ array in and out.
 - WHEN the raise runs
 - THEN the first and third are raised and the second is reported `failed` with a reason naming the missing customer
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testOneFailingRecipientDoesNotStopTheOthers (phpunit)
+
 #### Scenario: A malformed call is refused whole
 
 - GIVEN a call whose chargeable has no `id`, or with 201 recipients, or an amount of zero
@@ -65,6 +67,8 @@ when it refuses.
 - GIVEN a user whose groups are not mapped to `payment.request`
 - WHEN that user calls the raise
 - THEN the endpoint answers 403 and no invoice or request exists
+
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testRefusesACallerWithoutTheAction and tests/Unit/Controller/ContributionControllerTest.php::testRefusesACallerWithoutThePaymentRequestAction (phpunit)
 
 ### Requirement: The raise is idempotent per chargeable and child (REQ-SCON-003)
 
@@ -114,6 +118,8 @@ first 200, with `beneficiary`, `invoiceReference`, `voluntary`, `settledAt` and
 - WHEN the request is written
 - THEN `subject` reads `{app: portaliq, type: activity-offer, register: portaliq, schema: activityOffer, id}` and the invoice's `contribution.chargeable` reads the same
 
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testTheRequestReferencesTheChargeableAndTheChild (phpunit)
+
 ### Requirement: The debtor resolves to a customer the portal can scope (REQ-SCON-005)
 
 For each recipient the raise SHALL resolve one `CustomerMaster`: the given
@@ -137,6 +143,8 @@ bill, with `portalLinked: false`.
 - GIVEN a customer with that email already exists in the administration
 - WHEN the raise runs for a recipient with that email
 - THEN no second customer is created and the existing one is billed
+
+@e2e exclude covered by tests/Unit/Service/ContributionDebtorResolverTest.php::testFindsTheCustomerByEmailBeforeCreatingOne (phpunit)
 
 ### Requirement: An invoice-backed payment request settles its invoice (REQ-SCON-006)
 
@@ -189,6 +197,8 @@ every other invoice SHALL be dunned as before.
 - GIVEN a voluntary contribution invoice
 - WHEN an operator asks for the incasso transfer
 - THEN the service refuses and no dossier is sent
+
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testAVoluntaryContributionIsNeverHandedToACollectionAgency (phpunit)
 
 ### Requirement: Shillinq signals the moment a request is settled (REQ-SCON-009)
 
@@ -312,6 +322,8 @@ The customer manifest SHALL NOT carry the action.
 - WHEN the guardian asks to decline each
 - THEN each answer is the same 403 and nothing is saved
 
+@e2e exclude covered by tests/Unit/Service/ContributionDeclineServiceTest.php::testEverythingButAnOpenOwnVoluntaryContributionIsForbidden (phpunit)
+
 #### Scenario: The receiver refuses a request without a verified parent assertion
 
 - GIVEN no assertion, and separately a supplier assertion
@@ -364,3 +376,5 @@ The raise call SHALL accept an optional `vatRate`, a percentage from 0 to 100. W
 - GIVEN a raise call with `vatRate` 101
 - WHEN the raise runs
 - THEN nothing is written and the call is refused naming the vatRate
+
+@e2e exclude covered by tests/Unit/Service/ContributionInvoiceBuilderTest.php::testAMalformedRateIsRefused (phpunit)

@@ -52,6 +52,8 @@ accumulated depreciation) per the same T1 pattern.
   `asset_register_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: GLLine asset-ledger ref resolves to a real FixedAsset
 
 - **GIVEN** T2 is live and `FixedAsset ASSET-2026-0001` is acquired
