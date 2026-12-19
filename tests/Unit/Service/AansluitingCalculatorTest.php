@@ -82,7 +82,8 @@ final class AansluitingCalculatorTest extends TestCase {
 
 		$balanced = $this->calculator->differenceCents(sourceATotal: -9200.0, sourceBTotal: 9200.0, relationship: 'equal-with-sign-flip');
 		self::assertSame(0, $balanced);
-		self::assertTrue(condition: $this->calculator->isWithinTolerance(differenceCents: $balanced, toleranceCents: 0), message: 'a netted position is within tolerance');
+		$within = $this->calculator->isWithinTolerance(differenceCents: $balanced, toleranceCents: 0);
+		self::assertTrue(condition: $within, message: 'a netted position is within tolerance');
 	}//end testDifferenceCentsSignFlipRelationship()
 
 	/**
