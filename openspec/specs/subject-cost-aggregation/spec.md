@@ -44,6 +44,7 @@ that reads as authoritative.
 Hours SHALL be returned whether or not a cost could be computed.
 
 #### Scenario: One unpriced person withholds the whole total
+@e2e exclude covered by tests/Unit/Service/SubjectCostServiceTest.php::testAnUnpricedPersonWithholdsTheTotal (phpunit)
 - **GIVEN** hours booked by two people and a rate for only one of them
 - **WHEN** the subject is aggregated
 - **THEN** the cost is null, `complete` is false, the unpriced person is named,

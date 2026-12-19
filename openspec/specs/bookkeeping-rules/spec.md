@@ -41,11 +41,13 @@ helpers `byDomain()`, `byFramework()`, `byJurisdiction()` and `machineCheckable(
 SHALL NOT leak EU-wide rules into a non-EU (US) query.
 
 #### Scenario: jurisdiction resolution
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testJurisdictionResolution (phpunit)
 
 - **WHEN** `RuleCatalogue::byJurisdiction("NL")` is called
 - **THEN** it returns NL + EU-wide + global rules, while `byJurisdiction("US")` excludes EU-wide rules
 
 #### Scenario: machine-checkable subset
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testMachineCheckableSubset (phpunit)
 
 - **WHEN** `RuleCatalogue::machineCheckable()` is called
 - **THEN** it returns only rules flagged `machineCheckable: true`, a subset of the corpus

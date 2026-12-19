@@ -357,6 +357,7 @@ using the `RateCardVersion` effective on the hour's date and the first active
 resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 
 #### Scenario: A personal rate wins over the role rate
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testAPersonalRateWinsOverTheRoleRate (phpunit)
 
 - GIVEN rate card Standaard 2026 with role senior at EUR 120 and user Alice at EUR 130
 - AND Alice is assigned to project Renovatie Kade 12 with billing role senior and that rate card
@@ -419,6 +420,7 @@ When no hours source is connected the card MUST say so instead of showing zero.
 - THEN the card lists four rows and totals 12.5 rated unbilled hours worth EUR 1,510 and 1 hour without a rate
 
 #### Scenario: Billed hours show their invoice
+@e2e exclude covered by tests/Unit/Service/Billing/ProjectBillableHoursTest.php::testBilledHoursShowTheirInvoice (phpunit)
 
 - GIVEN Alice's hours sit on posted invoice 2026-T-0031
 - WHEN the project manager opens the card

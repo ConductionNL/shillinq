@@ -29,6 +29,7 @@ object-save path so a direct save that changes `lifecycleState` is gated identic
 `/transition` endpoint.
 
 #### Scenario: The preparer cannot self-approve
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testPreparerCannotSelfApprove (phpunit)
 
 - **WHEN** the same user who created (prepared) a `PaymentRun` attempts to `approve` it
 - **THEN** the transition is DENIED server-side with an actionable message stating self-approval

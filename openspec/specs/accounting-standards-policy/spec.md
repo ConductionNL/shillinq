@@ -54,11 +54,13 @@ per-topic applicability).
 - **THEN** `resolve("leases")` returns `"ifrs"`
 
 #### Scenario: reordering changes the winner
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testReorderingChangesWinner (phpunit)
 
 - **WHEN** the policy is `[Dutch GAAP enabled precedence 1, IFRS enabled precedence 2]`
 - **THEN** `resolve("leases")` returns `"dutch-gaap"`
 
 #### Scenario: disabled frameworks are ignored
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testDisabledFrameworksAreIgnored (phpunit)
 
 - **WHEN** the highest-precedence framework is `enabled: false`
 - **THEN** `resolve()` returns the next enabled framework by precedence
@@ -80,6 +82,7 @@ resolver) and SHALL expose query helpers for business logic (`applicableTo(count
 operates in — SHALL be derived from existing data, introducing no per-tenant schema.
 
 #### Scenario: catalogue is versioned and well-formed
+@e2e exclude covered by tests/Unit/Standards/ComplianceCatalogueTest.php::testCatalogueIsVersionedAndWellFormed (phpunit)
 
 - **WHEN** business logic reads the catalogue
 - **THEN** it returns a version string and entries each carrying `id`, `jurisdiction`, `type`, `standard`, `status` and `effectiveDate`, with unique ids

@@ -124,6 +124,7 @@ Shillinq SHALL implement automated conflict detection that prevents double-booki
 - THEN the system detects the overlap and returns HTTP 409 with a message listing booking A as the conflict
 
 #### Scenario: No conflict on different resources
+@e2e exclude covered by tests/Unit/Service/ConflictDetectionServiceTest.php::testNoConflictOnDifferentResources (phpunit)
 
 - GIVEN two bookings on different calendars (resources "Jan Peeters" and "Marie Dubois"):
   - Booking A on Jan's calendar: 10:00-10:30

@@ -143,6 +143,7 @@ NOT be written. An audit trail that cannot be read SHALL skip that draft only.
 - @e2e exclude repair step; covered by `BackfillArInvoiceProvenanceTest::testTheOlderQuickDraftLinesShapeIsRead`
 
 #### Scenario: An unreadable audit trail skips only that draft
+@e2e exclude covered by tests/Unit/Repair/BackfillArInvoiceProvenanceTest.php::testAnUnreadableAuditSkipsOnlyThatDraft (phpunit)
 
 - GIVEN a quick draft whose audit trail cannot be read and a generated invoice that fits its profile
 - WHEN the repair step runs

@@ -84,6 +84,7 @@ treated as empty.
   period is not persisted as closed
 
 #### Scenario: An empty suspense worklist allows the close
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardSuspenseTest.php::testEmptySuspenseAllowsClose (phpunit)
 
 - **WHEN** every bank item is matched or resolved and the mandatory checklist is complete
 - **THEN** the close proceeds
