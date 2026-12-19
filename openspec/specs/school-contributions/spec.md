@@ -322,6 +322,8 @@ The customer manifest SHALL NOT carry the action.
 - WHEN the guardian asks to decline each
 - THEN each answer is the same 403 and nothing is saved
 
+@e2e exclude covered by tests/Unit/Service/ContributionDeclineServiceTest.php::testEverythingButAnOpenOwnVoluntaryContributionIsForbidden (phpunit)
+
 #### Scenario: The receiver refuses a request without a verified parent assertion
 
 - GIVEN no assertion, and separately a supplier assertion
