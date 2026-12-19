@@ -188,6 +188,7 @@ Allocation MUST be:
   intent.
 
 #### Scenario: Relative SSP allocation across three POs
+@e2e exclude covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testRelativeSspAllocationTiesBack (phpunit)
 
 - **GIVEN** a contract with:
   - PO-1 (SaaS subscription): SSP EUR 300K
@@ -202,6 +203,7 @@ Allocation MUST be:
   - Total: EUR 360K (tying back exactly)
 
 #### Scenario: Residual method when one SSP is too uncertain
+@e2e exclude covered by tests/Unit/Service/RevenueRecognitionCalculatorTest.php::testResidualAllocation (phpunit)
 
 - **GIVEN** a contract with:
   - PO-1: SSP EUR 100K (reliable, market data)
