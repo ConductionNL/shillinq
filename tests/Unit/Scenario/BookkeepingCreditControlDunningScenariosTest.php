@@ -1,0 +1,128 @@
+<?php
+
+/**
+ * Scenario tests for the bookkeeping-credit-control-dunning spec.
+ *
+ * Each test drives the shipped BIKStaffelCalculator (wired through the
+ * register and the contract registrar) with the GIVEN of one spec scenario
+ * and asserts its THEN. These scenarios are computations with no screen of
+ * their own, so this suite is their proof instead of a Playwright test.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Scenario
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/bookkeeping-credit-control-dunning/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ *
+ * phpcs:disable CustomSniffs.Functions.NamedParameters
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Scenario;
+
+use DateTimeImmutable;
+use OCA\Shillinq\Service\BIKStaffelCalculator;
+use OCA\Shillinq\Service\InterestAccrualRequest;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * One test per credit-control scenario that the staffel and interest calculator decide.
+ */
+final class BookkeepingCreditControlDunningScenariosTest extends TestCase {
+
+	/**
+	 * Accrue interest for one party over a window.
+	 *
+	 * @param string $party     B2B or B2C.
+	 * @param float  $principal Principal in EUR.
+	 * @param string $from      First accrual day.
+	 * @param string $to        Calculation day.
+	 *
+	 * @return array<string,mixed>
+	 */
+	private function rente(string $party, float $principal, string $from, string $to): array {
+		return (new BIKStaffelCalculator())->rente(
+			request: new InterestAccrualRequest(
+				partyType: $party,
+				principal: $principal,
+				effectiveDate: new DateTimeImmutable($from),
+				calculatedOn: new DateTimeImmutable($to)
+			)
+		);
+	}//end rente()
+
+	/**
+	 * Scenario: Statutory maximum 6.775 caps incassokosten on large claims.
+	 *
+	 * @return void
+	 */
+	public function testStatutoryMaximumCapsIncassokostenOnLargeClaims(): void {
+		$calculator = new BIKStaffelCalculator();
+
+		$large = $calculator->staffel(principal: 2000000.0);
+		self::assertSame(11775.0, $large['total']);
+		self::assertSame(6775.0, $large['applied']);
+
+		$million = $calculator->staffel(principal: 1000000.0);
+		self::assertSame(6775.0, $million['applied']);
+	}//end testStatutoryMaximumCapsIncassokostenOnLargeClaims()
+
+	/**
+	 * Scenario: BTW-over-incassokosten added when creditor cannot offset VAT.
+	 *
+	 * @return void
+	 */
+	public function testBtwOverIncassokostenAddedWhenCreditorCannotOffsetVat(): void {
+		$calculator = new BIKStaffelCalculator();
+
+		$withVat = $calculator->staffel(principal: 8400.0, vatOffsettable: false);
+		self::assertSame(795.0, $withVat['applied']);
+		self::assertSame(166.95, $withVat['vatAmount']);
+		self::assertSame(961.95, $withVat['appliedInclVat']);
+
+		$default = $calculator->staffel(principal: 8400.0);
+		self::assertSame(0.0, $default['vatAmount']);
+	}//end testBtwOverIncassokostenAddedWhenCreditorCannotOffsetVat()
+
+	/**
+	 * Scenario: B2B incassokostenstaffel calculated correctly on 8.400.
+	 *
+	 * @return void
+	 */
+	public function testB2bIncassokostenstaffelOnEightThousandFourHundred(): void {
+		$staffel = (new BIKStaffelCalculator())->staffel(principal: 8400.0);
+
+		self::assertSame(375.0, $staffel['scale1_0_2500']);
+		self::assertSame(250.0, $staffel['scale2_2500_5000']);
+		self::assertSame(170.0, $staffel['scale3_5000_10000']);
+		self::assertSame(795.0, $staffel['total']);
+	}//end testB2bIncassokostenstaffelOnEightThousandFourHundred()
+
+	/**
+	 * Scenario: B2C rente splits across a statutory rate boundary.
+	 *
+	 * @return void
+	 */
+	public function testB2cRenteSplitsAcrossStatutoryRateBoundary(): void {
+		$rente = $this->rente('B2C', 10000.0, '2025-12-17', '2026-01-16');
+
+		self::assertCount(2, $rente['periods']);
+		self::assertSame(15, $rente['periods'][0]['days']);
+		self::assertSame(0.06, $rente['periods'][0]['rate']);
+		self::assertSame(24.66, $rente['periods'][0]['amount']);
+		self::assertSame(15, $rente['periods'][1]['days']);
+		self::assertSame(0.04, $rente['periods'][1]['rate']);
+		self::assertSame(16.44, $rente['periods'][1]['amount']);
+		self::assertSame(41.10, $rente['amount']);
+		self::assertSame(0.04, $rente['rate']);
+	}//end testB2cRenteSplitsAcrossStatutoryRateBoundary()
+}//end class
