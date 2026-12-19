@@ -65,6 +65,7 @@ source of truth; the VEVENT is a read-only surface.
   carrying the derived due date
 
 #### Scenario: No calendar backend never blocks the source
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testNoCalendarBackendNeverBlocksTheSource (phpunit)
 
 - GIVEN no calendar backend resolves on the instance
 - WHEN a deadline publication is attempted
