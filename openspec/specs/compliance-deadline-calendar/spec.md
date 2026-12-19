@@ -87,6 +87,7 @@ once the corresponding filing reaches a submitted/closed state.
   that due date
 
 #### Scenario: Submitted filing removes its deadline VEVENT
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testSubmittedFilingRemovesItsVevent (phpunit)
 
 - GIVEN a published BTW filing VEVENT for 2026-Q1
 - WHEN the 2026-Q1 BTW-aangifte reaches a submitted/closed state

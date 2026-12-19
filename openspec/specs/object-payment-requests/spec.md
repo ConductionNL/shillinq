@@ -46,6 +46,7 @@ app SHALL NOT book the receipt itself (ADR-107).
 - THEN the request is `captured` and one `GLTransaction` exists with a line on 8400 for the amount and the case in its memo
 
 #### Scenario: An unmapped type does not book
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testUnmappedRequestTypeDoesNotBook (phpunit)
 
 - GIVEN no mapping for `deposit`
 - WHEN a deposit request is captured

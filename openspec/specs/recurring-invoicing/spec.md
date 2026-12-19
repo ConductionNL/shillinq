@@ -77,6 +77,7 @@ via the real OR ObjectService API; it MUST contain no numbering, tax, or
 delivery logic of its own.
 
 #### Scenario: Due profile generates one ordinary invoice
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testDueProfileGeneratesOrdinaryInvoice (phpunit)
 
 - **GIVEN** an active monthly profile with `nextRunDate = today` and one line "Hosting {month} {year}", EUR 99.00, VAT 21%
 - **WHEN** the scheduled generation runs

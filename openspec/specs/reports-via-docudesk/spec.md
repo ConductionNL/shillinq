@@ -100,6 +100,7 @@ to `['odt', 'pdf']`.
   unchanged so existing download links/extensions keep working)
 
 #### Scenario: An unsupported format falls back to the first supported one
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testUnsupportedFormatFallsBackToFirstSupported (phpunit)
 
 - **GIVEN** a document generator
 - **WHEN** `generate($context, 'docx')` is called (no longer supported)
@@ -119,6 +120,7 @@ the `(namespace, category)` pair searched — the generator MUST NOT guess
 between templates that produce official financial/statutory documents.
 
 #### Scenario: Configured template UUID wins over discovery
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testConfiguredTemplateIdWinsOverDiscovery (phpunit)
 
 - **GIVEN** `IAppConfig` holds `documents_template_balance-sheet =
   "11111111-1111-1111-1111-111111111111"` and docudesk also has a discoverable
@@ -128,6 +130,7 @@ between templates that produce official financial/statutory documents.
   getTemplatesByNamespace()` is not consulted
 
 #### Scenario: Zero matching templates fails closed with a diagnostic
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testZeroMatchingTemplatesFailsClosed (phpunit)
 
 - **GIVEN** no `IAppConfig` override and no docudesk template with
   `namespace: shillinq, category: shillinq-balans`
