@@ -67,6 +67,7 @@ persist no PurchaseOrder. When the policy is disabled the gate MUST be inert.
 - **THEN** a RuntimeException is thrown and no PurchaseOrder is persisted
 
 #### Scenario: PO to a fully qualified supplier proceeds
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderGovernanceGuardTest.php::testPoToAFullyQualifiedSupplierProceeds (phpunit)
 - **GIVEN** a supplier with a `qualified` record and all required documents unexpired
 - **WHEN** `createPurchaseOrder()` is called
 - **THEN** the PurchaseOrder is created
@@ -98,6 +99,7 @@ A call-off within the remaining ceiling MUST increment `drawnAmount`.
 - **THEN** a RuntimeException is thrown and no PurchaseOrder is persisted
 
 #### Scenario: Call-off within the remaining ceiling draws down
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderGovernanceGuardTest.php::testWithinCeilingCallOffCreatesPoAndDrawsDown (phpunit)
 - **GIVEN** the same agreement
 - **WHEN** a 100 000-cent call-off is recorded
 - **THEN** `drawnAmount` becomes 4 900 000 cents
