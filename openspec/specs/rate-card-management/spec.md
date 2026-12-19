@@ -357,6 +357,7 @@ using the `RateCardVersion` effective on the hour's date and the first active
 resolution MUST be written as a `RateRecord` naming the tier and the schedule.
 
 #### Scenario: A personal rate wins over the role rate
+@e2e exclude covered by tests/Unit/Service/BillableRateServiceTest.php::testAPersonalRateWinsOverTheRoleRate (phpunit)
 
 - GIVEN rate card Standaard 2026 with role senior at EUR 120 and user Alice at EUR 130
 - AND Alice is assigned to project Renovatie Kade 12 with billing role senior and that rate card
