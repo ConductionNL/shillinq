@@ -128,6 +128,8 @@ A new `InvoiceGenerationService.php` MUST provide the following methods:
 - **AND** an Obligation is created: obligationNumber=generated, amount=10000, creditor=ClientBV, dueDate=invoiceDate+30days
 - **AND** GL entries are posted: Debit AR (accounts receivable increase), Credit Revenue (revenue recognition by model type)
 
+@e2e exclude covered by tests/Unit/Scenario/InvoicePostingScenariosTest.php::testPostingADraftOpensAnObligationForTheGrossAmount (phpunit)
+
 ---
 
 ### Requirement: Billing Model Logic (T&M, Fixed-Fee, Milestone, Retainer, Mixed)
@@ -216,6 +218,8 @@ When an Invoice is posted (moved from draft to posted), GL entries MUST be creat
   - Credit 1150 (VAT Payable) €1,680
 - **AND** Journal Entry is created with isBalanced=true, audit trail logs GL posting
 
+@e2e exclude covered by tests/Unit/Scenario/InvoicePostingScenariosTest.php::testTheJournalDebitsReceivablesAndCreditsRevenueAndVat (phpunit)
+
 #### Scenario: GL Posting for Fixed-Fee Invoice
 
 - **GIVEN** Invoice with billingModel=fixed_fee, netAmount=€40,000, vatAmount=€8,400, grossAmount=€48,400
@@ -224,6 +228,8 @@ When an Invoice is posted (moved from draft to posted), GL entries MUST be creat
   - Debit 1130 (AR) €48,400
   - Credit 4200 (Fixed-Fee Revenue) €40,000
   - Credit 1150 (VAT Payable) €8,400
+
+@e2e exclude covered by tests/Unit/Scenario/InvoicePostingScenariosTest.php::testTheJournalDebitsReceivablesAndCreditsRevenueAndVat (phpunit)
 
 ---
 
