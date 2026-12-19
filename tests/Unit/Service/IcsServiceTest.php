@@ -175,16 +175,16 @@ final class IcsServiceTest extends TestCase {
 			context: ['serviceName' => 'Intake consultation', 'location' => 'Room A'],
 		);
 
-		self::assertStringContainsString("DTSTART;TZID=Europe/Amsterdam:20260522T143000\r\n", $ics);
-		self::assertStringContainsString("DTEND;TZID=Europe/Amsterdam:20260522T150000\r\n", $ics);
-		self::assertStringContainsString('BEGIN:VTIMEZONE', $ics);
-		self::assertStringContainsString('BEGIN:DAYLIGHT', $ics);
-		self::assertStringContainsString('BEGIN:STANDARD', $ics);
-		self::assertStringContainsString('METHOD:REQUEST', $ics);
-		self::assertStringContainsString('SUMMARY:Intake consultation', $ics);
-		self::assertStringContainsString('LOCATION:Room A', $ics);
-		self::assertStringContainsString('DESCRIPTION:Bring the previous report.', $ics);
-		self::assertStringContainsString('ATTACH;FMTTYPE=text/calendar:', $ics);
+		self::assertStringContainsString(needle: "DTSTART;TZID=Europe/Amsterdam:20260522T143000\r\n", haystack: $ics);
+		self::assertStringContainsString(needle: "DTEND;TZID=Europe/Amsterdam:20260522T150000\r\n", haystack: $ics);
+		self::assertStringContainsString(needle: 'BEGIN:VTIMEZONE', haystack: $ics);
+		self::assertStringContainsString(needle: 'BEGIN:DAYLIGHT', haystack: $ics);
+		self::assertStringContainsString(needle: 'BEGIN:STANDARD', haystack: $ics);
+		self::assertStringContainsString(needle: 'METHOD:REQUEST', haystack: $ics);
+		self::assertStringContainsString(needle: 'SUMMARY:Intake consultation', haystack: $ics);
+		self::assertStringContainsString(needle: 'LOCATION:Room A', haystack: $ics);
+		self::assertStringContainsString(needle: 'DESCRIPTION:Bring the previous report.', haystack: $ics);
+		self::assertStringContainsString(needle: 'ATTACH;FMTTYPE=text/calendar:', haystack: $ics);
 
 	}//end testTheIcsOfAnAmsterdamAppointmentIsRfc5545Compliant()
 
