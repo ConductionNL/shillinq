@@ -83,6 +83,8 @@ per `adr-000-data-model.md` preamble.
 - **THEN** validation MUST fail with an enum-violation error naming the
   unsupported method.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testInventoryValuationRefusesLifo (phpunit)
+
 ### Requirement: REQ-INV-003: The system SHALL compute FIFO valuation on each stock movement
 
 The system SHALL satisfy this requirement: The system SHALL compute FIFO valuation on each stock movement.

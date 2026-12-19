@@ -131,6 +131,8 @@ The system SHALL satisfy this requirement: The `InventoryCycleCountLine` schema 
 - **WHEN** attempting to enter `countedQuantity: -5`
 - **THEN** validation MUST fail with a "negative quantity not allowed" error.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testCycleCountLineRefusesANegativeCountedQuantity (phpunit)
+
 ### Requirement: REQ-ICC-004: Variance threshold flagging SHALL categorize lines requiring investigation
 
 The system SHALL satisfy this requirement: Variance threshold flagging SHALL categorize lines requiring investigation.

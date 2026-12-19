@@ -106,11 +106,15 @@ per `adr-000-data-model.md`'s top-of-file note.
 - **WHEN** an object with `barcodeType: "UNKNOWN"` is validated
 - **THEN** validation MUST fail with an enum-violation error.
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testBarcodeRefusesAnUnknownBarcodeType (phpunit)
+
 #### Scenario: Schema validator rejects negative or zero quantity
 
 - **GIVEN** the schema
 - **WHEN** an object with `quantity: 0` is validated
 - **THEN** validation MUST fail with a minimum-value error (quantity MUST be >= 1).
+
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testBarcodeRefusesAQuantityBelowOne (phpunit)
 
 ### REQ-SKU-004: The `Barcode` schema SHALL declare cross-schema relations via `x-openregister-relations`
 
