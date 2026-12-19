@@ -19,6 +19,7 @@
  * @spec openspec/specs/bookkeeping-lease-contracts/spec.md
  * @spec openspec/specs/recurring-revenue-recognition/spec.md
  * @spec openspec/specs/bookkeeping-ifrs15-revenue/spec.md
+ * @spec openspec/specs/bookings-create-appointment/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -151,5 +152,30 @@ class SchemaAcceptanceScenariosTest extends TestCase
             'administrationId' => 'adm-1',
         ];
         $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'RevenueRecognitionEvent', object: $event));
+    }
+
+    /**
+     * Scenario: validator rejects an invalid status enum.
+     *
+     * @return void
+     */
+    public function testAnAppointmentWithAnUnknownStatusIsRefused(): void
+    {
+        $appointment = [
+            'administrationId' => 'adm-1',
+            'appointmentId'    => 'apt-001',
+            'startTime'        => '2026-05-22T10:00:00Z',
+            'endTime'          => '2026-05-22T10:30:00Z',
+            'serviceId'        => 'svc-001',
+            'resourceId'       => 'res-001',
+            'customerId'       => 'cust-001',
+            'status'           => 'pending_confirmation',
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Appointment', object: $appointment), message: 'base is valid');
+
+        $errors = RegisterSchema::errors(slug: 'Appointment', object: ['status' => 'booked'] + $appointment);
+
+        $this->assertNotSame(expected: [], actual: $errors);
+        $this->assertStringContainsString(needle: 'status', haystack: (string) json_encode($errors));
     }
 }
