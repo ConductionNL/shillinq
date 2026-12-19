@@ -53,6 +53,7 @@ class ImportPosting {
 	 * @param ImportPostingPayloads  $payloads      Builds the records.
 	 * @param RegisterLocation        $registerLocation Where the register lives (slug + OpenRegister availability).
 	 * @param LoggerInterface        $logger        Refusal diagnostics.
+	 * @param SourceRefLedger|null   $sourceRefs    What an accounting-source pull already booked.
 	 */
 	public function __construct(
 		private readonly ObjectServiceInterface $objectService,
@@ -60,8 +61,17 @@ class ImportPosting {
 		private readonly ImportPostingPayloads $payloads,
 		private readonly RegisterLocation $registerLocation,
 		private readonly LoggerInterface $logger,
+		?SourceRefLedger $sourceRefs = null,
 	) {
+		$this->sourceRefs = ($sourceRefs ?? new SourceRefLedger());
 	}//end __construct()
+
+	/**
+	 * What an accounting-source pull already booked.
+	 *
+	 * @var SourceRefLedger
+	 */
+	private readonly SourceRefLedger $sourceRefs;
 
 	/**
 	 * Write the customers and post the opening entry.
@@ -88,7 +98,7 @@ class ImportPosting {
 		$customers = [];
 		try {
 			if ($this->inScope(batch: $batch, part: 'openingBalance') === true) {
-				$entry = $this->payloads->openingEntry(batch: $batch, journal: ($report['openingJournal'] ?? []));
+				$entry = $this->stampedOpeningEntry(batch: $batch, journal: (array)($report['openingJournal'] ?? []));
 			}
 
 			if ($this->inScope(batch: $batch, part: 'relations') === true) {
@@ -139,10 +149,10 @@ class ImportPosting {
 	 * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
 	 */
 	private function writePosting(array $customers, array|null $entry, array $findings): array {
-		$refs = ['openingJournalId' => null, 'masterIds' => [], 'linkedMasterIds' => []];
+		$refs = ['openingJournalId' => null, 'masterIds' => [], 'linkedMasterIds' => [], 'alreadyBooked' => [], 'changedAtSource' => []];
 		try {
 			$this->writeCustomers(customers: $customers, refs: $refs);
-			if ($entry !== null) {
+			if ($entry !== null && $this->isBooked(schema: 'JournalEntry', record: $entry, refs: $refs) === false) {
 				$refs['openingJournalId'] = $this->save(schema: 'JournalEntry', record: $entry, name: (string)$entry['journalNumber']);
 				$this->transitions->run(objectId: $refs['openingJournalId'], action: 'postDirect');
 			}
@@ -153,7 +163,7 @@ class ImportPosting {
 			return $this->failed(code: 'posting-refused', message: sprintf('The import was not posted: %s', $e->getMessage()), findings: $findings);
 		}
 
-		return ['failed' => false, 'postingRefs' => $refs, 'findings' => $findings];
+		return ['failed' => false, 'postingRefs' => $refs, 'findings' => array_merge($findings, $this->sourceFindings(refs: $refs))];
 	}//end writePosting()
 
 	/**
@@ -255,6 +265,16 @@ class ImportPosting {
 				continue;
 			}
 
+			$reference = $this->sourceRefs->reference(
+				batch: $batch,
+				kind: 'relation',
+				id: (string)($relation['code'] ?? ''),
+				given: (string)($relation['sourceRef'] ?? '')
+			);
+			if ($reference !== null) {
+				$customer = $this->sourceRefs->stamp(record: $customer, reference: $reference, content: $relation);
+			}
+
 			$customers[] = $customer;
 		}
 
@@ -271,6 +291,89 @@ class ImportPosting {
 	}//end customers()
 
 	/**
+	 * The opening entry, stamped with its source reference when the batch is an accounting-source pull.
+	 *
+	 * @param array<string,mixed> $batch   The batch.
+	 * @param array<string,mixed> $journal The opening journal of the dry-run report.
+	 *
+	 * @return array<string,mixed>|null
+	 */
+	private function stampedOpeningEntry(array $batch, array $journal): ?array {
+		$entry = $this->payloads->openingEntry(batch: $batch, journal: $journal);
+		$period = (string)($batch['periodFrom'] ?? ($batch['migrationDate'] ?? ''));
+		$reference = $this->sourceRefs->reference(batch: $batch, kind: 'opening', id: $period);
+		if ($entry === null || $reference === null) {
+			return $entry;
+		}
+
+		return $this->sourceRefs->stamp(record: $entry, reference: $reference, content: ($journal['lines'] ?? []));
+
+	}//end stampedOpeningEntry()
+
+	/**
+	 * Whether a record's source reference is already booked; a booked or changed one is noted in the refs.
+	 *
+	 * @param string              $schema The schema.
+	 * @param array<string,mixed> $record The payload.
+	 * @param array<string,mixed> $refs   The posting refs (by reference).
+	 *
+	 * @return bool True when the record must not be written.
+	 */
+	private function isBooked(string $schema, array $record, array &$refs): bool {
+		$found = $this->sourceRefs->classify(scoped: $this->scoped(schema: $schema), record: $record);
+		if ($found['status'] === SourceRefLedger::STATUS_NEW) {
+			return false;
+		}
+
+		$list = 'alreadyBooked';
+		if ($found['status'] === SourceRefLedger::STATUS_CHANGED) {
+			$list = 'changedAtSource';
+		}
+
+		$refs[$list][] = ['schema' => $schema, 'id' => $found['id'], 'sourceRef' => (string)$record[SourceRefLedger::REF]];
+
+		return true;
+
+	}//end isBooked()
+
+	/**
+	 * The findings of the records a pull did not write again.
+	 *
+	 * @param array<string,mixed> $refs The posting refs.
+	 *
+	 * @return array<int,array<string,mixed>>
+	 */
+	private function sourceFindings(array $refs): array {
+		$findings = [];
+		foreach ($refs['changedAtSource'] as $changed) {
+			$findings[] = $this->finding(
+				severity: ImportPipelineService::SEVERITY_WARNING,
+				code: 'changed-at-source',
+				message: sprintf('%s changed at the source after it was booked; the booked %s was not overwritten.', $changed['sourceRef'], $changed['schema'])
+			);
+		}
+
+		$booked = count($refs['alreadyBooked']);
+		if ($booked === 0) {
+			return $findings;
+		}
+
+		$message = sprintf('%d records were already booked from this source and were not written again.', $booked);
+		if ($booked === 1) {
+			$message = 'One record was already booked from this source and was not written again.';
+		}
+
+		if ($refs['masterIds'] === [] && $refs['linkedMasterIds'] === [] && $refs['openingJournalId'] === null && $refs['changedAtSource'] === []) {
+			$message = 'Every record of this pull was already booked; nothing was written.';
+		}
+
+		$findings[] = $this->finding(severity: ImportPipelineService::SEVERITY_WARNING, code: 'already-booked', message: $message);
+
+		return $findings;
+
+	}//end sourceFindings()
+
+	/**
 	 * Link each customer that exists, write the others.
 	 *
 	 * @param array<int,array<string,mixed>> $customers The payloads.
@@ -280,6 +383,10 @@ class ImportPosting {
 	 */
 	private function writeCustomers(array $customers, array &$refs): void {
 		foreach ($customers as $customer) {
+			if ($this->isBooked(schema: 'CustomerMaster', record: $customer, refs: $refs) === true) {
+				continue;
+			}
+
 			$existing = $this->existingCustomer(customer: $customer);
 			if ($existing !== null) {
 				$refs['linkedMasterIds'][] = $existing;

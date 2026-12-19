@@ -15,6 +15,7 @@
  * @link https://conduction.nl
  *
  * @spec openspec/changes/archive/2026-11-24-platform-administration-import/specs/administration-import-migration/spec.md
+ * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md#requirement-req-aim-012--re-pulls-shall-be-idempotent-on-the-source-reference
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -48,6 +49,7 @@ use OCA\OpenRegister\Contract\ObjectSaveOptions as PublishedObjectSaveOptions;
  *
  * @covers \OCA\Shillinq\Service\Import\ImportPosting
  * @uses   \OCA\Shillinq\Service\Import\ImportPostingPayloads
+ * @uses   \OCA\Shillinq\Service\Import\SourceRefLedger
  * @uses   \OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner
  * @uses   \OCA\Shillinq\Util\ObjectIdentifier
  * @uses   \OCA\Shillinq\Tests\Unit\Service\Support\InMemoryObjectServiceStub
@@ -434,4 +436,117 @@ final class ImportPostingTest extends TestCase {
 		$this->assertSame([], $this->ran);
 
 	}//end testAnEntrySavedWithoutAnIdRefusesThePost()
+
+	/**
+	 * An accounting-source batch for 2026-11 with one customer.
+	 *
+	 * @param float $amount The opening amount at the source.
+	 *
+	 * @return array{0: array<string,mixed>, 1: array<string,mixed>} The batch and its dry run report.
+	 */
+	private function pulledBatch(float $amount = 500.0): array {
+		$relation = ['type' => 'C', 'name' => 'Mail BV', 'email' => 'info@example.org', 'code' => 'C-1', 'sourceRef' => 'eboekhouden:adm:relation:1042'];
+		[$batch, $report] = $this->batch([$relation]);
+		$batch = array_merge(
+			$batch,
+			['sourceKind' => 'accounting-source', 'sourceConnection' => 'eboekhouden', 'periodFrom' => '2026-11-01', 'periodTo' => '2026-11-30']
+		);
+		$report['openingJournal']['lines'][0]['debit']  = $amount;
+		$report['openingJournal']['lines'][1]['credit'] = $amount;
+
+		return [$batch, $report];
+
+	}//end pulledBatch()
+
+	/**
+	 * A pulled batch stamps what it writes with the source reference and hash.
+	 *
+	 * @return void
+	 */
+	public function testAPulledBatchStampsItsRecordsWithTheSourceReference(): void {
+		[$batch, $report] = $this->pulledBatch();
+
+		$result = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$customer = $this->store->setSchema('CustomerMaster')->findAll()[0];
+		$entry    = $this->store->setSchema('JournalEntry')->findAll()[0];
+		$this->assertSame('eboekhouden:adm:relation:1042', $customer['sourceRef']);
+		$this->assertSame('eboekhouden:opening:2026-11-01', $entry['sourceRef']);
+		$this->assertSame(64, strlen($customer['sourceHash']));
+		$this->assertSame([], self::codes($result['findings']));
+
+	}//end testAPulledBatchStampsItsRecordsWithTheSourceReference()
+
+	/**
+	 * REQ-AIM-012: a re-run with unchanged source data books nothing new and says so.
+	 *
+	 * @return void
+	 */
+	public function testARerunBooksNothingNew(): void {
+		[$batch, $report] = $this->pulledBatch();
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+		$this->ran = [];
+
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$this->assertCount(1, $this->store->setSchema('CustomerMaster')->findAll());
+		$this->assertCount(1, $this->store->setSchema('JournalEntry')->findAll());
+		$this->assertSame([], $this->ran);
+		$this->assertSame([], $result['postingRefs']['masterIds']);
+		$this->assertNull($result['postingRefs']['openingJournalId']);
+		$this->assertCount(2, $result['postingRefs']['alreadyBooked']);
+		$this->assertSame(['already-booked'], self::codes($result['findings']));
+		$this->assertSame('Every record of this pull was already booked; nothing was written.', $result['findings'][0]['message']);
+
+	}//end testARerunBooksNothingNew()
+
+	/**
+	 * REQ-AIM-012: a record whose amount changed at the source is reported, not overwritten.
+	 *
+	 * @return void
+	 */
+	public function testAnEditedSourceRecordIsReportedNotOverwritten(): void {
+		[$batch, $report] = $this->pulledBatch();
+		$this->assertFalse($this->posting()->post($batch, $report)['failed']);
+		$booked = $this->store->setSchema('JournalEntry')->findAll()[0];
+
+		[$batch, $report] = $this->pulledBatch(amount: 750.0);
+		$batch['id'] = 'batch-2';
+		$result      = $this->posting()->post($batch, $report);
+
+		$this->assertFalse($result['failed']);
+		$entries = $this->store->setSchema('JournalEntry')->findAll();
+		$this->assertCount(1, $entries);
+		$this->assertSame($booked, $entries[0]);
+		$this->assertSame(
+			[['schema' => 'JournalEntry', 'id' => $booked['id'], 'sourceRef' => 'eboekhouden:opening:2026-11-01']],
+			$result['postingRefs']['changedAtSource']
+		);
+		$this->assertSame(['changed-at-source', 'already-booked'], self::codes($result['findings']));
+		$this->assertSame(
+			'eboekhouden:opening:2026-11-01 changed at the source after it was booked; the booked JournalEntry was not overwritten.',
+			$result['findings'][0]['message']
+		);
+		$this->assertSame('One record was already booked from this source and was not written again.', $result['findings'][1]['message']);
+
+	}//end testAnEditedSourceRecordIsReportedNotOverwritten()
+
+	/**
+	 * A file import is never stamped, so a second post of it behaves as before.
+	 *
+	 * @return void
+	 */
+	public function testAFileImportIsNotStamped(): void {
+		[$batch, $report] = $this->batch([['type' => 'C', 'name' => 'Mail BV', 'email' => 'info@example.org', 'code' => 'C-1']]);
+
+		$this->posting()->post($batch, $report);
+
+		$customer = $this->store->setSchema('CustomerMaster')->findAll()[0];
+		$this->assertArrayNotHasKey('sourceRef', $customer);
+		$this->assertArrayNotHasKey('sourceRef', $this->store->setSchema('JournalEntry')->findAll()[0]);
+
+	}//end testAFileImportIsNotStamped()
 }//end class
