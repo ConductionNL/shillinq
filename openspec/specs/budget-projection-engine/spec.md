@@ -128,6 +128,7 @@ and half-year granularity simultaneously).
 `BudgetProjectionReaderTest::testWindowShortensToEarliestPostedTransaction`
 
 #### Scenario: Monthly bucketing uses `postingDate`, not `periodId`
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionReaderTest.php::testBucketsByPostingDateNotPeriodId (phpunit)
 
 - **GIVEN** a `GLTransaction` with `postingDate: "2026-03-15"` and a
   `periodId` of `"2026-Q1"` on its `GLLine` rows

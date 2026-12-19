@@ -130,6 +130,7 @@ Candidate C-intake-38, `should`, one documented passer (atabix).
 Documented, never counted in a driven tally (D21).
 
 #### Scenario: A batch of subsidy payments goes to the provider
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProviderSubmissionTest.php::testABatchOfPaymentsGoesToTheProvider (phpunit)
 
 - **GIVEN** an approved run of 40 lines
 - **WHEN** an operator submits it to the configured provider
@@ -137,6 +138,7 @@ Documented, never counted in a driven tally (D21).
 - **AND** the run records the submission with its actor and time
 
 #### Scenario: A refused line is named
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProviderSubmissionTest.php::testARefusedLineIsNamed (phpunit)
 
 - **GIVEN** the same run with one line the provider refuses
 - **WHEN** the result is read back

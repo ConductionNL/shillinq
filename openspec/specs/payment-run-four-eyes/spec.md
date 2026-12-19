@@ -41,6 +41,7 @@ object-save path so a direct save that changes `lifecycleState` is gated identic
 - **THEN** the transition is ALLOWED and the batch moves to `approved`
 
 #### Scenario: A user who modified the draft cannot approve it
+@e2e exclude covered by tests/Unit/Lifecycle/FourEyesPaymentRunGuardTest.php::testDraftModifierCannotApprove (phpunit)
 
 - **WHEN** a user who performed an `update` on the draft batch (not only its `create` actor)
   attempts to `approve` it

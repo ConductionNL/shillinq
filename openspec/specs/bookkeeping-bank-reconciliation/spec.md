@@ -531,6 +531,7 @@ remainder.
 
 
 #### Scenario: A part payment is recorded as partial
+@e2e exclude covered by tests/Unit/Service/Bank/ManualMatchServiceTest.php::testPartPaymentIsPartial (phpunit)
 
 - GIVEN an unmatched credit line of EUR 1,000.00 and open sales invoice VF-2026-0901 of EUR 1,500.00
 - WHEN the bookkeeper selects VF-2026-0901 and confirms
@@ -624,6 +625,7 @@ payouts on the tab.
 
 
 #### Scenario: A payout without its provider is refused
+@e2e exclude covered by tests/Unit/Service/ProviderPayoutSchemaTest.php::testAPayoutWithoutProviderOrAmountIsRefused (phpunit)
 
 - GIVEN a bookkeeper records a payout
 - WHEN the payout names no provider or no amount paid out

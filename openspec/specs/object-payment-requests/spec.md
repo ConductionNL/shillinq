@@ -86,6 +86,7 @@ host object's requests and offer "Send payment link" (mails the link to
 run in shillinq's own bundle and DI context.
 
 #### Scenario: A handler sends the link from the case
+@e2e exclude covered by tests/Unit/Controller/PaymentRequestActionControllerTest.php::testPermittedHandlerSendsTheLinkAndRecordsIt (phpunit)
 
 - GIVEN a `pending` request on a case with a debtor email
 - WHEN the handler activates "Send payment link"
