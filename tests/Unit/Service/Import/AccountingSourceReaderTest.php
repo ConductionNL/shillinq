@@ -119,6 +119,8 @@ class FakeAccountingSourcePullEvent extends Event {
  *
  * @covers \OCA\Shillinq\Service\Import\AccountingSourceReader
  * @covers \OCA\Shillinq\Service\Import\ImportPipelineService
+ * @uses \OCA\Shillinq\Service\Import\AuditfileParser
+ * @uses \OCA\Shillinq\Service\Import\ImportProfile\XafGenericProfile
  */
 final class AccountingSourceReaderTest extends TestCase {
 

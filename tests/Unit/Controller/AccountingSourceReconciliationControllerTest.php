@@ -115,6 +115,7 @@ class FakeReconciliationPullEvent extends Event {
  *
  * @covers \OCA\Shillinq\Controller\AccountingSourceReconciliationController
  * @covers \OCA\Shillinq\Service\Import\AccountingSourceReader
+ * @uses \OCA\Shillinq\Service\Import\ReconciliationService
  */
 final class AccountingSourceReconciliationControllerTest extends TestCase {
 
