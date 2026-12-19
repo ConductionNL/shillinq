@@ -304,17 +304,23 @@ $file): bool` ships, ~30 LOC, cited in the implementation.
 - **WHEN** uploaded
 - **THEN** the `Receipt.photoUri` MUST be populated; validation passes.
 
+@e2e exclude covered by tests/Unit/Validation/PhotoValidatorTest.php::testTheSpecifiedUploadsPassOrFail (phpunit)
+
 #### Scenario: Non-image file is rejected
 
 - **GIVEN** a `.txt` file
 - **WHEN** attempted to be uploaded as a receipt
 - **THEN** validation MUST fail with a "unsupported file type" error.
 
+@e2e exclude covered by tests/Unit/Validation/PhotoValidatorTest.php::testTheSpecifiedUploadsPassOrFail (phpunit)
+
 #### Scenario: File exceeding 10 MB is rejected
 
 - **GIVEN** a 15 MB JPEG
 - **WHEN** uploaded
 - **THEN** validation MUST fail with a "file too large (max 10 MB)" error.
+
+@e2e exclude covered by tests/Unit/Validation/PhotoValidatorTest.php::testTheSpecifiedUploadsPassOrFail (phpunit)
 
 ### REQ-EC-009: Multi-currency conversion SHALL use rates from the multi-currency capability; stored in base EUR
 

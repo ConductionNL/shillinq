@@ -192,4 +192,26 @@ class PhotoValidatorTest extends TestCase {
 		);
 
 	}//end testExactlyTenMbIsAccepted()
+
+	/**
+	 * Scenarios of expense-capture-core REQ-EC-008: a 2 MB JPEG passes, a .txt file and a 15 MB JPEG are refused.
+	 *
+	 * @return void
+	 */
+	public function testTheSpecifiedUploadsPassOrFail(): void {
+		$path = $this->makeTmpFile(bytes: 2 * 1024 * 1024);
+		$this->assertTrue(
+			condition: $this->validator->validate(filePath: $path, mimeType: 'image/jpeg', fileSize: 2 * 1024 * 1024),
+			message: 'a 2 MB JPEG passes'
+		);
+		$this->assertFalse(
+			condition: $this->validator->validate(filePath: $path, mimeType: 'text/plain', fileSize: 1024),
+			message: 'a .txt file is an unsupported type'
+		);
+		$this->assertFalse(
+			condition: $this->validator->validate(filePath: $path, mimeType: 'image/jpeg', fileSize: 15 * 1024 * 1024),
+			message: 'a 15 MB JPEG is too large'
+		);
+
+	}//end testTheSpecifiedUploadsPassOrFail()
 }//end class
