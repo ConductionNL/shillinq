@@ -52,6 +52,8 @@ downstream/OpenRegister failure without leaking internals.
 - WHEN the `X-Portal-Subject` header is absent, has `alg` other than `HS256`, has `iss` other than `portaliq`, has `use` other than `assertion`, is expired, or its signature does not match the shared secret, or no shared secret is configured
 - THEN the receiver responds `401` and performs no OpenRegister read, no PaymentRequest write and no PSP call
 
+@e2e exclude covered by tests/Unit/Controller/PortalPaymentInitiationControllerTest.php::testAnInvalidAssertionIsRejectedBeforeAnyWork, ::testNoConfiguredSecretIs401BeforeAnyWork, ::testExpiredAssertionIs401, ::testMissingOrInvalidAssertionIs401 (phpunit)
+
 #### Scenario: A verified owning subject receives a checkout URL
 
 - GIVEN a valid `customer` assertion carrying the subject's `customerMasterId` scope claim, and a body `invoiceId` naming an open AR invoice whose `customerId` equals that `customerMasterId`
