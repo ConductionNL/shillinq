@@ -43,6 +43,7 @@ first occurrence SHALL be the series start. Open-ended rules SHALL be capped at
 `InvalidArgumentException` (the controller maps it to HTTP 400).
 
 #### Scenario: Weekly BYDAY with COUNT
+@e2e exclude covered by tests/Unit/Service/RecurringSeriesServiceTest.php::testExpandWeeklyByDayCount (phpunit)
 
 - **GIVEN** `FREQ=WEEKLY;BYDAY=MO;COUNT=4` starting Monday `2030-01-07T09:00:00Z`
 - **WHEN** the rule is expanded
