@@ -49,6 +49,7 @@ real posting/valuation paths (the `topic` argument is reserved for future
 per-topic applicability).
 
 #### Scenario: highest enabled wins
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testHighestPrecedenceEnabledWins (phpunit)
 
 - **WHEN** the policy is `[IFRS enabled precedence 1, Dutch GAAP enabled precedence 2]`
 - **THEN** `resolve("leases")` returns `"ifrs"`

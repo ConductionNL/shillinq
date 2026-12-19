@@ -173,6 +173,7 @@ the user's configured lead time, raises exactly one NC Notification
 toggles. Notifications are scheduled bulk work (ADR-031 imperative exception).
 
 #### Scenario: Reminder fires within the lead time
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testReminderFiresExactlyOnceWithinLeadTime (phpunit)
 
 - GIVEN a BTW filing deadline 7 days out and a user lead time of 10 days with the
   filing category enabled
