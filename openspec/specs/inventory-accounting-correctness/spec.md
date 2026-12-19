@@ -38,6 +38,8 @@ items SHALL replay the running weighted average. The costing method SHALL be rea
 - **WHEN** the driving snapshot's method is `average` for the same ledger
 - **THEN** after the 35-unit issue `valuationAsOf` returns 15 units at average 10,80 = totalValue 162,00
 
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testValuationAsOfMovingAverage (phpunit)
+
 ### Requirement: FIFO residual lots SHALL be aged into buckets
 
 The service SHALL provide `ageing(administrationId, asOfDate, sku, warehouse)` that buckets the FIFO
@@ -48,6 +50,8 @@ valued at `lotQty × lotCost`.
 
 - **WHEN** the residual 15@12,00 lot was received 46 days before the cut-off
 - **THEN** its 180,00 value falls in the 31-60 bucket and the 0-30 bucket is 0,00
+
+@e2e exclude covered by tests/Unit/Service/InventoryValuationReportServiceTest.php::testAgeingBucketsResidualLot (phpunit)
 
 ### Requirement: Landed costs SHALL be capitalised into unit cost with a balanced posting
 

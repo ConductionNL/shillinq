@@ -140,6 +140,8 @@ operator's explanation is never silently overwritten; the caller must
 - **THEN** the existing record MUST be returned unchanged; no new totals
   MUST be written.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSkipsRecomputeOfExplainedResult (phpunit)
+
 ### Requirement: REQ-AANS-005: The `subledger-gl-control` resolver SHALL compare a GL control account's cumulative balance to its open subledger total
 
 The system SHALL satisfy this requirement: the `subledger-gl-control`
