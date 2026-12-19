@@ -313,6 +313,8 @@ tokens expanded), `quantity`, `unitCode` `C62`, `netPrice`, `netAmount`,
 - THEN `invoiceLines[0]` has `itemName` "Retainer oktober", `netPrice` 500, `netAmount` 500, `vatRate` 21 and `vatCategory` S
 - AND the payload has no `lines` key, and net 500, VAT 105, gross 605
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAMonthlyRetainerInvoiceKeepsItsLine (phpunit)
+
 ### Requirement: REQ-RIN-010: A generated invoice SHALL write only declared fields and carry its number and period
 
 ARInvoice SHALL declare `recurringProfileId` and `billingPeriod`, so the
