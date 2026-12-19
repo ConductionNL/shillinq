@@ -49,7 +49,8 @@ async function fakeSource(
 		json(route, { activeAdministrationId: ADMINISTRATION, administrations: [] }),
 	)
 	await page.route(
-		/\/apps\/openregister\/api\/objects\/shillinq\/FiscalPeriod/,
+		// The app's OpenRegister client reads the versioned path (/api/v1/objects).
+		/\/apps\/openregister\/api\/(v1\/)?objects\/shillinq\/FiscalPeriod/,
 		(route) => json(route, { results: [PERIOD], total: 1 }),
 	)
 	await page.route(
