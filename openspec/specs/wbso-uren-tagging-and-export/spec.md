@@ -73,11 +73,15 @@ Schema.org annotation: `schema:DefinedTerm`.
 - **WHEN** `{wbsoCode:"SO", displayName:"Stand-alone Project", administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
+
 #### Scenario: Custom codes supported per WBSO update
 
 - **GIVEN** the schema
 - **WHEN** `{wbsoCode:"CUSTOM-XYZ", displayName:"Custom RVO 2026 Code", administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass (not hardcoded enumeration).
+
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded, ::testAWbsoCodeIsNotAHardcodedEnumeration (phpunit)
 
 ### REQ-WBSO-003: The `WBSOActivityCode` schema SHALL declare allowed and restricted activity categories per RVO rules
 
@@ -100,6 +104,8 @@ Schema.org annotation: `schema:DefinedTerm`.
 - **GIVEN** the schema
 - **WHEN** `{activityCode:"A001", description:"Software development for R&D", category:"research-development", isAllowed:true, administrationId:"adm-1", lifecycleState:"active"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
 
 #### Scenario: Non-eligible code tracked but flagged
 
@@ -178,6 +184,8 @@ Schema.org annotation: `schema:DigitalDocument`.
 - **GIVEN** the schema
 - **WHEN** `{exportId:"EXP-2026-Q1-001", periodStart:"2026-01-01", periodEnd:"2026-03-31", exportFormat:"csv", status:"draft", recordCount:0, totalHours:0, administrationId:"adm-1"}` is saved
 - **THEN** validation MUST pass.
+
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
 
 #### Scenario: Generated export carries hour totals
 

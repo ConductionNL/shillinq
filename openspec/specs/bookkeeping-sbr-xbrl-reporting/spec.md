@@ -83,6 +83,8 @@ Schema.org annotation: `schema:Thing`.
 - **WHEN** `{taxonomyId: "xbrl-gl-2026", name: "XBRL GL 2026", taxonomyVersion: "2026-01", publicationDate: "2025-12-15", effectiveDate: "2026-01-01", status: "active"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
+
 #### Scenario: Multiple taxonomy versions coexist
 
 - **GIVEN** both XBRL GL 2026 and XBRL GL 2025 are registered with

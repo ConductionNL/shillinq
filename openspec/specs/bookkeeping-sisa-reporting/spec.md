@@ -127,6 +127,8 @@ No bespoke app-local event table.
 - **WHEN** an audit document with `{documentNumber:"DOC-2026-00001", documentType:"invoice", glTransactionId:"uuid-123", administrationId:"adm-1", signingUser:"user@example.com", signingTimestamp:"2026-06-15T10:30:00Z", state:"draft", lifecycleState:"active", currency:"EUR"}` is saved
 - **THEN** validation MUST pass; OR audit service captures the create event.
 
+@e2e exclude covered by tests/Unit/Scenario/MinimalSchemaPayloadScenariosTest.php::testTheScenarioPayloadPassesAndEachRequiredFieldIsNeeded (phpunit)
+
 #### Scenario: State change triggers audit event
 
 - **GIVEN** an AuditDocument in `draft` state
