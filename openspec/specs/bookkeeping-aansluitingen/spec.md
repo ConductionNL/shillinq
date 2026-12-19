@@ -182,6 +182,8 @@ detectOpenSubLedger()` never makes — that method only counts draft/unposted
   `open`, and `lineDeltas` MUST include a row keyed by the open
   `APTransaction`'s id with `sourceBAmount: 9350.0`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlApSignFlipReportsOpenDrift (phpunit)
+
 ### Requirement: REQ-AANS-006: `AansluitingResult` SHALL support an audit-trailed `open -> explained -> resolved` lifecycle
 
 `AansluitingResult` MUST declare an `x-openregister-lifecycle` with states

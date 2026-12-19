@@ -144,6 +144,8 @@ evaluated against the booking object. If condition is false, the rule is skipped
 - **WHEN** a booking with price €50 is created
 - **THEN** the admin_group rule MUST be skipped (condition false)
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testEvaluateRecipientRulesSkipsWhenConditionFalse (phpunit)
+
 ### REQ-BNT-004: Notifications SHALL be routed through openconnector channel adapters
 
 The system SHALL satisfy this requirement: Notifications SHALL be routed through openconnector channel adapters.
