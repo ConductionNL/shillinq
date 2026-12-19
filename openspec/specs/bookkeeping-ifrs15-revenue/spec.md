@@ -77,6 +77,8 @@ lifecycle, modification history, and audit trail. Posting a
 - AND `RevenueRecognitionEvent` entries can be added at the PO-completion
   date
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testARevenueContractNeedsNoContractLifecycleField (phpunit)
+
 #### Scenario: Contract modification is recorded separately, not as inline edit
 
 - **GIVEN** a signed `RevenueContract` C-2026-001
