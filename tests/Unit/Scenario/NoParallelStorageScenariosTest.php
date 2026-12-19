@@ -1,0 +1,122 @@
+<?php
+
+/**
+ * Scenario tests for the "reviewer confirms no parallel table" scenarios of
+ * the expense-capture-core spec.
+ *
+ * The scenarios scan the codebase for app-owned storage. This suite runs that
+ * scan, so a database mapper or table declaration for expenses or approvals
+ * fails the build instead of waiting for a reviewer.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Scenario
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/expense-capture-core/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Scenario;
+
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Proves the app declares no tables and no database mapper classes.
+ */
+class NoParallelStorageScenariosTest extends TestCase
+{
+    private const ROOT = __DIR__ . '/../../..';
+
+    /**
+     * Every PHP file under lib/ that extends a Nextcloud database mapper or entity.
+     *
+     * @return string[] Relative paths of the offending files
+     */
+    private function databaseClasses(): array
+    {
+        $found    = [];
+        $iterator = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator(self::ROOT . '/lib'));
+        foreach ($iterator as $file) {
+            if ($file->isFile() === false || $file->getExtension() !== 'php') {
+                continue;
+            }
+
+            $source = (string) file_get_contents($file->getPathname());
+            if (preg_match('/extends\s+\\\\?(?:OCP\\\\AppFramework\\\\Db\\\\)?(QBMapper|Entity)\b/', $source) === 1) {
+                $found[] = substr($file->getPathname(), strlen(self::ROOT) + 1);
+            }
+        }
+
+        return $found;
+    }
+
+    /**
+     * Table declarations in info.xml and migration classes.
+     *
+     * @return string[] Descriptions of the declarations found
+     */
+    private function tableDeclarations(): array
+    {
+        $found = [];
+        $info  = (string) file_get_contents(self::ROOT . '/appinfo/info.xml');
+        if (preg_match('/<database[\s>]|<table[\s>]/i', $info) === 1) {
+            $found[] = 'appinfo/info.xml declares a database or table';
+        }
+
+        if (is_dir(self::ROOT . '/lib/Migration') === true && glob(self::ROOT . '/lib/Migration/Version*.php') !== []) {
+            $found[] = 'lib/Migration holds schema migrations';
+        }
+
+        return $found;
+    }
+
+    /**
+     * Scenario: Reviewer confirms no parallel expense table.
+     *
+     * @return void
+     */
+    public function testNoExpenseMapperOrTableExists(): void
+    {
+        $this->assertSame([], $this->databaseClasses(), 'lib/ must hold no QBMapper or Entity class');
+        $this->assertSame([], $this->tableDeclarations(), 'the app must declare no table');
+        $this->assertDirectoryDoesNotExist(self::ROOT . '/lib/Db/Mapper', 'no lib/Db/Mapper directory');
+
+        $named = [];
+        foreach (glob(self::ROOT . '/lib/Db/*.php') ?: [] as $file) {
+            if (preg_match('/receipt|mileage|per_?diem|expense/i', basename($file)) === 1) {
+                $named[] = basename($file);
+            }
+        }
+
+        $this->assertSame([], $named, 'no lib/Db class may be named for an expense concept');
+    }
+
+    /**
+     * Scenario: Reviewer confirms no parallel approval table.
+     *
+     * @return void
+     */
+    public function testNoApprovalMapperOrTableExists(): void
+    {
+        $this->assertSame([], $this->databaseClasses(), 'lib/ must hold no QBMapper or Entity class');
+        $this->assertSame([], $this->tableDeclarations(), 'the app must declare no table');
+
+        $named = [];
+        foreach (glob(self::ROOT . '/lib/Db/*.php') ?: [] as $file) {
+            if (preg_match('/approval|approver/i', basename($file)) === 1) {
+                $named[] = basename($file);
+            }
+        }
+
+        $this->assertSame([], $named, 'no lib/Db class may be named for an approval concept');
+    }
+}
