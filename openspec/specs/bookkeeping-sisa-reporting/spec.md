@@ -190,6 +190,7 @@ Schema.org annotation: `schema:Event`.
 - **THEN** the trail MUST save and mark the SisaReport's `criticalFindingsCount++`.
 
 #### Scenario: Overdue remediation triggers disclaimer opinion
+@e2e exclude covered by tests/Unit/Service/SisaReportingServiceTest.php::testCalculateAuditOpinionDisclaimerOverdue (phpunit)
 
 - **GIVEN** a SisaReport with one `major` finding marked overdue (remediationStatus: "overdue", remediationDueDate < today)
 - **WHEN** the report is finalized

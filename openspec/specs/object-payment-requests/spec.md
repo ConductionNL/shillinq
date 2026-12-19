@@ -40,6 +40,7 @@ memo. An unmapped `requestType` SHALL leave the request in
 app SHALL NOT book the receipt itself (ADR-107).
 
 #### Scenario: A captured dwangsom lands on the mapped revenue account
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCapturedObjectRequestBooksOnTheMappedRevenueAccount (phpunit)
 
 - GIVEN `paymentRevenueAccounts` maps `dwangsom` to account 8400 and a `pending` dwangsom request
 - WHEN the signed webhook reports the payment captured

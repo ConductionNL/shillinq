@@ -396,6 +396,7 @@ configured maximum age (five calendar days by default). The refusal MUST
 name the currency pair and the booking date and point to the FX rates page.
 
 #### Scenario: A GBP entry with a stale rate is refused
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionFxTest.php::testAGbpEntryWithAStaleRateIsRefused (phpunit)
 
 - GIVEN the newest GBP to EUR rate is dated 2026-09-18
 - WHEN the bookkeeper posts a GBP entry dated 2026-09-27
