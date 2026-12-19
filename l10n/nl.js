@@ -9111,7 +9111,26 @@ OC.L10N.register(
         "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.": "De SHA-256-hash van de inhoud van het bronrecord op het moment dat deze boeking werd geboekt. Komt bij opnieuw ophalen een andere hash terug, dan wordt het record gemeld als gewijzigd in de bron en wordt deze boeking niet overschreven.",
         "e-Boekhouden.nl": "e-Boekhouden.nl",
         "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.": "Boekhoudbron die alleen wordt gelezen, voor een parallelle periode: grootboekrekeningen, relaties en mutaties uit e-Boekhouden.nl, opgehaald in een importbatch.",
-        "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.": "Nog niet ingesteld. Koppel de e-Boekhouden.nl-bron in Integriq om de boekhouding in een importbatch op te halen."
+        "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.": "Nog niet ingesteld. Koppel de e-Boekhouden.nl-bron in Integriq om de boekhouding in een importbatch op te halen.",
+        "Choose a period with a first and a last day.": "Kies een periode met een eerste en een laatste dag.",
+        "The accounting source could not be read. Check the connection in Integriq.": "De boekhoudbron kon niet worden gelezen. Controleer de verbinding in Integriq.",
+        "Accounting source": "Boekhoudbron",
+        "Accounts compared": "Rekeningen vergeleken",
+        "Compare again": "Opnieuw vergelijken",
+        "Difference": "Verschil",
+        "Differences": "Verschillen",
+        "Differences only": "Alleen verschillen",
+        "Findings from the pull": "Bevindingen bij het ophalen",
+        "In one package only": "Alleen in één pakket",
+        "Only in Shillinq": "Alleen in Shillinq",
+        "Only in the accounting source": "Alleen in de boekhoudbron",
+        "Reconciliation with the accounting source": "Aansluiting met de boekhoudbron",
+        "This period reconciles: every account matches.": "Deze periode sluit aan: elke rekening klopt.",
+        "Trial balance of the period": "Proefbalans van de periode",
+        "Trial balance per period: the accounting source next to Shillinq, while you use both packages.": "Proefbalans per periode: de boekhoudbron naast Shillinq, zolang je beide pakketten gebruikt.",
+        "_{count} account differs. While there is a difference, the period does not reconcile._::_{count} accounts differ. While there is a difference, the period does not reconcile._": ["{count} rekening wijkt af. Zolang er een verschil is, sluit de periode niet aan.","{count} rekeningen wijken af. Zolang er een verschil is, sluit de periode niet aan."],
+        "{count} account differs. While there is a difference, the period does not reconcile.": "{count} rekening wijkt af. Zolang er een verschil is, sluit de periode niet aan.",
+        "{count} accounts differ. While there is a difference, the period does not reconcile.": "{count} rekeningen wijken af. Zolang er een verschil is, sluit de periode niet aan."
     },
     "nplurals=2; plural=(n != 1);"
 )

@@ -133,6 +133,38 @@ class AccountingSourceReader {
 	}//end read()
 
 	/**
+	 * The source's balances for one period, without reading its mutations.
+	 *
+	 * Integriq answers the period's balances with every page. Asking for the
+	 * page after the highest possible id gets them with an empty mutation page.
+	 *
+	 * @param string $connection The connection key, for example `eboekhouden`.
+	 * @param string $periodFrom First day, YYYY-MM-DD.
+	 * @param string $periodTo   Last day, YYYY-MM-DD.
+	 *
+	 * @return array{balances:array<string,mixed>,findings:list<array<string,mixed>>}
+	 *
+	 * @spec openspec/changes/accounting-source-import/specs/administration-import-migration/spec.md
+	 */
+	public function readBalances(string $connection, string $periodFrom, string $periodTo): array {
+		if (class_exists($this->commandEvent) === false) {
+			return [
+				'balances' => [],
+				'findings' => [self::error(code: 'accounting-source-absent', message: 'Integriq is not installed or does not offer the accounting-source pull.')],
+			];
+		}
+
+		$batch  = ['sourceConnection' => $connection, 'periodFrom' => $periodFrom, 'periodTo' => $periodTo];
+		$answer = $this->pull(batch: $batch, cursor: PHP_INT_MAX);
+		if (isset($answer['refusal']) === true) {
+			return ['balances' => [], 'findings' => [self::error(code: 'accounting-source-refused', message: $answer['refusal'])]];
+		}
+
+		return ['balances' => (array)($answer['balances'] ?? []), 'findings' => array_values((array)($answer['findings'] ?? []))];
+
+	}//end readBalances()
+
+	/**
 	 * One page from integriq, or the refusal as text.
 	 *
 	 * @param array<string,mixed> $batch  The batch.

@@ -7002,7 +7002,31 @@
         "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.": "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.",
         "e-Boekhouden.nl": "e-Boekhouden.nl",
         "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.": "Read-only accounting source for a parallel run: ledger accounts, relations and mutations pulled from e-Boekhouden.nl into an import batch.",
-        "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.": "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch."
+        "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.": "Not set up yet. Link the e-Boekhouden.nl source in Integriq to pull the books into an import batch.",
+        "Choose a period with a first and a last day.": "Choose a period with a first and a last day.",
+        "The accounting source could not be read. Check the connection in Integriq.": "The accounting source could not be read. Check the connection in Integriq.",
+        "Accounting source": "Accounting source",
+        "Accounts compared": "Accounts compared",
+        "Compare again": "Compare again",
+        "Difference": "Difference",
+        "Differences": "Differences",
+        "Differences only": "Differences only",
+        "Findings from the pull": "Findings from the pull",
+        "In one package only": "In one package only",
+        "Match": "Match",
+        "Matches": "Matches",
+        "Only in Shillinq": "Only in Shillinq",
+        "Only in the accounting source": "Only in the accounting source",
+        "Reconciliation with the accounting source": "Reconciliation with the accounting source",
+        "This period reconciles: every account matches.": "This period reconciles: every account matches.",
+        "Trial balance of the period": "Trial balance of the period",
+        "Trial balance per period: the accounting source next to Shillinq, while you use both packages.": "Trial balance per period: the accounting source next to Shillinq, while you use both packages.",
+        "_{count} account differs. While there is a difference, the period does not reconcile._::_{count} accounts differ. While there is a difference, the period does not reconcile._": [
+            "{count} account differs. While there is a difference, the period does not reconcile.",
+            "{count} accounts differ. While there is a difference, the period does not reconcile."
+        ],
+        "{count} account differs. While there is a difference, the period does not reconcile.": "{count} account differs. While there is a difference, the period does not reconcile.",
+        "{count} accounts differ. While there is a difference, the period does not reconcile.": "{count} accounts differ. While there is a difference, the period does not reconcile."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

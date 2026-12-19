@@ -1944,7 +1944,9 @@
         "Source contract": "Broncontract",
         "Source Kind": "Soort bron",
         "Source Connection": "Bronverbinding",
-        "Source content hash": "Hash van de broninhoud"
+        "Source content hash": "Hash van de broninhoud",
+        "Choose a period with a first and a last day.": "Kies een periode met een eerste en een laatste dag.",
+        "The accounting source could not be read. Check the connection in Integriq.": "De boekhoudbron kon niet worden gelezen. Controleer de verbinding in Integriq."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

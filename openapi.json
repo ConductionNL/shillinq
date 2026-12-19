@@ -582,6 +582,10 @@
         {
             "name": "ledger-seal",
             "description": "The seal chain of the general ledger: check that no posted transaction changed since posting."
+        },
+        {
+            "name": "accounting-source-reconciliation",
+            "description": "Reconciliation of an accounting source against the trial balance."
         }
     ],
     "paths": {
@@ -16972,6 +16976,93 @@
                     },
                     "500": {
                         "$ref": "#/components/responses/Problem500"
+                    }
+                }
+            }
+        },
+        "/administrations/{administrationId}/accounting-source-reconciliation": {
+            "get": {
+                "operationId": "accounting-source-reconciliation-show",
+                "summary": "The period's reconciliation: rows, whether it is reconciled, and the source's findings",
+                "description": "The trial balance of one period, the accounting source (read through integriq) next to shillinq. Members of the administration only; anyone else gets a 404. A source that cannot be read answers 502. Needs a signed-in Nextcloud user.",
+                "tags": [
+                    "accounting-source-reconciliation"
+                ],
+                "parameters": [
+                    {
+                        "name": "administrationId",
+                        "in": "path",
+                        "required": true,
+                        "description": "The administration.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "periodId",
+                        "in": "query",
+                        "required": true,
+                        "description": "The fiscal period.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "periodFrom",
+                        "in": "query",
+                        "required": true,
+                        "description": "First day of the period, YYYY-MM-DD.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "periodTo",
+                        "in": "query",
+                        "required": true,
+                        "description": "Last day of the period, YYYY-MM-DD.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "connection",
+                        "in": "query",
+                        "required": false,
+                        "description": "The connection key; eboekhouden when left out.",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "The request succeeded.",
+                        "headers": {
+                            "API-Version": {
+                                "$ref": "#/components/headers/API-Version"
+                            }
+                        },
+                        "content": {
+                            "application/json": {
+                                "schema": {}
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/Problem400"
+                    },
+                    "401": {
+                        "$ref": "#/components/responses/Problem401"
+                    },
+                    "404": {
+                        "$ref": "#/components/responses/Problem404"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/Problem500"
+                    },
+                    "502": {
+                        "description": "The accounting source could not be read."
                     }
                 }
             }
