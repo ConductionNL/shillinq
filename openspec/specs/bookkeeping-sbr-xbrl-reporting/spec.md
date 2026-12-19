@@ -51,6 +51,8 @@ fields + aggregations) or config-driven.
   `lib/Service/SBR*.php`, `lib/Service/Reporting*.php`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testNoCustomXbrlSbrOrReportingServiceClasses (phpunit)
+
 #### Scenario: Three registers declared in register.json
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
