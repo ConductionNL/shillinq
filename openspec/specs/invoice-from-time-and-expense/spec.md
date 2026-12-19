@@ -411,6 +411,8 @@ mention "Verschotten, buiten de btw-grondslag".
 - WHEN the invoice is drafted
 - THEN the line shows EUR 47.08 at 21 percent VAT, with cost EUR 42.80 and markup EUR 4.28
 
+@e2e exclude covered by tests/Unit/Service/InvoiceGenerationRechargeTest.php::testTickedItemsAreRechargedWithMarkupAndTheirVatTreatment (phpunit)
+
 #### Scenario: A land registry extract is a disbursement
 
 - GIVEN a receipt of EUR 3.70 for a land registry extract, ticked as a disbursement
