@@ -80,24 +80,39 @@ class NoParallelStorageScenariosTest extends TestCase
     }
 
     /**
+     * The PHP files directly under lib/Db.
+     *
+     * @return string[] Absolute paths
+     */
+    private function dbFiles(): array
+    {
+        $files = glob(self::ROOT . '/lib/Db/*.php');
+        if (is_array(value: $files) === false) {
+            return [];
+        }
+
+        return $files;
+    }
+
+    /**
      * Scenario: Reviewer confirms no parallel expense table.
      *
      * @return void
      */
     public function testNoExpenseMapperOrTableExists(): void
     {
-        $this->assertSame([], $this->databaseClasses(), 'lib/ must hold no QBMapper or Entity class');
-        $this->assertSame([], $this->tableDeclarations(), 'the app must declare no table');
-        $this->assertDirectoryDoesNotExist(self::ROOT . '/lib/Db/Mapper', 'no lib/Db/Mapper directory');
+        $this->assertSame(expected: [], actual: $this->databaseClasses(), message: 'lib/ must hold no QBMapper or Entity class');
+        $this->assertSame(expected: [], actual: $this->tableDeclarations(), message: 'the app must declare no table');
+        $this->assertDirectoryDoesNotExist(directory: self::ROOT . '/lib/Db/Mapper', message: 'no lib/Db/Mapper directory');
 
         $named = [];
-        foreach (glob(self::ROOT . '/lib/Db/*.php') ?: [] as $file) {
-            if (preg_match('/receipt|mileage|per_?diem|expense/i', basename($file)) === 1) {
+        foreach ($this->dbFiles() as $file) {
+            if (preg_match(pattern: '/receipt|mileage|per_?diem|expense/i', subject: basename($file)) === 1) {
                 $named[] = basename($file);
             }
         }
 
-        $this->assertSame([], $named, 'no lib/Db class may be named for an expense concept');
+        $this->assertSame(expected: [], actual: $named, message: 'no lib/Db class may be named for an expense concept');
     }
 
     /**
@@ -107,16 +122,16 @@ class NoParallelStorageScenariosTest extends TestCase
      */
     public function testNoApprovalMapperOrTableExists(): void
     {
-        $this->assertSame([], $this->databaseClasses(), 'lib/ must hold no QBMapper or Entity class');
-        $this->assertSame([], $this->tableDeclarations(), 'the app must declare no table');
+        $this->assertSame(expected: [], actual: $this->databaseClasses(), message: 'lib/ must hold no QBMapper or Entity class');
+        $this->assertSame(expected: [], actual: $this->tableDeclarations(), message: 'the app must declare no table');
 
         $named = [];
-        foreach (glob(self::ROOT . '/lib/Db/*.php') ?: [] as $file) {
-            if (preg_match('/approval|approver/i', basename($file)) === 1) {
+        foreach ($this->dbFiles() as $file) {
+            if (preg_match(pattern: '/approval|approver/i', subject: basename($file)) === 1) {
                 $named[] = basename($file);
             }
         }
 
-        $this->assertSame([], $named, 'no lib/Db class may be named for an approval concept');
+        $this->assertSame(expected: [], actual: $named, message: 'no lib/Db class may be named for an approval concept');
     }
 }
