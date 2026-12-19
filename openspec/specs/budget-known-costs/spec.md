@@ -136,6 +136,8 @@ by `KnownCostBudgetWriterTest::testRegenerationIsIdempotent`
   contributions, and its `BudgetLineDerivation.contributingRecurIds` lists
   both `recurId`s
 
+@e2e exclude covered by tests/Unit/Service/KnownCostBudgetWriterTest.php::testMultipleRecurringRowsTargetingSameLedgerGroupSum (phpunit)
+
 @e2e budget-known-costs::derivation-audit-trail-visible
 
 ### Requirement: REQ-BKC-005 — An operator's direct edit to a derived `BudgetLine` MUST be detected and respected, not silently overwritten

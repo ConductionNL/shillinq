@@ -115,6 +115,8 @@ delivery logic of its own.
 - **WHEN** `nextRunDate` is computed
 - **THEN** it MUST be 2027-02-28
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateClampsAndDoesNotStick (phpunit)
+
 #### Scenario: Clamped month does not stick
 
 - **GIVEN** the same profile after the February 2027 invoice generated on the 28th

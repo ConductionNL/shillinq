@@ -101,6 +101,8 @@ Variables not present in the booking MUST be rendered as empty string, not error
 - **WHEN** the template is rendered for a booking where location is null
 - **THEN** the subject MUST render as "Locatie: " (empty, not error)
 
+@e2e exclude covered by tests/Unit/Service/BookingNotificationServiceTest.php::testRenderTemplateMissingVariableRendersEmpty (phpunit)
+
 ### REQ-BNT-003: Notifications SHALL target recipients based on configurable rules
 
 The system SHALL satisfy this requirement: Notifications SHALL target recipients based on configurable rules.
