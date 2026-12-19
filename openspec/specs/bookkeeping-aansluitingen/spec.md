@@ -170,6 +170,8 @@ detectOpenSubLedger()` never makes — that method only counts draft/unposted
   €18,500.00 (the paid invoice excluded), `differenceCents` MUST be `0`,
   and `status` MUST be `resolved`.
 
+@e2e exclude covered by tests/Unit/Service/AansluitingServiceTest.php::testComputeSubledgerGlControlArWithinTolerance (phpunit)
+
 #### Scenario: AP drift reports an itemized drill-down row
 
 - **GIVEN** GL account 1600 (Crediteuren) carries a cumulative credit
