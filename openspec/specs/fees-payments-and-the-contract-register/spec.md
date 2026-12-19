@@ -143,6 +143,7 @@ Documented, never counted in a driven tally (D21).
 - **THEN** that line reports refused with the provider's reason, and the other 39 are unaffected
 
 #### Scenario: A run cannot be submitted twice
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunProviderSubmissionTest.php::testARunCannotBeSubmittedTwice (phpunit)
 
 - **GIVEN** a run already submitted
 - **WHEN** an operator submits it again

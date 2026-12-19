@@ -193,6 +193,7 @@ be in scope.
 `KnownCostScheduleExpanderTest::testIndefiniteValidToNeverTerminates`
 
 #### Scenario: A cost starting mid-year is budgeted only from its start month
+@e2e exclude covered by tests/Unit/Service/KnownCostScheduleExpanderTest.php::testMidYearStartBudgetsOnlyFromStartMonth (phpunit)
 
 - **GIVEN** a `CashflowRecurring` row with `validFrom: "2027-04-01"`,
   `frequency: "MONTHLY"`, no `validTo`
