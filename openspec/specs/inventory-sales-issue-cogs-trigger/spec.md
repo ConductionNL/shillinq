@@ -113,6 +113,8 @@ system MUST check for an existing, non-cancelled `StockMove` whose
   a duplicate event delivery)
 - **THEN** no second `StockMove` MUST be created for that line.
 
+@e2e exclude covered by tests/Unit/Service/SalesDispatchStockIssueServiceTest.php::testIssueForDeliveryIsIdempotentOnReprocess (phpunit)
+
 ### Requirement: REQ-005: Insufficient stock MUST block delivery confirmation unless negative stock is explicitly allowed
 
 Before a `Delivery` may transition `draft → confirmed`, the system MUST

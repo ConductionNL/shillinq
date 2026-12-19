@@ -71,6 +71,8 @@ derivation.
 - **THEN** `0 → 500` is excluded (division by zero from a zero base) and
   `500 → 0` is included as `g = -1.0` (a fully computable -100% rate)
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testZeroBaseStepExcluded and ::testNonZeroToZeroStepIncluded (phpunit)
+
 `BudgetProjectionCalculatorTest::testZeroBaseStepExcluded` and
 `testNonZeroToZeroStepIncluded`
 
@@ -93,6 +95,8 @@ derivation.
 - **THEN** the trim (5+ included steps) drops the +80% high and the
   single lowest remaining value, and `ḡ` is the mean of the remaining 9
   steps — not skewed toward the +80% outlier
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testOutlierIsTrimmedAboveFiveSteps (phpunit)
 
 `BudgetProjectionCalculatorTest::testOutlierIsTrimmedAboveFiveSteps`
 
@@ -215,6 +219,8 @@ earliest data (REQ-BPE-003). No month is ever both.
 - **WHEN** the seam is resolved for that month
 - **THEN** the result is `"actual"`, never `"projected"`
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testSeamNeverOverridesAnActual (phpunit)
+
 `BudgetProjectionCalculatorTest::testSeamNeverOverridesAnActual`
 
 ### Requirement: REQ-BPE-007 — A `LedgerGroup`'s projected series MUST be the sum of its resolved member accounts' own projections, never an independent fit of the group's aggregate history
@@ -248,6 +254,8 @@ member is `"unprojectable"` for that month.
 - **THEN** it equals the projectable member's own value alone, and the
   result carries `partial: true` rather than being withheld or silently
   treating the unprojectable member's contribution as `0` without a flag
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testPartialGroupTaggedNotWithheld (phpunit)
 
 `BudgetProjectionCalculatorTest::testPartialGroupTaggedNotWithheld`
 
