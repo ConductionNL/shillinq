@@ -78,6 +78,8 @@ The `InvoiceLine` register MUST be extended with the following fields:
 - **THEN** InvoiceLine is created with sourceType=time_entry, billableUnits=40, rateApplied={15000 cents, EUR, v1, 2026-05-21}, costAmount=600000
 - **AND** rateApplied is snapshot'd; if RateCard changes later, this line item retains the original rate
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testATimeLineCarriesTheRateSnapshotAndTheUnits (phpunit)
+
 #### Scenario: Expense Line Item
 
 - **GIVEN** an Expense with amount €150, category=Travel
@@ -85,12 +87,16 @@ The `InvoiceLine` register MUST be extended with the following fields:
 - **THEN** InvoiceLine is created with sourceType=expense, billableUnits=1, costAmount=15000
 - **AND** rateApplied is null (expenses are not rate-based)
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testAnExpenseLineIsOneUnitWithoutARate (phpunit)
+
 #### Scenario: Retainer Charge Line Item
 
 - **GIVEN** a RetainerSchedule for €3,000/month, invoice month=May 2026
 - **WHEN** invoice is generated with billingModel=retainer
 - **THEN** InvoiceLine is created with sourceType=retainer_charge, billableUnits=1, costAmount=300000, modelSpecificFields={retainerMonth: "2026-05"}
 - **AND** this line item is mandatory for retainer model
+
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testTheRetainerChargeLineIsMandatory (phpunit)
 
 ---
 
@@ -147,6 +153,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **THEN** result = (40×150) + (20×100) + 200 = €8,200
 - **AND** line items are grouped by (rate, resource, date) for clarity
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testMixedResourcesAreBilledPerResourceAndRate (phpunit)
+
 #### Fixed-Fee
 
 **Formula**: `invoiceAmount = flatFee + Σ(expenses)` (time entries are ignored for billing; shown only in audit trail)
@@ -158,6 +166,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **THEN** line items show: [flatFee €50,000, expenses €1,000]; time entries do NOT appear as separate line items
 - **AND** invoice.lineItemsByModel shows time_entry count (200 hrs) but zero cost
 - **AND** invoice total = €51,000
+
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testFixedFeeHidesTheTimeDetail (phpunit)
 
 #### Milestone
 
@@ -172,6 +182,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **AND** invoice.lineItemsByModel shows time_entry count (100 hrs) in metadata but not as cost
 - **AND** invoice total = €25,000
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testAMilestoneBillsItsBudgetOnCompletion (phpunit)
+
 #### Retainer
 
 **Formula**: `invoiceAmount = monthlyRetainer + Σ(timeEntryOverage × hourlyRate) + Σ(expenses)`
@@ -185,6 +197,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **THEN** line items: [retainer €3,000, overage (20 hrs × €100) €2,000, expenses €500]
 - **AND** invoice total = €5,500
 
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testARetainerBillsTheOverageOverTheThreshold (phpunit)
+
 #### Mixed
 
 **Formula**: `invoiceAmount = monthlyRetainer + Σ(timeEntryOverage) + flatFeeAmount + Σ(expenses)` (combines retainer base, T&M overage, optional fixed fee, and expenses)
@@ -197,6 +211,8 @@ A new `BillingModelEngine.php` MUST implement billing model-specific calculation
 - **WHEN** invoice is generated
 - **THEN** line items: [retainer €2,000, setup €1,000, overage (20 hrs × €120) €2,400, expenses €300]
 - **AND** invoice total = €5,700
+
+@e2e exclude covered by tests/Unit/Scenario/BillingModelLinesScenariosTest.php::testAMixedInvoiceAddsTheSetupFee (phpunit)
 
 ---
 
