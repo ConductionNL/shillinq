@@ -329,6 +329,8 @@ produces a material revaluation movement per REQ-MC-006.
   the delegate's `postingCount`
 - **AND** `postingCount` (the run total) MUST include `fxPostings`
 
+@e2e exclude covered by tests/Unit/Service/SoftCloseExecutorTest.php::testExecuteReportsNonZeroFxPostingsWhenDelegatePresent (phpunit)
+
 #### Scenario: A controller can trace a posting back to its source position and rate
 
 - **GIVEN** an `FxRevaluationPosting` created by a prior soft-close run

@@ -118,6 +118,8 @@ machine-readable source for turning rules into specs/validations.
 - **WHEN** business logic calls `RuleCatalogue::byJurisdiction("NL")`
 - **THEN** it returns NL + EU-wide + global rules, with `machineCheckable()` a subset, all ids unique
 
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testJurisdictionResolution, ::testMachineCheckableSubset, ::testEveryRuleWellFormedAndIdsUnique (phpunit)
+
 ### Requirement: REQ-ASP-006 — Standards machinery defines behaviour, not navigation
 
 The rule corpus, the compliance catalogue and policy resolution SHALL be consumed

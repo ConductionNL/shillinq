@@ -122,6 +122,9 @@ class RuleCatalogueTest extends TestCase {
 		$nlJuris = array_unique(array_column($nl, 'jurisdiction'));
 		$this->assertContains('EU', $nlJuris);
 		$this->assertContains('global', $nlJuris);
+		$this->assertContains('NL', $nlJuris);
+		$this->assertSame([], array_values(array_diff($nlJuris, ['NL', 'EU', 'global'])), 'an NL query returns NL, EU-wide and global rules only');
+		$this->assertSame(count($nl), count(array_unique(array_column($nl, 'id'))), 'ids are unique');
 
 		$us = RuleCatalogue::byJurisdiction('US');
 		$usJuris = array_unique(array_column($us, 'jurisdiction'));
