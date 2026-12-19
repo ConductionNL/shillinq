@@ -2,7 +2,8 @@
 
 ## 1. Batch kind
 
-- [ ] 1.1 `sourceKind`, `connection` and period fields on ImportBatch. Verify: schema PHPUnit and the register golden test.
+- [x] 1.1 `sourceKind`, `connection` and period fields on ImportBatch. Verify: schema PHPUnit and the register golden test.
+  - 19 Dec 2026: `sourceKind` (`file` | `accounting-source`, default `file`), `sourceConnection`, `periodFrom`, `periodTo` in `lib/Settings/register.d/administration-import-migration.json`; titles and descriptions in `l10n/source/en.json` and `nl.json` (schema-l10n ratchet unchanged at its baseline).
 - [ ] 1.2 Read the staged structure from integriq's accounting source in `ImportPipelineService`. Verify: PHPUnit for REQ-AIM-011 with a fake source. Waits on integriq `accounting-source-eboekhouden` task 2.1.
 
 ## 2. Idempotency

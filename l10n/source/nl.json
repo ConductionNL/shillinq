@@ -9159,7 +9159,13 @@
         "Source lead": "Bronlead",
         "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is.": "De pipelinq-lead waar deze factuur uit voortkomt. Gevuld uit relatedOpportunityReference als die de UUID van een bestaande lead bevat; relatedOpportunityReference zelf blijft zoals hij is.",
         "Source contract": "Broncontract",
-        "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.": "Het pipelinq-salesContract waar deze factuur uit voortkomt. Gevuld uit relatedOpportunityReference als die de UUID van een bestaand salesContract bevat."
+        "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.": "Het pipelinq-salesContract waar deze factuur uit voortkomt. Gevuld uit relatedOpportunityReference als die de UUID van een bestaand salesContract bevat.",
+        "Source Kind": "Soort bron",
+        "Where the staged structure comes from: an uploaded auditfile (file) or a live read-only accounting source in integriq (accounting-source).": "Waar de klaargezette gegevens vandaan komen: een geüpload auditbestand (file) of een live boekhoudbron in integriq die alleen wordt gelezen (accounting-source).",
+        "Source Connection": "Bronverbinding",
+        "Slug of the integriq connection the accounting source is read through, such as eboekhouden. Only for an accounting source.": "Slug van de integriq-verbinding waarlangs de boekhoudbron wordt gelezen, bijvoorbeeld eboekhouden. Alleen voor een boekhoudbron.",
+        "First day of the period pulled from the accounting source.": "Eerste dag van de periode die uit de boekhoudbron wordt opgehaald.",
+        "Last day, inclusive, of the period pulled from the accounting source.": "Laatste dag (inbegrepen) van de periode die uit de boekhoudbron wordt opgehaald."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"

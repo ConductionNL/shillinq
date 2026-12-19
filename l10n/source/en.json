@@ -6986,7 +6986,15 @@
         "Source lead": "Source lead",
         "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is.": "The pipelinq lead this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing lead; relatedOpportunityReference itself stays as it is.",
         "Source contract": "Source contract",
-        "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.": "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract."
+        "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.": "The pipelinq salesContract this invoice comes from. Filled from relatedOpportunityReference when that holds the UUID of an existing salesContract.",
+        "Source Kind": "Source Kind",
+        "Where the staged structure comes from: an uploaded auditfile (file) or a live read-only accounting source in integriq (accounting-source).": "Where the staged structure comes from: an uploaded auditfile (file) or a live read-only accounting source in integriq (accounting-source).",
+        "Source Connection": "Source Connection",
+        "Slug of the integriq connection the accounting source is read through, such as eboekhouden. Only for an accounting source.": "Slug of the integriq connection the accounting source is read through, such as eboekhouden. Only for an accounting source.",
+        "Period From": "Period From",
+        "First day of the period pulled from the accounting source.": "First day of the period pulled from the accounting source.",
+        "Period To": "Period To",
+        "Last day, inclusive, of the period pulled from the accounting source.": "Last day, inclusive, of the period pulled from the accounting source."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
