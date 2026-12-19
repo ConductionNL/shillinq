@@ -260,6 +260,7 @@ running position by construction — it MUST NOT be re-summed across
 months, which would double-count the carried balance).
 
 #### Scenario: A flow account's cumulative series is a continuous running sum across the seam
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testFlowCumulativeIsRunningSumAcrossSeam (phpunit)
 
 - **GIVEN** a `revenue` account with actual `netMovement` for months 1-6
   and projected `netMovement` for months 7-9
@@ -271,6 +272,7 @@ months, which would double-count the carried balance).
 `BudgetProjectionCalculatorTest::testFlowCumulativeIsRunningSumAcrossSeam`
 
 #### Scenario: A stock account's cumulative series equals its trend series
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testStockCumulativeEqualsTrend (phpunit)
 
 - **GIVEN** an `assets` account with a `closingBalance` trend series
 - **WHEN** the cumulative series is computed
@@ -316,6 +318,7 @@ All store access (§`REQ-BPE-009`) MUST live exclusively in
 `BudgetProjectionReader`.
 
 #### Scenario: The calculator has no constructor dependency on the object store
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testCalculatorHasNoStoreDependency (phpunit)
 
 - **GIVEN** `BudgetProjectionCalculator`'s constructor
 - **WHEN** its dependencies are inspected
