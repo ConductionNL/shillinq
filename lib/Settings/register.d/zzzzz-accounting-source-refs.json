@@ -1,0 +1,56 @@
+{
+  "_meta": {
+    "spdx-license": "EUPL-1.2",
+    "spdx-copyright": "2026 Conduction B.V.",
+    "change": "accounting-source-import",
+    "adr": "ADR-037 modular register fragment: never edit shillinq_register.json or other fragments.",
+    "description": "Gives CustomerMaster and JournalEntry the reference and content hash of the accounting-source record they were pulled from, so a re-pull of the same period books nothing twice and reports a record that changed at the source (REQ-AIM-012). Moves CustomerMaster to 0.9.0 (after zzzz-customer-refund-account-holder, 0.8.0) and JournalEntry to 0.5.0.",
+    "spec": "openspec/specs/administration-import-migration/spec.md"
+  },
+  "components": {
+    "schemas": {
+      "CustomerMaster": {
+        "version": "0.9.0",
+        "properties": {
+          "sourceRef": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "title": "Source reference",
+            "description": "The reference of the record in the accounting source this customer was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.",
+            "example": "eboekhouden:relation:1042"
+          },
+          "sourceHash": {
+            "type": "string",
+            "maxLength": 64,
+            "nullable": true,
+            "title": "Source content hash",
+            "description": "The SHA-256 hash of the source record's content when this customer was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the customer.",
+            "example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        }
+      },
+      "JournalEntry": {
+        "version": "0.5.0",
+        "properties": {
+          "sourceRef": {
+            "type": "string",
+            "maxLength": 255,
+            "nullable": true,
+            "title": "Source reference",
+            "description": "The reference of the record in the accounting source this journal entry was pulled from, as <connection>:<kind>:<id>. Empty for a record not pulled from an accounting source. A re-pull skips a reference that is already booked.",
+            "example": "eboekhouden:relation:1042"
+          },
+          "sourceHash": {
+            "type": "string",
+            "maxLength": 64,
+            "nullable": true,
+            "title": "Source content hash",
+            "description": "The SHA-256 hash of the source record's content when this journal entry was booked. A re-pull with a different hash is reported as changed at the source and does not overwrite the journal entry.",
+            "example": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"
+          }
+        }
+      }
+    }
+  }
+}
