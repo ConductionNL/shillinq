@@ -16,6 +16,7 @@
 
 - [ ] 3.1 Draw the reconciliation board on identity.conduction.nl/screens. Verify: board link here.
 - [ ] 3.2 `ReconciliationService` and its screen. Verify: PHPUnit for the difference rules, then Playwright against a fake source.
+  - 19 Dec 2026: `ReconciliationService` built (`reconcile()` per administration and fiscal period against the source's `balances`, compared in cents, debit positive; codes on one side only are listed, an unused account is not; reconciled only when every row is on both sides with 0.00), `ReconciliationServiceTest`. The basis is shillinq's period movement until the first recorded e-Boekhouden answer pins what `/v1/ledger/balances` reports for balance-sheet codes (integriq task 1.2). The screen waits on its board (3.1).
 
 ## 4. Close out
 
