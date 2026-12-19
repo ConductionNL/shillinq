@@ -41,6 +41,7 @@ require_once __DIR__ . '/../Service/InMemoryObjectService.php';
  * Tests the `OssReturn.submit` precondition.
  *
  * @covers \OCA\Shillinq\Guard\OssReturnGuard
+ * @covers \OCA\Shillinq\Service\OssRecordResolver::findRegistrationForReturn
  * @uses \OCA\Shillinq\Service\OssRecordResolver
  * @uses \OCA\Shillinq\Service\OssReturnFormatter
  * @uses \OCA\Shillinq\Support\RegisterSlug
