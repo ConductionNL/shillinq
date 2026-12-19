@@ -76,6 +76,7 @@ When the lines give more than one outcome, the match MUST take the first status 
 - THEN the match_status MUST be "exception_date" with a date_delta of -8
 
 #### Scenario: A delivery within the tolerance keeps its status (REQ-TWM-003-03)
+@e2e exclude covered by tests/Unit/Service/ThreeWayMatchingEngineDeliveryDateTest.php::testADeliveryWithinTheToleranceKeepsItsStatus (phpunit)
 
 - GIVEN an order line with expected_delivery_date 2026-06-01
 - AND a tolerance profile with date_tolerance_days 3

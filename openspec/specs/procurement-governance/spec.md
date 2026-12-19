@@ -91,6 +91,7 @@ agreement is not `active`, or the order date is outside `validFrom`/`validUntil`
 A call-off within the remaining ceiling MUST increment `drawnAmount`.
 
 #### Scenario: Call-off past the remaining ceiling is blocked
+@e2e exclude covered by tests/Unit/Service/PurchaseOrderGovernanceGuardTest.php::testCallOffExceedingCeilingIsBlocked (phpunit)
 - **GIVEN** an `active` FrameworkAgreement with `ceilingAmount` 5 000 000 cents and `drawnAmount` 4 800 000 cents
 - **WHEN** `createPurchaseOrder()` is called with that `frameworkAgreementId` and a 300 000-cent total
 - **THEN** a RuntimeException is thrown and no PurchaseOrder is persisted
