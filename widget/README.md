@@ -63,7 +63,7 @@ BookingWidget.init({
 ## CSS customisation
 
 All four methods read theme tokens from CSS custom properties. The available
-tokens are documented in `src/styles/widget.css`.
+tokens are documented in `src/widget.css`.
 
 ```html
 <style>

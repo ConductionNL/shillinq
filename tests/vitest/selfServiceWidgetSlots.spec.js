@@ -11,7 +11,7 @@
  */
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import SelfServiceWidget from '../../src/components/widget/SelfServiceWidget.vue'
+import SelfServiceWidget from '../../widget/src/SelfServiceWidget.vue'
 
 const PROPS = {
 	businessId: 'biz-1',
