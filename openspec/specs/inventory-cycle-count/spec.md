@@ -243,6 +243,8 @@ the schema (or guarded by a single-method exception if conditional logic is requ
   inventory if partial), with `expectedQuantity` populated from `InventoryStock` and 
   `countedQuantity` null.
 
+@e2e exclude covered by tests/Unit/Service/CycleCountServiceTest.php::testAFullCountSnapshotsEverySkuOfTheAdministration (phpunit)
+
 #### Scenario: Cannot post count with unflagged variance lines
 
 - **GIVEN** a count in state `counting` with a line where `requiresReason: true` but 
