@@ -135,6 +135,7 @@
 		"ImportWizard",
 		"ImportBatches",
 		"ImportMappings",
+		"AccountingSourceReconciliation",
 		"WebshopChannels"
 	],
 	"_removals_note": "ADR-112: a report is a card on the Reporting & Compliance page OR a menu entry, never both. All six pages stay routable — deep links, e2e specs and the cards address them by route name — only their menu entries go. Five were already declared as cards in src/components/reporting/reportViews.js when that file was written from the menu-IA audit; BookkeepingDestructionReport was missed there, so it is added as a card in the same change that retires its entry. Retiring an entry whose card did not exist would have removed the report from the product rather than moving it.",

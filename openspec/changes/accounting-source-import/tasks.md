@@ -14,9 +14,11 @@
 
 ## 3. Reconciliation
 
-- [ ] 3.1 Draw the reconciliation board on identity.conduction.nl/screens. Verify: board link here.
+- [x] 3.1 Draw the reconciliation board on identity.conduction.nl/screens. Verify: board link here.
+  - 19 Dec 2026: `shillinq/ShReconciliation`, https://identity.conduction.nl/screens/board.html?id=shillinq/ShReconciliation (design-system#1575).
 - [ ] 3.2 `ReconciliationService` and its screen. Verify: PHPUnit for the difference rules, then Playwright against a fake source.
   - 19 Dec 2026: `ReconciliationService` built (`reconcile()` per administration and fiscal period against the source's `balances`, compared in cents, debit positive; codes on one side only are listed, an unused account is not; reconciled only when every row is on both sides with 0.00), `ReconciliationServiceTest`. The basis is shillinq's period movement until the first recorded e-Boekhouden answer pins what `/v1/ledger/balances` reports for balance-sheet codes (integriq task 1.2). The screen waits on its board (3.1).
+  - 19 Dec 2026: `GET /api/administrations/{administrationId}/accounting-source-reconciliation` (`AccountingSourceReconciliationController`, members only, masked 404 otherwise) reads the period's balances through `AccountingSourceReader::readBalances` (one pull past the last mutation, so no mutation page is read) and answers the rows, `reconciled` and the source's findings; a refused source is a 502. `AccountingSourceReconciliationControllerTest`. The screen `AccountingSourceReconciliation` (route `/import/accounting-source-reconciliation`, settings foldout) with vitest specs. Stays open for the Playwright run against a fake source; the "per period" overview of the board needs stored results and is not built.
 
 ## 4. Close out
 
