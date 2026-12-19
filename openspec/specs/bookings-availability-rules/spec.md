@@ -103,6 +103,8 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` citing the `HH:MM 24-hour` pattern
 
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testABreakWithAnInvalidTimeOrDayIsRefused (phpunit)
+
 #### Scenario: Reject break with unknown day of week
 
 - **GIVEN** an attempt to create a `ResourceBreak` with `dayOfWeek = "funday"`
@@ -110,6 +112,8 @@ The `ResourceBreak` register MUST be declared in `lib/Settings/register.d/bookin
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` citing the `dayOfWeek` enum
 
 ---
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testABreakWithAnInvalidTimeOrDayIsRefused (phpunit)
 
 ### Requirement: REQ-BAR-003 BookingConstraint Register Definition
 
@@ -148,6 +152,8 @@ The `BookingConstraint` register MUST be declared in `lib/Settings/register.d/bo
 - **GIVEN** an attempt to create a `BookingConstraint` with `preBufferMinutes = -5`
 - **WHEN** the create request is submitted
 - **THEN** OpenRegister rejects the request with a `400 Bad Request` citing the `>= 0` validation
+
+@e2e exclude covered by tests/Unit/Scenario/SchemaAcceptanceScenariosTest.php::testAConstraintWithANegativeBufferIsRefused (phpunit)
 
 #### Scenario: Reject constraint with max less than min advance notice
 

@@ -21,6 +21,7 @@
  * @spec openspec/specs/bookkeeping-ifrs15-revenue/spec.md
  * @spec openspec/specs/bookings-create-appointment/spec.md
  * @spec openspec/specs/bookkeeping-accounts-payable-core/spec.md
+ * @spec openspec/specs/bookings-availability-rules/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -232,5 +233,62 @@ class SchemaAcceptanceScenariosTest extends TestCase
 
         $payee['creditLimit'] = 'lots';
         $this->assertNotSame(expected: [], actual: RegisterSchema::errors(slug: 'Payee', object: $payee));
+    }
+
+    /**
+     * A resource break that satisfies every required field.
+     *
+     * @return array<string,mixed>
+     */
+    private function resourceBreak(): array
+    {
+        return [
+            'administrationId' => 'adm-1',
+            'resourceBreakId'  => 'brk-1',
+            'availabilityRule' => 'rule-1',
+            'breakType'        => 'lunch',
+            'dayOfWeek'        => 'monday',
+            'startTime'        => '12:00',
+            'endTime'          => '13:00',
+            'status'           => 'active',
+        ];
+    }
+
+    /**
+     * Scenarios: reject break with invalid time string, reject break with unknown day of week.
+     *
+     * @return void
+     */
+    public function testABreakWithAnInvalidTimeOrDayIsRefused(): void
+    {
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'ResourceBreak', object: $this->resourceBreak()), message: 'base is valid');
+
+        $time = RegisterSchema::errors(slug: 'ResourceBreak', object: ['startTime' => '25:99'] + $this->resourceBreak());
+        $this->assertNotSame(expected: [], actual: $time);
+        $this->assertStringContainsString(needle: 'startTime', haystack: (string) json_encode($time));
+
+        $day = RegisterSchema::errors(slug: 'ResourceBreak', object: ['dayOfWeek' => 'funday'] + $this->resourceBreak());
+        $this->assertNotSame(expected: [], actual: $day);
+        $this->assertStringContainsString(needle: 'dayOfWeek', haystack: (string) json_encode($day));
+    }
+
+    /**
+     * Scenario: reject constraint with negative buffer.
+     *
+     * @return void
+     */
+    public function testAConstraintWithANegativeBufferIsRefused(): void
+    {
+        $constraint = [
+            'administrationId'    => 'adm-1',
+            'bookingConstraintId' => 'bc-1',
+            'availabilityRule'    => 'rule-1',
+            'status'              => 'active',
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'BookingConstraint', object: $constraint), message: 'base is valid');
+
+        $errors = RegisterSchema::errors(slug: 'BookingConstraint', object: ['preBufferMinutes' => -5] + $constraint);
+        $this->assertNotSame(expected: [], actual: $errors);
+        $this->assertStringContainsString(needle: 'preBufferMinutes', haystack: (string) json_encode($errors));
     }
 }
