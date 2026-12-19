@@ -45,6 +45,8 @@ by OR's audit service, not by a bespoke app table.
   `sisa_*`, `audit_trail_*`, `compliance_*`, or `audit_event_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Audit event is captured when document is signed
 
 - **GIVEN** T2 is live and `APTransaction INV-S-2026-0001` is issued

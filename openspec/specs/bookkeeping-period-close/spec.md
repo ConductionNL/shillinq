@@ -40,6 +40,8 @@ match, no data migration.
 - **THEN** no such classes or declarations SHALL exist; periods
   live in the `FiscalPeriod` register per ADR-022.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: T1's GLLine.periodId resolves against the new register
 
 - **GIVEN** T2 is live and `FiscalPeriod` has records `2026-Q1`,

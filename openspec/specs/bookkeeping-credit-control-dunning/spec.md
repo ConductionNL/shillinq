@@ -38,6 +38,8 @@ verzuim-marker for B2B). Per-klant `KlantLadderOverride` allows Aangepaste escal
 - **WHEN** scanned for `lib/Db/` Mapper classes naming `dunning_ladder*`, `dunning_policy*`
 - **THEN** no such classes SHALL exist (dunning config is in openregister registers).
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Overheid klant gets extended-term ladder via override
 
 - **GIVEN** klant Gemeente Amsterdam with `partyType: GOVERNMENT`

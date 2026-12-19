@@ -41,6 +41,8 @@ Statutory basis: Wet OB 1968 (Wet op de omzetbelasting) art. 14 +
 - **THEN** no such classes SHALL exist; all VAT data flows through
   the OR object API.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: A BTW return is created via OR's generic API
 
 - **GIVEN** shillinq is installed and the `VatReturn` schema is loaded

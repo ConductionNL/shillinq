@@ -43,6 +43,8 @@ shillinq adds no per-app lot-CRUD endpoint.
   table declarations naming `inventory_lots` or `lots`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### Requirement: REQ-LOT-002: The `InventoryLot` schema SHALL declare a fixed minimum field set
 
 The `InventoryLot` schema MUST declare the following fields:

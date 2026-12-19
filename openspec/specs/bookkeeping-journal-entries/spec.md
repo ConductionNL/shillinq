@@ -251,6 +251,8 @@ or per-shillinq approval service. Per ADR-022 anti-pattern list.
 - **THEN** no such classes or declarations SHALL exist; approval
   flow comes from OR.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoApprovalMapperOrTableExists (phpunit)
+
 ### REQ-JE-009: Journals SHALL be reachable through the shillinq manifest navigation
 
 `src/manifest.json` MUST declare a navigation entry (`Bookkeeping >

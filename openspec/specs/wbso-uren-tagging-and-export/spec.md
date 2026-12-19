@@ -40,6 +40,8 @@ schema.
   `wbso_*`, `subsidy_*`, or `rvo_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: TimeEntry WBSO FK resolves to real codes
 
 - **GIVEN** T2 is live and `TimeEntry` is created with parent

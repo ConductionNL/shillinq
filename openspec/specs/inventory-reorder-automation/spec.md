@@ -39,6 +39,8 @@ velocity.
   `reorder_*`, `min_max_*`, `stock_alert`, or `procurement_automation_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Reorder rule references existing inventory stock location
 
 - **GIVEN** an `InventoryStock` record with sku="SKU-001" location="Amsterdam"

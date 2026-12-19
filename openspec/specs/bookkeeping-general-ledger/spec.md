@@ -41,6 +41,8 @@ OpenRegister-managed objects per ADR-022 / ADR-024.
 - **THEN** no such classes SHALL exist; all GL data flows through
   the OR object API.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-GL-002: The `GLTransaction` schema SHALL declare a fixed minimum field set
 
 The `GLTransaction` schema MUST carry the Schema.org annotation

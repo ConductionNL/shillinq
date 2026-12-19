@@ -45,6 +45,8 @@ shillinq adds no per-app endpoint for basic reads.
   naming `inventory_valuations`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### Requirement: REQ-INV-002: The `InventoryValuation` schema SHALL declare the ADR-000 minimum field set
 
 The `InventoryValuation` schema MUST declare the following fields,

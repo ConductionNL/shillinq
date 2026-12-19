@@ -42,6 +42,8 @@ every register consumes OR's audit-trail-immutable and RBAC abstractions.
   or `schatkist_*`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Treasury account references chart-of-accounts entry
 
 - **GIVEN** T2 is live and a `TreasuryAccount` with IBAN `NL91ABNA0417164300` is created

@@ -41,6 +41,8 @@ lookup endpoint for POS/scanning use cases.
   table declarations naming `barcodes` or `product_barcodes`
 - **THEN** no such classes or declarations SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 ### REQ-SKU-002: The system SHALL support declarative SKU generation via templates
 
 SKU generation rules MUST be stored as JSON templates in

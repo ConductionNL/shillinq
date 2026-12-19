@@ -95,6 +95,22 @@ class NoParallelStorageScenariosTest extends TestCase
     }
 
     /**
+     * Scenario: every "reviewer confirms no parallel ... table" scenario.
+     *
+     * The app owns no database layer, so no mapper, entity or table can carry
+     * any domain name: lib/Db holds no PHP class, no class anywhere extends a
+     * database mapper, and no table or migration is declared.
+     *
+     * @return void
+     */
+    public function testTheAppOwnsNoDatabaseLayerForAnyDomain(): void {
+        $this->assertSame(expected: [], actual: $this->dbFiles(), message: 'lib/Db must hold no PHP class');
+        $this->assertSame(expected: [], actual: $this->databaseClasses(), message: 'lib/ must hold no QBMapper or Entity class');
+        $this->assertSame(expected: [], actual: $this->tableDeclarations(), message: 'the app must declare no table');
+        $this->assertDirectoryDoesNotExist(directory: self::ROOT . '/lib/Migration', message: 'no schema migration directory');
+    }
+
+    /**
      * Scenario: Reviewer confirms no parallel expense table.
      *
      * @return void

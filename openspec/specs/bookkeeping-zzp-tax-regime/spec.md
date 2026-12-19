@@ -48,6 +48,8 @@ table); per ADR-031, no `TaxCalculationService.php`. Posting a
 - **THEN** no such classes SHALL exist in T3 scope. Tax data flows
   from GL via aggregation only.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: GL income account aggregates into tax summary
 
 - **GIVEN** T3 is live and a `GLTransaction` posts €500 to
