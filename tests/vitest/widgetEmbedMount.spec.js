@@ -28,8 +28,7 @@ vi.mock('../../widget/src/SelfServiceWidget.vue', () => ({
 	default: { name: 'SelfServiceWidget' },
 }))
 
-const { default: BookingWidget } =
-	await import('../../widget/src/WidgetEmbed.js')
+const { default: BookingWidget } = await import('../../widget/src/WidgetEmbed.js')
 const { default: SelfServiceWidget } =
 	await import('../../widget/src/SelfServiceWidget.vue')
 

@@ -23,8 +23,7 @@ const valid = {
 beforeEach(async () => {
 	vi.resetModules()
 	globalThis.window = {}
-	BookingWidget = (await import('../../widget/src/WidgetEmbed.js'))
-		.default
+	BookingWidget = (await import('../../widget/src/WidgetEmbed.js')).default
 	errors = vi.spyOn(console, 'error').mockImplementation(() => {})
 })
 
