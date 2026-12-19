@@ -19,6 +19,7 @@ Payment runs, payment blocks, purchase orders, supplier invoices, three-way-matc
 schedules MUST enforce their state rules on the save path, whatever client writes them.
 
 #### Scenario: An approved run cannot be edited
+@e2e exclude covered by tests/Unit/Security/PaymentControlsTest.php::testApprovedRunLinesCannotChange (phpunit)
 - GIVEN a payment run in state `approved`
 - WHEN a user changes a payment line's IBAN or amount
 - THEN the save is refused
