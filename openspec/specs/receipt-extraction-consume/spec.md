@@ -82,6 +82,8 @@ pending-review draft (not be dropped) and be surfaced to `requestedBy`.
 - THEN a pending-review draft MUST be created and surfaced to `requestedBy`, not
   silently discarded
 
+@e2e exclude covered by tests/Unit/Listener/ExtractionCompletedListenerTest.php::testUnmatchedDocumentUriCreatesDraftAndNotifies (phpunit)
+
 ### Requirement: REQ-RXC-002 — BillImportModal SHALL prefill from extraction and display per-field confidence
 
 The `BillImportModal` MUST render the extracted supplier-invoice draft with each
