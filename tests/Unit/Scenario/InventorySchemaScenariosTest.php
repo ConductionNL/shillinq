@@ -205,4 +205,21 @@ class InventorySchemaScenariosTest extends TestCase
         $properties = RegisterSchema::schema(slug: 'InventoryReorderRule')['properties'];
         $this->assertFalse(condition: $properties['autoPurchaseOrder']['default'], message: 'autoPurchaseOrder defaults to false');
     }
+    /**
+     * Scenario: the SKU template file structure is valid JSON.
+     *
+     * @return void
+     */
+    public function testSkuTemplateFileIsValidJsonWithTheRequiredFields(): void
+    {
+        $path    = dirname(path: __DIR__, levels: 3) . '/lib/Settings/sku-templates.json';
+        $decoded = json_decode(json: (string) file_get_contents($path), associative: true, flags: JSON_THROW_ON_ERROR);
+
+        $this->assertNotEmpty(actual: $decoded['templates']);
+        foreach ($decoded['templates'] as $template) {
+            foreach (['templateId', 'pattern', 'rules'] as $field) {
+                $this->assertArrayHasKey(key: $field, array: $template, message: (string) ($template['templateId'] ?? 'template'));
+            }
+        }
+    }
 }

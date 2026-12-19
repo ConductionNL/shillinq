@@ -74,6 +74,8 @@ transformations (ADR-031 exception path applies).
 - **WHEN** the file is parsed
 - **THEN** each template object SHALL contain `templateId`, `pattern`, and `rules` fields
 
+@e2e exclude covered by tests/Unit/Scenario/InventorySchemaScenariosTest.php::testSkuTemplateFileIsValidJsonWithTheRequiredFields (phpunit)
+
 ### REQ-SKU-003: The `Barcode` schema SHALL declare a fixed minimum field set
 
 The `Barcode` schema MUST declare the following fields:
