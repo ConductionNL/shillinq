@@ -380,13 +380,18 @@ final class BudgetGridReaderTest extends TestCase {
 		$data['FiscalPeriod'] = [];
 		for ($month = 1; $month <= 12; $month++) {
 			$start = sprintf('2027-%02d-01', $month);
+			$state = 'open';
+			if ($month <= $closedMonths) {
+				$state = 'closed';
+			}
+
 			$data['FiscalPeriod'][] = [
 				'periodId' => sprintf('2027-M%02d', $month),
 				'administrationId' => 'adm-1',
 				'startDate' => $start,
 				'endDate' => date('Y-m-t', strtotime($start)),
 				'fiscalYear' => 2027,
-				'state' => ($month <= $closedMonths) ? 'closed' : 'open',
+				'state' => $state,
 			];
 		}
 
