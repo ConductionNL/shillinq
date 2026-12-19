@@ -166,11 +166,15 @@ annotation: `schema:PaymentService`.
 - **AND** `reconciledAt` is set
 - **AND** the `PaymentRun` lifecycle state becomes `reconciled`.
 
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testFullMatchTransitionsToReconciled (phpunit)
+
 #### Scenario: Fallback matches on amount + creditor IBAN
 
 - **GIVEN** an exported `PaymentRun` line for 605.00 EUR to creditor IBAN `NL00TEST0222222222`
 - **WHEN** the CAMT.053 entry omits the `EndToEndId` but carries amount 605.00 and that creditor IBAN
 - **THEN** the entry matches that payment line via the amount + creditor IBAN fallback.
+
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testAmountIbanFallbackMatches (phpunit)
 
 #### Scenario: Partial match leaves the run exported
 @e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testPartialMatchStaysExported (phpunit)

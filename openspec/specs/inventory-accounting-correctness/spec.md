@@ -86,6 +86,8 @@ an operator NRV-per-SKU map. LIFO SHALL NOT be implemented (IAS 2.25).
 - **WHEN** 100 units carried at 10,00 have an NRV of 7,00
 - **THEN** a balanced GLTransaction posts debit 7050 / credit 1300 of 300,00 and the snapshot is re-marked to unit cost 7,00 / totalValue 700,00 / status adjusted
 
+@e2e exclude covered by tests/Unit/Service/NrvWriteDownServiceTest.php::testWriteDownPostsWhenNrvBelowCost (phpunit)
+
 #### Scenario: NRV at or above cost is a no-op
 
 - **WHEN** the NRV equals or exceeds the carrying unit cost

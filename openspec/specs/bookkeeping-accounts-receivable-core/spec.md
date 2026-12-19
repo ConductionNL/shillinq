@@ -579,11 +579,15 @@ shop order number MUST NOT write an invoice and SHALL be marked `duplicate`.
 - THEN the Accounts Receivable page lists an issued invoice for Webwinkel particulieren with buyer J. Bakker and a total of EUR 22.85
 - AND the Web shop orders page shows order 100231 as invoiced with a link to that invoice
 
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testATeaOrderBecomesAnIssuedInvoice (phpunit)
+
 #### Scenario: The same order sent twice
 
 - GIVEN order 100231 already invoiced
 - WHEN integriq writes order 100231 again
 - THEN no second invoice exists and the Web shop orders page shows the second record as a duplicate
+
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testTheSameOrderSentTwiceIsADuplicate (phpunit)
 
 ### Requirement: The debtor is a matched business or the shop's collective consumer debtor (REQ-SWO-002)
 
