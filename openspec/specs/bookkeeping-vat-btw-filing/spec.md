@@ -440,6 +440,8 @@ without creating a `VatCorrection`.
 - **AND** the original `VATReturn`'s `VATDeclaration` rows MUST remain
   unchanged.
 
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
+
 #### Scenario: No drift produces no correction
 
 - **GIVEN** a filed `VATReturn` whose GL data has not changed since filing
