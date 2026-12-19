@@ -101,6 +101,8 @@ The email is sent via openconnector email channel using templates from `bookings
   - `DESCRIPTION: {appointmentNotes}` (if present)
   - `ATTACH;FMTTYPE=text/calendar` property with ICS file reference
 
+@e2e exclude covered by tests/Unit/Service/IcsServiceTest.php::testTheIcsOfAnAmsterdamAppointmentIsRfc5545Compliant (phpunit)
+
 ### Requirement: REQ-BCF-004: Appointment SHALL transition from `pending_confirmation` to `confirmed` on token validation
 
 When a customer redeems a confirmation token (via web link or calendar app), the appointment's status MUST transition from `pending_confirmation` to `confirmed`. The transition is guarded by token validation (expiration check, status check).

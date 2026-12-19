@@ -158,6 +158,37 @@ final class IcsServiceTest extends TestCase {
 	}//end testEmbedsContextProperties()
 
 	/**
+	 * Scenario "ICS attachment is RFC 5545 compliant with TZID": one document
+	 * carries the Amsterdam wall-clock start and end, the full VTIMEZONE rules,
+	 * the METHOD and the event properties.
+	 */
+	public function testTheIcsOfAnAmsterdamAppointmentIsRfc5545Compliant(): void {
+		$ics = $this->buildService('Europe/Amsterdam')->generateIcs(
+			appointment: [
+				'appointmentId' => 'apt-001',
+				'startTime' => '2026-05-22T12:30:00Z',
+				'endTime' => '2026-05-22T13:00:00Z',
+				'notes' => 'Bring the previous report.',
+			],
+			customer: ['userId' => 'jan', 'email' => 'jan@example.nl'],
+			confirmUrl: 'https://example.nl/confirm/apt-001?token=xyz',
+			context: ['serviceName' => 'Intake consultation', 'location' => 'Room A'],
+		);
+
+		self::assertStringContainsString("DTSTART;TZID=Europe/Amsterdam:20260522T143000\r\n", $ics);
+		self::assertStringContainsString("DTEND;TZID=Europe/Amsterdam:20260522T150000\r\n", $ics);
+		self::assertStringContainsString('BEGIN:VTIMEZONE', $ics);
+		self::assertStringContainsString('BEGIN:DAYLIGHT', $ics);
+		self::assertStringContainsString('BEGIN:STANDARD', $ics);
+		self::assertStringContainsString('METHOD:REQUEST', $ics);
+		self::assertStringContainsString('SUMMARY:Intake consultation', $ics);
+		self::assertStringContainsString('LOCATION:Room A', $ics);
+		self::assertStringContainsString('DESCRIPTION:Bring the previous report.', $ics);
+		self::assertStringContainsString('ATTACH;FMTTYPE=text/calendar:', $ics);
+
+	}//end testTheIcsOfAnAmsterdamAppointmentIsRfc5545Compliant()
+
+	/**
 	 * Special characters (comma, semicolon, newline) in text fields are
 	 * escaped per RFC 5545 §3.3.11.
 	 */
