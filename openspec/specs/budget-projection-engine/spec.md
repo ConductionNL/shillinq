@@ -108,6 +108,8 @@ derivation.
 
 `BudgetProjectionCalculatorTest::testNoTrimBelowFiveSteps`
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testNoTrimBelowFiveSteps (phpunit)
+
 ### Requirement: REQ-BPE-003 — A month with no GL data at all MUST shorten the trailing window, never be treated as a zero value
 
 The trailing window for a given account MUST include only calendar months

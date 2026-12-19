@@ -121,6 +121,8 @@ verified by PHPUnit against `BudgetScenarioModifierGuard`
 
 `BudgetScenarioEvaluatorTest::testIndependentModifiersSumOrderIndependently`
 
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testIndependentModifiersSumOrderIndependently (phpunit)
+
 ### Requirement: REQ-BSC-005 — Scenario evaluation MUST be non-destructive: no `BudgetLine` is ever written by this change
 
 `BudgetScenarioEvaluator` MUST compute a side-by-side
