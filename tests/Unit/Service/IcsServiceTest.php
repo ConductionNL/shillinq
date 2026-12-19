@@ -161,9 +161,11 @@ final class IcsServiceTest extends TestCase {
 	 * Scenario "ICS attachment is RFC 5545 compliant with TZID": one document
 	 * carries the Amsterdam wall-clock start and end, the full VTIMEZONE rules,
 	 * the METHOD and the event properties.
+	 *
+	 * @return void
 	 */
 	public function testTheIcsOfAnAmsterdamAppointmentIsRfc5545Compliant(): void {
-		$ics = $this->buildService('Europe/Amsterdam')->generateIcs(
+		$ics = $this->buildService(tz: 'Europe/Amsterdam')->generateIcs(
 			appointment: [
 				'appointmentId' => 'apt-001',
 				'startTime' => '2026-05-22T12:30:00Z',
