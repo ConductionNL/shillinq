@@ -261,7 +261,8 @@ class SchemaAcceptanceScenariosTest extends TestCase
      */
     public function testABreakWithAnInvalidTimeOrDayIsRefused(): void
     {
-        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'ResourceBreak', object: $this->resourceBreak()), message: 'base is valid');
+        $base = RegisterSchema::errors(slug: 'ResourceBreak', object: $this->resourceBreak());
+        $this->assertSame(expected: [], actual: $base, message: 'base is valid');
 
         $time = RegisterSchema::errors(slug: 'ResourceBreak', object: ['startTime' => '25:99'] + $this->resourceBreak());
         $this->assertNotSame(expected: [], actual: $time);
