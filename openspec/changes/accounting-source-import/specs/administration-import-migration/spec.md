@@ -31,7 +31,11 @@ Posting MUST skip a record whose `sourceRef` is already booked with the same con
 For every period of a parallel run shillinq MUST show, per ledger code, the source balance, the shillinq balance and the difference, list codes found on one side only, and mark the period reconciled only when every difference is 0.00.
 
 #### Scenario: A reconciled period
-@e2e exclude the screen is built after its board is drawn (task 3.1)
 - **GIVEN** source and shillinq balances that agree for every code in 2026-11
 - **WHEN** the report runs
 - **THEN** 2026-11 reads reconciled
+
+#### Scenario: A drift is shown
+- **GIVEN** source and shillinq balances for 2026-11 where code 8000 differs by 10.00 and code 9999 is in the source only
+- **WHEN** the report runs
+- **THEN** 2026-11 does not read reconciled, two accounts are counted as differing, and both codes are listed
