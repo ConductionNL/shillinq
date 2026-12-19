@@ -216,6 +216,7 @@ The fallback precision (if System Settings is unavailable) is **2
 decimal places** per Dutch accounting standards.
 
 #### Scenario: Float Precision is applied at calculation time
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testFloatPrecisionIsAppliedAtCalculationTime (phpunit)
 
 - **GIVEN** Nextcloud System Settings Float Precision = 3 decimal places
 - **WHEN** a yearly depreciation calculation yields €5000.00 / 12 months = €416.6666...

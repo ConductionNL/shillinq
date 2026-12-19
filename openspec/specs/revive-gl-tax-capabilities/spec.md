@@ -51,6 +51,7 @@ explicit `from`/`to` on every transition.
   (25000.00).
 
 #### Scenario: Scrapping an asset with zero proceeds books the full residual as a loss
+@e2e exclude covered by tests/Unit/Listener/FixedAssetDisposalListenerTest.php::testScrappingWithZeroProceedsBooksTheFullResidualAsLoss (phpunit)
 
 - **GIVEN** the same asset scrapped with `salvageProceeds` 0
 - **WHEN** the asset transitions `active → retired`

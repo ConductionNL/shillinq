@@ -69,6 +69,7 @@ the CBC/CAC vocabulary already parsed by
 invoice currency (cents ÷ 100), inverse to the parser's `toCents`.
 
 #### Scenario: Issued invoice renders conformant NLCIUS XML
+@e2e exclude covered by tests/Unit/Service/EInvoice/ArInvoiceUblMapperTest.php::testIssuedInvoiceRendersConformantNlciusXml (phpunit)
 
 - GIVEN an `ARInvoice` `2026-0042` in `lifecycleState: issued` with two lines,
   `grossAmount: 1210`, `vatAmount: 210`, `netAmount: 1000`, `currency: EUR`
@@ -147,6 +148,7 @@ resolvable via the openconnector lookup contract
   fallback), setting `deliveryStatus: not-sent`
 
 #### Scenario: VIES outage degrades to a warning
+@e2e exclude covered by tests/Unit/Service/EInvoice/EInvoiceValidationServiceTest.php::testViesOutageDegradesToWarning (phpunit)
 
 - GIVEN the VIES service is unavailable
 - WHEN BTW-nummer validation runs on a syntactically valid number

@@ -536,6 +536,7 @@ the channel dispatch and the save. The run count SHALL only be read for a
 voluntary or declined contribution. Behaviour SHALL be unchanged.
 
 #### Scenario: An ordinary invoice passes through without counting runs
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testAnOrdinaryInvoicePassesThroughWithoutCountingRuns (phpunit)
 
 - GIVEN an ordinary invoice
 - WHEN its run is prepared
@@ -548,6 +549,7 @@ voluntary or declined contribution. Behaviour SHALL be unchanged.
 - THEN the costs are cleared and the letter's template and body are set, and a second run is refused
 
 #### Scenario: The record falls back to the registry template
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testTheRecordFallsBackToTheRegistryTemplate (phpunit)
 
 - GIVEN runs with a named template, with none at stage 2, and with an empty one at stage 3 under an app config override
 - WHEN their records are composed
