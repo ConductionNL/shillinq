@@ -109,6 +109,8 @@ The `InventoryValuation` snapshot MUST be updated after every movement:
 - **AND** the remaining `InventoryValuation` snapshot MUST show qty 15,
   unitCost EUR 12,00, totalValue EUR 180,00.
 
+@e2e exclude covered by tests/Unit/Service/FifoValuationServiceTest.php::testFifoTwoLotSplitCogsAndResidual (phpunit)
+
 #### Scenario: FIFO processing is idempotent on re-run
 
 - **GIVEN** a `StockMovement` outbound event that has already been
