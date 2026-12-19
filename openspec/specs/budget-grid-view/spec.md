@@ -240,6 +240,8 @@ convention (`design.md` §3).
   February's actuals — March through June contribute nothing to the
   werkelijk cumulative
 
+@e2e exclude covered by tests/Unit/Service/BudgetGridCalculatorTest.php::testCumulativeWerkelijkExcludesFutureColumns (phpunit)
+
 `BudgetGridCalculator` (`design.md` §3); the column's presence and
 non-emptiness is covered by `budget-grid-view::grid-renders-rows-and-columns`
 

@@ -229,7 +229,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 	 */
 	public function testCumulativeWerkelijkExcludesFutureColumns(): void {
 		$monthAmounts = [1 => 100000, 2 => 100000, 3 => 100000, 4 => 100000, 5 => 100000, 6 => 100000];
-		$actuals = ['4000' => ['2027-01' => 90000, '2027-02' => 95000]];
+		$actuals = ['4000' => ['2027-01' => 90000, '2027-02' => 95000, '2027-03' => 70000, '2027-04' => 80000]];
 		$context = $this->contextFor('lg-kosten', ['4000'], $actuals, $monthAmounts);
 
 		$columns = [

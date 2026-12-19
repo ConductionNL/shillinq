@@ -66,6 +66,8 @@ when it refuses.
 - WHEN that user calls the raise
 - THEN the endpoint answers 403 and no invoice or request exists
 
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testRefusesACallerWithoutTheAction and tests/Unit/Controller/ContributionControllerTest.php::testRefusesACallerWithoutThePaymentRequestAction (phpunit)
+
 ### Requirement: The raise is idempotent per chargeable and child (REQ-SCON-003)
 
 Before writing, the raise SHALL skip a recipient for whom a `PaymentRequest` that
