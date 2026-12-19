@@ -79,6 +79,7 @@ commitment logic.
   `vrije_ruimte` decrease by EUR 75.000 (via the existing `BudgetBlocker`)
 
 #### Scenario: Materialisation is idempotent on transition replay
+@e2e exclude covered by tests/Unit/Service/Commitment/CommitmentMaterialisationServiceTest.php::testMaterialisationIsIdempotent (phpunit)
 
 - GIVEN a `PurchaseOrder` that already materialised a `Verplichting`
 - WHEN the `approved` transition is re-emitted for the same PO id

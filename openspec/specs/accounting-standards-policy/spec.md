@@ -67,6 +67,7 @@ per-topic applicability).
 - **THEN** `resolve()` returns the next enabled framework by precedence
 
 #### Scenario: empty policy
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testEmptyPolicyResolvesToNull (phpunit)
 
 - **WHEN** no framework is enabled
 - **THEN** `resolve()` returns `null`
