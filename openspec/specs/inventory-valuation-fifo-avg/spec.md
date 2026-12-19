@@ -239,6 +239,8 @@ silently skip the posting without marking the record.
 - **THEN** `InventoryValuation.status` MUST be set to `adjusted` and a
   WARNING MUST be logged; no silent skip.
 
+@e2e exclude covered by tests/Unit/Service/CogsPosterServiceTest.php::testMissingAccountsAdjustsValuationAndWarns (phpunit)
+
 ### Requirement: REQ-INV-008: Inventory valuation SHALL be reachable through the shillinq manifest navigation
 
 `src/manifest.json` MUST declare a navigation entry
