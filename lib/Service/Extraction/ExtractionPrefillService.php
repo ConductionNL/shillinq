@@ -129,11 +129,9 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 	/**
 	 * Build (or refresh) a draft object payload from an extraction event.
 	 *
-	 * @param string $docType `receipt` or `supplier-invoice`.
-	 * @param string $documentUri The docudesk source document URI.
-	 * @param array<string,mixed> $fields The REQ-FIN-03 extracted field set.
-	 * @param array<string,float> $fieldConfidence Per-field confidence (0..1).
-	 * @param float $overallConfidence Aggregate confidence (0..1).
+	 * @param array<string,mixed> $extraction `docType` (`receipt` or `supplier-invoice`), `documentUri` (the docudesk
+	 *                                        source document URI), `fields` (the REQ-FIN-03 extracted field set),
+	 *                                        `fieldConfidence` (per-field, 0..1) and `overallConfidence` (aggregate, 0..1).
 	 * @param array<string,mixed>|null $existingDraft The currently-stored draft, when one
 	 *                                                was matched by sourceDocumentUri;
 	 *                                                NULL when this is the first
@@ -146,14 +144,15 @@ class ExtractionPrefillService implements ExtractionPrefillServiceInterface {
 	 * @spec openspec/specs/receipt-extraction-consume/spec.md
 	 */
 	public function buildDraft(
-		string $docType,
-		string $documentUri,
-		array $fields,
-		array $fieldConfidence,
-		float $overallConfidence,
+		array $extraction,
 		?array $existingDraft,
 		string $administrationId,
 	): array {
+		$docType           = (string)$extraction['docType'];
+		$documentUri       = (string)$extraction['documentUri'];
+		$fields            = (array)$extraction['fields'];
+		$fieldConfidence   = (array)$extraction['fieldConfidence'];
+		$overallConfidence = (float)$extraction['overallConfidence'];
 		$isCreate = ($existingDraft === null);
 		$draft = ($existingDraft ?? []);
 
