@@ -312,9 +312,7 @@ class VATReturnController extends Controller {
 		try {
 			$created = $this->service->createReturn(
 				administrationId: $administrationId,
-				period: $period,
-				periodYear: $periodYear,
-				periodNumber: $periodNumber,
+				span: ['period' => $period, 'periodYear' => $periodYear, 'periodNumber' => $periodNumber],
 				regime: $regime
 			);
 		} catch (VatFiscalUnityMemberException $e) {
