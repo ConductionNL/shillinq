@@ -97,9 +97,15 @@ class BillableLinesService implements BillableLinesServiceInterface {
 
 		$timeEntries = array_map(
 			fn (array $entry): array => $entry + ['rate' => $this->rateOf(entry: $entry, administrationId: $administrationId, customerId: $customerId)],
-			$this->billableTimeEntries(administrationId: $administrationId, projects: $projects, fromDate: $fromDate, toDate: $toDate)
+			$this->billableTimeEntries(
+				scope: ['administrationId' => $administrationId, 'projects' => $projects],
+				period: ['fromDate' => $fromDate, 'toDate' => $toDate]
+			)
 		);
-		$expenses = $this->passedOnExpenses(administrationId: $administrationId, customerId: $customerId, fromDate: $fromDate, toDate: $toDate);
+		$expenses = $this->passedOnExpenses(
+			scope: ['administrationId' => $administrationId, 'customerId' => $customerId],
+			period: ['fromDate' => $fromDate, 'toDate' => $toDate]
+		);
 
 		return ['timeEntries' => $timeEntries, 'expenses' => $expenses];
 	}//end forCustomer()
@@ -107,16 +113,18 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	/**
 	 * The time entries on the projects in the period, by date.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param list<string> $projects The project ids.
-	 * @param string $fromDate The first day (YYYY-MM-DD), or ''.
-	 * @param string $toDate The last day (YYYY-MM-DD), or ''.
+	 * @param array<string,mixed>  $scope  Keys: administrationId (the administration), projects (the project ids).
+	 * @param array<string,string> $period Keys: fromDate and toDate (the first and last day, YYYY-MM-DD, or '').
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
-	private function billableTimeEntries(string $administrationId, array $projects, string $fromDate, string $toDate): array {
+	private function billableTimeEntries(array $scope, array $period): array {
+		$administrationId = (string)$scope['administrationId'];
+		$projects         = (array)$scope['projects'];
+		$fromDate         = (string)$period['fromDate'];
+		$toDate           = (string)$period['toDate'];
 		$timeEntries = array_values(
 			array_filter(
 				$this->rows(schema: 'UrenRegistratie', administrationId: $administrationId),
@@ -132,16 +140,18 @@ class BillableLinesService implements BillableLinesServiceInterface {
 	/**
 	 * The expense claims passed on to the customer in the period.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $customerId The customer.
-	 * @param string $fromDate The first day (YYYY-MM-DD), or ''.
-	 * @param string $toDate The last day (YYYY-MM-DD), or ''.
+	 * @param array<string,string> $scope  Keys: administrationId (the administration), customerId (the customer).
+	 * @param array<string,string> $period Keys: fromDate and toDate (the first and last day, YYYY-MM-DD, or '').
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @spec openspec/changes/invoice-from-time-and-expense/tasks.md#task-15
 	 */
-	private function passedOnExpenses(string $administrationId, string $customerId, string $fromDate, string $toDate): array {
+	private function passedOnExpenses(array $scope, array $period): array {
+		$administrationId = (string)$scope['administrationId'];
+		$customerId       = (string)$scope['customerId'];
+		$fromDate         = (string)$period['fromDate'];
+		$toDate           = (string)$period['toDate'];
 		$expenses = array_values(
 			array_filter(
 				$this->rows(schema: 'ExpenseClaimEntry', administrationId: $administrationId),

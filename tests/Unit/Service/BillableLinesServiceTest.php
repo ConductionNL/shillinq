@@ -324,6 +324,38 @@ final class BillableLinesServiceTest extends TestCase {
 	}//end testWithoutACustomerEveryLineIsForeign()
 
 	/**
+	 * Both bounds of the period hold for hours and for passed-on claims alike.
+	 *
+	 * @return void
+	 */
+	public function testThePeriodCutsHoursAndClaimsOnBothSides(): void {
+		$store = new InMemoryObjectServiceStub(
+			data: [
+				'engagement' => [['id' => 'p-1', 'administrationId' => 'adm-1', 'customerId' => 'cust-a']],
+				'UrenRegistratie' => [
+					['id' => 't-before', 'administrationId' => 'adm-1', 'projectId' => 'p-1', 'date' => '2026-08-31'],
+					['id' => 't-in', 'administrationId' => 'adm-1', 'projectId' => 'p-1', 'date' => '2026-09-15'],
+					['id' => 't-after', 'administrationId' => 'adm-1', 'projectId' => 'p-1', 'date' => '2026-10-01'],
+				],
+				'ExpenseClaimEntry' => [
+					['id' => 'c-before', 'administrationId' => 'adm-1', 'passThroughCustomerIds' => ['cust-a'], 'submittedDate' => '2026-08-31'],
+					['id' => 'c-in', 'administrationId' => 'adm-1', 'passThroughCustomerIds' => ['cust-a'], 'submittedDate' => '2026-09-15'],
+					['id' => 'c-after', 'administrationId' => 'adm-1', 'passThroughCustomerIds' => ['cust-a'], 'submittedDate' => '2026-10-01'],
+				],
+			]
+		);
+
+		$lines = $this->serviceOver($store)->forCustomer(
+			administrationId: 'adm-1',
+			customerId: 'cust-a',
+			filter: ['projectId' => '', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30']
+		);
+
+		self::assertSame(['t-in'], array_column($lines['timeEntries'], 'id'));
+		self::assertSame(['c-in'], array_column($lines['expenses'], 'id'));
+	}//end testThePeriodCutsHoursAndClaimsOnBothSides()
+
+	/**
 	 * A time entry without a date is never in the period.
 	 *
 	 * @return void

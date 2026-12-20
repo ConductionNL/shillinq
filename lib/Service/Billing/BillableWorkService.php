@@ -148,7 +148,7 @@ class BillableWorkService implements BillableWorkServiceInterface {
 		}
 
 		$hours = (array)($read['hours'] ?? []);
-		$billed = $this->billedIds(administrationId: $administrationId, timeEntryIds: array_column($hours, 'id'), expenseIds: [], key: 'timeEntryIds');
+		$billed = $this->billedIds(administrationId: $administrationId, sources: ['timeEntryIds' => array_column($hours, 'id')]);
 		$entries = [];
 		foreach ($hours as $hour) {
 			if (in_array((string)($hour['id'] ?? ''), $billed, true) === false) {
@@ -213,12 +213,12 @@ class BillableWorkService implements BillableWorkServiceInterface {
 				if (isset($claims[$claimId]) === true && ($row['settlementMode'] ?? null) === 'pass-through'
 					&& (string)($row['linkedCustomerId'] ?? '') === $customerId
 				) {
-					$items[] = $this->expenseItem(row: $row, schema: $schema, source: $source, claim: $claims[$claimId]);
+					$items[] = $this->expenseItem(row: $row, origin: ['schema' => $schema, 'source' => $source, 'claim' => $claims[$claimId]]);
 				}
 			}
 		}
 
-		$billed = $this->billedIds(administrationId: $administrationId, timeEntryIds: [], expenseIds: array_column($items, 'id'), key: 'expenseIds');
+		$billed = $this->billedIds(administrationId: $administrationId, sources: ['expenseIds' => array_column($items, 'id')]);
 
 		return array_values(array_filter($items, static fn (array $item): bool => in_array($item['id'], $billed, true) === false));
 	}//end expenses()
@@ -226,14 +226,16 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	/**
 	 * One pass-through item: its cost, the markup locked at submit, and the billed amount.
 	 *
-	 * @param array<string,mixed>                                           $row    The item.
-	 * @param string                                                        $schema `Receipt`, `MileageEntry` or `PerDiem`.
-	 * @param array{amount: string, date: string}                          $source Where the item keeps its cost and date.
-	 * @param array<string,mixed>                                           $claim  The item's claim.
+	 * @param array<string,mixed> $row    The item.
+	 * @param array<string,mixed> $origin Keys: schema (`Receipt`, `MileageEntry` or `PerDiem`), source (where the
+	 *                                    item keeps its cost and date), claim (the item's claim).
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function expenseItem(array $row, string $schema, array $source, array $claim): array {
+	private function expenseItem(array $row, array $origin): array {
+		$schema = (string)$origin['schema'];
+		$source = (array)$origin['source'];
+		$claim  = (array)$origin['claim'];
 		$cost = round((float)($row[$source['amount']] ?? 0), 2);
 		$markup = round((float)($row['markupAmountCalculated'] ?? 0), 2);
 
@@ -254,18 +256,18 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	/**
 	 * The ids among those given that a draft or posted invoice already references.
 	 *
-	 * @param string       $administrationId The administration.
-	 * @param list<string> $timeEntryIds     Hour ids.
-	 * @param list<string> $expenseIds       Expense item ids.
-	 * @param string       $key              `timeEntryIds` or `expenseIds`: which overlap to read.
+	 * @param string                    $administrationId The administration.
+	 * @param array<string,list<string>> $sources          One key, `timeEntryIds` (hour ids) or `expenseIds` (expense
+	 *                                                     item ids): the ids and which overlap to read.
 	 *
 	 * @return list<string>
 	 */
-	private function billedIds(string $administrationId, array $timeEntryIds, array $expenseIds, string $key): array {
+	private function billedIds(string $administrationId, array $sources): array {
+		$key   = (string)array_key_first($sources);
 		$found = $this->dedup->deduplicateSourceIds(
 			administrationId: $administrationId,
-			timeEntryIds: array_map('strval', $timeEntryIds),
-			expenseIds: array_map('strval', $expenseIds)
+			timeEntryIds: array_map('strval', ($sources['timeEntryIds'] ?? [])),
+			expenseIds: array_map('strval', ($sources['expenseIds'] ?? []))
 		);
 		$billed = [];
 		foreach ($found['conflicts'] as $conflict) {
