@@ -232,9 +232,7 @@ final class BillableLinesServiceTest extends TestCase {
 		$lines = $this->service()->forCustomer(
 			administrationId: 'adm-1',
 			customerId: 'cust-a',
-			projectId: '',
-			fromDate: '2026-09-01',
-			toDate: '2026-09-30'
+			filter: ['projectId' => '', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30']
 		);
 
 		self::assertSame(['t-early', 't-late'], array_column($lines['timeEntries'], 'id'));
@@ -253,9 +251,7 @@ final class BillableLinesServiceTest extends TestCase {
 		$lines = $this->service()->forCustomer(
 			administrationId: 'adm-1',
 			customerId: 'cust-a',
-			projectId: '',
-			fromDate: '2026-09-01',
-			toDate: '2026-09-30'
+			filter: ['projectId' => '', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30']
 		);
 		$byId = array_combine(array_column($lines['timeEntries'], 'id'), array_column($lines['timeEntries'], 'rate'));
 
@@ -274,10 +270,10 @@ final class BillableLinesServiceTest extends TestCase {
 	public function testAProjectNarrowsAndAForeignProjectOffersNothing(): void {
 		$service = $this->service();
 
-		$own = $service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', projectId: 'p-a1', fromDate: '2026-09-01', toDate: '2026-09-30');
+		$own = $service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', filter: ['projectId' => 'p-a1', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30']);
 		self::assertSame(['t-late'], array_column($own['timeEntries'], 'id'));
 
-		$foreign = $service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', projectId: 'p-b', fromDate: '2026-09-01', toDate: '2026-09-30');
+		$foreign = $service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', filter: ['projectId' => 'p-b', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30']);
 		self::assertSame([], $foreign['timeEntries']);
 	}//end testAProjectNarrowsAndAForeignProjectOffersNothing()
 
@@ -307,7 +303,7 @@ final class BillableLinesServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testWithoutACustomerNothingIsOffered(): void {
-		$lines = $this->service()->forCustomer(administrationId: 'adm-1', customerId: '', projectId: '', fromDate: '2026-09-01', toDate: '2026-09-30');
+		$lines = $this->service()->forCustomer(administrationId: 'adm-1', customerId: '', filter: ['projectId' => '', 'fromDate' => '2026-09-01', 'toDate' => '2026-09-30']);
 
 		self::assertSame(['timeEntries' => [], 'expenses' => []], $lines);
 	}//end testWithoutACustomerNothingIsOffered()
@@ -342,7 +338,7 @@ final class BillableLinesServiceTest extends TestCase {
 			]
 		);
 
-		$lines = $this->serviceOver($store)->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', projectId: '', fromDate: '', toDate: '');
+		$lines = $this->serviceOver($store)->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', filter: ['projectId' => '', 'fromDate' => '', 'toDate' => '']);
 
 		self::assertSame(['timeEntries' => [], 'expenses' => []], $lines);
 	}//end testAnUndatedEntryIsNotOffered()
@@ -369,7 +365,7 @@ final class BillableLinesServiceTest extends TestCase {
 
 		self::assertSame(
 			['timeEntries' => [], 'expenses' => []],
-			$service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', projectId: '', fromDate: '', toDate: '')
+			$service->forCustomer(administrationId: 'adm-1', customerId: 'cust-a', filter: ['projectId' => '', 'fromDate' => '', 'toDate' => ''])
 		);
 		self::assertSame(
 			['t-1', 'c-1'],
