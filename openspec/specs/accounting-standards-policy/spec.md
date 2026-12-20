@@ -49,6 +49,7 @@ real posting/valuation paths (the `topic` argument is reserved for future
 per-topic applicability).
 
 #### Scenario: highest enabled wins
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testHighestPrecedenceEnabledWins (phpunit)
 
 - **WHEN** the policy is `[IFRS enabled precedence 1, Dutch GAAP enabled precedence 2]`
 - **THEN** `resolve("leases")` returns `"ifrs"`
@@ -66,6 +67,7 @@ per-topic applicability).
 - **THEN** `resolve()` returns the next enabled framework by precedence
 
 #### Scenario: empty policy
+@e2e exclude covered by tests/Unit/Service/StandardsPolicyServiceTest.php::testEmptyPolicyResolvesToNull (phpunit)
 
 - **WHEN** no framework is enabled
 - **THEN** `resolve()` returns `null`
@@ -97,6 +99,8 @@ operates in — SHALL be derived from existing data, introducing no per-tenant s
 - **WHEN** `applicableTo("US")` is called
 - **THEN** only US entries are returned (EU-wide obligations do not leak in)
 
+@e2e exclude covered by tests/Unit/Standards/ComplianceCatalogueTest.php::testApplicableToNonEuExcludesEuWide (phpunit)
+
 ### Requirement: REQ-ASP-005 — Operative rule corpus (RuleCatalogue, static code)
 
 The system SHALL provide a versioned static **rule corpus** — the operative
@@ -113,6 +117,8 @@ machine-readable source for turning rules into specs/validations.
 
 - **WHEN** business logic calls `RuleCatalogue::byJurisdiction("NL")`
 - **THEN** it returns NL + EU-wide + global rules, with `machineCheckable()` a subset, all ids unique
+
+@e2e exclude covered by tests/Unit/Standards/RuleCatalogueTest.php::testJurisdictionResolution, ::testMachineCheckableSubset, ::testEveryRuleWellFormedAndIdsUnique (phpunit)
 
 ### Requirement: REQ-ASP-006 — Standards machinery defines behaviour, not navigation
 

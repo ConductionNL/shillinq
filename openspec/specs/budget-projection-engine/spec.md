@@ -71,6 +71,8 @@ derivation.
 - **THEN** `0 → 500` is excluded (division by zero from a zero base) and
   `500 → 0` is included as `g = -1.0` (a fully computable -100% rate)
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testZeroBaseStepExcluded and ::testNonZeroToZeroStepIncluded (phpunit)
+
 `BudgetProjectionCalculatorTest::testZeroBaseStepExcluded` and
 `testNonZeroToZeroStepIncluded`
 
@@ -94,6 +96,8 @@ derivation.
   single lowest remaining value, and `ḡ` is the mean of the remaining 9
   steps — not skewed toward the +80% outlier
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testOutlierIsTrimmedAboveFiveSteps (phpunit)
+
 `BudgetProjectionCalculatorTest::testOutlierIsTrimmedAboveFiveSteps`
 
 #### Scenario: Fewer than five included steps are never trimmed
@@ -103,6 +107,8 @@ derivation.
 - **THEN** all 4 contribute to the mean; none are dropped
 
 `BudgetProjectionCalculatorTest::testNoTrimBelowFiveSteps`
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testNoTrimBelowFiveSteps (phpunit)
 
 ### Requirement: REQ-BPE-003 — A month with no GL data at all MUST shorten the trailing window, never be treated as a zero value
 
@@ -124,6 +130,8 @@ and half-year granularity simultaneously).
 - **THEN** the window contains exactly 3 (or 4, inclusive of the boundary
   month) real metric values, producing at most 2–3 pairwise steps — never
   a 12-value window with the missing 8–9 months represented as `0`
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionReaderTest.php::testWindowShortensToEarliestPostedTransaction (phpunit)
 
 `BudgetProjectionReaderTest::testWindowShortensToEarliestPostedTransaction`
 
@@ -179,6 +187,8 @@ fiscal year, matching `BudgetLine`'s 12 monthly slots).
 - **WHEN** the projected value for offset `k=3` is computed
 - **THEN** it equals `round(10000 × 1.02³) = round(10612.08) = 10612` cents
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testExtrapolationCompoundsSingleRate (phpunit)
+
 `BudgetProjectionCalculatorTest::testExtrapolationCompoundsSingleRate`
 
 ### Requirement: REQ-BPE-006 — A period with actuals MUST always show actuals; projection MUST only fill periods with no actual, per account
@@ -202,6 +212,8 @@ earliest data (REQ-BPE-003). No month is ever both.
 
 `BudgetProjectionCalculatorTest::testSeamIsPerAccountNotGlobal`
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testSeamIsPerAccountNotGlobal (phpunit)
+
 #### Scenario: An actual is never overridden by a projected value
 
 - **GIVEN** an account with an actual value posted for a month that also
@@ -210,6 +222,8 @@ earliest data (REQ-BPE-003). No month is ever both.
   that month)
 - **WHEN** the seam is resolved for that month
 - **THEN** the result is `"actual"`, never `"projected"`
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testSeamNeverOverridesAnActual (phpunit)
 
 `BudgetProjectionCalculatorTest::testSeamNeverOverridesAnActual`
 
@@ -236,6 +250,8 @@ member is `"unprojectable"` for that month.
 
 `BudgetProjectionCalculatorTest::testGroupSumsMemberProjections`
 
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testGroupSumsMemberProjections (phpunit)
+
 #### Scenario: A partially unprojectable group still returns a value, tagged
 
 - **GIVEN** a `LedgerGroup` with two members, one projectable and one with
@@ -244,6 +260,8 @@ member is `"unprojectable"` for that month.
 - **THEN** it equals the projectable member's own value alone, and the
   result carries `partial: true` rather than being withheld or silently
   treating the unprojectable member's contribution as `0` without a flag
+
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testPartialGroupTaggedNotWithheld (phpunit)
 
 `BudgetProjectionCalculatorTest::testPartialGroupTaggedNotWithheld`
 
@@ -260,6 +278,7 @@ running position by construction — it MUST NOT be re-summed across
 months, which would double-count the carried balance).
 
 #### Scenario: A flow account's cumulative series is a continuous running sum across the seam
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testFlowCumulativeIsRunningSumAcrossSeam (phpunit)
 
 - **GIVEN** a `revenue` account with actual `netMovement` for months 1-6
   and projected `netMovement` for months 7-9
@@ -271,6 +290,7 @@ months, which would double-count the carried balance).
 `BudgetProjectionCalculatorTest::testFlowCumulativeIsRunningSumAcrossSeam`
 
 #### Scenario: A stock account's cumulative series equals its trend series
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testStockCumulativeEqualsTrend (phpunit)
 
 - **GIVEN** an `assets` account with a `closingBalance` trend series
 - **WHEN** the cumulative series is computed
@@ -316,6 +336,7 @@ All store access (§`REQ-BPE-009`) MUST live exclusively in
 `BudgetProjectionReader`.
 
 #### Scenario: The calculator has no constructor dependency on the object store
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testCalculatorHasNoStoreDependency (phpunit)
 
 - **GIVEN** `BudgetProjectionCalculator`'s constructor
 - **WHEN** its dependencies are inspected

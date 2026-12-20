@@ -41,6 +41,8 @@ Statutory basis: Wet OB 1968 (Wet op de omzetbelasting) art. 14 +
 - **THEN** no such classes SHALL exist; all VAT data flows through
   the OR object API.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: A BTW return is created via OR's generic API
 
 - **GIVEN** shillinq is installed and the `VatReturn` schema is loaded
@@ -145,11 +147,15 @@ The mapping from tariff to box is the tariff's `section` in the
 - THEN box 1b shows EUR 10,000 and EUR 900, box 5b shows EUR 1,020, and the amount payable is EUR -120
 - AND the generated return file shows the same figures
 
+@e2e exclude covered by tests/Unit/Reporting/VatReturnReportGeneratorTest.php::testTheFileShowsThePreparedReturnPerBox (phpunit)
+
 #### Scenario: A correction return references the prior period
 
 - GIVEN a Q1 return was filed and a EUR 500 sale at the high tariff was posted into Q1 afterwards
 - WHEN the controller creates a correction that points at the filed Q1 return
 - THEN the correction reads the ledger as it stands now and shows a delta of EUR 500 base and EUR 105 VAT in box 1a against the stored snapshot
+
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
 
 ### Requirement: REQ-VBTW-005 — The `VatReturn` lifecycle SHALL be declarative per ADR-031
 
@@ -434,6 +440,8 @@ without creating a `VatCorrection`.
 - **AND** the original `VATReturn`'s `VATDeclaration` rows MUST remain
   unchanged.
 
+@e2e exclude covered by tests/Unit/Service/VatSuppletieDetectionServiceTest.php::testALateSaleShowsItsDeltaInItsBox (phpunit)
+
 #### Scenario: No drift produces no correction
 
 - **GIVEN** a filed `VATReturn` whose GL data has not changed since filing
@@ -552,6 +560,8 @@ name the unity.
 - WHEN the bookkeeper of the holding prepares the Q3 2026 return
 - THEN the return shows subtotals for the holding and both members and one total
 - AND preparing a Q3 2026 return in Voorbeeld Bouw B.V. is refused naming the unity
+
+@e2e exclude covered by tests/Unit/Service/VATReturnServiceTest.php::testTheRepresentativesReturnIncludesEveryMemberWithASubtotalEach and ::testAMemberCannotPrepareItsOwnReturnWhileTheUnityRuns (phpunit)
 
 ### Requirement: The VAT position of the open period is shown per box (REQ-VPS-001)
 

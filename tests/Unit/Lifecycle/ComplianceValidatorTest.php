@@ -770,4 +770,50 @@ class ComplianceValidatorTest extends TestCase {
 		$this->assertTrue($this->validator->isCompliant(account: $this->buildAccount(overrides: ['approvalStatus' => 'pending'])));
 
 	}//end testApprovalNotRequiredPassesAPendingAccount()
+
+	/**
+	 * Scenario "Duplicate IBAN within the same administration is rejected": the
+	 * denial is logged with both account references, the IBAN and the administration.
+	 *
+	 * @return void
+	 */
+	public function testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration(): void {
+		$rules = [
+			[
+				'ruleNumber' => 'rule-segregation',
+				'ruleType' => 'segregation',
+				'severity' => 'blocking',
+				'isActive' => true,
+				'evaluationCriteria' => ['checkDuplicates' => true],
+			],
+		];
+		$existing = [
+			['id' => 'acct-002', 'accountNumber' => 'TR-NL-002', 'iban' => 'NL91ABNA0417164300', 'administrationId' => 'adm-1'],
+		];
+
+		$context = null;
+		$this->logger
+			->method('warning')
+			->willReturnCallback(
+				function (string $message, array $ctx = []) use (&$context): void {
+					if (str_contains(haystack: $message, needle: 'duplicate IBAN within administration') === true) {
+						$context = $ctx;
+					}
+				}
+			);
+
+		$this->validator = $this->buildValidator(
+			store: $this->buildObjectServiceMock(bankingRuleRules: $rules, treasuryAccountRows: $existing)
+		);
+
+		$result = $this->validator->isCompliant(account: $this->buildAccount(overrides: ['id' => 'acct-001']));
+
+		$this->assertFalse(condition: $result);
+		$this->assertNotNull(actual: $context, message: 'the denial is logged');
+		$this->assertSame(expected: 'NL91ABNA0417164300', actual: $context['iban']);
+		$this->assertSame(expected: 'adm-1', actual: $context['administrationId']);
+		$this->assertStringContainsString(needle: 'acct-001', haystack: json_encode(value: $context));
+		$this->assertSame(expected: ['acct-002'], actual: $context['conflictingAccountIds']);
+
+	}//end testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration()
 }//end class

@@ -140,6 +140,32 @@ class StockReservationGuardInventoryStockTest extends TestCase {
 	}//end testReservationExceedingOnHandDeniesUpdate()
 
 	/**
+	 * A row that references a pipelinq product by id, as after the product
+	 * rewire, is still refused when its reservation exceeds on-hand.
+	 *
+	 * @return void
+	 */
+	public function testRewiredRowReferencingAPipelinqProductIsStillRefused(): void {
+		$stock = [
+			'productId' => 'prod-abc',
+			'locationCode' => 'WH-AMS-001',
+			'quantityOnHand' => 10.0,
+			'quantityReserved' => 12.0,
+		];
+
+		$this->assertFalse(
+			condition: $this->guard->checkReservationDoesNotExceedOnHand(stock: $stock)
+		);
+
+		$stock['quantityReserved'] = 10.0;
+		$this->assertTrue(
+			condition: $this->guard->checkReservationDoesNotExceedOnHand(stock: $stock),
+			message: 'The same row within on-hand passes, so the refusal is the quantity check.'
+		);
+
+	}//end testRewiredRowReferencingAPipelinqProductIsStillRefused()
+
+	/**
 	 * Missing quantity fields default to zero — both zero is permitted
 	 * (no reservation, no on-hand: nothing to block).
 	 *

@@ -61,16 +61,22 @@ sufficiency — a `Requisition` never auto-skips to `approved`.
 - **WHEN** `approveRequisition()` runs
 - **THEN** it returns the Requisition with `statusCode='approved'`, `approvedBy` and `approvedAt` set
 
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testApproveRequisitionWithinBudgetApproves (phpunit)
+
 #### Scenario: A requisition exceeding the matching CommitmentBudget's free room is blocked
 - **GIVEN** a submitted Requisition requesting more than the matching CommitmentBudget's free room
 - **WHEN** `approveRequisition()` runs
 - **THEN** it throws "Requisition exceeds available budget"
 - **AND** the Requisition's `statusCode` remains `submitted` (never silently approved)
 
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testApproveRequisitionOverBudgetIsBlocked (phpunit)
+
 #### Scenario: A blank rejection reason is refused
 - **GIVEN** a submitted Requisition
 - **WHEN** `rejectRequisition()` runs with a blank/whitespace-only reason
 - **THEN** it throws "rejectionReason is required" and the Requisition is not mutated
+
+@e2e exclude covered by tests/Unit/Service/RequisitionServiceTest.php::testRejectRequisitionRequiresReason (phpunit)
 
 
 ### Requirement: REQ-REQ-003: Converting an approved Requisition to a PurchaseOrder MUST be fail-closed and MUST reuse PurchaseOrderService unmodified
@@ -97,11 +103,14 @@ Requisition's id as `requisitionId` (link intact both ways).
 - **THEN** the returned PurchaseOrder's `requisitionId` equals the Requisition's id
 - **AND** the returned Requisition has `statusCode='converted'`, `convertedPurchaseOrderId` equal to the new PurchaseOrder's id, and `convertedAt` set
 
+@e2e exclude covered by tests/Unit/Service/RequisitionConversionServiceTest.php::testApprovedRequisitionConvertsToLinkedPurchaseOrder (phpunit)
+
 #### Scenario: An approved requisition with no preferred supplier cannot convert
 - **GIVEN** an approved Requisition with a blank `preferredSupplierId`
 - **WHEN** `convertToPurchaseOrder()` runs
 - **THEN** it throws before calling `PurchaseOrderService::createPurchaseOrder()`
 
+@e2e exclude covered by tests/Unit/Service/RequisitionConversionServiceTest.php::testConvertRefusesWhenNoPreferredSupplier (phpunit)
 
 ### Requirement: REQ-REQ-004: PurchaseOrderService MAY optionally require an approved Requisition, gated by a default-OFF policy flag
 

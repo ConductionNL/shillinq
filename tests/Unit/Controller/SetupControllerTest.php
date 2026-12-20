@@ -548,6 +548,9 @@ final class SetupControllerTest extends TestCase {
 
 		$this->settingsService->expects($this->never())->method('seedRgsTemplate');
 		$this->settingsService->expects($this->never())->method('seedSelectielijst');
+		$this->settingsService->expects($this->never())->method('seedBtwTariffs');
+		$this->settingsService->expects($this->never())->method('seedBbvTaakvelden');
+		$this->appConfig->expects($this->never())->method('setValueString');
 
 		$response = $this->controller->runAction('seed');
 
@@ -769,6 +772,7 @@ final class SetupControllerTest extends TestCase {
 		$response = $this->controllerPosting(['dataset' => 'atlantis'])->runAction('load-demo-data');
 
 		self::assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		self::assertFalse($response->getData()['success']);
 		self::assertSame([], $written->getArrayCopy());
 
 	}//end testAnUnknownPostedDatasetIsRefusedAndNothingLoads()

@@ -56,11 +56,15 @@ The segregation check MUST return one of three honest results for a given `Treas
 - **THEN** `ComplianceValidator::isCompliant()` MUST return `false`
 - **AND** the denial MUST be logged with both account references, the IBAN, and the administration
 
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testTheDuplicateIbanDenialIsLoggedWithBothAccountsTheIbanAndTheAdministration (phpunit)
+
 #### Scenario: No duplicate IBAN passes
 - **GIVEN** the same active `segregation` `BankingRule`
 - **AND** no other `TreasuryAccount` in the administration shares this account's IBAN
 - **WHEN** the account attempts the `activate` transition
 - **THEN** `ComplianceValidator::isCompliant()` MUST return `true` for this criterion
+
+@e2e exclude covered by tests/Unit/Lifecycle/ComplianceValidatorTest.php::testSegregationRulePassesWhenNoDuplicateIban (phpunit)
 
 #### Scenario: Missing data or a lookup failure is indeterminate, not a pass
 - **GIVEN** the same active `segregation` `BankingRule`

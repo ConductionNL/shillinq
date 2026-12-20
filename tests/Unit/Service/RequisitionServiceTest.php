@@ -494,10 +494,16 @@ final class RequisitionServiceTest extends TestCase {
 		];
 		$service = $this->buildService(data: $data, saved: $saved, userId: 'controller-1', accessibleAdministrations: ['adm-1']);
 
-		$this->expectException(\RuntimeException::class);
-		$this->expectExceptionMessage('rejectionReason is required');
+		try {
+			$service->rejectRequisition(administrationId: 'adm-1', requisitionId: 'req-1', rejectorId: 'controller-1', reason: '   ');
+			self::fail('A blank reason rejected the requisition.');
+		} catch (\RuntimeException $e) {
+			self::assertSame('rejectionReason is required', $e->getMessage());
+		}
 
-		$service->rejectRequisition(administrationId: 'adm-1', requisitionId: 'req-1', rejectorId: 'controller-1', reason: '   ');
+		// Scenario "A blank rejection reason is refused": the Requisition is not mutated.
+		self::assertSame([], $saved);
+		self::assertSame('submitted', $data['Requisition'][0]['statusCode']);
 
 	}//end testRejectRequisitionRequiresReason()
 

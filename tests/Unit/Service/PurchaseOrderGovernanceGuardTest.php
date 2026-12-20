@@ -136,6 +136,38 @@ final class PurchaseOrderGovernanceGuardTest extends TestCase {
 	}//end testFirstPoToUnqualifiedSupplierIsBlocked()
 
 	/**
+	 * Spec procurement-governance, "PO to a fully qualified supplier
+	 * proceeds": with the policy ON, a supplier holding a `qualified` record
+	 * whose required documents are all provided and unexpired gets its
+	 * PurchaseOrder created.
+	 *
+	 * @return void
+	 */
+	public function testPoToAFullyQualifiedSupplierProceeds(): void {
+		$data = [
+			'SupplierQualification' => [
+				[
+					'id' => 'sq-1',
+					'administrationId' => 'adm-1',
+					'supplierId' => 'SUP-1',
+					'statusCode' => 'qualified',
+					'requiredDocuments' => [
+						['type' => 'kvk-extract', 'provided' => true, 'expiresAt' => date('Y-m-d', strtotime('+1 year'))],
+						['type' => 'insurance', 'provided' => true, 'expiresAt' => ''],
+					],
+				],
+			],
+		];
+		$service = $this->buildService(data: $data, qualificationPolicy: 'true', stubOut: $stub);
+
+		$po = $service->createPurchaseOrder(administrationId: 'adm-1', payload: $this->payload());
+
+		self::assertSame('SUP-1', $po['supplierId']);
+		$poSaves = array_filter($stub->saved, static fn ($s) => $s['schema'] === 'PurchaseOrder');
+		self::assertCount(1, $poSaves, 'Exactly one PurchaseOrder is persisted.');
+	}//end testPoToAFullyQualifiedSupplierProceeds()
+
+	/**
 	 * With the policy OFF, an unqualified supplier is allowed (default-inert gate).
 	 *
 	 * @return void

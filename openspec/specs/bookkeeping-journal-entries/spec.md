@@ -67,6 +67,8 @@ config.yaml `rules.specs`).
 - **WHEN** an object `{journalNumber:"M-2026-0001", entryDate:"2026-03-01", description:"Bankkosten", lines:[{accountNumber:"4500", side:"debit", amount:25}, {accountNumber:"1000", side:"credit", amount:25}], journalType:"manual", approvalState:"not-required", administrationId:"adm-1", state:"draft"}` is saved
 - **THEN** validation MUST pass.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testMinimalManualJournalIsAccepted (phpunit)
+
 #### Scenario: Recurring journal without cadence fails
 
 - **GIVEN** a journal with `journalType: "recurring"` and no
@@ -95,6 +97,8 @@ openspec change with explicit enum-extension justification.
 - **GIVEN** the schema
 - **WHEN** a journal with `journalType: "closing"` is saved
 - **THEN** validation MUST fail with an enum-violation error.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingSchemaScenariosTest.php::testUnknownJournalTypeIsRefused (phpunit)
 
 ### REQ-JE-004: Reversing journals SHALL automatically materialise an inverse `GLTransaction` on the designated period boundary
 
@@ -250,6 +254,8 @@ or per-shillinq approval service. Per ADR-022 anti-pattern list.
   `approver_*`, or `approval_route_*`
 - **THEN** no such classes or declarations SHALL exist; approval
   flow comes from OR.
+
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testNoApprovalMapperOrTableExists (phpunit)
 
 ### REQ-JE-009: Journals SHALL be reachable through the shillinq manifest navigation
 

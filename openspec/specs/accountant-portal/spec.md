@@ -67,6 +67,8 @@ null/zero for that signal alone, without failing the rest of the card.
 `AccountantDashboardServiceTest`; not meaningfully browser-testable without
 seeding period/return fixtures per test run.
 
+@e2e exclude covered by tests/Unit/Service/AccountantDashboardServiceTest.php::testNoRecordsDegradesGracefully (phpunit)
+
 ### Requirement: REQ-ACP-003 A user with no membership for an administration MUST receive a masked 404 on every accountant-portal endpoint
 
 The system SHALL treat a request scoped to an administration the
@@ -84,6 +86,8 @@ administration MUST NOT be able to discover or reach client B's data.
 - **THEN** the response is `404 Not Found` with a generic "not found"
   message — not `403 Forbidden`, and the response never confirms whether
   `BEHEER-001` exists.
+
+@e2e exclude covered by tests/Unit/Controller/AccountantPortalControllerTest.php::testHandoverPackMaskedForNonMember (phpunit)
 
 #### Scenario: An anonymous request is rejected before any data lookup
 

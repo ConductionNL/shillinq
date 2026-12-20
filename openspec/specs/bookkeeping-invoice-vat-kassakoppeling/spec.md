@@ -75,6 +75,7 @@ update the record; bookkeepers and auditors MAY read it. Every reassignment is
 audit-trailed.
 
 #### Scenario: The schema offers the RGS defaults
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testVatGlAccountsDefaultsToTheRgsAccountsAndBookkeepersOnlyRead (phpunit)
 
 - GIVEN the shillinq register as installed
 - WHEN the `VATGLAccounts` schema is read

@@ -26,6 +26,7 @@ ruling: "if we use docudesk as a leaf then we won't need PHPWord as a
 dependency" — PhpWord disappears, it is not re-declared).
 
 #### Scenario: Zero PhpOffice references in lib/
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoPhpOfficeReference (phpunit)
 
 - **GIVEN** the shillinq `lib/` tree after this change
 - **WHEN** `grep -rn "PhpOffice" lib/` is run
@@ -71,6 +72,7 @@ class, no composer/info.xml dependency on docudesk.
   carries no raw `Account` refs)
 
 #### Scenario: The rendered file's bytes come from docudesk's response
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testBuiltSectionReachesAdHocDataAndBytesAreVerbatim (phpunit)
 
 - **GIVEN** a fake `DocumentService::generateDocument()` returning
   `['content' => 'FAKE-PDF-BYTES']`
@@ -91,6 +93,7 @@ docudesk's `format: 'odf'` option value; `pdf` maps to `pdf` directly.
 to `['odt', 'pdf']`.
 
 #### Scenario: odt request maps to docudesk's odf format key
+@e2e exclude covered by tests/Unit/Reporting/AbstractDocumentReportGeneratorTest.php::testOdtMapsToDocudeskOdfFormat (phpunit)
 
 - **GIVEN** a fake `DocumentService::generateDocument()` that records the
   `$options['format']` it received
