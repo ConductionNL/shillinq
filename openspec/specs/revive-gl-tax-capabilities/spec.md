@@ -37,6 +37,7 @@ The `FixedAsset` `dispose` transition MUST be executable: the schema's
 explicit `from`/`to` on every transition.
 
 #### Scenario: Disposing an asset at a loss posts a balanced journal
+@e2e exclude covered by tests/Unit/Listener/FixedAssetDisposalListenerTest.php::testRetiringAnAssetPostsABalancedDisposalJournal (phpunit)
 
 - **GIVEN** an active `FixedAsset` (`purchaseCost` 25000.00, asset account
   `0220`, accumulated-depreciation account `0225`) with a

@@ -1,0 +1,155 @@
+<?php
+
+/**
+ * Scenario tests for spec scenarios that state the shape of a schema.
+ *
+ * Each test reads the real merged register (base file plus register.d
+ * fragments, merged as SettingsService does on import) and asserts the
+ * property, default, enum, lifecycle or authorization the scenario names.
+ *
+ * @category Test
+ * @package  OCA\Shillinq\Tests\Unit\Scenario
+ *
+ * @author    Conduction Development Team <info@conduction.nl>
+ * @copyright 2026 Conduction B.V.
+ * @license   EUPL-1.2 https://joinup.ec.europa.eu/collection/eupl/eupl-text-eupl-12
+ *
+ * @link https://conduction.nl
+ *
+ * @spec openspec/specs/accounts-payable-consolidation/spec.md
+ * @spec openspec/specs/bookkeeping-invoice-vat-kassakoppeling/spec.md
+ * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
+ * @spec openspec/specs/declarative-object-references/spec.md
+ *
+ * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
+ * SPDX-License-Identifier: EUPL-1.2
+ */
+
+declare(strict_types=1);
+
+namespace OCA\Shillinq\Tests\Unit\Scenario;
+
+use OCA\Shillinq\Tests\Unit\Service\Support\RegisterSchema;
+use PHPUnit\Framework\TestCase;
+use ReflectionProperty;
+
+/**
+ * Proves the schemas have the shape their specs describe.
+ */
+class SchemaShapeScenariosTest extends TestCase
+{
+    /**
+     * The merged schema as imported, with its `$ref` keywords intact.
+     *
+     * RegisterSchema::schema() strips `$ref` from string properties to mirror
+     * validation; a scenario about the declared reference needs the raw form.
+     *
+     * @param string $slug The schema slug.
+     *
+     * @return array<string,mixed>
+     */
+    private function rawSchema(string $slug): array
+    {
+        RegisterSchema::schema(slug: $slug);
+        $register = (new ReflectionProperty(RegisterSchema::class, 'register'))->getValue();
+
+        return $register['components']['schemas'][$slug];
+    }
+
+    /**
+     * Scenario: BankAccount is a structured object holding IBAN/BIC.
+     *
+     * @return void
+     */
+    public function testPayeeHoldsItsBankAccountAsAStructuredObject(): void
+    {
+        $properties = RegisterSchema::schema(slug: 'Payee')['properties'];
+
+        $this->assertArrayHasKey(key: 'creditLimit', array: $properties);
+        $this->assertArrayHasKey(key: 'apBalance', array: $properties);
+
+        $this->assertSame(expected: 'object', actual: $properties['bankAccount']['type']);
+        foreach (['iban', 'bic', 'accountHolderName'] as $field) {
+            $this->assertArrayHasKey(key: $field, array: $properties['bankAccount']['properties'], message: "bankAccount exposes $field");
+        }
+
+        foreach (['iban', 'bic', 'swift'] as $field) {
+            $this->assertArrayNotHasKey(key: $field, array: $properties, message: "no top-level $field on Payee");
+        }
+    }
+
+    /**
+     * Scenario: PaymentRun declares a declarative lifecycle.
+     *
+     * @return void
+     */
+    public function testPaymentRunDeclaresItsLifecycleAndHasNoServiceStateMachine(): void
+    {
+        $lifecycle = RegisterSchema::schema(slug: 'PaymentRun')['x-openregister-lifecycle'];
+
+        $this->assertSame(
+            expected: ['draft', 'approved', 'exported', 'reconciled'],
+            actual: array_keys($lifecycle['states'])
+        );
+        $this->assertFileDoesNotExist(filename: dirname(__DIR__, 3) . '/lib/Service/PaymentRunService.php');
+    }
+
+    /**
+     * Scenario: The schema offers the RGS defaults.
+     *
+     * @return void
+     */
+    public function testVatGlAccountsDefaultsToTheRgsAccountsAndBookkeepersOnlyRead(): void
+    {
+        $schema = RegisterSchema::schema(slug: 'VATGLAccounts');
+
+        $this->assertSame(expected: '2020', actual: $schema['properties']['vat21Account']['default']);
+        $this->assertSame(expected: '2021', actual: $schema['properties']['vat9Account']['default']);
+        $this->assertSame(expected: '2022', actual: $schema['properties']['vat6Account']['default']);
+        $this->assertSame(expected: '2023', actual: $schema['properties']['vat0Account']['default']);
+
+        $authorization = $schema['authorization'];
+        $this->assertContains(needle: 'shillinq_bookkeeper', haystack: $authorization['read']);
+        foreach (['create', 'update', 'delete'] as $action) {
+            $this->assertNotContains(needle: 'shillinq_bookkeeper', haystack: ($authorization[$action] ?? []), message: "a bookkeeper cannot $action a mapping");
+        }
+    }
+
+    /**
+     * Scenario: An unknown bbvVariant is rejected.
+     *
+     * @return void
+     */
+    public function testAnAccountWithAnUnknownBbvVariantFailsOnTheEnum(): void
+    {
+        $account = [
+            'accountNumber'    => '1000',
+            'name'             => 'Kas',
+            'accountType'      => 'assets',
+            'currency'         => 'EUR',
+            'administrationId' => 'adm-1',
+            'lifecycleState'   => 'active',
+            'bbvVariant'       => 'waterAuthority',
+        ];
+        $this->assertSame(expected: [], actual: RegisterSchema::errors(slug: 'Account', object: $account), message: 'the base account is valid');
+
+        $account['bbvVariant'] = 'rijksoverheid';
+        $errors = RegisterSchema::errors(slug: 'Account', object: $account);
+        $this->assertArrayHasKey(key: '/bbvVariant', array: $errors);
+        $this->assertStringContainsString(needle: 'enum', haystack: strtolower(json_encode($errors['/bbvVariant'])));
+    }
+
+    /**
+     * Scenario: A GLLine declares a typed reference to its Account.
+     *
+     * @return void
+     */
+    public function testGlLineDeclaresATypedAccountReferenceAndKeepsTheAccountNumber(): void
+    {
+        $properties = $this->rawSchema(slug: 'GLLine')['properties'];
+
+        $this->assertSame(expected: 'Account', actual: $properties['accountRef']['$ref']);
+        $this->assertSame(expected: 'uuid', actual: $properties['accountRef']['format']);
+        $this->assertSame(expected: 'string', actual: $properties['accountNumber']['type']);
+    }
+}

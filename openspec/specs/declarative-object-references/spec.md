@@ -49,6 +49,7 @@ cascading idiom. The property SHALL be declarative only; no service populates it
 what the relation graph resolves; the RGS code is not removed by this pilot.
 
 #### Scenario: A GLLine declares a typed reference to its Account
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testGlLineDeclaresATypedAccountReferenceAndKeepsTheAccountNumber (phpunit)
 
 - **GIVEN** the `GLLine` schema
 - **WHEN** the register is imported

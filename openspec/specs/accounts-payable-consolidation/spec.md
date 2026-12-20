@@ -62,6 +62,7 @@ capability. The `bankAccount` object models SEPA IBAN/BIC only.
 - **AND** the AP module treats both as payable parties
 
 #### Scenario: bankAccount is a structured object holding iban/bic
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testPayeeHoldsItsBankAccountAsAStructuredObject (phpunit)
 
 - **WHEN** the `Payee` schema is loaded
 - **THEN** it exposes top-level `creditLimit` and `apBalance`
@@ -109,6 +110,7 @@ in `paymentLines[]` SHALL carry `payeeId`, `payeeName`, `creditorIban`,
 `apTransactionRef`. (Schema.org: `schema:PaymentService`.)
 
 #### Scenario: PaymentRun declares a declarative lifecycle
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testPaymentRunDeclaresItsLifecycleAndHasNoServiceStateMachine (phpunit)
 
 - **WHEN** the `PaymentRun` schema is loaded
 - **THEN** it declares `x-openregister-lifecycle` with states draft, approved, exported, reconciled

@@ -40,6 +40,7 @@ regulatory framework. Variants MUST be schema overlays per ADR-031
   gemeente-seeded records in the same install MUST remain unaffected.
 
 #### Scenario: An unknown bbvVariant is rejected
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAnAccountWithAnUnknownBbvVariantFailsOnTheEnum (phpunit)
 
 - **GIVEN** the schema is loaded
 - **WHEN** an `Account` with `bbvVariant: 'rijksoverheid'` is saved
