@@ -248,8 +248,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 		$draft->expenses    = $this->loadExpenses(
 			ids: $request->expenseIds,
 			administrationId: $request->administrationId,
-			itemRefs: $request->expenseItemRefs,
-			customerId: $request->customerId
+			items: ['refs' => $request->expenseItemRefs, 'customerId' => $request->customerId]
 		);
 		$this->assertClaimsNotInvoiced(draft: $draft);
 		$draft->hoursLogged = array_sum(array_column($draft->timeEntries, 'hours'));
@@ -854,22 +853,21 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	 *
 	 * @param array<int,string> $ids ExpenseClaimEntry ids.
 	 * @param string $administrationId Caller's server-resolved administration scope.
-	 * @param array<int,array{schema:string,id:string,disbursement:bool}> $itemRefs Ticked pass-through items.
-	 * @param string $customerId The invoiced customer.
+	 * @param array{refs:array<int,array{schema:string,id:string,disbursement:bool}>,customerId:string} $items Pass-through items, customer.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
 	 * @spec openspec/changes/security-endpoint-guards/specs/security-endpoint-guards/spec.md#req-001
 	 * @spec openspec/changes/archive/2026-11-25-sales-time-and-expense-billing/tasks.md#task-3.1
 	 */
-	private function loadExpenses(array $ids, string $administrationId, array $itemRefs = [], string $customerId = ''): array {
-		$items = [];
-		if ($itemRefs !== []) {
-			$items = $this->passThrough->expenseRows(refs: $itemRefs, administrationId: $administrationId, customerId: $customerId);
+	private function loadExpenses(array $ids, string $administrationId, array $items = ['refs' => [], 'customerId' => '']): array {
+		$passThrough = [];
+		if ($items['refs'] !== []) {
+			$passThrough = $this->passThrough->expenseRows(refs: $items['refs'], administrationId: $administrationId, customerId: $items['customerId']);
 		}
 
 		if (count($ids) === 0) {
-			return $items;
+			return $passThrough;
 		}
 
 		$rows = [];
@@ -887,7 +885,7 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 			];
 		}//end foreach
 
-		return array_merge($rows, $items);
+		return array_merge($rows, $passThrough);
 	}//end loadExpenses()
 
 	/**

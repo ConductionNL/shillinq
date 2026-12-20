@@ -229,7 +229,7 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 
 		$saved = $this->save(
 			schema: 'ARInvoice',
-			object: $this->draftInvoice(administrationId: $administrationId, customer: $customer, document: $document, received: $received)
+			object: $this->draftInvoice(match: ['administrationId' => $administrationId, 'customer' => $customer], document: $document, received: $received)
 		);
 
 		return ['result' => 'drafted', 'id' => ObjectIdentifier::resolve(saved: $saved)];
@@ -238,14 +238,15 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	/**
 	 * The draft ARInvoice for a matched self-billed invoice.
 	 *
-	 * @param string              $administrationId The administration.
-	 * @param array<string,mixed> $customer         The matched CustomerMaster.
-	 * @param array<string,mixed> $document         The parsed document.
-	 * @param InboundDocument     $received         The delivery.
+	 * @param array{administrationId:string,customer:array<string,mixed>} $match    The administration and the matched CustomerMaster.
+	 * @param array<string,mixed>                                         $document The parsed document.
+	 * @param InboundDocument                                             $received The delivery.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function draftInvoice(string $administrationId, array $customer, array $document, InboundDocument $received): array {
+	private function draftInvoice(array $match, array $document, InboundDocument $received): array {
+		$administrationId = $match['administrationId'];
+		$customer         = $match['customer'];
 		$invoiceDate = (string)$document['invoiceDate'];
 		$dueDate     = (string)$document['dueDate'];
 		if ($dueDate === '') {

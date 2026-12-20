@@ -368,7 +368,7 @@ class CbcrFiguresService {
 				continue;
 			}
 
-			$lines[] = self::ledgerEntry(line: $line, transaction: $transaction, inYear: ($date >= $scope['start']), accounts: $accounts);
+			$lines[] = self::ledgerEntry(line: $line, posted: ['transaction' => $transaction, 'inYear' => ($date >= $scope['start'])], accounts: $accounts);
 		}
 
 		return $lines;
@@ -378,18 +378,17 @@ class CbcrFiguresService {
 	 * One counted ledger line with what the figures need of it.
 	 *
 	 * @param array<string,mixed>               $line        The ledger line.
-	 * @param array<string,mixed>|null          $transaction Its transaction.
-	 * @param bool                              $inYear      Whether it is posted in the year.
+	 * @param array{transaction:?array<string,mixed>,inYear:bool} $posted Its transaction and whether it is posted in the year.
 	 * @param array<string,array<string,mixed>> $accounts    The account index.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function ledgerEntry(array $line, ?array $transaction, bool $inYear, array $accounts): array {
+	private static function ledgerEntry(array $line, array $posted, array $accounts): array {
 		$account = ($accounts[(string)($line['accountRef'] ?? '')] ?? ($accounts['#' . (string)($line['accountNumber'] ?? '')] ?? []));
 		return [
 			'line' => $line,
-			'transaction' => $transaction,
-			'inYear' => $inYear,
+			'transaction' => $posted['transaction'],
+			'inYear' => $posted['inYear'],
 			'category' => self::categoryOf(account: $account),
 			'number' => (string)($line['accountNumber'] ?? ($account['accountNumber'] ?? '')),
 			'signed' => self::signed(line: $line),
