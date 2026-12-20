@@ -347,9 +347,7 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 				objectService: $objectService,
 				registerSlug: $registerSlug,
 				entry: $entry,
-				entryId: $entryId,
-				retryCount: $retryCount,
-				now: $now
+				final: ['entryId' => $entryId, 'retryCount' => $retryCount, 'now' => $now]
 			);
 			$this->logger->error(
 				'PipelinqTimelineRetryJob: max retries exhausted, dead-lettered',
@@ -531,9 +529,7 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 	 * @param mixed $objectService OR ObjectService.
 	 * @param string $registerSlug Register slug.
 	 * @param array<string, mixed> $entry Retry entry payload.
-	 * @param string $entryId Entry id.
-	 * @param int $retryCount Final retryCount reached.
-	 * @param DateTimeImmutable $now Current UTC time.
+	 * @param array{entryId: string, retryCount: int, now: DateTimeImmutable} $final The entry id, the final retryCount reached and the current UTC time.
 	 *
 	 * @return void
 	 */
@@ -541,11 +537,12 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 		mixed $objectService,
 		string $registerSlug,
 		array $entry,
-		string $entryId,
-		int $retryCount,
-		DateTimeImmutable $now,
+		array $final,
 	): void {
-		$dead = [
+		$entryId    = $final['entryId'];
+		$retryCount = $final['retryCount'];
+		$now        = $final['now'];
+		$dead       = [
 			'type' => (string)($entry['type'] ?? ''),
 			'externalId' => (string)($entry['externalId'] ?? ''),
 			'contactId' => (string)($entry['contactId'] ?? ''),
