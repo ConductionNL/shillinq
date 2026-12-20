@@ -272,8 +272,7 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 		$built = $this->calc->buildEliminationLines(
 			10000000,
 			10000000,
-			'8200',
-			'4400',
+			['a' => '8200', 'b' => '4400'],
 			'IC elimination test'
 		);
 
@@ -297,7 +296,7 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 	 */
 	public function testBuildEliminationLinesUsesCommonAmount(): void {
 		// A booked 100k, B only 75k -> eliminate the common 75k, still balanced.
-		$built = $this->calc->buildEliminationLines(10000000, 7500000, '8200', '4400', 'partial');
+		$built = $this->calc->buildEliminationLines(10000000, 7500000, ['a' => '8200', 'b' => '4400'], 'partial');
 		self::assertSame(75000.0, $built['totalDebit']);
 		self::assertSame(75000.0, $built['totalCredit']);
 

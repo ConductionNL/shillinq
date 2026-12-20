@@ -218,8 +218,7 @@ class IntercompanyMatchingCalculator {
 	 *
 	 * @param int $totalACents Side A net total in cents.
 	 * @param int $totalBCents Side B net total in cents.
-	 * @param string $accountA GL account on side A.
-	 * @param string $accountB GL account on side B.
+	 * @param array{a: string, b: string} $accounts The GL account on side A and on side B.
 	 * @param string $description Line description.
 	 *
 	 * @return array{lines: array<int,array<string,mixed>>, totalDebit: float, totalCredit: float}
@@ -229,10 +228,11 @@ class IntercompanyMatchingCalculator {
 	public function buildEliminationLines(
 		int $totalACents,
 		int $totalBCents,
-		string $accountA,
-		string $accountB,
+		array $accounts,
 		string $description,
 	): array {
+		$accountA = $accounts['a'];
+		$accountB = $accounts['b'];
 		$commonCents = min(abs($totalACents), abs($totalBCents));
 		$amount = $this->fromCents(cents: $commonCents);
 

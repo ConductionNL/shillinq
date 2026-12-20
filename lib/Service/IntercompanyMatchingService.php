@@ -449,8 +449,7 @@ class IntercompanyMatchingService {
 		$built = $this->calculator->buildEliminationLines(
 			totalACents: $totalACents,
 			totalBCents: $totalBCents,
-			accountA: (string)($relation['defaultAccountA'] ?? ''),
-			accountB: (string)($relation['defaultAccountB'] ?? ''),
+			accounts: ['a' => (string)($relation['defaultAccountA'] ?? ''), 'b' => (string)($relation['defaultAccountB'] ?? '')],
 			description: 'IC elimination ' . (string)($match['relationId'] ?? '')
 		);
 
