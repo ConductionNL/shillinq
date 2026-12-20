@@ -393,7 +393,11 @@ abstract class AbstractDocumentReportGenerator implements ReportGeneratorInterfa
 			return;
 		}
 
-		$section->addAmountTable($labelHead, $amountHead, $lines, $total, $currency);
+		$section->addAmountTable(
+			heads: [$labelHead, $amountHead],
+			lines: $lines,
+			footer: ['total' => $total, 'currency' => $currency]
+		);
 
 	}//end addAmountTable()
 
