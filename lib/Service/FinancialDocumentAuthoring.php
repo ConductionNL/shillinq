@@ -131,7 +131,10 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 			'status' => 'draft',
 			'currency' => (string)($payload['currency'] ?? 'EUR'),
 			'validUntil' => gmdate('Y-m-d', strtotime('+30 days')),
-			'linkedObjects' => [$this->link(register: $register, schema: $schema, objectId: $objectId, type: (string)($payload['objectType'] ?? ''))],
+			'linkedObjects' => [$this->link(
+				host: ['register' => $register, 'schema' => $schema, 'id' => $objectId],
+				type: (string)($payload['objectType'] ?? ''),
+			)],
 		]);
 		$id = ObjectIdentifier::resolve(saved: $saved);
 		$this->save(schema: 'QuoteLine', object: [
@@ -245,7 +248,10 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 			category: trim((string)($payload['category'] ?? '')),
 			administrationId: $administrationId,
 			dueOn: trim((string)($payload['dueOn'] ?? '')),
-			linkedObjects: [$this->link(register: $register, schema: $schema, objectId: $objectId, type: (string)($payload['objectType'] ?? ''))],
+			linkedObjects: [$this->link(
+				host: ['register' => $register, 'schema' => $schema, 'id' => $objectId],
+				type: (string)($payload['objectType'] ?? ''),
+			)],
 		);
 		$this->dispatcher->dispatchTyped($event);
 		if ($event->isHandled() === false) {
@@ -278,15 +284,13 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	/**
 	 * The host object as a linked object.
 	 *
-	 * @param string $register The register.
-	 * @param string $schema The schema.
-	 * @param string $objectId The id.
+	 * @param array{register:string,schema:string,id:string} $host The host object's register, schema and id.
 	 * @param string $type The semantic type, or empty.
 	 *
 	 * @return array<string, string> The link.
 	 */
-	private function link(string $register, string $schema, string $objectId, string $type): array {
-		$link = ['register' => $register, 'schema' => $schema, 'id' => $objectId];
+	private function link(array $host, string $type): array {
+		$link = ['register' => $host['register'], 'schema' => $host['schema'], 'id' => $host['id']];
 		if (trim($type) !== '') {
 			$link = ['type' => trim($type)] + $link;
 		}
