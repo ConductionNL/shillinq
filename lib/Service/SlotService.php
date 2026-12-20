@@ -441,7 +441,7 @@ class SlotService implements SlotServiceInterface {
 			if ($isPast === false) {
 				$slots = array_merge(
 					$slots,
-					$this->freeSlot(slotStart: $current, slotEnd: $slotEnd, existing: $existingAppointments, allowOverlap: $allowOverlap)
+					$this->freeSlot(slot: ['start' => $current, 'end' => $slotEnd], booked: ['existing' => $existingAppointments, 'allowOverlap' => $allowOverlap])
 				);
 			}
 
@@ -489,15 +489,17 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * The slot as a one-element list when it is free (or overlap is allowed), else an empty list.
 	 *
-	 * @param DateTimeImmutable $slotStart Candidate slot start.
-	 * @param DateTimeImmutable $slotEnd Candidate slot end.
-	 * @param array<int,array{startTime:string,endTime:string}> $existing Existing booked windows.
-	 * @param bool $allowOverlap Skip conflict check when true.
+	 * @param array<string, DateTimeImmutable> $slot   Keys: start (candidate slot start), end (candidate slot end).
+	 * @param array<string, mixed>             $booked Keys: existing (booked windows), allowOverlap (skip the conflict check when true).
 	 *
 	 * @return list<array{startTime:string,endTime:string}>
 	 */
-	private function freeSlot(DateTimeImmutable $slotStart, DateTimeImmutable $slotEnd, array $existing, bool $allowOverlap): array {
-		$conflict = false;
+	private function freeSlot(array $slot, array $booked): array {
+		$slotStart    = $slot['start'];
+		$slotEnd      = $slot['end'];
+		$existing     = $booked['existing'];
+		$allowOverlap = (bool)$booked['allowOverlap'];
+		$conflict     = false;
 		if ($allowOverlap === false) {
 			$conflict = $this->overlapsAny(
 				slotStart: $slotStart,
