@@ -151,14 +151,10 @@ class LotExpiryAlertJob extends TimedJob {
 					]
 				);
 
+			$store  = ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'today' => $today];
 			$raised = 0;
 			foreach ($activeLots as $record) {
-				$raised += $this->checkLotForAlerts(
-					record: $record,
-					objectService: $objectService,
-					registerSlug: $registerSlug,
-					today: $today,
-				);
+				$raised += $this->checkLotForAlerts(record: $record, store: $store);
 			}
 
 			$this->logger->info(
@@ -177,14 +173,12 @@ class LotExpiryAlertJob extends TimedJob {
 	/**
 	 * Inspect one lot and raise any missing threshold or expired alerts.
 	 *
-	 * @param mixed $record InventoryLot record (array or OR object).
-	 * @param mixed $objectService OR ObjectService (loose-typed).
-	 * @param string $registerSlug Register slug.
-	 * @param string $today Today's date in YYYY-MM-DD.
+	 * @param mixed                $record InventoryLot record (array or OR object).
+	 * @param array<string, mixed> $store  The store. Keys: objectService, registerSlug, today (YYYY-MM-DD).
 	 *
 	 * @return int Number of new alerts inserted.
 	 */
-	private function checkLotForAlerts(mixed $record, mixed $objectService, string $registerSlug, string $today): int {
+	private function checkLotForAlerts(mixed $record, array $store): int {
 		try {
 			$lot = $this->toArray(object: $record);
 			$lotId = (string)($lot['id'] ?? ($lot['uuid'] ?? ''));
@@ -193,7 +187,7 @@ class LotExpiryAlertJob extends TimedJob {
 				return 0;
 			}
 
-			return $this->raiseAlerts(lot: $lot, objectService: $objectService, registerSlug: $registerSlug, today: $today);
+			return $this->raiseAlerts(lot: $lot, store: $store);
 		} catch (Throwable $e) {
 			$this->logger->warning(
 				'LotExpiryAlertJob: skip lot: ' . $e->getMessage()
@@ -206,14 +200,13 @@ class LotExpiryAlertJob extends TimedJob {
 	/**
 	 * Raise the expired alert of a lot past expiry, else its approaching-expiry alerts.
 	 *
-	 * @param array<string,mixed> $lot           The lot (has an id and an expiryDate).
-	 * @param mixed               $objectService OR ObjectService (loose-typed).
-	 * @param string              $registerSlug  Register slug.
-	 * @param string              $today         Today's date in YYYY-MM-DD.
+	 * @param array<string, mixed> $lot   The lot (has an id and an expiryDate).
+	 * @param array<string, mixed> $store The store. Keys: objectService, registerSlug, today (YYYY-MM-DD).
 	 *
 	 * @return int Number of new alerts inserted.
 	 */
-	private function raiseAlerts(array $lot, mixed $objectService, string $registerSlug, string $today): int {
+	private function raiseAlerts(array $lot, array $store): int {
+		$today = $store['today'];
 		$lotId = (string)($lot['id'] ?? ($lot['uuid'] ?? ''));
 		$adminId = (string)($lot['administrationId'] ?? '');
 		$daysUntil = $this->daysBetween(earlier: $today, later: (string)($lot['expiryDate'] ?? ''));
@@ -221,8 +214,7 @@ class LotExpiryAlertJob extends TimedJob {
 		if ($daysUntil < 0) {
 			// Past expiry — alertType=expired (idempotent on lotId+alertType).
 			return $this->ensureAlert(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
+				store: $store,
 				alert: [
 					'lotId' => $lotId,
 					'alertType' => 'expired',
@@ -233,20 +225,19 @@ class LotExpiryAlertJob extends TimedJob {
 			);
 		}
 
-		return $this->approachingAlerts(lot: $lot, objectService: $objectService, registerSlug: $registerSlug, today: $today);
+		return $this->approachingAlerts(lot: $lot, store: $store);
 	}//end raiseAlerts()
 
 	/**
 	 * Raise an approaching-expiry alert for every threshold the lot is within.
 	 *
-	 * @param array<string,mixed> $lot           The lot (has an id and an expiryDate, not yet expired).
-	 * @param mixed               $objectService OR ObjectService (loose-typed).
-	 * @param string              $registerSlug  Register slug.
-	 * @param string              $today         Today's date in YYYY-MM-DD.
+	 * @param array<string, mixed> $lot   The lot (has an id and an expiryDate, not yet expired).
+	 * @param array<string, mixed> $store The store. Keys: objectService, registerSlug, today (YYYY-MM-DD).
 	 *
 	 * @return int Number of new alerts inserted.
 	 */
-	private function approachingAlerts(array $lot, mixed $objectService, string $registerSlug, string $today): int {
+	private function approachingAlerts(array $lot, array $store): int {
+		$today = $store['today'];
 		$lotId = (string)($lot['id'] ?? ($lot['uuid'] ?? ''));
 		$adminId = (string)($lot['administrationId'] ?? '');
 		$daysUntil = $this->daysBetween(earlier: $today, later: (string)($lot['expiryDate'] ?? ''));
@@ -258,8 +249,7 @@ class LotExpiryAlertJob extends TimedJob {
 			}
 
 			$raised += $this->ensureAlert(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
+				store: $store,
 				alert: [
 					'lotId' => $lotId,
 					'alertType' => 'approaching_expiry',
@@ -280,15 +270,16 @@ class LotExpiryAlertJob extends TimedJob {
 	 * The uniqueness key is the lot, the alert type and, for an approaching
 	 * alert, its threshold days.
 	 *
-	 * @param mixed $objectService OR ObjectService.
-	 * @param string $registerSlug Register slug.
+	 * @param array<string, mixed>     $store The store. Keys: objectService, registerSlug.
 	 * @param array<string,string|int> $alert The ExpiryAlert record to insert: lotId,
 	 *                                        alertType, alertDate, status, administrationId
 	 *                                        and, for an approaching alert, daysBeforeExpiry.
 	 *
 	 * @return int 1 if inserted, 0 if skipped.
 	 */
-	private function ensureAlert(mixed $objectService, string $registerSlug, array $alert): int {
+	private function ensureAlert(array $store, array $alert): int {
+		$objectService = $store['objectService'];
+		$registerSlug  = $store['registerSlug'];
 		$filters = [
 			'lotId' => $alert['lotId'],
 			'alertType' => $alert['alertType'],
