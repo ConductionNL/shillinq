@@ -249,10 +249,7 @@ final class BIKStaffelCalculatorTest extends TestCase {
 		$body = $this->calc->compose(
 			invoiceId: 'inv-2026-0247',
 			administrationId: 'adm-1',
-			partyType: 'B2B',
-			principal: 8400.00,
-			effectiveDate: new DateTimeImmutable('2026-05-30'),
-			calculatedOn: new DateTimeImmutable('2026-06-21')
+			accrual: ['partyType' => 'B2B', 'principal' => 8400.00, 'effectiveDate' => new DateTimeImmutable('2026-05-30'), 'calculatedOn' => new DateTimeImmutable('2026-06-21')]
 		);
 
 		self::assertSame('inv-2026-0247', $body['invoiceId']);

@@ -424,12 +424,14 @@ class DunningController extends Controller {
 		return $this->bik->compose(
 			invoiceId: $query->invoiceId,
 			administrationId: $query->administrationId,
-			partyType: $query->partyType,
-			principal: $query->principal,
-			effectiveDate: $dates[0],
-			calculatedOn: $dates[1],
-			rateB2B: $query->rateB2B,
-			rateB2C: $query->rateB2C,
+			accrual: [
+				'partyType'     => $query->partyType,
+				'principal'     => $query->principal,
+				'effectiveDate' => $dates[0],
+				'calculatedOn'  => $dates[1],
+				'rateB2B'       => $query->rateB2B,
+				'rateB2C'       => $query->rateB2C,
+			],
 		);
 
 	}//end bikBody()
