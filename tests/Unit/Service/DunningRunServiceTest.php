@@ -635,8 +635,7 @@ final class DunningRunServiceTest extends TestCase {
 		$run = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $invoice,
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: $now
 		);
 
@@ -702,8 +701,7 @@ final class DunningRunServiceTest extends TestCase {
 		$result = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 100.0],
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
 		);
 
@@ -734,8 +732,7 @@ final class DunningRunServiceTest extends TestCase {
 		$result = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 100.0],
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
 		);
 
@@ -786,8 +783,7 @@ final class DunningRunServiceTest extends TestCase {
 		$result = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: ['id' => 'inv-1', 'dueDate' => '2026-07-01', 'grossAmount' => 100.0],
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
 		);
 
@@ -853,7 +849,7 @@ final class DunningRunServiceTest extends TestCase {
 		$run = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->longOverdueInvoice(),
-			baseLadderId: 'ladder-std',
+			options: ['baseLadderId' => 'ladder-std'],
 			now: new \DateTimeImmutable('2026-06-10T09:00:00Z')
 		);
 
@@ -888,7 +884,7 @@ final class DunningRunServiceTest extends TestCase {
 		$tooEarly = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->longOverdueInvoice(),
-			baseLadderId: 'ladder-std',
+			options: ['baseLadderId' => 'ladder-std'],
 			now: new \DateTimeImmutable('2026-06-10T09:00:00Z')
 		);
 		self::assertNull($tooEarly);
@@ -897,7 +893,7 @@ final class DunningRunServiceTest extends TestCase {
 		$onTime = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->longOverdueInvoice(),
-			baseLadderId: 'ladder-std',
+			options: ['baseLadderId' => 'ladder-std'],
 			now: new \DateTimeImmutable('2026-06-15T09:00:00Z')
 		);
 		self::assertNotNull($onTime);
@@ -930,7 +926,7 @@ final class DunningRunServiceTest extends TestCase {
 		$run = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->longOverdueInvoice(),
-			baseLadderId: 'ladder-std',
+			options: ['baseLadderId' => 'ladder-std'],
 			now: new \DateTimeImmutable('2026-06-10T09:00:00Z')
 		);
 
@@ -1033,7 +1029,7 @@ final class DunningRunServiceTest extends TestCase {
 			$run = $service->tickInvoice(
 				administrationId: 'adm-1',
 				invoice: $this->longOverdueInvoice(state: 'overdue'),
-				baseLadderId: 'ladder-std',
+				options: ['baseLadderId' => 'ladder-std'],
 				now: new \DateTimeImmutable('2026-06-10T09:00:00Z')
 			);
 
@@ -1561,8 +1557,7 @@ final class DunningRunServiceTest extends TestCase {
 		$first = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->voluntaryInvoice(),
-			baseLadderId: 'ladder-1',
-			params: ['collectionCostAmount' => 40.0, 'interestAmount' => 1.5],
+			options: ['baseLadderId' => 'ladder-1', 'params' => ['collectionCostAmount' => 40.0, 'interestAmount' => 1.5]],
 			now: $now
 		);
 
@@ -1577,8 +1572,7 @@ final class DunningRunServiceTest extends TestCase {
 		$second = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $this->voluntaryInvoice(),
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: $now->modify('+30 days')
 		);
 		self::assertNull($second);
@@ -1599,8 +1593,7 @@ final class DunningRunServiceTest extends TestCase {
 		$run = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $compulsory,
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: $now
 		);
 		// Dunned as before: stage 1 first, as every invoice (REQ-RAD-002), and
@@ -1609,8 +1602,7 @@ final class DunningRunServiceTest extends TestCase {
 		$next = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: $compulsory,
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: $now->modify('+14 days')
 		);
 		self::assertSame(2, (int)$next['stageNr']);
@@ -1745,8 +1737,7 @@ final class DunningRunServiceTest extends TestCase {
 		$tick = $service->tickInvoice(
 			administrationId: 'adm-1',
 			invoice: array_merge($declined, ['id' => 'inv-declined']),
-			baseLadderId: 'ladder-1',
-			params: [],
+			options: ['baseLadderId' => 'ladder-1', 'params' => []],
 			now: new \DateTimeImmutable('2026-12-31T12:00:00Z')
 		);
 		self::assertNull($tick);

@@ -152,12 +152,10 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param array<string,mixed> $invoice The `Invoice` record (from `bookkeeping-quote-order-invoice`).
-	 * @param string $baseLadderId The base DunningLadder id or slug; empty resolves the
-	 *                             customer's `dunningPolicyRef`, else the administration's
-	 *                             default ladder (REQ-RAD-004).
-	 * @param array<string,mixed> $params Optional dispatch overrides — kanaal,
-	 *                                    templateId, ontvangerEmail, ontvangerNaam,
-	 *                                    renderedSubject, renderedBody.
+	 * @param array{baseLadderId?: string, params?: array<string,mixed>} $options The base DunningLadder id or slug (empty
+	 *                             resolves the customer's `dunningPolicyRef`, else the administration's default ladder,
+	 *                             REQ-RAD-004), and optional dispatch overrides (kanaal, templateId, ontvangerEmail,
+	 *                             ontvangerNaam, renderedSubject, renderedBody).
 	 * @param DateTimeImmutable|null $now Inject "now" for deterministic tests; defaults to wall-clock.
 	 *
 	 * @return array<string,mixed>|null The materialised `DunningRun`, or null when the tick was a no-op.
@@ -171,13 +169,12 @@ class DunningRunService implements DunningRunServiceInterface {
 	public function tickInvoice(
 		string $administrationId,
 		array $invoice,
-		string $baseLadderId = '',
-		array $params = [],
+		array $options = [],
 		?DateTimeImmutable $now = null,
 	): ?array {
 		$selection = new DunningStageChoice(administrationId: $administrationId, invoice: $invoice);
-		$selection->baseLadderId = $baseLadderId;
-		$selection->params = $params;
+		$selection->baseLadderId = (string)($options['baseLadderId'] ?? '');
+		$selection->params = (array)($options['params'] ?? []);
 		$selection->now = ($now ?? new DateTimeImmutable());
 		$choice = $this->chooseStage(choice: $selection);
 		if ($choice === null) {
