@@ -193,9 +193,7 @@ class SisaAppendix implements SisaAppendixInterface {
 			$rows[] = self::row(
 				grant: $grant,
 				indicator: ['indicatorCode' => $code, 'description' => $description, 'unit' => 'EUR'],
-				kind: $kind,
-				value: round($cents / 100, 2),
-				source: 'books'
+				figure: ['kind' => $kind, 'value' => round($cents / 100, 2), 'source' => 'books']
 			);
 		}
 
@@ -209,7 +207,11 @@ class SisaAppendix implements SisaAppendixInterface {
 				$value = (float)$indicator['value'];
 			}
 
-			$rows[] = self::row(grant: $grant, indicator: $indicator, kind: 'output', value: $value, source: 'entered');
+			$rows[] = self::row(
+				grant: $grant,
+				indicator: $indicator,
+				figure: ['kind' => 'output', 'value' => $value, 'source' => 'entered']
+			);
 		}
 
 		return $rows;
@@ -219,15 +221,19 @@ class SisaAppendix implements SisaAppendixInterface {
 	/**
 	 * One appendix row.
 	 *
-	 * @param array<string,mixed> $grant     The grant.
-	 * @param array<string,mixed> $indicator The indicator's code, description and unit.
-	 * @param string              $kind      spending, income or output.
-	 * @param float|null          $value     The value, null when it is missing.
-	 * @param string              $source    books or entered.
+	 * @param array<string,mixed>                                     $grant     The grant.
+	 * @param array<string,mixed>                                     $indicator The indicator's code, description and unit.
+	 * @param array{kind: string, value: float|null, source: string} $figure    The kind (spending, income or output),
+	 *                                                                           the value (null when it is missing) and
+	 *                                                                           its source (books or entered).
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function row(array $grant, array $indicator, string $kind, ?float $value, string $source): array {
+	private static function row(array $grant, array $indicator, array $figure): array {
+		$kind   = $figure['kind'];
+		$value  = $figure['value'];
+		$source = $figure['source'];
+
 		return [
 			'grantId'        => (string)($grant['id'] ?? ''),
 			'regulationCode' => trim((string)$grant['sisaRegulationCode']),
