@@ -87,10 +87,9 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 
 				$alert = $this->detector->composeAlert(
 					alertType: $type,
-					commercialActivityId: $code,
+					subject: ['commercialActivityId' => $code, 'administrationId' => (string)($activity['administrationId'] ?? '')],
 					severity: $signal['severity'],
-					administrationId: (string)($activity['administrationId'] ?? ''),
-					detectionContext: $signal['context']
+					options: ['detectionContext' => $signal['context']]
 				);
 				$this->records->create(schema: 'AlertLog', object: array_filter($alert, static fn (mixed $value): bool => $value !== null));
 				$counts['alerts']++;

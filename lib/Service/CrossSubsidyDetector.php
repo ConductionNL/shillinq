@@ -352,33 +352,29 @@ class CrossSubsidyDetector {
 	 * Compose an AlertLog record (REQ-WMO-007).
 	 *
 	 * @param string $alertType One of the 7 alert-type enums.
-	 * @param string $commercialActivityId FK to the affected activity.
+	 * @param array{commercialActivityId: string, administrationId: string} $subject The affected activity and its administration.
 	 * @param string $severity One of LOW|MEDIUM|HIGH.
-	 * @param string $administrationId FK to the administration.
-	 * @param array<string,mixed> $detectionContext Detector-supplied context payload.
-	 * @param string $assignedTo Initial assignee (default concerncontroller).
+	 * @param array<string,mixed> $options Optional `detectionContext` (detector payload) and `assignedTo` (default concerncontroller).
 	 *
 	 * @return array<string,mixed> AlertLog record matching the schema.
 	 */
 	public function composeAlert(
 		string $alertType,
-		string $commercialActivityId,
+		array $subject,
 		string $severity,
-		string $administrationId,
-		array $detectionContext = [],
-		string $assignedTo = self::DEFAULT_ASSIGNEE,
+		array $options = [],
 	): array {
 		return [
 			'alertType' => $alertType,
-			'commercialActivityId' => $commercialActivityId,
+			'commercialActivityId' => $subject['commercialActivityId'],
 			'severity' => $severity,
 			'generatedAt' => (new DateTimeImmutable('now', new DateTimeZone('UTC')))->format(DateTimeImmutable::ATOM),
-			'assignedTo' => $assignedTo,
+			'assignedTo' => (string)($options['assignedTo'] ?? self::DEFAULT_ASSIGNEE),
 			'status' => 'open',
 			'escalatedAt' => null,
 			'resolutionNotes' => null,
-			'detectionContext' => $detectionContext,
-			'administrationId' => $administrationId,
+			'detectionContext' => (array)($options['detectionContext'] ?? []),
+			'administrationId' => $subject['administrationId'],
 		];
 
 	}//end composeAlert()

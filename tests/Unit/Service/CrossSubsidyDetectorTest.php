@@ -158,11 +158,18 @@ final class CrossSubsidyDetectorTest extends TestCase {
 	 * Compose an alert; default assignee is concerncontroller.
 	 */
 	public function testComposeAlert(): void {
-		$alert = $this->svc->composeAlert('loss-financing', 'ca-001', 'HIGH', 'adm-tilburg', ['period' => '2026-02']);
+		$alert = $this->svc->composeAlert('loss-financing', ['commercialActivityId' => 'ca-001', 'administrationId' => 'adm-tilburg'], 'HIGH', ['detectionContext' => ['period' => '2026-02']]);
 		self::assertSame('loss-financing', $alert['alertType']);
 		self::assertSame('concerncontroller', $alert['assignedTo']);
 		self::assertSame('open', $alert['status']);
 		self::assertSame(['period' => '2026-02'], $alert['detectionContext']);
+		self::assertSame('ca-001', $alert['commercialActivityId']);
+		self::assertSame('adm-tilburg', $alert['administrationId']);
+		self::assertSame('HIGH', $alert['severity']);
+
+		$assigned = $this->svc->composeAlert('loss-financing', ['commercialActivityId' => 'ca-001', 'administrationId' => 'adm-tilburg'], 'LOW', ['assignedTo' => 'secretaris']);
+		self::assertSame('secretaris', $assigned['assignedTo']);
+		self::assertSame([], $assigned['detectionContext']);
 
 	}//end testComposeAlert()
 
