@@ -276,10 +276,11 @@ class IntercompanyMatchingService {
 	 */
 	private function matchStatus(IntercompanyMatchRun $run): string {
 		$within = $this->calculator->isWithinTolerance(
-			mismatchCents: $run->mismatchCents,
-			mismatchPercentage: $run->mismatchPercentage,
-			toleranceAbsolute: (float)($run->relation['toleranceAbsolute'] ?? 10.0),
-			toleranceRelative: (float)($run->relation['toleranceRelative'] ?? 0.5),
+			mismatch: ['cents' => $run->mismatchCents, 'percentage' => $run->mismatchPercentage],
+			tolerance: [
+				'absolute' => (float)($run->relation['toleranceAbsolute'] ?? 10.0),
+				'relative' => (float)($run->relation['toleranceRelative'] ?? 0.5),
+			],
 			method: 'max-of-absolute-relative'
 		);
 
