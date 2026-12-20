@@ -148,8 +148,11 @@ class BbvSeedService implements BbvSeedServiceInterface {
 		return $this->importRows(
 			objectService: $objectService,
 			rows: $rows,
-			schema: $catalogue['schema'],
-			dedup: ['field' => $catalogue['dedup'], 'secondary' => ($catalogue['secondaryDedup'] ?? null)]
+			target: [
+				'schema' => $catalogue['schema'],
+				'field' => $catalogue['dedup'],
+				'secondary' => ($catalogue['secondaryDedup'] ?? null),
+			]
 		);
 
 	}//end seedCatalogue()
@@ -188,20 +191,18 @@ class BbvSeedService implements BbvSeedServiceInterface {
 	 *
 	 * @param object $objectService OpenRegister ObjectService.
 	 * @param array<int, array<string, mixed>> $rows Catalogue rows.
-	 * @param string $schema Target schema slug.
-	 * @param array{field: string, secondary: string|null} $dedup The field used as the dedup key and the optional
-	 *                                                           secondary field for it.
+	 * @param array{schema: string, field: string, secondary: string|null} $target Schema slug, dedup key field, optional secondary.
 	 *
 	 * @return array{seeded:int,skipped:int}
 	 */
 	private function importRows(
 		object $objectService,
 		array $rows,
-		string $schema,
-		array $dedup,
+		array $target,
 	): array {
-		$dedupField          = $dedup['field'];
-		$secondaryDedupField = $dedup['secondary'];
+		$schema              = $target['schema'];
+		$dedupField          = $target['field'];
+		$secondaryDedupField = $target['secondary'];
 		$seeded = 0;
 		$skipped = 0;
 		$registerSlug = $this->getRegisterSlug();
