@@ -450,7 +450,6 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 			lease: $run->lease,
 			administrationId: $request->administrationId,
 			payload: $this->contractChangePayload(run: $run) + $this->outcomePayload(request: $request, run: $run),
-			preEventLiabilityCents: $run->preEventLiabilityCents,
 		);
 	}//end saveEvent()
 
@@ -501,21 +500,13 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 	 * @param array<string,mixed> $lease The pre-event lease snapshot.
 	 * @param string $administrationId Administration scope.
 	 * @param array<string,mixed> $payload The event payload from persistEvent / impairment.
-	 * @param int $preEventLiabilityCents Pre-event liability in cents (for event numbering only).
 	 *
 	 * @return array<string,mixed> The persisted event payload (saved row + status).
-	 *
-	 * @SuppressWarnings(PHPMD.UnusedFormalParameter) $preEventLiabilityCents
-	 *     is documented above as used "for event numbering only" but is not
-	 *     read in this method body. Flagged during issue #506 as a possible
-	 *     gap between docblock and implementation, not confirmed as
-	 *     intentional. Left unchanged here (style/quality pass only).
 	 */
 	private function save(
 		array $lease,
 		string $administrationId,
 		array $payload,
-		int $preEventLiabilityCents,
 	): array {
 		$sourceLease = $this->resolveSourceLease(lease: $lease);
 		if ($payload['rouAdjustmentMagnitudeCents'] > self::DECIDESK_THRESHOLD_CENTS) {
