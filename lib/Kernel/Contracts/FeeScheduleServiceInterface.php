@@ -92,7 +92,7 @@ interface FeeScheduleServiceInterface {
 	 * @param string $register The object's register slug.
 	 * @param string $schema The object's schema slug.
 	 * @param array<string, mixed> $object The object itself.
-	 * @param array{intakeChannel?: string, onDate?: string, readScope?: array<string, bool>} $context
+	 * @param array<string, mixed> $context Keys: intakeChannel?, onDate?, readScope?.
 	 *        intakeChannel: where the application came in (empty when unknown); onDate: the day to resolve for,
 	 *        as Y-m-d, today when empty; readScope: OpenRegister read flags (`_rbac`, `_multitenancy`) for a
 	 *        caller without a Nextcloud user, empty reads as the caller.

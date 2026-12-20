@@ -200,7 +200,8 @@ class LeaseReassessmentService implements LeaseReassessmentServiceInterface {
 			triggerDescription: (string)($trigger['description'] ?? ''),
 			approver: (string)($trigger['approver'] ?? '')
 		);
-		return $this->remeasureModification(request: $request, change: new LeaseTermsChange(newTerms: $newTerms, approach: (string)($trigger['approach'] ?? 'catch-up-adjustment')));
+		$approach = (string)($trigger['approach'] ?? 'catch-up-adjustment');
+		return $this->remeasureModification(request: $request, change: new LeaseTermsChange(newTerms: $newTerms, approach: $approach));
 
 	}//end recordModification()
 

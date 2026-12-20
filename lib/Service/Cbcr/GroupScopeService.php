@@ -134,9 +134,9 @@ class GroupScopeService {
 	 *
 	 * @param string                 $upeId      The GroupEntityRegistry id of the ultimate parent.
 	 * @param int                    $fiscalYear The fiscal year, named by the calendar year it ends in.
-	 * @param array{entered?: array<int,float>, actor?: string, now?: DateTimeImmutable|null} $run
-	 *        entered: revenue in EUR entered per year, for years without statements; actor: who assesses,
-	 *        a user id or system (default); now: the moment of assessment, now when absent.
+	 * @param array<string, mixed> $run Keys: entered?, actor?, now?.
+	 *        entered: revenue in EUR entered per year, for years without statements; actor: who assesses, a
+	 *        user id or system (default); now: the moment of assessment, now when absent.
 	 *
 	 * @return array<string,mixed> The stored assessment, with `previous` the assessment of the year before, or null.
 	 *

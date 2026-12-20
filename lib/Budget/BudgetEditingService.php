@@ -166,10 +166,11 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Save one month of a ledger group's manual line.
 	 *
-	 * @param array{administrationId: string, annualBudgetId: string, ledgerGroupId: string} $row
+	 * @param array<string, mixed> $row Keys: administrationId, annualBudgetId, ledgerGroupId.
 	 *        The administration, the annual budget and the ledger group the line belongs to.
-	 * @param array{month: int, amount: int, expected: int} $cell
-	 *        month: 1 to 12; amount: the new amount in cents; expected: the amount in cents the person started from.
+	 * @param array<string, mixed> $cell Keys: month, amount, expected.
+	 *        month: 1 to 12; amount: the new amount in cents; expected: the amount in cents the person started
+	 *        from.
 	 *
 	 * @return array<string,mixed> The row as stored.
 	 *
@@ -203,7 +204,7 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * Spread a yearly amount over twelve months, the last taking the remainder.
 	 *
-	 * @param array{administrationId: string, annualBudgetId: string, ledgerGroupId: string} $row
+	 * @param array<string, mixed> $row Keys: administrationId, annualBudgetId, ledgerGroupId.
 	 *        The administration, the annual budget and the ledger group the line belongs to.
 	 * @param int            $yearly   The yearly amount in cents.
 	 * @param array<int,int> $expected The twelve amounts the person started from.
@@ -511,7 +512,7 @@ class BudgetEditingService implements BudgetEditingServiceInterface {
 	/**
 	 * The manual line of a group in a budget, or a new one, refused when not writable.
 	 *
-	 * @param array{administrationId: string, annualBudgetId: string, ledgerGroupId: string} $row
+	 * @param array<string, mixed> $row Keys: administrationId, annualBudgetId, ledgerGroupId.
 	 *        The administration, the annual budget and the ledger group the line belongs to.
 	 *
 	 * @return array<string,mixed>

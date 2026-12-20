@@ -475,10 +475,11 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param string $invoiceId Invoice FK.
-	 * @param array{reason: string, details?: string, pausedBy: string, evidenceRefs?: array<int,string>|null, hardDeadline?: DateTimeImmutable|null} $dispute
+	 * @param array<string, mixed> $dispute Keys: reason, details?, pausedBy, evidenceRefs?, hardDeadline?.
 	 *        reason: one of DISPUTED / PAYMENT_PLAN / OTHER; details: free text; pausedBy: operator id;
 	 *        evidenceRefs: optional evidence refs; hardDeadline: optional deadline, a payment plan sets its
-	 *        last due date plus grace (receivables-payment-plans design.md D2). Default: start plus the configured days.
+	 *        last due date plus grace (receivables-payment-plans design.md D2). Default: start plus the
+	 *        configured days.
 	 *
 	 * @return array<string,mixed> The created pause record.
 	 *

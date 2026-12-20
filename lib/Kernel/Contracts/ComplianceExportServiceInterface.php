@@ -58,7 +58,7 @@ interface ComplianceExportServiceInterface {
 	 *
 	 * @param string $from ISO date YYYY-MM-DD (inclusive).
 	 * @param string $to ISO date YYYY-MM-DD (inclusive).
-	 * @param array{scope?: string, format?: string, actorFilter?: string|null} $options
+	 * @param array<string, mixed> $options Keys: scope?, format?, actorFilter?.
 	 *        scope: ComplianceExportService::SCOPE_ALL (default) or ::SCOPE_SUBJECT; format: ::FORMAT_CSV
 	 *        (default) or ::FORMAT_JSON; actorFilter: when scope=subject, restrict to events where the actor
 	 *        matches, defaulting to the current session UID.
