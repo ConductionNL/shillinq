@@ -276,10 +276,12 @@ class PayrollService implements PayrollServiceInterface {
 		return $this->calculator->employerSocialInsurancePremiums(
 			contributionPaySV: $run->basissalaris,
 			periodType: $run->periodType,
-			awfRate: (string)($run->werkgever['awfRate'] ?? 'LOW'),
-			kleineWerkgever: true,
-			whkRate: (float)($run->employee['whkTarief2026'] ?? 0.0),
-			wkoRate: (float)($run->employee['wkoTarief2026'] ?? 0.0)
+			employer: [
+				'awfRate' => (string)($run->werkgever['awfRate'] ?? 'LOW'),
+				'kleineWerkgever' => true,
+				'whkRate' => (float)($run->employee['whkTarief2026'] ?? 0.0),
+				'wkoRate' => (float)($run->employee['wkoTarief2026'] ?? 0.0),
+			]
 		);
 	}//end socialInsurancePremiums()
 

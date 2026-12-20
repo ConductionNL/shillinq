@@ -188,7 +188,7 @@ final class PayrollCalculatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testPremiesSVWerkgeverAwfLaag(): void {
-		$premies = $this->calc->employerSocialInsurancePremiums(4940.0, 'MONTH', 'LOW', true, 0.0013, 0.0);
+		$premies = $this->calc->employerSocialInsurancePremiums(4940.0, 'MONTH', ['awfRate' => 'LOW', 'kleineWerkgever' => true, 'whkRate' => 0.0013, 'wkoRate' => 0.0]);
 		// AWF 2,64% x 4940 = 130,42.
 		self::assertSame(130.42, $premies['awf']);
 		// AOF-klein 5,38% x 4940 = 265,77.
@@ -209,7 +209,7 @@ final class PayrollCalculatorTest extends TestCase {
 	 * @return void
 	 */
 	public function testPremiesSVCappedAtMaximum(): void {
-		$premies = $this->calc->employerSocialInsurancePremiums(7000.0, 'MONTH', 'LOW', true, 0.0, 0.0);
+		$premies = $this->calc->employerSocialInsurancePremiums(7000.0, 'MONTH', ['awfRate' => 'LOW', 'kleineWerkgever' => true, 'whkRate' => 0.0, 'wkoRate' => 0.0]);
 		// Capped at €6.206,67 -> AWF 2,64% x 6206,67 = 163,86.
 		self::assertSame(6206.67, $premies['premieloon_gemaximeerd']);
 		self::assertSame(163.86, $premies['awf']);
@@ -334,10 +334,7 @@ final class PayrollCalculatorTest extends TestCase {
 		$premiums = $this->calc->employerSocialInsurancePremiums(
 			contributionPaySV: -250.0,
 			periodType: 'MAAND',
-			awfRate: 'HIGH',
-			kleineWerkgever: true,
-			whkRate: 0.01,
-			wkoRate: 0.005
+			employer: ['awfRate' => 'HIGH', 'kleineWerkgever' => true, 'whkRate' => 0.01, 'wkoRate' => 0.005]
 		);
 		self::assertSame(0.0, $premiums['premieloon_gemaximeerd']);
 		self::assertSame(0.0, $premiums['totaal_werkgever']);

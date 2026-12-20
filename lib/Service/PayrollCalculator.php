@@ -338,10 +338,7 @@ class PayrollCalculator {
 	 *
 	 * @param float $contributionPaySV Uncapped SV wage.
 	 * @param string $periodType WEEK|4WEKEN|MAAND.
-	 * @param string $awfRate LAAG|HOOG.
-	 * @param bool $kleineWerkgever Whether the AOF-small rate applies.
-	 * @param float $whkRate Sector WHK rate (fraction).
-	 * @param float $wkoRate Childcare (WKO) rate (fraction).
+	 * @param array<string, mixed> $employer awfRate (LOW|HIGH), kleineWerkgever (AOF-small rate applies), whkRate and wkoRate (fractions).
 	 *
 	 * @return array{premieloon_gemaximeerd:float,awf:float,aof_basis:float,whk:float,wko:float,totaal_werkgever:float}
 	 *
@@ -350,10 +347,7 @@ class PayrollCalculator {
 	public function employerSocialInsurancePremiums(
 		float $contributionPaySV,
 		string $periodType,
-		string $awfRate,
-		bool $kleineWerkgever,
-		float $whkRate,
-		float $wkoRate,
+		array $employer,
 	): array {
 		$maxPeriod = $this->periodeMaximum(yearAmount: self::MAX_PREMIELOON_SV_JAAR_2026, periodType: $periodType);
 		$basis = min($contributionPaySV, $maxPeriod);
@@ -362,19 +356,19 @@ class PayrollCalculator {
 		}
 
 		$awfPct = self::AWF_LAAG_2026;
-		if ($awfRate === 'HIGH') {
+		if ($employer['awfRate'] === 'HIGH') {
 			$awfPct = self::AWF_HOOG_2026;
 		}
 
 		$aofPct = self::AOF_GROOT_2026;
-		if ($kleineWerkgever === true) {
+		if ($employer['kleineWerkgever'] === true) {
 			$aofPct = self::AOF_KLEIN_2026;
 		}
 
 		$awf = $this->pct(amount: $basis, fractie: $awfPct);
 		$aof = $this->pct(amount: $basis, fractie: $aofPct);
-		$whk = $this->pct(amount: $basis, fractie: max(0.0, $whkRate));
-		$wko = $this->pct(amount: $basis, fractie: max(0.0, $wkoRate));
+		$whk = $this->pct(amount: $basis, fractie: max(0.0, $employer['whkRate']));
+		$wko = $this->pct(amount: $basis, fractie: max(0.0, $employer['wkoRate']));
 
 		$totalCents = ($this->toCents(amount: $awf) + $this->toCents(amount: $aof) + $this->toCents(amount: $whk) + $this->toCents(amount: $wko));
 
