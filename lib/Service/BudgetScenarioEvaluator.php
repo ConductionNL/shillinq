@@ -124,9 +124,9 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 * Evaluate one scenario: base vs. scenario vs. delta, per
 	 * `(ledgerGroupId, month)` cell, for one fiscal year.
 	 *
-	 * @param list<array<string,mixed>> $baseBudgetLines Real BudgetLine rows already scoped to the AnnualBudget(s) in view.
-	 * @param list<array<string,mixed>> $ledgerGroups Real LedgerGroup rows for the administration.
-	 * @param list<array<string,mixed>> $cashflowRecurringRows Real CashflowRecurring rows for the administration.
+	 * @param array<string, list<array<string,mixed>>> $actuals Keys: baseBudgetLines (real BudgetLine rows already
+	 *        scoped to the AnnualBudget(s) in view), ledgerGroups and cashflowRecurringRows (the administration's
+	 *        real LedgerGroup and CashflowRecurring rows).
 	 * @param list<array<string,mixed>> $modifiers This scenario's own BudgetScenarioModifier rows.
 	 * @param int $fiscalYear The fiscal year to evaluate.
 	 *
@@ -134,13 +134,10 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-budget-scenarios/specs/budget-scenarios/spec.md#req-bsc-005
 	 */
-	public function evaluate(
-		array $baseBudgetLines,
-		array $ledgerGroups,
-		array $cashflowRecurringRows,
-		array $modifiers,
-		int $fiscalYear
-	): array {
+	public function evaluate(array $actuals, array $modifiers, int $fiscalYear): array {
+		$baseBudgetLines       = ($actuals['baseBudgetLines'] ?? []);
+		$ledgerGroups          = ($actuals['ledgerGroups'] ?? []);
+		$cashflowRecurringRows = ($actuals['cashflowRecurringRows'] ?? []);
 		$index = $this->buildLedgerGroupIndex(ledgerGroups: $ledgerGroups);
 		$run = new BudgetScenarioRun(
 			index: $index,
