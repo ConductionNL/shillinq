@@ -179,7 +179,7 @@ class TaskFieldRealisation implements TaskFieldRealisationInterface {
 		$posted = [];
 		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
 		foreach ($transactions as $transaction) {
-			if ($this->isPostedInWindow(transaction: $transaction, administrationId: $administrationId, startDate: $startDate, endDate: $endDate) === true) {
+			if ($this->isPostedInWindow(transaction: $transaction, window: ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate]) === true) {
 				$posted[] = $transaction;
 			}
 		}
@@ -203,21 +203,19 @@ class TaskFieldRealisation implements TaskFieldRealisationInterface {
 	 * Whether a transaction is a posted one of the administration, dated within the window.
 	 *
 	 * @param array<string,mixed> $transaction The GLTransaction.
-	 * @param string $administrationId The administration.
-	 * @param string $startDate The window's first day, inclusive.
-	 * @param string $endDate The window's end, exclusive.
+	 * @param array<string,string> $window The administration: 'administrationId', 'startDate' (first day, inclusive) and 'endDate' (end, exclusive).
 	 *
 	 * @return bool
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-public-sector-task-field-allocation/specs/bookkeeping-bbv-compliance/spec.md
 	 */
-	private function isPostedInWindow(array $transaction, string $administrationId, string $startDate, string $endDate): bool {
+	private function isPostedInWindow(array $transaction, array $window): bool {
 		$day = substr((string)($transaction['postingDate'] ?? ''), 0, 10);
-		if ((string)($transaction['administrationId'] ?? '') !== $administrationId || ($transaction['state'] ?? '') !== 'posted') {
+		if ((string)($transaction['administrationId'] ?? '') !== $window['administrationId'] || ($transaction['state'] ?? '') !== 'posted') {
 			return false;
 		}
 
-		return $day !== '' && $day >= $startDate && $day < $endDate;
+		return $day !== '' && $day >= $window['startDate'] && $day < $window['endDate'];
 	}//end isPostedInWindow()
 
 	/**
