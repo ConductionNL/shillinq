@@ -130,8 +130,8 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 	 * @param string $paymentIntentId The opaque gateway payment intent reference.
 	 * @param string $outcome One of the OUTCOME_* constants.
 	 * @param string $gateway The gateway slug ('mollie'|'stripe').
-	 * @param ?string $errorCode Machine error code on failure (REQ-DP-011).
-	 * @param ?string $errorMessage Human-readable error on failure (REQ-DP-011).
+	 * @param array<string, string|null> $error Failure detail (REQ-DP-011): optional keys code (machine error code)
+	 *                                         and message (human-readable error).
 	 *
 	 * @return string One of the RESULT_* constants.
 	 *
@@ -141,8 +141,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 		string $paymentIntentId,
 		string $outcome,
 		string $gateway,
-		?string $errorCode = null,
-		?string $errorMessage = null,
+		array $error = [],
 	): string {
 		$early = $this->earlyResult(paymentIntentId: $paymentIntentId, outcome: $outcome);
 		if ($early !== null) {
@@ -161,7 +160,7 @@ class DepositReconciliationService implements DepositReconciliationServiceInterf
 			deposit: $deposit,
 			outcome: $outcome,
 			gateway: $gateway,
-			error: ['code' => $errorCode, 'message' => $errorMessage]
+			error: ['code' => ($error['code'] ?? null), 'message' => ($error['message'] ?? null)]
 		);
 
 		$this->saveDeposit(registerSlug: $registerSlug, deposit: $deposit);
