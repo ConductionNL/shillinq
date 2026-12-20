@@ -411,6 +411,7 @@ and the date, and no invoice SHALL be written.
 - WHEN the project manager chooses Save as draft
 - THEN the request is refused with HTTP 422 and the message names Dana and 14 October 2026
 - AND no BillableInvoice is created
+@e2e exclude the save path's refusal; proven by tests/Unit/Controller/InvoiceApiControllerOutcomesTest.php (testAnUnratedHourIsRefusedWith422: 422 'No rate for Dana on 14 October 2026.', the draft service threw so nothing is created) (phpunit)
 
 ### Requirement: The project page shows rated hours and the unbilled value (REQ-BRPH-003)
 

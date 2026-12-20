@@ -159,6 +159,7 @@ the runtime-period overlap arithmetic the recognized-revenue metric requires.
   line with `amount` = 5000
 - **THEN** the recurring line's `maandWaarde` MUST be 1500 and the one-off line's `maandWaarde`
   MUST be 0
+@e2e exclude a register calculation with no screen; proven by tests/Unit/Register/SalesOrderLineMonthValueTest.php (testARecurringLineIsNormalisedToAMonth monthly row: a monthly line's month value is its own amount; testAOneOffLineIsZero: a one-off line is 0) (phpunit)
 
 #### Scenario: An annual recurring line normalizes to one-twelfth
 

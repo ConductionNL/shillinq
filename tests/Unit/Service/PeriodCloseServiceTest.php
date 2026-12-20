@@ -310,6 +310,8 @@ final class PeriodCloseServiceTest extends TestCase {
 		} catch (PeriodCloseException $e) {
 			self::assertSame(PeriodCloseService::ERR_VALIDATION, $e->getStatus());
 			self::assertStringContainsString('unmatched bank/suspense', $e->getMessage());
+			self::assertStringContainsString('3 unmatched bank/suspense item(s)', $e->getMessage());
+			self::assertStringContainsString('oldest 47 day(s)', $e->getMessage());
 			self::assertNull($this->objectService->saved, 'The period must NOT be persisted as closed');
 			throw $e;
 		}
