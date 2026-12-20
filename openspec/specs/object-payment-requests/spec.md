@@ -310,6 +310,7 @@ the same `Account.taskField` when a ledger line carries none.
 - GIVEN account 8300 without a task field
 - WHEN a fee schedule with revenue account 8300 is saved
 - THEN the schedule's task field is empty
+@e2e exclude a save listener with no screen of its own; proven by tests/Unit/Listener/FeeScheduleValidationListenerTest.php (testAnAccountWithoutATaskFieldLeavesTheColumnEmpty: revenue account 8300 has no task field, so the schedule's revenueTaskField is null) (phpunit)
 
 ### Requirement: The journey raises the request and renders the checkout (REQ-SOPR-007)
 

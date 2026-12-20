@@ -88,6 +88,7 @@ treated as empty.
   administration
 - **THEN** the close is REJECTED with a validation error naming the count and oldest age, and the
   period is not persisted as closed
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Service/PeriodCloseServiceTest.php (testClosePeriodBlockedWhenSuspenseNonEmpty: validation error naming 3 items and the oldest 47 days, the period is not saved) (phpunit)
 
 #### Scenario: An empty suspense worklist allows the close
 @e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardSuspenseTest.php::testEmptySuspenseAllowsClose (phpunit)

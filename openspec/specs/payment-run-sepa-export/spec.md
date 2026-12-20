@@ -203,6 +203,7 @@ annotation: `schema:PaymentService`.
 
 - **WHEN** a user not authorised for the run's administration calls the reconcile endpoint
 - **THEN** the request is rejected before the statement is processed.
+@e2e exclude a server refusal with no screen of its own; proven by tests/Unit/Controller/PaymentRunControllerTest.php (testUnauthorisedReconcileRejected: a run of another administration answers 404 and reconcile() is never called) (phpunit)
 
 ### Requirement: A payment run is proposed from the invoices due (REQ-BPR-002)
 
