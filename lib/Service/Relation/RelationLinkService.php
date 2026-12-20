@@ -115,10 +115,9 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 * Link a customer to a supplier; refused when either side is linked already.
 	 *
 	 * @param string $administrationId The administration.
-	 * @param string $customerId       The customer.
-	 * @param string $payeeId          The supplier.
+	 * @param array{customerId: string, payeeId: string, matchedOn: string} $pair The customer, the supplier,
+	 *                                                                         and kvk, vat or manual.
 	 * @param string $userId           Who confirms the link.
-	 * @param string $matchedOn        kvk, vat or manual.
 	 *
 	 * @return array<string, mixed> The link as written.
 	 *
@@ -126,7 +125,10 @@ class RelationLinkService implements RelationLinkServiceInterface {
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function link(string $administrationId, string $customerId, string $payeeId, string $userId, string $matchedOn): array {
+	public function link(string $administrationId, array $pair, string $userId): array {
+		$customerId = (string)$pair['customerId'];
+		$payeeId    = (string)$pair['payeeId'];
+		$matchedOn  = (string)$pair['matchedOn'];
 		$customer = $this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId);
 		$payee    = $this->records->one(schema: 'Payee', administrationId: $administrationId, id: $payeeId);
 		if ($customer === null || $payee === null) {

@@ -71,7 +71,7 @@ final class RelationGuardsTest extends TestCase {
 		$service = new RelationLinkService(RelationFixture::records($this, null, $saved));
 
 		try {
-			$service->link(RelationFixture::ADM, $customer, $payee, 'petra', $matchedOn);
+			$service->link(RelationFixture::ADM, ['customerId' => $customer, 'payeeId' => $payee, 'matchedOn' => $matchedOn], 'petra');
 			$this->fail('Expected a refusal');
 		} catch (DomainException $e) {
 			$this->assertSame($message, $e->getMessage());

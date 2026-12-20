@@ -64,7 +64,7 @@ class RelationLinkServiceTest extends TestCase {
 		$saved = [];
 		$service = new RelationLinkService(RelationFixture::records($this, null, $saved));
 
-		$service->link(RelationFixture::ADM, 'c-noord', 'p-noord', 'petra', 'vat');
+		$service->link(RelationFixture::ADM, ['customerId' => 'c-noord', 'payeeId' => 'p-noord', 'matchedOn' => 'vat'], 'petra');
 
 		$customer = end($saved)['object'];
 		$this->assertSame('p-noord', $customer['payeeId']);
@@ -85,7 +85,7 @@ class RelationLinkServiceTest extends TestCase {
 
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('already linked to another customer');
-		$service->link(RelationFixture::ADM, 'c-oost', 'p-zuid', 'petra', 'manual');
+		$service->link(RelationFixture::ADM, ['customerId' => 'c-oost', 'payeeId' => 'p-zuid', 'matchedOn' => 'manual'], 'petra');
 	}
 
 	/**
@@ -98,7 +98,7 @@ class RelationLinkServiceTest extends TestCase {
 
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('Not found');
-		$service->link(RelationFixture::ADM, 'c-elsewhere', 'p-west', 'petra', 'manual');
+		$service->link(RelationFixture::ADM, ['customerId' => 'c-elsewhere', 'payeeId' => 'p-west', 'matchedOn' => 'manual'], 'petra');
 	}
 
 	/**
