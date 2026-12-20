@@ -92,8 +92,8 @@ class CbcrEnteredFiguresService {
 	 * @param array<string,mixed>    $entity     The GroupEntityRegistry record.
 	 * @param int                    $fiscalYear The fiscal year.
 	 * @param array<string,mixed>    $input      The figures as given, and optionally `currency`.
-	 * @param string                 $source     `entered` or `imported`.
-	 * @param DateTimeImmutable|null $now        The moment of entry; now when null.
+	 * @param array{source?: string, now?: DateTimeImmutable|null} $provenance `entered` (default) or `imported`, and
+	 *                                                                       the moment of entry (now when absent).
 	 *
 	 * @return array<string,mixed> The stored CbcrEntityFigures record.
 	 *
@@ -101,7 +101,9 @@ class CbcrEnteredFiguresService {
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-6.1
 	 */
-	public function enter(array $entity, int $fiscalYear, array $input, string $source = 'entered', ?DateTimeImmutable $now = null): array {
+	public function enter(array $entity, int $fiscalYear, array $input, array $provenance = []): array {
+		$source = (string)($provenance['source'] ?? 'entered');
+		$now    = ($provenance['now'] ?? null);
 		$entityId = (string)($entity['id'] ?? '');
 		if ($entityId === '' || in_array($source, self::SOURCES, true) === false) {
 			throw new InvalidArgumentException($this->l10n->t('These figures cannot be stored.'));
