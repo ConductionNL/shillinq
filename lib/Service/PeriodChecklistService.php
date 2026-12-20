@@ -92,9 +92,7 @@ class PeriodChecklistService {
 	 */
 	public function resolveItem(string $periodId, string $administrationId, string $itemId, string $userId): array {
 		return $this->changeItem(
-			period: ['periodId' => $periodId, 'administrationId' => $administrationId],
-			itemId: $itemId,
-			userId: $userId,
+			target: ['periodId' => $periodId, 'administrationId' => $administrationId, 'itemId' => $itemId, 'userId' => $userId],
 			change: fn (array $item): array => array_merge(
 				$item,
 				['resolved' => true, 'resolvedAt' => $this->now(), 'resolvedBy' => $userId]
@@ -118,9 +116,7 @@ class PeriodChecklistService {
 	 */
 	public function reopenItem(string $periodId, string $administrationId, string $itemId, string $userId): array {
 		return $this->changeItem(
-			period: ['periodId' => $periodId, 'administrationId' => $administrationId],
-			itemId: $itemId,
-			userId: $userId,
+			target: ['periodId' => $periodId, 'administrationId' => $administrationId, 'itemId' => $itemId, 'userId' => $userId],
 			change: static fn (array $item): array => array_merge(
 				$item,
 				['resolved' => false, 'resolvedAt' => null, 'resolvedBy' => null]
@@ -177,17 +173,16 @@ class PeriodChecklistService {
 	/**
 	 * Apply a change to one item of a changeable period and store it.
 	 *
-	 * @param array{periodId: string, administrationId: string} $period The period and its administration.
-	 * @param string                                            $itemId The item.
-	 * @param string                                            $userId The acting user.
-	 * @param callable                                          $change fn(array $item): array.
+	 * @param array{periodId: string, administrationId: string, itemId: string, userId: string} $target Period, administration, item, acting user.
+	 * @param callable $change fn(array $item): array.
 	 *
 	 * @return array<string,mixed> The stored period.
 	 *
 	 * @throws PeriodCloseException On a refusal.
 	 */
-	private function changeItem(array $period, string $itemId, string $userId, callable $change): array {
-		$record = $this->changeablePeriod(periodId: $period['periodId'], administrationId: $period['administrationId'], userId: $userId);
+	private function changeItem(array $target, callable $change): array {
+		$itemId = $target['itemId'];
+		$record = $this->changeablePeriod(periodId: $target['periodId'], administrationId: $target['administrationId'], userId: $target['userId']);
 		$items  = self::items(record: $record);
 
 		foreach ($items as $index => $item) {
