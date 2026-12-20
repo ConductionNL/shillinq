@@ -37,6 +37,7 @@ in hard-closed, audited, or locked stages unless actor has
 override privilege.
 
 #### Scenario: Soft-closed period rejects regular posting, allows accrual reversal
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodStatusGuardTest.php::testSoftClosedPeriodRejectsRegularPostingAndAcceptsReversal (phpunit)
 
 - **GIVEN** period March is soft-closed as of 17 March
 - **WHEN** a user attempts to post a regular GL transaction dated 18 March
@@ -445,6 +446,7 @@ one.
 After the nightly soft close the system SHALL run the swing check for the closed period and store a run that lists each account whose movement passes its materiality threshold. The flux analysis page SHALL show the latest run.
 
 #### Scenario: A large swing on one account is flagged
+@e2e exclude covered by tests/Unit/Service/SoftCloseSwingCheckTest.php::testALargeSwingOnOneAccountIsFlagged (phpunit)
 
 - **GIVEN** account 4000 moved EUR 30,000 against EUR 8,000 a month earlier and the threshold is 25 percent
 - **WHEN** the nightly soft close finishes

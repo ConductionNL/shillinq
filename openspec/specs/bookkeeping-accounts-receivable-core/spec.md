@@ -573,6 +573,7 @@ move the order to `invoiced`. A second order record with the same channel and
 shop order number MUST NOT write an invoice and SHALL be marked `duplicate`.
 
 #### Scenario: A tea order becomes an invoice
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testATeaOrderBecomesAnIssuedInvoice (phpunit)
 
 - GIVEN web shop order 100231 from J. Bakker for 2 x Earl Grey los 250 g at EUR 8.95 and shipping EUR 4.95, received on channel theehandelvandijk.nl
 - WHEN the order is written
@@ -580,6 +581,7 @@ shop order number MUST NOT write an invoice and SHALL be marked `duplicate`.
 - AND the Web shop orders page shows order 100231 as invoiced with a link to that invoice
 
 #### Scenario: The same order sent twice
+@e2e exclude covered by tests/Unit/Service/Webshop/WebshopOrderInvoicerTest.php::testTheSameOrderSentTwiceIsADuplicate (phpunit)
 
 - GIVEN order 100231 already invoiced
 - WHEN integriq writes order 100231 again

@@ -389,6 +389,7 @@ SHALL export the list as CSV.
 
 
 #### Scenario: The controller exports the year
+@e2e exclude covered by tests/Unit/Service/Relation/RelationBothSidesServiceTest.php::testTheControllerExportsTheYear (phpunit)
 
 - GIVEN three linked relations in Drukkerij Van Wijk B.V.
 - WHEN the controller opens Relations both ways for 2026 and exports it

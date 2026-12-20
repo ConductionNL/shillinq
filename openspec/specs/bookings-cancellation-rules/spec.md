@@ -383,6 +383,7 @@ with `noShowFeeAmount`, `noShowFeeStatus` (`none|pending|captured|failed|waived`
 -unenforceable `CancellationPolicy.noShowFee` field.
 
 #### Scenario: No-show charges the defined fee
+@e2e exclude covered by tests/Unit/Service/NoShowFeeCaptureServiceTest.php::testNoShowChargesFullDefinedFee (phpunit)
 
 - **GIVEN** an appointment with `appointmentCost = 10000` and `appliedPolicy.noShowFee = 100`
 - **WHEN** the no-show is recorded
@@ -412,6 +413,7 @@ portal SHALL show that reason and the ordinary cancellation instead.
 - THEN the page says this booking cannot be withdrawn and why, and offers the ordinary cancellation under the cancellation policy
 
 #### Scenario: The withdrawal period has passed
+@e2e exclude covered by tests/Unit/Service/WithdrawalServiceTest.php::testTheWithdrawalPeriodHasPassed (phpunit)
 
 - GIVEN an appointment booked through the widget 15 days ago that has not started
 - WHEN the consumer opens it in the portal
