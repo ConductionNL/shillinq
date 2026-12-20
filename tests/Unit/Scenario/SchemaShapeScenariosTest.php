@@ -367,4 +367,54 @@ class SchemaShapeScenariosTest extends TestCase
             actual: $this->rawSchema(slug: 'Barcode')['x-openregister-unique']
         );
     }
+
+    /**
+     * Scenario: A GLLine declares a typed reference to its GLTransaction.
+     *
+     * @return void
+     */
+    public function testGlLineDeclaresATypedTransactionReference(): void
+    {
+        $transaction = $this->rawSchema(slug: 'GLLine')['properties']['transactionId'];
+
+        $this->assertSame(expected: 'GLTransaction', actual: $transaction['$ref']);
+        $this->assertSame(expected: 'uuid', actual: $transaction['format']);
+        $this->assertSame(expected: 'lines', actual: $transaction['inversedBy']);
+    }
+
+    /**
+     * Scenarios: GLTransaction exposes an inverse lines array; CustomerMaster
+     * exposes an inverse invoices array.
+     *
+     * @return array<string,array{string,string,string,string}>
+     */
+    public static function inverseArrays(): array
+    {
+        return [
+            'GLTransaction.lines'     => ['GLTransaction', 'lines', 'GLLine', 'transactionId'],
+            'CustomerMaster.invoices' => ['CustomerMaster', 'invoices', 'ARInvoice', 'customerId'],
+        ];
+    }
+
+    /**
+     * The inverse side is an array of references to the owning schema, and is
+     * the property the owning reference names in `inversedBy`.
+     *
+     * @param string $slug       The inverse schema.
+     * @param string $property   The inverse array property.
+     * @param string $owner      The schema holding the reference.
+     * @param string $reference  The owner's reference property.
+     *
+     * @return void
+     *
+     * @dataProvider inverseArrays
+     */
+    public function testTheInverseSideIsAnArrayOfOwnerReferences(string $slug, string $property, string $owner, string $reference): void
+    {
+        $inverse = $this->rawSchema(slug: $slug)['properties'][$property];
+
+        $this->assertSame(expected: 'array', actual: $inverse['type']);
+        $this->assertSame(expected: $owner, actual: $inverse['items']['$ref']);
+        $this->assertSame(expected: $property, actual: $this->rawSchema(slug: $owner)['properties'][$reference]['inversedBy']);
+    }
 }

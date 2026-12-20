@@ -14,6 +14,7 @@ it. The declaration SHALL set `inversedBy: lines` so the parent `GLTransaction` 
 via the reverse relation. This is declarative per ADR-031 — no service class computes the relation.
 
 #### Scenario: A GLLine declares a typed reference to its GLTransaction
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testGlLineDeclaresATypedTransactionReference (phpunit)
 
 - **GIVEN** the `GLLine` schema in `lib/Settings/shillinq_register.json`
 - **WHEN** the register is imported
@@ -35,6 +36,7 @@ the back-reference from `GLLine.transactionId`'s `inversedBy`, per the OpenRegis
 cascading idiom. The property SHALL be declarative only; no service populates it imperatively.
 
 #### Scenario: GLTransaction exposes an inverse lines array
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheInverseSideIsAnArrayOfOwnerReferences (phpunit)
 
 - **GIVEN** the `GLTransaction` schema
 - **WHEN** the register is imported
@@ -97,6 +99,7 @@ receives the back-reference from `ARInvoice.customerId`'s `inversedBy`. The prop
 declarative only; no service populates it imperatively.
 
 #### Scenario: CustomerMaster exposes an inverse invoices array
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheInverseSideIsAnArrayOfOwnerReferences (phpunit)
 
 - **GIVEN** the `CustomerMaster` schema block
 - **WHEN** the register is imported
