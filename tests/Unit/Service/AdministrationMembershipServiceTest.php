@@ -48,7 +48,7 @@ final class AdministrationMembershipServiceTest extends TestCase {
 	public function testAddsAMembership(): void {
 		$store = $this->store(existing: []);
 
-		$this->service($store)->addMember('adm-a', 'bert', 'boekhouder', 'anna', ['validFrom' => '2026-11-01', 'mayPostJournalEntries' => true]);
+		$this->service($store)->addMember('adm-a', 'bert', ['role' => 'boekhouder', 'grantedBy' => 'anna', 'validFrom' => '2026-11-01', 'mayPostJournalEntries' => true]);
 
 		self::assertCount(1, $store->saved);
 		self::assertSame(
@@ -67,7 +67,7 @@ final class AdministrationMembershipServiceTest extends TestCase {
 	public function testUnknownRoleIsRefused(): void {
 		$this->expectException(InvalidArgumentException::class);
 
-		$this->service($this->store(existing: []))->addMember('adm-a', 'bert', 'superuser', 'anna');
+		$this->service($this->store(existing: []))->addMember('adm-a', 'bert', ['role' => 'superuser', 'grantedBy' => 'anna']);
 
 	}//end testUnknownRoleIsRefused()
 
@@ -81,7 +81,7 @@ final class AdministrationMembershipServiceTest extends TestCase {
 		$this->expectException(DomainException::class);
 
 		try {
-			$this->service($store)->addMember('adm-a', 'bert', 'inkijker', 'anna');
+			$this->service($store)->addMember('adm-a', 'bert', ['role' => 'inkijker', 'grantedBy' => 'anna']);
 		} finally {
 			self::assertSame([], $store->saved);
 		}
@@ -99,7 +99,7 @@ final class AdministrationMembershipServiceTest extends TestCase {
 		$this->expectExceptionMessage('Dates are written as YYYY-MM-DD.');
 
 		try {
-			$this->service($store)->addMember('adm-a', 'bert', 'boekhouder', 'anna', ['validFrom' => '2026-11-01', 'validUntil' => '31-12-2026']);
+			$this->service($store)->addMember('adm-a', 'bert', ['role' => 'boekhouder', 'grantedBy' => 'anna', 'validFrom' => '2026-11-01', 'validUntil' => '31-12-2026']);
 		} finally {
 			self::assertSame([], $store->saved);
 		}
@@ -117,7 +117,7 @@ final class AdministrationMembershipServiceTest extends TestCase {
 		$store->serialised = 'opaque';
 		$store->register = '';
 
-		$result = $this->service($store)->addMember('adm-a', 'bert', 'inkijker', 'anna', ['mayCloseFiscalYear' => 'yes', 'mayPostJournalEntries' => null]);
+		$result = $this->service($store)->addMember('adm-a', 'bert', ['role' => 'inkijker', 'grantedBy' => 'anna', 'mayCloseFiscalYear' => 'yes', 'mayPostJournalEntries' => null]);
 
 		self::assertSame(
 			['userId' => 'bert', 'administrationId' => 'adm-a', 'role' => 'inkijker', 'grantedBy' => 'anna', 'mayCloseFiscalYear' => false],
