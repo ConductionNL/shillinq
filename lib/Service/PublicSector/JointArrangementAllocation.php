@@ -179,8 +179,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				schema: 'ARInvoice',
 				object: self::invoicePayload(
 					run: $run,
-					line: $lines[$index],
-					participant: ['customerId' => $customerId, 'sequence' => ($index + 1)],
+					participant: ['line' => $lines[$index], 'customerId' => $customerId, 'sequence' => ($index + 1)],
 					dates: ['invoice' => $invoiceDate, 'due' => $dueDate]
 				)
 			);
@@ -405,15 +404,14 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	/**
 	 * The draft contribution invoice of one participant line.
 	 *
-	 * @param array<string,mixed>                       $run         The run.
-	 * @param array<string,mixed>                       $line        The participant line.
-	 * @param array{customerId: string, sequence: int} $participant The participant's customer and the line's number
-	 *                                                              within the run.
+	 * @param array<string,mixed>                                  $run         The run.
+	 * @param array{line: array, customerId: string, sequence: int} $participant The participant line, its customer and number in the run.
 	 * @param array{invoice: string, due: string}       $dates       The invoice and due dates.
 	 *
 	 * @return array<string,mixed> The ARInvoice payload.
 	 */
-	private static function invoicePayload(array $run, array $line, array $participant, array $dates): array {
+	private static function invoicePayload(array $run, array $participant, array $dates): array {
+		$line       = $participant['line'];
 		$customerId = $participant['customerId'];
 		$sequence   = $participant['sequence'];
 		$amount = (float)(self::cents(amount: $line['amount'] ?? 0) / 100);
