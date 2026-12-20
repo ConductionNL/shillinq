@@ -128,9 +128,12 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 		foreach ($this->openInvoices(administrationId: $administrationId) as $invoice) {
 			$outcome = $this->collectionFor(
 				invoice: $invoice,
-				mandate: $this->mandateFor(invoice: $invoice, mandates: $mandates, customers: $customers),
-				taken: ['occupied' => $occupied, 'used' => $used],
-				collectionDate: $collectionDate
+				context: [
+					'mandate' => $this->mandateFor(invoice: $invoice, mandates: $mandates, customers: $customers),
+					'occupied' => $occupied,
+					'used' => $used,
+					'collectionDate' => $collectionDate,
+				]
 			);
 			if (isset($outcome['reason']) === true) {
 				$skipped[] = $outcome;
@@ -149,9 +152,12 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 		foreach ($groups as $key => $lines) {
 			[$scheme, $sequenceType] = explode('-', $key, 2);
 			$batches[] = $this->persistBatch(
-				administrationId: $administrationId,
-				collectionDate: $collectionDate,
-				kind: ['scheme' => $scheme, 'sequenceType' => $sequenceType],
+				kind: [
+					'administrationId' => $administrationId,
+					'collectionDate' => $collectionDate,
+					'scheme' => $scheme,
+					'sequenceType' => $sequenceType,
+				],
 				lines: $lines
 			);
 		}
@@ -163,18 +169,18 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	/**
 	 * The collection for one invoice, or the reason it is left out.
 	 *
-	 * @param array<string, mixed>      $invoice        The ARInvoice.
-	 * @param array<string, mixed>|null $mandate        Its mandate, if one is named.
-	 * @param array{occupied: array<string, true>, used: array<string, true>} $taken The invoice ids already on a live
-	 *                                                                               collection (occupied) and the mandate
-	 *                                                                               ids already used for one (used).
-	 * @param string                    $collectionDate The requested collection date.
+	 * @param array<string, mixed> $invoice The ARInvoice.
+	 * @param array<string, mixed> $context Its mandate, if one is named ('mandate'), the invoice ids already on a
+	 *                                      live collection ('occupied'), the mandate ids already used for one
+	 *                                      ('used') and the requested collection date ('collectionDate').
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function collectionFor(array $invoice, ?array $mandate, array $taken, string $collectionDate): array {
-		$occupied = $taken['occupied'];
-		$used     = $taken['used'];
+	private function collectionFor(array $invoice, array $context): array {
+		$mandate        = $context['mandate'];
+		$occupied       = (array)$context['occupied'];
+		$used           = (array)$context['used'];
+		$collectionDate = (string)$context['collectionDate'];
 		$invoiceId = (string)($invoice['id'] ?? '');
 		$number = (string)($invoice['invoiceNumber'] ?? $invoiceId);
 		$skip = ['invoiceId' => $invoiceId, 'invoiceNumber' => $number, 'detail' => ''];
@@ -326,20 +332,16 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	/**
 	 * Save one draft batch and its collections, the collections pointing at the batch.
 	 *
-	 * @param string                     $administrationId The administration.
-	 * @param string                     $collectionDate   The requested collection date.
-	 * @param array{scheme: string, sequenceType: string} $kind The scheme (CORE or B2B) and the sequence type
-	 *                                                          (FRST, RCUR or OOFF).
-	 * @param list<array<string, mixed>> $lines            The collections.
+	 * @param array<string, string>      $kind  The administration ('administrationId'), the requested collection
+	 *                                          date ('collectionDate'), the scheme, CORE or B2B ('scheme') and the
+	 *                                          sequence type, FRST, RCUR or OOFF ('sequenceType').
+	 * @param list<array<string, mixed>> $lines The collections.
 	 *
 	 * @return array<string, mixed> The saved batch with its `collections`.
 	 */
-	private function persistBatch(
-		string $administrationId,
-		string $collectionDate,
-		array $kind,
-		array $lines
-	): array {
+	private function persistBatch(array $kind, array $lines): array {
+		$administrationId = $kind['administrationId'];
+		$collectionDate   = $kind['collectionDate'];
 		$scheme       = $kind['scheme'];
 		$sequenceType = $kind['sequenceType'];
 		$now = $this->time->getDateTime();
