@@ -190,7 +190,7 @@ final class CbcrControllerTest extends TestCase {
 	 */
 	public function testAssessScopeRunsAsTheCaller(): void {
 		$this->scope->expects($this->once())->method('assess')
-			->with('ge-holding', 2026, [2025 => 805000000.0], 'tax.director')
+			->with('ge-holding', 2026, ['entered' => [2025 => 805000000.0], 'actor' => 'tax.director'])
 			->willReturn(['id' => 'gsa-2026', 'cbcrInScope' => true]);
 
 		$response = $this->controller(['fiscalYear' => '2026', 'enteredRevenue' => ['2025' => '805000000', 'x' => '1']])->assessScope('ge-holding');

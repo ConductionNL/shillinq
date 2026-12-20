@@ -123,8 +123,7 @@ class CbcrController extends Controller {
 			work: fn (int $year): array => $this->scope->assess(
 				upeId: $entityId,
 				fiscalYear: $year,
-				entered: $entered,
-				actor: (string)($this->session->getUser()?->getUID() ?? 'system')
+				run: ['entered' => $entered, 'actor' => (string)($this->session->getUser()?->getUID() ?? 'system')]
 			)
 		);
 	}//end assessScope()

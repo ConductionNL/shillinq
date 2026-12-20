@@ -134,9 +134,9 @@ class GroupScopeService {
 	 *
 	 * @param string                 $upeId      The GroupEntityRegistry id of the ultimate parent.
 	 * @param int                    $fiscalYear The fiscal year, named by the calendar year it ends in.
-	 * @param array<int,float>       $entered    Revenue in EUR entered per year, for years without statements.
-	 * @param string                 $actor      Who assesses: a user id, or system.
-	 * @param DateTimeImmutable|null $now        The moment of assessment; now when null.
+	 * @param array{entered?: array<int,float>, actor?: string, now?: DateTimeImmutable|null} $run
+	 *        entered: revenue in EUR entered per year, for years without statements; actor: who assesses,
+	 *        a user id or system (default); now: the moment of assessment, now when absent.
 	 *
 	 * @return array<string,mixed> The stored assessment, with `previous` the assessment of the year before, or null.
 	 *
@@ -144,7 +144,10 @@ class GroupScopeService {
 	 *
 	 * @spec openspec/changes/tax-cbcr-and-pillar2-returns/tasks.md#task-3.1
 	 */
-	public function assess(string $upeId, int $fiscalYear, array $entered = [], string $actor = 'system', ?DateTimeImmutable $now = null): array {
+	public function assess(string $upeId, int $fiscalYear, array $run = []): array {
+		$entered = ($run['entered'] ?? []);
+		$actor   = (string)($run['actor'] ?? 'system');
+		$now     = ($run['now'] ?? null);
 		$upe = $this->first(schema: 'GroupEntityRegistry', filters: ['id' => $upeId]);
 		if ($upe === null) {
 			throw new InvalidArgumentException('Unknown ultimate parent entity: ' . $upeId);

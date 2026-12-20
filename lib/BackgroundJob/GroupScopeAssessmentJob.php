@@ -115,7 +115,7 @@ class GroupScopeAssessmentJob extends TimedJob {
 		$now   = $run['now'];
 		$upeId = (string)($upe['id'] ?? ($upe['@self']['id'] ?? ''));
 		try {
-			$assessment = $this->scope->assess(upeId: $upeId, fiscalYear: $year, entered: [], actor: 'system', now: $now);
+			$assessment = $this->scope->assess(upeId: $upeId, fiscalYear: $year, run: ['actor' => 'system', 'now' => $now]);
 		} catch (Throwable $e) {
 			$this->logger->warning('GroupScopeAssessmentJob: assessing a group failed', ['upeId' => $upeId, 'exception' => $e->getMessage()]);
 			return;
