@@ -89,7 +89,7 @@ class WebshopVatRoute {
 		$country = strtoupper(trim((string)($buyer['countryCode'] ?? '')));
 		$shopRates = self::shopRates(order: $order);
 		if ($country === '' || $country === 'NL') {
-			return self::result(route: 'domestic', country: 'NL', rates: $shopRates);
+			return self::result(route: 'domestic', destination: ['country' => 'NL', 'rates' => $shopRates]);
 		}
 
 		if ($this->rates->isOssDestination(countryCode: $country) === false) {
@@ -106,8 +106,7 @@ class WebshopVatRoute {
 		if (($decision['route'] ?? '') === 'icp') {
 			return self::result(
 				route: 'icp',
-				country: $country,
-				rates: array_fill_keys(array_keys($shopRates), 0.0),
+				destination: ['country' => $country, 'rates' => array_fill_keys(array_keys($shopRates), 0.0)],
 				extra: ['mention' => self::REVERSE_CHARGE_MENTION]
 			);
 		}
@@ -194,7 +193,7 @@ class WebshopVatRoute {
 			'ossReportingPeriod' => sprintf('%s-Q%d', substr($invoiceDate, 0, 4), (int)ceil(max(1, $month) / 3)),
 		];
 
-		return self::result(route: 'oss', country: $country, rates: $rates, extra: ['ossContext' => $ossContext]);
+		return self::result(route: 'oss', destination: ['country' => $country, 'rates' => $rates], extra: ['ossContext' => $ossContext]);
 	}//end ossRoute()
 
 	/**
@@ -218,14 +217,16 @@ class WebshopVatRoute {
 	 * A routed result.
 	 *
 	 * @param string                   $route      domestic, oss or icp.
-	 * @param string                   $country    The destination country.
-	 * @param array<string,float>      $rates      The invoiced rate per shop rate key.
+	 * @param array<string,mixed>      $destination The destination: country (string) and rates (the invoiced rate per shop rate key).
 	 * @param array<string,mixed>      $extra      The OSS context of an OSS sale (ossContext) and the
 	 *                                             reverse-charge mention (mention); each null when absent.
 	 *
 	 * @return array<string,mixed> The route: route, country, rates, ossContext, mention and refusal (null unless refused).
 	 */
-	private static function result(string $route, string $country, array $rates, array $extra = []): array {
+	private static function result(string $route, array $destination, array $extra = []): array {
+		$country = (string)$destination['country'];
+		$rates   = (array)$destination['rates'];
+
 		return [
 			'route' => $route,
 			'country' => $country,
