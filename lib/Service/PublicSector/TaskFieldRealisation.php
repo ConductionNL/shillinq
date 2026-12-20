@@ -177,9 +177,10 @@ class TaskFieldRealisation implements TaskFieldRealisationInterface {
 	 */
 	private function centsByAccount(string $administrationId, string $startDate, string $endDate): array {
 		$posted = [];
+		$window = ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate];
 		$transactions = $this->records->records(schema: 'GLTransaction', filters: ['administrationId' => $administrationId, 'state' => 'posted']);
 		foreach ($transactions as $transaction) {
-			if ($this->isPostedInWindow(transaction: $transaction, window: ['administrationId' => $administrationId, 'startDate' => $startDate, 'endDate' => $endDate]) === true) {
+			if ($this->isPostedInWindow(transaction: $transaction, window: $window) === true) {
 				$posted[] = $transaction;
 			}
 		}
