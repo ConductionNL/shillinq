@@ -93,6 +93,7 @@ final class LeaseTransitionWizardTest extends TestCase {
 		);
 
 		self::assertSame('modified-retrospective', $payload['method']);
+		self::assertSame('2026-01-01', $payload['transitionDate']);
 		self::assertSame(1, count($payload['recognitions']));
 		self::assertGreaterThan(0.0, $payload['totalLeaseLiability']);
 		self::assertGreaterThan(0.0, $payload['totalRouAsset']);
