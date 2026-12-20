@@ -26,6 +26,7 @@ ruling: "if we use docudesk as a leaf then we won't need PHPWord as a
 dependency" — PhpWord disappears, it is not re-declared).
 
 #### Scenario: Zero PhpOffice references in lib/
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testLibHasNoPhpOfficeReference (phpunit)
 
 - **GIVEN** the shillinq `lib/` tree after this change
 - **WHEN** `grep -rn "PhpOffice" lib/` is run

@@ -66,6 +66,7 @@ The `requires` value on Subsidie's `afhandelenVanuitTeruggevorderd` transition M
 The system MUST remove the `RateResolutionGuard::resolveByTierPrecedence` (declared under `x-openregister-aggregations.resolveRate.fallbackGuard`) and `SteekproefSampler::computeDeterministicSample` (declared under `x-openregister-aggregations.steekproef.guard`) declarations from the register.d/monolith source rather than implement them, because both reference JSON keys OpenRegister's aggregation engine (AggregationRunner) never reads under any circumstance — implementing them would produce dead code that still could never be invoked.
 
 #### Scenario: The dead fallbackGuard/guard keys no longer appear in the register source
+@e2e exclude covered by tests/Unit/Scenario/SourceInvariantScenariosTest.php::testTheDeadGuardKeysAreGoneFromTheTwoAggregations (phpunit)
 - GIVEN `lib/Settings/shillinq_register.json`'s `RateSchedule.resolveRate` aggregation
 - WHEN the aggregation's JSON is inspected
 - THEN no `fallbackGuard` key is present
