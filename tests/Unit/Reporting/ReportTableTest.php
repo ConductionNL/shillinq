@@ -62,8 +62,8 @@ final class ReportTableTest extends TestCase {
 		$table->addCell();
 		$table->addCell();
 
-		$table->fillCell(0, 0, '1.000,00', 'amount', ['alignment' => 'end']);
-		$table->fillCell(0, 1, 'Totaal', 'amountBold', 'tight');
+		$table->fillCell(['row' => 0, 'cell' => 0], '1.000,00', 'amount', ['alignment' => 'end']);
+		$table->fillCell(['row' => 0, 'cell' => 1], 'Totaal', 'amountBold', 'tight');
 
 		$row = $table->toArray()['rows'][0];
 		self::assertSame(['1.000,00', 'amount', ['alignment' => 'end']], [$row[0]['text'], $row[0]['textStyle'], $row[0]['textOptions']]);
@@ -75,8 +75,8 @@ final class ReportTableTest extends TestCase {
 		$table->addCell();
 		$before = $table->toArray();
 
-		$table->fillCell(0, 1, 'x', 'value', []);
-		$table->fillCell(5, 0, 'x', 'value', []);
+		$table->fillCell(['row' => 0, 'cell' => 1], 'x', 'value', []);
+		$table->fillCell(['row' => 5, 'cell' => 0], 'x', 'value', []);
 
 		self::assertSame($before, $table->toArray());
 	}//end testFillingACellThatDoesNotExistChangesNothing()
