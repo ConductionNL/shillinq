@@ -117,9 +117,11 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 
 		return $this->write(
 			transaction: $transaction,
-			calculation: $calculation,
-			lines: $lines,
-			amounts: ['posted' => $postedCents, 'other' => $otherCents, 'framework' => $framework]
+			derivation: [
+				'calculation' => $calculation,
+				'lines' => $lines,
+				'amounts' => ['posted' => $postedCents, 'other' => $otherCents, 'framework' => $framework],
+			],
 		);
 	}//end deriveOnPost()
 
@@ -291,13 +293,14 @@ class DualGaapDerivationService implements DualGaapDerivationServiceInterface {
 	 * Store the DualTransaction and the bridge line.
 	 *
 	 * @param array<string, mixed>                                    $transaction The posted transaction.
-	 * @param array<string, mixed>                                    $calculation The adjustment calculation.
-	 * @param array<int, array<string, mixed>>                        $lines       The posted lines.
-	 * @param array{posted: int, other: int, framework: string}       $amounts     Debit totals in cents and the posted framework.
+	 * @param array{calculation: array, lines: array, amounts: array} $derivation The adjustment calculation, posted lines and debit totals.
 	 *
 	 * @return array{derived: bool, message: string, differenceCents?: int, dualTransaction?: array<string, mixed>, bridge?: array<string, mixed>}
 	 */
-	private function write(array $transaction, array $calculation, array $lines, array $amounts): array {
+	private function write(array $transaction, array $derivation): array {
+		$calculation = $derivation['calculation'];
+		$lines = $derivation['lines'];
+		$amounts = $derivation['amounts'];
 		$transactionId = (string)($transaction['id'] ?? ($transaction['@self']['id'] ?? ''));
 		$administrationId = (string)($transaction['administrationId'] ?? '');
 		$entries = self::entriesByFramework(lines: $lines, amounts: $amounts);
