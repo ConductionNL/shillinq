@@ -147,15 +147,12 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 		$taken = $this->takenBeneficiaries(existing: $existing);
 
 		$results = [];
-		$sequence = 0;
+		$run = ['batchId' => $batchId, 'sequence' => 0, 'taken' => $taken, 'existing' => $existing];
 		foreach ($charge['recipients'] as $index => $recipient) {
 			$outcome = $this->raiseOne(
 				charge: $charge,
 				recipient: $recipient,
-				batchId: $batchId,
-				sequence: $sequence,
-				taken: $taken,
-				existing: $existing,
+				run: $run,
 			);
 			$outcome = ['index' => $index] + $outcome;
 			$results[] = $outcome;
@@ -177,10 +174,7 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
 	 * @param array<string, mixed> $recipient The recipient.
-	 * @param string $batchId The batch.
-	 * @param int $sequence The number of the last recipient billed in this batch, advanced here.
-	 * @param array<string, string> $taken Beneficiary key => standing request id, grown here.
-	 * @param array<int, array<string, mixed>> $existing Requests on the chargeable, grown here.
+	 * @param array{batchId: string, sequence: int, taken: array<string, string>, existing: array<int, array<string, mixed>>} $run The batch id, the last recipient number (advanced here), standing requests by beneficiary key and the chargeable's requests (both grown here).
 	 *
 	 * @return array<string, mixed> The result, without its index.
 	 *
@@ -189,12 +183,10 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	private function raiseOne(
 		array $charge,
 		array $recipient,
-		string $batchId,
-		int &$sequence,
-		array &$taken,
-		array &$existing,
+		array &$run,
 	): array {
 		$invoiceId = '';
+		$batchId   = (string)$run['batchId'];
 
 		try {
 			$debtor = $this->debtors->resolve(
@@ -209,11 +201,11 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			);
 
 			$key = $this->validator->beneficiaryKey(beneficiary: $beneficiary);
-			if (isset($taken[$key]) === true) {
+			if (isset($run['taken'][$key]) === true) {
 				return [
 					'status' => self::STATUS_SKIPPED,
 					'reason' => 'already-raised',
-					'paymentRequestId' => $taken[$key],
+					'paymentRequestId' => $run['taken'][$key],
 				];
 			}
 
@@ -229,14 +221,14 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 				recipient: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary],
 				links: ['invoiceId' => 'pending-invoice', 'batchId' => $batchId],
 			);
-			$this->validator->validate(request: $probe, existing: $existing);
+			$this->validator->validate(request: $probe, existing: $run['existing']);
 
-			$sequence++;
+			$run['sequence']++;
 			$invoice = $this->builder->buildInvoice(
 				charge: $charge,
 				amount: $amount,
 				recipient: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary],
-				batch: ['id' => $batchId, 'sequence' => $sequence],
+				batch: ['id' => $batchId, 'sequence' => $run['sequence']],
 			);
 			$invoiceId = $this->save(object: $invoice, schema: 'ARInvoice');
 
@@ -245,8 +237,8 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			$requestId = $this->save(object: $request, schema: 'PaymentRequest');
 			$this->storePaymentLink(request: $request, requestId: $requestId);
 
-			$taken[$key] = $requestId;
-			$existing[] = $request + ['id' => $requestId];
+			$run['taken'][$key] = $requestId;
+			$run['existing'][] = $request + ['id' => $requestId];
 
 			return [
 				'status' => self::STATUS_RAISED,
