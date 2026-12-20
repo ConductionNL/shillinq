@@ -118,7 +118,11 @@ class PaymentPlanAllocator {
 
 			$paidCents = (Cents::of(amount: ($instalment['paidAmount'] ?? 0)) + $take);
 			$paidInFull = ($take === $open);
-			$this->saveInstalment(instalment: $instalment, paidCents: $paidCents, allocations: $allocations, paidDate: $paidDate, paidInFull: $paidInFull);
+			$this->saveInstalment(
+				instalment: $instalment,
+				allocations: $allocations,
+				payment: ['cents' => $paidCents, 'date' => $paidDate, 'inFull' => $paidInFull]
+			);
 			if ($paidInFull === true) {
 				$instalmentsPaid[] = (int)($instalment['instalmentNumber'] ?? 0);
 			}
@@ -229,18 +233,18 @@ class PaymentPlanAllocator {
 	/**
 	 * Write an instalment's payment, and pay it when it is paid in full.
 	 *
-	 * @param array<string,mixed>            $instalment  The instalment.
-	 * @param int                            $paidCents   What is paid on it now.
-	 * @param array<int,array<string,mixed>> $allocations Its allocations.
-	 * @param string                         $paidDate    The payment date.
-	 * @param bool                           $paidInFull  Whether it is now paid.
+	 * @param array<string,mixed>                           $instalment  The instalment.
+	 * @param array<int,array<string,mixed>>                $allocations Its allocations.
+	 * @param array{cents: int, date: string, inFull: bool} $payment     What is paid on it now, the payment
+	 *                                                                   date and whether it is now paid.
 	 *
 	 * @return void
 	 */
-	private function saveInstalment(array $instalment, int $paidCents, array $allocations, string $paidDate, bool $paidInFull): void {
-		$patch = ['paidAmount' => ($paidCents / 100.0), 'allocations' => $allocations];
+	private function saveInstalment(array $instalment, array $allocations, array $payment): void {
+		$paidInFull = $payment['inFull'];
+		$patch      = ['paidAmount' => ($payment['cents'] / 100.0), 'allocations' => $allocations];
 		if ($paidInFull === true) {
-			$patch['paidDate'] = $paidDate;
+			$patch['paidDate'] = $payment['date'];
 		}
 
 		$id = (string)$instalment['id'];
