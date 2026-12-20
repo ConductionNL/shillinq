@@ -101,18 +101,22 @@ final class ExpenseClaimPosting {
 		foreach ($this->linked(claim: $claim, field: 'mileageIds', schema: 'MileageEntry') as $mileage) {
 			$lines[] = $this->debit(
 				answer: $this->accounts->forMileage(administrationId: $administrationId),
-				amount: ($mileage['totalAmount'] ?? 0),
-				description: $this->describe(item: $mileage, fallback: $label . ' mileage'),
-				costCentre: (string)($mileage['costCentreCode'] ?? '')
+				entry: [
+					'amount' => ($mileage['totalAmount'] ?? 0),
+					'description' => $this->describe(item: $mileage, fallback: $label . ' mileage'),
+					'costCentre' => (string)($mileage['costCentreCode'] ?? ''),
+				]
 			);
 		}
 
 		foreach ($this->linked(claim: $claim, field: 'perDiemIds', schema: 'PerDiem') as $perDiem) {
 			$lines[] = $this->debit(
 				answer: $this->accounts->forPerDiem(administrationId: $administrationId),
-				amount: ($perDiem['allowanceAmount'] ?? 0),
-				description: $this->describe(item: $perDiem, fallback: $label . ' per diem'),
-				costCentre: (string)($perDiem['costCentreCode'] ?? '')
+				entry: [
+					'amount' => ($perDiem['allowanceAmount'] ?? 0),
+					'description' => $this->describe(item: $perDiem, fallback: $label . ' per diem'),
+					'costCentre' => (string)($perDiem['costCentreCode'] ?? ''),
+				]
 			);
 		}
 
@@ -170,9 +174,12 @@ final class ExpenseClaimPosting {
 		}
 
 		$description = $this->describe(item: $receipt, fallback: $label);
-		$lines = [$this->line(account: $account, cents: ($gross - $vat), description: $description, costCentre: $costCentre)];
+		$lines = [$this->line(account: $account, entry: ['cents' => ($gross - $vat), 'description' => $description, 'costCentre' => $costCentre])];
 		if ($vat > 0) {
-			$lines[] = $this->line(account: $this->inputVatAccount, cents: $vat, description: $description . ' VAT', costCentre: '');
+			$lines[] = $this->line(
+				account: $this->inputVatAccount,
+				entry: ['cents' => $vat, 'description' => $description . ' VAT', 'costCentre' => '']
+			);
 		}
 
 		return $lines;
@@ -181,42 +188,40 @@ final class ExpenseClaimPosting {
 	/**
 	 * A debit line on a resolved account.
 	 *
-	 * @param array{account: string|null, source: string, reason: string} $answer      The resolver's answer.
-	 * @param mixed                                                       $amount      The amount in euros.
-	 * @param string                                                      $description The line description.
-	 * @param string                                                      $costCentre  The cost centre, or ''.
+	 * @param array{account: string|null, source: string, reason: string} $answer The resolver's answer.
+	 * @param array<string, mixed>                                        $entry  The amount in euros ('amount'), the
+	 *                                                                            line description ('description') and
+	 *                                                                            the cost centre, or '' ('costCentre').
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
 	 */
-	private function debit(array $answer, mixed $amount, string $description, string $costCentre): array {
+	private function debit(array $answer, array $entry): array {
 		return $this->line(
 			account: $this->account(answer: $answer),
-			cents: $this->cents(amount: $amount),
-			description: $description,
-			costCentre: $costCentre
+			entry: ['cents' => $this->cents(amount: $entry['amount'])] + $entry
 		);
 	}//end debit()
 
 	/**
 	 * One debit posting line.
 	 *
-	 * @param string $account     The account number.
-	 * @param int    $cents       The amount in cents.
-	 * @param string $description The line description.
-	 * @param string $costCentre  The cost centre, or ''.
+	 * @param string               $account The account number.
+	 * @param array<string, mixed> $entry   The amount in cents ('cents'), the line description ('description')
+	 *                                      and the cost centre, or '' ('costCentre').
 	 *
 	 * @return array<string, mixed>
 	 *
 	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
 	 */
-	private function line(string $account, int $cents, string $description, string $costCentre): array {
-		$line = [
+	private function line(string $account, array $entry): array {
+		$costCentre = (string)$entry['costCentre'];
+		$line       = [
 			'accountNumber' => $account,
 			'side' => 'debit',
-			'cents' => $cents,
-			'description' => $description,
+			'cents' => (int)$entry['cents'],
+			'description' => (string)$entry['description'],
 		];
 		if ($costCentre !== '') {
 			$line['costCenterCode'] = $costCentre;
