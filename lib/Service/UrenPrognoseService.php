@@ -120,8 +120,7 @@ final class UrenPrognoseService {
 		$confidence = $this->confidence(weeklyWindow: $weeklyWindow);
 
 		$perMonth = $this->perMonthPrognose(
-			asOf: $asOf,
-			calendarYear: $calendarYear,
+			window: ['asOf' => $asOf, 'calendarYear' => $calendarYear],
 			weekGemiddelde: $weekGemiddelde,
 			vakanties: $vakanties,
 			plannedAssignments: $assignments
@@ -245,8 +244,7 @@ final class UrenPrognoseService {
 	 * Build the per-resterende-maand prognose with seasonality, vakantie, and
 	 * geplande-opdracht overrides applied.
 	 *
-	 * @param string $asOf Y-m-d.
-	 * @param int $calendarYear Target year.
+	 * @param array{asOf: string, calendarYear: int} $window The as-of date (Y-m-d) and the target year.
 	 * @param float $weekGemiddelde Weekly mean hours.
 	 * @param array<int, string> $vakanties ISO date ranges.
 	 * @param array<int, array{maand: string, hours: float}|array<string, mixed>> $plannedAssignments Per-maand overrides.
@@ -254,12 +252,13 @@ final class UrenPrognoseService {
 	 * @return array<string, float> Forecast hours keyed by YYYY-MM.
 	 */
 	private function perMonthPrognose(
-		string $asOf,
-		int $calendarYear,
+		array $window,
 		float $weekGemiddelde,
 		array $vakanties,
 		array $plannedAssignments,
 	): array {
+		$asOf         = $window['asOf'];
+		$calendarYear = $window['calendarYear'];
 		$startTs = strtotime($asOf);
 		if ($startTs === false) {
 			return [];

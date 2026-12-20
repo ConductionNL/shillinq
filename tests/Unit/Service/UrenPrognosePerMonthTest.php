@@ -38,7 +38,7 @@ final class UrenPrognosePerMonthTest extends TestCase {
 		$service = new UrenPrognoseService(logger: $this->createMock(LoggerInterface::class));
 		$method = new ReflectionMethod(UrenPrognoseService::class, 'perMonthPrognose');
 
-		return $method->invoke($service, $asOf, 2026, 30.0, $vakanties, $assignments);
+		return $method->invoke($service, ['asOf' => $asOf, 'calendarYear' => 2026], 30.0, $vakanties, $assignments);
 
 	}//end forecast()
 
