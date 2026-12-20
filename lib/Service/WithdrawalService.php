@@ -191,16 +191,16 @@ class WithdrawalService {
 		}
 
 		$deposit = $this->depositOf(objects: $objects, appointment: $appointment);
-		$record = $this->record(appointment: $appointment, deposit: $deposit, channel: $channel, now: $now);
-		$withdrawal = $this->save(objects: $objects, schema: 'Withdrawal', id: null, data: $record);
+		$record = $this->record(appointment: $appointment, request: ['deposit' => $deposit, 'channel' => $channel, 'now' => $now]);
+		$withdrawal = $this->save(objects: $objects, write: ['schema' => 'Withdrawal', 'id' => null, 'data' => $record]);
 
 		$cancelled = $this->cancellation->initiateCancellation(appointment: $appointment, reason: 'withdrawal', cancelledAt: $now);
 		// No fee on a withdrawal, whatever the policy said (article 13).
 		$cancelled['refundAmount'] = (int)($appointment['appointmentCost'] ?? 0);
 		$cancelled['status'] = 'cancelled';
 		$cancelled['withdrawal'] = ['withdrawalId' => (string)($withdrawal['id'] ?? ''), 'withdrawnAt' => $now->format(DATE_ATOM)];
-		$cancelled = $this->save(objects: $objects, schema: 'Appointment', id: $appointmentId, data: self::payload(row: $cancelled));
-		$withdrawal = $this->acknowledge(objects: $objects, appointment: $appointment, withdrawal: $withdrawal, now: $now);
+		$cancelled = $this->save(objects: $objects, write: ['schema' => 'Appointment', 'id' => $appointmentId, 'data' => self::payload(row: $cancelled)]);
+		$withdrawal = $this->acknowledge(objects: $objects, booking: ['appointment' => $appointment, 'withdrawal' => $withdrawal, 'now' => $now]);
 
 		return ['withdrawn' => true, 'code' => self::WITHDRAWABLE, 'reason' => null, 'withdrawal' => $withdrawal, 'appointment' => $cancelled];
 	}//end withdraw()
@@ -208,16 +208,17 @@ class WithdrawalService {
 	/**
 	 * Mail the acknowledgement and, once the mail server took it, record when.
 	 *
-	 * @param object               $objects     OpenRegister's object service.
-	 * @param array<string, mixed> $appointment The appointment, with the booker's e-mail.
-	 * @param array<string, mixed> $withdrawal  The saved withdrawal.
-	 * @param DateTimeImmutable    $now         The moment of the withdrawal.
+	 * @param object               $objects OpenRegister's object service.
+	 * @param array<string, mixed> $booking Keys: appointment (with the booker's e-mail), withdrawal (the saved one), now (the moment of the withdrawal).
 	 *
 	 * @return array<string, mixed> The withdrawal, with `acknowledgedAt` when the mail went out.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-sales-cancellation/tasks.md#task-3.3
 	 */
-	private function acknowledge(object $objects, array $appointment, array $withdrawal, DateTimeImmutable $now): array {
+	private function acknowledge(object $objects, array $booking): array {
+		$appointment = $booking['appointment'];
+		$withdrawal = $booking['withdrawal'];
+		$now = $booking['now'];
 		if ($this->mailer === null || $this->mailer->acknowledge(appointment: $appointment, withdrawnAt: $now) === false) {
 			return $withdrawal;
 		}
@@ -228,20 +229,21 @@ class WithdrawalService {
 			return $withdrawal;
 		}
 
-		return $this->save(objects: $objects, schema: 'Withdrawal', id: $id, data: self::payload(row: $withdrawal));
+		return $this->save(objects: $objects, write: ['schema' => 'Withdrawal', 'id' => $id, 'data' => self::payload(row: $withdrawal)]);
 	}//end acknowledge()
 
 	/**
 	 * The withdrawal record, with the refund started or recorded as due.
 	 *
-	 * @param array<string, mixed>      $appointment The appointment.
-	 * @param array<string, mixed>|null $deposit     Its paid deposit, if any.
-	 * @param string                    $channel     `portal` or `guest-link`.
-	 * @param DateTimeImmutable         $now         The moment of the withdrawal.
+	 * @param array<string, mixed> $appointment The appointment.
+	 * @param array<string, mixed> $request     Keys: deposit (its paid deposit, or null), channel (`portal` or `guest-link`), now (the moment of the withdrawal).
 	 *
 	 * @return array<string, mixed> The record to save.
 	 */
-	private function record(array $appointment, ?array $deposit, string $channel, DateTimeImmutable $now): array {
+	private function record(array $appointment, array $request): array {
+		$deposit = $request['deposit'];
+		$channel = (string)$request['channel'];
+		$now = $request['now'];
 		if ($channel !== 'portal') {
 			$channel = 'guest-link';
 		}
@@ -377,13 +379,14 @@ class WithdrawalService {
 	 * Save an object and return it as an array with its id.
 	 *
 	 * @param object               $objects OpenRegister's object service.
-	 * @param string               $schema  The schema.
-	 * @param string|null          $id      The id to update, or null for a new object.
-	 * @param array<string, mixed> $data    The object.
+	 * @param array<string, mixed> $write   Keys: schema, id (the id to update, or null for a new object), data (the object).
 	 *
 	 * @return array<string, mixed> The saved object.
 	 */
-	private function save(object $objects, string $schema, ?string $id, array $data): array {
+	private function save(object $objects, array $write): array {
+		$schema = (string)$write['schema'];
+		$id = $write['id'];
+		$data = $write['data'];
 		$saved = $objects->saveObject(
 			object: $data,
 			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: self::REGISTER, schema: $schema), uuid: $id),
