@@ -112,7 +112,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		$beneficiary = ['type' => 'learner', 'id' => 'child-a'];
 
 		$invoice = $this->builder->buildInvoice($charge, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => $beneficiary], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
-		$request = $this->builder->buildRequest($charge, 60.0, 'cm-1', $beneficiary, 'inv-1', 'ctb-20261001-1a2b3c4d');
+		$request = $this->builder->buildRequest($charge, 60.0, ['customerMasterId' => 'cm-1', 'beneficiary' => $beneficiary], ['invoiceId' => 'inv-1', 'batchId' => 'ctb-20261001-1a2b3c4d']);
 
 		self::assertSame('Deze bijdrage is vrijwillig. Uw kind doet mee, of u nu betaalt of niet.', $invoice['invoiceNote']);
 		self::assertSame('Ouderbijdrage 2026-2027 (vrijwillig)', $invoice['invoiceLines'][0]['itemName']);
@@ -318,7 +318,7 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 			'shillinq'
 		);
 
-		$request = $this->builder->buildRequest($charge, 25.0, 'cm-2', $beneficiary, 'inv-9', 'ctb-20261001-1a2b3c4d');
+		$request = $this->builder->buildRequest($charge, 25.0, ['customerMasterId' => 'cm-2', 'beneficiary' => $beneficiary], ['invoiceId' => 'inv-9', 'batchId' => 'ctb-20261001-1a2b3c4d']);
 		$invoice = $this->builder->buildInvoice($charge, 25.0, ['customerMasterId' => 'cm-2', 'beneficiary' => $beneficiary], ['id' => 'ctb-20261001-1a2b3c4d', 'sequence' => 1]);
 
 		$expected = ['app' => 'portaliq', 'type' => 'activity-offer', 'register' => 'portaliq', 'schema' => 'activityOffer', 'id' => 'act-9'];
@@ -327,6 +327,8 @@ final class ContributionInvoiceBuilderTest extends TestCase {
 		self::assertSame('object', $request['subjectKind']);
 		self::assertSame('contribution', $request['requestType']);
 		self::assertSame('inv-9', $request['invoiceReference']);
+		self::assertSame('ctb-20261001-1a2b3c4d', $request['raiseBatchId']);
+		self::assertSame(['customerMasterId' => 'cm-2'], $request['debtor']);
 		self::assertSame(['type' => 'child', 'id' => 'child-b'], $request['beneficiary']);
 		self::assertSame(['customerMasterId' => 'cm-2'], $request['debtor']);
 		self::assertSame('pending', $request['state']);

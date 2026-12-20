@@ -226,10 +226,8 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			$probe = $this->builder->buildRequest(
 				charge: $charge,
 				amount: $this->builder->grossFor(charge: $charge, net: $amount),
-				customerMasterId: $customerId,
-				beneficiary: $beneficiary,
-				invoiceId: 'pending-invoice',
-				batchId: $batchId,
+				recipient: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary],
+				links: ['invoiceId' => 'pending-invoice', 'batchId' => $batchId],
 			);
 			$this->validator->validate(request: $probe, existing: $existing);
 

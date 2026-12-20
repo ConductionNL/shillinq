@@ -473,10 +473,8 @@ final class ContributionInvoiceBuilder {
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
 	 * @param float $amount The amount for this recipient.
-	 * @param string $customerMasterId The debtor's customer.
-	 * @param array<string, string> $beneficiary Who the charge is for.
-	 * @param string $invoiceId The raised invoice.
-	 * @param string $batchId The raise batch.
+	 * @param array{customerMasterId: string, beneficiary: array<string, string>} $recipient The debtor's customer and who the charge is for.
+	 * @param array{invoiceId: string, batchId: string} $links The raised invoice and the raise batch.
 	 *
 	 * @return array<string, mixed> The PaymentRequest payload.
 	 *
@@ -485,24 +483,22 @@ final class ContributionInvoiceBuilder {
 	public function buildRequest(
 		array $charge,
 		float $amount,
-		string $customerMasterId,
-		array $beneficiary,
-		string $invoiceId,
-		string $batchId,
+		array $recipient,
+		array $links,
 	): array {
 		return [
 			'subjectKind' => 'object',
 			'subject' => $charge['chargeable'],
 			'requestType' => self::REQUEST_TYPE,
-			'beneficiary' => $beneficiary,
-			'invoiceReference' => $invoiceId,
+			'beneficiary' => $recipient['beneficiary'],
+			'invoiceReference' => $links['invoiceId'],
 			'amount' => $amount,
 			'currency' => (string)$charge['currency'],
 			'description' => $this->describe(charge: $charge),
-			'debtor' => ['customerMasterId' => $customerMasterId],
+			'debtor' => ['customerMasterId' => $recipient['customerMasterId']],
 			'dueAt' => (string)$charge['dueDate'] . 'T00:00:00Z',
 			'voluntary' => (bool)$charge['voluntary'],
-			'raiseBatchId' => $batchId,
+			'raiseBatchId' => $links['batchId'],
 			'state' => 'pending',
 			'paymentGateway' => 'mollie',
 			'administrationId' => (string)$charge['administrationId'],
