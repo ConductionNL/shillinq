@@ -1,0 +1,101 @@
+{
+	"_meta": {
+		"spdx-license": "EUPL-1.2",
+		"spdx-copyright": "2026 Conduction B.V.",
+		"change": "prepaid-hour-bundles",
+		"adr": "ADR-037 modular register fragment; extends RetainerPool from retainer-billing-engine",
+		"description": "Prepaid hour bundles (strippenkaarten): RetainerPool gains poolKind 'prepaid', purchased hours, bundles, an opening balance, a low-balance threshold and an external reference. A prepaid pool is drawn down by time entries like any pool and keeps its hours until used."
+	},
+	"components": {
+		"schemas": {
+			"RetainerPool": {
+				"properties": {
+					"poolKind": {
+						"type": "string",
+						"enum": [
+							"periodic",
+							"prepaid"
+						],
+						"default": "periodic",
+						"title": "Pool Kind",
+						"description": "'periodic' is a retainer allocated per period with rollover and true-up. 'prepaid' is prepaid credit (a strippenkaart): hours are bought up front, drawn down by time entries and kept until used; it has no period-end true-up and periodEnd is optional.",
+						"example": "prepaid"
+					},
+					"purchasedHours": {
+						"type": "number",
+						"minimum": 0,
+						"title": "Purchased Hours",
+						"description": "Total hours bought for a prepaid pool: the sum of its bundles. The remaining balance is purchasedHours plus openingBalanceHours adjustments minus drawn hours.",
+						"example": 100
+					},
+					"bundles": {
+						"type": "array",
+						"title": "Bundles",
+						"description": "The purchases a prepaid pool was topped up with, oldest first. Each bundle adds its hours to purchasedHours.",
+						"items": {
+							"type": "object",
+							"required": [
+								"hours"
+							],
+							"properties": {
+								"reference": {
+									"type": "string",
+									"title": "Reference",
+									"description": "Order, invoice or source-system reference of the purchase.",
+									"example": "SO-2026-0042"
+								},
+								"hours": {
+									"type": "number",
+									"minimum": 0,
+									"title": "Hours",
+									"description": "Hours bought with this bundle.",
+									"example": 40
+								},
+								"price": {
+									"type": "number",
+									"minimum": 0,
+									"title": "Price",
+									"description": "Price paid for the bundle in the pool currency; empty when unknown.",
+									"example": 3800
+								},
+								"date": {
+									"type": "string",
+									"format": "date",
+									"title": "Date",
+									"description": "Date the bundle was bought.",
+									"example": "2026-01-05"
+								},
+								"validUntil": {
+									"type": "string",
+									"format": "date",
+									"title": "Valid Until",
+									"description": "Last day the bundle's hours may be used; empty when they do not expire.",
+									"example": "2027-01-05"
+								}
+							}
+						}
+					},
+					"openingBalanceHours": {
+						"type": "number",
+						"title": "Opening Balance Hours",
+						"description": "Remaining hours carried into this pool at a migration or cutover, measured as purchased minus drawn in the source system. Informational: the live balance is computed from purchasedHours and the drawdowns.",
+						"example": 42.5
+					},
+					"lowBalanceThresholdHours": {
+						"type": "number",
+						"minimum": 0,
+						"title": "Low Balance Threshold Hours",
+						"description": "When the remaining hours of a prepaid pool fall to or below this value, the pool shows a low-balance signal so the client can be offered a new bundle.",
+						"example": 10
+					},
+					"externalReference": {
+						"type": "string",
+						"title": "External Reference",
+						"description": "Identifier of the pool in the system it was imported from, for example a Tempo account.",
+						"example": "tempo-account:CARD-1"
+					}
+				}
+			}
+		}
+	}
+}
