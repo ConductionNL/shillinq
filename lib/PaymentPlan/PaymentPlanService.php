@@ -296,11 +296,7 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 			$pause = $this->dunning->pause(
 				administrationId: (string)$plan['administrationId'],
 				invoiceId: $invoiceId,
-				reason: self::PAUSE_REASON,
-				details: $details,
-				pausedBy: $actor,
-				evidenceRefs: null,
-				hardDeadline: $deadline
+				dispute: ['reason' => self::PAUSE_REASON, 'details' => $details, 'pausedBy' => $actor, 'hardDeadline' => $deadline]
 			);
 			$pauseIds[] = (string)($pause['id'] ?? '');
 			$this->scoped(schema: 'ARInvoice')->patchObject(new ObjectPatch(objectId: $invoiceId, data: ['paymentPlanId' => $planId]));

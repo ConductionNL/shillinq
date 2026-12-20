@@ -80,27 +80,17 @@ interface DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param string $invoiceId Invoice FK.
-	 * @param string $reason One of DISPUTED / PAYMENT_PLAN / OTHER.
-	 * @param string $details Free-text details.
-	 * @param string $pausedBy Operator id.
-	 * @param array<int,string>|null $evidenceRefs Optional evidence refs.
-	 * @param DateTimeImmutable|null $hardDeadline Optional deadline; a payment plan sets its last due date plus grace
-	 *                                             (receivables-payment-plans design.md D2). Default: start plus the configured days.
+	 * @param array{reason: string, details?: string, pausedBy: string, evidenceRefs?: array<int,string>|null, hardDeadline?: DateTimeImmutable|null} $dispute
+	 *        reason: one of DISPUTED / PAYMENT_PLAN / OTHER; details: free text; pausedBy: operator id;
+	 *        evidenceRefs: optional evidence refs; hardDeadline: optional deadline, a payment plan sets its
+	 *        last due date plus grace (receivables-payment-plans design.md D2). Default: start plus the configured days.
 	 *
 	 * @return array<string,mixed> The created pause record.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
-	public function pause(
-		string $administrationId,
-		string $invoiceId,
-		string $reason,
-		string $details,
-		string $pausedBy,
-		?array $evidenceRefs = null,
-		?DateTimeImmutable $hardDeadline = null,
-	): array;
+	public function pause(string $administrationId, string $invoiceId, array $dispute): array;
 
 	/**
 	 * Resume a paused invoice (REQ-CCD-004).

@@ -474,9 +474,7 @@ final class DunningRunServiceTest extends TestCase {
 		$pause = $service->pause(
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
-			reason: 'DISPUTED',
-			details: 'Klant betwist',
-			pausedBy: 'user-1',
+			dispute: ['reason' => 'DISPUTED', 'details' => 'Klant betwist', 'pausedBy' => 'user-1'],
 		);
 
 		self::assertSame('active', $pause['lifecycleState']);
@@ -1494,10 +1492,7 @@ final class DunningRunServiceTest extends TestCase {
 		$service->pause(
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
-			reason: 'DISPUTED',
-			details: 'Klant betwist',
-			pausedBy: 'user-1',
-			evidenceRefs: ['s3://my-bucket/evidence.pdf']
+			dispute: ['reason' => 'DISPUTED', 'details' => 'Klant betwist', 'pausedBy' => 'user-1', 'evidenceRefs' => ['s3://my-bucket/evidence.pdf']]
 		);
 
 	}//end testPauseRejectsMalformedEvidenceUri()
@@ -1514,10 +1509,7 @@ final class DunningRunServiceTest extends TestCase {
 		$pause = $service->pause(
 			administrationId: 'adm-1',
 			invoiceId: 'inv-1',
-			reason: 'DISPUTED',
-			details: 'Klant betwist',
-			pausedBy: 'user-1',
-			evidenceRefs: ['docudesk:files/dispute/email-2026-06-02-disputereactie.eml']
+			dispute: ['reason' => 'DISPUTED', 'details' => 'Klant betwist', 'pausedBy' => 'user-1', 'evidenceRefs' => ['docudesk:files/dispute/email-2026-06-02-disputereactie.eml']]
 		);
 
 		self::assertSame('active', $pause['lifecycleState']);

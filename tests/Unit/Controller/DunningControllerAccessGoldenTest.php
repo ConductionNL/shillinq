@@ -505,7 +505,7 @@ final class DunningControllerAccessGoldenTest extends TestCase {
 	public function testPauseIsCreated(string $reason, mixed $refs, ?array $passed): void {
 		$this->allowed(['invoiceId' => 'inv-1', 'reason' => $reason, 'details' => 'why', 'evidenceRefs' => $refs]);
 		$this->runs->expects(self::once())->method('pause')
-			->with('adm-1', 'inv-1', $reason, 'why', 'alice', $passed)
+			->with('adm-1', 'inv-1', ['reason' => $reason, 'details' => 'why', 'pausedBy' => 'alice', 'evidenceRefs' => $passed])
 			->willReturn(['id' => 'p']);
 
 		$response = $this->call('pause');

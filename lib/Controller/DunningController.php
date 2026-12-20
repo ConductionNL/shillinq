@@ -492,10 +492,12 @@ class DunningController extends Controller {
 		return $this->runs->pause(
 			administrationId: $administrationId,
 			invoiceId: $pause->invoiceId,
-			reason: $pause->reason,
-			details: $pause->details,
-			pausedBy: $pause->pausedBy,
-			evidenceRefs: $pause->evidenceRefs,
+			dispute: [
+				'reason' => $pause->reason,
+				'details' => $pause->details,
+				'pausedBy' => $pause->pausedBy,
+				'evidenceRefs' => $pause->evidenceRefs,
+			],
 		);
 
 	}//end persistPause()
