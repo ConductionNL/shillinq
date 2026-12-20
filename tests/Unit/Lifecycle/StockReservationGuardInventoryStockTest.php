@@ -154,13 +154,13 @@ class StockReservationGuardInventoryStockTest extends TestCase {
 		];
 
 		$this->assertFalse(
-			$this->guard->checkReservationDoesNotExceedOnHand(stock: $stock)
+			condition: $this->guard->checkReservationDoesNotExceedOnHand(stock: $stock)
 		);
 
 		$stock['quantityReserved'] = 10.0;
 		$this->assertTrue(
-			$this->guard->checkReservationDoesNotExceedOnHand(stock: $stock),
-			'The same row within on-hand passes, so the refusal is the quantity check.'
+			condition: $this->guard->checkReservationDoesNotExceedOnHand(stock: $stock),
+			message: 'The same row within on-hand passes, so the refusal is the quantity check.'
 		);
 
 	}//end testRewiredRowReferencingAPipelinqProductIsStillRefused()

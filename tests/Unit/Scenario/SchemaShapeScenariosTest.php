@@ -125,7 +125,11 @@ class SchemaShapeScenariosTest extends TestCase
         $authorization = $schema['authorization'];
         $this->assertContains(needle: 'shillinq_bookkeeper', haystack: $authorization['read']);
         foreach (['create', 'update', 'delete'] as $action) {
-            $this->assertNotContains(needle: 'shillinq_bookkeeper', haystack: ($authorization[$action] ?? []), message: "a bookkeeper cannot $action a mapping");
+            $this->assertNotContains(
+                needle: 'shillinq_bookkeeper',
+                haystack: ($authorization[$action] ?? []),
+                message: "a bookkeeper cannot $action a mapping"
+            );
         }
     }
 
@@ -258,7 +262,11 @@ class SchemaShapeScenariosTest extends TestCase
         );
         $this->assertNotContains(needle: 'public', haystack: $authorization['read']);
         foreach (['create', 'update', 'delete'] as $action) {
-            $this->assertSame(expected: ['shillinq_payroll_officer'], actual: $authorization[$action], message: "only the payroll officer may $action");
+            $this->assertSame(
+                expected: ['shillinq_payroll_officer'],
+                actual: $authorization[$action],
+                message: "only the payroll officer may $action"
+            );
         }
     }
 
@@ -319,7 +327,8 @@ class SchemaShapeScenariosTest extends TestCase
 
         $this->assertNotContains(needle: 'draft>exported', haystack: $edges);
         $this->assertContains(needle: 'draft>approved', haystack: $edges);
-        $this->assertSame(expected: ['approved>exported'], actual: array_values(array_filter($edges, static fn (string $edge): bool => str_ends_with($edge, '>exported'))));
+        $intoExported = array_filter($edges, static fn (string $edge): bool => str_ends_with($edge, '>exported'));
+        $this->assertSame(expected: ['approved>exported'], actual: array_values($intoExported));
     }
 
     /**
@@ -350,7 +359,12 @@ class SchemaShapeScenariosTest extends TestCase
         }
 
         $this->assertArrayNotHasKey(key: 'VendorFinancialProfile', array: $schemas);
-        $paymentRuns = array_filter($schemas, static fn (array $schema, string $key): bool => strcasecmp($key, 'PaymentRun') === 0 || strcasecmp((string)($schema['slug'] ?? ''), 'PaymentRun') === 0, ARRAY_FILTER_USE_BOTH);
+        $paymentRuns = array_filter(
+            $schemas,
+            static fn (array $schema, string $key): bool => strcasecmp($key, 'PaymentRun') === 0
+                || strcasecmp((string)($schema['slug'] ?? ''), 'PaymentRun') === 0,
+            ARRAY_FILTER_USE_BOTH
+        );
         $this->assertCount(expectedCount: 1, haystack: $paymentRuns, message: 'one PaymentRun definition');
     }
 
