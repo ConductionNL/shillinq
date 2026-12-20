@@ -186,8 +186,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		$journalId = $this->book(
 			payable: $payable,
 			prefix: 'PA',
-			debit: $expense,
-			credit: $payableAccount,
+			accounts: ['debit' => $expense, 'credit' => $payableAccount],
 			description: sprintf('Payout approved: %s', $this->label(payable: $payable))
 		);
 		$payable['state'] = 'approved';
@@ -231,8 +230,7 @@ class InboundPayableService implements InboundPayableServiceInterface {
 		$journalId = $this->book(
 			payable: $payable,
 			prefix: 'PP',
-			debit: $this->payableAccount(),
-			credit: $bankAccount,
+			accounts: ['debit' => $this->payableAccount(), 'credit' => $bankAccount],
 			description: sprintf('Payout paid: %s (%s)', $this->label(payable: $payable), $bankReference)
 		);
 		$payable['state'] = 'paid';
@@ -644,17 +642,18 @@ class InboundPayableService implements InboundPayableServiceInterface {
 	/**
 	 * Post one balanced journal entry for the payable.
 	 *
-	 * @param array<string, mixed> $payable     The payable.
-	 * @param string               $prefix      The journal number prefix.
-	 * @param string               $debit       The account debited.
-	 * @param string               $credit      The account credited.
-	 * @param string               $description The posting text.
+	 * @param array<string, mixed>                 $payable     The payable.
+	 * @param string                               $prefix      The journal number prefix.
+	 * @param array{debit: string, credit: string} $accounts    The accounts debited and credited.
+	 * @param string                               $description The posting text.
 	 *
 	 * @return string The journal entry's uuid.
 	 *
 	 * @throws RuntimeException When OpenRegister answers a save without an id.
 	 */
-	private function book(array $payable, string $prefix, string $debit, string $credit, string $description): string {
+	private function book(array $payable, string $prefix, array $accounts, string $description): string {
+		$debit  = $accounts['debit'];
+		$credit = $accounts['credit'];
 		$amount = round((float)$payable['amount'], 2);
 		$journalId = $this->save(
 			schema: 'JournalEntry',
