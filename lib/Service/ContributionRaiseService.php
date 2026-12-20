@@ -237,10 +237,8 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 			$invoice = $this->builder->buildInvoice(
 				charge: $charge,
 				amount: $amount,
-				customerMasterId: $customerId,
-				beneficiary: $beneficiary,
-				batchId: $batchId,
-				sequence: $sequence,
+				recipient: ['customerMasterId' => $customerId, 'beneficiary' => $beneficiary],
+				batch: ['id' => $batchId, 'sequence' => $sequence],
 			);
 			$invoiceId = $this->save(object: $invoice, schema: 'ARInvoice');
 
