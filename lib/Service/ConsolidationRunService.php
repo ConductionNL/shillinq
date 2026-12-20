@@ -399,7 +399,8 @@ class ConsolidationRunService {
 	 * @param string                                                                         $periodRecordId The ConsolidationPeriod id.
 	 * @param string                                                                         $groupId        The group.
 	 * @param string                                                                         $reportDate     The period end.
-	 * @param array{lines: array{balance: array<int,array<string,mixed>>, result: array<int,array<string,mixed>>}, totals: array<string,float>} $figures The report lines and the totals.
+	 * @param array<string,mixed> $figures The report lines (lines: balance and result rows) and the totals
+	 *                                     (totals: amount per total).
 	 *
 	 * @return void
 	 *

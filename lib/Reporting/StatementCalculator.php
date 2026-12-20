@@ -223,7 +223,12 @@ class StatementCalculator {
 				$amount = -$signed;
 			}
 
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, range: ['from' => $yearStart, 'to' => $asOf]);
+			$sections[$section][] = $this->row(
+				administrationId: $administrationId,
+				account: $account,
+				amount: $amount,
+				range: ['from' => $yearStart, 'to' => $asOf]
+			);
 		}
 
 		$yearClosed = $this->yearClosed(administrationId: $administrationId, asOf: $asOf);

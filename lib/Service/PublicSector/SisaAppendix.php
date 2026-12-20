@@ -224,8 +224,8 @@ class SisaAppendix implements SisaAppendixInterface {
 	 * @param array<string,mixed>                                     $grant     The grant.
 	 * @param array<string,mixed>                                     $indicator The indicator's code, description and unit.
 	 * @param array{kind: string, value: float|null, source: string} $figure    The kind (spending, income or output),
-	 *                                                                           the value (null when it is missing) and
-	 *                                                                           its source (books or entered).
+	 *                                                                          the value (null when it is missing) and
+	 *                                                                          its source (books or entered).
 	 *
 	 * @return array<string,mixed>
 	 */
