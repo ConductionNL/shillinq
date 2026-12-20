@@ -185,9 +185,8 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				object: self::invoicePayload(
 					run: $run,
 					line: $lines[$index],
-					customerId: $customerId,
-					dates: ['invoice' => $invoiceDate, 'due' => $dueDate],
-					sequence: ($index + 1)
+					participant: ['customerId' => $customerId, 'sequence' => ($index + 1)],
+					dates: ['invoice' => $invoiceDate, 'due' => $dueDate]
 				)
 			);
 		}
@@ -410,15 +409,17 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	/**
 	 * The draft contribution invoice of one participant line.
 	 *
-	 * @param array<string,mixed>                 $run        The run.
-	 * @param array<string,mixed>                 $line       The participant line.
-	 * @param string                              $customerId The participant's customer.
-	 * @param array{invoice: string, due: string} $dates      The invoice and due dates.
-	 * @param int                                 $sequence   The line's number within the run.
+	 * @param array<string,mixed>                       $run         The run.
+	 * @param array<string,mixed>                       $line        The participant line.
+	 * @param array{customerId: string, sequence: int} $participant The participant's customer and the line's number
+	 *                                                              within the run.
+	 * @param array{invoice: string, due: string}       $dates       The invoice and due dates.
 	 *
 	 * @return array<string,mixed> The ARInvoice payload.
 	 */
-	private static function invoicePayload(array $run, array $line, string $customerId, array $dates, int $sequence): array {
+	private static function invoicePayload(array $run, array $line, array $participant, array $dates): array {
+		$customerId = $participant['customerId'];
+		$sequence   = $participant['sequence'];
 		$amount = (float)(self::cents(amount: $line['amount'] ?? 0) / 100);
 		$runId = (string)($run['id'] ?? '');
 		$description = trim('Bijdrage ' . (string)($run['keyName'] ?? '') . ' ' . $run['periodFrom'] . ' t/m ' . $run['periodTo']);
