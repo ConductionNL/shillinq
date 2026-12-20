@@ -54,6 +54,7 @@ fields + aggregations) or config-driven.
 @e2e exclude covered by tests/Unit/Scenario/NoEmbeddedBankingCodeScenariosTest.php::testNoCustomXbrlSbrOrReportingServiceClasses (phpunit)
 
 #### Scenario: Three registers declared in register.json
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheBaseRegisterFileDeclaresTheThreeXbrlSchemas (phpunit)
 
 - **GIVEN** `lib/Settings/shillinq_register.json`
 - **WHEN** inspected for schema declarations

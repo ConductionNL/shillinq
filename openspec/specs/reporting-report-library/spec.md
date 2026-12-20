@@ -70,6 +70,7 @@ After a generator returns, the service MUST write the file to the user's folder 
 - **AND** it SHALL carry the four `shillinq-*` system tags
 
 #### Scenario: A document report without docudesk leaves a record
+@e2e exclude covered by tests/Unit/Reporting/ReportGenerationServiceTest.php::testDocudeskUnavailableRecordsVisibleStatusAndDistinctError and tests/Unit/Controller/ReportingControllerTest.php::testGenerateSurfacesServiceErrors (phpunit)
 - **WHEN** a user generates `balance-sheet` and docudesk is not installed
 - **THEN** a `GeneratedReport` with `status: unavailable` SHALL be saved
 - **AND** the response SHALL be 503 with `error: docudesk-unavailable`

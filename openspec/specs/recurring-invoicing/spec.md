@@ -326,6 +326,7 @@ line SHALL carry the profile's `revenueAccount` as `glAccount`. Every payload ke
 and every line key SHALL be a declared ARInvoice property.
 
 #### Scenario: The payload writes only declared fields
+@e2e exclude covered by tests/Unit/Register/BillingPayloadDeclaredFieldsTest.php::testTheRecurringPayloadWritesOnlyDeclaredFields and tests/Unit/Register/BillingPayloadDeclaredFieldsTest.php::testTheRecurringPayloadCarriesNumberPeriodAndLineAccount (phpunit)
 
 - GIVEN a profile with a revenue account and one line, for period 2026-10
 - WHEN the payload is built

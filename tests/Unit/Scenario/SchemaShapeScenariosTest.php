@@ -20,6 +20,9 @@
  * @spec openspec/specs/bookkeeping-invoice-vat-kassakoppeling/spec.md
  * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
  * @spec openspec/specs/declarative-object-references/spec.md
+ * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md
+ * @spec openspec/specs/bookkeeping-sbr-xbrl-reporting/spec.md
+ * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -50,10 +53,19 @@ class SchemaShapeScenariosTest extends TestCase
      */
     private function rawSchema(string $slug): array
     {
-        RegisterSchema::schema(slug: $slug);
-        $register = (new ReflectionProperty(RegisterSchema::class, 'register'))->getValue();
+        return $this->rawSchemas()[$slug];
+    }
 
-        return $register['components']['schemas'][$slug];
+    /**
+     * Every schema of the merged register, as imported.
+     *
+     * @return array<string,array<string,mixed>>
+     */
+    private function rawSchemas(): array
+    {
+        RegisterSchema::schema(slug: 'Account');
+
+        return (new ReflectionProperty(RegisterSchema::class, 'register'))->getValue()['components']['schemas'];
     }
 
     /**
@@ -151,5 +163,100 @@ class SchemaShapeScenariosTest extends TestCase
         $this->assertSame(expected: 'Account', actual: $properties['accountRef']['$ref']);
         $this->assertSame(expected: 'uuid', actual: $properties['accountRef']['format']);
         $this->assertSame(expected: 'string', actual: $properties['accountNumber']['type']);
+    }
+
+    /**
+     * Scenario: Product registers no longer present in shillinq.
+     *
+     * @return void
+     */
+    public function testTheMergedRegisterDeclaresNoProductSchemas(): void
+    {
+        $schemas = $this->rawSchemas();
+
+        $this->assertArrayHasKey(key: 'InventoryStock', array: $schemas, message: 'the merged register is the real one');
+        $this->assertArrayNotHasKey(key: 'Product', array: $schemas);
+        $this->assertArrayNotHasKey(key: 'ProductAttribute', array: $schemas);
+    }
+
+    /**
+     * Scenario: Uniqueness now keyed by productId.
+     *
+     * @return void
+     */
+    public function testInventoryStockIsUniquePerProductIdLocationAndAdministration(): void
+    {
+        $this->assertSame(
+            expected: [['productId', 'locationCode', 'administrationId']],
+            actual: $this->rawSchema(slug: 'InventoryStock')['x-openregister-unique']
+        );
+    }
+
+    /**
+     * Scenario: Three registers declared in register.json.
+     *
+     * @return void
+     */
+    public function testTheBaseRegisterFileDeclaresTheThreeXbrlSchemas(): void
+    {
+        $base = json_decode(
+            (string)file_get_contents(dirname(__DIR__, 3) . '/lib/Settings/shillinq_register.json'),
+            true,
+            flags: JSON_THROW_ON_ERROR
+        );
+
+        foreach (['XBRLTaxonomy', 'SBRDocumentType', 'XBRLMapping'] as $slug) {
+            $this->assertArrayHasKey(key: $slug, array: $base['components']['schemas'], message: "$slug is declared");
+        }
+    }
+
+    /**
+     * Scenario: The renamed schema points at its owner.
+     *
+     * @return void
+     */
+    public function testThePayrollEmployeeSchemaReplacesEmployeeAndPointsAtItsOwner(): void
+    {
+        $schemas = $this->rawSchemas();
+
+        $this->assertArrayHasKey(key: 'payrollEmployee', array: $schemas);
+        $this->assertArrayNotHasKey(key: 'Employee', array: $schemas);
+        $this->assertArrayHasKey(key: 'employee', array: $schemas['payrollEmployee']['properties']);
+    }
+
+    /**
+     * Scenarios: the OpdrachtgeversVerklaring and IB47Record registers enforce RBAC.
+     *
+     * @return array<string,array{string}>
+     */
+    public static function payrollRestrictedSchemas(): array
+    {
+        return [
+            'OpdrachtgeversVerklaring' => ['OpdrachtgeversVerklaring'],
+            'IB47Record'               => ['IB47Record'],
+        ];
+    }
+
+    /**
+     * Only the payroll officer, bookkeeper and auditor may read; only the payroll officer writes.
+     *
+     * @param string $slug The schema slug.
+     *
+     * @return void
+     *
+     * @dataProvider payrollRestrictedSchemas
+     */
+    public function testOnlyAuthorisedRolesReadTheDeclarations(string $slug): void
+    {
+        $authorization = RegisterSchema::schema(slug: $slug)['authorization'];
+
+        $this->assertEqualsCanonicalizing(
+            expected: ['shillinq_payroll_officer', 'shillinq_bookkeeper', 'shillinq_auditor'],
+            actual: $authorization['read']
+        );
+        $this->assertNotContains(needle: 'public', haystack: $authorization['read']);
+        foreach (['create', 'update', 'delete'] as $action) {
+            $this->assertSame(expected: ['shillinq_payroll_officer'], actual: $authorization[$action], message: "only the payroll officer may $action");
+        }
     }
 }
