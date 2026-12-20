@@ -313,9 +313,11 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 		$profile['lastRunStatus'] = 'ok';
 		$profile['lastRunError'] = null;
 		$profile['nextRunDate'] = self::nextRunDate(
-			frequency: (string)($profile['frequency'] ?? 'monthly'),
-			interval: (int)($profile['interval'] ?? 1),
-			invoiceDay: (int)($profile['invoiceDay'] ?? 1),
+			cadence: [
+				'frequency'  => (string)($profile['frequency'] ?? 'monthly'),
+				'interval'   => (int)($profile['interval'] ?? 1),
+				'invoiceDay' => (int)($profile['invoiceDay'] ?? 1),
+			],
 			startDate: (string)($profile['startDate'] ?? ''),
 			lastBillingPeriod: $period->billingPeriod,
 		);
@@ -694,9 +696,8 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * generated billing period, with month-end clamping and Feb-29 →
 	 * Feb-28 anniversary fallback (REQ-RIN-003). Civil dates only.
 	 *
-	 * @param string $frequency weekly|monthly|quarterly|semi-annually|annually.
-	 * @param int $interval Cadence multiplier.
-	 * @param int $invoiceDay Target day of period (1-31).
+	 * @param array{frequency:string,interval:int,invoiceDay:int} $cadence Frequency (weekly|monthly|quarterly|semi-annually|annually),
+	 *                                                                  cadence multiplier and target day of period (1-31).
 	 * @param string $startDate Profile start date (Y-m-d).
 	 * @param string $lastBillingPeriod Last generated period (Y-m) or ''.
 	 *
@@ -705,14 +706,13 @@ class RecurringInvoiceGenerator implements RecurringInvoiceGeneratorInterface {
 	 * @spec openspec/specs/recurring-invoicing/spec.md
 	 */
 	public static function nextRunDate(
-		string $frequency,
-		int $interval,
-		int $invoiceDay,
+		array $cadence,
 		string $startDate,
 		string $lastBillingPeriod,
 	): string {
-		$interval = max(1, $interval);
-		$invoiceDay = max(1, min(31, $invoiceDay));
+		$frequency = (string)$cadence['frequency'];
+		$interval = max(1, (int)$cadence['interval']);
+		$invoiceDay = max(1, min(31, (int)$cadence['invoiceDay']));
 
 		if ($lastBillingPeriod === '') {
 			return self::firstRunDate(frequency: $frequency, invoiceDay: $invoiceDay, startDate: $startDate);
