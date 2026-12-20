@@ -277,13 +277,21 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 		$costAccount = trim((string)($run['interestCostAccountNumber'] ?? ''));
 		$lines = [];
 		foreach ($perTaskField as $code => $cents) {
-			$lines[] = self::line(account: $costAccount, side: 'debit', cents: $cents, description: sprintf('Rente %d taakveld %s', $year, $code));
+			$lines[] = self::line(
+				account: $costAccount,
+				side: 'debit',
+				entry: ['cents' => $cents, 'description' => sprintf('Rente %d taakveld %s', $year, $code)]
+			);
 		}
 
 		$treasury = array_sum($perTaskField);
 		if ($treasury > 0) {
 			$treasuryAccount = trim((string)($run['treasuryAccountNumber'] ?? ''));
-			$lines[] = self::line(account: $treasuryAccount, side: 'credit', cents: $treasury, description: sprintf('Rente %d taakveld 0.5 Treasury', $year));
+			$lines[] = self::line(
+				account: $treasuryAccount,
+				side: 'credit',
+				entry: ['cents' => $treasury, 'description' => sprintf('Rente %d taakveld 0.5 Treasury', $year)]
+			);
 		}
 
 		return $lines;
@@ -417,8 +425,8 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 			}
 
 			$text = sprintf('Rente %d toegevoegd aan %s', $year, (string)($line['name'] ?? ''));
-			$lines[] = self::line(account: $resultAccount, side: 'debit', cents: $cents, description: $text);
-			$lines[] = self::line(account: $reserveAccount, side: 'credit', cents: $cents, description: $text);
+			$lines[] = self::line(account: $resultAccount, side: 'debit', entry: ['cents' => $cents, 'description' => $text]);
+			$lines[] = self::line(account: $reserveAccount, side: 'credit', entry: ['cents' => $cents, 'description' => $text]);
 		}
 
 		return $lines;
@@ -428,15 +436,14 @@ class InterestAllocationService implements InterestAllocationServiceInterface {
 	/**
 	 * A journal line.
 	 *
-	 * @param string $account     The account number.
-	 * @param string $side        Debit or credit.
-	 * @param int    $cents       The amount in cents.
-	 * @param string $description The line text.
+	 * @param string                                 $account The account number.
+	 * @param string                                 $side    Debit or credit.
+	 * @param array{cents:int,description:string}    $entry   The amount in cents and the line text.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function line(string $account, string $side, int $cents, string $description): array {
-		return ['accountNumber' => $account, 'side' => $side, 'amount' => ($cents / 100), 'description' => $description];
+	private static function line(string $account, string $side, array $entry): array {
+		return ['accountNumber' => $account, 'side' => $side, 'amount' => ($entry['cents'] / 100), 'description' => $entry['description']];
 
 	}//end line()
 
