@@ -162,12 +162,14 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		}
 
 		$plan = $this->planner->plan(
-			fromMonth: substr($figures['acquired'], 0, 7),
-			bookCents: $figures['costCents'],
-			residualCents: $figures['residualCents'],
-			months: $figures['months'],
-			method: $figures['method'],
-			rate: $figures['rate']
+			run: new DepreciationPlanRun(
+				fromMonth: substr($figures['acquired'], 0, 7),
+				bookCents: $figures['costCents'],
+				residualCents: $figures['residualCents'],
+				months: $figures['months'],
+				method: $figures['method'],
+				rate: $figures['rate']
+			)
 		);
 		$this->writePlan(
 			terms: new ScheduleTerms(figures: $figures, method: $figures['method'], months: $figures['months'], reason: '', accumulatedCents: 0),
@@ -283,12 +285,14 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 
 		$book = ($figures['costCents'] - $terms->accumulatedCents);
 		$plan = $this->planner->plan(
-			fromMonth: $fromMonth,
-			bookCents: $book,
-			residualCents: $figures['residualCents'],
-			months: $left,
-			method: $terms->method,
-			rate: $figures['rate']
+			run: new DepreciationPlanRun(
+				fromMonth: $fromMonth,
+				bookCents: $book,
+				residualCents: $figures['residualCents'],
+				months: $left,
+				method: $terms->method,
+				rate: $figures['rate']
+			)
 		);
 		$this->writePlan(terms: $terms, plan: $plan);
 

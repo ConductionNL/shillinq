@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Tests\Unit\Asset;
 use DomainException;
 use OCA\Shillinq\Service\Asset\AssetRecords;
 use OCA\Shillinq\Service\Asset\DepreciationPlanner;
+use OCA\Shillinq\Service\Asset\DepreciationPlanRun;
 use OCA\Shillinq\Service\Asset\DepreciationScheduleService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -211,7 +212,7 @@ class DepreciationScheduleEdgesTest extends TestCase {
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('soon is not a month.');
 
-		(new DepreciationPlanner())->plan('soon', 1000, 0, 3, 'linear');
+		(new DepreciationPlanner())->plan(new DepreciationPlanRun('soon', 1000, 0, 3, 'linear'));
 
 	}//end testThePlannerRefusesAFirstMonthThatIsNotAMonth()
 }//end class
