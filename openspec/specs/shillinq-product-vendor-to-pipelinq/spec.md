@@ -54,6 +54,7 @@ multi-tenant scope are UNCHANGED.
   `[productId, locationCode, administrationId]` unique constraint
 
 #### Scenario: Reservation guard still enforced after rewire
+@e2e exclude covered by tests/Unit/Lifecycle/StockReservationGuardInventoryStockTest.php::testRewiredRowReferencingAPipelinqProductIsStillRefused (phpunit)
 
 - **GIVEN** an `InventoryStock` row with `quantityOnHand = 10`
 - **WHEN** an update sets `quantityReserved = 12`
