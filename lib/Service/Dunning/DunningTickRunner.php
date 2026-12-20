@@ -237,7 +237,7 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	private function previewRows(string $key, string $state, DateTimeImmutable $now): array {
 		$rows = [];
 		foreach ($this->page(schema: 'ARInvoice', filters: ['administrationId' => $key, 'lifecycleState' => $state]) as $invoice) {
-			$row = $this->previewRow(key: $key, state: $state, invoice: $invoice, now: $now);
+			$row = $this->previewRow(invoice: $invoice, context: ['key' => $key, 'state' => $state, 'now' => $now]);
 			if ($row !== null) {
 				$rows[] = $row;
 			}
@@ -249,16 +249,18 @@ class DunningTickRunner implements DunningTickRunnerInterface {
 	/**
 	 * The preview row of one invoice, or null when the next run would not chase it.
 	 *
-	 * @param string              $key     An administrationId value.
-	 * @param string              $state   `issued` or `overdue`.
 	 * @param array<string,mixed> $invoice The ARInvoice.
-	 * @param DateTimeImmutable   $now     The moment to judge by.
+	 * @param array<string,mixed> $context Keys: key (an administrationId value), state (`issued` or `overdue`), now
+	 *                                     (the DateTimeImmutable to judge by).
 	 *
 	 * @return array<string,mixed>|null
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-receivables-automatic-dunning/tasks.md#task-4.1
 	 */
-	private function previewRow(string $key, string $state, array $invoice, DateTimeImmutable $now): array|null {
+	private function previewRow(array $invoice, array $context): array|null {
+		$key   = (string)$context['key'];
+		$state = (string)$context['state'];
+		$now   = $context['now'];
 		$today = $now->format('Y-m-d');
 		$dueDate = substr((string)($invoice['dueDate'] ?? ''), 0, 10);
 		if ($state === 'issued' && ($dueDate === '' || $dueDate >= $today)) {
