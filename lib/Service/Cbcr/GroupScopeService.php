@@ -186,8 +186,9 @@ class GroupScopeService {
 		$yearEnd    = $this->yearEnd(group: $group, fiscalYear: $fiscalYear);
 		$outcome    = $this->outcome(revenue: $revenue, fiscalYear: $fiscalYear);
 
-		$girMonths   = $this->firstYearMonths(outcome: $outcome, fiscalYear: $fiscalYear, usual: 15, first: 18);
-		$topUpMonths = $this->firstYearMonths(outcome: $outcome, fiscalYear: $fiscalYear, usual: 17, first: 20);
+		$firstYear   = ($outcome['firstPillar2Year'] === $fiscalYear);
+		$girMonths   = $this->firstYearMonths(firstYear: $firstYear, months: ['usual' => 15, 'first' => 18]);
+		$topUpMonths = $this->firstYearMonths(firstYear: $firstYear, months: ['usual' => 17, 'first' => 20]);
 
 		return [
 			'ultimateParentEntity' => $context['upeId'],
@@ -306,19 +307,17 @@ class GroupScopeService {
 	/**
 	 * The months to a minimum tax deadline: longer in the first year.
 	 *
-	 * @param array{firstPillar2Year:?int} $outcome    The outcome.
-	 * @param int                          $fiscalYear The year.
-	 * @param int                          $usual      The usual months.
-	 * @param int                          $first      The months in the first year.
+	 * @param bool                         $firstYear Whether the fiscal year is the group's first Pillar Two year.
+	 * @param array{usual:int, first:int}  $months    The usual months and the months in the first year.
 	 *
 	 * @return int
 	 */
-	private function firstYearMonths(array $outcome, int $fiscalYear, int $usual, int $first): int {
-		if ($outcome['firstPillar2Year'] === $fiscalYear) {
-			return $first;
+	private function firstYearMonths(bool $firstYear, array $months): int {
+		if ($firstYear === true) {
+			return $months['first'];
 		}
 
-		return $usual;
+		return $months['usual'];
 	}//end firstYearMonths()
 
 	/**
