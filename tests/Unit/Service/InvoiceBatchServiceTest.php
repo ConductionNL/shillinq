@@ -430,7 +430,13 @@ class InvoiceBatchServiceTest extends TestCase {
 
 	public function testALineNeedsNumbersAndARateWithinRange(): void {
 		$messages = [];
-		foreach ([['description' => 'X', 'unitPrice' => 'ten', 'vatRate' => 21], ['description' => 'X', 'unitPrice' => 10, 'vatRate' => 101]] as $line) {
+		$lines = [
+			['description' => 'X', 'unitPrice' => 'ten', 'vatRate' => 21],
+			['description' => 'X', 'unitPrice' => 10, 'vatRate' => 101],
+			['description' => 'X', 'quantity' => 'two', 'unitPrice' => 10, 'vatRate' => 21],
+			['description' => 'X', 'quantity' => 0, 'unitPrice' => 10, 'vatRate' => 21],
+		];
+		foreach ($lines as $line) {
 			try {
 				InvoiceBatchService::normaliseCharge(charge: ['invoiceDate' => '2026-10-01', 'lines' => [$line]]);
 				$messages[] = 'accepted';
@@ -439,7 +445,15 @@ class InvoiceBatchServiceTest extends TestCase {
 			}
 		}
 
-		$this->assertSame(['Every line needs a number for quantity, price and VAT rate.', 'A VAT rate lies between 0 and 100 percent.'], $messages);
+		$this->assertSame(
+			[
+				'Every line needs a number for quantity, price and VAT rate.',
+				'A VAT rate lies between 0 and 100 percent.',
+				'Every line needs a number for quantity, price and VAT rate.',
+				'Add at least one line with a description and a price.',
+			],
+			$messages
+		);
 	}//end testALineNeedsNumbersAndARateWithinRange()
 
 	public function testAMalformedBatchReferenceOrNoCustomerIsRefusedBeforeAnythingIsWritten(): void {

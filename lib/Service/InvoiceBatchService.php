@@ -429,9 +429,11 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		if ($customer === null) {
 			return self::outcome(
 				customerId: $customerId,
-				invoiceId: '',
-				status: self::OUTCOME_SKIPPED,
-				reason: $this->l10n->t('The customer was not found in this administration.')
+				result: [
+					'invoiceId' => '',
+					'status' => self::OUTCOME_SKIPPED,
+					'reason' => $this->l10n->t('The customer was not found in this administration.'),
+				]
 			);
 		}
 
@@ -440,7 +442,10 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		try {
 			$existing = $this->invoiceByNumber(administrationId: $administrationId, number: $number);
 			if ($existing !== null) {
-				return self::outcome(customerId: $customerId, invoiceId: $existing, status: self::OUTCOME_EXISTING, reason: '');
+				return self::outcome(
+					customerId: $customerId,
+					result: ['invoiceId' => $existing, 'status' => self::OUTCOME_EXISTING, 'reason' => '']
+				);
 			}
 
 			$invoiceId = $this->writeInvoice(batch: $batch, customer: $customer, number: $number);
@@ -448,13 +453,14 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 			$this->logger->warning('InvoiceBatchService: invoice not written', ['customerId' => $customerId, 'exception' => $e->getMessage()]);
 			return self::outcome(
 				customerId: $customerId,
-				invoiceId: '',
-				status: self::OUTCOME_FAILED,
-				reason: $this->l10n->t('The invoice could not be written.')
+				result: ['invoiceId' => '', 'status' => self::OUTCOME_FAILED, 'reason' => $this->l10n->t('The invoice could not be written.')]
 			);
 		}//end try
 
-		return self::outcome(customerId: $customerId, invoiceId: $invoiceId, status: self::OUTCOME_CREATED, reason: '');
+		return self::outcome(
+			customerId: $customerId,
+			result: ['invoiceId' => $invoiceId, 'status' => self::OUTCOME_CREATED, 'reason' => '']
+		);
 	}//end createOne()
 
 	/**
@@ -612,7 +618,7 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 		$quantity = $line['quantity'] ?? 1;
 		$price = $line['unitPrice'] ?? null;
 		$rate = $line['vatRate'] ?? 21;
-		self::assertLine(description: $description, quantity: $quantity, price: $price, rate: $rate);
+		self::assertLine(description: $description, figures: ['quantity' => $quantity, 'price' => $price, 'rate' => $rate]);
 
 		$category = 'Z';
 		if ((float)$rate > 0) {
@@ -635,10 +641,9 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 * Refuse a line without numbers, without a description or positive price
 	 * and quantity, or with a VAT rate outside 0-100.
 	 *
-	 * @param string $description The description.
-	 * @param mixed  $quantity    The quantity as given.
-	 * @param mixed  $price       The unit price as given.
-	 * @param mixed  $rate        The VAT rate as given.
+	 * @param string               $description The description.
+	 * @param array<string, mixed> $figures     The quantity ('quantity'), the unit price ('price') and the VAT
+	 *                                          rate ('rate'), each as given.
 	 *
 	 * @return void
 	 *
@@ -646,7 +651,10 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	 *
 	 * @spec openspec/changes/sales-invoice-sending/tasks.md#task-3.3
 	 */
-	private static function assertLine(string $description, mixed $quantity, mixed $price, mixed $rate): void {
+	private static function assertLine(string $description, array $figures): void {
+		$quantity = $figures['quantity'];
+		$price    = $figures['price'];
+		$rate     = $figures['rate'];
 		if (is_numeric($quantity) === false || is_numeric($price) === false || is_numeric($rate) === false) {
 			throw new InvalidArgumentException('Every line needs a number for quantity, price and VAT rate.');
 		}
@@ -681,15 +689,19 @@ class InvoiceBatchService implements InvoiceBatchServiceInterface {
 	/**
 	 * One outcome row.
 	 *
-	 * @param string $customerId The customer.
-	 * @param string $invoiceId  The invoice, or ''.
-	 * @param string $status     created, existing, skipped or failed.
-	 * @param string $reason     Why, when nothing was written.
+	 * @param string                $customerId The customer.
+	 * @param array<string, string> $result     The invoice, or '' ('invoiceId'), created, existing, skipped or
+	 *                                          failed ('status') and why, when nothing was written ('reason').
 	 *
 	 * @return array{customerId: string, invoiceId: string, status: string, reason: string}
 	 */
-	private static function outcome(string $customerId, string $invoiceId, string $status, string $reason): array {
-		return ['customerId' => $customerId, 'invoiceId' => $invoiceId, 'status' => $status, 'reason' => $reason];
+	private static function outcome(string $customerId, array $result): array {
+		return [
+			'customerId' => $customerId,
+			'invoiceId' => (string)$result['invoiceId'],
+			'status' => (string)$result['status'],
+			'reason' => (string)$result['reason'],
+		];
 	}//end outcome()
 
 	/**
