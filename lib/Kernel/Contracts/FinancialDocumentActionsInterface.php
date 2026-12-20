@@ -52,9 +52,7 @@ interface FinancialDocumentActionsInterface {
 	 * Payload: amount, description, debtor (`customerMasterId`, or `name` and
 	 * `email`), and optionally currency, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The invoice.
 	 * @param string $appId The calling app when acting for another app, or empty for the signed-in user.
 	 *
@@ -64,7 +62,7 @@ interface FinancialDocumentActionsInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-003)
 	 */
-	public function issueInvoice(string $register, string $schema, string $objectId, array $payload, string $appId=''): array;
+	public function issueInvoice(array $host, array $payload, string $appId = ''): array;
 
 	/**
 	 * Ask for payment of an outstanding invoice through shillinq.

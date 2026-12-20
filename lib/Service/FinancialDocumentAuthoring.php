@@ -85,9 +85,7 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * Payload: description, amount, debtor (`customerMasterId`, or `name` and
 	 * `email`), and optionally currency, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The quote.
 	 * @param string $appId The app acting with nobody signed in (`createAsApp`), or '' for the signed-in caller.
 	 *
@@ -98,8 +96,8 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-009)
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-005)
 	 */
-	public function createQuote(string $register, string $schema, string $objectId, array $payload, string $appId = ''): array {
-		return $this->createQuoteOn(host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId], payload: $payload, appId: $appId);
+	public function createQuote(array $host, array $payload, string $appId = ''): array {
+		return $this->createQuoteOn(host: $host, payload: $payload, appId: $appId);
 	}//end createQuote()
 
 	/**
@@ -198,9 +196,7 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * Payload: amount, payeeName, iban, and optionally description, dueOn,
 	 * category, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The payout.
 	 * @param string $appId The app acting with nobody signed in (`createAsApp`), or '' for the signed-in caller.
 	 *
@@ -211,8 +207,8 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-009)
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-005)
 	 */
-	public function raisePayout(string $register, string $schema, string $objectId, array $payload, string $appId = ''): array {
-		return $this->raisePayoutOn(host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId], payload: $payload, appId: $appId);
+	public function raisePayout(array $host, array $payload, string $appId = ''): array {
+		return $this->raisePayoutOn(host: $host, payload: $payload, appId: $appId);
 	}//end raisePayout()
 
 	/**
