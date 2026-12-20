@@ -116,9 +116,9 @@ class VATReturnService implements VATReturnServiceInterface {
 	 * Create a new VAT return for a period + regime and derive its lines (REQ-VAT-001).
 	 *
 	 * @param string $administrationId Server-resolved administration scope.
-	 * @param string $period One of quarter | month | year.
-	 * @param int $periodYear Fiscal year (e.g. 2026).
-	 * @param int $periodNumber Period within year (Q: 1-4, M: 1-12, Y: 1).
+	 * @param array{period: string, periodYear: int, periodNumber: int} $span The filing period: period is one of
+	 *                                quarter | month | year, periodYear the fiscal year (e.g. 2026) and
+	 *                                periodNumber the period within the year (Q: 1-4, M: 1-12, Y: 1).
 	 * @param string $regime One of standard | kor | reverse-charge.
 	 *
 	 * @return array<string,mixed> The created VATReturn record (incl. id).
@@ -134,11 +134,12 @@ class VATReturnService implements VATReturnServiceInterface {
 	 */
 	public function createReturn(
 		string $administrationId,
-		string $period,
-		int $periodYear,
-		int $periodNumber,
+		array $span,
 		string $regime,
 	): array {
+		$period = $span['period'];
+		$periodYear = $span['periodYear'];
+		$periodNumber = $span['periodNumber'];
 		// The BTW return is a Dutch filing: refuse an administration kept under other rules (REQ-LFL-004).
 		$this->jurisdiction()->assertIs(administrationId: $administrationId, output: 'Dutch VAT return');
 
@@ -150,7 +151,7 @@ class VATReturnService implements VATReturnServiceInterface {
 			throw new VatFiscalUnityMemberException(unityName: VatFiscalUnityResolver::nameOf(unity: $unity['unity']));
 		}
 
-		$returnNumber = $this->buildReturnNumber(periodYear: $periodYear, periodNumber: $periodNumber, period: $period, regime: $regime);
+		$returnNumber = $this->buildReturnNumber(span: ['year' => $periodYear, 'number' => $periodNumber, 'period' => $period], regime: $regime);
 		$vatReturn = [
 			'returnNumber' => $returnNumber,
 			'period' => $period,
@@ -185,8 +186,7 @@ class VATReturnService implements VATReturnServiceInterface {
 		$this->deriveVATLines(
 			returnId: $returnId,
 			administrationId: $administrationId,
-			startDate: $startDate,
-			endDate: $endDate,
+			period: ['startDate' => $startDate, 'endDate' => $endDate],
 			regime: $regime
 		);
 
@@ -206,8 +206,7 @@ class VATReturnService implements VATReturnServiceInterface {
 	 *
 	 * @param string $returnId The VATReturn id.
 	 * @param string $administrationId Administration scope.
-	 * @param string $startDate Period start (inclusive, ISO-8601).
-	 * @param string $endDate Period end (inclusive, ISO-8601).
+	 * @param array{startDate: string, endDate: string} $period Period start and end (both inclusive, ISO-8601).
 	 * @param string $regime Regime variant.
 	 *
 	 * @return array{lineCount:int,totalVATCollected:float,totalVATPaid:float,vatBalance:float,totalTaxableAmount:float}
@@ -218,10 +217,11 @@ class VATReturnService implements VATReturnServiceInterface {
 	public function deriveVATLines(
 		string $returnId,
 		string $administrationId,
-		string $startDate,
-		string $endDate,
+		array $period,
 		string $regime = 'standard',
 	): array {
+		$startDate = (string)$period['startDate'];
+		$endDate   = (string)$period['endDate'];
 		if ($regime === 'kor') {
 			return $this->writeKorTotals(returnId: $returnId);
 		}
@@ -723,8 +723,10 @@ class VATReturnService implements VATReturnServiceInterface {
 		$this->deriveVATLines(
 			returnId: $returnId,
 			administrationId: (string)($vatReturn['administrationId'] ?? ''),
-			startDate: (string)($vatReturn['startDate'] ?? ''),
-			endDate: (string)($vatReturn['endDate'] ?? ''),
+			period: [
+				'startDate' => (string)($vatReturn['startDate'] ?? ''),
+				'endDate'   => (string)($vatReturn['endDate'] ?? ''),
+			],
 			regime: (string)($vatReturn['regime'] ?? 'standard')
 		);
 
@@ -780,14 +782,15 @@ class VATReturnService implements VATReturnServiceInterface {
 	/**
 	 * Build a returnNumber identifier.
 	 *
-	 * @param int $periodYear Fiscal year.
-	 * @param int $periodNumber Period within year.
-	 * @param string $period quarter | month | year.
-	 * @param string $regime standard | kor | reverse-charge.
+	 * @param array<string, mixed> $span   Keys: year (fiscal year), number (period within year), period (quarter | month | year).
+	 * @param string               $regime standard | kor | reverse-charge.
 	 *
 	 * @return string A NL-style identifier (e.g. NL-2026-Q1, NL-2026-M03-KOR).
 	 */
-	private function buildReturnNumber(int $periodYear, int $periodNumber, string $period, string $regime): string {
+	private function buildReturnNumber(array $span, string $regime): string {
+		$periodYear   = (int)$span['year'];
+		$periodNumber = (int)$span['number'];
+		$period       = (string)$span['period'];
 		$tag = match ($period) {
 			'month' => sprintf('M%02d', $periodNumber),
 			'year' => 'Y',

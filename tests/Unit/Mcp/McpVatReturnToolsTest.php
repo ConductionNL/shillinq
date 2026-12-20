@@ -252,7 +252,7 @@ class McpVatReturnToolsTest extends TestCase {
 	public function testCreateRunsTheService(): void {
 		[, $tools] = $this->surfaces(signedIn: true, canAccess: true, found: null);
 		$this->service->expects($this->once())->method('createReturn')
-			->with('adm-1', 'quarter', 2024, 3, 'kor')
+			->with('adm-1', ['period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 3], 'kor')
 			->willReturn(['id' => 'ret-new']);
 
 		$result = $tools->create(['administrationId' => 'adm-1', 'period' => 'quarter', 'periodYear' => 2024, 'periodNumber' => 3, 'regime' => 'kor']);

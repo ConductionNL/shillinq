@@ -147,8 +147,7 @@ class InventoryValuationReportService implements InventoryValuationReportService
 	 * Inventory turnover ratio + days-on-hand for a (sku, warehouse) over a window.
 	 *
 	 * @param string $administrationId Tenant scope.
-	 * @param string $from Window start (ISO, inclusive).
-	 * @param string $to Window end (ISO, inclusive).
+	 * @param array{from: string, to: string} $range The window start and end (ISO, both inclusive).
 	 * @param string $sku Product SKU.
 	 * @param string $warehouse Warehouse location id.
 	 *
@@ -156,7 +155,9 @@ class InventoryValuationReportService implements InventoryValuationReportService
 	 *
 	 * @spec openspec/specs/inventory-accounting-correctness/spec.md
 	 */
-	public function turnover(string $administrationId, string $from, string $to, string $sku, string $warehouse): array {
+	public function turnover(string $administrationId, array $range, string $sku, string $warehouse): array {
+		$from = $range['from'];
+		$to   = $range['to'];
 		$window = new StockWindow();
 		$window->location = new StockLocation();
 		$window->location->administrationId = $administrationId;

@@ -124,7 +124,7 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 
 		$frequency = (string)($input['frequency'] ?? 'monthly');
 		$firstDueDate = (string)($input['firstDueDate'] ?? '');
-		$rows = $this->scheduleRows(total: $total, input: $input, count: $count, amount: $amount);
+		$rows = $this->scheduleRows(input: $input, sizing: ['total' => $total, 'count' => $count, 'amount' => $amount]);
 
 		$customer = $this->customer(customerId: $customerId);
 		$planNumber = $this->nextPlanNumber(administrationId: $administrationId);
@@ -158,7 +158,10 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		];
 		$plan = $this->save(schema: 'PaymentPlan', object: $plan);
 
-		$instalments = $this->saveInstalments(rows: $rows, plan: $plan, planNumber: $planNumber, administrationId: $administrationId);
+		$instalments = $this->saveInstalments(
+			rows: $rows,
+			owner: ['planId' => (string)$plan['id'], 'planNumber' => $planNumber, 'administrationId' => $administrationId]
+		);
 
 		$this->logger->info('PaymentPlanService: plan drawn up', ['planNumber' => $planNumber, 'actor' => $actor]);
 		return ['plan' => $plan, 'instalments' => $instalments];
@@ -210,10 +213,9 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 	/**
 	 * Build the instalment schedule rows for the plan.
 	 *
-	 * @param float               $total  The plan total.
-	 * @param array<string,mixed> $input  The plan input (frequency, firstDueDate).
-	 * @param int|null            $count  Instalment count, if asked for.
-	 * @param float|null          $amount Instalment amount, if asked for.
+	 * @param array<string,mixed>                                  $input  The plan input (frequency, firstDueDate).
+	 * @param array{total:float,count:int|null,amount:float|null} $sizing The plan total ('total') and the instalment
+	 *                                                                    count ('count') or amount ('amount') asked for.
 	 *
 	 * @return array<int,array<string,mixed>>
 	 *
@@ -221,11 +223,17 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
-	private function scheduleRows(float $total, array $input, int|null $count, float|null $amount): array {
+	private function scheduleRows(array $input, array $sizing): array {
+		$total = (float)$sizing['total'];
+		$count = $sizing['count'];
+		$amount = $sizing['amount'];
 		$frequency = (string)($input['frequency'] ?? 'monthly');
 		$firstDueDate = (string)($input['firstDueDate'] ?? '');
 		try {
-			$rows = $this->schedule->build(total: $total, frequency: $frequency, firstDueDate: $firstDueDate, count: $count, amount: $amount);
+			$rows = $this->schedule->build(
+				total: $total,
+				terms: ['frequency' => $frequency, 'firstDueDate' => $firstDueDate, 'count' => $count, 'amount' => $amount]
+			);
 		} catch (InvalidArgumentException $e) {
 			throw new PaymentPlanRefusedException(template: $e->getMessage());
 		}
@@ -236,26 +244,26 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 	/**
 	 * Save one pending instalment per schedule row.
 	 *
-	 * @param array<int,array<string,mixed>> $rows             Schedule rows.
-	 * @param array<string,mixed>            $plan             The saved plan.
-	 * @param string                         $planNumber       The plan number.
-	 * @param string                         $administrationId Administration scope.
+	 * @param array<int,array<string,mixed>>                                 $rows  Schedule rows.
+	 * @param array{planId:string,planNumber:string,administrationId:string} $owner The saved plan's id ('planId'),
+	 *                                                                              its number ('planNumber') and
+	 *                                                                              the administration scope.
 	 *
 	 * @return array<int,array<string,mixed>> The saved instalments.
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
-	private function saveInstalments(array $rows, array $plan, string $planNumber, string $administrationId): array {
+	private function saveInstalments(array $rows, array $owner): array {
 		$instalments = [];
 		foreach ($rows as $row) {
 			$instalments[] = $this->save(
 				schema: 'PaymentPlanInstalment',
 				object: $row + [
-					'planId' => (string)$plan['id'],
-					'planNumber' => $planNumber,
+					'planId' => $owner['planId'],
+					'planNumber' => $owner['planNumber'],
 					'paidAmount' => 0,
 					'allocations' => [],
-					'administrationId' => $administrationId,
+					'administrationId' => $owner['administrationId'],
 					'state' => 'pending',
 				]
 			);
@@ -296,11 +304,7 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 			$pause = $this->dunning->pause(
 				administrationId: (string)$plan['administrationId'],
 				invoiceId: $invoiceId,
-				reason: self::PAUSE_REASON,
-				details: $details,
-				pausedBy: $actor,
-				evidenceRefs: null,
-				hardDeadline: $deadline
+				dispute: ['reason' => self::PAUSE_REASON, 'details' => $details, 'pausedBy' => $actor, 'hardDeadline' => $deadline]
 			);
 			$pauseIds[] = (string)($pause['id'] ?? '');
 			$this->scoped(schema: 'ARInvoice')->patchObject(new ObjectPatch(objectId: $invoiceId, data: ['paymentPlanId' => $planId]));
@@ -454,29 +458,29 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 	 * @return array<string,mixed>|null The first missed instalment, or null when none is missed.
 	 */
 	private function scanInstalments(array $plan, array &$counts): array|null {
-		$today = $this->today();
-		$grace = (int)($plan['graceDays'] ?? 14);
+		$pass = ['today' => $this->today(), 'grace' => (int)($plan['graceDays'] ?? 14), 'counts' => $counts];
 		$missed = null;
 		foreach ($this->allocator->instalments(planId: (string)$plan['id']) as $instalment) {
-			if ($this->monitorInstalment(instalment: $instalment, today: $today, grace: $grace, counts: $counts) === true) {
+			if ($this->monitorInstalment(instalment: $instalment, pass: $pass) === true) {
 				$missed = ($missed ?? $instalment);
 			}
 		}
 
+		$counts = $pass['counts'];
 		return $missed;
 	}//end scanInstalments()
 
 	/**
 	 * One instalment's daily pass.
 	 *
-	 * @param array<string,mixed>                                  $instalment The instalment.
-	 * @param string                                               $today      Today, Y-m-d.
-	 * @param int                                                  $grace      Grace days after the due date.
-	 * @param array{due:int,missed:int,broken:int,completed:int} $counts     Tally, updated.
+	 * @param array<string,mixed> $instalment The instalment.
+	 * @param array<string,mixed> $pass       Today, Y-m-d ('today'), the grace days after the due date ('grace')
+	 *                                        and the tally, updated ('counts': due, missed, broken, completed).
 	 *
 	 * @return bool True when the instalment is missed.
 	 */
-	private function monitorInstalment(array $instalment, string $today, int $grace, array &$counts): bool {
+	private function monitorInstalment(array $instalment, array &$pass): bool {
+		$today = (string)$pass['today'];
 		$state = (string)($instalment['state'] ?? 'pending');
 		$dueDate = (string)($instalment['dueDate'] ?? '');
 		if ($state === 'paid' || $dueDate === '' || $dueDate > $today) {
@@ -487,32 +491,31 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 			return true;
 		}
 
-		return $this->advanceInstalment(instalment: $instalment, today: $today, grace: $grace, counts: $counts);
+		return $this->advanceInstalment(instalment: $instalment, pass: $pass);
 	}//end monitorInstalment()
 
 	/**
 	 * Mark an open, past-due instalment missed after its grace, or due within it.
 	 *
-	 * @param array<string,mixed>                                  $instalment The instalment.
-	 * @param string                                               $today      Today, Y-m-d.
-	 * @param int                                                  $grace      Grace days after the due date.
-	 * @param array{due:int,missed:int,broken:int,completed:int} $counts     Tally, updated.
+	 * @param array<string,mixed> $instalment The instalment.
+	 * @param array<string,mixed> $pass       Today, Y-m-d ('today'), the grace days after the due date ('grace')
+	 *                                        and the tally, updated ('counts': due, missed, broken, completed).
 	 *
 	 * @return bool True when the instalment is now missed.
 	 */
-	private function advanceInstalment(array $instalment, string $today, int $grace, array &$counts): bool {
+	private function advanceInstalment(array $instalment, array &$pass): bool {
 		$state = (string)($instalment['state'] ?? 'pending');
 		$dueDate = (string)($instalment['dueDate'] ?? '');
-		$lastDay = (new DateTimeImmutable($dueDate))->modify('+' . $grace . ' days')->format('Y-m-d');
-		if ($lastDay < $today) {
+		$lastDay = (new DateTimeImmutable($dueDate))->modify('+' . (int)$pass['grace'] . ' days')->format('Y-m-d');
+		if ($lastDay < (string)$pass['today']) {
 			$this->transitions->run(objectId: (string)$instalment['id'], action: 'miss');
-			$counts['missed']++;
+			$pass['counts']['missed']++;
 			return true;
 		}
 
 		if ($state === 'pending') {
 			$this->transitions->run(objectId: (string)$instalment['id'], action: 'fall-due');
-			$counts['due']++;
+			$pass['counts']['due']++;
 		}
 
 		return false;

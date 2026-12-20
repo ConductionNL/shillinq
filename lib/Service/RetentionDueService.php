@@ -107,7 +107,12 @@ class RetentionDueService implements RetentionDueServiceInterface {
 			$rows = $this->records->rows(schema: $schema, administrationId: $administrationId);
 			$due  = array_merge(
 				$due,
-				self::due(records: $rows, schema: $schema, dateField: $binding['dateField'], rule: $rule, heldIds: $held, today: $today)
+				self::due(
+					records: $rows,
+					source: ['schema' => $schema, 'dateField' => $binding['dateField']],
+					rule: $rule,
+					scope: ['heldIds' => $held, 'today' => $today]
+				)
 			);
 		}
 
@@ -126,18 +131,24 @@ class RetentionDueService implements RetentionDueServiceInterface {
 	 * number of years, is never listed: an end date that cannot be computed
 	 * is not an end date that has passed.
 	 *
-	 * @param array<int, array<string, mixed>> $records   The records.
-	 * @param string                           $schema    Their schema.
-	 * @param string                           $dateField The field holding the reference date.
-	 * @param array<string, mixed>             $rule      The retention rule.
-	 * @param array<int, string>               $heldIds   Ids of records under a legal hold.
-	 * @param DateTimeImmutable                $today     The day the list is drawn up.
+	 * @param array<int, array<string, mixed>>                            $records The records.
+	 * @param array{schema: string, dateField: string}                    $source  Their schema and the field
+	 *                                                                             holding the reference date.
+	 * @param array<string, mixed>                                        $rule    The retention rule.
+	 * @param array{heldIds: array<int, string>, today: DateTimeImmutable} $scope   Ids of records under a legal
+	 *                                                                             hold and the day the list is
+	 *                                                                             drawn up.
 	 *
 	 * @return array<int, array{register: string, recordId: string, ruleCode: string, endDate: string, disposition: string}>
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-ledger-retention-due-records/specs/bookkeeping-archiefwet-retention/spec.md#requirement-a-list-shows-the-records-whose-retention-period-has-ended-req-ret-015
 	 */
-	public static function due(array $records, string $schema, string $dateField, array $rule, array $heldIds, DateTimeImmutable $today): array {
+	public static function due(array $records, array $source, array $rule, array $scope): array {
+		$schema    = $source['schema'];
+		$dateField = $source['dateField'];
+		$heldIds   = $scope['heldIds'];
+		$today     = $scope['today'];
+
 		$years       = self::years(rule: $rule);
 		$disposition = (string) ($rule['disposition'] ?? '');
 		if (self::isNeverDue(years: $years, disposition: $disposition) === true) {

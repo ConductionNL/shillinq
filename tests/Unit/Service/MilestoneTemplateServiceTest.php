@@ -93,6 +93,27 @@ class MilestoneTemplateServiceTest extends TestCase {
 	}//end testGeneratePhasedPlan()
 
 	/**
+	 * Every milestone sits at its fraction of the term, counted from the term start.
+	 *
+	 * @return void
+	 */
+	public function testMilestonesAreDatedAtTheirFractionOfTheTerm(): void {
+		$plan = $this->service->generatePlan('delivery-in-phases', '2026-02-01', '2027-01-31');
+		$rows = $this->service->getTemplate('delivery-in-phases')['milestones'];
+		$start = strtotime('2026-02-01 00:00:00 UTC');
+		$term = (strtotime('2027-01-31 00:00:00 UTC') - $start);
+
+		foreach ($rows as $i => $row) {
+			$fraction = max(0.0, min(1.0, (float)$row['fractionOfTerm']));
+			$this->assertSame(gmdate('Y-m-d', ($start + (int)round($term * $fraction))), $plan[$i]['date']);
+		}
+
+		$this->assertNotSame($plan[0]['date'], $plan[3]['date']);
+		$this->assertSame('2027-01-31', $plan[3]['date']);
+
+	}//end testMilestonesAreDatedAtTheirFractionOfTheTerm()
+
+	/**
 	 * The recurring plan produces 12 milestones summing to ~100% (8.33 noise absorbed).
 	 *
 	 * @return void

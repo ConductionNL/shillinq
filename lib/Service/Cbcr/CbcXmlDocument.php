@@ -247,7 +247,7 @@ final class CbcXmlDocument {
 		$block->appendChild($period);
 
 		$recordId = self::recordKey(prefix: 'reporting-entity:', returnId: (string)($return['id'] ?? ''));
-		$block->appendChild(self::docSpec(doc: $doc, file: $file, recordId: $recordId, resend: true));
+		$block->appendChild(self::docSpec(doc: $doc, record: ['file' => $file, 'id' => $recordId, 'resend' => true]));
 
 		return $block;
 	}//end reportingEntity()
@@ -265,14 +265,26 @@ final class CbcXmlDocument {
 		$code     = strtoupper((string)($summary['jurisdiction'] ?? ''));
 		$currency = strtoupper((string)($file['currency'] ?? 'EUR'));
 		$reports  = self::cbc(doc: $doc, name: 'CbcReports');
-		$reports->appendChild(self::docSpec(doc: $doc, file: $file, recordId: (string)($summary['id'] ?? ''), resend: false));
+		$reports->appendChild(self::docSpec(doc: $doc, record: ['file' => $file, 'id' => (string)($summary['id'] ?? ''), 'resend' => false]));
 		$reports->appendChild(self::cbc(doc: $doc, name: 'ResCountryCode', text: $code));
 
 		$figures  = self::cbc(doc: $doc, name: 'Summary');
 		$revenues = self::cbc(doc: $doc, name: 'Revenues');
-		$revenues->appendChild(self::amount(doc: $doc, name: 'Unrelated', value: $summary['unrelatedPartyRevenue'] ?? 0, currency: $currency));
-		$revenues->appendChild(self::amount(doc: $doc, name: 'Related', value: $summary['relatedPartyRevenue'] ?? 0, currency: $currency));
-		$revenues->appendChild(self::amount(doc: $doc, name: 'Total', value: $summary['totalRevenue'] ?? 0, currency: $currency));
+		$revenues->appendChild(self::amount(doc: $doc, money: [
+			'name' => 'Unrelated',
+			'value' => $summary['unrelatedPartyRevenue'] ?? 0,
+			'currency' => $currency,
+		]));
+		$revenues->appendChild(self::amount(doc: $doc, money: [
+			'name' => 'Related',
+			'value' => $summary['relatedPartyRevenue'] ?? 0,
+			'currency' => $currency,
+		]));
+		$revenues->appendChild(self::amount(doc: $doc, money: [
+			'name' => 'Total',
+			'value' => $summary['totalRevenue'] ?? 0,
+			'currency' => $currency,
+		]));
 		$figures->appendChild($revenues);
 
 		$amounts = [
@@ -283,11 +295,15 @@ final class CbcXmlDocument {
 			'Earnings' => 'accumulatedEarnings',
 		];
 		foreach ($amounts as $element => $field) {
-			$figures->appendChild(self::amount(doc: $doc, name: $element, value: $summary[$field] ?? 0, currency: $currency));
+			$figures->appendChild(self::amount(doc: $doc, money: ['name' => $element, 'value' => $summary[$field] ?? 0, 'currency' => $currency]));
 		}
 
 		$figures->appendChild(self::cbc(doc: $doc, name: 'NbEmployees', text: (string)(int)round((float)($summary['numberOfEmployees'] ?? 0))));
-		$figures->appendChild(self::amount(doc: $doc, name: 'Assets', value: $summary['tangibleAssetsOtherThanCash'] ?? 0, currency: $currency));
+		$figures->appendChild(self::amount(doc: $doc, money: [
+			'name' => 'Assets',
+			'value' => $summary['tangibleAssetsOtherThanCash'] ?? 0,
+			'currency' => $currency,
+		]));
 		$reports->appendChild($figures);
 
 		foreach (self::residents(entities: (array)($file['entities'] ?? []), code: $code) as $entity) {
@@ -340,7 +356,7 @@ final class CbcXmlDocument {
 		$return = (array)($file['return'] ?? []);
 		$block  = self::cbc(doc: $doc, name: 'AdditionalInfo');
 		$recordId = self::recordKey(prefix: 'additional-info:', returnId: (string)($return['id'] ?? ''));
-		$block->appendChild(self::docSpec(doc: $doc, file: $file, recordId: $recordId, resend: false));
+		$block->appendChild(self::docSpec(doc: $doc, record: ['file' => $file, 'id' => $recordId, 'resend' => false]));
 		$other = self::cbc(doc: $doc, name: 'OtherInfo', text: $note);
 		$other->setAttribute('language', strtoupper((string)($file['language'] ?? 'EN')));
 		$block->appendChild($other);
@@ -414,14 +430,16 @@ final class CbcXmlDocument {
 	/**
 	 * A DocSpec: new data in a first file, corrected or resent data in a correction.
 	 *
-	 * @param DOMDocument         $doc      The document.
-	 * @param array<string,mixed> $file     The parts.
-	 * @param string              $recordId The record key.
-	 * @param bool                $resend   Whether an unchanged record is resent (the reporting entity) rather than left out.
+	 * @param DOMDocument         $doc    The document.
+	 * @param array<string,mixed> $record The parts ('file'), the record key ('id') and whether an unchanged
+	 *                                    record is resent (the reporting entity) rather than left out ('resend').
 	 *
 	 * @return DOMElement
 	 */
-	private static function docSpec(DOMDocument $doc, array $file, string $recordId, bool $resend): DOMElement {
+	private static function docSpec(DOMDocument $doc, array $record): DOMElement {
+		$file       = (array)$record['file'];
+		$recordId   = (string)$record['id'];
+		$resend     = (bool)$record['resend'];
 		$spec       = self::cbc(doc: $doc, name: 'DocSpec');
 		$correction = $file['correction'] ?? null;
 		$indic      = 'OECD1';
@@ -603,15 +621,16 @@ final class CbcXmlDocument {
 	/**
 	 * A monetary element in whole units with its currency.
 	 *
-	 * @param DOMDocument $doc      The document.
-	 * @param string      $name     The element name.
-	 * @param mixed       $value    The amount.
-	 * @param string      $currency The ISO 4217 code.
+	 * @param DOMDocument         $doc   The document.
+	 * @param array<string,mixed> $money The element name ('name'), the amount ('value') and the ISO 4217 code ('currency').
 	 *
 	 * @return DOMElement
 	 */
-	private static function amount(DOMDocument $doc, string $name, mixed $value, string $currency): DOMElement {
-		$whole = 0;
+	private static function amount(DOMDocument $doc, array $money): DOMElement {
+		$name     = (string)$money['name'];
+		$value    = $money['value'];
+		$currency = (string)$money['currency'];
+		$whole    = 0;
 		if (is_numeric($value) === true) {
 			$whole = (int)round((float)$value);
 		}

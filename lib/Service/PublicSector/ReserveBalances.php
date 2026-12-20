@@ -118,7 +118,7 @@ class ReserveBalances implements ReserveBalancesInterface {
 			$sums = self::sums(mutations: $mutations, year: $year, realisedOnly: false);
 			$closing = ($balance + $sums['additions'] - $sums['withdrawals']);
 			if ($year >= $fromYear) {
-				$rows[] = $this->yearRow(reserve: $reserve, year: $year, balance: $balance, sums: $sums);
+				$rows[] = $this->yearRow(reserve: $reserve, span: ['year' => $year, 'opening' => $balance], sums: $sums);
 			}
 
 			$balance = $closing;
@@ -132,15 +132,16 @@ class ReserveBalances implements ReserveBalancesInterface {
 	 * One reserve year, opening to closing, with its floor and ceiling signals.
 	 *
 	 * @param array<string,mixed> $reserve The reserve.
-	 * @param int                 $year    The year.
-	 * @param int                 $balance The opening balance in cents.
+	 * @param array<string,int>  $span    Keys: year, opening (the opening balance in cents).
 	 * @param array<string,mixed> $sums    The year's additions, withdrawals (cents) and planned flag.
 	 *
 	 * @return array<string,mixed>
 	 *
 	 * @spec openspec/specs/bookkeeping-programmabegroting/spec.md
 	 */
-	private function yearRow(array $reserve, int $year, int $balance, array $sums): array {
+	private function yearRow(array $reserve, array $span, array $sums): array {
+		$year    = $span['year'];
+		$balance = $span['opening'];
 		$closing = ($balance + $sums['additions'] - $sums['withdrawals']);
 
 		return [

@@ -206,7 +206,7 @@ final class ContributionDebtorResolver {
 			throw new InvalidArgumentException('A new debtor needs a name.');
 		}
 
-		return [$this->createCustomer(name: $name, email: $email, administrationId: $administrationId, kvk: $kvk), true];
+		return [$this->createCustomer(party: ['name' => $name, 'email' => $email, 'kvk' => $kvk], administrationId: $administrationId), true];
 	}//end byEmailOrNew()
 
 	/**
@@ -382,10 +382,9 @@ final class ContributionDebtorResolver {
 	 * The code is derived from the email, so a second raise that races past the
 	 * email lookup still lands on the same code rather than on a new one.
 	 *
-	 * @param string $name The guardian's name.
-	 * @param string $email The lowercased email.
+	 * @param array{name:string,email:string,kvk:string|null} $party The guardian's name, the lowercased
+	 *        email and the company's KvK number (null when the debtor is not a company).
 	 * @param string $administrationId The administration.
-	 * @param string|null $kvk The company's KvK number, when the debtor is a company.
 	 *
 	 * @return string The new customer's uuid.
 	 *
@@ -393,7 +392,10 @@ final class ContributionDebtorResolver {
 	 *
 	 * @throws InvalidArgumentException When OpenRegister answers without an id.
 	 */
-	private function createCustomer(string $name, string $email, string $administrationId, ?string $kvk=null): string {
+	private function createCustomer(array $party, string $administrationId): string {
+		$name = $party['name'];
+		$email = $party['email'];
+		$kvk = ($party['kvk'] ?? null);
 		$customer = [
 			'customerId' => 'G-' . strtoupper(substr(sha1($email), 0, 10)),
 			'legalName' => $name,

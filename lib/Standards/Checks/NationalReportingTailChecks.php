@@ -281,7 +281,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function bwArt365FixedAssetsClasses(array $o): bool {
 		return self::numericKeys($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'])
-			&& self::sumReconciles($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'], 'balanceSheet', 'fixedAssets');
+			&& self::sumReconciles($o, 'fixedAssetClasses', ['intangible', 'tangible', 'financial'], ['group' => 'balanceSheet', 'key' => 'fixedAssets']);
 
 	}//end bwArt365FixedAssetsClasses()
 
@@ -338,7 +338,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function bwArt369CurrentAssets(array $o): bool {
 		return self::numericKeys($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'])
-			&& self::sumReconciles($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'], 'balanceSheet', 'currentAssets');
+			&& self::sumReconciles($o, 'currentAssetClasses', ['inventories', 'receivables', 'securities', 'cash'], ['group' => 'balanceSheet', 'key' => 'currentAssets']);
 
 	}//end bwArt369CurrentAssets()
 
@@ -353,7 +353,7 @@ class NationalReportingTailChecks implements CheckProvider {
 	 */
 	private static function bwArt373EquityComponents(array $o): bool {
 		return self::numericKeys($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'])
-			&& self::sumReconciles($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'], 'balanceSheet', 'equity');
+			&& self::sumReconciles($o, 'equityComponents', ['issuedCapital', 'sharePremium', 'revaluationReserve', 'statutoryReserves', 'retainedResult'], ['group' => 'balanceSheet', 'key' => 'equity']);
 
 	}//end bwArt373EquityComponents()
 
@@ -748,12 +748,13 @@ class NationalReportingTailChecks implements CheckProvider {
 	 * @param array<string, mixed> $o The object.
 	 * @param string $group The breakdown nested-object field.
 	 * @param array<int, string> $keys The sub-keys to sum.
-	 * @param string $totalGroup The nested object holding the total.
-	 * @param string $totalKey The total sub-key.
+	 * @param array{group: string, key: string} $total The nested object holding the total and the total sub-key.
 	 *
 	 * @return bool
 	 */
-	private static function sumReconciles(array $o, string $group, array $keys, string $totalGroup, string $totalKey): bool {
+	private static function sumReconciles(array $o, string $group, array $keys, array $total): bool {
+		$totalGroup = $total['group'];
+		$totalKey   = $total['key'];
 		$sub = ($o[$group] ?? null);
 		if (is_array($sub) === false) {
 			return false;

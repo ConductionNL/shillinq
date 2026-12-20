@@ -61,6 +61,18 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	use ReadsSourceRowsInBatches;
 
 	/**
+	 * The expense families folded into Project.costLines: source schema,
+	 * costLine discriminator and the name of the mapper method.
+	 *
+	 * @var array<int,array{schema:string,type:string,mapper:string}>
+	 */
+	private const COST_FAMILIES = [
+		['schema' => 'Receipt', 'type' => 'receipt', 'mapper' => 'mapReceipt'],
+		['schema' => 'MileageEntry', 'type' => 'mileage', 'mapper' => 'mapMileage'],
+		['schema' => 'PerDiem', 'type' => 'perdiem', 'mapper' => 'mapPerDiem'],
+	];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param RegisterLocationInterface $settingsService Where the register lives (slug + OpenRegister availability).
@@ -117,60 +129,24 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 			$claimIndex = $this->indexClaims(objectService: $this->objectService, registerSlug: $registerSlug);
 
 			$touched = [];
+			$fold    = [
+				'register' => $registerSlug,
+				'output' => $output,
+				'byKey' => $byKey,
+				'claims' => $claimIndex,
+				'projects' => $projectArrays,
+			];
 
 			// Fold expense families → costLines.
-			$touched = ($this->foldCostFamily(
-				objectService: $this->objectService,
-				registerSlug: $registerSlug,
-				schema: 'Receipt',
-				type: 'receipt',
-				byKey: $byKey,
-				projectArrays: $projectArrays,
-				claimIndex: $claimIndex,
-				mapper: [$this, 'mapReceipt'],
-				output: $output
-			) + $touched);
-
-			$touched = ($this->foldCostFamily(
-				objectService: $this->objectService,
-				registerSlug: $registerSlug,
-				schema: 'MileageEntry',
-				type: 'mileage',
-				byKey: $byKey,
-				projectArrays: $projectArrays,
-				claimIndex: $claimIndex,
-				mapper: [$this, 'mapMileage'],
-				output: $output
-			) + $touched);
-
-			$touched = ($this->foldCostFamily(
-				objectService: $this->objectService,
-				registerSlug: $registerSlug,
-				schema: 'PerDiem',
-				type: 'perdiem',
-				byKey: $byKey,
-				projectArrays: $projectArrays,
-				claimIndex: $claimIndex,
-				mapper: [$this, 'mapPerDiem'],
-				output: $output
-			) + $touched);
+			foreach (self::COST_FAMILIES as $family) {
+				$touched = ($this->foldCostFamily(family: $family, fold: $fold) + $touched);
+			}
 
 			// Fold UrenRegistratie → hoursLines.
-			$touched = ($this->foldHours(
-				objectService: $this->objectService,
-				registerSlug: $registerSlug,
-				byKey: $byKey,
-				projectArrays: $projectArrays,
-				output: $output
-			) + $touched);
+			$touched = ($this->foldHours(fold: $fold) + $touched);
 
 			// Persist every project we appended at least one line to.
-			$saved = $this->saveTouchedProjects(
-				registerSlug: $registerSlug,
-				touched: $touched,
-				projectArrays: $projectArrays,
-				output: $output
-			);
+			$saved = $this->saveTouchedProjects(touched: $touched, fold: $fold);
 
 			// Touch $admin to document the resolved installer user (kept for
 			// parity with RBAC-bypassing repair steps that stamp an owner).
@@ -194,15 +170,16 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	/**
 	 * Save every touched project and count the saves that succeeded.
 	 *
-	 * @param string $registerSlug The register slug.
-	 * @param array<string,bool> $touched The touched project keys.
-	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → record.
-	 * @param IOutput $output Repair output.
+	 * @param array<string,bool>  $touched The touched project keys.
+	 * @param array<string,mixed> $fold    The register slug ('register'), ProjectKey → record ('projects') and
+	 *                                     the repair output ('output').
 	 *
 	 * @return int The number of Project records saved.
 	 */
-	private function saveTouchedProjects(string $registerSlug, array $touched, array $projectArrays, IOutput $output): int {
-		$saved = 0;
+	private function saveTouchedProjects(array $touched, array $fold): int {
+		$registerSlug  = (string)$fold['register'];
+		$projectArrays = (array)$fold['projects'];
+		$saved         = 0;
 		foreach (array_keys($touched) as $projectKey) {
 			if (isset($projectArrays[$projectKey]) === false) {
 				continue;
@@ -221,7 +198,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 					);
 				$saved++;
 			} catch (\Throwable $e) {
-				$output->warning(
+				$fold['output']->warning(
 					'Shillinq: fold — failed to save Project ' . $projectKey . ': ' . $e->getMessage()
 				);
 			}
@@ -376,39 +353,29 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	}//end indexClaims()
 
 	/**
-	 * Fold one expense schema family into Project.costLines.
+	 * Fold one expense family (Receipt / MileageEntry / PerDiem) into the
+	 * owning projects' costLines.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The register slug.
-	 * @param string $schema The source schema name.
-	 * @param string $type The costLine discriminator value.
-	 * @param array<string,string> $byKey Identifier → projectKey
-	 *                                    index.
-	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → mutable record (by
-	 *                                                         ref).
-	 * @param array<string,string> $claimIndex Claim id/number →
-	 *                                         projectId.
-	 * @param callable $mapper Source-row → costLine
-	 *                         mapper.
-	 * @param IOutput $output Repair output.
+	 * @param array{schema:string,type:string,mapper:string} $family The source schema, the costLine
+	 *                                                               discriminator value and the name of this
+	 *                                                               class's source-row → costLine mapper method.
+	 * @param array<string,mixed>                            $fold   The register slug ('register'), the identifier
+	 *                                                               → projectKey index ('byKey'), the claim
+	 *                                                               id/number → projectId index ('claims'),
+	 *                                                               ProjectKey → mutable record ('projects', by
+	 *                                                               ref) and the repair output ('output').
 	 *
 	 * @return array<string,bool> The newly-touched project keys.
 	 */
-	private function foldCostFamily(
-		object $objectService,
-		string $registerSlug,
-		string $schema,
-		string $type,
-		array $byKey,
-		array &$projectArrays,
-		array $claimIndex,
-		callable $mapper,
-		IOutput $output,
-	): array {
+	private function foldCostFamily(array $family, array &$fold): array {
+		$output       = $fold['output'];
+		$registerSlug = (string)$fold['register'];
+		$schema = $family['schema'];
+		$mapper = [$this, $family['mapper']];
 		$newlyTouched = [];
 
 		try {
-			$rows = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: $schema);
+			$rows = $this->readAllRows(objectService: $this->objectService, registerSlug: $registerSlug, schema: $schema);
 		} catch (\Throwable $e) {
 			$output->warning('Shillinq: fold — failed to list ' . $schema . ': ' . $e->getMessage());
 			return $newlyTouched;
@@ -417,12 +384,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 		foreach ($rows as $row) {
 			try {
 				$arr = $this->rowPayload(row: $row);
-				$target = $this->costLineTarget(
-					arr: $arr,
-					byKey: $byKey,
-					claimIndex: $claimIndex,
-					projectArrays: $projectArrays
-				);
+				$target = $this->costLineTarget(arr: $arr, fold: $fold);
 				if ($target === null) {
 					continue;
 				}
@@ -431,9 +393,9 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 
 				$line = $mapper($arr);
 				$line['sourceId'] = $sourceId;
-				$line['type'] = $type;
+				$line['type'] = $family['type'];
 
-				$projectArrays[$projectKey]['costLines'][] = $line;
+				$fold['projects'][$projectKey]['costLines'][] = $line;
 				$newlyTouched[$projectKey] = true;
 			} catch (\Throwable $e) {
 				$output->warning('Shillinq: fold — ' . $schema . ' row failed: ' . $e->getMessage());
@@ -447,26 +409,25 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * Resolve where an expense row folds to: its project key and source id,
 	 * or null when the row has no id, no owning project, or is already folded.
 	 *
-	 * @param array<string,mixed> $arr The source row.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
-	 * @param array<string,string> $claimIndex Claim id/number → projectId index.
-	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → record.
+	 * @param array<string,mixed> $arr  The source row.
+	 * @param array<string,mixed> $fold The identifier → projectKey index ('byKey'), the claim id/number →
+	 *                                  projectId index ('claims') and ProjectKey → record ('projects').
 	 *
 	 * @return array{0: string, 1: string}|null The project key and source id, or null to skip the row.
 	 */
-	private function costLineTarget(array $arr, array $byKey, array $claimIndex, array $projectArrays): array|null {
+	private function costLineTarget(array $arr, array $fold): array|null {
 		$sourceId = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 		if ($sourceId === '') {
 			return null;
 		}
 
-		$projectKey = $this->resolveProjectKey(arr: $arr, byKey: $byKey, claimIndex: $claimIndex);
+		$projectKey = $this->resolveProjectKey(arr: $arr, byKey: (array)$fold['byKey'], claimIndex: (array)$fold['claims']);
 		if ($projectKey === null) {
 			// No owning project — leave the source row in place.
 			return null;
 		}
 
-		if ($this->costLineExists(record: $projectArrays[$projectKey], sourceId: $sourceId) === true) {
+		if ($this->costLineExists(record: $fold['projects'][$projectKey], sourceId: $sourceId) === true) {
 			return null;
 		}
 
@@ -476,25 +437,19 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	/**
 	 * Fold UrenRegistratie rows into Project.hoursLines.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The register slug.
-	 * @param array<string,string> $byKey Identifier → projectKey index.
-	 * @param array<string,array<string,mixed>> $projectArrays ProjectKey → mutable record (by ref).
-	 * @param IOutput $output Repair output.
+	 * @param array<string,mixed> $fold The register slug ('register'), the identifier → projectKey index
+	 *                                  ('byKey'), ProjectKey → mutable record ('projects', by ref) and the
+	 *                                  repair output ('output').
 	 *
 	 * @return array<string,bool> The newly-touched project keys.
 	 */
-	private function foldHours(
-		object $objectService,
-		string $registerSlug,
-		array $byKey,
-		array &$projectArrays,
-		IOutput $output,
-	): array {
+	private function foldHours(array &$fold): array {
+		$output       = $fold['output'];
+		$registerSlug = (string)$fold['register'];
 		$newlyTouched = [];
 
 		try {
-			$rows = $this->readAllRows(objectService: $objectService, registerSlug: $registerSlug, schema: 'UrenRegistratie');
+			$rows = $this->readAllRows(objectService: $this->objectService, registerSlug: $registerSlug, schema: 'UrenRegistratie');
 		} catch (\Throwable $e) {
 			$output->warning('Shillinq: fold — failed to list UrenRegistratie: ' . $e->getMessage());
 			return $newlyTouched;
@@ -503,7 +458,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 		foreach ($rows as $row) {
 			try {
 				$arr = $this->rowPayload(row: $row);
-				$target = $this->hoursLineTarget(arr: $arr, byKey: $byKey, projectArrays: $projectArrays);
+				$target = $this->hoursLineTarget(arr: $arr, byKey: (array)$fold['byKey'], projectArrays: (array)$fold['projects']);
 				if ($target === null) {
 					continue;
 				}
@@ -513,7 +468,7 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 				$line = $this->mapHours(arr: $arr);
 				$line['sourceId'] = $sourceId;
 
-				$projectArrays[$projectKey]['hoursLines'][] = $line;
+				$fold['projects'][$projectKey]['hoursLines'][] = $line;
 				$newlyTouched[$projectKey] = true;
 			} catch (\Throwable $e) {
 				$output->warning('Shillinq: fold — UrenRegistratie row failed: ' . $e->getMessage());
@@ -641,8 +596,8 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * @return array<string,mixed> The costLine (without type/sourceId).
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Invoked via the
-	 *     `[$this, 'mapReceipt']` callable passed as foldCostFamily()'s
-	 *     $mapper argument — PHPMD's static analysis does not follow
+	 *     `[$this, 'mapReceipt']` callable foldCostFamily() builds from
+	 *     COST_FAMILIES — PHPMD's static analysis does not follow
 	 *     callable-array method references.
 	 */
 	private function mapReceipt(array $arr): array {
@@ -666,8 +621,8 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * @return array<string,mixed> The costLine (without type/sourceId).
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Invoked via the
-	 *     `[$this, 'mapMileage']` callable passed as foldCostFamily()'s
-	 *     $mapper argument — PHPMD's static analysis does not follow
+	 *     `[$this, 'mapMileage']` callable foldCostFamily() builds from
+	 *     COST_FAMILIES — PHPMD's static analysis does not follow
 	 *     callable-array method references.
 	 */
 	private function mapMileage(array $arr): array {
@@ -694,8 +649,8 @@ class FoldExpensesAndHoursIntoProject implements IRepairStep {
 	 * @return array<string,mixed> The costLine (without type/sourceId).
 	 *
 	 * @SuppressWarnings(PHPMD.UnusedPrivateMethod) Invoked via the
-	 *     `[$this, 'mapPerDiem']` callable passed as foldCostFamily()'s
-	 *     $mapper argument — PHPMD's static analysis does not follow
+	 *     `[$this, 'mapPerDiem']` callable foldCostFamily() builds from
+	 *     COST_FAMILIES — PHPMD's static analysis does not follow
 	 *     callable-array method references.
 	 */
 	private function mapPerDiem(array $arr): array {

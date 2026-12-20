@@ -99,9 +99,7 @@ class McpVatReturnTools {
 			return [
 				'vatReturn' => $this->service->createReturn(
 					administrationId: $administrationId,
-					period: $period,
-					periodYear: $periodYear,
-					periodNumber: $periodNumber,
+					span: ['period' => $period, 'periodYear' => $periodYear, 'periodNumber' => $periodNumber],
 					regime: (string)$args['regime']
 				),
 			];

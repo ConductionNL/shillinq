@@ -181,7 +181,7 @@ class CashFlowCalculator {
 			}
 
 			$section = (self::SECTION_OF[$category] ?? 'unclassified');
-			$sections[$section][] = $this->row(account: $account, record: ($accounts[$account] ?? []), amount: $amount, from: $from, to: $to);
+			$sections[$section][] = $this->row(account: $account, record: ($accounts[$account] ?? []), amount: $amount, range: ['from' => $from, 'to' => $to]);
 		}
 
 		$operatingRows = [
@@ -317,12 +317,14 @@ class CashFlowCalculator {
 	 * @param string               $account The account number.
 	 * @param array<string, mixed> $record  The account record, or [].
 	 * @param float                $amount  The cash effect.
-	 * @param string               $from    Start of the range behind the figure.
-	 * @param string               $to      End of the range behind the figure.
+	 * @param array{from: string, to: string} $range Start and end of the range behind the figure.
 	 *
 	 * @return array<string, mixed> accountNumber, accountId, label, amount, from, to.
 	 */
-	private function row(string $account, array $record, float $amount, string $from, string $to): array {
+	private function row(string $account, array $record, float $amount, array $range): array {
+		$from = $range['from'];
+		$to   = $range['to'];
+
 		return [
 			'accountNumber' => $account,
 			'accountId' => (string)($record['@self']['id'] ?? $record['id'] ?? ''),
@@ -406,7 +408,7 @@ class CashFlowCalculator {
 		}
 
 		if ($scope === self::SCOPE_RESULT) {
-			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [], class: 'pnl', from: $from, to: $to);
+			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [], class: 'pnl', period: ['from' => $from, 'to' => $to]);
 			$lines = $found['lines'];
 		} else if ($scope === self::SCOPE_DEPRECIATION) {
 			$lines = [];
@@ -415,13 +417,17 @@ class CashFlowCalculator {
 					administrationId: $administrationId,
 					accounts: array_keys($depreciationAccounts),
 					class: 'balance',
-					from: $from,
-					to: $to
+					period: ['from' => $from, 'to' => $to]
 				);
 				$lines = array_values(array_filter($found['lines'], static fn (array $line): bool => $line['amount'] > 0.0));
 			}
 		} else {
-			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [$scope], class: 'balance', from: $from, to: $to);
+			$found = $this->statements->linesBetween(
+				administrationId: $administrationId,
+				accounts: [$scope],
+				class: 'balance',
+				period: ['from' => $from, 'to' => $to]
+			);
 			$lines = $found['lines'];
 			if (isset($depreciationAccounts[$scope]) === true) {
 				$lines = array_values(array_filter($lines, static fn (array $line): bool => $line['amount'] < 0.0));

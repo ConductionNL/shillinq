@@ -258,13 +258,7 @@ class FxRevaluationService {
 	 * @return bool True when an FxRevaluationPosting was created.
 	 */
 	private function markPosition(FxPositionMark $mark, FxRevaluationRun $run): bool {
-		$this->persistPosition(
-			position: $mark->position,
-			spotRate: $mark->closingRate,
-			fairValue: $mark->newFairValue(),
-			unrealisedPL: $mark->newUnrealisedPL(),
-			asOf: $run->asOf
-		);
+		$this->persistPosition(mark: $mark, run: $run);
 
 		// First-ever mark: establish the baseline only, post nothing
 		// (REQ-MC-006 scenario 2 — no prior mark means no delta to report).
@@ -272,32 +266,9 @@ class FxRevaluationService {
 			return false;
 		}
 
-		$this->postRevaluation(mark: $mark, run: $run);
+		$this->persistRevaluationPosting(mark: $mark, run: $run);
 		return true;
 	}//end markPosition()
-
-	/**
-	 * Persist the FxRevaluationPosting of a material movement.
-	 *
-	 * @param FxPositionMark $mark The new mark (with a prior mark).
-	 * @param FxRevaluationRun $run The revaluation run.
-	 *
-	 * @return void
-	 */
-	private function postRevaluation(FxPositionMark $mark, FxRevaluationRun $run): void {
-		$this->persistRevaluationPosting(
-			position: $mark->position,
-			administrationId: $run->administrationId,
-			periodId: $run->periodId,
-			functionalCurrency: $run->functionalCurrency,
-			netPosition: $mark->netPosition(),
-			priorRate: (float)$mark->priorSpotRate(),
-			closingRate: $mark->closingRate,
-			rateSource: $mark->rateSource,
-			deltaCents: $mark->deltaCents(),
-			asOf: $run->asOf
-		);
-	}//end postRevaluation()
 
 	/**
 	 * Resolve the closing rate for one FXPosition (REQ-MC-007): prefer a
@@ -353,26 +324,17 @@ class FxRevaluationService {
 	 * when present, mirroring `SoftCloseExecutor::markSoftClosed()`'s
 	 * find-then-modify-then-save pattern.
 	 *
-	 * @param array<string,mixed> $position The FXPosition record (may carry an existing id).
-	 * @param float $spotRate New closing rate.
-	 * @param float $fairValue New fair value (position × spotRate).
-	 * @param float $unrealisedPL New cumulative unrealised P&L.
-	 * @param DateTimeImmutable $asOf Run timestamp.
+	 * @param FxPositionMark $mark The new mark (its position may carry an existing id).
+	 * @param FxRevaluationRun $run The revaluation run (its timestamp is the update time).
 	 *
 	 * @return void
 	 */
-	private function persistPosition(
-		array $position,
-		float $spotRate,
-		float $fairValue,
-		float $unrealisedPL,
-		DateTimeImmutable $asOf,
-	): void {
-		$record = $position;
-		$record['spotRate'] = $spotRate;
-		$record['fairValue'] = $fairValue;
-		$record['unrealisedPL'] = $unrealisedPL;
-		$record['lastUpdated'] = $asOf->format(DateTimeInterface::ATOM);
+	private function persistPosition(FxPositionMark $mark, FxRevaluationRun $run): void {
+		$record = $mark->position;
+		$record['spotRate'] = $mark->closingRate;
+		$record['fairValue'] = $mark->newFairValue();
+		$record['unrealisedPL'] = $mark->newUnrealisedPL();
+		$record['lastUpdated'] = $run->asOf->format(DateTimeInterface::ATOM);
 
 		$this->objectService->saveObject(
 			object: $record,
@@ -382,33 +344,17 @@ class FxRevaluationService {
 	}//end persistPosition()
 
 	/**
-	 * Persist one FxRevaluationPosting audit record (REQ-MC-008).
+	 * Persist one FxRevaluationPosting audit record of a material movement (REQ-MC-008).
 	 *
-	 * @param array<string,mixed> $position The source FXPosition record.
-	 * @param string $administrationId The administration scope.
-	 * @param string $periodId The yyyy-mm period.
-	 * @param string $functionalCurrency Administration's functional currency.
-	 * @param float $netPosition Snapshot of position.position.
-	 * @param float $priorRate Rate before this revaluation.
-	 * @param float $closingRate Rate applied this period.
-	 * @param string $rateSource 'live' or 'manual-fallback'.
-	 * @param int $deltaCents Incremental movement, functional-currency cents.
-	 * @param DateTimeImmutable $asOf Run timestamp.
+	 * @param FxPositionMark $mark The new mark (with a prior mark).
+	 * @param FxRevaluationRun $run The revaluation run (administration, period, functional currency, timestamp).
 	 *
 	 * @return void
 	 */
-	private function persistRevaluationPosting(
-		array $position,
-		string $administrationId,
-		string $periodId,
-		string $functionalCurrency,
-		float $netPosition,
-		float $priorRate,
-		float $closingRate,
-		string $rateSource,
-		int $deltaCents,
-		DateTimeImmutable $asOf,
-	): void {
+	private function persistRevaluationPosting(FxPositionMark $mark, FxRevaluationRun $run): void {
+		$position = $mark->position;
+		$deltaCents = $mark->deltaCents();
+		$asOf = $run->asOf;
 		$direction = 'loss';
 		if ($deltaCents >= 0) {
 			$direction = 'gain';
@@ -420,15 +366,15 @@ class FxRevaluationService {
 		}
 
 		$posting = [
-			'administrationId' => $administrationId,
-			'periodId' => $periodId,
+			'administrationId' => $run->administrationId,
+			'periodId' => $run->periodId,
 			'positionId' => $this->positionId(position: $position),
 			'foreignCurrency' => (string)($position['foreignCurrency'] ?? ''),
-			'functionalCurrency' => $functionalCurrency,
-			'netPosition' => $netPosition,
-			'priorRate' => $priorRate,
-			'closingRate' => $closingRate,
-			'rateSource' => $rateSource,
+			'functionalCurrency' => $run->functionalCurrency,
+			'netPosition' => $mark->netPosition(),
+			'priorRate' => (float)$mark->priorSpotRate(),
+			'closingRate' => $mark->closingRate,
+			'rateSource' => $mark->rateSource,
 			'unrealisedDeltaCents' => $deltaCents,
 			'direction' => $direction,
 			'targetGLAccount' => $targetGLAccount,
@@ -436,7 +382,7 @@ class FxRevaluationService {
 				key: 'fx_revaluation_adjustment_account',
 				default: self::DEFAULT_ADJUSTMENT_ACCOUNT
 			),
-			'journalEntryId' => $this->journalEntryId(position: $position, periodId: $periodId, asOf: $asOf),
+			'journalEntryId' => $this->journalEntryId(position: $position, periodId: $run->periodId, asOf: $asOf),
 			'postedAt' => $asOf->format(DateTimeInterface::ATOM),
 			'postedBy' => self::SYSTEM_ACTOR,
 			'reversalId' => null,

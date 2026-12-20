@@ -125,7 +125,7 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 			return ['posted' => false, 'message' => 'Nothing to book: the cost and the remeasurement are zero.'];
 		}
 
-		return $this->post(valuation: $valuation, movement: $movement, figures: $figures, period: $period);
+		return $this->post(valuation: $valuation, movement: $movement, figures: $figures + ['period' => $period]);
 	}//end postForValuation()
 
 	/**
@@ -212,12 +212,12 @@ class PensionValuationPostingService implements PensionValuationPostingServiceIn
 	 *
 	 * @param array<string, mixed>                                                     $valuation The valuation.
 	 * @param array<string, mixed>                                                     $movement  The movement.
-	 * @param array{plCents: int, ociCents: int, netInterest: float, assetRemeasurement: float} $figures   The computed figures.
-	 * @param string                                                                   $period    The year.
+	 * @param array{plCents: int, ociCents: int, netInterest: float, assetRemeasurement: float, period: string} $figures Figures and year.
 	 *
 	 * @return array{posted: bool, message: string, plCents?: int, ociCents?: int, transaction?: array<string, mixed>}
 	 */
-	private function post(array $valuation, array $movement, array $figures, string $period): array {
+	private function post(array $valuation, array $movement, array $figures): array {
+		$period = (string)$figures['period'];
 		$valuationId = (string)($valuation['id'] ?? ($valuation['@self']['id'] ?? ''));
 		$administrationId = (string)($valuation['administrationId'] ?? ($movement['administrationId'] ?? ''));
 		$postingDate = substr((string)$valuation['valuationDate'], 0, 10);

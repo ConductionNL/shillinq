@@ -462,4 +462,29 @@ final class VendorPerformanceAggregationEdgesTest extends TestCase {
 		self::assertSame(5000, $this->makeService(objectService: $os)->computeQuantityAccuracyRate(grns: [['id' => 'g1']], administrationId: 'adm-1'));
 
 	}//end testANonNumericQuantityReadsAsZero()
+	/**
+	 * The period filter keeps rows dated from its first to its last day, both
+	 * inclusive, and drops rows before, after or without the date field.
+	 *
+	 * @return void
+	 */
+	public function testThePeriodFilterKeepsBothBoundsAndDropsRowsOutside(): void {
+		$rows = [
+			['id' => 'before', 'invoiceDate' => '2026-06-30'],
+			['id' => 'first', 'invoiceDate' => '2026-07-01T09:00:00Z'],
+			['id' => 'last', 'invoiceDate' => '2026-09-30'],
+			['id' => 'after', 'invoiceDate' => '2026-10-01'],
+			['id' => 'undated'],
+		];
+		$method = new \ReflectionMethod(VendorPerformanceAggregation::class, 'filterByDate');
+
+		$kept = $method->invoke(
+			$this->makeService(objectService: new InMemoryObjectServiceStub()),
+			$rows,
+			['field' => 'invoiceDate', 'from' => '2026-07-01', 'to' => '2026-09-30']
+		);
+
+		self::assertSame(['first', 'last'], array_column($kept, 'id'));
+
+	}//end testThePeriodFilterKeepsBothBoundsAndDropsRowsOutside()
 }//end class

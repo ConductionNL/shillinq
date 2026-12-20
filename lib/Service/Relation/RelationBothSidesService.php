@@ -99,9 +99,8 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 *
 	 * @param string                                   $administrationId The administration.
 	 * @param string                                   $customerId       The customer.
-	 * @param string                                   $from             First invoice date, YYYY-MM-DD.
-	 * @param string                                   $to               Last invoice date, YYYY-MM-DD.
-	 * @param array{sent: bool, received: bool}        $sides            The sides the caller may read.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window First and last
+	 *        invoice date (YYYY-MM-DD) and the sides the caller may read.
 	 *
 	 * @return array<string, mixed> customer, payee, link, sent, received, totals.
 	 *
@@ -109,15 +108,15 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function forCustomer(string $administrationId, string $customerId, string $from, string $to, array $sides): array {
+	public function forCustomer(string $administrationId, string $customerId, array $window): array {
 		$customer = $this->records->one(schema: 'CustomerMaster', administrationId: $administrationId, id: $customerId);
 		if ($customer === null) {
 			throw new DomainException('Not found');
 		}
 
-		$query       = new RelationReportQuery(administrationId: $administrationId, sides: $sides);
-		$query->from = $from;
-		$query->to   = $to;
+		$query       = new RelationReportQuery(administrationId: $administrationId, sides: $window['sides']);
+		$query->from = (string)$window['from'];
+		$query->to   = (string)$window['to'];
 
 		return $this->relation(customer: $customer, query: $query);
 
@@ -148,18 +147,18 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	 * Every linked relation of an administration with its totals.
 	 *
 	 * @param string                            $administrationId The administration.
-	 * @param string                            $from             First invoice date.
-	 * @param string                            $to               Last invoice date.
-	 * @param array{sent: bool, received: bool} $sides            The sides the caller may read.
+	 * @param array{from: string, to: string, sides: array{sent: bool, received: bool}} $window First and last
+	 *        invoice date (YYYY-MM-DD) and the sides the caller may read.
 	 *
 	 * @return array<string, mixed> relations (one row each), restricted sides.
 	 *
  * @spec openspec/specs/bookkeeping-reconciliation-reports/spec.md
 	 */
-	public function forAdministration(string $administrationId, string $from, string $to, array $sides): array {
+	public function forAdministration(string $administrationId, array $window): array {
+		$sides           = $window['sides'];
 		$query           = new RelationReportQuery(administrationId: $administrationId, sides: $sides);
-		$query->from     = $from;
-		$query->to       = $to;
+		$query->from     = (string)$window['from'];
+		$query->to       = (string)$window['to'];
 		$query->withRows = false;
 
 		$relations = [];
@@ -414,7 +413,7 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 			}
 		}
 
-		return $this->row(schema: 'ARInvoice', record: $invoice, state: $state, amounts: [$amount, $open]);
+		return $this->row(schema: 'ARInvoice', record: $invoice, figures: ['state' => $state, 'amount' => $amount, 'open' => $open]);
 
 	}//end sentRow()
 
@@ -477,7 +476,7 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 			$open = $amount;
 		}
 
-		return $this->row(schema: 'APTransaction', record: $transaction, state: $state, amounts: [$amount, $open]);
+		return $this->row(schema: 'APTransaction', record: $transaction, figures: ['state' => $state, 'amount' => $amount, 'open' => $open]);
 
 	}//end payableRow()
 
@@ -496,7 +495,7 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 			$state = (string)($invoice['statusCode'] ?? '');
 			if ($this->isOpenIntake(invoice: $invoice, state: $state) === true && $query->inRange(date: $invoice['invoiceDate'] ?? null) === true) {
 				$amount = (float)($invoice['totalInclVat'] ?? 0);
-				$rows[] = $this->row(schema: 'SupplierInvoice', record: $invoice, state: $state, amounts: [$amount, $amount]);
+				$rows[] = $this->row(schema: 'SupplierInvoice', record: $invoice, figures: ['state' => $state, 'amount' => $amount, 'open' => $amount]);
 			}
 		}
 
@@ -523,22 +522,21 @@ class RelationBothSidesService implements RelationBothSidesServiceInterface {
 	/**
 	 * One listed invoice.
 	 *
-	 * @param string                    $schema  The schema it comes from.
-	 * @param array<string, mixed>      $record  The record.
-	 * @param string                    $state   Its state.
-	 * @param array{0: float, 1: float} $amounts The signed amount and the open amount.
+	 * @param string                                       $schema  The schema it comes from.
+	 * @param array<string, mixed>                         $record  The record.
+	 * @param array{state: string, amount: float, open: float} $figures Its state, the signed amount and the open amount.
 	 *
 	 * @return array<string, mixed> id, schema, number, date, state, amount, open.
 	 */
-	private function row(string $schema, array $record, string $state, array $amounts): array {
+	private function row(string $schema, array $record, array $figures): array {
 		return [
 			'id'     => (string)($record['id'] ?? ''),
 			'schema' => $schema,
 			'number' => (string)($record['invoiceNumber'] ?? ''),
 			'date'   => (string)($record['invoiceDate'] ?? ''),
-			'state'  => $state,
-			'amount' => $amounts[0],
-			'open'   => $amounts[1],
+			'state'  => $figures['state'],
+			'amount' => $figures['amount'],
+			'open'   => $figures['open'],
 		];
 
 	}//end row()

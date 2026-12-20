@@ -126,8 +126,7 @@ final class LandedCostAllocationServiceTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'PO-2026-001',
-			landedCostCents: 5400,
-			basis: 'value'
+			cost: ['landedCostCents' => 5400, 'basis' => 'value']
 		);
 
 		self::assertTrue($result['allocated']);
@@ -216,8 +215,7 @@ final class LandedCostAllocationServiceTest extends TestCase {
 		$result = $service->allocate(
 			administrationId: 'adm-1',
 			receiptReference: 'R-1',
-			landedCostCents: 100,
-			basis: 'value'
+			cost: ['landedCostCents' => 100, 'basis' => 'value']
 		);
 
 		self::assertTrue($result['allocated']);

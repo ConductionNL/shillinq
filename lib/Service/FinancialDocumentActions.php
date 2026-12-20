@@ -81,9 +81,7 @@ class FinancialDocumentActions implements FinancialDocumentActionsInterface {
 	 * Payload: amount, description, debtor (`customerMasterId`, or `name` and
 	 * `email`), and optionally currency, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The invoice.
 	 * @param string $appId The app acting with nobody signed in (`createAsApp`), or '' for the signed-in caller.
 	 *
@@ -94,8 +92,8 @@ class FinancialDocumentActions implements FinancialDocumentActionsInterface {
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-003)
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-005)
 	 */
-	public function issueInvoice(string $register, string $schema, string $objectId, array $payload, string $appId = ''): array {
-		return $this->issueOn(host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId], payload: $payload, appId: $appId);
+	public function issueInvoice(array $host, array $payload, string $appId = ''): array {
+		return $this->issueOn(host: $host, payload: $payload, appId: $appId);
 	}//end issueInvoice()
 
 	/**

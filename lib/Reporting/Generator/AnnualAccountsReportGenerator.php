@@ -158,9 +158,19 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 		];
 		$totals = ['assets' => self::sideTotal(rows: $debit), 'credit' => self::sideTotal(rows: $credit), 'currency' => $currency];
 
-		$this->addAmountTable($section, 'Activa', 'Bedrag', $debit, ['label' => 'Totaal activa', 'amount' => $totals['assets']], $currency);
+		$this->addAmountTable(
+			section: $section,
+			heads: ['Activa', 'Bedrag'],
+			lines: $debit,
+			footer: ['total' => ['label' => 'Totaal activa', 'amount' => $totals['assets']], 'currency' => $currency]
+		);
 		$section->addTextBreak(1);
-		$this->addAmountTable($section, 'Passiva', 'Bedrag', $credit, ['label' => 'Totaal passiva', 'amount' => $totals['credit']], $currency);
+		$this->addAmountTable(
+			section: $section,
+			heads: ['Passiva', 'Bedrag'],
+			lines: $credit,
+			footer: ['total' => ['label' => 'Totaal passiva', 'amount' => $totals['credit']], 'currency' => $currency]
+		);
 
 		$this->addMismatchNote(section: $section, totals: $totals);
 
@@ -236,16 +246,14 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 		}
 
 		$this->addAmountTable(
-			$section,
-			'Resultatenrekening',
-			'Bedrag',
-			[
+			section: $section,
+			heads: ['Resultatenrekening', 'Bedrag'],
+			lines: [
 				['label' => 'Netto-omzet', 'amount' => $turnover],
 				['label' => 'Bedrijfslasten', 'amount' => (-1 * $expenses)],
 				['label' => 'Financiële baten en lasten', 'amount' => $financial],
 			],
-			['label' => 'Resultaat boekjaar', 'amount' => $result],
-			$currency
+			footer: ['total' => ['label' => 'Resultaat boekjaar', 'amount' => $result], 'currency' => $currency]
 		);
 
 		$model = $this->str($statement, 'plPresentationModel');
@@ -310,7 +318,12 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 			}
 
 			$lines = array_map(static fn (array $row): array => ['label' => (string)$row['label'], 'amount' => (float)$row['amount']], $rows);
-			$this->addAmountTable($section, $head, 'Bedrag', $lines, ['label' => $totalLabel, 'amount' => (float)($flow[$key]['total'] ?? 0.0)], $currency);
+			$this->addAmountTable(
+				section: $section,
+				heads: [$head, 'Bedrag'],
+				lines: $lines,
+				footer: ['total' => ['label' => $totalLabel, 'amount' => (float)($flow[$key]['total'] ?? 0.0)], 'currency' => $currency]
+			);
 			$section->addTextBreak(1);
 		}
 
@@ -324,7 +337,12 @@ final class AnnualAccountsReportGenerator extends AbstractDocumentReportGenerato
 			$reconciliation[] = ['label' => 'Verschil', 'amount' => (float)$totals['difference']];
 		}
 
-		$this->addAmountTable($section, 'Aansluiting liquide middelen', 'Bedrag', $reconciliation, ['label' => CashFlowCalculator::CASH_CHANGE_LABEL, 'amount' => (float)($totals['cashChange'] ?? 0.0)], $currency);
+		$this->addAmountTable(
+			section: $section,
+			heads: ['Aansluiting liquide middelen', 'Bedrag'],
+			lines: $reconciliation,
+			footer: ['total' => ['label' => CashFlowCalculator::CASH_CHANGE_LABEL, 'amount' => (float)($totals['cashChange'] ?? 0.0)], 'currency' => $currency]
+		);
 
 		$record = $this->resolve(class: CashFlowStatementRecord::class);
 		if ($record instanceof CashFlowStatementRecord) {

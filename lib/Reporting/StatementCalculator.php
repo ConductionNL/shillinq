@@ -157,20 +157,23 @@ class StatementCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
 	public function resultsBetween(string $administrationId, string $from, string $to): array {
-		$sums = $this->sumPerAccount(administrationId: $administrationId, class: 'pnl', from: $from, to: $to);
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'pnl', 'from' => $from, 'to' => $to]);
 
 		$sections = ['revenue' => [], 'expense' => []];
 		foreach ($sums as $number => $signed) {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(types: self::PNL_TYPES, type: $type, bySign: ['revenue', 'expense'], signed: $signed);
+			$section = $this->section(
+				layout: ['types' => self::PNL_TYPES, 'bySign' => ['revenue', 'expense']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
 			$amount = $signed;
 			if ($section === 'expense') {
 				$amount = -$signed;
 			}
 
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, from: $from, to: $to);
+			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, range: ['from' => $from, 'to' => $to]);
 		}
 
 		$revenue = $this->total(rows: $sections['revenue']);
@@ -210,20 +213,28 @@ class StatementCalculator {
 	 */
 	public function balancesAsOf(string $administrationId, string $asOf): array {
 		$yearStart = $this->fiscalYearStart(administrationId: $administrationId, asOf: $asOf);
-		$sums = $this->sumPerAccount(administrationId: $administrationId, class: 'balance', from: '', to: $asOf);
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'balance', 'from' => '', 'to' => $asOf]);
 
 		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
 		foreach ($sums as $number => $signed) {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(types: self::BALANCE_TYPES, type: $type, bySign: ['liabilities', 'assets'], signed: $signed);
+			$section = $this->section(
+				layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
 			$amount = $signed;
 			if ($section === 'assets') {
 				$amount = -$signed;
 			}
 
-			$sections[$section][] = $this->row(administrationId: $administrationId, account: $account, amount: $amount, from: $yearStart, to: $asOf);
+			$sections[$section][] = $this->row(
+				administrationId: $administrationId,
+				account: $account,
+				amount: $amount,
+				range: ['from' => $yearStart, 'to' => $asOf]
+			);
 		}
 
 		$yearClosed = $this->yearClosed(administrationId: $administrationId, asOf: $asOf);
@@ -365,14 +376,16 @@ class StatementCalculator {
 	 * @param string       $administrationId The administration, already checked for access.
 	 * @param list<string> $accounts         Account numbers; empty for every account of the class.
 	 * @param string       $class            `pnl`, `balance`, or empty for both.
-	 * @param string       $from             First posting date, YYYY-MM-DD; empty for no lower bound.
-	 * @param string       $to               Last posting date, YYYY-MM-DD.
+	 * @param array{from: string, to: string} $period First posting date, YYYY-MM-DD (empty for no lower bound),
+	 *                                               and last posting date, YYYY-MM-DD.
 	 *
 	 * @return array{lines: list<array<string, mixed>>, total: float} Lines in date and account order, and their credit-positive sum.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
 	 */
-	public function linesBetween(string $administrationId, array $accounts, string $class, string $from, string $to): array {
+	public function linesBetween(string $administrationId, array $accounts, string $class, array $period): array {
+		$from = (string)$period['from'];
+		$to   = (string)$period['to'];
 		$wanted = array_fill_keys(array_map('strval', $accounts), true);
 		$names = $this->accountRows(administrationId: $administrationId);
 		$lines = [];
@@ -439,7 +452,7 @@ class StatementCalculator {
 		if (preg_match(self::ACCOUNT_LINES_KEY, $key, $match) === 1) {
 			[, $account, $from, $to] = $match;
 			StatementPeriods::assertRange(from: $from, to: $to);
-			$found = $this->linesBetween(administrationId: $administrationId, accounts: [$account], class: '', from: $from, to: $to);
+			$found = $this->linesBetween(administrationId: $administrationId, accounts: [$account], class: '', period: ['from' => $from, 'to' => $to]);
 			$lines = $found['lines'];
 			if ($this->shownDebitPositive(administrationId: $administrationId, account: $account, signed: $found['total']) === true) {
 				$lines = self::flipped(lines: $lines);
@@ -599,15 +612,16 @@ class StatementCalculator {
 	/**
 	 * The signed sum per account of one class within a range.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $class            pnl or balance.
-	 * @param string $from             First date, inclusive; empty for no lower bound.
-	 * @param string $to               Last date, inclusive.
+	 * @param string               $administrationId The administration.
+	 * @param array<string, string> $window           Keys: class (pnl or balance), from (first date, inclusive; empty: no lower bound), to (last date).
 	 *
 	 * @return array<string, float> accountNumber => signed sum, sorted by account number.
 	 */
-	private function sumPerAccount(string $administrationId, string $class, string $from, string $to): array {
-		$sums = [];
+	private function sumPerAccount(string $administrationId, array $window): array {
+		$class = (string)$window['class'];
+		$from  = (string)$window['from'];
+		$to    = (string)$window['to'];
+		$sums  = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
 			if ($line['class'] !== $class || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
 				continue;
@@ -631,7 +645,9 @@ class StatementCalculator {
 	 * @return float The result.
 	 */
 	private function resultTotal(string $administrationId, string $from, string $to): float {
-		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, class: 'pnl', from: $from, to: $to)));
+		$window = ['class' => 'pnl', 'from' => $from, 'to' => $to];
+
+		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, window: $window)));
 	}//end resultTotal()
 
 	/**
@@ -743,14 +759,16 @@ class StatementCalculator {
 	/**
 	 * The statement section of an account: by its type, else by its sign.
 	 *
-	 * @param array<string, string>      $types  Account type => section.
-	 * @param string                     $type   The account's type.
-	 * @param array{0: string, 1: string} $bySign Section for a credit balance, for a debit balance.
-	 * @param float                      $signed The account's signed sum.
+	 * @param array<string, mixed> $layout  Keys: types (account type => section), bySign (section for a credit balance, for a debit balance).
+	 * @param array<string, mixed> $account Keys: type (the account's type), signed (the account's signed sum).
 	 *
 	 * @return string The section.
 	 */
-	private function section(array $types, string $type, array $bySign, float $signed): string {
+	private function section(array $layout, array $account): string {
+		$types  = $layout['types'];
+		$bySign = $layout['bySign'];
+		$type   = (string)$account['type'];
+		$signed = (float)$account['signed'];
 		if (isset($types[$type]) === true) {
 			return $types[$type];
 		}
@@ -792,12 +810,13 @@ class StatementCalculator {
 	 * @param string $administrationId The administration.
 	 * @param string $account          The account number.
 	 * @param float  $amount           The amount as shown.
-	 * @param string $from             Start of the range behind the figure.
-	 * @param string $to               End of the range behind the figure.
+	 * @param array{from: string, to: string} $range Start and end of the range behind the figure.
 	 *
 	 * @return array<string, mixed> accountNumber, label, amount, from, to.
 	 */
-	private function row(string $administrationId, string $account, float $amount, string $from, string $to): array {
+	private function row(string $administrationId, string $account, float $amount, array $range): array {
+		$from = $range['from'];
+		$to   = $range['to'];
 		$name = trim((string)($this->accountRows(administrationId: $administrationId)[$account]['name'] ?? ''));
 
 		return [

@@ -59,8 +59,8 @@ class AuditSampleDrawer {
 	 *
 	 * @param string             $protocolId  The Controleprotocol the sample belongs to.
 	 * @param array<int,mixed>   $population  Posted line ids, or line records with an `id`.
-	 * @param int                $size        How many lines to select.
-	 * @param int|null           $seed        The seed; a new one is chosen and stored when null.
+	 * @param array{size: int, seed?: int|null} $selection How many lines to select, and the seed (a new one is
+	 *                                                   chosen and stored when absent or null).
 	 * @param string             $description What the population is, for the auditor's file.
 	 *
 	 * @return array{id:string,sampledLineIds:array<int,string>,reproducibleSeed:string}
@@ -69,7 +69,9 @@ class AuditSampleDrawer {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-public-sector-council-and-auditor-statements/tasks.md#task-2.1
 	 */
-	public function draw(string $protocolId, array $population, int $size, ?int $seed = null, string $description = ''): array {
+	public function draw(string $protocolId, array $population, array $selection, string $description = ''): array {
+		$size = (int)$selection['size'];
+		$seed = $selection['seed'] ?? null;
 		if ($this->records->find(schema: 'Controleprotocol', id: $protocolId) === null) {
 			throw new DomainException(sprintf('Audit protocol %s does not exist.', $protocolId));
 		}

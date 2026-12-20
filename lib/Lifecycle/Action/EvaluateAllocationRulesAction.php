@@ -127,7 +127,10 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 				continue;
 			}
 
-			$nextLineNumber = $this->applyRule(rule: $rule, sourceLines: $sourceLines, transaction: $objectData, nextLineNumber: $nextLineNumber);
+			$nextLineNumber = $this->applyRule(
+				rule: $rule,
+				posting: ['sourceLines' => $sourceLines, 'transaction' => $objectData, 'nextLineNumber' => $nextLineNumber]
+			);
 		}
 
 		return $objectData;
@@ -196,24 +199,25 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	/**
 	 * Save the allocation rows one rule adds for every source line it matches.
 	 *
-	 * @param array<string,mixed>       $rule           The AllocationRule.
-	 * @param list<array<string,mixed>> $sourceLines    The source GLLines.
-	 * @param array<string,mixed>       $transaction    The GLTransaction.
-	 * @param int                       $nextLineNumber The next free line number.
+	 * @param array<string,mixed>  $rule    The AllocationRule.
+	 * @param array<string, mixed> $posting The posting. Keys: sourceLines (the source GLLines), transaction
+	 *                                      (the GLTransaction), nextLineNumber (the next free line number).
 	 *
 	 * @return int The next free line number afterwards.
 	 *
 	 * @throws RuntimeException When the rule cannot be applied.
 	 */
-	private function applyRule(array $rule, array $sourceLines, array $transaction, int $nextLineNumber): int {
-		$ruleId = $this->ruleIdOf(rule: $rule);
-		$transactionId = $this->transactionIdOf(transaction: $transaction);
+	private function applyRule(array $rule, array $posting): int {
+		$sourceLines    = $posting['sourceLines'];
+		$transaction    = $posting['transaction'];
+		$nextLineNumber = (int)$posting['nextLineNumber'];
+		$transactionId  = $this->transactionIdOf(transaction: $transaction);
 		foreach ($sourceLines as $line) {
 			if ($this->matches(pattern: (string)($rule['sourceAccountPattern'] ?? ''), account: (string)($line['accountNumber'] ?? '')) === false) {
 				continue;
 			}
 
-			foreach ($this->allocationLines(rule: $rule, ruleId: $ruleId, line: $line, transaction: $transaction) as $row) {
+			foreach ($this->allocationLines(rule: $rule, source: ['line' => $line, 'transaction' => $transaction]) as $row) {
 				$row['transactionId'] = $transactionId;
 				$row['lineNumber'] = $nextLineNumber++;
 				$this->objectService->saveObject(
@@ -229,17 +233,18 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	/**
 	 * The balanced rows one rule adds for one source line.
 	 *
-	 * @param array<string,mixed> $rule The AllocationRule.
-	 * @param string $ruleId The rule id.
-	 * @param array<string,mixed> $line The source GLLine.
-	 * @param array<string,mixed> $transaction The GLTransaction.
+	 * @param array<string,mixed>  $rule   The AllocationRule.
+	 * @param array<string, mixed> $source The source. Keys: line (the source GLLine), transaction (the GLTransaction).
 	 *
 	 * @return list<array<string,mixed>>
 	 *
 	 * @throws RuntimeException When the rule's driver or dimension cannot be applied per posting.
 	 */
-	private function allocationLines(array $rule, string $ruleId, array $line, array $transaction): array {
-		$name = (string)($rule['name'] ?? $ruleId);
+	private function allocationLines(array $rule, array $source): array {
+		$line        = $source['line'];
+		$transaction = $source['transaction'];
+		$ruleId      = $this->ruleIdOf(rule: $rule);
+		$name        = (string)($rule['name'] ?? $ruleId);
 		$dimensionField = $this->dimensionField(rule: $rule, name: $name);
 
 		$sourceCents = Cents::of(amount: ($line['amount'] ?? 0));
@@ -253,11 +258,12 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 
 		$base = $this->baseRow(ruleId: $ruleId, line: $line, transaction: $transaction);
 
-		$rows = [$this->counterRow(base: $base, side: $side, allocated: $allocated, name: $name)];
+		$rows = [$this->counterRow(base: $base, allocation: ['side' => $side, 'allocated' => $allocated, 'name' => $name])];
 
 		$sideBase = array_merge($base, ['side' => $side]);
+		$split    = ['shares' => $shares, 'name' => $name, 'dimensionField' => $dimensionField];
 
-		return array_merge($rows, $this->shareRows(sideBase: $sideBase, shares: $shares, name: $name, dimensionField: $dimensionField));
+		return array_merge($rows, $this->shareRows(sideBase: $sideBase, split: $split));
 	}//end allocationLines()
 
 	/**
@@ -323,20 +329,18 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	/**
 	 * The row that takes the allocated amount off the source side.
 	 *
-	 * @param array<string,mixed> $base      The shared fields.
-	 * @param string              $side      The source line's side.
-	 * @param int                 $allocated The allocated cents.
-	 * @param string              $name      The rule name.
+	 * @param array<string,mixed>  $base       The shared fields.
+	 * @param array<string, mixed> $allocation The allocation. Keys: side (the source line's), allocated (cents), name (the rule's).
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function counterRow(array $base, string $side, int $allocated, string $name): array {
+	private function counterRow(array $base, array $allocation): array {
 		return array_merge(
 			$base,
 			[
-				'side' => self::OPPOSITE_SIDE[$side],
-				'amount' => round(($allocated / 100), 2),
-				'description' => 'Allocation ' . $name,
+				'side' => self::OPPOSITE_SIDE[$allocation['side']],
+				'amount' => round(($allocation['allocated'] / 100), 2),
+				'description' => 'Allocation ' . $allocation['name'],
 			]
 		);
 	}//end counterRow()
@@ -344,15 +348,17 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	/**
 	 * One row per non-zero target share, on the source side.
 	 *
-	 * @param array<string,mixed>         $sideBase       The shared fields with the source side.
-	 * @param list<array{0:string,1:int}> $shares         Pairs of [target code, cents].
-	 * @param string                      $name           The rule name.
-	 * @param string                      $dimensionField The GLLine field the target code goes in.
+	 * @param array<string,mixed>  $sideBase The shared fields with the source side.
+	 * @param array<string, mixed> $split    The split. Keys: shares (pairs of [target code, cents]), name (the rule's),
+	 *                                       dimensionField (the GLLine field the target code goes in).
 	 *
 	 * @return list<array<string,mixed>>
 	 */
-	private function shareRows(array $sideBase, array $shares, string $name, string $dimensionField): array {
-		$rows = [];
+	private function shareRows(array $sideBase, array $split): array {
+		$shares         = $split['shares'];
+		$name           = $split['name'];
+		$dimensionField = $split['dimensionField'];
+		$rows           = [];
 		foreach ($shares as [$code, $cents]) {
 			if ($cents === 0) {
 				continue;
@@ -389,7 +395,10 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 		$shares = $this->rawShares(targets: $targets, driver: $driver, sourceCents: $sourceCents);
 
 		// A 100 percent split must allocate the whole amount: put the rounding remainder on the last target.
-		$shares = $this->topUpLastShare(shares: $shares, targets: $targets, driver: $driver, sourceCents: $sourceCents);
+		$shares = $this->topUpLastShare(
+			shares: $shares,
+			split: ['targets' => $targets, 'driver' => $driver, 'sourceCents' => $sourceCents]
+		);
 
 		if (array_sum(array_column($shares, 1)) > $sourceCents) {
 			throw new RuntimeException(sprintf('Allocation rule "%s" allocates more than the source line holds.', $name));
@@ -454,14 +463,16 @@ class EvaluateAllocationRulesAction implements LifecycleActionInterface {
 	/**
 	 * Put the rounding remainder of a 100 percent split on the last target.
 	 *
-	 * @param list<array{0: string, 1: int}> $shares      The raw shares.
-	 * @param list<array<string,mixed>>      $targets     The rule's targets.
-	 * @param string                         $driver      The rule's driver.
-	 * @param int                            $sourceCents The source line amount in cents.
+	 * @param list<array{0: string, 1: int}> $shares The raw shares.
+	 * @param array<string, mixed>           $split  The split. Keys: targets (the rule's), driver (the rule's),
+	 *                                               sourceCents (the source line amount in cents).
 	 *
 	 * @return list<array{0: string, 1: int}>
 	 */
-	private function topUpLastShare(array $shares, array $targets, string $driver, int $sourceCents): array {
+	private function topUpLastShare(array $shares, array $split): array {
+		$targets     = $split['targets'];
+		$driver      = $split['driver'];
+		$sourceCents = (int)$split['sourceCents'];
 		$percentage = array_sum(array_map(static fn (array $t): float => (float)($t['percentage'] ?? 0), $targets));
 		if ($driver === 'fixed-percentage' && abs($percentage - 100.0) < 0.0001) {
 			$last = (count($shares) - 1);

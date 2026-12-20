@@ -142,7 +142,10 @@ class DownPaymentService implements DownPaymentServiceInterface {
 
 		$orderLabel = self::orderLabelFor(request: $request, order: $order, orderReference: $orderReference);
 
-		$lines = $this->downPaymentLines(breakdown: $breakdown, orderCents: $orderCents, targetCents: $targetCents, orderLabel: $orderLabel);
+		$lines = $this->downPaymentLines(
+			breakdown: $breakdown,
+			order: ['cents' => $orderCents, 'targetCents' => $targetCents, 'label' => $orderLabel]
+		);
 		$invoiceDate = self::dateOr(value: $request['invoiceDate'] ?? null, fallback: gmdate('Y-m-d'));
 
 		$invoice = [
@@ -691,14 +694,15 @@ class DownPaymentService implements DownPaymentServiceInterface {
 	 * One invoice line per VAT rate, the target split in proportion; the last
 	 * rate takes the rounding remainder so the lines add up to the target.
 	 *
-	 * @param list<array{rate: float, cents: int}> $breakdown   The order per rate.
-	 * @param int                                  $orderCents  The order's net total.
-	 * @param int                                  $targetCents The down payment's net.
-	 * @param string                               $orderLabel  The order's name.
+	 * @param list<array{rate: float, cents: int}> $breakdown The order per rate.
+	 * @param array{cents: int, targetCents: int, label: string} $order The order's net total, the down payment's net and the order's name.
 	 *
 	 * @return list<array<string,mixed>>
 	 */
-	private function downPaymentLines(array $breakdown, int $orderCents, int $targetCents, string $orderLabel): array {
+	private function downPaymentLines(array $breakdown, array $order): array {
+		$orderCents  = $order['cents'];
+		$targetCents = $order['targetCents'];
+		$orderLabel  = $order['label'];
 		$lines = [];
 		$left = $targetCents;
 		$last = (count($breakdown) - 1);

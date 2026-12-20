@@ -204,7 +204,7 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 			$followerId = self::idOf(row: $follower);
 			$report = $this->apply(template: $template, administrationId: $followerId, update: true);
 			$this->save(schema: 'Administration', row: ['followedTemplateVersion' => $version] + $follower);
-			$this->record(templateId: $templateId, template: $template, followerId: $followerId, report: $report);
+			$this->record(sync: ['templateId' => $templateId, 'template' => $template, 'followerId' => $followerId], report: $report);
 			$reports[$followerId] = $report;
 		}
 
@@ -265,14 +265,15 @@ class ChartTemplateService implements ChartTemplateServiceInterface {
 	/**
 	 * Record a follower's run on an AdministrationMigration of kind template_sync.
 	 *
-	 * @param string                                                          $templateId The template.
-	 * @param array<string, mixed>                                            $template   The template.
-	 * @param string                                                          $followerId The follower.
+	 * @param array{templateId: string, template: array, followerId: string} $sync The template, its id and the follower.
 	 * @param array{added: string[], updated: string[], skipped: string[]} $report     What the run did.
 	 *
 	 * @return void
 	 */
-	private function record(string $templateId, array $template, string $followerId, array $report): void {
+	private function record(array $sync, array $report): void {
+		$templateId = $sync['templateId'];
+		$template = $sync['template'];
+		$followerId = $sync['followerId'];
 		$date = $this->timeFactory->getDateTime()->format('Y-m-d');
 		$this->save(
 			schema: 'AdministrationMigration',

@@ -176,7 +176,8 @@ class DunningStageSelector {
 				return null;
 			}
 
-			if ($previous !== null && $this->gapHasPassed(previous: $previous, threshold: $threshold, sentOn: $sentOn, now: $now) === false) {
+			$next = ['threshold' => $threshold, 'sentOn' => $sentOn, 'now' => $now];
+			if ($previous !== null && $this->gapHasPassed(previous: $previous, next: $next) === false) {
 				return null;
 			}
 
@@ -218,14 +219,16 @@ class DunningStageSelector {
 	 * previous stage went out. A run without a readable date does not hold the
 	 * next stage back.
 	 *
-	 * @param array<string, mixed> $previous  The previous sent stage.
-	 * @param int                  $threshold The next stage's threshold.
-	 * @param array<int, string>   $sentOn    Stage number => executedOn.
-	 * @param DateTimeImmutable    $now       Now.
+	 * @param array<string, mixed> $previous The previous sent stage.
+	 * @param array<string, mixed> $next     Keys: threshold (the next stage's threshold), sentOn (stage number =>
+	 *                                       executedOn), now (DateTimeImmutable).
 	 *
 	 * @return bool True when the next stage may go.
 	 */
-	private function gapHasPassed(array $previous, int $threshold, array $sentOn, DateTimeImmutable $now): bool {
+	private function gapHasPassed(array $previous, array $next): bool {
+		$threshold = (int)$next['threshold'];
+		$sentOn    = (array)$next['sentOn'];
+		$now       = $next['now'];
 		$gap = ($threshold - (int)($previous['daysAfterExpiryDate'] ?? 0));
 		$sentRaw = ($sentOn[(int)($previous['nr'] ?? 0)] ?? '');
 		if ($sentRaw === '') {

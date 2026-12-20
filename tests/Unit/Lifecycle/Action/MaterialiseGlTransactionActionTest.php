@@ -651,6 +651,68 @@ final class MaterialiseGlTransactionActionTest extends TestCase {
 	}//end testASaleAtTwoRatesBooksVatPerTariffWithItsBox()
 
 	/**
+	 * Only an expense claim honours a declared back reference field: an
+	 * already-posted invoice keeps its own shape.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/expenses-category-mapping/tasks.md#task-3.2
+	 */
+	public function testABackReferenceFieldIsIgnoredOnAnInvoice(): void {
+		$invoice = ['id' => 'ar-12', 'glTransactionId' => 'gl-12', 'lifecycleState' => 'issued'];
+		$result  = $this->action()->execute(
+			new LifecycleActionContext(
+				objectData: $invoice,
+				previousData: [],
+				parameters: ['sourceSchema' => 'ARInvoice', 'backReferenceField' => 'glOtherTransactionId'],
+				actionName: MaterialiseGlTransactionAction::class
+			)
+		);
+
+		self::assertSame($invoice, $result);
+	}//end testABackReferenceFieldIsIgnoredOnAnInvoice()
+
+	/**
+	 * A stray cent goes to the tariff with the largest base, not to the first
+	 * tariff the invoice lists.
+	 *
+	 * @return void
+	 *
+	 * @spec openspec/changes/tax-vat-return-from-books/tasks.md#task-1.2
+	 */
+	public function testAStrayCentGoesToTheLargestBaseEvenWhenItIsListedLast(): void {
+		$action = $this->action();
+		$this->seedTariffs();
+		$action->execute(
+			new LifecycleActionContext(
+				objectData: [
+					'id' => 'ar-11', 'invoiceNumber' => '2026-0092', 'invoiceDate' => '2026-08-12', 'periodId' => '2026-08',
+					'administrationId' => 'adm-1', 'currency' => 'EUR', 'grossAmount' => 131.91, 'netAmount' => 110.0, 'vatAmount' => 21.91,
+					'invoiceLines' => [
+						['itemName' => 'Taarten', 'netAmount' => 10.0, 'vatCategory' => 'S', 'vatRate' => 9],
+						['itemName' => 'Cursus', 'netAmount' => 100.0, 'vatCategory' => 'S', 'vatRate' => 21],
+					],
+					'lifecycleState' => 'issued',
+				],
+				previousData: [],
+				parameters: ['sourceSchema' => 'ARInvoice'],
+				actionName: MaterialiseGlTransactionAction::class
+			)
+		);
+
+		self::assertSame(
+			[
+				['1100', 'debit', 131.91, null, null, null],
+				['8000', 'credit', 10.0, 'low', '1b', 'base'],
+				['8000', 'credit', 100.0, 'high', '1a', 'base'],
+				['2110', 'credit', 0.9, 'low', '1b', 'vat'],
+				['2110', 'credit', 21.01, 'high', '1a', 'vat'],
+			],
+			$this->stampedLines()
+		);
+	}//end testAStrayCentGoesToTheLargestBaseEvenWhenItIsListedLast()
+
+	/**
 	 * The invoice's own VAT breakdown is what was charged, so it wins over a
 	 * recalculation; a cent the per-tariff amounts do not account for goes to
 	 * the largest tariff, so the VAT booked equals the VAT invoiced.

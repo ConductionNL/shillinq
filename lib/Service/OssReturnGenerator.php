@@ -258,8 +258,7 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 	 * this as a new record alongside the untouched original.
 	 *
 	 * @param string $administrationId Administration scope.
-	 * @param int $periodYear Year of the correction filing window.
-	 * @param string $periodQuarter Quarter of the correction filing window.
+	 * @param array{year: int, quarter: string} $window The year and quarter of the correction filing window.
 	 * @param string $registrationId FK to the OssRegistration.
 	 * @param string $correctsPeriod The original period being corrected (e.g. '2026-Q1').
 	 *
@@ -269,11 +268,12 @@ class OssReturnGenerator implements OssReturnGeneratorInterface {
 	 */
 	public function buildCorrection(
 		string $administrationId,
-		int $periodYear,
-		string $periodQuarter,
+		array $window,
 		string $registrationId,
 		string $correctsPeriod,
 	): array {
+		$periodYear    = $window['year'];
+		$periodQuarter = $window['quarter'];
 		return [
 			'administrationId' => $administrationId,
 			'periodYear' => $periodYear,

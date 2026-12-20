@@ -108,7 +108,7 @@ final class PurchaseOrderServiceTest extends TestCase {
 
 		$manager->method('createNotification')->willReturnCallback(
 			function () use (&$captured): INotification {
-				$state = (object)['user' => '', 'subject' => '', 'object' => ''];
+				$state = (object)['user' => '', 'subject' => '', 'object' => '', 'params' => []];
 
 				$notification = $this->createMock(INotification::class);
 				$notification->method('setApp')->willReturnSelf();
@@ -126,8 +126,9 @@ final class PurchaseOrderServiceTest extends TestCase {
 					}
 				);
 				$notification->method('setSubject')->willReturnCallback(
-					function (string $subject) use ($notification, $state): INotification {
+					function (string $subject, array $params = []) use ($notification, $state): INotification {
 						$state->subject = $subject;
+						$state->params = $params;
 						return $notification;
 					}
 				);
@@ -147,6 +148,7 @@ final class PurchaseOrderServiceTest extends TestCase {
 						'user' => $state->user,
 						'subject' => $state->subject,
 						'object' => $state->object,
+						'params' => $state->params,
 					];
 				}
 			}
@@ -419,6 +421,10 @@ final class PurchaseOrderServiceTest extends TestCase {
 		$users = array_map(static fn (array $n): string => $n['user'], $notifications);
 		self::assertContains('teamleider-1', $users);
 		self::assertContains('facility-1', $users);
+		foreach ($notifications as $notification) {
+			self::assertSame('purchase_order:' . $po['id'], $notification['object'], 'the notification deep-links to the saved order');
+			self::assertSame($po['poNumber'], $notification['params']['poNumber']);
+		}
 
 	}//end testCreatePurchaseOrderMaterialisesChain()
 

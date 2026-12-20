@@ -231,7 +231,7 @@ final class FxRateImportJobTest extends TestCase {
 		$record = (array)$this->invoke(
 			$job,
 			'buildRecord',
-			['USD', 'EUR', '2026-06-10', 0.9259],
+			[['transaction' => 'USD', 'base' => 'EUR', 'asOf' => '2026-06-10'], 0.9259],
 		);
 
 		self::assertSame('USD', $record['transactionCurrency']);

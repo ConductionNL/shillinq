@@ -628,10 +628,11 @@ class InvoiceGenerationService implements InvoiceGenerationServiceInterface {
 	private function mixedLines(InvoiceDraft $draft): array {
 		return $this->billingEngine->calculateMixed(
 			retainer: $this->retainerFor(request: $draft->request),
-			retainerMonth: substr($draft->request->toDate, 0, 7),
-			hoursLogged: $draft->hoursLogged,
-			setupFeeCents: $draft->request->fixedFeeCents,
-			setupFeeDescription: $this->notesOr(request: $draft->request, fallback: 'Setup fee'),
+			usage: ['month' => substr($draft->request->toDate, 0, 7), 'hours' => $draft->hoursLogged],
+			setupFee: [
+				'cents' => $draft->request->fixedFeeCents,
+				'description' => $this->notesOr(request: $draft->request, fallback: 'Setup fee'),
+			],
 			expenses: $draft->expenses
 		);
 	}//end mixedLines()

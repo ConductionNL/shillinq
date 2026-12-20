@@ -397,9 +397,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 				schema: $schema,
 				filters: ['administrationId' => $run->administrationId]
 			),
-			field: self::PERIOD_DATE_FIELD[$schema],
-			from:  $run->from,
-			to:    $run->to
+			filter: ['field' => self::PERIOD_DATE_FIELD[$schema], 'from' => $run->from, 'to' => $run->to]
 		);
 	}//end administrationRowsInPeriod()
 
@@ -414,9 +412,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	private function periodInvoiceIds(VendorScorecardRun $run, array $supplierInvoices): array {
 		$periodInvoices = $this->filterByDate(
 			rows:  $supplierInvoices,
-			field: 'invoiceDate',
-			from:  $run->from,
-			to:    $run->to
+			filter: ['field' => 'invoiceDate', 'from' => $run->from, 'to' => $run->to]
 		);
 
 		return $this->idSetOf(rows: $periodInvoices);
@@ -1090,7 +1086,7 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 
 		$window   = $this->resolvePeriodWindow(period: $period);
 		$rows     = $this->records()->findAll(schema: self::SCHEMA_SUPPLIER_INVOICE, filters: ['administrationId' => $administrationId]);
-		$invoices = $this->filterByDate(rows: $rows, field: 'invoiceDate', from: $window['from'], to: $window['to']);
+		$invoices = $this->filterByDate(rows: $rows, filter: ['field' => 'invoiceDate', 'from' => $window['from'], 'to' => $window['to']]);
 
 		return $this->scorecardsFor(administrationId: $administrationId, period: $period, supplierIds: self::supplierIdsOf(invoices: $invoices));
 	}//end aggregateAdministrationForPeriod()
@@ -1428,14 +1424,15 @@ class VendorPerformanceAggregation implements VendorPerformanceAggregationInterf
 	/**
 	 * Filter rows by a date-field window (inclusive).
 	 *
-	 * @param array<int,array<string,mixed>> $rows Source rows.
-	 * @param string $field Field to inspect.
-	 * @param string $from Lower bound YYYY-MM-DD.
-	 * @param string $to Upper bound YYYY-MM-DD.
+	 * @param array<int,array<string,mixed>> $rows   Source rows.
+	 * @param array<string,string>           $filter Keys: field (field to inspect), from (lower bound YYYY-MM-DD), to (upper bound YYYY-MM-DD).
 	 *
 	 * @return array<int,array<string,mixed>>
 	 */
-	private function filterByDate(array $rows, string $field, string $from, string $to): array {
+	private function filterByDate(array $rows, array $filter): array {
+		$field  = (string)$filter['field'];
+		$from   = (string)$filter['from'];
+		$to     = (string)$filter['to'];
 		$result = [];
 		foreach ($rows as $row) {
 			$value = $this->dateOnly(iso: (string)($row[$field] ?? ''));

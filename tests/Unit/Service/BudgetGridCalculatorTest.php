@@ -99,9 +99,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'lg-omzet',
 			$column,
 			true,
-			$context,
-			$budgetLinesByFiscalYear,
-			$accountTypeByNumber
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => $accountTypeByNumber]
 		);
 
 		$this->assertSame(1000000, $result['deviation']);
@@ -128,9 +126,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'lg-kosten',
 			$column,
 			true,
-			$context,
-			$budgetLinesByFiscalYear,
-			$accountTypeByNumber
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => $accountTypeByNumber]
 		);
 
 		$this->assertSame(-1000000, $result['deviation']);
@@ -156,9 +152,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'lg-assets',
 			$column,
 			true,
-			$context,
-			$budgetLinesByFiscalYear,
-			$accountTypeByNumber
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => $accountTypeByNumber]
 		);
 
 		$this->assertSame(1000000, $result['deviation']);
@@ -183,9 +177,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'lg-kosten',
 			$column,
 			false,
-			$context,
-			$budgetLinesByFiscalYear,
-			$accountTypeByNumber
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => $accountTypeByNumber]
 		);
 
 		$this->assertSame(5000000, $result['budget']);
@@ -210,9 +202,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'lg-kosten',
 			$column,
 			false,
-			$context,
-			$budgetLinesByFiscalYear,
-			['4000' => 'expenses']
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => ['4000' => 'expenses']]
 		);
 
 		$this->assertNull($result['budget']);
@@ -245,9 +235,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 		$result = $this->calculator()->cumulative(
 			'lg-kosten',
 			$columns,
-			$context,
-			$budgetLinesByFiscalYear,
-			['4000' => 'expenses']
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => ['4000' => 'expenses']]
 		);
 
 		// Begroot: unconditional sum of all six months = 600000.
@@ -286,9 +274,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'personeel',
 			$column,
 			true,
-			$context,
-			$budgetLinesByFiscalYear,
-			['4000' => 'expenses']
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => ['4000' => 'expenses']]
 		);
 
 		$this->assertSame(300000, $result['budget']);
@@ -385,9 +371,7 @@ final class BudgetGridCalculatorTest extends TestCase {
 			'lg-mixed',
 			$column,
 			true,
-			$context,
-			$budgetLinesByFiscalYear,
-			$accountTypeByNumber
+			['bvaContext' => $context, 'budgetLinesByFiscalYear' => $budgetLinesByFiscalYear, 'accountTypeByNumber' => $accountTypeByNumber]
 		);
 
 		$this->assertSame(600000, $result['actual']);

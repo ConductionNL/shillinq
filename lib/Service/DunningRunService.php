@@ -152,12 +152,10 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param array<string,mixed> $invoice The `Invoice` record (from `bookkeeping-quote-order-invoice`).
-	 * @param string $baseLadderId The base DunningLadder id or slug; empty resolves the
-	 *                             customer's `dunningPolicyRef`, else the administration's
-	 *                             default ladder (REQ-RAD-004).
-	 * @param array<string,mixed> $params Optional dispatch overrides — kanaal,
-	 *                                    templateId, ontvangerEmail, ontvangerNaam,
-	 *                                    renderedSubject, renderedBody.
+	 * @param array{baseLadderId?: string, params?: array<string,mixed>} $options The base DunningLadder id or slug (empty
+	 *                             resolves the customer's `dunningPolicyRef`, else the administration's default ladder,
+	 *                             REQ-RAD-004), and optional dispatch overrides (kanaal, templateId, ontvangerEmail,
+	 *                             ontvangerNaam, renderedSubject, renderedBody).
 	 * @param DateTimeImmutable|null $now Inject "now" for deterministic tests; defaults to wall-clock.
 	 *
 	 * @return array<string,mixed>|null The materialised `DunningRun`, or null when the tick was a no-op.
@@ -171,13 +169,12 @@ class DunningRunService implements DunningRunServiceInterface {
 	public function tickInvoice(
 		string $administrationId,
 		array $invoice,
-		string $baseLadderId = '',
-		array $params = [],
+		array $options = [],
 		?DateTimeImmutable $now = null,
 	): ?array {
 		$selection = new DunningStageChoice(administrationId: $administrationId, invoice: $invoice);
-		$selection->baseLadderId = $baseLadderId;
-		$selection->params = $params;
+		$selection->baseLadderId = (string)($options['baseLadderId'] ?? '');
+		$selection->params = (array)($options['params'] ?? []);
 		$selection->now = ($now ?? new DateTimeImmutable());
 		$choice = $this->chooseStage(choice: $selection);
 		if ($choice === null) {
@@ -478,27 +475,23 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param string $invoiceId Invoice FK.
-	 * @param string $reason One of DISPUTED / PAYMENT_PLAN / OTHER.
-	 * @param string $details Free-text details.
-	 * @param string $pausedBy Operator id.
-	 * @param array<int,string>|null $evidenceRefs Optional evidence refs.
-	 * @param DateTimeImmutable|null $hardDeadline Optional deadline; a payment plan sets its last due date plus grace
-	 *                                             (receivables-payment-plans design.md D2). Default: start plus the configured days.
+	 * @param array<string, mixed> $dispute Keys: reason, details?, pausedBy, evidenceRefs?, hardDeadline?.
+	 *        reason: one of DISPUTED / PAYMENT_PLAN / OTHER; details: free text; pausedBy: operator id;
+	 *        evidenceRefs: optional evidence refs; hardDeadline: optional deadline, a payment plan sets its
+	 *        last due date plus grace (receivables-payment-plans design.md D2). Default: start plus the
+	 *        configured days.
 	 *
 	 * @return array<string,mixed> The created pause record.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-17
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
-	public function pause(
-		string $administrationId,
-		string $invoiceId,
-		string $reason,
-		string $details,
-		string $pausedBy,
-		?array $evidenceRefs = null,
-		?DateTimeImmutable $hardDeadline = null,
-	): array {
+	public function pause(string $administrationId, string $invoiceId, array $dispute): array {
+		$reason = (string)$dispute['reason'];
+		$details = (string)($dispute['details'] ?? '');
+		$pausedBy = (string)$dispute['pausedBy'];
+		$evidenceRefs = ($dispute['evidenceRefs'] ?? null);
+		$hardDeadline = ($dispute['hardDeadline'] ?? null);
 		$hardDeadlineDays = max(1, (int)$this->appConfig->getValueString(AppIdentity::APP_ID, self::CFG_DISPUTE_PAUSE_DAYS, '60'));
 		$pauseStart = new DateTimeImmutable();
 		$hardDeadline = ($hardDeadline ?? $pauseStart->modify('+' . $hardDeadlineDays . ' days'));
@@ -642,11 +635,8 @@ class DunningRunService implements DunningRunServiceInterface {
 			}
 
 			$entryId = $this->materialiseWriteOffGl(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				principal: $principal,
-				vatAmount: $vatCast,
-				period: $period
+				invoice: ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'period' => $period],
+				amounts: ['principal' => $principal, 'vatAmount' => $vatCast]
 			);
 		}
 
@@ -672,12 +662,12 @@ class DunningRunService implements DunningRunServiceInterface {
 		// Queue the BTW art. 29 OB correction for the next aangifte.
 		if ($vatAmount !== null && (float)$vatAmount > 0.0) {
 			$this->queueVatRefund(
-				administrationId: $administrationId,
-				invoiceId: $invoiceId,
-				vatAmount: (float)$vatAmount,
-				period: $period,
-				entryId: $entryId,
-				oninbaarId: (string)($saved['id'] ?? ($saved['@self']['id'] ?? ''))
+				invoice: ['administrationId' => $administrationId, 'invoiceId' => $invoiceId, 'vatAmount' => (float)$vatAmount],
+				links: [
+					'period' => $period,
+					'entryId' => $entryId,
+					'oninbaarId' => (string)($saved['id'] ?? ($saved['@self']['id'] ?? '')),
+				]
 			);
 		}
 
@@ -693,24 +683,22 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * by `InvoiceGenerationService` so write-off + invoice posting net to zero
 	 * on the AR control account when reconciled.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK (carried as sourceReference).
-	 * @param float $principal Principal written off (EUR).
-	 * @param float|null $vatAmount Output VAT recoverable per art. 29 OB.
-	 * @param string $period Target VAT period (e.g. `2026-Q2`).
+	 * @param array<string, string> $invoice Keys: administrationId (administration scope), invoiceId (invoice FK,
+	 *                                       carried as sourceReference), period (target VAT period, e.g. `2026-Q2`).
+	 * @param array{principal: float, vatAmount: float|null} $amounts Principal written off (EUR) and the output VAT
+	 *                                                                recoverable per art. 29 OB.
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-22
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-26
 	 */
-	private function materialiseWriteOffGl(
-		string $administrationId,
-		string $invoiceId,
-		float $principal,
-		?float $vatAmount,
-		string $period,
-	): string {
+	private function materialiseWriteOffGl(array $invoice, array $amounts): string {
+		$administrationId = (string)$invoice['administrationId'];
+		$invoiceId        = (string)$invoice['invoiceId'];
+		$period           = (string)$invoice['period'];
+		$principal = $amounts['principal'];
+		$vatAmount = $amounts['vatAmount'];
 		$principalCents = Cents::of(amount: $principal);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
@@ -775,25 +763,24 @@ class DunningRunService implements DunningRunServiceInterface {
 	 * a typed correction line keyed to the target period so the return-prep
 	 * engine surfaces it on the next cycle.
 	 *
-	 * @param string $administrationId Administration scope.
-	 * @param string $invoiceId Invoice FK.
-	 * @param float $vatAmount VAT amount to refund (EUR).
-	 * @param string $period Target aangifte period.
-	 * @param string $entryId Linked GLTransaction id (optional).
-	 * @param string $oninbaarId Linked OninbaarAfschrijving id.
+	 * @param array<string, mixed> $invoice Keys: administrationId (administration scope), invoiceId (invoice FK),
+	 *                                     vatAmount (VAT amount to refund, EUR).
+	 * @param array{period: string, entryId: string, oninbaarId: string} $links Target aangifte period, linked
+	 *                                                                    GLTransaction id (or '') and linked
+	 *                                                                    OninbaarAfschrijving id (or '').
 	 *
 	 * @return void
 	 *
 	 * @spec openspec/changes/bookkeeping-credit-control-dunning/tasks.md#task-27
 	 */
-	private function queueVatRefund(
-		string $administrationId,
-		string $invoiceId,
-		float $vatAmount,
-		string $period,
-		string $entryId,
-		string $oninbaarId,
-	): void {
+	private function queueVatRefund(array $invoice, array $links): void {
+		$administrationId = (string)$invoice['administrationId'];
+		$invoiceId        = (string)$invoice['invoiceId'];
+		$vatAmount        = (float)$invoice['vatAmount'];
+		$period     = $links['period'];
+		$entryId    = $links['entryId'];
+		$oninbaarId = $links['oninbaarId'];
+
 		$glTxRef = null;
 		if ($entryId !== '') {
 			$glTxRef = $entryId;

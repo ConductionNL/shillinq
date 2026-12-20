@@ -310,7 +310,7 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 			return ['result' => self::RESULT_NOOP, 'schema' => $schema];
 		}
 
-		$record = $this->applyOutcome(record: $record, gateway: $gateway, outcome: $outcome, event: $event);
+		$record = $this->applyOutcome(record: $record, report: ['gateway' => $gateway, 'outcome' => $outcome, 'event' => $event]);
 
 		// A counter sale whose payment failed or was voided booked nothing: cancel its draft (REQ-RPPO-006).
 		if (($outcome === self::OUTCOME_FAILED || $outcome === self::OUTCOME_VOIDED) && $schema === self::SCHEMA_PAYMENT_REQUEST) {
@@ -318,10 +318,8 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 		}
 
 		[$record, $result] = $this->settleWhenCapturedRequest(
-			registerSlug: $registerSlug,
 			record: $record,
-			outcome: $outcome,
-			schema: $schema
+			match: ['registerSlug' => $registerSlug, 'outcome' => $outcome, 'schema' => $schema]
 		);
 
 		$this->objectService->saveObject(
@@ -359,19 +357,18 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * Settle the linked invoice when a PaymentRequest is captured; any other
 	 * record is simply applied.
 	 *
-	 * @param string $registerSlug The register slug.
 	 * @param array<string, mixed> $record The record with the outcome applied.
-	 * @param string $outcome The event outcome.
-	 * @param string $schema The matched schema.
+	 * @param array<string, string> $match The register slug ('registerSlug'), the event outcome ('outcome') and the
+	 *                                     matched schema ('schema').
 	 *
 	 * @return array{0: array<string, mixed>, 1: string} The record and the result constant.
 	 *
 	 * @spec openspec/changes/ar-invoice-payment-links/specs/ar-invoice-payment-links/spec.md (REQ-APL-005)
 	 */
-	private function settleWhenCapturedRequest(string $registerSlug, array $record, string $outcome, string $schema): array {
+	private function settleWhenCapturedRequest(array $record, array $match): array {
 		$result = self::RESULT_APPLIED;
-		if ($outcome === self::OUTCOME_CAPTURED && $schema === self::SCHEMA_PAYMENT_REQUEST) {
-			[$record, $result] = $this->settleCapturedRequest(registerSlug: $registerSlug, record: $record);
+		if ($match['outcome'] === self::OUTCOME_CAPTURED && $match['schema'] === self::SCHEMA_PAYMENT_REQUEST) {
+			[$record, $result] = $this->settleCapturedRequest(registerSlug: $match['registerSlug'], record: $record);
 		}
 
 		return [$record, $result];
@@ -440,16 +437,17 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * and per outcome the capture time, settlement reference and fee, or the
 	 * operator-readable failure reason (never raw card data, REQ-APL-001).
 	 *
-	 * @param array<string, mixed> $record  The payment record.
-	 * @param string               $gateway The gateway slug.
-	 * @param string               $outcome The reported outcome.
-	 * @param array<string, mixed> $event   The normalised event.
+	 * @param array<string, mixed> $record The payment record.
+	 * @param array<string, mixed> $report The gateway slug ('gateway'), the reported outcome ('outcome') and the
+	 *                                     normalised event ('event').
 	 *
 	 * @return array<string, mixed> The stamped record.
 	 */
-	private function applyOutcome(array $record, string $gateway, string $outcome, array $event): array {
+	private function applyOutcome(array $record, array $report): array {
+		$outcome = (string)$report['outcome'];
+		$event = (array)$report['event'];
 		$record['state'] = self::TARGET_STATE[$outcome];
-		$record['paymentGateway'] = $gateway;
+		$record['paymentGateway'] = (string)$report['gateway'];
 
 		if ($outcome === self::OUTCOME_CAPTURED) {
 			$record['capturedAt'] = gmdate('Y-m-d\TH:i:s\Z');
@@ -778,7 +776,10 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 
 		$request['revenueAccount'] = $account;
 
-		$journal = $this->buildReceiptJournal(request: $request, account: $account, amount: $amount, requestType: $requestType);
+		$journal = $this->buildReceiptJournal(
+			request: $request,
+			booking: ['account' => $account, 'amount' => $amount, 'requestType' => $requestType]
+		);
 
 		return $this->postReceiptJournal(registerSlug: $registerSlug, journal: $journal, requestType: $requestType);
 	}//end bookObjectReceipt()
@@ -787,15 +788,17 @@ class PaymentReconciliationService implements PaymentReconciliationServiceInterf
 	 * Build the two-line receipt JournalEntry for a captured object request.
 	 *
 	 * @param array<string, mixed> $request The captured PaymentRequest.
-	 * @param string $account The revenue account mapped to the request type.
-	 * @param float $amount The amount received.
-	 * @param string $requestType The request type.
+	 * @param array<string, mixed> $booking The revenue account mapped to the request type ('account'), the amount
+	 *                                      received ('amount') and the request type ('requestType').
 	 *
 	 * @return array<string, mixed> The draft JournalEntry.
 	 *
 	 * @spec openspec/changes/case-payment-requests/specs/object-payment-requests/spec.md (REQ-SOPR-002)
 	 */
-	private function buildReceiptJournal(array $request, string $account, float $amount, string $requestType): array {
+	private function buildReceiptJournal(array $request, array $booking): array {
+		$account = (string)$booking['account'];
+		$amount = (float)$booking['amount'];
+		$requestType = (string)$booking['requestType'];
 		$subject = [];
 		if (is_array($request['subject'] ?? null) === true) {
 			$subject = (array)$request['subject'];

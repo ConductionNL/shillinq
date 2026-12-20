@@ -132,10 +132,12 @@ class LedgerPivotController extends Controller {
 	private function pivotOf(string $administrationId): array {
 		return $this->pivot->pivot(
 			administrationId: $administrationId,
-			rowAxis: (string)$this->request->getParam('rows', ''),
-			columnAxis: (string)$this->request->getParam('columns', ''),
-			from: (string)$this->request->getParam('from', ''),
-			to: (string)$this->request->getParam('to', '')
+			request: [
+				'rowAxis' => (string)$this->request->getParam('rows', ''),
+				'columnAxis' => (string)$this->request->getParam('columns', ''),
+				'from' => (string)$this->request->getParam('from', ''),
+				'to' => (string)$this->request->getParam('to', ''),
+			]
 		);
 	}//end pivotOf()
 }//end class

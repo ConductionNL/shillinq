@@ -101,7 +101,7 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 				$row = $row->jsonSerialize();
 			}
 
-			if (is_array($row) === false || self::isEffective(row: $row, entryPoint: $entryPoint, start: $start, end: $end) === false) {
+			if (is_array($row) === false || self::isEffective(row: $row, query: ['entryPoint' => $entryPoint, 'start' => $start, 'end' => $end]) === false) {
 				continue;
 			}
 
@@ -116,14 +116,15 @@ class XbrlTaxonomyLookup implements XbrlTaxonomyLookupInterface {
 	/**
 	 * Whether one record is effective for the period and carries the entry point.
 	 *
-	 * @param array<string, mixed> $row        The record.
-	 * @param string               $entryPoint The entry point.
-	 * @param string               $start      The first day of the period.
-	 * @param string               $end        The last day of the period.
+	 * @param array<string, mixed>  $row   The record.
+	 * @param array<string, string> $query Keys: entryPoint (the entry point), start (the first day of the period), end (the last day).
 	 *
 	 * @return bool True when it is.
 	 */
-	private static function isEffective(array $row, string $entryPoint, string $start, string $end): bool {
+	private static function isEffective(array $row, array $query): bool {
+		$entryPoint = (string)$query['entryPoint'];
+		$start      = (string)$query['start'];
+		$end        = (string)$query['end'];
 		$entryPoints = ($row['entryPoints'] ?? []);
 		if (is_array($entryPoints) === false || in_array($entryPoint, $entryPoints, true) === false) {
 			return false;

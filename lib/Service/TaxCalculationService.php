@@ -692,15 +692,7 @@ class TaxCalculationService {
 	 * @return int
 	 */
 	private function movementClosingBalance(array $figures): int {
-		return $this->helper->computeMovementClosingBalance(
-			openingBalance: $figures['openingBalance'],
-			originatedInPeriod: $figures['originatedInPeriod'],
-			reversedInPeriod: $figures['reversedInPeriod'],
-			rateChangeAdjustment: $figures['rateChangeAdjustment'],
-			acquiredViaBusinessCombination: $figures['acquiredViaBusinessCombination'],
-			translationAdjustment: $figures['translationAdjustment'],
-			recognisedInOCI: $figures['recognisedInOCI']
-		);
+		return $this->helper->computeMovementClosingBalance(figures: $figures);
 	}//end movementClosingBalance()
 
 	/**

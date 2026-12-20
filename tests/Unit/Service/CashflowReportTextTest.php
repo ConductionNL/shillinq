@@ -52,12 +52,14 @@ final class CashflowReportTextTest extends TestCase {
 				[],
 			],
 			[
-				'name' => 'Dip',
-				'description' => 'Late payers',
-				'result' => ['minBufferWeek' => 7, 'minBufferAmount' => -50, 'onderschrijdingBuffer' => true],
-			],
-			[['customerId' => 'cust-1', 'gemiddeldeAfwijking' => '+12d', 'reliabilityScore' => 0.875]],
-			[['label' => 'Rent', 'frequency' => 'monthly', 'standardAmount' => 1200]]
+				'scenario' => [
+					'name' => 'Dip',
+					'description' => 'Late payers',
+					'result' => ['minBufferWeek' => 7, 'minBufferAmount' => -50, 'onderschrijdingBuffer' => true],
+				],
+				'topCustomers' => [['customerId' => 'cust-1', 'gemiddeldeAfwijking' => '+12d', 'reliabilityScore' => 0.875]],
+				'recurringBreakdown' => [['label' => 'Rent', 'frequency' => 'monthly', 'standardAmount' => 1200]],
+			]
 		);
 
 		self::assertMatchesRegularExpression('/^cashflow-h-1-\d{4}-\d{2}-\d{2}\.txt$/', $result['filename']);
@@ -112,13 +114,13 @@ final class CashflowReportTextTest extends TestCase {
 	 */
 	public function testScenarioVariants(): void {
 		$renderer = new CashflowPdfRenderer();
-		$notBreached = $renderer->render([], [], ['result' => ['onderschrijdingBuffer' => 'yes']])['payload'];
+		$notBreached = $renderer->render([], [], ['scenario' => ['result' => ['onderschrijdingBuffer' => 'yes']]])['payload'];
 		self::assertStringContainsString(
 			"SCENARIO: ?\n---------\n\nMin buffer week: ?\nMin buffer bedrag: ?\nBuffer breached: NO\n",
 			$notBreached
 		);
 
-		$noResult = $renderer->render([], [], ['name' => 'S', 'result' => 'x'])['payload'];
+		$noResult = $renderer->render([], [], ['scenario' => ['name' => 'S', 'result' => 'x']])['payload'];
 		self::assertStringContainsString("SCENARIO: S\n---------\n\n\nMETHODOLOGY", $noResult);
 		self::assertStringStartsWith('cashflow-horizon-', $renderer->render([], [])['filename']);
 

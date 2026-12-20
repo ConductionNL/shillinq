@@ -91,12 +91,7 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 			throw new DomainException('There is no active participant with a share to split the costs over.');
 		}
 
-		$totalCents = $this->clusterCents(
-			administrationId: (string)$run['administrationId'],
-			accounts: self::clusterAccounts(key: $key),
-			periodFrom: (string)$run['periodFrom'],
-			periodTo: (string)$run['periodTo']
-		);
+		$totalCents = $this->clusterCents(run: $run, accounts: self::clusterAccounts(key: $key));
 
 		$keyName = trim((string)($key['keyName'] ?? ''));
 		$run['keyName'] = $keyName;
@@ -184,10 +179,8 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 				schema: 'ARInvoice',
 				object: self::invoicePayload(
 					run: $run,
-					line: $lines[$index],
-					customerId: $customerId,
-					dates: ['invoice' => $invoiceDate, 'due' => $dueDate],
-					sequence: ($index + 1)
+					participant: ['line' => $lines[$index], 'customerId' => $customerId, 'sequence' => ($index + 1)],
+					dates: ['invoice' => $invoiceDate, 'due' => $dueDate]
 				)
 			);
 		}
@@ -336,14 +329,15 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	 * The signed cents posted in the period on the cluster's accounts, debit
 	 * positive; lines flagged as eliminated are left out.
 	 *
-	 * @param string       $administrationId The joint arrangement's administration.
-	 * @param list<string> $accounts         The cost-cluster account numbers.
-	 * @param string       $periodFrom       The first day, inclusive.
-	 * @param string       $periodTo         The last day, inclusive.
+	 * @param array<string,mixed> $run      The run: its administrationId and periodFrom / periodTo (inclusive days).
+	 * @param list<string>        $accounts The cost-cluster account numbers.
 	 *
 	 * @return int
 	 */
-	private function clusterCents(string $administrationId, array $accounts, string $periodFrom, string $periodTo): int {
+	private function clusterCents(array $run, array $accounts): int {
+		$administrationId = (string)$run['administrationId'];
+		$periodFrom       = (string)$run['periodFrom'];
+		$periodTo         = (string)$run['periodTo'];
 		if ($accounts === []) {
 			return 0;
 		}
@@ -410,15 +404,16 @@ class JointArrangementAllocation implements JointArrangementAllocationInterface 
 	/**
 	 * The draft contribution invoice of one participant line.
 	 *
-	 * @param array<string,mixed>                 $run        The run.
-	 * @param array<string,mixed>                 $line       The participant line.
-	 * @param string                              $customerId The participant's customer.
-	 * @param array{invoice: string, due: string} $dates      The invoice and due dates.
-	 * @param int                                 $sequence   The line's number within the run.
+	 * @param array<string,mixed>                                  $run         The run.
+	 * @param array{line: array, customerId: string, sequence: int} $participant The participant line, its customer and number in the run.
+	 * @param array{invoice: string, due: string}       $dates       The invoice and due dates.
 	 *
 	 * @return array<string,mixed> The ARInvoice payload.
 	 */
-	private static function invoicePayload(array $run, array $line, string $customerId, array $dates, int $sequence): array {
+	private static function invoicePayload(array $run, array $participant, array $dates): array {
+		$line       = $participant['line'];
+		$customerId = $participant['customerId'];
+		$sequence   = $participant['sequence'];
 		$amount = (float)(self::cents(amount: $line['amount'] ?? 0) / 100);
 		$runId = (string)($run['id'] ?? '');
 		$description = trim('Bijdrage ' . (string)($run['keyName'] ?? '') . ' ' . $run['periodFrom'] . ' t/m ' . $run['periodTo']);

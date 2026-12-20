@@ -76,15 +76,17 @@ class AccrualBooking {
 	 *
 	 * @param array<string,mixed> $rule          The AutoAccrualRule.
 	 * @param string              $periodId      The yyyy-mm period.
-	 * @param int                 $amountCents   The computed amount (> 0).
-	 * @param DateTimeImmutable   $asOf          The run time.
-	 * @param string              $journalNumber The journal entry id the posting records.
+	 * @param array<string,mixed> $posting Keys: amountCents (the computed amount, > 0), asOf (the run time,
+	 *        DateTimeImmutable) and journalNumber (the journal entry id the posting records).
 	 *
 	 * @return bool True when an entry was posted; false when this rule, period and version were booked before.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-continuous-close/spec.md#requirement-a-computed-accrual-is-booked-and-reversed-req-lpe-006
 	 */
-	public function book(array $rule, string $periodId, int $amountCents, DateTimeImmutable $asOf, string $journalNumber): bool {
+	public function book(array $rule, string $periodId, array $posting): bool {
+		$amountCents   = (int)$posting['amountCents'];
+		$asOf          = $posting['asOf'];
+		$journalNumber = (string)$posting['journalNumber'];
 		$ruleId  = self::ruleId(rule: $rule);
 		$version = (int)($rule['ruleVersion'] ?? 1);
 		if ($amountCents <= 0 || $this->booked(ruleId: $ruleId, periodId: $periodId, version: $version) === true) {
@@ -94,10 +96,12 @@ class AccrualBooking {
 		$this->postJournal(
 			journal: self::journal(
 				rule: $rule,
-				number: $journalNumber,
-				date: self::entryDate(periodId: $periodId, asOf: $asOf),
-				cents: $amountCents,
-				text: 'Accrual ' . (string)($rule['ruleName'] ?? $ruleId) . ' ' . $periodId,
+				entry: [
+					'number' => $journalNumber,
+					'date' => self::entryDate(periodId: $periodId, asOf: $asOf),
+					'cents' => $amountCents,
+					'text' => 'Accrual ' . (string)($rule['ruleName'] ?? $ruleId) . ' ' . $periodId,
+				],
 				reverse: false
 			)
 		);
@@ -165,10 +169,12 @@ class AccrualBooking {
 		$this->postJournal(
 			journal: self::journal(
 				rule: $rule,
-				number: $number,
-				date: $periodId . '-01',
-				cents: (int)$posting['amountCents'],
-				text: 'Reversal of accrual ' . (string)($rule['ruleName'] ?? '') . ' ' . (string)$posting['periodId'],
+				entry: [
+					'number' => $number,
+					'date' => $periodId . '-01',
+					'cents' => (int)$posting['amountCents'],
+					'text' => 'Reversal of accrual ' . (string)($rule['ruleName'] ?? '') . ' ' . (string)$posting['periodId'],
+				],
 				reverse: true
 			)
 		);
@@ -254,15 +260,18 @@ class AccrualBooking {
 	 * The draft entry: debit target and credit contra, or the mirror for a reversal.
 	 *
 	 * @param array<string,mixed> $rule    The rule.
-	 * @param string              $number  The journal number.
-	 * @param string              $date    The entry date.
-	 * @param int                 $cents   The amount in cents.
-	 * @param string              $text    The description.
+	 * @param array{number: string, date: string, cents: int, text: string} $entry The journal number, the
+	 *                                                                           entry date, the amount in
+	 *                                                                           cents and the description.
 	 * @param bool                $reverse Whether this is the mirror entry.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function journal(array $rule, string $number, string $date, int $cents, string $text, bool $reverse): array {
+	private static function journal(array $rule, array $entry, bool $reverse): array {
+		$number = $entry['number'];
+		$date   = $entry['date'];
+		$cents  = $entry['cents'];
+		$text   = $entry['text'];
 		$debit  = (string)($rule['targetGLAccount'] ?? '');
 		$credit = (string)($rule['contraGLAccount'] ?? '');
 		if ($reverse === true) {

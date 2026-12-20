@@ -29,6 +29,7 @@ namespace OCA\Shillinq\Tests\Unit\Asset;
 use DomainException;
 use OCA\Shillinq\Service\Asset\AssetRecords;
 use OCA\Shillinq\Service\Asset\DepreciationPlanner;
+use OCA\Shillinq\Service\Asset\DepreciationPlanRun;
 use OCA\Shillinq\Service\Asset\DepreciationScheduleService;
 use OCA\Shillinq\Service\Lifecycle\ObjectTransitionRunner;
 use OCA\Shillinq\Service\RegisterLocation;
@@ -174,7 +175,7 @@ class DepreciationScheduleEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARevisionBeforeTheAcquisitionAddsTheMonthsBetween(): void {
-		$result = $this->schedules->revise($this->asset(self::KIOSK), '2025-11-15', 'linear', 12, 'earlier use');
+		$result = $this->schedules->revise($this->asset(self::KIOSK), '2025-11-15', ['method' => 'linear', 'months' => 12, 'reason' => 'earlier use']);
 
 		$this->assertSame('2025-11', $result['fromMonth']);
 		$this->assertSame(14, $result['months']);
@@ -193,7 +194,7 @@ class DepreciationScheduleEdgesTest extends TestCase {
 	public function testAnAssetWithoutAnAcquisitionDatePlansItsWholeLifeOnRevision(): void {
 		$this->assertSame([], $this->schedules->ensureSchedule($this->asset(self::UNDATED)));
 
-		$result = $this->schedules->revise($this->asset(self::UNDATED), '2026-03-01', 'linear', 6, 'dated later');
+		$result = $this->schedules->revise($this->asset(self::UNDATED), '2026-03-01', ['method' => 'linear', 'months' => 6, 'reason' => 'dated later']);
 
 		$this->assertSame('2026-03', $result['fromMonth']);
 		$this->assertSame(6, $result['months']);
@@ -211,7 +212,7 @@ class DepreciationScheduleEdgesTest extends TestCase {
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('soon is not a month.');
 
-		(new DepreciationPlanner())->plan('soon', 1000, 0, 3, 'linear');
+		(new DepreciationPlanner())->plan(new DepreciationPlanRun('soon', 1000, 0, 3, 'linear'));
 
 	}//end testThePlannerRefusesAFirstMonthThatIsNotAMonth()
 }//end class

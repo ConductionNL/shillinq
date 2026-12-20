@@ -300,10 +300,7 @@ class VATReturnController extends Controller {
 		}
 
 		$refusal = $this->validateCreatePeriod(
-			period: $period,
-			periodYear: $periodYear,
-			periodNumber: $periodNumber,
-			regime: $regime
+			request: ['period' => $period, 'periodYear' => $periodYear, 'periodNumber' => $periodNumber, 'regime' => $regime]
 		);
 		if ($refusal !== null) {
 			return $refusal;
@@ -312,9 +309,7 @@ class VATReturnController extends Controller {
 		try {
 			$created = $this->service->createReturn(
 				administrationId: $administrationId,
-				period: $period,
-				periodYear: $periodYear,
-				periodNumber: $periodNumber,
+				span: ['period' => $period, 'periodYear' => $periodYear, 'periodNumber' => $periodNumber],
 				regime: $regime
 			);
 		} catch (VatFiscalUnityMemberException $e) {
@@ -438,14 +433,16 @@ class VATReturnController extends Controller {
 	/**
 	 * Log a refused state change of one return and answer 409 with its translated message.
 	 *
-	 * @param string            $action   The action, as in "VATReturnController.<action> failed".
-	 * @param string            $returnId The VATReturn id.
-	 * @param \RuntimeException $e        The refusal.
-	 * @param string            $message  The translated message.
+	 * @param array<string, string> $refusal The refusal. Keys: action (as in "VATReturnController.<action> failed"),
+	 *                                       returnId (the VATReturn id), message (the translated message).
+	 * @param \RuntimeException     $e       The refusal's exception.
 	 *
 	 * @return JSONResponse
 	 */
-	private function returnActionConflict(string $action, string $returnId, \RuntimeException $e, string $message): JSONResponse {
+	private function returnActionConflict(array $refusal, \RuntimeException $e): JSONResponse {
+		$action   = $refusal['action'];
+		$returnId = $refusal['returnId'];
+		$message  = $refusal['message'];
 		$this->logger->error(
 			'VATReturnController.' . $action . ' failed',
 			['returnId' => $returnId, 'exception' => $e]
@@ -514,7 +511,7 @@ class VATReturnController extends Controller {
 			);
 		} catch (\RuntimeException $e) {
 			$message = $this->l10n->t('Unable to submit VAT return');
-			return $this->returnActionConflict(action: 'submit', returnId: $returnId, e: $e, message: $message);
+			return $this->returnActionConflict(refusal: ['action' => 'submit', 'returnId' => $returnId, 'message' => $message], e: $e);
 		} catch (\Throwable $e) {
 			return $this->returnActionFailed(action: 'submit', returnId: $returnId, e: $e);
 		}
@@ -593,7 +590,7 @@ class VATReturnController extends Controller {
 			$vatReturn = $this->service->rebaseReturn(returnId: $returnId, userId: $userId);
 		} catch (\RuntimeException $e) {
 			$message = $this->l10n->t('Unable to rebase VAT return');
-			return $this->returnActionConflict(action: 'rebase', returnId: $returnId, e: $e, message: $message);
+			return $this->returnActionConflict(refusal: ['action' => 'rebase', 'returnId' => $returnId, 'message' => $message], e: $e);
 		} catch (\Throwable $e) {
 			return $this->returnActionFailed(action: 'rebase', returnId: $returnId, e: $e);
 		}
@@ -684,21 +681,18 @@ class VATReturnController extends Controller {
 	 * Split out of create() so the method keeps a readable cyclomatic
 	 * complexity now that the ADR-005 membership check lives there too.
 	 *
-	 * @param string $period quarter | month | year.
-	 * @param int $periodYear Fiscal year.
-	 * @param int $periodNumber Period within the year.
-	 * @param string $regime standard | kor | reverse-charge.
+	 * @param array<string, mixed> $request The request. Keys: period (quarter | month | year), periodYear (fiscal year),
+	 *                                      periodNumber (within the year), regime (standard | kor | reverse-charge).
 	 *
 	 * @return JSONResponse|null A 400 response when invalid, null when acceptable.
 	 *
 	 * @spec openspec/specs/bookkeeping-vat-btw-filing/spec.md
 	 */
-	private function validateCreatePeriod(
-		string $period,
-		int $periodYear,
-		int $periodNumber,
-		string $regime,
-	): ?JSONResponse {
+	private function validateCreatePeriod(array $request): ?JSONResponse {
+		$period       = (string)$request['period'];
+		$periodYear   = (int)$request['periodYear'];
+		$periodNumber = (int)$request['periodNumber'];
+		$regime       = (string)$request['regime'];
 		if (in_array($period, self::PERIOD_VALUES, true) === false) {
 			return new JSONResponse(['error' => 'period must be one of quarter | month | year'], Http::STATUS_BAD_REQUEST);
 		}

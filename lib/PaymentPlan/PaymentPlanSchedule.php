@@ -49,10 +49,9 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 	 * Draw up the schedule.
 	 *
 	 * @param float      $total        The plan total.
-	 * @param string     $frequency    `weekly` or `monthly`.
-	 * @param string     $firstDueDate The first due date, Y-m-d.
-	 * @param int|null   $count        The number of instalments, or null when agreed by amount.
-	 * @param float|null $amount       The amount per instalment, or null when agreed by count.
+	 * @param array<string, mixed> $terms Keys: frequency (`weekly` or `monthly`), firstDueDate (Y-m-d), count
+	 *        (the number of instalments, or null when agreed by amount) and amount (the amount per instalment,
+	 *        or null when agreed by count).
 	 *
 	 * @return array<int,array{instalmentNumber:int,dueDate:string,amount:float}>
 	 *
@@ -60,7 +59,11 @@ class PaymentPlanSchedule implements PaymentPlanScheduleInterface {
 	 *
 	 * @spec openspec/changes/archive/2026-09-29-receivables-payment-plans/tasks.md#task-2.1
 	 */
-	public function build(float $total, string $frequency, string $firstDueDate, ?int $count, ?float $amount): array {
+	public function build(float $total, array $terms): array {
+		$frequency    = (string)($terms['frequency'] ?? '');
+		$firstDueDate = (string)($terms['firstDueDate'] ?? '');
+		$count        = ($terms['count'] ?? null);
+		$amount       = ($terms['amount'] ?? null);
 		$totalCents = Cents::of(amount: $total);
 		if ($totalCents <= 0) {
 			throw new InvalidArgumentException('The plan total must be above zero.');

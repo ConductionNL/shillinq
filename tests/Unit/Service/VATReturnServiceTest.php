@@ -404,9 +404,7 @@ final class VATReturnServiceTest extends TestCase {
 		$stub = $this->fakeObjectService($rows);
 		$created = $this->buildService($stub)->createReturn(
 			administrationId: 'adm-kb',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 3,
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
 			regime: 'standard'
 		);
 
@@ -450,9 +448,7 @@ final class VATReturnServiceTest extends TestCase {
 		$stub = $this->fakeObjectService($this->postedByTheMapper($this->korenbloemQ3()));
 		$created = $this->buildService($stub)->createReturn(
 			administrationId: 'adm-kb',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 3,
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
 			regime: 'standard'
 		);
 
@@ -516,8 +512,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-kor',
 			administrationId: 'adm-1',
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			regime: 'kor'
 		);
 
@@ -566,8 +561,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-q3',
 			administrationId: 'adm-1',
-			startDate: '2026-07-01',
-			endDate: '2026-09-30',
+			period: ['startDate' => '2026-07-01', 'endDate' => '2026-09-30'],
 			regime: 'standard'
 		);
 
@@ -613,8 +607,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $this->buildService($stub)->deriveVATLines(
 			returnId: 'ret-rc',
 			administrationId: 'adm-1',
-			startDate: '2026-07-01',
-			endDate: '2026-09-30',
+			period: ['startDate' => '2026-07-01', 'endDate' => '2026-09-30'],
 			regime: 'standard'
 		);
 
@@ -661,9 +654,7 @@ final class VATReturnServiceTest extends TestCase {
 		$stub = $this->fakeObjectService($rows);
 		$this->buildService($stub)->createReturn(
 			administrationId: 'adm-kb',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 3,
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
 			regime: 'standard'
 		);
 
@@ -685,8 +676,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $service->deriveVATLines(
 			returnId: 'ret-kor',
 			administrationId: 'adm-1',
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			regime: 'kor'
 		);
 
@@ -710,8 +700,7 @@ final class VATReturnServiceTest extends TestCase {
 		$totals = $service->deriveVATLines(
 			returnId: 'ret-empty',
 			administrationId: 'adm-1',
-			startDate: '2026-01-01',
-			endDate: '2026-03-31',
+			period: ['startDate' => '2026-01-01', 'endDate' => '2026-03-31'],
 			regime: 'standard'
 		);
 
@@ -884,9 +873,7 @@ final class VATReturnServiceTest extends TestCase {
 
 		$created = $this->buildService($stub)->createReturn(
 			administrationId: 'adm-holding',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 3,
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
 			regime: 'standard'
 		);
 
@@ -946,9 +933,7 @@ final class VATReturnServiceTest extends TestCase {
 		try {
 			$this->buildService($stub)->createReturn(
 				administrationId: 'adm-bouw',
-				period: 'quarter',
-				periodYear: 2026,
-				periodNumber: 3,
+				span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
 				regime: 'standard'
 			);
 			self::fail('A member prepared its own return.');
@@ -976,9 +961,7 @@ final class VATReturnServiceTest extends TestCase {
 
 		$member = $this->buildService($stub)->createReturn(
 			administrationId: 'adm-bouw',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 3,
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 3],
 			regime: 'standard'
 		);
 
@@ -997,9 +980,7 @@ final class VATReturnServiceTest extends TestCase {
 
 		$return = $this->buildService($stub)->createReturn(
 			administrationId: 'adm-1',
-			period: 'month',
-			periodYear: 2028,
-			periodNumber: 2,
+			span: ['period' => 'month', 'periodYear' => 2028, 'periodNumber' => 2],
 			regime: 'kor'
 		);
 
@@ -1018,9 +999,7 @@ final class VATReturnServiceTest extends TestCase {
 
 		$return = $this->buildService($stub)->createReturn(
 			administrationId: 'adm-1',
-			period: 'year',
-			periodYear: 2026,
-			periodNumber: 1,
+			span: ['period' => 'year', 'periodYear' => 2026, 'periodNumber' => 1],
 			regime: 'reverse-charge'
 		);
 
@@ -1086,9 +1065,7 @@ final class VATReturnServiceTest extends TestCase {
 		$this->expectExceptionMessage('VATReturn save did not return an identifier.');
 		$this->buildService($stub)->createReturn(
 			administrationId: 'adm-1',
-			period: 'quarter',
-			periodYear: 2026,
-			periodNumber: 1,
+			span: ['period' => 'quarter', 'periodYear' => 2026, 'periodNumber' => 1],
 			regime: 'standard'
 		);
 	}//end testCreateReturnRefusesASaveWithoutIdentifier()

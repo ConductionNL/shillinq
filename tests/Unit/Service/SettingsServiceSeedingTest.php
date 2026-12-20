@@ -483,6 +483,52 @@ final class SettingsServiceSeedingTest extends TestCase {
 	}//end testWmoSeedIsIdempotent()
 
 	/**
+	 * The owner membership and every WMO record are saved in the app's own register.
+	 *
+	 * @return void
+	 */
+	public function testMembershipAndWmoSeedSaveInTheAppsRegister(): void {
+		$os = new class () extends InMemoryObjectServiceStub {
+
+			/**
+			 * The register of every save target.
+			 *
+			 * @var list<string>
+			 */
+			public array $saveRegisters = [];
+
+			/**
+			 * Record the save target's register.
+			 *
+			 * @param array<string, mixed>                                                                   $object        The object.
+			 * @param \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options       The options.
+			 * @param bool                                                                                   $_rbac         Apply RBAC.
+			 * @param bool                                                                                   $_multitenancy Apply organisation scoping.
+			 *
+			 * @return \OCA\OpenRegister\Contract\ObjectEntityInterface
+			 */
+			public function saveObject(
+				array $object,
+				\OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions|\OCA\OpenRegister\Contract\ObjectSaveOptions $options = new \OCA\OpenRegister\Kernel\Contracts\Value\ObjectSaveOptions(),
+				bool $_rbac = true,
+				bool $_multitenancy = true
+			): \OCA\OpenRegister\Contract\ObjectEntityInterface {
+				$this->saveRegisters[$options->target->schema][] = (string)$options->target->register;
+				return parent::saveObject($object, $options, $_rbac, $_multitenancy);
+			}
+		};
+		$service = $this->makeService(objectService: $os, userId: 'alice');
+
+		self::assertTrue($service->seedDefaultAdministration()['success']);
+		self::assertTrue($service->seedWmoCommercialActivities(administrationId: 'ADM-007')['success']);
+
+		self::assertSame(['shillinq'], $os->saveRegisters['AdministrationMembership']);
+		self::assertSame(['shillinq'], array_values(array_unique($os->saveRegisters['CommercialActivity'])));
+		self::assertSame(['shillinq'], $os->saveRegisters['AlgemeenBelangBesluit']);
+
+	}//end testMembershipAndWmoSeedSaveInTheAppsRegister()
+
+	/**
 	 * A failure while seeding WMO data is logged and reported.
 	 *
 	 * @return void

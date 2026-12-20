@@ -106,9 +106,7 @@ final class FixedAssetDepreciationTest extends TestCase {
 			->with(
 				$this->anything(),
 				'2026-07-01',
-				'linear',
-				60,
-				'Longer use'
+				['method' => 'linear', 'months' => 60, 'reason' => 'Longer use']
 			);
 
 		$asset = $this->service()->revise(
@@ -130,7 +128,7 @@ final class FixedAssetDepreciationTest extends TestCase {
 	public function testARevisionAppliesTheRevisedMethodAndLife(): void {
 		$this->schedules->method('lines')->willReturn([]);
 		$this->schedules->expects($this->once())->method('revise')
-			->with($this->anything(), '2026-07-01', 'declining', 36, 'Wear');
+			->with($this->anything(), '2026-07-01', ['method' => 'declining', 'months' => 36, 'reason' => 'Wear']);
 
 		$asset = $this->service()->revise(
 			['id' => 'fa-1', 'revisionDate' => '2026-07-01', 'revisionReason' => 'Wear', 'revisedMethod' => 'declining', 'revisedUsefulLifeMonths' => '36']

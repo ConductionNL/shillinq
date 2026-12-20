@@ -117,8 +117,12 @@ class ConsolidationRunService {
 			entities: $this->rows(schema: 'GroupEntity', filters: ['consolidationGroupId' => $groupId])
 		);
 
-		$types = [];
-		$pre = $this->memberBalances(members: $members, parentId: $parentId, month: $month, asOf: $asOf, types: $types);
+		$balances = $this->memberBalances(
+			group: ['members' => $members, 'parentId' => $parentId],
+			when: ['month' => $month, 'asOf' => $asOf]
+		);
+		$pre      = $balances['sums'];
+		$types    = $balances['types'];
 		$eliminations = $this->eliminations(periodRecordId: $periodRecordId, month: $month, members: $members);
 		$adjustments = self::adjustments(eliminations: $eliminations);
 
@@ -129,11 +133,11 @@ class ConsolidationRunService {
 
 		$totals = self::totals(balances: $post, types: $types);
 		$this->store(
-			periodRecordId: $periodRecordId,
-			groupId: $groupId,
-			reportDate: (string)$period['periodEnd'],
-			lines: self::lines(pre: $pre, post: $post, types: $types, sources: $adjustments['sources']),
-			totals: $totals
+			scope: ['periodRecordId' => $periodRecordId, 'groupId' => $groupId, 'reportDate' => (string)$period['periodEnd']],
+			figures: [
+				'lines'  => self::lines(balances: ['pre' => $pre, 'post' => $post, 'types' => $types], sources: $adjustments['sources']),
+				'totals' => $totals,
+			]
 		);
 
 		return $totals + [
@@ -272,14 +276,16 @@ class ConsolidationRunService {
 	/**
 	 * The report lines per account, split into the balance sheet and the income statement.
 	 *
-	 * @param array<string,int>      $pre     Net cents per account before the eliminations.
-	 * @param array<string,int>      $post    Net cents per account after them.
-	 * @param array<string,string>   $types   Account type per account.
-	 * @param array<string,string[]> $sources Eliminations per account.
+	 * @param array<string,array>    $balances Keys: pre and post (net cents per account before and after the
+	 *                                         eliminations), types (account type per account).
+	 * @param array<string,string[]> $sources  Eliminations per account.
 	 *
 	 * @return array{balance: array<int,array<string,mixed>>, result: array<int,array<string,mixed>>}
 	 */
-	private static function lines(array $pre, array $post, array $types, array $sources): array {
+	private static function lines(array $balances, array $sources): array {
+		$pre   = $balances['pre'];
+		$post  = $balances['post'];
+		$types = $balances['types'];
 		$accounts = array_map('strval', array_keys($post));
 		sort($accounts);
 
@@ -312,16 +318,18 @@ class ConsolidationRunService {
 	/**
 	 * Sum every member's closing balance per account, mapped onto the parent's chart.
 	 *
-	 * @param array<string,float>  $members  Share per administration.
-	 * @param string               $parentId The parent administration.
-	 * @param string               $month    The yyyy-mm period.
-	 * @param DateTimeImmutable    $asOf     Picks the mapping in force.
-	 * @param array<string,string> $types    Filled with the account type per (mapped) account.
+	 * @param array<string,mixed> $group Keys: members (share per administration), parentId (the parent administration).
+	 * @param array<string,mixed> $when  Keys: month (the yyyy-mm period), asOf (the date that picks the mapping in force).
 	 *
-	 * @return array<string,int> Net cents per account.
+	 * @return array{sums: array<string,int>, types: array<string,string>} Net cents and account type per (mapped) account.
 	 */
-	private function memberBalances(array $members, string $parentId, string $month, DateTimeImmutable $asOf, array &$types): array {
-		$sums = [];
+	private function memberBalances(array $group, array $when): array {
+		$members  = (array)$group['members'];
+		$parentId = (string)$group['parentId'];
+		$month    = $when['month'];
+		$asOf     = $when['asOf'];
+		$sums     = [];
+		$types    = [];
 		foreach ($members as $administrationId => $share) {
 			$administrationId = (string)$administrationId;
 			$mapping = null;
@@ -353,7 +361,7 @@ class ConsolidationRunService {
 			}
 		}
 
-		return $sums;
+		return ['sums' => $sums, 'types' => $types];
 	}//end memberBalances()
 
 	/**
@@ -387,17 +395,20 @@ class ConsolidationRunService {
 	/**
 	 * Write the outcome on the period's balance and income statement, replacing a draft.
 	 *
-	 * @param string                                                                         $periodRecordId The ConsolidationPeriod id.
-	 * @param string                                                                         $groupId        The group.
-	 * @param string                                                                         $reportDate     The period end.
-	 * @param array{balance: array<int,array<string,mixed>>, result: array<int,array<string,mixed>>} $lines          The report lines.
-	 * @param array<string,float>                                                            $totals         The totals.
+	 * @param array<string,string> $scope   Keys: periodRecordId (the ConsolidationPeriod id), groupId (the group), reportDate (the period end).
+	 * @param array<string,mixed>  $figures The report lines (lines: balance and result rows) and the totals
+	 *                                      (totals: amount per total).
 	 *
 	 * @return void
 	 *
 	 * @throws InvalidArgumentException When a report of the period is no longer a draft.
 	 */
-	private function store(string $periodRecordId, string $groupId, string $reportDate, array $lines, array $totals): void {
+	private function store(array $scope, array $figures): void {
+		$periodRecordId = (string)$scope['periodRecordId'];
+		$groupId        = (string)$scope['groupId'];
+		$reportDate     = (string)$scope['reportDate'];
+		$lines  = $figures['lines'];
+		$totals = $figures['totals'];
 		$base = ['consolidationGroupId' => $groupId, 'consolidationPeriodId' => $periodRecordId, 'reportDate' => $reportDate, 'state' => 'draft'];
 		$reports = [
 			'ConsolidatedBalance' => $base + [

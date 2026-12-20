@@ -162,12 +162,14 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		}
 
 		$plan = $this->planner->plan(
-			fromMonth: substr($figures['acquired'], 0, 7),
-			bookCents: $figures['costCents'],
-			residualCents: $figures['residualCents'],
-			months: $figures['months'],
-			method: $figures['method'],
-			rate: $figures['rate']
+			run: new DepreciationPlanRun(
+				fromMonth: substr($figures['acquired'], 0, 7),
+				bookCents: $figures['costCents'],
+				residualCents: $figures['residualCents'],
+				months: $figures['months'],
+				method: $figures['method'],
+				rate: $figures['rate']
+			)
 		);
 		$this->writePlan(
 			terms: new ScheduleTerms(figures: $figures, method: $figures['method'], months: $figures['months'], reason: '', accumulatedCents: 0),
@@ -183,9 +185,8 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @param array<string,mixed> $asset  The FixedAsset record.
 	 * @param string              $date   The revision date, YYYY-MM-DD.
-	 * @param string              $method The method from then on.
-	 * @param int                 $months The total useful life in months from acquisition.
-	 * @param string              $reason Why.
+	 * @param array{method: string, months: int, reason: string} $plan The method from then on, the total
+	 *                                                              useful life in months from acquisition, and why.
 	 *
 	 * @return array{fromMonth: string, bookValue: float, monthly: float, months: int} The new plan's start.
 	 *
@@ -193,7 +194,10 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 	 *
 	 * @spec openspec/specs/bookkeeping-fixed-assets-depreciation/spec.md
 	 */
-	public function revise(array $asset, string $date, string $method, int $months, string $reason): array {
+	public function revise(array $asset, string $date, array $plan): array {
+		$method = (string)$plan['method'];
+		$months = (int)$plan['months'];
+		$reason = (string)$plan['reason'];
 		$figures = $this->figures(asset: $asset);
 		if (isset(self::SCHEDULE_METHOD[$method]) === false) {
 			throw new DomainException(sprintf('Depreciation method %s cannot be planned.', $method));
@@ -283,12 +287,14 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 
 		$book = ($figures['costCents'] - $terms->accumulatedCents);
 		$plan = $this->planner->plan(
-			fromMonth: $fromMonth,
-			bookCents: $book,
-			residualCents: $figures['residualCents'],
-			months: $left,
-			method: $terms->method,
-			rate: $figures['rate']
+			run: new DepreciationPlanRun(
+				fromMonth: $fromMonth,
+				bookCents: $book,
+				residualCents: $figures['residualCents'],
+				months: $left,
+				method: $terms->method,
+				rate: $figures['rate']
+			)
 		);
 		$this->writePlan(terms: $terms, plan: $plan);
 
@@ -335,7 +341,7 @@ class DepreciationScheduleService implements DepreciationScheduleServiceInterfac
 		);
 		$journalId = $this->postExtra(terms: $terms, line: $line);
 
-		$this->revise(asset: $asset, date: $date, method: $figures['method'], months: $figures['months'], reason: $reason);
+		$this->revise(asset: $asset, date: $date, plan: ['method' => $figures['method'], 'months' => $figures['months'], 'reason' => $reason]);
 
 		$posted = $this->records->find(schema: self::SCHEDULE, id: (string)$line['id']);
 

@@ -344,8 +344,7 @@ class StockReservationGuard {
 				administrationId: $administrationId,
 				locationId: (string)$destLocationId,
 				sku: $sku,
-				quantityCents: $cents,
-				unitCost: ((float)($move['unitCost'] ?? 0))
+				stock: ['quantityCents' => $cents, 'unitCost' => ((float)($move['unitCost'] ?? 0))]
 			);
 		}
 
@@ -542,8 +541,8 @@ class StockReservationGuard {
 	 * @param string $administrationId Tenant scope.
 	 * @param string $locationId Destination bin id.
 	 * @param string $sku Product SKU.
-	 * @param int $quantityCents Initial on-hand in integer cents.
-	 * @param float $unitCost Unit cost from the move.
+	 * @param array{quantityCents: int, unitCost: float} $stock Initial on-hand in integer cents and the unit cost
+	 *                                                         from the move.
 	 *
 	 * @return bool True on success.
 	 */
@@ -551,9 +550,10 @@ class StockReservationGuard {
 		string $administrationId,
 		string $locationId,
 		string $sku,
-		int $quantityCents,
-		float $unitCost,
+		array $stock,
 	): bool {
+		$quantityCents = $stock['quantityCents'];
+		$unitCost      = $stock['unitCost'];
 		try {
 			$row = [
 				'administrationId' => $administrationId,

@@ -233,16 +233,16 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 			return ['results' => $this->rejectAll(operations: $operations, reason: 'sync backend unavailable'), 'serverTimestamp' => $serverTimestamp];
 		}
 
+		$sync = new InventoryScannerSync(
+			objectService: $objectService,
+			registerSlug: $registerSlug,
+			userId: $userId,
+			roles: $roles,
+			administrationId: $administrationId,
+			serverTimestamp: $serverTimestamp,
+		);
 		foreach ($operations as $op) {
-			$results[] = $this->processOperation(
-				op: $op,
-				userId: $userId,
-				roles: $roles,
-				administrationId: $administrationId,
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				serverTimestamp: $serverTimestamp,
-			);
+			$results[] = $this->processOperation(op: $op, sync: $sync);
 		}
 
 		return ['results' => $results, 'serverTimestamp' => $serverTimestamp];
@@ -293,24 +293,12 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * Process a single operation from a sync batch.
 	 *
 	 * @param array<string,mixed> $op Client-submitted operation row.
-	 * @param string $userId Authenticated user id.
-	 * @param list<string> $roles User roles.
-	 * @param string $administrationId Tenant scope.
-	 * @param object $objectService Lazy-resolved OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
-	 * @param string $serverTimestamp ISO 8601 server timestamp.
+	 * @param InventoryScannerSync $sync The upload batch.
 	 *
 	 * @return array<string,mixed> Per-operation ACK.
 	 */
-	private function processOperation(
-		array $op,
-		string $userId,
-		array $roles,
-		string $administrationId,
-		object $objectService,
-		string $registerSlug,
-		string $serverTimestamp,
-	): array {
+	private function processOperation(array $op, InventoryScannerSync $sync): array {
+		$serverTimestamp = $sync->serverTimestamp;
 		$transactionId = (string)($op['transactionId'] ?? '');
 		$type = (string)($op['type'] ?? '');
 
@@ -323,12 +311,7 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 			];
 		}
 
-		$duplicate = $this->findDuplicateBatch(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			transactionId: $transactionId,
-			administrationId: $administrationId,
-		);
+		$duplicate = $this->findDuplicateBatch(sync: $sync, transactionId: $transactionId);
 
 		if ($duplicate !== null) {
 			return [
@@ -339,16 +322,14 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 			];
 		}
 
-		if ($this->isPermitted(type: $type, roles: $roles) === false) {
+		if ($this->isPermitted(type: $type, roles: $sync->roles) === false) {
 			$this->recordSyncBatch(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				op: $op,
-				userId: $userId,
-				administrationId: $administrationId,
-				serverTimestamp: $serverTimestamp,
-				status: 'rejected_permission',
-				rejectionReason: 'role required: ' . implode(',', (self::OPERATION_ROLES[$type] ?? [])),
+				sync: $sync,
+				disposition: [
+					'op' => $op,
+					'status' => 'rejected_permission',
+					'rejectionReason' => 'role required: ' . implode(',', (self::OPERATION_ROLES[$type] ?? [])),
+				],
 			);
 
 			return [
@@ -359,24 +340,11 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		}
 
 		try {
-			$this->applyMutation(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				op: $op,
-				userId: $userId,
-				administrationId: $administrationId,
-				serverTimestamp: $serverTimestamp,
-			);
+			$this->applyMutation(op: $op, sync: $sync);
 
 			$this->recordSyncBatch(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				op: $op,
-				userId: $userId,
-				administrationId: $administrationId,
-				serverTimestamp: $serverTimestamp,
-				status: 'accepted',
-				rejectionReason: null,
+				sync: $sync,
+				disposition: ['op' => $op, 'status' => 'accepted', 'rejectionReason' => null],
 			);
 		} catch (\Throwable $e) {
 			$this->logger->error(
@@ -565,25 +533,13 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * scoped to the supplied administrationId, that falls within the dedup
 	 * window per REQ-SYNC-001.
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
-	 * @param string $transactionId Client transactionId.
-	 * @param string $administrationId Tenant scope.
+	 * @param InventoryScannerSync $sync          The upload batch (store, register and tenant scope).
+	 * @param string               $transactionId Client transactionId.
 	 *
 	 * @return array<string,mixed>|null Matching batch row, or null if none.
 	 */
-	private function findDuplicateBatch(
-		object $objectService,
-		string $registerSlug,
-		string $transactionId,
-		string $administrationId,
-	): ?array {
-		$existing = $this->findSyncBatchRows(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			transactionId: $transactionId,
-			administrationId: $administrationId,
-		);
+	private function findDuplicateBatch(InventoryScannerSync $sync, string $transactionId): ?array {
+		$existing = $this->findSyncBatchRows(sync: $sync, transactionId: $transactionId);
 
 		if (empty($existing) === true) {
 			return null;
@@ -601,28 +557,21 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * Look up the sync batch rows for a transactionId within a tenant. A failed
 	 * lookup is logged and yields no rows, so the operation proceeds as new.
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
-	 * @param string $transactionId Client transactionId.
-	 * @param string $administrationId Tenant scope.
+	 * @param InventoryScannerSync $sync          The upload batch (store, register and tenant scope).
+	 * @param string               $transactionId Client transactionId.
 	 *
 	 * @return mixed The findAll() result, or an empty list when the lookup failed.
 	 */
-	private function findSyncBatchRows(
-		object $objectService,
-		string $registerSlug,
-		string $transactionId,
-		string $administrationId,
-	): mixed {
+	private function findSyncBatchRows(InventoryScannerSync $sync, string $transactionId): mixed {
 		try {
-			return $objectService
-				->setRegister($registerSlug)
+			return $sync->objectService
+				->setRegister($sync->registerSlug)
 				->setSchema('MobileScannerSyncBatch')
 				->findAll(
 					[
 						'filters' => [
 							'transactionId' => $transactionId,
-							'administrationId' => $administrationId,
+							'administrationId' => $sync->administrationId,
 						],
 						'limit' => 1,
 					]
@@ -697,38 +646,24 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * update InventoryStock and write the corresponding audit record
 	 * (GoodsReceipt / InventoryTransfer / OrderPick / InventoryCount).
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
 	 * @param array<string,mixed> $op Validated client operation.
-	 * @param string $userId Authenticated user id.
-	 * @param string $administrationId Tenant scope.
-	 * @param string $serverTimestamp ISO 8601 server timestamp.
+	 * @param InventoryScannerSync $sync The upload batch.
 	 *
 	 * @return void
 	 */
-	private function applyMutation(
-		object $objectService,
-		string $registerSlug,
-		array $op,
-		string $userId,
-		string $administrationId,
-		string $serverTimestamp,
-	): void {
+	private function applyMutation(array $op, InventoryScannerSync $sync): void {
+		$objectService = $sync->objectService;
+		$registerSlug = $sync->registerSlug;
+		$userId = $sync->userId;
+		$administrationId = $sync->administrationId;
+		$serverTimestamp = $sync->serverTimestamp;
 		$type = (string)($op['type'] ?? '');
 		$sku = (string)($op['sku'] ?? '');
 		$location = (string)($op['location'] ?? '');
 		$quantity = (float)($op['quantity'] ?? 0);
 		$transactionId = (string)($op['transactionId'] ?? '');
-		$adjust = function (string $at, float $delta) use ($objectService, $registerSlug, $administrationId, $sku, $serverTimestamp): void {
-			$this->mutateStock(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				administrationId: $administrationId,
-				sku: $sku,
-				location: $at,
-				delta: $delta,
-				serverTimestamp: $serverTimestamp,
-			);
+		$adjust = function (string $at, float $delta) use ($sync, $sku): void {
+			$this->mutateStock(sync: $sync, change: ['sku' => $sku, 'location' => $at, 'delta' => $delta]);
 		};
 
 		if ($type === 'receive') {
@@ -792,13 +727,7 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 		if ($type === 'count') {
 			$physical = (float)($op['physicalQuantity'] ?? 0);
 			$reconcile = (bool)($op['reconcile'] ?? false);
-			$systemQty = $this->readSystemQuantity(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				administrationId: $administrationId,
-				sku: $sku,
-				location: $location,
-			);
+			$systemQty = $this->readSystemQuantity(sync: $sync, sku: $sku, location: $location);
 
 			$objectService->saveObject(
 				object: [
@@ -827,25 +756,20 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * Apply a delta to the InventoryStock record for (administrationId, sku, location).
 	 * Creates a new record at delta if none exists yet (initial receive).
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
-	 * @param string $administrationId Tenant scope.
-	 * @param string $sku Stock-keeping unit.
-	 * @param string $location Location code.
-	 * @param float $delta Signed quantity change.
-	 * @param string $serverTimestamp ISO 8601 server timestamp.
+	 * @param InventoryScannerSync                          $sync   The upload batch (store, tenant and timestamp).
+	 * @param array{sku:string,location:string,delta:float} $change The stock-keeping unit ('sku'), the location code
+	 *                                                              ('location') and the signed quantity change ('delta').
 	 *
 	 * @return void
 	 */
-	private function mutateStock(
-		object $objectService,
-		string $registerSlug,
-		string $administrationId,
-		string $sku,
-		string $location,
-		float $delta,
-		string $serverTimestamp,
-	): void {
+	private function mutateStock(InventoryScannerSync $sync, array $change): void {
+		$sku = (string)$change['sku'];
+		$location = (string)$change['location'];
+		$delta = (float)$change['delta'];
+		$objectService = $sync->objectService;
+		$registerSlug = $sync->registerSlug;
+		$administrationId = $sync->administrationId;
+		$serverTimestamp = $sync->serverTimestamp;
 		$existing = $this->stockRows(
 			objectService: $objectService,
 			registerSlug: $registerSlug,
@@ -906,25 +830,17 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * Read the current system quantity for (administrationId, sku, location).
 	 * Returns 0.0 when no record exists yet.
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
-	 * @param string $administrationId Tenant scope.
+	 * @param InventoryScannerSync $sync The upload batch (store and tenant).
 	 * @param string $sku Stock-keeping unit.
 	 * @param string $location Location code.
 	 *
 	 * @return float
 	 */
-	private function readSystemQuantity(
-		object $objectService,
-		string $registerSlug,
-		string $administrationId,
-		string $sku,
-		string $location,
-	): float {
+	private function readSystemQuantity(InventoryScannerSync $sync, string $sku, string $location): float {
 		$existing = $this->stockRows(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			slot: ['administrationId' => $administrationId, 'sku' => $sku, 'location' => $location],
+			objectService: $sync->objectService,
+			registerSlug: $sync->registerSlug,
+			slot: ['administrationId' => $sync->administrationId, 'sku' => $sku, 'location' => $location],
 		);
 
 		if (empty($existing) === true) {
@@ -941,27 +857,15 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 	 * reasons. The row enables the dedup window check on retries and is the
 	 * audit-trail source (REQ-PERM-002).
 	 *
-	 * @param object $objectService OR ObjectService.
-	 * @param string $registerSlug Shillinq register slug.
-	 * @param array<string,mixed> $op Original client operation.
-	 * @param string $userId Authenticated user id.
-	 * @param string $administrationId Tenant scope.
-	 * @param string $serverTimestamp ISO 8601 server timestamp.
-	 * @param string $status Disposition.
-	 * @param string|null $rejectionReason Rejection reason, if any.
+	 * @param InventoryScannerSync $sync        The upload batch.
+	 * @param array<string,mixed>  $disposition The original client operation ('op'), the disposition ('status')
+	 *                                          and the rejection reason, if any ('rejectionReason').
 	 *
 	 * @return void
 	 */
-	private function recordSyncBatch(
-		object $objectService,
-		string $registerSlug,
-		array $op,
-		string $userId,
-		string $administrationId,
-		string $serverTimestamp,
-		string $status,
-		?string $rejectionReason,
-	): void {
+	private function recordSyncBatch(InventoryScannerSync $sync, array $disposition): void {
+		$op = (array)$disposition['op'];
+		$serverTimestamp = $sync->serverTimestamp;
 		$type = (string)($op['type'] ?? '');
 		$quantity = ($op['quantity'] ?? null);
 		$delta = null;
@@ -972,22 +876,22 @@ class InventoryMobileScannerService implements InventoryMobileScannerServiceInte
 			}
 		}
 
-		$objectService->saveObject(
+		$sync->objectService->saveObject(
 			object: [
-				'administrationId' => $administrationId,
+				'administrationId' => $sync->administrationId,
 				'transactionId' => (string)($op['transactionId'] ?? ''),
 				'operationType' => $type,
 				'sku' => ($op['sku'] ?? null),
 				'location' => ($op['location'] ?? null),
 				'toLocation' => ($op['toLocation'] ?? null),
 				'quantityDelta' => $delta,
-				'userId' => $userId,
+				'userId' => $sync->userId,
 				'occurredAt' => (string)($op['timestamp'] ?? $serverTimestamp),
 				'ackedAt' => $serverTimestamp,
-				'status' => $status,
-				'rejectionReason' => $rejectionReason,
+				'status' => (string)$disposition['status'],
+				'rejectionReason' => $disposition['rejectionReason'],
 			],
-			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $registerSlug, schema: 'MobileScannerSyncBatch'))
+			options: new ObjectSaveOptions(target: new ObjectFindTarget(register: $sync->registerSlug, schema: 'MobileScannerSyncBatch'))
 		);
 
 	}//end recordSyncBatch()

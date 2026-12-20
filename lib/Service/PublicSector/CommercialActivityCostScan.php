@@ -87,10 +87,9 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 
 				$alert = $this->detector->composeAlert(
 					alertType: $type,
-					commercialActivityId: $code,
+					subject: ['commercialActivityId' => $code, 'administrationId' => (string)($activity['administrationId'] ?? '')],
 					severity: $signal['severity'],
-					administrationId: (string)($activity['administrationId'] ?? ''),
-					detectionContext: $signal['context']
+					options: ['detectionContext' => $signal['context']]
 				);
 				$this->records->create(schema: 'AlertLog', object: array_filter($alert, static fn (mixed $value): bool => $value !== null));
 				$counts['alerts']++;
@@ -129,10 +128,8 @@ class CommercialActivityCostScan implements CommercialActivityCostScanInterface 
 		$prior = ($prices[1] ?? null);
 		if ($latest !== null && $prior !== null
 			&& $this->detector->detectOverheadOnderschatting(
-				currentDirectCosts: self::directCosts(price: $latest),
-				priorDirectCosts: self::directCosts(price: $prior),
-				currentOverhead: self::overhead(price: $latest),
-				priorOverhead: self::overhead(price: $prior)
+				directCosts: ['current' => self::directCosts(price: $latest), 'prior' => self::directCosts(price: $prior)],
+				overhead: ['current' => self::overhead(price: $latest), 'prior' => self::overhead(price: $prior)]
 			) === true
 		) {
 			$signals['potentiele-overhead-onderschatting'] = [

@@ -247,28 +247,30 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
 	 */
 	public function matchesRegisterAndSchema(?object $entity, string $registerSlug, string $schemaSlug): bool {
-		return $this->matchesSlug(entity: $entity, getter: 'getRegister', mapper: self::REGISTER_MAPPER, expected: $registerSlug) === true
-			&& $this->matchesSlug(entity: $entity, getter: 'getSchema', mapper: self::SCHEMA_MAPPER, expected: $schemaSlug) === true;
+		$register = ['getter' => 'getRegister', 'mapper' => self::REGISTER_MAPPER];
+		$schema = ['getter' => 'getSchema', 'mapper' => self::SCHEMA_MAPPER];
+
+		return $this->matchesSlug(entity: $entity, accessor: $register, expected: $registerSlug) === true
+			&& $this->matchesSlug(entity: $entity, accessor: $schema, expected: $schemaSlug) === true;
 	}//end matchesRegisterAndSchema()
 
 	/**
 	 * Whether one of an entity's id-or-slug accessors names the expected slug.
 	 *
 	 * @param object|null $entity The OpenRegister ObjectEntity.
-	 * @param string $getter The accessor ('getRegister' or 'getSchema').
-	 * @param string $mapper The mapper FQCN that resolves that accessor's id.
+	 * @param array{getter: string, mapper: string} $accessor The accessor ('getRegister' or 'getSchema') and the mapper FQCN that resolves its id.
 	 * @param string $expected The slug to match.
 	 *
 	 * @return bool True on a match.
 	 *
 	 * @spec openspec/changes/receivables-payment-links/tasks.md#task-2.1
 	 */
-	private function matchesSlug(?object $entity, string $getter, string $mapper, string $expected): bool {
+	private function matchesSlug(?object $entity, array $accessor, string $expected): bool {
 		if ($expected === '') {
 			return false;
 		}
 
-		$raw = $this->readAccessor(entity: $entity, getter: $getter);
+		$raw = $this->readAccessor(entity: $entity, getter: $accessor['getter']);
 		if ($raw === '') {
 			return false;
 		}
@@ -277,7 +279,7 @@ class ListenerSchemaResolver implements ListenerSchemaResolverInterface {
 			return true;
 		}
 
-		return strcasecmp($this->resolveSlug(service: $mapper, id: $raw), $expected) === 0;
+		return strcasecmp($this->resolveSlug(service: $accessor['mapper'], id: $raw), $expected) === 0;
 	}//end matchesSlug()
 
 	/**

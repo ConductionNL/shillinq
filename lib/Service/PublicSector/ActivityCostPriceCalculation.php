@@ -119,7 +119,10 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 				'costObject'             => $costObject,
 				'glLines'                => $ledger['lines'],
 				'omzetEur'               => $this->calculator->fromCents(cents: $ledger['revenueCents'][$costCentre . '|' . $costObject] ?? 0),
-				'corporateOverheadCents' => $this->overheadCents(administrationId: $administrationId, year: $year, start: $start, end: $end),
+				'corporateOverheadCents' => $this->overheadCents(
+					administrationId: $administrationId,
+					window: ['year' => $year, 'start' => $start, 'end' => $end]
+				),
 				'overheadRule'           => ['ratios' => (array)($activity['overheadKey'] ?? [])],
 				'investedBookValueCents' => $this->calculator->toCents(amount: $activity['investedBookValue'] ?? 0),
 				'waccRate'               => self::rate(value: $activity['waccRate'] ?? null, default: IntegralCostPriceCalculator::DEFAULT_WACC),
@@ -286,15 +289,18 @@ class ActivityCostPriceCalculation implements ActivityCostPriceCalculationInterf
 	/**
 	 * The year's overhead pool: the expenses on task field 0.4, in cents.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param int    $year             The year.
-	 * @param string $start            The year's first day.
-	 * @param string $end              The day after the year.
+	 * @param string                   $administrationId The administration.
+	 * @param array<string,int|string> $window           The 'year', its first day 'start' and the day after, 'end'.
 	 *
 	 * @return int
 	 */
-	private function overheadCents(string $administrationId, int $year, string $start, string $end): int {
-		$realisation = $this->realisation->forYear(administrationId: $administrationId, fiscalYear: (string)$year, startDate: $start, endDate: $end);
+	private function overheadCents(string $administrationId, array $window): int {
+		$realisation = $this->realisation->forYear(
+			administrationId: $administrationId,
+			fiscalYear: (string)$window['year'],
+			startDate: (string)$window['start'],
+			endDate: (string)$window['end']
+		);
 		foreach ($realisation['taskFields'] as $field) {
 			if ($field['taskField'] === self::OVERHEAD_TASK_FIELD) {
 				return $this->calculator->toCents(amount: $field['expenses']);

@@ -228,9 +228,10 @@ class RetireCostProjectStep implements IRepairStep {
 			return ['migrated' => 0, 'skipped' => 0, 'failed' => 0];
 		}
 
+		$step = ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'output' => $output];
 		foreach ($costProjects as $costProject) {
-			$arr = $this->rowPayload(row: $costProject);
-			$outcome = $this->migrateCostProjectRow(objectService: $objectService, registerSlug: $registerSlug, arr: $arr, output: $output);
+			$arr     = $this->rowPayload(row: $costProject);
+			$outcome = $this->migrateCostProjectRow(step: $step, arr: $arr);
 			$counts[$outcome]++;
 		}
 
@@ -240,15 +241,14 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Migrate one CostProject row, failing soft on any per-record error.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param array<string,mixed> $arr The CostProject row.
-	 * @param IOutput $output The repair output.
+	 * @param array<string, mixed> $step The step. Keys: objectService (the OR ObjectService), registerSlug, output.
+	 * @param array<string,mixed>  $arr  The CostProject row.
 	 *
 	 * @return string One of 'migrated', 'skipped', 'failed'.
 	 */
-	private function migrateCostProjectRow(object $objectService, string $registerSlug, array $arr, IOutput $output): string {
-		$id = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
+	private function migrateCostProjectRow(array $step, array $arr): string {
+		$output = $step['output'];
+		$id     = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 
 		if ($id === '') {
 			$output->warning('Shillinq: RetireCostProjectStep — CostProject record has no id; skipping.');
@@ -256,7 +256,7 @@ class RetireCostProjectStep implements IRepairStep {
 		}
 
 		try {
-			return $this->migrateCostProjectRecord(objectService: $objectService, registerSlug: $registerSlug, arr: $arr, output: $output);
+			return $this->migrateCostProjectRecord(step: $step, arr: $arr);
 		} catch (\Throwable $e) {
 			// Per-record failure is soft — log and continue.
 			$output->warning(
@@ -273,15 +273,16 @@ class RetireCostProjectStep implements IRepairStep {
 	/**
 	 * Convert one CostProject row (with an id) into an AnalyticalDimension.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param array<string,mixed> $arr The CostProject row.
-	 * @param IOutput $output The repair output.
+	 * @param array<string, mixed> $step The step. Keys: objectService (the OR ObjectService), registerSlug, output.
+	 * @param array<string,mixed>  $arr  The CostProject row.
 	 *
 	 * @return string One of 'migrated', 'skipped', 'failed'.
 	 */
-	private function migrateCostProjectRecord(object $objectService, string $registerSlug, array $arr, IOutput $output): string {
-		$id = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
+	private function migrateCostProjectRecord(array $step, array $arr): string {
+		$objectService = $step['objectService'];
+		$registerSlug  = $step['registerSlug'];
+		$output        = $step['output'];
+		$id            = (string)($arr['id'] ?? ($arr['uuid'] ?? ''));
 
 		// Idempotency check: skip if already migrated.
 		if ($this->isAlreadyMigrated(
@@ -302,12 +303,7 @@ class RetireCostProjectStep implements IRepairStep {
 		}
 
 		// Mint a namespaced code; disambiguate on collision.
-		$code = $this->mintCode(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
-			projectNumber: $projectNumber,
-			output: $output
-		);
+		$code = $this->mintCode(step: $step, projectNumber: $projectNumber);
 
 		if ($code === null) {
 			$output->warning(
@@ -371,14 +367,15 @@ class RetireCostProjectStep implements IRepairStep {
 	 *
 	 * Returns null if no free slot is found within MAX_COLLISION_ATTEMPTS.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $registerSlug The shillinq register slug.
-	 * @param string $projectNumber The source CostProject.projectNumber.
-	 * @param IOutput $output The repair output (collision reporting).
+	 * @param array<string, mixed> $step          The step. Keys: objectService, registerSlug, output (collision reporting).
+	 * @param string               $projectNumber The source CostProject.projectNumber.
 	 *
 	 * @return string|null Free code, or null if all attempts exhausted.
 	 */
-	private function mintCode(object $objectService, string $registerSlug, string $projectNumber, IOutput $output): ?string {
+	private function mintCode(array $step, string $projectNumber): ?string {
+		$objectService = $step['objectService'];
+		$registerSlug  = $step['registerSlug'];
+		$output        = $step['output'];
 		// AnalyticalDimension.code must match ^[a-z][a-z0-9-]*$, so the minted code
 		// must be lower-case and hyphen-normalised — a raw "CP-<projectNumber>"
 		// (upper-case prefix / mixed-case number) never validates. The 'cp-' prefix

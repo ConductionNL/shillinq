@@ -86,8 +86,7 @@ class LedgerSampling {
 		$drawn = $this->drawer->draw(
 			protocolId: $protocolId,
 			population: $population,
-			size: (int)($request['size'] ?? 0),
-			seed: $seedValue,
+			selection: ['size' => (int)($request['size'] ?? 0), 'seed' => $seedValue],
 			description: $description
 		);
 

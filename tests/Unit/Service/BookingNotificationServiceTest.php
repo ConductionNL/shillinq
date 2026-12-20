@@ -24,6 +24,7 @@ namespace OCA\Shillinq\Tests\Unit\Service;
 
 use OCA\OpenRegister\Contract\ObjectServiceInterface;
 use OCA\Shillinq\Service\BookingNotificationService;
+use OCA\Shillinq\Service\OpenconnectorNotification;
 use OCA\Shillinq\Tests\Unit\Service\Support\DuckObjectServiceAdapter;
 use OCP\IAppConfig;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -468,11 +469,13 @@ class BookingNotificationServiceTest extends TestCase {
 		$this->logger->expects(static::once())->method('warning');
 
 		$result = $this->service->sendViaOpenconnector(
-			channel: 'email',
-			recipient: 'alice@example.com',
-			subject: 'Test',
-			body: 'Body',
-			templateId: 'tmpl-1'
+			notification: new OpenconnectorNotification(
+				channel: 'email',
+				recipient: 'alice@example.com',
+				subject: 'Test',
+				body: 'Body',
+				templateId: 'tmpl-1'
+			)
 		);
 
 		static::assertFalse(condition: $result);
@@ -713,7 +716,7 @@ class BookingNotificationServiceTest extends TestCase {
 			$container->method('get')->with('OCP\Http\Client\IClientService')->willReturn($clientService);
 			$service = new BookingNotificationService(container: $container, appConfig: $this->appConfig, logger: $this->logger, objectService: $this->createMock(ObjectServiceInterface::class));
 
-			self::assertSame($sent, $service->sendViaOpenconnector(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1'), (string)$status);
+			self::assertSame($sent, $service->sendViaOpenconnector(notification: new OpenconnectorNotification(channel: 'sms', recipient: '+31600000000', subject: 'S', body: 'B', templateId: 't-1')), (string)$status);
 			self::assertSame(
 				[
 					[

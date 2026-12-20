@@ -85,9 +85,7 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * Payload: description, amount, debtor (`customerMasterId`, or `name` and
 	 * `email`), and optionally currency, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The quote.
 	 * @param string $appId The app acting with nobody signed in (`createAsApp`), or '' for the signed-in caller.
 	 *
@@ -98,8 +96,8 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-009)
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-005)
 	 */
-	public function createQuote(string $register, string $schema, string $objectId, array $payload, string $appId = ''): array {
-		return $this->createQuoteOn(host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId], payload: $payload, appId: $appId);
+	public function createQuote(array $host, array $payload, string $appId = ''): array {
+		return $this->createQuoteOn(host: $host, payload: $payload, appId: $appId);
 	}//end createQuote()
 
 	/**
@@ -133,7 +131,10 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 			'status' => 'draft',
 			'currency' => (string)($payload['currency'] ?? 'EUR'),
 			'validUntil' => gmdate('Y-m-d', strtotime('+30 days')),
-			'linkedObjects' => [$this->link(register: $register, schema: $schema, objectId: $objectId, type: (string)($payload['objectType'] ?? ''))],
+			'linkedObjects' => [$this->link(
+				host: ['register' => $register, 'schema' => $schema, 'id' => $objectId],
+				type: (string)($payload['objectType'] ?? ''),
+			)],
 		]);
 		$id = ObjectIdentifier::resolve(saved: $saved);
 		$this->save(schema: 'QuoteLine', object: [
@@ -198,9 +199,7 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * Payload: amount, payeeName, iban, and optionally description, dueOn,
 	 * category, administrationId and objectType.
 	 *
-	 * @param string $register The host object's register.
-	 * @param string $schema The host object's schema.
-	 * @param string $objectId The host object's id.
+	 * @param array<string, string> $host The host object: keys register, schema and objectId.
 	 * @param array<string, mixed> $payload The payout.
 	 * @param string $appId The app acting with nobody signed in (`createAsApp`), or '' for the signed-in caller.
 	 *
@@ -211,8 +210,8 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-009)
 	 * @spec openspec/changes/archive/2026-11-24-financial-documents-on-any-object/specs/financial-documents-on-any-object/spec.md (REQ-FDO-005)
 	 */
-	public function raisePayout(string $register, string $schema, string $objectId, array $payload, string $appId = ''): array {
-		return $this->raisePayoutOn(host: ['register' => $register, 'schema' => $schema, 'objectId' => $objectId], payload: $payload, appId: $appId);
+	public function raisePayout(array $host, array $payload, string $appId = ''): array {
+		return $this->raisePayoutOn(host: $host, payload: $payload, appId: $appId);
 	}//end raisePayout()
 
 	/**
@@ -249,7 +248,10 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 			category: trim((string)($payload['category'] ?? '')),
 			administrationId: $administrationId,
 			dueOn: trim((string)($payload['dueOn'] ?? '')),
-			linkedObjects: [$this->link(register: $register, schema: $schema, objectId: $objectId, type: (string)($payload['objectType'] ?? ''))],
+			linkedObjects: [$this->link(
+				host: ['register' => $register, 'schema' => $schema, 'id' => $objectId],
+				type: (string)($payload['objectType'] ?? ''),
+			)],
 		);
 		$this->dispatcher->dispatchTyped($event);
 		if ($event->isHandled() === false) {
@@ -282,15 +284,13 @@ class FinancialDocumentAuthoring implements FinancialDocumentAuthoringInterface 
 	/**
 	 * The host object as a linked object.
 	 *
-	 * @param string $register The register.
-	 * @param string $schema The schema.
-	 * @param string $objectId The id.
+	 * @param array{register:string,schema:string,id:string} $host The host object's register, schema and id.
 	 * @param string $type The semantic type, or empty.
 	 *
 	 * @return array<string, string> The link.
 	 */
-	private function link(string $register, string $schema, string $objectId, string $type): array {
-		$link = ['register' => $register, 'schema' => $schema, 'id' => $objectId];
+	private function link(array $host, string $type): array {
+		$link = ['register' => $host['register'], 'schema' => $host['schema'], 'id' => $host['id']];
 		if (trim($type) !== '') {
 			$link = ['type' => trim($type)] + $link;
 		}

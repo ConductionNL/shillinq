@@ -145,7 +145,7 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 
 		$xml = $this->readPayload(reference: $received->payloadReference);
 		if ($xml === null) {
-			return $this->refuse(received: $received, document: [], reason: 'unreadable');
+			return $this->refuse(received: $received, cause: ['document' => [], 'reason' => 'unreadable']);
 		}
 
 		try {
@@ -159,7 +159,7 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 			$document = $this->supplierInvoices->parseUblInvoice(ublXml: $xml) + $parties;
 		} catch (Throwable $e) {
 			$this->logger->info('SelfBilledInvoiceIntake: the received document is not a UBL invoice', ['exception' => $e->getMessage()]);
-			return $this->refuse(received: $received, document: [], reason: 'unreadable');
+			return $this->refuse(received: $received, cause: ['document' => [], 'reason' => 'unreadable']);
 		}
 
 		if ($document['selfBilled'] === false) {
@@ -208,21 +208,21 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	private function selfBilled(InboundDocument $received, array $document): array {
 		$administration = $this->administrationFor(party: $document['seller']);
 		if ($administration === null) {
-			return $this->refuse(received: $received, document: $document, reason: 'administration');
+			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => 'administration']);
 		}
 
 		$administrationId = (string)($administration['id'] ?? '');
 		$customer         = $this->customerFor(administrationId: $administrationId, party: $document['buyer']);
 		if ($customer === null) {
-			return $this->refuse(received: $received, document: $document, reason: 'customer', administrationId: $administrationId);
+			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => 'customer', 'administrationId' => $administrationId]);
 		}
 
 		$gap = self::agreementGap(agreement: ($customer['selfBillingAgreement'] ?? null), date: (string)$document['invoiceDate']);
 		if ($gap !== null) {
-			return $this->refuse(received: $received, document: $document, reason: $gap, administrationId: $administrationId);
+			return $this->refuse(received: $received, cause: ['document' => $document, 'reason' => $gap, 'administrationId' => $administrationId]);
 		}
 
-		$existing = $this->existingDraft(administrationId: $administrationId, customer: $customer, document: $document, received: $received);
+		$existing = $this->existingDraft(received: $received, match: ['administrationId' => $administrationId, 'customer' => $customer, 'document' => $document]);
 		if ($existing !== null) {
 			return ['result' => 'duplicate', 'id' => (string)($existing['id'] ?? '')];
 		}
@@ -342,14 +342,15 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	/**
 	 * An earlier draft of the same self-billed invoice from the same sender.
 	 *
-	 * @param string              $administrationId The administration.
-	 * @param array<string,mixed> $customer         The matched customer.
-	 * @param array<string,mixed> $document         The parsed document.
-	 * @param InboundDocument     $received         The delivery.
+	 * @param InboundDocument     $received The delivery.
+	 * @param array<string,mixed> $match    Keys: administrationId (the administration), customer (the matched customer), document (the parsed document).
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function existingDraft(string $administrationId, array $customer, array $document, InboundDocument $received): ?array {
+	private function existingDraft(InboundDocument $received, array $match): ?array {
+		$administrationId = (string)$match['administrationId'];
+		$customer         = $match['customer'];
+		$document         = $match['document'];
 		$rows = $this->findAll(
 			schema: 'ARInvoice',
 			filters: [
@@ -406,14 +407,15 @@ class SelfBilledInvoiceIntake implements SelfBilledInvoiceIntakeInterface {
 	 *
 	 * A repeated delivery of the same refused document is recorded once.
 	 *
-	 * @param InboundDocument     $received         The delivery.
-	 * @param array<string,mixed> $document         The parsed document, empty when unreadable.
-	 * @param string              $reason           Key into {@see self::REASONS}.
-	 * @param string              $administrationId The administration, when one matched.
+	 * @param InboundDocument     $received The delivery.
+	 * @param array<string,mixed> $cause    Keys: document (the parsed document, empty when unreadable), reason (key into {@see self::REASONS}), administrationId (the administration, when one matched; optional).
 	 *
 	 * @return array{result:string,reason:string,id?:string}
 	 */
-	private function refuse(InboundDocument $received, array $document, string $reason, string $administrationId = ''): array {
+	private function refuse(InboundDocument $received, array $cause): array {
+		$document         = $cause['document'];
+		$reason           = (string)$cause['reason'];
+		$administrationId = (string)($cause['administrationId'] ?? '');
 		$refusal = [
 			'receivedAt' => $received->receivedAt,
 			'senderPeppolId' => $received->senderPeppolId,
