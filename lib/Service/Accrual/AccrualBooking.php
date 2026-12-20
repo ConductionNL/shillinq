@@ -94,10 +94,12 @@ class AccrualBooking {
 		$this->postJournal(
 			journal: self::journal(
 				rule: $rule,
-				number: $journalNumber,
-				date: self::entryDate(periodId: $periodId, asOf: $asOf),
-				cents: $amountCents,
-				text: 'Accrual ' . (string)($rule['ruleName'] ?? $ruleId) . ' ' . $periodId,
+				entry: [
+					'number' => $journalNumber,
+					'date' => self::entryDate(periodId: $periodId, asOf: $asOf),
+					'cents' => $amountCents,
+					'text' => 'Accrual ' . (string)($rule['ruleName'] ?? $ruleId) . ' ' . $periodId,
+				],
 				reverse: false
 			)
 		);
@@ -165,10 +167,12 @@ class AccrualBooking {
 		$this->postJournal(
 			journal: self::journal(
 				rule: $rule,
-				number: $number,
-				date: $periodId . '-01',
-				cents: (int)$posting['amountCents'],
-				text: 'Reversal of accrual ' . (string)($rule['ruleName'] ?? '') . ' ' . (string)$posting['periodId'],
+				entry: [
+					'number' => $number,
+					'date' => $periodId . '-01',
+					'cents' => (int)$posting['amountCents'],
+					'text' => 'Reversal of accrual ' . (string)($rule['ruleName'] ?? '') . ' ' . (string)$posting['periodId'],
+				],
 				reverse: true
 			)
 		);
@@ -254,15 +258,18 @@ class AccrualBooking {
 	 * The draft entry: debit target and credit contra, or the mirror for a reversal.
 	 *
 	 * @param array<string,mixed> $rule    The rule.
-	 * @param string              $number  The journal number.
-	 * @param string              $date    The entry date.
-	 * @param int                 $cents   The amount in cents.
-	 * @param string              $text    The description.
+	 * @param array{number: string, date: string, cents: int, text: string} $entry The journal number, the
+	 *                                                                           entry date, the amount in
+	 *                                                                           cents and the description.
 	 * @param bool                $reverse Whether this is the mirror entry.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private static function journal(array $rule, string $number, string $date, int $cents, string $text, bool $reverse): array {
+	private static function journal(array $rule, array $entry, bool $reverse): array {
+		$number = $entry['number'];
+		$date   = $entry['date'];
+		$cents  = $entry['cents'];
+		$text   = $entry['text'];
 		$debit  = (string)($rule['targetGLAccount'] ?? '');
 		$credit = (string)($rule['contraGLAccount'] ?? '');
 		if ($reverse === true) {

@@ -243,6 +243,7 @@ final class AccrualBookingTest extends TestCase {
 		$this->assertSame(['4010', '1920', 350.0], self::movement($journals[0]));
 		$this->assertSame('2026-09-30', $journals[0]['entryDate']);
 		$this->assertSame('je-2026-09-30-energie', $journals[0]['journalNumber']);
+		$this->assertSame('Accrual Energie 2026-09', $journals[0]['description']);
 		$this->assertSame('adm-consultancy-nl', $journals[0]['administrationId']);
 		$this->assertSame('posted', $journals[0]['state']);
 		$this->assertSame([$journals[0]['id']], $this->posted);
@@ -259,6 +260,7 @@ final class AccrualBookingTest extends TestCase {
 		$this->assertSame(['1920', '4010', 350.0], self::movement($journals[1]), 'the mirror entry');
 		$this->assertSame('2026-10-01', $journals[1]['entryDate']);
 		$this->assertSame('je-2026-09-30-energie-rev', $journals[1]['journalNumber']);
+		$this->assertSame('Reversal of accrual Energie 2026-09', $journals[1]['description']);
 		$this->assertSame(['4010', '1920', 350.0], self::movement($journals[2]), "October's accrual");
 
 		$september = $this->rows['AutoAccrualPosting'][$postings[0]['id']];
