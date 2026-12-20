@@ -132,12 +132,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** `berekening.totaal` MUST be €11.775 but `berekening.toegepast` MUST be €6.775; a
   €1.000.000 hoofdsom MUST likewise yield `toegepast` €6.775 (the cap is reached exactly).
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testStatutoryMaximumCapsIncassokostenOnLargeClaims (phpunit)
+
 #### Scenario: B2C rente splits across a statutory rate boundary
 
 - **GIVEN** invoice €10.000, partyType=B2C, rente accruing 2025-12-17 → 2026-01-16 (6% → 4% at 1-1-2026)
 - **WHEN** wettelijkeRente is calculated with no override
 - **THEN** `perioden` MUST contain 15 days @ 6% (€24.66) + 15 days @ 4% (€16.44) and `bedrag` MUST be
   €41.10; `tarief` MUST be 0.04.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2cRenteSplitsAcrossStatutoryRateBoundary (phpunit)
 
 #### Scenario: BTW-over-incassokosten added when creditor cannot offset VAT
 
@@ -146,12 +150,16 @@ collection service (`btwVerrekenbaar = false`) and declares this, the fee is inc
 - **THEN** `btwBedrag` MUST be €166.95 and `toegepastInclBtw` €961.95; with the default
   `btwVerrekenbaar=true` `btwBedrag` MUST be €0.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testBtwOverIncassokostenAddedWhenCreditorCannotOffsetVat (phpunit)
+
 #### Scenario: B2B incassokostenstaffel calculated correctly on €8.400
 
 - **GIVEN** invoice €8.400, partyType=B2B, stage 3 entered on day 30
 - **WHEN** IncassoKostenBerekening is evaluated
 - **THEN** staffel-berekening MUST yield: 15% × €2.500 (€375) + 10% × €2.500 (€250)
   + 5% × €3.400 (€170) = €795 total.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingCreditControlDunningScenariosTest.php::testB2bIncassokostenstaffelOnEightThousandFourHundred (phpunit)
 
 #### Scenario: B2B handelsrente calculated per art. 6:119a BW (10.15% per 1-1-2026)
 
@@ -507,6 +515,7 @@ template, `DunningRunService::executeStage()` SHALL record the template id
 `dunning.template.stage_N` app config override. A named template SHALL win.
 
 #### Scenario: A stage without a template gets the registry default
+@e2e exclude covered by tests/Unit/Service/DunningRunServiceTest.php::testAStageWithoutATemplateGetsTheRegistryDefault (phpunit)
 
 - GIVEN a stage 2 run with no template id anywhere
 - WHEN the stage is executed
@@ -528,6 +537,7 @@ the channel dispatch and the save. The run count SHALL only be read for a
 voluntary or declined contribution. Behaviour SHALL be unchanged.
 
 #### Scenario: An ordinary invoice passes through without counting runs
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testAnOrdinaryInvoicePassesThroughWithoutCountingRuns (phpunit)
 
 - GIVEN an ordinary invoice
 - WHEN its run is prepared
@@ -540,6 +550,7 @@ voluntary or declined contribution. Behaviour SHALL be unchanged.
 - THEN the costs are cleared and the letter's template and body are set, and a second run is refused
 
 #### Scenario: The record falls back to the registry template
+@e2e exclude covered by tests/Unit/Service/Dunning/DunningLetterComposerTest.php::testTheRecordFallsBackToTheRegistryTemplate (phpunit)
 
 - GIVEN runs with a named template, with none at stage 2, and with an empty one at stage 3 under an app config override
 - WHEN their records are composed

@@ -142,6 +142,8 @@ Schema.org annotation: `schema:Thing`.
 - **WHEN** a depreciation calculation yields €1234.567
 - **THEN** the `depreciationAmount` MUST be stored and displayed as €1234.57 (rounded).
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testDepreciationAmountRespectsFloatPrecisionSetting (phpunit)
+
 #### Scenario: Book value is automatically calculated
 
 - **GIVEN** a `FixedAsset` with purchaseCost €25,000 and a `DepreciationSchedule` with accumulatedDepreciation €5,000
@@ -214,6 +216,7 @@ The fallback precision (if System Settings is unavailable) is **2
 decimal places** per Dutch accounting standards.
 
 #### Scenario: Float Precision is applied at calculation time
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testFloatPrecisionIsAppliedAtCalculationTime (phpunit)
 
 - **GIVEN** Nextcloud System Settings Float Precision = 3 decimal places
 - **WHEN** a yearly depreciation calculation yields €5000.00 / 12 months = €416.6666...
@@ -225,6 +228,8 @@ decimal places** per Dutch accounting standards.
 - **WHEN** depreciation is calculated
 - **THEN** the calculation MUST fall back to 2 decimal places per Dutch
   accounting standard.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingFixedAssetsDepreciationScenariosTest.php::testFallbackPrecisionAppliesIfConfigurationUnavailable (phpunit)
 
 ### REQ-FA-006: Internal asset transfers SHALL adjust depreciation schedules proportionally
 

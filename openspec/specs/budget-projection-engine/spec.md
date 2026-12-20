@@ -53,6 +53,7 @@ below 5, no trimming is applied. `design.md` §2 is the normative
 derivation.
 
 #### Scenario: A zero-to-zero step is included as a flat rate
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testZeroToZeroStepIncluded (phpunit)
 
 - **GIVEN** a metric series `[1000, 1000, 0, 0, 1000]` (cents) — steps
   `1000→1000` (0%, included), `1000→0` (-100%, included per the next
@@ -74,6 +75,7 @@ derivation.
 `testNonZeroToZeroStepIncluded`
 
 #### Scenario: A sign-flip step is excluded
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionCalculatorTest.php::testSignFlipStepExcluded (phpunit)
 
 - **GIVEN** a `netMovement` series with a reversal month producing the
   step pair `500 → -200` (expenses account, one-off credit reversal)
@@ -126,6 +128,7 @@ and half-year granularity simultaneously).
 `BudgetProjectionReaderTest::testWindowShortensToEarliestPostedTransaction`
 
 #### Scenario: Monthly bucketing uses `postingDate`, not `periodId`
+@e2e exclude covered by tests/Unit/Service/BudgetProjectionReaderTest.php::testBucketsByPostingDateNotPeriodId (phpunit)
 
 - **GIVEN** a `GLTransaction` with `postingDate: "2026-03-15"` and a
   `periodId` of `"2026-Q1"` on its `GLLine` rows

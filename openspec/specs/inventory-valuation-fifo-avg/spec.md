@@ -150,6 +150,7 @@ the current `unitCost` (no lot traversal required).
 - **AND** `totalValue` MUST be 300 × 3,8333 = EUR 1.150,00 (2 dp).
 
 #### Scenario: Moving-average outbound uses current average cost
+@e2e exclude covered by tests/Unit/Service/MovingAverageValuationServiceTest.php::testMovingAverageOutboundUsesCurrentAverage (phpunit)
 
 - **GIVEN** item `KP-A4-500` with `InventoryValuation.unitCost = EUR 3.8333`
 - **WHEN** an outbound movement of qty 50 is processed

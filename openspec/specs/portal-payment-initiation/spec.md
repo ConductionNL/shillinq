@@ -253,6 +253,7 @@ error.
 - THEN a checkout URL is returned for the server amount
 
 #### Scenario: A customer pays an invoice addressed by its slug
+@e2e exclude covered by tests/Unit/Service/Payment/PortalPaymentSessionServiceTest.php::testAnInvoiceAddressedBySlugResolves (phpunit)
 
 - GIVEN the same invoice carrying slug `inv-2026-0001`
 - WHEN the customer initiates a payment for `inv-2026-0001`

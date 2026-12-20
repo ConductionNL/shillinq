@@ -130,6 +130,7 @@ authorised for the `PaymentRun`'s administration). Uses
 - **AND** on success the detail page reflects the `exported` state and the stored file reference.
 
 #### Scenario: Unauthorised export is rejected
+@e2e exclude covered by tests/Unit/Controller/PaymentRunControllerTest.php::testUnauthorisedExportRejected (phpunit)
 
 - **WHEN** a user not authorised for the run's administration calls the export endpoint
 - **THEN** the request is rejected before any file is generated.
@@ -172,6 +173,7 @@ annotation: `schema:PaymentService`.
 - **THEN** the entry matches that payment line via the amount + creditor IBAN fallback.
 
 #### Scenario: Partial match leaves the run exported
+@e2e exclude covered by tests/Unit/PaymentRun/PaymentRunReconciliationServiceTest.php::testPartialMatchStaysExported (phpunit)
 
 - **GIVEN** an exported `PaymentRun` with two lines
 - **WHEN** a CAMT.053 statement is imported that matches only one line

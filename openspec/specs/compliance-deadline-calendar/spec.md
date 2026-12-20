@@ -57,6 +57,7 @@ calendar backend resolves, publication MUST log the concrete reason and return a
 source of truth; the VEVENT is a read-only surface.
 
 #### Scenario: Deadline is published as an idempotent VEVENT
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testDeadlineIsPublishedAsIdempotentVevent (phpunit)
 
 - GIVEN a resolvable calendar backend and a BTW filing deadline for period 2026-Q1
 - WHEN the calendar service publishes it twice
@@ -86,6 +87,7 @@ once the corresponding filing reaches a submitted/closed state.
   that due date
 
 #### Scenario: Submitted filing removes its deadline VEVENT
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testSubmittedFilingRemovesItsVevent (phpunit)
 
 - GIVEN a published BTW filing VEVENT for 2026-Q1
 - WHEN the 2026-Q1 BTW-aangifte reaches a submitted/closed state
@@ -111,6 +113,7 @@ the `ARInvoice` `dueDate` and MUST remove the VEVENT once the invoice reaches
 `paid` or `written-off`.
 
 #### Scenario: AR due dates hidden by default
+@e2e exclude covered by tests/Unit/Service/ComplianceDeadlineCalendarServiceTest.php::testArDueDatesHiddenByDefault (phpunit)
 
 - GIVEN a user who has not enabled the AR-due-date category
 - WHEN the calendar service runs

@@ -466,6 +466,7 @@ offer to mail the PDF instead of telling the user to leave the app.
 - AND choosing it mails the PDF and records sentVia email
 
 #### Scenario: A post customer is not mailed
+@e2e exclude covered by tests/Unit/Service/InvoiceSendingServiceTest.php::testAPostCustomerIsNotMailedAndThePostIsRecorded (phpunit)
 
 - GIVEN customer Stichting Buurthuis De Linde with delivery method post
 - WHEN the bookkeeper sends issued invoice 2026-0421

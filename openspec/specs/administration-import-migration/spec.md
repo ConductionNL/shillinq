@@ -23,6 +23,7 @@ undoes a posted import while its period is open.
 - AND posting is not offered
 
 #### Scenario: The same import is not posted twice
+@e2e exclude covered by tests/Unit/Service/Import/ImportBatchStepsTest.php::testTheSameImportIsNotPostedTwice (phpunit)
 
 - GIVEN a batch that was posted
 - WHEN a second batch with the same files and mappings is posted

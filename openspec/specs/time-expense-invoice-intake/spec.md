@@ -88,6 +88,7 @@ duplicate invoice and no duplicate `UrenRegistratie` rows. Reusing a
 `batchId` with a materially different payload MUST be rejected `409`.
 
 #### Scenario: Replayed batch returns the existing invoice
+@e2e exclude covered by tests/Unit/Service/TimeIntakeServiceTest.php::testReplayedBatchReturnsDuplicatedTrue (phpunit)
 - GIVEN batch `B1` was already ingested and produced invoice `bil-2026-0042`
 - WHEN an identical request with `batchId` `B1` is POSTed again
 - THEN the endpoint MUST respond `200` with `invoiceId = "bil-2026-0042"`

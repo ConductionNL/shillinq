@@ -23,6 +23,7 @@ when `subjectKind = object`; `invoiceReference` SHALL be required when
 - THEN OpenRegister accepts it and the existing invoice calculation does not run
 
 #### Scenario: A second pending request of the same type is refused
+@e2e exclude covered by tests/Unit/Service/ObjectPaymentRequestValidatorTest.php::testSecondPendingRequestOfTheSameTypeIsRefused (phpunit)
 
 - GIVEN a `pending` `leges` request on a case
 - WHEN a second `leges` request is created on that case
@@ -39,12 +40,14 @@ memo. An unmapped `requestType` SHALL leave the request in
 app SHALL NOT book the receipt itself (ADR-107).
 
 #### Scenario: A captured dwangsom lands on the mapped revenue account
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testCapturedObjectRequestBooksOnTheMappedRevenueAccount (phpunit)
 
 - GIVEN `paymentRevenueAccounts` maps `dwangsom` to account 8400 and a `pending` dwangsom request
 - WHEN the signed webhook reports the payment captured
 - THEN the request is `captured` and one `GLTransaction` exists with a line on 8400 for the amount and the case in its memo
 
 #### Scenario: An unmapped type does not book
+@e2e exclude covered by tests/Unit/Service/PaymentReconciliationServiceTest.php::testUnmappedRequestTypeDoesNotBook (phpunit)
 
 - GIVEN no mapping for `deposit`
 - WHEN a deposit request is captured
@@ -84,6 +87,7 @@ host object's requests and offer "Send payment link" (mails the link to
 run in shillinq's own bundle and DI context.
 
 #### Scenario: A handler sends the link from the case
+@e2e exclude covered by tests/Unit/Controller/PaymentRequestActionControllerTest.php::testPermittedHandlerSendsTheLinkAndRecordsIt (phpunit)
 
 - GIVEN a `pending` request on a case with a debtor email
 - WHEN the handler activates "Send payment link"

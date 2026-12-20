@@ -115,6 +115,7 @@ A new `CancellationService.php` MUST be created with the following public method
 - `initiateCancellation(Appointment $appointment, string $reason): Appointment` — updates appointment with cancelledAt, cancelledReason, refundAmount, refundStatus; logs audit trail
 
 #### Scenario: Fee Calculation with Fixed-Amount Bracket
+@e2e exclude covered by tests/Unit/Service/CancellationServiceTest.php::testFixedFeeBracket (phpunit)
 
 - **GIVEN** a `CancellationPolicy` with bracket `{daysBeforeStart: 0, feeType: "fixed", feeAmount: 5000}` (€50)
 - **WHEN** `calculateRefund()` is called with an €100 appointment cancelled 6 hours before start

@@ -78,6 +78,7 @@ children are allowed and two for one child are refused. A recipient without a
 beneficiary SHALL use its debtor's `CustomerMaster` as the beneficiary.
 
 #### Scenario: A retried chunk bills nobody twice
+@e2e exclude covered by tests/Unit/Service/ContributionRaiseServiceTest.php::testARepeatedCallBillsNobodyTwice (phpunit)
 
 - GIVEN a raise that already billed the guardian of child A for a `FeeItem`
 - WHEN the same call is sent again

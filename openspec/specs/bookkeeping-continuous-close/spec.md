@@ -44,6 +44,7 @@ override privilege.
 - **AND** a user with accrual-reversal privilege attempting to reverse the rent accrual MUST succeed
 
 #### Scenario: Hard-closed period rejects posting unless override
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodStatusGuardTest.php::testHardClosedRejectsWithoutOverride (phpunit)
 
 - **GIVEN** period March is hard-closed on 4 April
 - **WHEN** a user attempts to post an invoice dated 29 March

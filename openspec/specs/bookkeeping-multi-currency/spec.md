@@ -233,6 +233,7 @@ the exact return shape `SoftCloseExecutor::delegateFxRevaluation()`
 (`lib/Service/SoftCloseExecutor.php`) already reads via `$result['postingCount']`.
 
 #### Scenario: Open USD position revalues at period-end and posts a gain
+@e2e exclude covered by tests/Unit/Service/Treasury/FxRevaluationServiceTest.php::testOpenPositionRevaluesAndPostsGain (phpunit)
 
 - **GIVEN** administratie `adm-holding-nl` (`functionalCurrency: "EUR"`) has
   an `FXPosition` `{foreignCurrency:"USD", position:100000, spotRate:0.90,
@@ -357,11 +358,13 @@ accounts are distinct from the unrealised `8020`/`8021` pair so the two FX legs
 never conflate.
 
 #### Scenario: Foreign-currency invoice collected at a stronger rate posts a realised gain
+@e2e exclude covered by tests/Unit/Service/Treasury/RealisedFxSettlementServiceTest.php::testForeignInvoicePaidAtStrongerRatePostsRealisedGain (phpunit)
 - **GIVEN** a USD invoice for 100000 booked at invoice-date rate 0.90 in a EUR-functional administration
 - **WHEN** it settles at payment-date rate 0.93
 - **THEN** a balanced `GLTransaction` debits AR-control `1130` €3000.00 and credits realised-gain `8022` €3000.00 (debit == credit == 300000 cents), and a `RealisedFxPosting` with `direction: "gain"`, `realisedDeltaCents: 300000` is written
 
 #### Scenario: Foreign-currency invoice collected at a weaker rate posts a realised loss
+@e2e exclude covered by tests/Unit/Service/Treasury/RealisedFxSettlementServiceTest.php::testForeignInvoicePaidAtWeakerRatePostsRealisedLoss (phpunit)
 - **GIVEN** the same USD invoice booked at invoice-date rate 0.93
 - **WHEN** it settles at payment-date rate 0.90
 - **THEN** a balanced `GLTransaction` debits realised-loss `8023` €3000.00 and credits AR-control `1130` €3000.00 (debit == credit == 300000 cents), and a `RealisedFxPosting` with `direction: "loss"`, `realisedDeltaCents: -300000` is written
@@ -395,6 +398,7 @@ configured maximum age (five calendar days by default). The refusal MUST
 name the currency pair and the booking date and point to the FX rates page.
 
 #### Scenario: A GBP entry with a stale rate is refused
+@e2e exclude covered by tests/Unit/Lifecycle/Action/MaterialiseGlTransactionFxTest.php::testAGbpEntryWithAStaleRateIsRefused (phpunit)
 
 - GIVEN the newest GBP to EUR rate is dated 2026-09-18
 - WHEN the bookkeeper posts a GBP entry dated 2026-09-27

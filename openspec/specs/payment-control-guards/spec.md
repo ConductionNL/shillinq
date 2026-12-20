@@ -37,11 +37,13 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
 - **THEN** the export is DENIED server-side and no bank file is written
 
 #### Scenario: An already-paid invoice is blocked at export
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyPaidInvoiceIsRejected (phpunit)
 
 - **WHEN** a `PaymentRun` is exported whose line settles an `APTransaction` already in state `paid`
 - **THEN** the export is DENIED — paying it again would be a duplicate payment
 
 #### Scenario: A clean batch exports
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testCleanBatchIsAllowed (phpunit)
 
 - **WHEN** every line settles an unpaid invoice that is in no other open/executed batch
 - **THEN** the export is ALLOWED
@@ -84,6 +86,7 @@ treated as empty.
   period is not persisted as closed
 
 #### Scenario: An empty suspense worklist allows the close
+@e2e exclude covered by tests/Unit/Lifecycle/PeriodCloseGuardSuspenseTest.php::testEmptySuspenseAllowsClose (phpunit)
 
 - **WHEN** every bank item is matched or resolved and the mandatory checklist is complete
 - **THEN** the close proceeds

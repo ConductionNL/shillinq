@@ -29,11 +29,15 @@ When an invoice is being created for a counterparty whose `country` is an EU mem
 - **WHEN** the bookkeeper saves the invoice with date 2026-06-15
 - **THEN** the line MUST be persisted with `appliedVatRate: 19.00`, `appliedRateCategory: standard`, and `tedbRateVersion` set to the EuVatRate row id that supplied the rate.
 
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testStandardRateResolvedForGermanB2cLine (phpunit)
+
 #### Scenario: Irish reduced rate resolved instead of Dutch rate
 
 - **GIVEN** a B2C counterparty in Ireland and a line categorised as `reduced1` (e.g. books)
 - **WHEN** the invoice is saved with date 2026-06-15
 - **THEN** the line MUST be persisted with `appliedVatRate: 9.00` (Irish reduced) and NOT the Dutch 9%.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testIrishReducedRateResolvedInsteadOfDutchRate (phpunit)
 
 #### Scenario: Save blocked when no rate covers the date
 
@@ -62,6 +66,8 @@ The system MUST maintain a per-tenant running counter of calendar-year B2C-to-EU
 - **GIVEN** the tenant has an active OssRegistration
 - **WHEN** the threshold is crossed
 - **THEN** no warning or block fires because OSS is already in effect.
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testNoWarningWhenOssAlreadyActive (phpunit)
 
 ### REQ-OSS-003: Ledger segregation for OSS turnover and VAT
 
@@ -175,6 +181,8 @@ A tenant MUST be able to register for OSS voluntarily before crossing EUR 10,000
 - **GIVEN** voluntary registration is active
 - **WHEN** the bookkeeper attempts to disable OSS mid-quarter
 - **THEN** the system MUST block the action and explain that voluntary OSS registration binds the seller for at least the current and following two calendar years (Article 369a paragraph 3).
+
+@e2e exclude covered by tests/Unit/Scenario/BookkeepingBtwOssEuScenariosTest.php::testVoluntaryRegistrationCannotBeDisabledMidBinding (phpunit)
 
 ### REQ-OSS-010: Correction-return workflow
 
