@@ -193,7 +193,7 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 
 		return [
 			'filename' => sprintf('invoice-%s.html', $invoiceNumber),
-			'html' => $this->renderHtml(invoice: $invoice, lines: $lines, creditor: $creditor, recipient: $recipient),
+			'html' => $this->renderHtml(invoice: $invoice, parts: ['lines' => $lines, 'creditor' => $creditor, 'recipient' => $recipient]),
 			'mimeType' => 'text/html',
 		];
 	}//end generateHtml()
@@ -432,13 +432,14 @@ class InvoicePdfGenerator implements InvoicePdfGeneratorInterface {
 	 * Build the HTML document with header, line table, totals, payment terms, footer.
 	 *
 	 * @param array<string,mixed> $invoice Invoice.
-	 * @param array<int,array<string,mixed>> $lines Lines.
-	 * @param array<string,mixed> $creditor Creditor.
-	 * @param array<string,mixed> $recipient Recipient.
+	 * @param array{lines:array,creditor:array,recipient:array} $parts The lines, creditor and recipient.
 	 *
 	 * @return string
 	 */
-	private function renderHtml(array $invoice, array $lines, array $creditor, array $recipient): string {
+	private function renderHtml(array $invoice, array $parts): string {
+		$lines = $parts['lines'];
+		$creditor = $parts['creditor'];
+		$recipient = $parts['recipient'];
 		$rows = '';
 		foreach ($lines as $line) {
 			$row = $this->normaliseLine(line: $line);
