@@ -4000,6 +4000,14 @@
     [
         "registerService",
         [
+            "'OCA\\\\Shillinq\\\\Service\\\\OssReturnFormatter::canFinalize'",
+            "Closure",
+            "true"
+        ]
+    ],
+    [
+        "registerService",
+        [
             "'OCA\\\\Shillinq\\\\Guard\\\\IntercompanyEliminationGuard::requireReconciledPair'",
             "Closure",
             "true"

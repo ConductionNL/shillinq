@@ -650,21 +650,26 @@ export default {
 			return true
 		},
 
+		/**
+		 * The body saved to OpenRegister, fiscal year included (a required property).
+		 *
+		 * @return {object} The mapping payload.
+		 * @spec openspec/specs/bookkeeping-waterschappen-bbv-variant/spec.md
+		 */
 		buildPayload() {
-			const payload = {
-				glAccountNumber: this.form.glAccountNumber,
-				programmeCode: this.form.programmeCode,
-				allocationPercentage: Number(this.form.allocationPercentage),
-				effectiveFrom: this.form.effectiveFrom,
-				status: this.form.status || 'active',
+			const { form } = this
+			return {
+				glAccountNumber: form.glAccountNumber,
+				programmeCode: form.programmeCode,
+				allocationPercentage: Number(form.allocationPercentage),
+				fiscalYear: this.fiscalYearOfMapping,
+				effectiveFrom: form.effectiveFrom,
+				status: form.status || 'active',
+				...(form.effectiveTo ? { effectiveTo: form.effectiveTo } : {}),
+				...(form.administrationId
+					? { administrationId: form.administrationId }
+					: {}),
 			}
-			if (this.form.effectiveTo) {
-				payload.effectiveTo = this.form.effectiveTo
-			}
-			if (this.form.administrationId) {
-				payload.administrationId = this.form.administrationId
-			}
-			return payload
 		},
 
 		async onSave() {

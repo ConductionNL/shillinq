@@ -542,6 +542,7 @@
         "Source": "Bron",
         "Source Account": "Bronrekening",
         "Source Account Pattern": "Bronrekeningpatroon",
+        "Source reference": "Bronreferentie",
         "Spend by category": "Uitgaven per categorie",
         "Spend by cost centre": "Uitgaven per kostenplaats",
         "Spend by period": "Uitgaven per periode",
@@ -682,6 +683,8 @@
         "Total Value": "Totale waarde",
         "Submitted at": "Ingediend op",
         "Lines": "Regels",
+        "Period From": "Periode van",
+        "Period To": "Periode tot",
         "Journal entry": "Journaalpost",
         "Balanced": "In balans",
         "Document type": "Documenttype",
@@ -1938,7 +1941,12 @@
         "Portal subject": "Portaalsubject",
         "Paid at": "Betaald op",
         "Source lead": "Bronlead",
-        "Source contract": "Broncontract"
+        "Source contract": "Broncontract",
+        "Source Kind": "Soort bron",
+        "Source Connection": "Bronverbinding",
+        "Source content hash": "Hash van de broninhoud",
+        "Choose a period with a first and a last day.": "Kies een periode met een eerste en een laatste dag.",
+        "The accounting source could not be read. Check the connection in Integriq.": "De boekhoudbron kon niet worden gelezen. Controleer de verbinding in Integriq."
     },
     "plurals": "",
     "pluralForm": "nplurals=2; plural=(n != 1);"
