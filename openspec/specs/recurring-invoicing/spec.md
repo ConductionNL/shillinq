@@ -115,11 +115,15 @@ delivery logic of its own.
 - **WHEN** `nextRunDate` is computed
 - **THEN** it MUST be 2027-02-28
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateClampsAndDoesNotStick (phpunit)
+
 #### Scenario: Clamped month does not stick
 
 - **GIVEN** the same profile after the February 2027 invoice generated on the 28th
 - **WHEN** `nextRunDate` is computed for March
 - **THEN** it MUST be 2027-03-31 (clamping is per-month, not destructive)
+
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testNextRunDateClampsAndDoesNotStick (phpunit)
 
 ### Requirement: REQ-RIN-004 — Generation SHALL be idempotent per profile and billing period, with bounded, explicit catch-up after downtime
 
@@ -141,6 +145,8 @@ catch-up after downtime MUST be bounded and explicit.
 - **WHEN** the scheduled workflow fires again for the same period (replay, overlapping run)
 - **THEN** no second invoice for `billingPeriod = 2026-07` MUST exist
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testRegenerationIsIdempotent (phpunit)
+
 #### Scenario: Auto-issue catch-up is bounded
 @e2e exclude bounded catch-up is scheduled backend behaviour verified at unit/integration level
 
@@ -153,6 +159,8 @@ catch-up after downtime MUST be bounded and explicit.
 - **GIVEN** a generated draft for `2026-07` that the operator cancelled because of a wrong price
 - **WHEN** the operator corrects the profile and triggers generation for that period
 - **THEN** a new invoice for `2026-07` MUST be generated (the cancelled one does not block the key)
+
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testCancelledInvoiceUnblocksRegeneration (phpunit)
 
 ### Requirement: REQ-RIN-005 — Profiles SHALL follow a declarative lifecycle — draft → active → paused → ended — where resume never silently back-generates
 
@@ -305,6 +313,8 @@ tokens expanded), `quantity`, `unitCode` `C62`, `netPrice`, `netAmount`,
 - THEN `invoiceLines[0]` has `itemName` "Retainer oktober", `netPrice` 500, `netAmount` 500, `vatRate` 21 and `vatCategory` S
 - AND the payload has no `lines` key, and net 500, VAT 105, gross 605
 
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testAMonthlyRetainerInvoiceKeepsItsLine (phpunit)
+
 ### Requirement: REQ-RIN-010: A generated invoice SHALL write only declared fields and carry its number and period
 
 ARInvoice SHALL declare `recurringProfileId` and `billingPeriod`, so the
@@ -316,6 +326,7 @@ line SHALL carry the profile's `revenueAccount` as `glAccount`. Every payload ke
 and every line key SHALL be a declared ARInvoice property.
 
 #### Scenario: The payload writes only declared fields
+@e2e exclude covered by tests/Unit/Register/BillingPayloadDeclaredFieldsTest.php::testTheRecurringPayloadWritesOnlyDeclaredFields and tests/Unit/Register/BillingPayloadDeclaredFieldsTest.php::testTheRecurringPayloadCarriesNumberPeriodAndLineAccount (phpunit)
 
 - GIVEN a profile with a revenue account and one line, for period 2026-10
 - WHEN the payload is built
@@ -327,6 +338,8 @@ and every line key SHALL be a declared ARInvoice property.
 - GIVEN a cancelled invoice for the profile and period
 - WHEN the period is generated again
 - THEN the new invoice's number ends in `-02`
+
+@e2e exclude covered by tests/Unit/Service/RecurringInvoiceGeneratorTest.php::testCancelledInvoiceUnblocksRegeneration (phpunit)
 
 ### Requirement: REQ-RIN-011: Invoices generated before ARInvoice 0.16.0 SHALL get their provenance back where it can be derived
 
@@ -395,6 +408,8 @@ out.
 - GIVEN the same bookkeeper
 - WHEN they choose End without picking a reason
 - THEN the end is refused with the message that a cancellation reason is required
+
+@e2e exclude covered by tests/Unit/Lifecycle/CancellationReasonGuardTest.php::testAStaffEndWithoutACodeIsRefused (phpunit)
 
 ### Requirement: The cancellation reasons are reported (REQ-SCX-002)
 

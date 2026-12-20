@@ -57,6 +57,8 @@ first occurrence SHALL be the series start. Open-ended rules SHALL be capped at
 - **AND GIVEN** `FREQ=MONTHLY;COUNT=3` from `2030-01-15`
 - **THEN** the occurrences preserve the day-of-month: `2030-01-15`, `02-15`, `03-15`
 
+@e2e exclude covered by tests/Unit/Service/RecurringSeriesServiceTest.php::testExpandDailyInterval, ::testExpandMonthly (phpunit)
+
 ### Requirement: REQ-BRS-003 Series generation respects existing availability/conflict rules
 
 `RecurringSeriesService::planSeries()` SHALL, for each expanded occurrence, decide
@@ -76,12 +78,16 @@ occurrence cannot double-book the same window.
 - **THEN** three appointments are generated and the `2030-01-14` occurrence is skipped
   with reason `unavailable`
 
+@e2e exclude covered by tests/Unit/Service/RecurringSeriesServiceTest.php::testPlanSeriesSkipsConflictingOccurrence (phpunit)
+
 #### Scenario: Out-of-hours occurrence is skipped
 
 - **GIVEN** a series whose occurrences start at `08:00` while the resource opens at `09:00`
 - **WHEN** the series is planned
 - **THEN** every occurrence is skipped (reason `unavailable`) and no appointment is
   generated
+
+@e2e exclude covered by tests/Unit/Service/RecurringSeriesServiceTest.php::testPlanSeriesSkipsOutOfHoursOccurrence (phpunit)
 
 ### Requirement: The booking form offers a repeat option that creates the series (REQ-BRS-004)
 

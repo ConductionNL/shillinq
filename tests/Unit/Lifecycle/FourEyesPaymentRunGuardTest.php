@@ -187,6 +187,29 @@ class FourEyesPaymentRunGuardTest extends TestCase {
 	}//end testPreparerCannotSelfApprove()
 
 	/**
+	 * The self-approval denial names the remedy and ships in English and Dutch.
+	 *
+	 * @return void
+	 */
+	public function testSelfApprovalMessageIsActionableAndTranslated(): void {
+		$message = FourEyesPaymentRunGuard::MESSAGE_SELF_APPROVAL;
+		self::assertStringContainsString('A different authorised user must approve the batch', $message);
+
+		$root = dirname(__DIR__, 3).'/l10n/source/';
+		foreach (['en', 'nl'] as $locale) {
+			$decoded   = json_decode((string) file_get_contents($root.$locale.'.json'), true);
+			$catalogue = ($decoded['translations'] ?? null);
+			self::assertIsArray($catalogue, $locale);
+			self::assertArrayHasKey($message, $catalogue, $locale);
+			self::assertNotSame('', trim((string) $catalogue[$message]), $locale);
+		}
+
+		$nl = json_decode((string) file_get_contents($root.'nl.json'), true);
+		self::assertNotSame($message, $nl['translations'][$message]);
+
+	}//end testSelfApprovalMessageIsActionableAndTranslated()
+
+	/**
 	 * A user who MODIFIED the draft (not just created it) also cannot approve.
 	 *
 	 * @return void

@@ -72,6 +72,8 @@ fails with a 500 (`ReflectionException`) rather than a 404.
   value MUST be persisted, and the response MUST report `success: true` with
   the refreshed `config` — identical to the `POST` alias.
 
+@e2e exclude covered by tests/Unit/Controller/SettingsControllerWriteTest.php::testUpdatePersistsTheRequestParametersAndReturnsTheStoredConfig, ::testCreateDelegatesToUpdateAndStillWrites (phpunit)
+
 ### Requirement: REQ-Admin-002 The system SHALL support forced re-import of the register configuration
 
 Shillinq MUST offer an operator action that re-imports

@@ -158,6 +158,27 @@ class IntercompanyEliminationGuardTest extends TestCase {
 	}//end testUnbalancedPairIsDenied()
 
 	/**
+	 * A 1000.00 / 950.00 pair is denied from either side (REQ-GLTAX-002).
+	 *
+	 * @return void
+	 */
+	public function testDivergingPairIsDeniedFromEitherSide(): void {
+		$counter = [
+			'id' => 'ic-dst',
+			'intercompanyNumber' => 'IC-2026-0001',
+			'sourceAdministrationId' => 'adm-beheer',
+			'destinationAdministrationId' => 'adm-werk',
+			'amount' => 950.0,
+			'status' => 'bevestigd_beide',
+		];
+		$this->objects->seed('IntercompanyJournalEntry', [$this->source(), $counter]);
+
+		self::assertFalse($this->guard->requireReconciledPair(entry: $this->source()), 'The source side may not eliminate.');
+		self::assertFalse($this->guard->requireReconciledPair(entry: $counter), 'The counter side may not eliminate.');
+
+	}//end testDivergingPairIsDeniedFromEitherSide()
+
+	/**
 	 * No counter-side entry: fail closed (REQ-GLTAX-002).
 	 *
 	 * @return void

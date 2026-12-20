@@ -36,6 +36,8 @@ batch, a line without an `apTransactionRef`, or any thrown lookup all DENY the e
   another `draft`/`approved`/`exported` `PaymentRun`
 - **THEN** the export is DENIED server-side and no bank file is written
 
+@e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyBatchedInvoiceIsRejected (guard on the export transition) and tests/Unit/PaymentRun/PaymentRunExportServiceTest.php::testARefusedSaveIsReportedAndTheBankFileRemoved (phpunit)
+
 #### Scenario: An already-paid invoice is blocked at export
 @e2e exclude covered by tests/Unit/Lifecycle/PaymentRunDuplicateGuardTest.php::testAlreadyPaidInvoiceIsRejected (phpunit)
 
@@ -68,6 +70,8 @@ period-close assistant so the ageing is visible before a close is attempted.
 - **WHEN** the suspense worklist is computed for an administration as of a date
 - **THEN** each `unmatched`/`routed-to-suspense` line belonging to that administration's statements
   is returned with its days-outstanding, sorted oldest-first, with a count, oldest age and total
+
+@e2e exclude covered by tests/Unit/Service/SuspenseAgeingServiceTest.php::testAgesScopesAndSorts (phpunit)
 
 ### Requirement: REQ-PCG-003 — A period SHALL NOT close while the suspense worklist is non-empty
 

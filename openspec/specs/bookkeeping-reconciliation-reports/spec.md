@@ -43,6 +43,8 @@ financial control artifact).
   `bank_match_*`, `statement_*`, or `variance_*`
 - **THEN** no such classes SHALL exist.
 
+@e2e exclude covered by tests/Unit/Scenario/NoParallelStorageScenariosTest.php::testTheAppOwnsNoDatabaseLayerForAnyDomain (phpunit)
+
 #### Scenario: Reconciliation matches reference both GL and bank line
 
 - **GIVEN** T4 is live and a `BankReconciliation` for account EUR-0001

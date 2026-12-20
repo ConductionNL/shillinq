@@ -124,6 +124,9 @@ class CycleCountServiceTest extends TestCase {
 			/** @var int total saveObject calls observed */
 			public int $saveCount = 0;
 
+			/** @var array<int,array<string,mixed>> the arguments of every InventoryStock read */
+			public array $stockQueries = [];
+
 			/** Set OR register; chainable. */
 			public function setRegister(string $register): self {
 				return $this;
@@ -138,6 +141,7 @@ class CycleCountServiceTest extends TestCase {
 			/** Stubbed findAll returning per-schema fixture data. */
 			public function findAll(array $args = []): array {
 				if ($this->currentSchema === 'InventoryStock') {
+					$this->stockQueries[] = $args;
 					return $this->stockRows;
 				}
 
@@ -235,6 +239,44 @@ class CycleCountServiceTest extends TestCase {
 		self::assertNull($this->objectService->savedLines[0]['countedQuantity']);
 
 	}//end testSnapshotScopeCreatesLinesFromStock()
+
+	/**
+	 * Spec inventory-cycle-count, "Submitting a count creates line-item
+	 * snapshot": a FULL count reads the whole administration's stock (no
+	 * location or category filter) and creates one line per SKU, with
+	 * expectedQuantity from InventoryStock and countedQuantity null.
+	 *
+	 * @return void
+	 */
+	public function testAFullCountSnapshotsEverySkuOfTheAdministration(): void {
+		$this->objectService->stockRows = [
+			['sku' => 'SKU-001', 'locationId' => 'loc-a', 'quantity' => 150, 'unitCost' => 45.00],
+			['sku' => 'SKU-002', 'locationId' => 'loc-a', 'quantity' => 50, 'unitCost' => 12.50],
+			['sku' => 'SKU-003', 'locationId' => 'loc-b', 'quantity' => 7, 'unitCost' => 3.00],
+		];
+
+		$count = [
+			'countId' => 'CC-2026-05-00002',
+			'countType' => 'full',
+			'administrationId' => 'adm-consultancy-nl',
+		];
+
+		self::assertTrue($this->service->snapshotScope($count));
+
+		$filters = $this->objectService->stockQueries[0]['filters'] ?? [];
+		self::assertSame('adm-consultancy-nl', $filters['administrationId'] ?? null);
+		self::assertArrayNotHasKey('locationId', $filters);
+
+		$lines = $this->objectService->savedLines;
+		self::assertCount(3, $lines);
+		self::assertSame(['SKU-001', 'SKU-002', 'SKU-003'], array_column($lines, 'sku'));
+		self::assertEquals([150, 50, 7], array_column($lines, 'expectedQuantity'));
+		foreach ($lines as $line) {
+			self::assertArrayHasKey('countedQuantity', $line);
+			self::assertNull($line['countedQuantity']);
+		}
+
+	}//end testAFullCountSnapshotsEverySkuOfTheAdministration()
 
 	/**
 	 * snapshotScope is idempotent on (administrationId, countId): a second call

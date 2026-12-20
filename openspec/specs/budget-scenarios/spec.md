@@ -90,6 +90,8 @@ change MUST NOT declare a second dated-cost primitive.
 
 `BudgetScenarioEvaluatorTest::testLedgerAmountDeltaAppliesToSingleMonth`
 
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testLedgerAmountDeltaAppliesToSingleMonth (phpunit)
+
 ### Requirement: REQ-BSC-004 — Two modifiers in the same scenario MUST NOT target the same `CashflowRecurring` row with overlapping effective windows
 
 `BudgetScenarioModifierGuard` MUST reject saving a second
@@ -121,6 +123,8 @@ verified by PHPUnit against `BudgetScenarioModifierGuard`
 
 `BudgetScenarioEvaluatorTest::testIndependentModifiersSumOrderIndependently`
 
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testIndependentModifiersSumOrderIndependently (phpunit)
+
 ### Requirement: REQ-BSC-005 — Scenario evaluation MUST be non-destructive: no `BudgetLine` is ever written by this change
 
 `BudgetScenarioEvaluator` MUST compute a side-by-side
@@ -140,6 +144,8 @@ evaluated by constructing an in-memory, hypothetical copy of the targeted
   `CashflowRecurring` row's `standardAmount` are unchanged afterward, and
   the evaluator's return value carries the hypothetical `scenario` figure
   separately from the unchanged `base` figure
+
+@e2e exclude covered by tests/Unit/Service/BudgetScenarioEvaluatorTest.php::testEvaluationLeavesInputsByteIdentical and ::testRecurringAmountChangeAppliesFromEffectiveDateForward (phpunit)
 
 @e2e budget-scenarios::scenario-comparison-renders-base-and-scenario
 
@@ -279,6 +285,8 @@ scenario that is not in the requested administration MUST answer 404.
 
 - **WHEN** the grid is requested without `scenarioId`
 - **THEN** the budget column shows the default budget and no scenario label is shown
+
+@e2e exclude covered by tests/Unit/Controller/BudgetGridControllerTest.php::testIndexWithoutScenarioNamesNone (phpunit)
 
 @e2e budget-scenarios::grid-scenario-selector
 

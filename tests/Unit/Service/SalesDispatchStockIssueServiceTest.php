@@ -403,6 +403,8 @@ class SalesDispatchStockIssueServiceTest extends TestCase {
 
 		self::assertSame(0, $result['issued']);
 		self::assertSame(1, $result['skipped']);
+		self::assertSame(0, $result['blocked']);
+		self::assertCount(0, $result['moves']);
 
 	}//end testIssueForDeliverySkipsNonStockTrackedLine()
 

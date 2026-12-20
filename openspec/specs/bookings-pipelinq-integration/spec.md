@@ -90,6 +90,7 @@ cooldown it goes half-open and lets one request through; a success closes
 it. Every state change MUST be logged at WARNING.
 
 #### Scenario: The breaker opens after five failures
+@e2e exclude covered by tests/Unit/Service/Pipelinq/PipelinqContactAdapterTest.php::testCircuitBreakerOpensAfterFiveConsecutiveFailures (phpunit)
 
 - GIVEN five consecutive failed requests
 - WHEN a sixth request is made within five minutes

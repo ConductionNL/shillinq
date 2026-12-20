@@ -397,6 +397,8 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		$stub = $this->fakeObjectService($this->ledger($entries) + $this->filedQ1());
 		[, $detectionService] = $this->buildServices($stub);
 
+		$filedDeclarations = $stub->dump('VATDeclaration');
+
 		$correction = $detectionService->detect(vatReturnId: 'vat-1');
 
 		self::assertIsArray($correction);
@@ -404,6 +406,8 @@ final class VatSuppletieDetectionServiceTest extends TestCase {
 		self::assertSame('vat-1', $correction['originalVatReturnId']);
 		self::assertSame(3150.0, $correction['filedSnapshot'][0]['totalVATAmount']);
 		self::assertSame(3255.0, $correction['currentSnapshot'][0]['totalVATAmount']);
+		self::assertNotSame([], $filedDeclarations);
+		self::assertSame($filedDeclarations, $stub->dump('VATDeclaration'), 'the filed VATDeclaration rows stay unchanged');
 
 		$prepared = $detectionService->prepare(vatCorrectionId: (string)$correction['id']);
 

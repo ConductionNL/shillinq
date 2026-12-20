@@ -330,4 +330,38 @@ final class InvoiceGenerationBillableRateTest extends TestCase {
 		self::assertSame(12000, $line['rateApplied']['rateCents']);
 		self::assertSame(720.0, $invoice['netAmount']);
 	}//end testADailyRateIsSpreadOverTheHours()
+
+	/**
+	 * 12.5 approved hours of a person without a role or user rate are billed at the
+	 * customer's rate of EUR 95: EUR 1,187.50 on one invoice line.
+	 *
+	 * @return void
+	 */
+	public function testAMonthOfHoursIsBilledAtTheCustomerRateOnOneLine(): void {
+		$service = $this->service();
+		$this->store->setSchema('UrenRegistratie');
+		$this->store->saveObject(
+			[
+				'id' => 'te-month', 'administrationId' => self::ADMIN, 'personId' => 'user-carl',
+				'projectId' => self::PROJECT, 'hours' => 12.5, 'date' => '2026-10-14',
+			]
+		);
+		$this->store->setSchema('ProjectAssignment');
+		$this->store->saveObject(
+			[
+				'id' => 'pa-user-carl', 'administrationId' => self::ADMIN, 'personId' => 'user-carl', 'projectId' => self::PROJECT,
+				'rateCardId' => 'RCT-STD', 'billingRoleId' => null, 'startDate' => '2026-09-01',
+			]
+		);
+		$this->store->saved = [];
+
+		$invoice = $service->draftInvoice(self::request(['te-month']));
+
+		self::assertSame(1187.5, $invoice['netAmount']);
+		$lines = $this->lines();
+		self::assertCount(1, $lines);
+		self::assertSame(9500, $lines[0]['rateApplied']['rateCents']);
+		self::assertSame('client', $lines[0]['rateApplied']['tier']);
+		self::assertSame(12.5, (float)$lines[0]['billableUnits']);
+	}//end testAMonthOfHoursIsBilledAtTheCustomerRateOnOneLine()
 }//end class
