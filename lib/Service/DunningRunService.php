@@ -644,8 +644,7 @@ class DunningRunService implements DunningRunServiceInterface {
 			$entryId = $this->materialiseWriteOffGl(
 				administrationId: $administrationId,
 				invoiceId: $invoiceId,
-				principal: $principal,
-				vatAmount: $vatCast,
+				amounts: ['principal' => $principal, 'vatAmount' => $vatCast],
 				period: $period
 			);
 		}
@@ -697,8 +696,8 @@ class DunningRunService implements DunningRunServiceInterface {
 	 *
 	 * @param string $administrationId Administration scope.
 	 * @param string $invoiceId Invoice FK (carried as sourceReference).
-	 * @param float $principal Principal written off (EUR).
-	 * @param float|null $vatAmount Output VAT recoverable per art. 29 OB.
+	 * @param array{principal: float, vatAmount: float|null} $amounts Principal written off (EUR) and the output VAT
+	 *                                                                recoverable per art. 29 OB.
 	 * @param string $period Target VAT period (e.g. `2026-Q2`).
 	 *
 	 * @return string The created GLTransaction id, or `''` when persistence failed.
@@ -709,10 +708,11 @@ class DunningRunService implements DunningRunServiceInterface {
 	private function materialiseWriteOffGl(
 		string $administrationId,
 		string $invoiceId,
-		float $principal,
-		?float $vatAmount,
+		array $amounts,
 		string $period,
 	): string {
+		$principal = $amounts['principal'];
+		$vatAmount = $amounts['vatAmount'];
 		$principalCents = Cents::of(amount: $principal);
 		$vatCents = 0;
 		if ($vatAmount !== null) {
