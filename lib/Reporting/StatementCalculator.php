@@ -370,14 +370,16 @@ class StatementCalculator {
 	 * @param string       $administrationId The administration, already checked for access.
 	 * @param list<string> $accounts         Account numbers; empty for every account of the class.
 	 * @param string       $class            `pnl`, `balance`, or empty for both.
-	 * @param string       $from             First posting date, YYYY-MM-DD; empty for no lower bound.
-	 * @param string       $to               Last posting date, YYYY-MM-DD.
+	 * @param array{from: string, to: string} $period First posting date, YYYY-MM-DD (empty for no lower bound),
+	 *                                               and last posting date, YYYY-MM-DD.
 	 *
 	 * @return array{lines: list<array<string, mixed>>, total: float} Lines in date and account order, and their credit-positive sum.
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-reporting-cash-flow-statement/tasks.md#task-3.1
 	 */
-	public function linesBetween(string $administrationId, array $accounts, string $class, string $from, string $to): array {
+	public function linesBetween(string $administrationId, array $accounts, string $class, array $period): array {
+		$from = (string)$period['from'];
+		$to   = (string)$period['to'];
 		$wanted = array_fill_keys(array_map('strval', $accounts), true);
 		$names = $this->accountRows(administrationId: $administrationId);
 		$lines = [];
@@ -444,7 +446,7 @@ class StatementCalculator {
 		if (preg_match(self::ACCOUNT_LINES_KEY, $key, $match) === 1) {
 			[, $account, $from, $to] = $match;
 			StatementPeriods::assertRange(from: $from, to: $to);
-			$found = $this->linesBetween(administrationId: $administrationId, accounts: [$account], class: '', from: $from, to: $to);
+			$found = $this->linesBetween(administrationId: $administrationId, accounts: [$account], class: '', period: ['from' => $from, 'to' => $to]);
 			$lines = $found['lines'];
 			if ($this->shownDebitPositive(administrationId: $administrationId, account: $account, signed: $found['total']) === true) {
 				$lines = self::flipped(lines: $lines);

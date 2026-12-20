@@ -408,7 +408,7 @@ class CashFlowCalculator {
 		}
 
 		if ($scope === self::SCOPE_RESULT) {
-			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [], class: 'pnl', from: $from, to: $to);
+			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [], class: 'pnl', period: ['from' => $from, 'to' => $to]);
 			$lines = $found['lines'];
 		} else if ($scope === self::SCOPE_DEPRECIATION) {
 			$lines = [];
@@ -417,13 +417,12 @@ class CashFlowCalculator {
 					administrationId: $administrationId,
 					accounts: array_keys($depreciationAccounts),
 					class: 'balance',
-					from: $from,
-					to: $to
+					period: ['from' => $from, 'to' => $to]
 				);
 				$lines = array_values(array_filter($found['lines'], static fn (array $line): bool => $line['amount'] > 0.0));
 			}
 		} else {
-			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [$scope], class: 'balance', from: $from, to: $to);
+			$found = $this->statements->linesBetween(administrationId: $administrationId, accounts: [$scope], class: 'balance', period: ['from' => $from, 'to' => $to]);
 			$lines = $found['lines'];
 			if (isset($depreciationAccounts[$scope]) === true) {
 				$lines = array_values(array_filter($lines, static fn (array $line): bool => $line['amount'] < 0.0));
