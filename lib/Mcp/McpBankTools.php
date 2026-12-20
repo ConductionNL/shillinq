@@ -170,8 +170,7 @@ class McpBankTools {
 				$this->resolution->resolveMatch(
 					reconId: $reconId,
 					matchId: (string)$matchId,
-					resolutionStatus: (string)$args['resolutionStatus'],
-					resolutionReason: $reason,
+					decision: ['status' => (string)$args['resolutionStatus'], 'reason' => $reason],
 					actor: $this->gate->userId()
 				);
 				$applied++;
