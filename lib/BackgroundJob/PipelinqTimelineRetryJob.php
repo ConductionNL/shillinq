@@ -255,10 +255,8 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 		}
 
 		$this->handleFailure(
-			objectService: $objectService,
-			registerSlug: $registerSlug,
 			entry: $entry,
-			tick: ['entryId' => $entryId, 'now' => $nowDt]
+			tick: ['objectService' => $objectService, 'registerSlug' => $registerSlug, 'entryId' => $entryId, 'now' => $nowDt]
 		);
 
 	}//end attempt()
@@ -327,21 +325,17 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 	 * Increment retryCount, then either advance nextRetryAt + re-queue or
 	 * dead-letter the entry.
 	 *
-	 * @param mixed $objectService OR ObjectService.
-	 * @param string $registerSlug Register slug.
 	 * @param array<string, mixed> $entry Loaded retry entry.
-	 * @param array{entryId: string, now: DateTimeImmutable} $tick The entry id (also the @self) and the current UTC time.
+	 * @param array<string, mixed> $tick  The tick. Keys: objectService (OR ObjectService), registerSlug,
+	 *                                    entryId (also the @self), now (the current UTC DateTimeImmutable).
 	 *
 	 * @return void
 	 */
-	private function handleFailure(
-		mixed $objectService,
-		string $registerSlug,
-		array $entry,
-		array $tick,
-	): void {
-		$entryId = $tick['entryId'];
-		$now     = $tick['now'];
+	private function handleFailure(array $entry, array $tick): void {
+		$objectService = $tick['objectService'];
+		$registerSlug  = $tick['registerSlug'];
+		$entryId       = $tick['entryId'];
+		$now           = $tick['now'];
 
 		$retryCount = (int)($entry['retryCount'] ?? 0);
 		$maxRetries = (int)($entry['maxRetries'] ?? self::DEFAULT_MAX_RETRIES);
@@ -349,12 +343,7 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 
 		if ($nextCount > $maxRetries) {
 			// Move to dead-letter.
-			$this->deadLetter(
-				objectService: $objectService,
-				registerSlug: $registerSlug,
-				entry: $entry,
-				final: ['entryId' => $entryId, 'retryCount' => $retryCount, 'now' => $now]
-			);
+			$this->deadLetter(entry: $entry, final: ['retryCount' => $retryCount] + $tick);
 			$this->logger->error(
 				'PipelinqTimelineRetryJob: max retries exhausted, dead-lettered',
 				[
@@ -532,20 +521,16 @@ class PipelinqTimelineRetryJob extends QueuedJob {
 	/**
 	 * Move the entry to the dead-letter queue + delete the retry row.
 	 *
-	 * @param mixed $objectService OR ObjectService.
-	 * @param string $registerSlug Register slug.
 	 * @param array<string, mixed> $entry Retry entry payload.
-	 * @param array{entryId: string, retryCount: int, now: DateTimeImmutable} $final The entry id, the final retryCount reached and the current UTC time.
+	 * @param array<string, mixed> $final The final tick. Keys: objectService (OR ObjectService), registerSlug,
+	 *                                    entryId, retryCount (the final count reached), now (current UTC time).
 	 *
 	 * @return void
 	 */
-	private function deadLetter(
-		mixed $objectService,
-		string $registerSlug,
-		array $entry,
-		array $final,
-	): void {
-		$entryId    = $final['entryId'];
+	private function deadLetter(array $entry, array $final): void {
+		$objectService = $final['objectService'];
+		$registerSlug  = $final['registerSlug'];
+		$entryId       = $final['entryId'];
 		$retryCount = $final['retryCount'];
 		$now        = $final['now'];
 		$dead       = [
