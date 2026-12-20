@@ -290,10 +290,12 @@ class RecurringSeriesService implements RecurringSeriesServiceInterface {
 	private function isOccurrenceFree(SeriesPlan $plan, DateTimeImmutable $occStart): bool {
 		$date  = $occStart->format('Y-m-d');
 		$slots = $this->slotService->enumerateSlotsPublic(
-			date: $date,
-			openingTime: $plan->openingTime,
-			closingTime: $plan->closingTime,
-			durationMinutes: $plan->durationMinutes,
+			day: [
+				'date' => $date,
+				'openingTime' => $plan->openingTime,
+				'closingTime' => $plan->closingTime,
+				'durationMinutes' => $plan->durationMinutes,
+			],
 			existingAppointments: $this->filterExistingForDate(existing: $plan->existing, date: $date),
 			allowOverlap: $plan->allowOverlap,
 		);

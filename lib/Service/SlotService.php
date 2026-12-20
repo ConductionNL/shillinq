@@ -213,10 +213,12 @@ class SlotService implements SlotServiceInterface {
 		}
 
 		return $this->enumerateSlots(
-			date: $request['date'],
-			openingTime: $this->resourceTime(resource: $resource, field: 'openingTime'),
-			closingTime: $this->resourceTime(resource: $resource, field: 'closingTime'),
-			durationMinutes: $request['duration'],
+			day: [
+				'date' => $request['date'],
+				'openingTime' => $this->resourceTime(resource: $resource, field: 'openingTime'),
+				'closingTime' => $this->resourceTime(resource: $resource, field: 'closingTime'),
+				'durationMinutes' => $request['duration'],
+			],
 			existingAppointments: $this->loadAppointmentsForResourceOnDate(resourceId: $request['resourceId'], date: $request['date']),
 			allowOverlap: (bool)($resource['allowOverlap'] ?? false),
 		);
@@ -247,10 +249,12 @@ class SlotService implements SlotServiceInterface {
 		$slots = [];
 		foreach ($this->windows->windowsOn(rules: $rules, date: $request['date']) as [$open, $close]) {
 			$candidates = $this->enumerateSlots(
-				date: $request['date'],
-				openingTime: $open,
-				closingTime: $close,
-				durationMinutes: $request['duration'],
+				day: [
+					'date' => $request['date'],
+					'openingTime' => $open,
+					'closingTime' => $close,
+					'durationMinutes' => $request['duration'],
+				],
 				existingAppointments: $appointments,
 				allowOverlap: (bool)($resource['allowOverlap'] ?? false),
 			);
@@ -372,28 +376,21 @@ class SlotService implements SlotServiceInterface {
 	/**
 	 * Public alias of the private slot enumerator for tests + reuse.
 	 *
-	 * @param string $date Calendar date YYYY-MM-DD UTC.
-	 * @param string $openingTime HH:MM lower bound (inclusive).
-	 * @param string $closingTime HH:MM upper bound (exclusive on the last slot).
-	 * @param int $durationMinutes Service duration in minutes.
+	 * @param array{date: string, openingTime: string, closingTime: string, durationMinutes: int} $day The calendar
+	 *        date (YYYY-MM-DD UTC), the HH:MM lower bound (inclusive), the HH:MM upper bound (exclusive on the
+	 *        last slot) and the service duration in minutes.
 	 * @param array<int,array{startTime:string,endTime:string}> $existingAppointments Existing booked windows.
 	 * @param bool $allowOverlap When true, the conflict check is skipped.
 	 *
 	 * @return array<int,array{startTime:string,endTime:string,resourceId?:string}>
 	 */
 	public function enumerateSlotsPublic(
-		string $date,
-		string $openingTime,
-		string $closingTime,
-		int $durationMinutes,
+		array $day,
 		array $existingAppointments,
 		bool $allowOverlap = false,
 	): array {
 		return $this->enumerateSlots(
-			date: $date,
-			openingTime: $openingTime,
-			closingTime: $closingTime,
-			durationMinutes: $durationMinutes,
+			day: $day,
 			existingAppointments: $existingAppointments,
 			allowOverlap: $allowOverlap,
 		);
@@ -404,23 +401,23 @@ class SlotService implements SlotServiceInterface {
 	 * Walk the operational-hours window in fixed steps and emit non-conflicting
 	 * slots whose end-time still falls inside the window and ahead of `now`.
 	 *
-	 * @param string $date Calendar date YYYY-MM-DD UTC.
-	 * @param string $openingTime HH:MM lower bound.
-	 * @param string $closingTime HH:MM upper bound.
-	 * @param int $durationMinutes Service duration.
+	 * @param array{date: string, openingTime: string, closingTime: string, durationMinutes: int} $day The calendar
+	 *        date (YYYY-MM-DD UTC), the HH:MM lower and upper bounds and the service duration in minutes.
 	 * @param array<int,array{startTime:string,endTime:string}> $existingAppointments Existing booked windows.
 	 * @param bool $allowOverlap Skip conflict check when true.
 	 *
 	 * @return array<int,array{startTime:string,endTime:string}>
 	 */
 	private function enumerateSlots(
-		string $date,
-		string $openingTime,
-		string $closingTime,
-		int $durationMinutes,
+		array $day,
 		array $existingAppointments,
 		bool $allowOverlap,
 	): array {
+		$date            = $day['date'];
+		$openingTime     = $day['openingTime'];
+		$closingTime     = $day['closingTime'];
+		$durationMinutes = $day['durationMinutes'];
+
 		$tz = new DateTimeZone('UTC');
 
 		$window = $this->slotWindow(date: $date, openingTime: $openingTime, closingTime: $closingTime);
