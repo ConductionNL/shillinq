@@ -287,16 +287,14 @@ class FluxService implements FluxServiceInterface {
 		foreach ($accounts as $account) {
 			$items[] = $this->buildFluxItem(
 				account: $account,
-				policy: $policy,
-				fluxRunId: $fluxRunId,
-				runTimestamp: $runTimestamp
+				run: ['policy' => $policy, 'id' => $fluxRunId, 'at' => $runTimestamp]
 			);
 		}
 
 		$summary = $this->summariseFluxItems(items: $items);
 
 		$this->persistRun(
-			run: $this->runRecord(inputs: $inputs, fluxRunId: $fluxRunId, runTimestamp: $runTimestamp, summary: $summary),
+			run: $this->runRecord(inputs: $inputs, run: ['id' => $fluxRunId, 'at' => $runTimestamp, 'summary' => $summary]),
 			items: $items
 		);
 
@@ -324,13 +322,14 @@ class FluxService implements FluxServiceInterface {
 	 * Compute the flux item for one account.
 	 *
 	 * @param array<string,mixed> $account Account input row.
-	 * @param array<string,mixed> $policy The MaterialityPolicy record.
-	 * @param string $fluxRunId The run id.
-	 * @param DateTimeImmutable $runTimestamp The run timestamp.
+	 * @param array<string,mixed> $run The MaterialityPolicy record ('policy'), the run id ('id') and the run timestamp ('at').
 	 *
 	 * @return array<string,mixed> The flux item.
 	 */
-	private function buildFluxItem(array $account, array $policy, string $fluxRunId, DateTimeImmutable $runTimestamp): array {
+	private function buildFluxItem(array $account, array $run): array {
+		$policy = (array)$run['policy'];
+		$fluxRunId = (string)$run['id'];
+		$runTimestamp = $run['at'];
 		$glAccount = (string)($account['glAccountNumber'] ?? '');
 		$group = (string)($account['accountGroupCode'] ?? 'operational');
 		$actualCents = (int)($account['actualCents'] ?? 0);
@@ -665,13 +664,14 @@ class FluxService implements FluxServiceInterface {
 	 * can be listed from it (ledger-group-close, REQ-CLS-011).
 	 *
 	 * @param array<string,mixed> $inputs Run inputs (administrationId, periodId, scope, comparisonBasis, materialityPolicy).
-	 * @param string $fluxRunId Run id.
-	 * @param DateTimeImmutable $runTimestamp Run timestamp.
-	 * @param array<string,int> $summary Aggregated summary.
+	 * @param array<string,mixed> $run The run id ('id'), the run timestamp ('at') and the aggregated summary ('summary').
 	 *
 	 * @return array<string,mixed> The FluxRun record.
 	 */
-	private function runRecord(array $inputs, string $fluxRunId, DateTimeImmutable $runTimestamp, array $summary): array {
+	private function runRecord(array $inputs, array $run): array {
+		$fluxRunId = (string)$run['id'];
+		$runTimestamp = $run['at'];
+		$summary = (array)$run['summary'];
 		$policy = (array)($inputs['materialityPolicy'] ?? []);
 
 		return [
