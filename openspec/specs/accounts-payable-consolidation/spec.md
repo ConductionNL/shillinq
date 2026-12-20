@@ -18,6 +18,7 @@ consolidated module's own pages replace them. (Schema.org: the module governs
 `schema:Organization` payees and `schema:Invoice` transactions.)
 
 #### Scenario: Only one AP module is live in OpenRegister
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testTheMergedRegisterCarriesOneApModule (phpunit)
 
 - **WHEN** the regenerated `shillinq_register.json` is imported into OpenRegister
 - **THEN** the live register contains `Payee`, `APTransaction`, `DunningNotice`, and `PaymentRun`
@@ -123,6 +124,7 @@ in `paymentLines[]` SHALL carry `payeeId`, `payeeName`, `creditorIban`,
 - **AND** `totalAmount` equals the sum of the line amounts
 
 #### Scenario: Approval gates export
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAPaymentRunIsApprovedBeforeItCanBeExported (phpunit)
 
 - **WHEN** a `PaymentRun` is in state `draft`
 - **THEN** the lifecycle SHALL NOT permit a direct `draft → exported` transition

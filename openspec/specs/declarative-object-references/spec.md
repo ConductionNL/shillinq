@@ -75,6 +75,7 @@ does NOT read) SHALL be left in place; it is not the resolving idiom. The custom
 pilot SHALL be the existing `CustomerMaster` schema — NOT the Nextcloud `contact` entity.
 
 #### Scenario: ARInvoice declares a typed reference to its CustomerMaster
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testArInvoiceDeclaresATypedCustomerReference (phpunit)
 
 - **GIVEN** the `ARInvoice` schema block
 - **WHEN** the register is imported
@@ -109,6 +110,7 @@ the **UUID** of the materialised issue `GLTransaction`, bridging the receivables
 posting graph. The reference is what the relation graph resolves.
 
 #### Scenario: ARInvoice declares a typed reference to its GLTransaction
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testArInvoiceDeclaresATypedGlTransactionReference (phpunit)
 
 - **GIVEN** the `ARInvoice` schema block
 - **WHEN** the register is imported

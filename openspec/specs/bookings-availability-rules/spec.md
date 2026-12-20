@@ -184,6 +184,7 @@ The `AvailabilityRule.status` field MUST declare an `x-openregister-lifecycle` w
 The `ResourceBreak.status` and `BookingConstraint.status` fields MUST each declare an `x-openregister-lifecycle` with `initialState: active` and a single `archive` transition (`active → archived`). No PHP business logic ships at Tier 1; lifecycle enforcement is fully declarative per ADR-031.
 
 #### Scenario: Lifecycle declarations enforce illegal direct transition
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testAnArchivedAvailabilityRuleGoesBackThroughDraft (phpunit)
 
 - **GIVEN** an `AvailabilityRule` with `status = archived`
 - **WHEN** the operator attempts to transition directly to `active`

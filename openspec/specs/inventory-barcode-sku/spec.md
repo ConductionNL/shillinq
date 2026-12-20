@@ -158,12 +158,14 @@ This allows:
 - But NOT two different EAN-13 values for the same product and `EA`.
 
 #### Scenario: Two barcodes with same type and UoM are rejected
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testABarcodeIsUniquePerProductTypeAndUom (phpunit)
 
 - **GIVEN** a `Barcode` for `DV-KAT-SENIOR-2KG` with `barcodeType: "EAN"`, `uomCode: "EA"`, `barcode: "5410317126589"`
 - **WHEN** a second `Barcode` for the same product with `barcodeType: "EAN"`, `uomCode: "EA"`, `barcode: "5410317126999"` is created
 - **THEN** the second barcode MUST be rejected with a unique-constraint violation.
 
 #### Scenario: Same product, different UoMs, same barcode type (allowed)
+@e2e exclude covered by tests/Unit/Scenario/SchemaShapeScenariosTest.php::testABarcodeIsUniquePerProductTypeAndUom (phpunit)
 
 - **GIVEN** a `Barcode` for `DV-KAT-SENIOR-2KG` with `barcodeType: "EAN"`, `uomCode: "EA"`
 - **WHEN** a second `Barcode` for the same product with `barcodeType: "EAN"`, `uomCode: "CA"` is created

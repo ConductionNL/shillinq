@@ -23,6 +23,8 @@
  * @spec openspec/specs/shillinq-product-vendor-to-pipelinq/spec.md
  * @spec openspec/specs/bookkeeping-sbr-xbrl-reporting/spec.md
  * @spec openspec/specs/bookkeeping-detachering-payroll-administratie/spec.md
+ * @spec openspec/specs/bookings-availability-rules/spec.md
+ * @spec openspec/specs/inventory-barcode-sku/spec.md
  *
  * SPDX-FileCopyrightText: 2026 Conduction B.V. <info@conduction.nl>
  * SPDX-License-Identifier: EUPL-1.2
@@ -258,5 +260,111 @@ class SchemaShapeScenariosTest extends TestCase
         foreach (['create', 'update', 'delete'] as $action) {
             $this->assertSame(expected: ['shillinq_payroll_officer'], actual: $authorization[$action], message: "only the payroll officer may $action");
         }
+    }
+
+    /**
+     * Scenario: ARInvoice declares a typed reference to its CustomerMaster.
+     *
+     * @return void
+     */
+    public function testArInvoiceDeclaresATypedCustomerReference(): void
+    {
+        $customer = $this->rawSchema(slug: 'ARInvoice')['properties']['customerId'];
+
+        $this->assertSame(expected: 'CustomerMaster', actual: $customer['$ref']);
+        $this->assertSame(expected: 'uuid', actual: $customer['format']);
+        $this->assertSame(expected: 'invoices', actual: $customer['inversedBy']);
+    }
+
+    /**
+     * Scenario: ARInvoice declares a typed reference to its GLTransaction.
+     *
+     * @return void
+     */
+    public function testArInvoiceDeclaresATypedGlTransactionReference(): void
+    {
+        $transaction = $this->rawSchema(slug: 'ARInvoice')['properties']['glTransactionId'];
+
+        $this->assertSame(expected: 'GLTransaction', actual: $transaction['$ref']);
+        $this->assertSame(expected: 'uuid', actual: $transaction['format']);
+    }
+
+    /**
+     * The from/to pairs of a schema's lifecycle transitions.
+     *
+     * @param string $slug The schema slug.
+     *
+     * @return array<int,string> Edges as "from>to".
+     */
+    private function edges(string $slug): array
+    {
+        $edges = [];
+        foreach ($this->rawSchema(slug: $slug)['x-openregister-lifecycle']['transitions'] as $transition) {
+            foreach ((array)$transition['from'] as $from) {
+                $edges[] = $from . '>' . $transition['to'];
+            }
+        }
+
+        return $edges;
+    }
+
+    /**
+     * Scenario: Approval gates export.
+     *
+     * @return void
+     */
+    public function testAPaymentRunIsApprovedBeforeItCanBeExported(): void
+    {
+        $edges = $this->edges(slug: 'PaymentRun');
+
+        $this->assertNotContains(needle: 'draft>exported', haystack: $edges);
+        $this->assertContains(needle: 'draft>approved', haystack: $edges);
+        $this->assertSame(expected: ['approved>exported'], actual: array_values(array_filter($edges, static fn (string $edge): bool => str_ends_with($edge, '>exported'))));
+    }
+
+    /**
+     * Scenario: Lifecycle declarations enforce illegal direct transitions.
+     *
+     * @return void
+     */
+    public function testAnArchivedAvailabilityRuleGoesBackThroughDraft(): void
+    {
+        $edges = $this->edges(slug: 'AvailabilityRule');
+
+        $this->assertNotContains(needle: 'archived>active', haystack: $edges);
+        $this->assertContains(needle: 'archived>draft', haystack: $edges);
+        $this->assertContains(needle: 'draft>active', haystack: $edges);
+    }
+
+    /**
+     * Scenario: Only one AP module is live in OpenRegister.
+     *
+     * @return void
+     */
+    public function testTheMergedRegisterCarriesOneApModule(): void
+    {
+        $schemas = $this->rawSchemas();
+
+        foreach (['Payee', 'APTransaction', 'DunningNotice', 'PaymentRun'] as $slug) {
+            $this->assertArrayHasKey(key: $slug, array: $schemas, message: "$slug is live");
+        }
+
+        $this->assertArrayNotHasKey(key: 'VendorFinancialProfile', array: $schemas);
+        $paymentRuns = array_filter($schemas, static fn (array $schema, string $key): bool => strcasecmp($key, 'PaymentRun') === 0 || strcasecmp((string)($schema['slug'] ?? ''), 'PaymentRun') === 0, ARRAY_FILTER_USE_BOTH);
+        $this->assertCount(expectedCount: 1, haystack: $paymentRuns, message: 'one PaymentRun definition');
+    }
+
+    /**
+     * Scenarios: two barcodes with the same type and UoM are rejected; a
+     * different UoM is allowed.
+     *
+     * @return void
+     */
+    public function testABarcodeIsUniquePerProductTypeAndUom(): void
+    {
+        $this->assertSame(
+            expected: [['productId', 'barcodeType', 'uomCode']],
+            actual: $this->rawSchema(slug: 'Barcode')['x-openregister-unique']
+        );
     }
 }
