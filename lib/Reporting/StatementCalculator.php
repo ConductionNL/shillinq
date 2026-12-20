@@ -164,7 +164,10 @@ class StatementCalculator {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(layout: ['types' => self::PNL_TYPES, 'bySign' => ['revenue', 'expense']], account: ['type' => $type, 'signed' => $signed]);
+			$section = $this->section(
+				layout: ['types' => self::PNL_TYPES, 'bySign' => ['revenue', 'expense']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
 			$amount = $signed;
 			if ($section === 'expense') {
 				$amount = -$signed;
@@ -217,7 +220,10 @@ class StatementCalculator {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']], account: ['type' => $type, 'signed' => $signed]);
+			$section = $this->section(
+				layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']],
+				account: ['type' => $type, 'signed' => $signed]
+			);
 			$amount = $signed;
 			if ($section === 'assets') {
 				$amount = -$signed;
@@ -607,7 +613,7 @@ class StatementCalculator {
 	 * The signed sum per account of one class within a range.
 	 *
 	 * @param string               $administrationId The administration.
-	 * @param array<string, string> $window           Keys: class (pnl or balance), from (first date, inclusive; empty for no lower bound), to (last date, inclusive).
+	 * @param array<string, string> $window           Keys: class (pnl or balance), from (first date, inclusive; empty: no lower bound), to (last date).
 	 *
 	 * @return array<string, float> accountNumber => signed sum, sorted by account number.
 	 */
@@ -639,7 +645,9 @@ class StatementCalculator {
 	 * @return float The result.
 	 */
 	private function resultTotal(string $administrationId, string $from, string $to): float {
-		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'pnl', 'from' => $from, 'to' => $to])));
+		$window = ['class' => 'pnl', 'from' => $from, 'to' => $to];
+
+		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, window: $window)));
 	}//end resultTotal()
 
 	/**
