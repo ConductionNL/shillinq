@@ -190,14 +190,14 @@ class AssetsMethodChangeAndReserveTest extends TestCase {
 		$this->schedules()->ensureSchedule($this->asset(self::OVEN));
 		$asset = $this->asset(self::OVEN) + ['degressiveRate' => 0.2];
 
-		$this->schedules()->revise($asset, '2026-07-01', 'degressive', 90, 'naar degressief');
+		$this->schedules()->revise($asset, '2026-07-01', ['method' => 'degressive', 'months' => 90, 'reason' => 'naar degressief']);
 		$lines = $this->schedules()->lines(self::OVEN);
 		$this->assertEquals(750, $lines[30]['depreciationAmount'], '45,000 x 20% / 12');
 		$this->assertLessThan(750, (float)$lines[31]['depreciationAmount']);
 		$this->assertSame('declining-balance', $lines[30]['depreciationMethod']);
 		$this->assertEquals(60000, $lines[count($lines) - 1]['accumulatedDepreciation'], 'The last month brings it to the residual value.');
 
-		$this->schedules()->revise($asset, '2026-07-01', 'units-of-production', 90, 'naar productie-eenheden');
+		$this->schedules()->revise($asset, '2026-07-01', ['method' => 'units-of-production', 'months' => 90, 'reason' => 'naar productie-eenheden']);
 		$lines = $this->schedules()->lines(self::OVEN);
 		$this->assertCount(90, $lines);
 		$this->assertEquals(750, $lines[30]['depreciationAmount']);
@@ -214,7 +214,7 @@ class AssetsMethodChangeAndReserveTest extends TestCase {
 
 		$this->expectException(DomainException::class);
 		$this->expectExceptionMessage('2026-07');
-		$this->schedules()->revise($this->asset(self::OVEN), '2026-06-01', 'linear', 90, 'te laat');
+		$this->schedules()->revise($this->asset(self::OVEN), '2026-06-01', ['method' => 'linear', 'months' => 90, 'reason' => 'te laat']);
 
 	}//end testARevisionCannotStartBeforeAPostedMonth()
 

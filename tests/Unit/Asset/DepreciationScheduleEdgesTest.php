@@ -175,7 +175,7 @@ class DepreciationScheduleEdgesTest extends TestCase {
 	 * @return void
 	 */
 	public function testARevisionBeforeTheAcquisitionAddsTheMonthsBetween(): void {
-		$result = $this->schedules->revise($this->asset(self::KIOSK), '2025-11-15', 'linear', 12, 'earlier use');
+		$result = $this->schedules->revise($this->asset(self::KIOSK), '2025-11-15', ['method' => 'linear', 'months' => 12, 'reason' => 'earlier use']);
 
 		$this->assertSame('2025-11', $result['fromMonth']);
 		$this->assertSame(14, $result['months']);
@@ -194,7 +194,7 @@ class DepreciationScheduleEdgesTest extends TestCase {
 	public function testAnAssetWithoutAnAcquisitionDatePlansItsWholeLifeOnRevision(): void {
 		$this->assertSame([], $this->schedules->ensureSchedule($this->asset(self::UNDATED)));
 
-		$result = $this->schedules->revise($this->asset(self::UNDATED), '2026-03-01', 'linear', 6, 'dated later');
+		$result = $this->schedules->revise($this->asset(self::UNDATED), '2026-03-01', ['method' => 'linear', 'months' => 6, 'reason' => 'dated later']);
 
 		$this->assertSame('2026-03', $result['fromMonth']);
 		$this->assertSame(6, $result['months']);
