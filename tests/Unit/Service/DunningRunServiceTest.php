@@ -650,6 +650,31 @@ final class DunningRunServiceTest extends TestCase {
 	}//end testTickInvoiceEmitsRunForApplicableStage()
 
 	/**
+	 * The dispatch overrides passed to tickInvoice() reach the run it writes.
+	 *
+	 * @return void
+	 */
+	public function testTickInvoiceCarriesTheDispatchOverrides(): void {
+		$os = new OpenRegisterFaithfulObjectService();
+		$os->seed(schema: 'DunningLadder', rows: [
+			['id' => 'ladder-1', 'stages' => [['nr' => 1, 'daysAfterExpiryDate' => 0, 'channel' => 'EMAIL', 'templateId' => 'tpl-1']]],
+		]);
+		$service = $this->makeService(os: $os);
+
+		$run = $service->tickInvoice(
+			administrationId: 'adm-1',
+			invoice: ['id' => 'inv-1', 'dueDate' => '2026-05-20', 'grossAmount' => 8400.00, 'customerReference' => 'klant-1'],
+			options: ['baseLadderId' => 'ladder-1', 'params' => ['renderedSubject' => 'S-OVR', 'renderedBody' => 'B-OVR']],
+			now: new \DateTimeImmutable('2026-06-09T12:00:00Z')
+		);
+
+		self::assertNotNull($run);
+		self::assertSame('S-OVR', $run['renderedSubject']);
+		self::assertSame('B-OVR', $run['renderedBody']);
+
+	}//end testTickInvoiceCarriesTheDispatchOverrides()
+
+	/**
 	 * Characterisation: previewInvoice() returns the chosen stage with the
 	 * stage's channel and template, and nothing when no ladder resolves or
 	 * the invoice has no id.
