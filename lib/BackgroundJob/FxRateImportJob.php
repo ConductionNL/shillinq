@@ -252,8 +252,7 @@ class FxRateImportJob extends TimedJob {
 			objectService: $objectService,
 			register: $register,
 			pair: $pair,
-			asOf: $asOf,
-			result: $result,
+			rate: ['asOf' => $asOf, 'result' => $result],
 		) === true
 		) {
 			return 'imported';
@@ -321,12 +320,14 @@ class FxRateImportJob extends TimedJob {
 	 * @param object $objectService OR ObjectService.
 	 * @param string $register Register slug.
 	 * @param array<string,string> $pair The pair: 'transaction' (quote) and 'base' currency code.
-	 * @param string $asOf ISO date.
-	 * @param TreasuryRateResult $result Adapter result carrying the decimal rate.
+	 * @param array{asOf: string, result: TreasuryRateResult} $rate The ISO date and the adapter result carrying the
+	 *                                                              decimal rate.
 	 *
 	 * @return bool TRUE when a new rate was written; FALSE on duplicate / invalid.
 	 */
-	private function upsertRate(object $objectService, string $register, array $pair, string $asOf, TreasuryRateResult $result): bool {
+	private function upsertRate(object $objectService, string $register, array $pair, array $rate): bool {
+		$asOf   = $rate['asOf'];
+		$result = $rate['result'];
 		$transactionCurrency = $pair['transaction'];
 		$baseCurrency = $pair['base'];
 		$rate = (float)$result->value;
