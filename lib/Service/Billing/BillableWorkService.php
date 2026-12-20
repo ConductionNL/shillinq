@@ -117,10 +117,7 @@ class BillableWorkService implements BillableWorkServiceInterface {
 			'hours' => $this->hours(
 				administrationId: $administrationId,
 				customerId: $customerId,
-				projectId: $projectId,
-				from: $from,
-				to: $to,
-				rateCardId: $rateCardId
+				query: ['projectId' => $projectId, 'from' => $from, 'to' => $to, 'rateCardId' => $rateCardId]
 			),
 			'expenses' => $this->expenses(administrationId: $administrationId, customerId: $customerId),
 		];
@@ -131,21 +128,20 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	 *
 	 * @param string $administrationId The administration.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        The project.
-	 * @param string $from             The first day.
-	 * @param string $to               The last day.
-	 * @param string $rateCardId       The rate card, or ''.
+	 * @param array<string,string> $query          The project, the first and last day and the rate card ('' for none).
 	 *
 	 * @return array{available: bool, reason: string, entries: list<array<string,mixed>>}
 	 */
-	private function hours(string $administrationId, string $customerId, string $projectId, string $from, string $to, string $rateCardId): array {
+	private function hours(string $administrationId, string $customerId, array $query): array {
+		$projectId  = $query['projectId'];
+		$rateCardId = $query['rateCardId'];
 		// A project of another customer, or of another administration, offers no hours.
 		$ownProject = $this->isCustomerProject(administrationId: $administrationId, customerId: $customerId, projectId: $projectId);
 		if ($projectId === '' || $ownProject === false) {
 			return ['available' => true, 'reason' => '', 'entries' => []];
 		}
 
-		$read = $this->hoursSource->unbilled(projectId: $projectId, from: $from, to: $to);
+		$read = $this->hoursSource->unbilled(projectId: $projectId, from: $query['from'], to: $query['to']);
 		if (($read['available'] ?? false) !== true) {
 			return ['available' => false, 'reason' => (string)($read['reason'] ?? ''), 'entries' => []];
 		}

@@ -148,6 +148,7 @@ final class BillableWorkServiceTest extends TestCase {
 	 * @return void
 	 */
 	public function testAMonthOfHoursIsListedWithItsRateAndAmount(): void {
+		$this->hours->expects($this->once())->method('unbilled')->with('p-kade', '2026-10-01', '2026-10-31');
 		$this->rates->method('resolveRate')->with('rc-2026', 'senior_consultant', $this->anything(), 'adm-1')
 			->willReturn(['rateCents' => 9500, 'currency' => 'EUR', 'rateCardVersion' => '1', 'effectiveDate' => '2026-01-01']);
 
