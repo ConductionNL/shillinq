@@ -148,8 +148,10 @@ class ReorderProposalService {
 			try {
 				$outcomes[] = $this->proposeForRule(
 					rule: $rule,
-					stock: ($stock[(string)($rule['inventoryStockId'] ?? '')] ?? null),
-					openProposal: ($open[$ruleId] ?? null),
+					state: [
+						'stock' => ($stock[(string)($rule['inventoryStockId'] ?? '')] ?? null),
+						'openProposal' => ($open[$ruleId] ?? null),
+					],
 					now: $now
 				);
 			} catch (Throwable $e) {
@@ -168,13 +170,14 @@ class ReorderProposalService {
 	 * Compare one rule with its stock and write what follows.
 	 *
 	 * @param array<string,mixed>      $rule         The active rule.
-	 * @param array<string,mixed>|null $stock        Its stock record in the same administration, if any.
-	 * @param array<string,mixed>|null $openProposal Its open proposal, if any.
+	 * @param array{stock: array|null, openProposal: array|null} $state Its stock record in the same administration and its open proposal, each if any.
 	 * @param DateTimeImmutable        $now          The moment of the run.
 	 *
 	 * @return string proposed, resolved, unchanged or skipped.
 	 */
-	private function proposeForRule(array $rule, ?array $stock, ?array $openProposal, DateTimeImmutable $now): string {
+	private function proposeForRule(array $rule, array $state, DateTimeImmutable $now): string {
+		$stock        = $state['stock'];
+		$openProposal = $state['openProposal'];
 		if ($stock === null) {
 			return 'skipped';
 		}
