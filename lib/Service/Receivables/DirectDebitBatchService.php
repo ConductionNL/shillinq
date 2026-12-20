@@ -129,8 +129,7 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 			$outcome = $this->collectionFor(
 				invoice: $invoice,
 				mandate: $this->mandateFor(invoice: $invoice, mandates: $mandates, customers: $customers),
-				occupied: $occupied,
-				used: $used,
+				taken: ['occupied' => $occupied, 'used' => $used],
 				collectionDate: $collectionDate
 			);
 			if (isset($outcome['reason']) === true) {
@@ -152,8 +151,7 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 			$batches[] = $this->persistBatch(
 				administrationId: $administrationId,
 				collectionDate: $collectionDate,
-				scheme: $scheme,
-				sequenceType: $sequenceType,
+				kind: ['scheme' => $scheme, 'sequenceType' => $sequenceType],
 				lines: $lines
 			);
 		}
@@ -167,13 +165,16 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	 *
 	 * @param array<string, mixed>      $invoice        The ARInvoice.
 	 * @param array<string, mixed>|null $mandate        Its mandate, if one is named.
-	 * @param array<string, true>       $occupied       Invoice ids already on a live collection.
-	 * @param array<string, true>       $used           Mandate ids already used for a collection.
+	 * @param array{occupied: array<string, true>, used: array<string, true>} $taken The invoice ids already on a live
+	 *                                                                               collection (occupied) and the mandate
+	 *                                                                               ids already used for one (used).
 	 * @param string                    $collectionDate The requested collection date.
 	 *
 	 * @return array<string, mixed>
 	 */
-	private function collectionFor(array $invoice, ?array $mandate, array $occupied, array $used, string $collectionDate): array {
+	private function collectionFor(array $invoice, ?array $mandate, array $taken, string $collectionDate): array {
+		$occupied = $taken['occupied'];
+		$used     = $taken['used'];
 		$invoiceId = (string)($invoice['id'] ?? '');
 		$number = (string)($invoice['invoiceNumber'] ?? $invoiceId);
 		$skip = ['invoiceId' => $invoiceId, 'invoiceNumber' => $number, 'detail' => ''];
@@ -327,8 +328,8 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	 *
 	 * @param string                     $administrationId The administration.
 	 * @param string                     $collectionDate   The requested collection date.
-	 * @param string                     $scheme           CORE or B2B.
-	 * @param string                     $sequenceType     FRST, RCUR or OOFF.
+	 * @param array{scheme: string, sequenceType: string} $kind The scheme (CORE or B2B) and the sequence type
+	 *                                                          (FRST, RCUR or OOFF).
 	 * @param list<array<string, mixed>> $lines            The collections.
 	 *
 	 * @return array<string, mixed> The saved batch with its `collections`.
@@ -336,10 +337,11 @@ class DirectDebitBatchService implements DirectDebitBatchServiceInterface {
 	private function persistBatch(
 		string $administrationId,
 		string $collectionDate,
-		string $scheme,
-		string $sequenceType,
+		array $kind,
 		array $lines
 	): array {
+		$scheme       = $kind['scheme'];
+		$sequenceType = $kind['sequenceType'];
 		$now = $this->time->getDateTime();
 		$batch = [
 			'messageId' => substr('DD-' . $now->format('YmdHis') . '-' . $scheme . '-' . $sequenceType, 0, self::MAX_ID),
