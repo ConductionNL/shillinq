@@ -174,7 +174,7 @@ final class ContributionRaiseService implements ContributionRaiseServiceInterfac
 	 *
 	 * @param array<string, mixed> $charge The normalised charge.
 	 * @param array<string, mixed> $recipient The recipient.
-	 * @param array{batchId: string, sequence: int, taken: array<string, string>, existing: array<int, array<string, mixed>>} $run The batch id, the last recipient number (advanced here), standing requests by beneficiary key and the chargeable's requests (both grown here).
+	 * @param array<string, mixed> $run The run's state: batchId, sequence, taken and existing; the last three are grown here.
 	 *
 	 * @return array<string, mixed> The result, without its index.
 	 *
