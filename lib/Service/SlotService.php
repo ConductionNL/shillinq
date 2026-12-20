@@ -261,7 +261,7 @@ class SlotService implements SlotServiceInterface {
 			foreach ($candidates as $slot) {
 				$start = new DateTimeImmutable($slot['startTime']);
 				$end = new DateTimeImmutable($slot['endTime']);
-				if ($this->windows->admits(start: $start, end: $end, breaks: $breaks, limits: $limits, now: $now) === true) {
+				if ($this->windows->admits(slot: ['start' => $start, 'end' => $end], breaks: $breaks, limits: $limits, now: $now) === true) {
 					$slots[$slot['startTime']] = $slot;
 				}
 			}
