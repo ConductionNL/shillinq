@@ -266,7 +266,7 @@ final class PayrollCalculatorTest extends TestCase {
 	 */
 	public function testNettoBetaald(): void {
 		// Fiscaal 4940 - LH 1083,40 - SV 0 - pensioen-wn 355,68 + vrij 19,20 = 3520,12.
-		$net = $this->calc->nettoBetaald(4940.0, 1083.40, 0.0, 355.68, 19.20);
+		$net = $this->calc->nettoBetaald(4940.0, 1083.40, ['sv' => 0.0, 'pensioen' => 355.68], 19.20);
 		self::assertSame(3520.12, $net);
 
 	}//end testNettoBetaald()

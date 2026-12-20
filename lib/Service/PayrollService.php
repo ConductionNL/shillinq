@@ -298,8 +298,7 @@ class PayrollService implements PayrollServiceInterface {
 		return $this->calculator->nettoBetaald(
 			fiscalPay: $run->fiscalPay,
 			payrollTax: $run->payrollTax,
-			inhoudingSVEmployee: 0.0,
-			pensioenEmployee: (float)$pension['premie_wn_aandeel'],
+			employee: ['sv' => 0.0, 'pensioen' => (float)$pension['premie_wn_aandeel']],
 			belastingvrijTotaal: $run->belastingvrijTotaal
 		);
 	}//end netPaid()

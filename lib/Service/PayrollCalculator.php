@@ -488,8 +488,7 @@ class PayrollCalculator {
 	 *
 	 * @param float $fiscalPay Taxable wage.
 	 * @param float $payrollTax Wage tax withheld.
-	 * @param float $inhoudingSVEmployee Employee SV withholding.
-	 * @param float $pensioenEmployee Employee pension withholding.
+	 * @param array{sv: float, pensioen: float} $employee The employee SV withholding and pension withholding.
 	 * @param float $belastingvrijTotaal Tax-free allowances paid out.
 	 *
 	 * @return float Net paid.
@@ -499,10 +498,11 @@ class PayrollCalculator {
 	public function nettoBetaald(
 		float $fiscalPay,
 		float $payrollTax,
-		float $inhoudingSVEmployee,
-		float $pensioenEmployee,
+		array $employee,
 		float $belastingvrijTotaal,
 	): float {
+		$inhoudingSVEmployee = $employee['sv'];
+		$pensioenEmployee    = $employee['pensioen'];
 		$cents = $this->toCents(amount: $fiscalPay);
 		$cents -= $this->toCents(amount: $payrollTax);
 		$cents -= $this->toCents(amount: $inhoudingSVEmployee);
