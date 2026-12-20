@@ -157,14 +157,14 @@ class StatementCalculator {
 	 * @spec openspec/changes/archive/2026-11-24-reporting-financial-statements
 	 */
 	public function resultsBetween(string $administrationId, string $from, string $to): array {
-		$sums = $this->sumPerAccount(administrationId: $administrationId, class: 'pnl', from: $from, to: $to);
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'pnl', 'from' => $from, 'to' => $to]);
 
 		$sections = ['revenue' => [], 'expense' => []];
 		foreach ($sums as $number => $signed) {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(types: self::PNL_TYPES, type: $type, bySign: ['revenue', 'expense'], signed: $signed);
+			$section = $this->section(layout: ['types' => self::PNL_TYPES, 'bySign' => ['revenue', 'expense']], account: ['type' => $type, 'signed' => $signed]);
 			$amount = $signed;
 			if ($section === 'expense') {
 				$amount = -$signed;
@@ -210,14 +210,14 @@ class StatementCalculator {
 	 */
 	public function balancesAsOf(string $administrationId, string $asOf): array {
 		$yearStart = $this->fiscalYearStart(administrationId: $administrationId, asOf: $asOf);
-		$sums = $this->sumPerAccount(administrationId: $administrationId, class: 'balance', from: '', to: $asOf);
+		$sums = $this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'balance', 'from' => '', 'to' => $asOf]);
 
 		$sections = ['assets' => [], 'liabilities' => [], 'equity' => []];
 		foreach ($sums as $number => $signed) {
 			// Numeric account numbers come back from array keys as int.
 			$account = (string)$number;
 			$type = $this->accountType(administrationId: $administrationId, account: $account);
-			$section = $this->section(types: self::BALANCE_TYPES, type: $type, bySign: ['liabilities', 'assets'], signed: $signed);
+			$section = $this->section(layout: ['types' => self::BALANCE_TYPES, 'bySign' => ['liabilities', 'assets']], account: ['type' => $type, 'signed' => $signed]);
 			$amount = $signed;
 			if ($section === 'assets') {
 				$amount = -$signed;
@@ -606,15 +606,16 @@ class StatementCalculator {
 	/**
 	 * The signed sum per account of one class within a range.
 	 *
-	 * @param string $administrationId The administration.
-	 * @param string $class            pnl or balance.
-	 * @param string $from             First date, inclusive; empty for no lower bound.
-	 * @param string $to               Last date, inclusive.
+	 * @param string               $administrationId The administration.
+	 * @param array<string, string> $window           Keys: class (pnl or balance), from (first date, inclusive; empty for no lower bound), to (last date, inclusive).
 	 *
 	 * @return array<string, float> accountNumber => signed sum, sorted by account number.
 	 */
-	private function sumPerAccount(string $administrationId, string $class, string $from, string $to): array {
-		$sums = [];
+	private function sumPerAccount(string $administrationId, array $window): array {
+		$class = (string)$window['class'];
+		$from  = (string)$window['from'];
+		$to    = (string)$window['to'];
+		$sums  = [];
 		foreach ($this->countingLines(administrationId: $administrationId) as $line) {
 			if ($line['class'] !== $class || $line['date'] > $to || ($from !== '' && $line['date'] < $from)) {
 				continue;
@@ -638,7 +639,7 @@ class StatementCalculator {
 	 * @return float The result.
 	 */
 	private function resultTotal(string $administrationId, string $from, string $to): float {
-		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, class: 'pnl', from: $from, to: $to)));
+		return self::round(value: array_sum($this->sumPerAccount(administrationId: $administrationId, window: ['class' => 'pnl', 'from' => $from, 'to' => $to])));
 	}//end resultTotal()
 
 	/**
@@ -750,14 +751,16 @@ class StatementCalculator {
 	/**
 	 * The statement section of an account: by its type, else by its sign.
 	 *
-	 * @param array<string, string>      $types  Account type => section.
-	 * @param string                     $type   The account's type.
-	 * @param array{0: string, 1: string} $bySign Section for a credit balance, for a debit balance.
-	 * @param float                      $signed The account's signed sum.
+	 * @param array<string, mixed> $layout  Keys: types (account type => section), bySign (section for a credit balance, for a debit balance).
+	 * @param array<string, mixed> $account Keys: type (the account's type), signed (the account's signed sum).
 	 *
 	 * @return string The section.
 	 */
-	private function section(array $types, string $type, array $bySign, float $signed): string {
+	private function section(array $layout, array $account): string {
+		$types  = $layout['types'];
+		$bySign = $layout['bySign'];
+		$type   = (string)$account['type'];
+		$signed = (float)$account['signed'];
 		if (isset($types[$type]) === true) {
 			return $types[$type];
 		}
