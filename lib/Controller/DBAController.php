@@ -184,7 +184,7 @@ class DBAController extends Controller {
 			return $this->error(message: 'Opslaan intake mislukt', code: Http::STATUS_INTERNAL_SERVER_ERROR);
 		}
 
-		$assignment = $this->markIntakeCompleted(objectService: $os, register: $register, assignment: $assignment, intake: $body);
+		$assignment = $this->markIntakeCompleted(lookup: ['assignment' => $assignment] + $lookup, intake: $body);
 
 		return new JSONResponse(['intake' => $intake, 'opdracht' => $assignment]);
 	}//end saveIntake()
@@ -213,14 +213,15 @@ class DBAController extends Controller {
 	/**
 	 * Update the parent opdracht's intake status and risk from the saved intake, best effort.
 	 *
-	 * @param object              $objectService OpenRegister's ObjectService.
-	 * @param string              $register      The register slug.
-	 * @param array<string,mixed> $assignment    The parent opdracht.
-	 * @param array<string,mixed> $intake        The scored intake body.
+	 * @param array<string, mixed> $lookup The lookup. Keys: objectService, register (slug), assignment (the parent opdracht).
+	 * @param array<string, mixed> $intake The scored intake body.
 	 *
 	 * @return array<string,mixed> The updated opdracht.
 	 */
-	private function markIntakeCompleted(object $objectService, string $register, array $assignment, array $intake): array {
+	private function markIntakeCompleted(array $lookup, array $intake): array {
+		$objectService = $lookup['objectService'];
+		$register      = $lookup['register'];
+		$assignment    = $lookup['assignment'];
 		$riskLevel = $intake['interpretation'];
 		if (($intake['abbreviatedType'] ?? false) === true) {
 			$riskLevel = 'ABBREVIATED_LOW_THRESHOLD';
@@ -463,7 +464,10 @@ class DBAController extends Controller {
 		}
 
 		$register = $this->register();
-		$dossier = $this->findEntityOrNull(objectService: $os, register: $register, schema: 'DBAEvidenceDossier', id: $dossierId);
+		$dossier = $this->findEntityOrNull(
+			where: ['objectService' => $os, 'register' => $register, 'schema' => 'DBAEvidenceDossier'],
+			id: $dossierId
+		);
 		if ($dossier === null) {
 			return $this->error(message: 'Dossier niet gevonden', code: Http::STATUS_NOT_FOUND);
 		}
@@ -590,7 +594,7 @@ class DBAController extends Controller {
 
 		$this->ensureAdministrationAccess(assignment: $assignment);
 
-		$payload = $this->auditPayload(objectService: $os, register: $register, assignment: $assignment, assignmentId: $assignmentId);
+		$payload = $this->auditPayload(lookup: $lookup, assignmentId: $assignmentId);
 
 		return $this->auditResponse(payload: $payload, assignmentId: $assignmentId);
 	}//end auditReport()
@@ -598,17 +602,18 @@ class DBAController extends Controller {
 	/**
 	 * The audit report payload: opdracht, intake, flags, evidence dossier and legal basis.
 	 *
-	 * @param object              $objectService OpenRegister's ObjectService.
-	 * @param string              $register      The register slug.
-	 * @param array<string,mixed> $assignment    The opdracht.
-	 * @param string              $assignmentId  The opdracht id.
+	 * @param array<string, mixed> $lookup       The lookup. Keys: objectService, register (slug), assignment (the opdracht).
+	 * @param string               $assignmentId The opdracht id.
 	 *
 	 * @return array<string,mixed>
 	 */
-	private function auditPayload(object $objectService, string $register, array $assignment, string $assignmentId): array {
-		$intake  = $this->auditIntake(objectService: $objectService, register: $register, assignmentId: $assignmentId);
-		$flags   = $this->auditFlags(objectService: $objectService, register: $register, assignmentId: $assignmentId);
-		$dossier = $this->auditDossier(objectService: $objectService, register: $register, assignment: $assignment);
+	private function auditPayload(array $lookup, string $assignmentId): array {
+		$objectService = $lookup['objectService'];
+		$register      = $lookup['register'];
+		$assignment    = $lookup['assignment'];
+		$intake        = $this->auditIntake(objectService: $objectService, register: $register, assignmentId: $assignmentId);
+		$flags         = $this->auditFlags(objectService: $objectService, register: $register, assignmentId: $assignmentId);
+		$dossier       = $this->auditDossier(lookup: $lookup);
 
 		return [
 			'opdracht' => $assignment,
@@ -624,17 +629,16 @@ class DBAController extends Controller {
 	/**
 	 * The opdracht's evidence dossier, or null when it has none.
 	 *
-	 * @param object              $objectService OpenRegister's ObjectService.
-	 * @param string              $register      The register slug.
-	 * @param array<string,mixed> $assignment    The opdracht.
+	 * @param array<string, mixed> $lookup The lookup. Keys: objectService, register (slug), assignment (the opdracht).
 	 *
 	 * @return array<string,mixed>|null
 	 */
-	private function auditDossier(object $objectService, string $register, array $assignment): array|null {
+	private function auditDossier(array $lookup): array|null {
 		$dossier   = null;
-		$dossierId = (string)($assignment['evidenceDossierId'] ?? '');
+		$dossierId = (string)($lookup['assignment']['evidenceDossierId'] ?? '');
 		if ($dossierId !== '') {
-			$dossier = $this->findEntityOrNull(objectService: $objectService, register: $register, schema: 'DBAEvidenceDossier', id: $dossierId);
+			$where   = ['objectService' => $lookup['objectService'], 'register' => $lookup['register'], 'schema' => 'DBAEvidenceDossier'];
+			$dossier = $this->findEntityOrNull(where: $where, id: $dossierId);
 		}
 
 		return $dossier;
@@ -831,7 +835,10 @@ class DBAController extends Controller {
 		}
 
 		$register = $this->register();
-		$assignment = $this->findEntityOrNull(objectService: $os, register: $register, schema: 'DBAOpdracht', id: $assignmentId);
+		$assignment = $this->findEntityOrNull(
+			where: ['objectService' => $os, 'register' => $register, 'schema' => 'DBAOpdracht'],
+			id: $assignmentId
+		);
 		if ($assignment === null) {
 			return $this->error(message: 'Opdracht niet gevonden', code: Http::STATUS_NOT_FOUND);
 		}
@@ -842,14 +849,15 @@ class DBAController extends Controller {
 	/**
 	 * Helper: fetch an object by id with array coercion.
 	 *
-	 * @param object $objectService The OR ObjectService.
-	 * @param string $register Register slug.
-	 * @param string $schema Schema slug.
-	 * @param string $id Object id.
+	 * @param array<string, mixed> $where Where to look. Keys: objectService (the OR ObjectService), register, schema (slugs).
+	 * @param string               $id    Object id.
 	 *
 	 * @return array<string,mixed>|null The object payload, or null when not found.
 	 */
-	private function findEntityOrNull(object $objectService, string $register, string $schema, string $id): ?array {
+	private function findEntityOrNull(array $where, string $id): ?array {
+		$objectService = $where['objectService'];
+		$register      = $where['register'];
+		$schema        = $where['schema'];
 		try {
 			$entity = ObjectIdentifier::findScoped(
 				scoped: $objectService->setRegister($register)->setSchema($schema),
