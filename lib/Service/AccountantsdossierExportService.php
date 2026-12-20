@@ -339,10 +339,12 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 		$envelope = $this->buildDossier(protocolId: $protocolId);
 
 		$zipPath = $this->writeZip(
-			packageId: $envelope['packageId'],
-			manifest: $envelope['manifest'],
-			ledger: $envelope['ledger'],
-			summaryHtml: $envelope['summaryHtml'],
+			envelope: [
+				'packageId'   => $envelope['packageId'],
+				'manifest'    => $envelope['manifest'],
+				'ledger'      => $envelope['ledger'],
+				'summaryHtml' => $envelope['summaryHtml'],
+			],
 			bundle: $this->collectBundle(protocolId: $protocolId)
 		);
 
@@ -539,10 +541,9 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	/**
 	 * Write the bundle as a ZIP archive and return the absolute path.
 	 *
-	 * @param string $packageId The package id.
-	 * @param array<string,mixed> $manifest The manifest payload.
-	 * @param array<string,mixed> $ledger The ledger payload.
-	 * @param string $summaryHtml The HTML summary.
+	 * @param array{packageId: string, manifest: array<string,mixed>, ledger: array<string,mixed>, summaryHtml: string} $envelope The package id, the
+	 *                                                                                                                manifest and ledger payloads
+	 *                                                                                                                and the HTML summary.
 	 * @param array<string,mixed> $bundle The collected bundle.
 	 *
 	 * @return string Absolute path to the ZIP file.
@@ -550,12 +551,13 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 * @throws RuntimeException When the ZIP cannot be written.
 	 */
 	private function writeZip(
-		string $packageId,
-		array $manifest,
-		array $ledger,
-		string $summaryHtml,
+		array $envelope,
 		array $bundle,
 	): string {
+		$packageId   = $envelope['packageId'];
+		$manifest    = $envelope['manifest'];
+		$ledger      = $envelope['ledger'];
+		$summaryHtml = $envelope['summaryHtml'];
 		$zipPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . $packageId . '.zip';
 		$zip = new ZipArchive();
 		$opened = $zip->open($zipPath, (ZipArchive::CREATE | ZipArchive::OVERWRITE));
@@ -575,10 +577,10 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 			);
 		}
 
-		$this->writeRecordSet(zip: $zip, root: $root, folder: 'tolerance-matrix', prefix: 'row', records: $bundle['toleranceMatrix']);
-		$this->writeRecordSet(zip: $zip, root: $root, folder: 'materialiteit', prefix: 'row', records: $bundle['materialiteit']);
-		$this->writeRecordSet(zip: $zip, root: $root, folder: 'audit-samples', prefix: 'sample', records: $bundle['auditSamples']);
-		$this->writeRecordSet(zip: $zip, root: $root, folder: 'audit-findings', prefix: 'finding', records: $bundle['auditFindings']);
+		$this->writeRecordSet(zip: $zip, root: $root, target: ['folder' => 'tolerance-matrix', 'prefix' => 'row'], records: $bundle['toleranceMatrix']);
+		$this->writeRecordSet(zip: $zip, root: $root, target: ['folder' => 'materialiteit', 'prefix' => 'row'], records: $bundle['materialiteit']);
+		$this->writeRecordSet(zip: $zip, root: $root, target: ['folder' => 'audit-samples', 'prefix' => 'sample'], records: $bundle['auditSamples']);
+		$this->writeRecordSet(zip: $zip, root: $root, target: ['folder' => 'audit-findings', 'prefix' => 'finding'], records: $bundle['auditFindings']);
 
 		if ($bundle['verklaringDraft'] !== null) {
 			$zip->addFromString(
@@ -587,7 +589,7 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 			);
 		}
 
-		$this->writeRecordSet(zip: $zip, root: $root, folder: 'sisa-assurance', prefix: 'row', records: $bundle['sisaAssurance']);
+		$this->writeRecordSet(zip: $zip, root: $root, target: ['folder' => 'sisa-assurance', 'prefix' => 'row'], records: $bundle['sisaAssurance']);
 
 		$closed = $zip->close();
 		if ($closed === false) {
@@ -602,13 +604,14 @@ class AccountantsdossierExportService implements AccountantsdossierExportService
 	 *
 	 * @param ZipArchive $zip The ZIP archive being written.
 	 * @param string $root The root path inside the ZIP.
-	 * @param string $folder Sub-folder under attachments/.
-	 * @param string $prefix Filename prefix.
+	 * @param array{folder: string, prefix: string} $target The sub-folder under attachments/ and the filename prefix.
 	 * @param array<int,array<string,mixed>> $records The records.
 	 *
 	 * @return void
 	 */
-	private function writeRecordSet(ZipArchive $zip, string $root, string $folder, string $prefix, array $records): void {
+	private function writeRecordSet(ZipArchive $zip, string $root, array $target, array $records): void {
+		$folder = $target['folder'];
+		$prefix = $target['prefix'];
 		foreach ($records as $index => $record) {
 			$zip->addFromString(
 				sprintf('%sattachments/%s/%s-%04d.json', $root, $folder, $prefix, ($index + 1)),
