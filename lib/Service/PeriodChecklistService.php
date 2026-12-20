@@ -92,8 +92,7 @@ class PeriodChecklistService {
 	 */
 	public function resolveItem(string $periodId, string $administrationId, string $itemId, string $userId): array {
 		return $this->changeItem(
-			periodId: $periodId,
-			administrationId: $administrationId,
+			period: ['periodId' => $periodId, 'administrationId' => $administrationId],
 			itemId: $itemId,
 			userId: $userId,
 			change: fn (array $item): array => array_merge(
@@ -119,8 +118,7 @@ class PeriodChecklistService {
 	 */
 	public function reopenItem(string $periodId, string $administrationId, string $itemId, string $userId): array {
 		return $this->changeItem(
-			periodId: $periodId,
-			administrationId: $administrationId,
+			period: ['periodId' => $periodId, 'administrationId' => $administrationId],
 			itemId: $itemId,
 			userId: $userId,
 			change: static fn (array $item): array => array_merge(
@@ -180,18 +178,17 @@ class PeriodChecklistService {
 	/**
 	 * Apply a change to one item of a changeable period and store it.
 	 *
-	 * @param string   $periodId         The period.
-	 * @param string   $administrationId The administration.
-	 * @param string   $itemId           The item.
-	 * @param string   $userId           The acting user.
-	 * @param callable $change           fn(array $item): array.
+	 * @param array{periodId: string, administrationId: string} $period The period and its administration.
+	 * @param string                                            $itemId The item.
+	 * @param string                                            $userId The acting user.
+	 * @param callable                                          $change fn(array $item): array.
 	 *
 	 * @return array<string,mixed> The stored period.
 	 *
 	 * @throws PeriodCloseException On a refusal.
 	 */
-	private function changeItem(string $periodId, string $administrationId, string $itemId, string $userId, callable $change): array {
-		$record = $this->changeablePeriod(periodId: $periodId, administrationId: $administrationId, userId: $userId);
+	private function changeItem(array $period, string $itemId, string $userId, callable $change): array {
+		$record = $this->changeablePeriod(periodId: $period['periodId'], administrationId: $period['administrationId'], userId: $userId);
 		$items  = self::items(record: $record);
 
 		foreach ($items as $index => $item) {

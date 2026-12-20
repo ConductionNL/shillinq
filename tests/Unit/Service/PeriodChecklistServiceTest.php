@@ -159,6 +159,17 @@ final class PeriodChecklistServiceTest extends TestCase {
 
 	}//end testResolvingRecordsTheUserAndTheTimeAndStoresThePeriod()
 
+	public function testResolvingAndReopeningLookUpThePeriodOfTheCallersAdministration(): void {
+		$this->periods = $this->createMock(PeriodCloseServiceInterface::class);
+		$this->periods->expects($this->exactly(2))->method('getPeriodForClose')
+			->with('2026-09', 'ADM-001')
+			->willReturnCallback(fn (): ?array => $this->period);
+
+		$this->service()->resolveItem('2026-09', 'ADM-001', 'bank', 'alice');
+		$this->service()->reopenItem('2026-09', 'ADM-001', 'ap', 'alice');
+
+	}//end testResolvingAndReopeningLookUpThePeriodOfTheCallersAdministration()
+
 	public function testReopeningClearsWhoAndWhen(): void {
 		$result = $this->service()->reopenItem('2026-09', 'ADM-001', 'ap', 'alice');
 
