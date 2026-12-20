@@ -248,10 +248,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$this->writeAudit(
-			administrationId: $administrationId,
-			businessId: $businessId,
 			action: 'created',
-			actor: $actor
+			key: ['administrationId' => $administrationId, 'businessId' => $businessId, 'actor' => $actor]
 		);
 
 		return [
@@ -340,10 +338,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$this->writeAudit(
-			administrationId: $administrationId,
-			businessId: $businessId,
 			action: 'rotated',
-			actor: $actor
+			key: ['administrationId' => $administrationId, 'businessId' => $businessId, 'actor' => $actor]
 		);
 
 		return [
@@ -381,10 +377,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		}
 
 		$this->writeAudit(
-			administrationId: (string)($existing['administrationId'] ?? ''),
-			businessId: $businessId,
 			action: 'origins-changed',
-			actor: $actor
+			key: ['administrationId' => (string)($existing['administrationId'] ?? ''), 'businessId' => $businessId, 'actor' => $actor]
 		);
 
 		return ['success' => true, 'businessId' => $businessId, 'allowedOrigins' => $origins];
@@ -420,10 +414,8 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 		$this->updateObject(schema: 'WidgetAccessKey', id: (string)$recordId, data: $record);
 
 		$this->writeAudit(
-			administrationId: ((string)($record['administrationId'] ?? '')),
-			businessId: $businessId,
 			action: 'revoked',
-			actor: $actor
+			key: ['administrationId' => ((string)($record['administrationId'] ?? '')), 'businessId' => $businessId, 'actor' => $actor]
 		);
 
 		return ['success' => true];
@@ -621,15 +613,16 @@ class WidgetAuthService implements WidgetAuthServiceInterface {
 	 * undo the lifecycle operation that triggered it. The key operation is
 	 * still observable via the lifecycle field on the WidgetAccessKey record.
 	 *
-	 * @param string $administrationId Tenant id.
-	 * @param string $businessId businessId of the affected key.
-	 * @param string $action One of 'created' | 'rotated' | 'revoked'.
-	 * @param string $actor Nextcloud user id performing the action.
+	 * @param string               $action One of 'created' | 'rotated' | 'origins-changed' | 'revoked'.
+	 * @param array<string, mixed> $key    Keys: administrationId (tenant id), businessId (businessId of the affected key), actor (Nextcloud user id performing the action).
 	 *
 	 * @return void
 	 */
-	private function writeAudit(string $administrationId, string $businessId, string $action, string $actor): void {
-		$entry = [
+	private function writeAudit(string $action, array $key): void {
+		$administrationId = (string)$key['administrationId'];
+		$businessId       = (string)$key['businessId'];
+		$actor            = (string)$key['actor'];
+		$entry            = [
 			'administrationId' => $administrationId,
 			'businessId' => $businessId,
 			'action' => $action,
