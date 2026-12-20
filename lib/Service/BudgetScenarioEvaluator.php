@@ -227,15 +227,13 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 		$base = $this->resolveNodeAmount(
 			groupIndex: $cellAt['groupIndex'],
 			month: $cellAt['month'],
-			own: $sums['base'][0],
-			hasOwn: $sums['base'][1],
+			ownSums: $sums['base'],
 			index: $sums['index']
 		);
 		$scenario = $this->resolveNodeAmount(
 			groupIndex: $cellAt['groupIndex'],
 			month: $cellAt['month'],
-			own: $sums['scenario'][0],
-			hasOwn: $sums['scenario'][1],
+			ownSums: $sums['scenario'],
 			index: $sums['index']
 		);
 
@@ -293,20 +291,21 @@ class BudgetScenarioEvaluator implements BudgetScenarioEvaluatorInterface {
 	 *
 	 * @param int $groupIndex The LedgerGroup's index in `$index['entries']`.
 	 * @param string $month The `monthNNAmount` field name.
-	 * @param array<int,array<string,int>> $own Own sums keyed by groupIndex then month field.
-	 * @param array<int,bool> $hasOwn Which groupIndexes carry an own contribution.
+	 * @param array{0:array<int,array<string,int>>,1:array<int,bool>} $ownSums Own sums keyed by groupIndex then month
+	 *                                                                field, and which groupIndexes carry an own contribution.
 	 * @param array{entries:list<array<string,mixed>>,keyToIndex:array<string,int>,childrenByIndex:array<int,list<int>>} $index The LedgerGroup index.
 	 *
 	 * @return int The resolved amount, in EUR cents.
 	 */
-	private function resolveNodeAmount(int $groupIndex, string $month, array $own, array $hasOwn, array $index): int {
+	private function resolveNodeAmount(int $groupIndex, string $month, array $ownSums, array $index): int {
+		[$own, $hasOwn] = $ownSums;
 		if (($hasOwn[$groupIndex] ?? false) === true) {
 			return (int)($own[$groupIndex][$month] ?? 0);
 		}
 
 		$sum = 0;
 		foreach (($index['childrenByIndex'][$groupIndex] ?? []) as $childIndex) {
-			$sum += $this->resolveNodeAmount(groupIndex: $childIndex, month: $month, own: $own, hasOwn: $hasOwn, index: $index);
+			$sum += $this->resolveNodeAmount(groupIndex: $childIndex, month: $month, ownSums: $ownSums, index: $index);
 		}
 
 		return $sum;
