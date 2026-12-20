@@ -92,10 +92,9 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	 *
 	 * @param string $administrationId The administration, resolved and checked on the server.
 	 * @param string $customerId       The customer.
-	 * @param string $projectId        One of the customer's projects, or '' for no hours.
-	 * @param string $from             The first day, `Y-m-d`, or ''.
-	 * @param string $to               The last day, `Y-m-d`, or ''.
-	 * @param string $rateCardId       The rate card that prices the hours, or '' for none.
+	 * @param array<string,string> $query `projectId` (one of the customer's projects, or '' for no hours), `from` and
+	 *                                   `to` (the first and last day, `Y-m-d`, or ''), and `rateCardId` (the rate card
+	 *                                   that prices the hours, or '' for none); each defaults to ''.
 	 *
 	 * @return array{hours: array{available: bool, reason: string, entries: list<array<string,mixed>>}, expenses: list<array<string,mixed>>}
 	 *
@@ -104,10 +103,7 @@ class BillableWorkService implements BillableWorkServiceInterface {
 	public function billableWork(
 		string $administrationId,
 		string $customerId,
-		string $projectId,
-		string $from,
-		string $to,
-		string $rateCardId='',
+		array $query=[],
 	): array {
 		if ($administrationId === '' || $customerId === '') {
 			return ['hours' => ['available' => true, 'reason' => '', 'entries' => []], 'expenses' => []];
@@ -117,7 +113,12 @@ class BillableWorkService implements BillableWorkServiceInterface {
 			'hours' => $this->hours(
 				administrationId: $administrationId,
 				customerId: $customerId,
-				query: ['projectId' => $projectId, 'from' => $from, 'to' => $to, 'rateCardId' => $rateCardId]
+				query: [
+					'projectId'  => (string)($query['projectId'] ?? ''),
+					'from'       => (string)($query['from'] ?? ''),
+					'to'         => (string)($query['to'] ?? ''),
+					'rateCardId' => (string)($query['rateCardId'] ?? ''),
+				]
 			),
 			'expenses' => $this->expenses(administrationId: $administrationId, customerId: $customerId),
 		];
