@@ -101,7 +101,7 @@ final class ReconciliationMatchOutsideASessionTest extends TestCase {
 	 */
 	public function testEveryRequiredFieldIsWrittenByBuildMatch(): void {
 		$line    = ['id' => 'line-1', 'lineId' => 'L-1', 'amount' => 85.0, 'administrationId' => 'adm-1'];
-		$payload = ManualMatchService::buildMatch(line: $line, type: 'payment-request', targetIds: ['req-1'], matchedAmount: 85.0);
+		$payload = ManualMatchService::buildMatch(line: $line, target: ['type' => 'payment-request', 'ids' => ['req-1']], matchedAmount: 85.0);
 
 		foreach (($this->mergedMatch()['required'] ?? []) as $field) {
 			self::assertArrayHasKey($field, $payload, "buildMatch() leaves the required '$field' out");

@@ -159,7 +159,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 
 		$match = $this->writeConfirmedMatch(
 			line: $line,
-			payload: self::buildMatch(line: $line, type: $type, targetIds: $targetIds, matchedAmount: $lineAmount, extra: $extra),
+			payload: self::buildMatch(line: $line, target: ['type' => $type, 'ids' => $targetIds], matchedAmount: $lineAmount, extra: $extra),
 			actor: $actor
 		);
 		$match['remainder'] = $remainder;
@@ -293,8 +293,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 			line: $line,
 			payload: self::buildMatch(
 				line: $line,
-				type: 'ar-invoice',
-				targetIds: $invoiceIds,
+				target: ['type' => 'ar-invoice', 'ids' => $invoiceIds],
 				matchedAmount: abs((float)$line['amount']),
 				extra: $extra
 			),
@@ -324,8 +323,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 			line: $line,
 			payload: self::buildMatch(
 				line: $line,
-				type: 'payment-request',
-				targetIds: [(string)$request['id']],
+				target: ['type' => 'payment-request', 'ids' => [(string)$request['id']]],
 				matchedAmount: abs((float)($line['amount'] ?? 0)),
 				extra: self::paymentRequestExtra(request: $request)
 			),
@@ -358,8 +356,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 			line: $line,
 			payload: self::buildMatch(
 				line: $line,
-				type: 'provider-payout',
-				targetIds: [(string)$payout['id']],
+				target: ['type' => 'provider-payout', 'ids' => [(string)$payout['id']]],
 				matchedAmount: abs((float)($line['amount'] ?? 0)),
 				extra: [
 					'confidence' => 'auto',
@@ -391,8 +388,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 
 		$payload = self::buildMatch(
 			line: $line,
-			type: 'payment-request',
-			targetIds: [(string)$request['id']],
+			target: ['type' => 'payment-request', 'ids' => [(string)$request['id']]],
 			matchedAmount: abs((float)($line['amount'] ?? 0)),
 			extra: array_merge(
 				self::paymentRequestExtra(request: $request),
@@ -463,8 +459,7 @@ class ManualMatchService implements ManualMatchServiceInterface {
 			line: $line,
 			payload: self::buildMatch(
 				line: $line,
-				type: 'gl-transaction',
-				targetIds: [$glTransactionId],
+				target: ['type' => 'gl-transaction', 'ids' => [$glTransactionId]],
 				matchedAmount: abs((float)($line['amount'] ?? 0)),
 				extra: ['glTransactionId' => $glTransactionId, 'resolutionReason' => 'Booked by hand to ' . $account]
 			),
@@ -626,8 +621,8 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 * The confirmed match payload before it is written.
 	 *
 	 * @param array<string,mixed> $line          The bank line.
-	 * @param string              $type          `ar-invoice`, `ap-invoice` or `gl-transaction`.
-	 * @param array<int,string>   $targetIds     The target uuids.
+	 * @param array{type: string, ids: array<int,string>} $target The target type (`ar-invoice`, `ap-invoice` or
+	 *                                                             `gl-transaction`) and the target uuids.
 	 * @param float               $matchedAmount The amount matched.
 	 * @param array<string,mixed> $extra         Type-specific fields.
 	 *
@@ -635,7 +630,9 @@ class ManualMatchService implements ManualMatchServiceInterface {
 	 *
 	 * @spec openspec/specs/bookkeeping-bank-reconciliation/spec.md
 	 */
-	public static function buildMatch(array $line, string $type, array $targetIds, float $matchedAmount, array $extra = []): array {
+	public static function buildMatch(array $line, array $target, float $matchedAmount, array $extra = []): array {
+		$type = (string)$target['type'];
+		$targetIds = (array)$target['ids'];
 		$lineUuid = (string)($line['id'] ?? '');
 		$lineKey = (string)($line['lineId'] ?? $lineUuid);
 		$now = gmdate('Y-m-d\TH:i:s\Z');
