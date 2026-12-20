@@ -826,30 +826,13 @@ class BookingNotificationService implements BookingNotificationServiceInterface 
 	 * on success (HTTP 2xx), false on any error (adapter unavailable, network
 	 * timeout, non-2xx response) per REQ-BNT-004.
 	 *
-	 * @param string $channel Delivery channel: email|sms|chat.
-	 * @param string $recipient Recipient address.
-	 * @param string $subject Rendered notification subject.
-	 * @param string $body Rendered notification body.
-	 * @param string $templateId UUID of the template used.
+	 * @param OpenconnectorNotification $notification The rendered notification on one channel.
 	 *
 	 * @return bool True on successful dispatch.
 	 *
 	 * @spec openspec/changes/bookings-notification-triggers/tasks.md#task-5
 	 */
-	public function sendViaOpenconnector(
-		string $channel,
-		string $recipient,
-		string $subject,
-		string $body,
-		string $templateId,
-	): bool {
-		$notification = new OpenconnectorNotification(
-			channel: $channel,
-			recipient: $recipient,
-			subject: $subject,
-			body: $body,
-			templateId: $templateId
-		);
+	public function sendViaOpenconnector(OpenconnectorNotification $notification): bool {
 		return $this->postToOpenconnector(notification: $notification);
 
 	}//end sendViaOpenconnector()
