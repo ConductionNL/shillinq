@@ -58,8 +58,10 @@ final class VatLineBackfillScopeTest extends TestCase {
 				['id' => 'l1', 'transactionId' => 'tx-1', 'accountNumber' => '8000', 'side' => 'credit', 'amount' => 100.0, 'administrationId' => 'adm-1'],
 			],
 			'Account' => [
-				['id' => 'acc-2-8000', 'accountNumber' => '8000', 'accountType' => 'revenue', 'vatApplicable' => true, 'vatRate' => 9, 'administrationId' => 'adm-2'],
-				['id' => 'acc-1-8000', 'accountNumber' => '8000', 'accountType' => 'revenue', 'vatApplicable' => true, 'vatRate' => 21, 'administrationId' => 'adm-1'],
+				['id' => 'acc-2-8000', 'accountNumber' => '8000', 'accountType' => 'revenue', 'vatApplicable' => true, 'vatRate' => 9,
+					'administrationId' => 'adm-2'],
+				['id' => 'acc-1-8000', 'accountNumber' => '8000', 'accountType' => 'revenue', 'vatApplicable' => true, 'vatRate' => 21,
+					'administrationId' => 'adm-1'],
 			],
 			'VatTariff' => json_decode((string)file_get_contents(__DIR__ . '/../../../../lib/Settings/seeds/btw-tariffs-2026.json'), true)['tariffs'],
 		];
@@ -110,9 +112,13 @@ final class VatLineBackfillScopeTest extends TestCase {
 
 		self::assertSame(['stamped' => 1, 'unresolved' => 0], $result);
 		$line = $store->setSchema('GLLine')->findAll()[0];
-		$line = (is_array($line) === true) ? $line : $line->jsonSerialize();
+		if (is_array($line) === false) {
+			$line = $line->jsonSerialize();
+		}
+
 		self::assertSame('high', $line['vatTariffCode']);
 		self::assertContains('patch:shillinq', $store->registers);
-		self::assertSame(['shillinq'], array_values(array_unique(array_filter($store->registers, static fn (string $r): bool => str_starts_with($r, 'patch:') === false))));
+		$reads = array_filter($store->registers, static fn (string $r): bool => str_starts_with($r, 'patch:') === false);
+		self::assertSame(['shillinq'], array_values(array_unique($reads)));
 	}//end testAnUntaggedLineUsesItsOwnAdministrationsAccountInTheAppsRegister()
 }//end class

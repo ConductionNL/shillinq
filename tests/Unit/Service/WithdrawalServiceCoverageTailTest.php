@@ -86,6 +86,11 @@ final class WithdrawalServiceCoverageTailTest extends TestCase {
 			}
 		};
 		$method = new ReflectionMethod($subject, 'acknowledge');
-		return $method->invoke($subject, $objects, ['appointment' => ['id' => 'a-1'], 'withdrawal' => $withdrawal, 'now' => new \DateTimeImmutable('2026-12-01T00:00:00+00:00')]);
+		$booking = [
+			'appointment' => ['id' => 'a-1'],
+			'withdrawal' => $withdrawal,
+			'now' => new \DateTimeImmutable('2026-12-01T00:00:00+00:00'),
+		];
+		return $method->invoke($subject, $objects, $booking);
 	}
 }
