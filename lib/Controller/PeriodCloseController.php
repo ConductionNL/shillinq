@@ -313,7 +313,11 @@ class PeriodCloseController extends Controller {
 		return $this->checklistChange(
 			periodId: $periodId,
 			action: static fn (PeriodChecklistService $s, string $pid, string $adm, string $uid): array
-				=> $s->addItem(periodId: $pid, administrationId: $adm, category: $category, description: $description, userId: $uid)
+				=> $s->addItem(
+					period: ['periodId' => $pid, 'administrationId' => $adm],
+					item: ['category' => $category, 'description' => $description],
+					userId: $uid
+				)
 		);
 
 	}//end addItem()

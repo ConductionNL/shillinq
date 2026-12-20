@@ -131,11 +131,10 @@ class PeriodChecklistService {
 	/**
 	 * Append an open item to the period's checklist.
 	 *
-	 * @param string $periodId         The period id or business periodId.
-	 * @param string $administrationId The caller's administration.
-	 * @param string $category         One of InstantiateCloseChecklistAction::CATEGORIES.
-	 * @param string $description      What has to be done.
-	 * @param string $userId           The acting user.
+	 * @param array{periodId: string, administrationId: string} $period The period id or business periodId, and the caller's administration.
+	 * @param array{category: string, description: string}      $item   The category (one of InstantiateCloseChecklistAction::CATEGORIES)
+	 *                                                                  and what has to be done.
+	 * @param string                                            $userId The acting user.
 	 *
 	 * @return array<string,mixed> The stored period.
 	 *
@@ -143,9 +142,9 @@ class PeriodChecklistService {
 	 *
 	 * @spec openspec/changes/archive/2026-11-24-ledger-period-end/specs/bookkeeping-period-close/spec.md#requirement-a-person-resolves-reopens-and-adds-checklist-items-req-lpe-002
 	 */
-	public function addItem(string $periodId, string $administrationId, string $category, string $description, string $userId): array {
-		$description = trim($description);
-		$category    = trim($category);
+	public function addItem(array $period, array $item, string $userId): array {
+		$description = trim((string)$item['description']);
+		$category    = trim((string)$item['category']);
 		if ($description === '' || mb_strlen($description) > self::MAX_DESCRIPTION) {
 			throw new PeriodCloseException(
 				message: 'A checklist item needs a description of at most ' . self::MAX_DESCRIPTION . ' characters',
@@ -160,7 +159,7 @@ class PeriodChecklistService {
 			);
 		}
 
-		$record = $this->changeablePeriod(periodId: $periodId, administrationId: $administrationId, userId: $userId);
+		$record = $this->changeablePeriod(periodId: $period['periodId'], administrationId: $period['administrationId'], userId: $userId);
 		$items  = self::items(record: $record);
 
 		$items[] = [

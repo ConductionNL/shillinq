@@ -183,7 +183,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 	public function testAnAddedItemIsOpenWithAFreshId(): void {
 		$this->period['taskChecklistItems'][] = ['id' => 'item-3', 'category' => 'other', 'description' => 'Oud', 'resolved' => false];
 
-		$result = $this->service()->addItem('2026-09', 'ADM-001', 'other', '  loonjournaal geboekt ', 'alice');
+		$result = $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'other', 'description' => '  loonjournaal geboekt '], 'alice');
 
 		$this->assertCount(4, $result['taskChecklistItems']);
 		$this->assertSame(
@@ -198,7 +198,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 		$this->period['taskChecklistItems'][] = ['id' => 'item-2', 'category' => 'bank', 'description' => 'y'];
 		$this->period['taskChecklistItems'][0]['id'] = 'item-3';
 
-		$result = $this->service()->addItem('2026-09', 'ADM-001', 'vat', 'BTW', 'alice');
+		$result = $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'vat', 'description' => 'BTW'], 'alice');
 
 		$this->assertSame(['item-3', 'item-2', 'item-4'], array_column($result['taskChecklistItems'], 'id'));
 
@@ -207,7 +207,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 	public function testAPeriodWithoutAListGetsOne(): void {
 		unset($this->period['taskChecklistItems']);
 
-		$result = $this->service()->addItem('2026-09', 'ADM-001', 'bank', 'Bank', 'alice');
+		$result = $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'bank', 'description' => 'Bank'], 'alice');
 
 		$this->assertSame(['item-1'], array_column($result['taskChecklistItems'], 'id'));
 
@@ -217,7 +217,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 		foreach ([['bank', '   '], ['bank', str_repeat('x', 501)], ['payroll', 'Loon'], ['', 'Loon']] as [$category, $description]) {
 			$this->assertSame(
 				PeriodCloseServiceInterface::ERR_VALIDATION,
-				$this->refusal(fn () => $this->service()->addItem('2026-09', 'ADM-001', $category, $description, 'alice'))
+				$this->refusal(fn () => $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => $category, 'description' => $description], 'alice'))
 			);
 		}
 
@@ -230,7 +230,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 			$this->period['state'] = $state;
 			$this->assertSame('invalid-state', $this->refusal(fn () => $this->service()->resolveItem('2026-09', 'ADM-001', 'bank', 'alice')));
 			$this->assertSame('invalid-state', $this->refusal(fn () => $this->service()->reopenItem('2026-09', 'ADM-001', 'ap', 'alice')));
-			$this->assertSame('invalid-state', $this->refusal(fn () => $this->service()->addItem('2026-09', 'ADM-001', 'bank', 'Bank', 'alice')));
+			$this->assertSame('invalid-state', $this->refusal(fn () => $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'bank', 'description' => 'Bank'], 'alice')));
 		}
 
 		$this->assertSame([], $this->saved);
@@ -249,7 +249,7 @@ final class PeriodChecklistServiceTest extends TestCase {
 		$this->periods->expects($this->never())->method('getPeriodForClose');
 
 		$this->assertSame(PeriodCloseServiceInterface::ERR_FORBIDDEN, $this->refusal(fn () => $this->service()->resolveItem('2026-09', 'ADM-001', 'bank', 'alice')));
-		$this->assertSame(PeriodCloseServiceInterface::ERR_FORBIDDEN, $this->refusal(fn () => $this->service()->addItem('2026-09', 'ADM-001', 'bank', 'Bank', 'alice')));
+		$this->assertSame(PeriodCloseServiceInterface::ERR_FORBIDDEN, $this->refusal(fn () => $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'bank', 'description' => 'Bank'], 'alice')));
 		$this->assertSame(PeriodCloseServiceInterface::ERR_FORBIDDEN, $this->refusal(fn () => $this->service()->reopenItem('2026-09', 'ADM-001', 'ap', '')));
 		$this->assertSame([], $this->saved);
 
@@ -267,13 +267,13 @@ final class PeriodChecklistServiceTest extends TestCase {
 	public function testAMalformedListIsReplacedAndJunkItemsDropped(): void {
 		$this->period['taskChecklistItems'] = 'corrupt';
 
-		$result = $this->service()->addItem('2026-09', 'ADM-001', 'bank', 'Bank', 'alice');
+		$result = $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'bank', 'description' => 'Bank'], 'alice');
 
 		$this->assertSame(['item-1'], array_column($result['taskChecklistItems'], 'id'));
 
 		$this->period['taskChecklistItems'] = ['junk', ['id' => 'bank', 'category' => 'bank', 'description' => 'x', 'resolved' => false]];
 
-		$result = $this->service()->addItem('2026-09', 'ADM-001', 'vat', 'BTW', 'alice');
+		$result = $this->service()->addItem(['periodId' => '2026-09', 'administrationId' => 'ADM-001'], ['category' => 'vat', 'description' => 'BTW'], 'alice');
 
 		$this->assertSame(['bank', 'item-2'], array_column($result['taskChecklistItems'], 'id'));
 
