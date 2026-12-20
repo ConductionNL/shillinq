@@ -223,11 +223,13 @@ class LotExpiryAlertJob extends TimedJob {
 			return $this->ensureAlert(
 				objectService: $objectService,
 				registerSlug: $registerSlug,
-				lotId: $lotId,
-				administrationId: $adminId,
-				alertType: 'expired',
-				daysBeforeExpiry: null,
-				today: $today,
+				alert: [
+					'lotId' => $lotId,
+					'alertType' => 'expired',
+					'alertDate' => $today,
+					'status' => 'pending',
+					'administrationId' => $adminId,
+				],
 			);
 		}
 
@@ -258,11 +260,14 @@ class LotExpiryAlertJob extends TimedJob {
 			$raised += $this->ensureAlert(
 				objectService: $objectService,
 				registerSlug: $registerSlug,
-				lotId: $lotId,
-				administrationId: $adminId,
-				alertType: 'approaching_expiry',
-				daysBeforeExpiry: $thresholdDays,
-				today: $today,
+				alert: [
+					'lotId' => $lotId,
+					'alertType' => 'approaching_expiry',
+					'alertDate' => $today,
+					'status' => 'pending',
+					'administrationId' => $adminId,
+					'daysBeforeExpiry' => $thresholdDays,
+				],
 			);
 		}
 
@@ -272,31 +277,24 @@ class LotExpiryAlertJob extends TimedJob {
 	/**
 	 * Insert one alert if no equivalent one exists already (idempotent on uniqueness key).
 	 *
+	 * The uniqueness key is the lot, the alert type and, for an approaching
+	 * alert, its threshold days.
+	 *
 	 * @param mixed $objectService OR ObjectService.
 	 * @param string $registerSlug Register slug.
-	 * @param string $lotId FK to InventoryLot.
-	 * @param string $administrationId FK to Administration.
-	 * @param string $alertType Enum value.
-	 * @param int|null $daysBeforeExpiry Threshold days for approaching alerts; null for expired.
-	 * @param string $today Today's date (alert date).
+	 * @param array<string,string|int> $alert The ExpiryAlert record to insert: lotId,
+	 *                                        alertType, alertDate, status, administrationId
+	 *                                        and, for an approaching alert, daysBeforeExpiry.
 	 *
 	 * @return int 1 if inserted, 0 if skipped.
 	 */
-	private function ensureAlert(
-		mixed $objectService,
-		string $registerSlug,
-		string $lotId,
-		string $administrationId,
-		string $alertType,
-		?int $daysBeforeExpiry,
-		string $today,
-	): int {
+	private function ensureAlert(mixed $objectService, string $registerSlug, array $alert): int {
 		$filters = [
-			'lotId' => $lotId,
-			'alertType' => $alertType,
+			'lotId' => $alert['lotId'],
+			'alertType' => $alert['alertType'],
 		];
-		if ($daysBeforeExpiry !== null) {
-			$filters['daysBeforeExpiry'] = $daysBeforeExpiry;
+		if (isset($alert['daysBeforeExpiry']) === true) {
+			$filters['daysBeforeExpiry'] = $alert['daysBeforeExpiry'];
 		}
 
 		$existing = $objectService
@@ -311,17 +309,6 @@ class LotExpiryAlertJob extends TimedJob {
 
 		if (empty($existing) === false) {
 			return 0;
-		}
-
-		$alert = [
-			'lotId' => $lotId,
-			'alertType' => $alertType,
-			'alertDate' => $today,
-			'status' => 'pending',
-			'administrationId' => $administrationId,
-		];
-		if ($daysBeforeExpiry !== null) {
-			$alert['daysBeforeExpiry'] = $daysBeforeExpiry;
 		}
 
 		$objectService->saveObject(
