@@ -225,7 +225,10 @@ class PaymentPlanService implements PaymentPlanServiceInterface {
 		$frequency = (string)($input['frequency'] ?? 'monthly');
 		$firstDueDate = (string)($input['firstDueDate'] ?? '');
 		try {
-			$rows = $this->schedule->build(total: $total, frequency: $frequency, firstDueDate: $firstDueDate, count: $count, amount: $amount);
+			$rows = $this->schedule->build(
+				total: $total,
+				terms: ['frequency' => $frequency, 'firstDueDate' => $firstDueDate, 'count' => $count, 'amount' => $amount]
+			);
 		} catch (InvalidArgumentException $e) {
 			throw new PaymentPlanRefusedException(template: $e->getMessage());
 		}

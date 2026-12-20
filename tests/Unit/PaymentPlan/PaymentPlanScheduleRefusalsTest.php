@@ -56,11 +56,11 @@ final class PaymentPlanScheduleRefusalsTest extends TestCase {
 		$this->expectException(InvalidArgumentException::class);
 		$this->expectExceptionMessage($message);
 
-		(new PaymentPlanSchedule())->build($total, $frequency, $first, $count, $amount);
+		(new PaymentPlanSchedule())->build($total, ['frequency' => $frequency, 'firstDueDate' => $first, 'count' => $count, 'amount' => $amount]);
 	}
 
 	public function testTheMaximumNumberOfInstalmentsIsAllowed(): void {
-		$rows = (new PaymentPlanSchedule())->build(120.0, 'weekly', '2026-11-02', PaymentPlanSchedule::MAX_INSTALMENTS, null);
+		$rows = (new PaymentPlanSchedule())->build(120.0, ['frequency' => 'weekly', 'firstDueDate' => '2026-11-02', 'count' => PaymentPlanSchedule::MAX_INSTALMENTS, 'amount' => null]);
 
 		$this->assertCount(120, $rows);
 		$this->assertSame('2026-11-09', $rows[1]['dueDate']);
