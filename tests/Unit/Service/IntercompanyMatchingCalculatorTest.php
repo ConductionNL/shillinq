@@ -183,6 +183,8 @@ final class IntercompanyMatchingCalculatorTest extends TestCase {
 		self::assertTrue($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 0.007], ['absolute' => 10.0, 'relative' => 0.5], 'max-of-absolute-relative'));
 		// Both fail -> outside.
 		self::assertFalse($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 25.0], ['absolute' => 10.0, 'relative' => 0.5], 'max-of-absolute-relative'));
+		// A relative mismatch above the relative threshold but below the absolute figure still fails.
+		self::assertFalse($this->calc->isWithinTolerance(['cents' => 1500, 'percentage' => 5.0], ['absolute' => 10.0, 'relative' => 0.5], 'max-of-absolute-relative'));
 
 	}//end testToleranceMaxOfAbsoluteRelative()
 
